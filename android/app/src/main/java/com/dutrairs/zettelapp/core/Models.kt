@@ -1,0 +1,192 @@
+package com.dutrairs.zettelapp.core
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+// Mirrors of the JSON zettelapp/mobile.py returns. Field names follow Python's.
+
+@Serializable
+data class StartInfo(
+    val app: String,
+    val version: String,
+    val language: String,
+    val rtl: Boolean = false,
+    val vault: String,
+    @SerialName("vault_name") val vaultName: String = "",
+    val assets: String,
+    val notes: Int = 0,
+)
+
+@Serializable
+data class NoteRow(
+    val id: String,
+    val title: String,
+    val snippet: String = "",
+    val tags: List<String> = emptyList(),
+    val created: String = "",
+    val modified: String = "",
+    val links: Int = 0,
+    val cards: Int = 0,
+    val image: String = "",
+)
+
+@Serializable
+data class NoteDoc(
+    val id: String,
+    val title: String,
+    val body: String,
+    val tags: List<String> = emptyList(),
+    @SerialName("manual_tags") val manualTags: List<String> = emptyList(),
+    val url: String = "",
+    val image: String = "",
+    val created: String = "",
+    val modified: String = "",
+    val deleted: Boolean = false,
+    @SerialName("has_mindmap") val hasMindmap: Boolean = false,
+)
+
+@Serializable
+data class Rendered(
+    val html: String,
+    val mindmap: String = "",
+    val image: String = "",
+    val justify: Boolean = false,
+)
+
+@Serializable
+data class LinkedNote(
+    val id: String,
+    val title: String,
+    val type: String,
+    val label: String,
+    val color: String,
+    @SerialName("from_text") val fromText: Boolean = false,
+    val outgoing: Boolean = true,
+)
+
+@Serializable
+data class Card(
+    val id: Int? = null,
+    val front: String,
+    val back: String = "",
+    val kind: String = "basic",
+    @SerialName("from_text") val fromText: Boolean = false,
+)
+
+@Serializable
+data class NoteDetails(
+    val links: List<LinkedNote> = emptyList(),
+    val backlinks: List<LinkedNote> = emptyList(),
+    val cards: List<Card> = emptyList(),
+)
+
+@Serializable
+data class Suggestion(
+    val id: String,
+    val title: String,
+    val probability: Double,
+    val reasons: List<String> = emptyList(),
+)
+
+@Serializable
+data class LinkType(
+    val id: String,
+    val label: String,
+    @SerialName("inverse_label") val inverseLabel: String = "",
+    val color: String = "#898781",
+    val directed: Boolean = true,
+    val builtin: Boolean = false,
+    @SerialName("line_style") val lineStyle: String = "solid",
+    val arrow: String = "triangle",
+    val count: Int = 0,
+)
+
+@Serializable
+data class TagCount(val tag: String, val count: Int)
+
+@Serializable
+data class TagRelation(val source: String, val target: String, val type: String)
+
+@Serializable
+data class TitleMatch(val id: String, val title: String)
+
+@Serializable
+data class ResolvedLink(val id: String = "", @SerialName("new_title") val newTitle: String = "")
+
+@Serializable
+data class GraphNode(
+    val id: String,
+    val title: String,
+    val tags: List<String> = emptyList(),
+    val x: Float,
+    val y: Float,
+    val degree: Int = 0,
+)
+
+@Serializable
+data class GraphEdge(val src: String, val dst: String, val type: String)
+
+@Serializable
+data class GraphData(
+    val nodes: List<GraphNode> = emptyList(),
+    val edges: List<GraphEdge> = emptyList(),
+    val types: List<LinkType> = emptyList(),
+)
+
+@Serializable
+data class QuizMode(val id: String, val label: String)
+
+@Serializable
+data class ReviewHome(val due: Int, val total: Int, val notes: Int, val modes: List<QuizMode>)
+
+@Serializable
+data class Question(
+    val kind: String,
+    val prompt: String,
+    val answer: String,
+    @SerialName("answer_text") val answerText: String = "",
+    @SerialName("note_id") val noteId: String,
+    @SerialName("note_title") val noteTitle: String,
+    @SerialName("card_id") val cardId: Int? = null,
+    val choices: List<String> = emptyList(),
+    val correct: Int = -1,
+    @SerialName("in_place") val inPlace: Boolean = false,
+    val intervals: Map<String, Int> = emptyMap(),
+)
+
+@Serializable
+data class Graded(val interval: Int, val due: String)
+
+@Serializable
+data class TypedVerdict(val score: Double, val verdict: String)
+
+@Serializable
+data class MonthCount(val month: String, val count: Int)
+
+@Serializable
+data class TypeCount(val type: String, val label: String, val color: String, val count: Int)
+
+@Serializable
+data class NoteCount(val id: String, val title: String, val count: Int = 0)
+
+@Serializable
+data class Insights(
+    val notes: Int,
+    val links: Int,
+    val tags: Int,
+    val unlinked: Int,
+    val cards: Int,
+    val due: Int,
+    val words: Int = 0,
+    val months: List<MonthCount> = emptyList(),
+    @SerialName("top_tags") val topTags: List<TagCount> = emptyList(),
+    @SerialName("links_by_type") val linksByType: List<TypeCount> = emptyList(),
+    val hubs: List<NoteCount> = emptyList(),
+    val orphans: List<NoteCount> = emptyList(),
+)
+
+@Serializable
+data class ImageAdded(val name: String, val markdown: String)
+
+@Serializable
+data class Ok(val ok: Boolean = true)

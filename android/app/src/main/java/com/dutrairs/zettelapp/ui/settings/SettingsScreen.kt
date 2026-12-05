@@ -1,0 +1,218 @@
+package com.dutrairs.zettelapp.ui.settings
+
+import android.os.Build
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.FormatAlignJustify
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.WrapText
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.core.Core
+import com.dutrairs.zettelapp.core.Tr
+import com.dutrairs.zettelapp.core.asBoolOr
+import com.dutrairs.zettelapp.core.asStringOr
+import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.Keys
+import com.dutrairs.zettelapp.ui.notes.SectionLabel
+import com.dutrairs.zettelapp.ui.theme.ThemeMode
+import kotlinx.serialization.json.JsonElement
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
+    var lineBreaks by remember { mutableStateOf(true) }
+    var justify by remember { mutableStateOf(false) }
+    var suggest by remember { mutableStateOf(true) }
+    var language by remember { mutableStateOf("system") }
+    var choosing by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        runCatching {
+            val prefs: Map<String, JsonElement> = Core.call(
+                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE),
+            )
+            lineBreaks = prefs[Keys.LINE_BREAKS].asBoolOr(true)
+            justify = prefs[Keys.ALIGN].asStringOr("start") == "justify"
+            suggest = prefs[Keys.SUGGEST].asBoolOr(true)
+            language = prefs[Keys.LANGUAGE].asStringOr("system")
+        }
+    }
+    val themeNames = mapOf(
+        ThemeMode.SYSTEM to tr("Follow the system"),
+        ThemeMode.LIGHT to tr("Light"),
+        ThemeMode.DARK to tr("Dark"),
+        ThemeMode.BLACK to tr("Black (OLED)"),
+        ThemeMode.CONTRAST to tr("High contrast"),
+    )
+    val languageNames = linkedMapOf("system" to tr("Follow the system")) + Tr.languages
+    Scaffold(
+        snackbarHost = { AppSnackbarHost() },
+        contentWindowInsets = WindowInsets(0),
+        topBar = {
+            TopAppBar(
+                title = { Text(tr("Settings")) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) } },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+            SectionLabel(tr("Appearance"))
+            Choice(Icons.Outlined.Contrast, tr("Theme"), themeNames[vm.themeMode] ?: "") { choosing = "theme" }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Toggle(Icons.Outlined.Palette, tr("Wallpaper colours"), tr("Colour the app from your wallpaper, like the rest of Android."), vm.wallpaperColors) {
+                    vm.wallpaperColors = it
+                    vm.putSetting(Keys.WALLPAPER, it)
+                }
+            }
+            Choice(Icons.Outlined.Language, tr("Language"), languageNames[language] ?: language) { choosing = "language" }
+
+            SectionLabel(tr("Reading"))
+            ListItem(
+                headlineContent = { Text(tr("Text size")) },
+                supportingContent = {
+                    Slider(
+                        value = vm.readingTextSize.toFloat(),
+                        onValueChange = { vm.readingTextSize = it.toInt() },
+                        onValueChangeFinished = { vm.putSetting(Keys.TEXT_SIZE, vm.readingTextSize.toString()) },
+                        valueRange = 13f..26f,
+                        steps = 12,
+                        // Thirteen dots on the track only add noise: the number says where it is.
+                        colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.FormatSize, null) },
+                trailingContent = { Text("${vm.readingTextSize}") },
+            )
+            Choice(Icons.Outlined.MenuBook, tr("Open notes"), if (vm.openInEditing) tr("Ready to edit") else tr("In the reading view")) {
+                choosing = "open"
+            }
+            Toggle(Icons.Outlined.WrapText, tr("A line break starts a new line"), tr("Otherwise lines join into paragraphs, as in standard Markdown."), lineBreaks) {
+                lineBreaks = it
+                vm.putSetting(Keys.LINE_BREAKS, it)
+            }
+            Toggle(Icons.Outlined.FormatAlignJustify, tr("Justify text"), "", justify) {
+                justify = it
+                vm.putSetting(Keys.ALIGN, if (it) "justify" else "start")
+            }
+
+            SectionLabel(tr("Links"))
+            Toggle(Icons.Outlined.AutoAwesome, tr("Suggest links"), tr("Notes that may belong together, learnt from the links you make and dismiss."), suggest) {
+                suggest = it
+                vm.putSetting(Keys.SUGGEST, it)
+            }
+
+            SectionLabel(tr("Vault"))
+            ListItem(
+                headlineContent = { Text(vm.info?.vaultName ?: "") },
+                supportingContent = { Text(vm.info?.vault ?: "") },
+                leadingContent = { Icon(Icons.Outlined.FolderOpen, null) },
+            )
+        }
+    }
+    when (choosing) {
+        "theme" -> OptionsDialog(tr("Theme"), themeNames, vm.themeMode, { choosing = null }) {
+            vm.themeMode = it
+            vm.putSetting(Keys.THEME, it)
+        }
+        "language" -> OptionsDialog(tr("Language"), languageNames, language, { choosing = null }) {
+            language = it
+            vm.changeLanguage(it)
+        }
+        "open" -> OptionsDialog(
+            tr("Open notes"),
+            mapOf("reading" to tr("In the reading view"), "editing" to tr("Ready to edit")),
+            if (vm.openInEditing) "editing" else "reading",
+            { choosing = null },
+        ) {
+            vm.openInEditing = it == "editing"
+            vm.putSetting(Keys.OPEN_IN, it)
+        }
+    }
+}
+
+@Composable
+fun Choice(icon: ImageVector, title: String, value: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(value) },
+        leadingContent = { Icon(icon, null) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+@Composable
+fun Toggle(icon: ImageVector, title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = if (detail.isNotEmpty()) ({ Text(detail) }) else null,
+        leadingContent = { Icon(icon, null) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
+        modifier = Modifier.clickable { onChange(!checked) },
+    )
+}
+
+@Composable
+fun OptionsDialog(title: String, options: Map<String, String>, current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                items(options.entries.toList(), key = { it.key }) { (key, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onPick(key); onDismiss() }.padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = key == current, onClick = { onPick(key); onDismiss() })
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
+}

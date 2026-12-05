@@ -1,0 +1,335 @@
+package com.dutrairs.zettelapp.ui.notes
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.FormatItalic
+import androidx.compose.material.icons.filled.FormatListBulleted
+import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.Title
+import androidx.compose.material.icons.outlined.AddLink
+import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.ShortText
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dutrairs.zettelapp.core.Core
+import com.dutrairs.zettelapp.core.TitleMatch
+import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.NoteEditor
+import com.dutrairs.zettelapp.ui.components.TagLabel
+import kotlinx.coroutines.flow.collectLatest
+
+private val OPEN_LINK = Regex("""\[\[([^\[\]\n|]{0,60})$""")
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Modifier) {
+    var addingTag by remember { mutableStateOf(false) }
+    var linking by remember { mutableStateOf(false) }
+    val completions = remember { mutableStateOf<List<TitleMatch>>(emptyList()) }
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) editor.insertImage(uri)
+    }
+
+    // [[ typed before the cursor: offer the notes whose titles match what follows it.
+    LaunchedEffect(editor) {
+        snapshotFlow { editor.body.text.toString() to editor.body.selection }.collectLatest { (text, sel) ->
+            val before = if (sel.collapsed) text.substring(0, sel.start.coerceIn(0, text.length)) else ""
+            val match = OPEN_LINK.find(before)
+            completions.value = if (match == null) emptyList() else runCatching {
+                Core.call<List<TitleMatch>>("titles", "prefix" to match.groupValues[1], "limit" to 12, "exclude" to editor.id)
+            }.getOrDefault(emptyList())
+        }
+    }
+
+    Column(modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        ) {
+            Spacer(Modifier.height(8.dp))
+            PlainField(
+                state = editor.title,
+                placeholder = tr("Title"),
+                style = MaterialTheme.typography.headlineSmall,
+                singleLine = true,
+            )
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                editor.manualTags.forEach { tag -> TagLabel(tag, onRemove = { editor.manualTags.remove(tag) }) }
+                val fromText = (editor.doc?.tags ?: emptyList()).filterNot { it in editor.manualTags }
+                fromText.forEach { TagLabel(it) }
+                AssistChip(
+                    onClick = { addingTag = true },
+                    label = { Text(tr("Add tag")) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Label, null, Modifier.size(AssistChipDefaults.IconSize)) },
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            PlainField(
+                state = editor.body,
+                placeholder = tr("Write one idea. Link it with [[Another note]], tag it with #tag, quiz yourself with Q: and A:."),
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+                singleLine = false,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp),
+            )
+            Spacer(Modifier.height(96.dp))
+        }
+        if (completions.value.isNotEmpty()) {
+            LinkCompletions(completions.value) { match -> completeLink(editor.body, match.title) }
+        }
+        FormatBar(
+            editor = editor,
+            onLink = { linking = true },
+            onImage = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        )
+    }
+
+    if (addingTag) {
+        AddTagDialog(vm, onDismiss = { addingTag = false }) { tag ->
+            if (tag !in editor.manualTags) editor.manualTags.add(tag)
+        }
+    }
+    if (linking) {
+        NotePickerDialog(
+            title = tr("Link to a note"),
+            exclude = editor.id,
+            onDismiss = { linking = false },
+        ) { match -> editor.insertAtCursor("[[${match.title}]]") }
+    }
+}
+
+@Composable
+private fun PlainField(
+    state: TextFieldState,
+    placeholder: String,
+    style: TextStyle,
+    singleLine: Boolean,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+) {
+    val color = MaterialTheme.colorScheme.onSurface
+    BasicTextField(
+        state = state,
+        modifier = modifier,
+        textStyle = style.copy(color = color),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.Default,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        decorator = { inner ->
+            Box {
+                if (state.text.isEmpty()) {
+                    Text(placeholder, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                }
+                inner()
+            }
+        },
+    )
+}
+
+@Composable
+private fun LinkCompletions(matches: List<TitleMatch>, onPick: (TitleMatch) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(matches, key = { it.id }) { match ->
+                SuggestionChip(onClick = { onPick(match) }, label = { Text(match.title, maxLines = 1) })
+            }
+        }
+    }
+}
+
+/** Replace the "[[part" before the cursor with "[[Title]]". */
+private fun completeLink(state: TextFieldState, title: String) {
+    state.edit {
+        val cursor = selection.start
+        val before = toString().substring(0, cursor)
+        val match = OPEN_LINK.find(before) ?: return@edit
+        val start = match.range.first
+        val after = toString().substring(cursor)
+        val closing = if (after.startsWith("]]")) "" else "]]"
+        replace(start, cursor, "[[$title$closing")
+        selection = TextRange(start + title.length + 4)
+    }
+}
+
+/** Wrap the selection in [mark] (or put the cursor between two of them). */
+private fun wrap(state: TextFieldState, mark: String) {
+    state.edit {
+        val start = selection.min
+        val end = selection.max
+        val chosen = toString().substring(start, end)
+        replace(start, end, "$mark$chosen$mark")
+        selection = if (chosen.isEmpty()) TextRange(start + mark.length) else TextRange(start, end + 2 * mark.length)
+    }
+}
+
+/** Start the current line with [prefix], or take it off if it is already there. */
+private fun linePrefix(state: TextFieldState, prefix: String) {
+    state.edit {
+        val text = toString()
+        val lineStart = text.lastIndexOf('\n', (selection.min - 1).coerceAtLeast(0)).let {
+            if (selection.min == 0) 0 else it + 1
+        }
+        val cursor = selection.start
+        if (text.startsWith(prefix, lineStart)) {
+            replace(lineStart, lineStart + prefix.length, "")
+            selection = TextRange((cursor - prefix.length).coerceAtLeast(lineStart))
+        } else {
+            replace(lineStart, lineStart, prefix)
+            selection = TextRange(cursor + prefix.length)
+        }
+    }
+}
+
+private fun insertBlock(state: TextFieldState, block: String, cursorOffset: Int) {
+    state.edit {
+        val start = selection.min
+        val text = toString()
+        val lead = if (start > 0 && text[start - 1] != '\n') "\n" else ""
+        replace(start, selection.max, lead + block)
+        selection = TextRange(start + lead.length + cursorOffset)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class) // the undo history
+@Composable
+private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onImage: () -> Unit) {
+    val body = editor.body
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
+        Column(Modifier.navigationBarsPadding()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = { body.undoState.undo() }, enabled = body.undoState.canUndo) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, tr("Undo"))
+                }
+                IconButton(onClick = { body.undoState.redo() }, enabled = body.undoState.canRedo) {
+                    Icon(Icons.AutoMirrored.Filled.Redo, tr("Redo"))
+                }
+                IconButton(onClick = onLink) { Icon(Icons.Outlined.AddLink, tr("Link to a note")) }
+                IconButton(onClick = { wrap(body, "**") }) { Icon(Icons.Filled.FormatBold, tr("Bold")) }
+                IconButton(onClick = { wrap(body, "*") }) { Icon(Icons.Filled.FormatItalic, tr("Italic")) }
+                IconButton(onClick = { linePrefix(body, "## ") }) { Icon(Icons.Filled.Title, tr("Heading")) }
+                IconButton(onClick = { linePrefix(body, "- ") }) { Icon(Icons.Filled.FormatListBulleted, tr("Bulleted list")) }
+                IconButton(onClick = { linePrefix(body, "- [ ] ") }) { Icon(Icons.Outlined.CheckBox, tr("Checklist")) }
+                IconButton(onClick = { linePrefix(body, "> ") }) { Icon(Icons.Filled.FormatQuote, tr("Quote")) }
+                IconButton(onClick = { insertBlock(body, "Q: \nA: \n", 3) }) { Icon(Icons.Outlined.Quiz, tr("Flashcard")) }
+                IconButton(onClick = { clozeSelection(body) }) {
+                    Icon(Icons.Outlined.ShortText, tr("Cloze deletion"))
+                }
+                IconButton(onClick = onImage) { Icon(Icons.Outlined.Image, tr("Picture")) }
+            }
+        }
+    }
+}
+
+/** Turn the selection into a cloze deletion, {{c1::text}} (or an empty one at the cursor). */
+private fun clozeSelection(state: TextFieldState) {
+    state.edit {
+        val start = selection.min
+        val end = selection.max
+        val chosen = toString().substring(start, end)
+        val numbers = Regex("""\{\{c(\d+)::""").findAll(toString()).map { it.groupValues[1].toInt() }.toList()
+        val n = (numbers.maxOrNull() ?: 0) + 1
+        val open = "{{c$n::"
+        replace(start, end, "$open$chosen}}")
+        selection = if (chosen.isEmpty()) TextRange(start + open.length) else TextRange(start + open.length + chosen.length + 2)
+    }
+}
+
+@Composable
+fun AddTagDialog(vm: AppViewModel, onDismiss: () -> Unit, onAdd: (String) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val typed = text.trim().trimStart('#').replace(' ', '-')
+    val known = vm.tags.map { it.tag }.filter { typed.isEmpty() || it.contains(typed, ignoreCase = true) }.take(12)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Add tag")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text(tr("Tag")) },
+                    prefix = { Text("#") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (known.isNotEmpty()) {
+                    @OptIn(ExperimentalLayoutApi::class)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        known.forEach { tag ->
+                            SuggestionChip(onClick = { onAdd(tag); onDismiss() }, label = { Text("#$tag") })
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onAdd(typed); onDismiss() }, enabled = typed.isNotEmpty()) { Text(tr("Add")) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
+}

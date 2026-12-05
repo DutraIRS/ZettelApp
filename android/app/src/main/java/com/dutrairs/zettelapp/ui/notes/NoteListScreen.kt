@@ -1,0 +1,324 @@
+package com.dutrairs.zettelapp.ui.notes
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.core.NoteRow
+import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.core.trn
+import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.Route
+import com.dutrairs.zettelapp.ui.components.EmptyState
+import com.dutrairs.zettelapp.ui.components.Loading
+import com.dutrairs.zettelapp.ui.components.TagLabel
+import com.dutrairs.zettelapp.ui.components.friendlyDate
+import com.dutrairs.zettelapp.ui.components.tagColor
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, modifier: Modifier = Modifier) {
+    val listState = rememberLazyListState()
+    val expandedFab by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    Scaffold(
+        snackbarHost = { AppSnackbarHost() },
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0),
+        topBar = { SearchHeader(vm) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { vm.createNote(twoPane) },
+                expanded = expandedFab,
+                icon = { Icon(Icons.Outlined.EditNote, null) },
+                text = { Text(tr("New note")) },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            TagFilterRow(vm)
+            when {
+                !vm.notesLoaded -> Loading()
+                vm.notes.isEmpty() && (vm.query.isNotBlank() || vm.tagFilter.isNotEmpty()) -> EmptyState(
+                    Icons.Outlined.SearchOff,
+                    tr("No notes found"),
+                    if (vm.query.isNotBlank()) tr("Nothing matches “{query}”.", "query" to vm.query) else "",
+                )
+                vm.notes.isEmpty() -> EmptyState(
+                    Icons.Outlined.StickyNote2,
+                    tr("No notes yet"),
+                    tr("Write one idea per note, then link it to the notes it belongs with."),
+                )
+                else -> LazyColumn(
+                    state = listState,
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item(key = "count") {
+                        Text(
+                            trn("{n} note", "{n} notes", vm.notes.size),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 6.dp),
+                        )
+                    }
+                    items(vm.notes, key = { it.id }) { row ->
+                        NoteCard(row, selected = twoPane && vm.selectedNote == row.id, query = vm.query) {
+                            vm.openNote(row.id, twoPane)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchHeader(vm: AppViewModel) {
+    var menu by remember { mutableStateOf(false) }
+    var sortMenu by remember { mutableStateOf(false) }
+    Box(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+    ) {
+        // The field alone has no container: give it the search bar's pill.
+        Surface(shape = SearchBarDefaults.inputFieldShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        SearchBarDefaults.InputField(
+            query = vm.query,
+            onQueryChange = vm::search,
+            onSearch = {},
+            expanded = false,
+            onExpandedChange = {},
+            placeholder = { Text(tr("Search notes")) },
+            leadingIcon = { Icon(Icons.Filled.Search, null) },
+            trailingIcon = {
+                Row {
+                    if (vm.query.isNotEmpty()) {
+                        IconButton(onClick = { vm.search("") }) { Icon(Icons.Filled.Close, tr("Clear the search")) }
+                    }
+                    Box {
+                        IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Outlined.Sort, tr("Sort")) }
+                        SortMenu(vm, sortMenu) { sortMenu = false }
+                    }
+                    Box {
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, tr("More")) }
+                        MoreMenu(vm, menu) { menu = false }
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        }
+    }
+}
+
+@Composable
+private fun SortMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit) {
+    val labels = listOf(
+        "modified" to tr("Last edited"),
+        "created" to tr("Created"),
+        "title" to tr("Title"),
+        "links" to tr("Most linked"),
+    )
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        Text(
+            tr("Sort by"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        labels.forEach { (key, label) ->
+            DropdownMenuItem(
+                text = { Text(label) },
+                onClick = { onDismiss(); vm.changeSort(key) },
+                trailingIcon = { if (vm.sort == key) Icon(Icons.Filled.Check, null) },
+            )
+        }
+        if (vm.query.isNotBlank()) {
+            HorizontalDivider()
+            Text(
+                tr("A search lists the best matches first."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(220.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoreMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        listOf(
+            Triple(Icons.Outlined.Delete, tr("Trash"), Route.Trash),
+            Triple(Icons.AutoMirrored.Outlined.Label, tr("Tags and concepts"), Route.Tags),
+            Triple(Icons.Outlined.Style, tr("Link types"), Route.LinkTypes),
+            Triple(Icons.Outlined.Settings, tr("Settings"), Route.Settings),
+            Triple(Icons.Outlined.Info, tr("About ZettelApp"), Route.About),
+        ).forEach { (icon, label, route) ->
+            DropdownMenuItem(
+                text = { Text(label) },
+                leadingIcon = { Icon(icon, null) },
+                onClick = { onDismiss(); vm.push(route) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TagFilterRow(vm: AppViewModel) {
+    if (vm.tags.isEmpty()) return
+    val chosen = vm.tagFilter.toSet()
+    val ordered = vm.tags.sortedByDescending { it.tag in chosen }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+    ) {
+        if (chosen.size >= 2) {
+            item(key = "match") {
+                FilterChip(
+                    selected = vm.matchAllTags,
+                    onClick = { vm.matchAllTags = !vm.matchAllTags; vm.refreshNotes() },
+                    label = { Text(if (vm.matchAllTags) tr("All of these") else tr("Any of these")) },
+                )
+            }
+        }
+        items(ordered, key = { it.tag }) { tag ->
+            val selected = tag.tag in chosen
+            FilterChip(
+                selected = selected,
+                onClick = { vm.toggleTag(tag.tag) },
+                label = { Text("#${tag.tag}") },
+                leadingIcon = if (selected) {
+                    { Icon(Icons.Filled.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
+                } else {
+                    { Dot(tagColor(tag.tag)) }
+                },
+                trailingIcon = {
+                    Text(
+                        "${tag.count}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Dot(color: androidx.compose.ui.graphics.Color) {
+    Surface(color = color, shape = RoundedCornerShape(50), modifier = Modifier.size(8.dp)) {}
+}
+
+@Composable
+fun NoteCard(row: NoteRow, selected: Boolean, query: String = "", onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Text(
+                row.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (row.snippet.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    row.snippet,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.tags.take(3).forEach { TagLabel(it) }
+                if (row.tags.size > 3) {
+                    Text("+${row.tags.size - 3}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.weight(1f))
+                if (row.links > 0) Meta(Icons.Outlined.Link, row.links.toString(), trn("{n} link", "{n} links", row.links))
+                if (row.cards > 0) Meta(Icons.Outlined.Style, row.cards.toString(), trn("{n} flashcard", "{n} flashcards", row.cards))
+                Text(
+                    friendlyDate(row.modified),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Meta(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, description: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, description, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(2.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
