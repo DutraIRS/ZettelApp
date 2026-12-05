@@ -197,7 +197,7 @@ private fun page(
 <style>
 :root { color-scheme: light dark; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: sans-serif;
+body { margin: 0 auto; max-width: 36em; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: sans-serif;
   font-size: ${textSize}px; line-height: 1.6; color: ${c.onSurface.css()}; background: transparent;
   overflow-wrap: anywhere; ${if (justify) "text-align: justify; hyphens: auto;" else ""} }
 .cover { width: 100%; max-height: 240px; object-fit: cover; border-radius: 20px; margin: 8px 0 4px; }
