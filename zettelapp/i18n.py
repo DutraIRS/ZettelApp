@@ -181,6 +181,25 @@ def _usable(value: object, allowed: set[str]) -> bool:
     return bool(forms)
 
 
+def formats_locale(language: str, system):
+    """The QLocale that writes dates, times and numbers for an interface in `language`.
+
+    The system's own when it speaks that language, so regional settings are kept. Otherwise the
+    language as written in the system's country (English in Germany: "10 May 2026", 10/05/2026,
+    1.234,5), where Qt knows that pair; failing that, English is written day first with a 24-hour
+    clock (en_150), as most of the world writes dates, rather than in Qt's American fallback.
+    """
+    from PySide6.QtCore import QLocale
+
+    wanted = QLocale(language)
+    if system.language() == wanted.language():
+        return system
+    paired = QLocale(wanted.language(), system.territory())
+    if paired.territory() == system.territory():
+        return paired
+    return QLocale("en_150") if wanted.language() == QLocale.Language.English else wanted
+
+
 def install(app, setting: str | None) -> str:
     """Load the chosen language into the running app, including Qt's own dialogs."""
     from PySide6.QtCore import QLibraryInfo, QLocale, Qt, QTranslator
@@ -191,7 +210,7 @@ def install(app, setting: str | None) -> str:
         folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
         if translator.load(f"qtbase_{language}", folder):
             app.installTranslator(translator)
-        QLocale.setDefault(QLocale(language))
+    QLocale.setDefault(formats_locale(language, QLocale.system()))
     app.setLayoutDirection(
         Qt.LayoutDirection.RightToLeft if is_right_to_left() else Qt.LayoutDirection.LeftToRight
     )

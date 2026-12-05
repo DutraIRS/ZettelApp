@@ -8,9 +8,6 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
 
 ## Next
 
-- [ ] **Dates in an English interface follow the system's language**: `i18n.install` calls
-  `QLocale.setDefault` only for a language other than English, so an English interface on a
-  Portuguese Windows writes "10 mai 2026". Set an English locale for English too.
 - [ ] **Sync in the user guide**: *Tools ▸ Sync with a Synced Folder…* is in no doc page yet, and
   the FAQ (*Can I use it with OneDrive…?*) still only says to put the vault in a synced folder and
   close it on one computer first. A *Sync between devices* section in `docs/export-import.md`,

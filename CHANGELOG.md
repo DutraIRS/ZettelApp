@@ -110,6 +110,12 @@ All notable changes to ZettelApp are documented here. The format follows
   `flatpak run` or `snap run`, which reach the app's MCP switch, and *Add to Claude Desktop*
   writes Claude Desktop's real configuration file instead of one inside the sandbox.
 - `SHA256SUMS.txt` on the release page also lists the `.flatpak` and `.snap` downloads.
+- **Dates in an English interface are written in English**: with the interface in English on a
+  Windows in another language, dates came out in the system's language (*10 mai 2026*). They
+  now read *10 May 2026*, in the order the system's country writes them (day first in Germany,
+  month first in the US); where Qt has no English for that country, day first with a 24-hour
+  clock. Other languages also follow the system's country (Spanish on a US Windows writes
+  *10/5/2026*), and keep the system's own formats when it speaks the same language.
 
 ### Security
 
