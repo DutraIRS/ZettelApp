@@ -86,12 +86,45 @@ def justified(html: str) -> str:
     return re.sub(r"<(p|li)>", r'<\1 align="justify">', html)
 
 
+def written_index(document, block) -> int | None:
+    """Which written (non-blank) block of *document* *block* is; None if it is blank."""
+    if not block.text().strip():
+        return None
+    index = 0
+    other = document.begin()
+    while other.isValid() and other.blockNumber() < block.blockNumber():
+        if other.text().strip():
+            index += 1
+        other = other.next()
+    return index
+
+
+def written_block(document, index: int):
+    """The index-th written (non-blank) block of *document*, or None when there isn't one."""
+    other = document.begin()
+    while other.isValid():
+        if other.text().strip():
+            if index == 0:
+                return other
+            index -= 1
+        other = other.next()
+    return None
+
+
+def center_block(editor, block) -> None:
+    """Scroll *editor* so *block* sits in the middle of the view."""
+    rect = editor.document().documentLayout().blockBoundingRect(block)
+    bar = editor.verticalScrollBar()
+    bar.setValue(max(0, int(rect.y() + rect.height() / 2 - editor.viewport().height() / 2)))
+
+
 class NotePreview(QTextBrowser):
     noteRequested = Signal(str)
     newNoteRequested = Signal(str)
     fileRequested = Signal(str)  # a local path to show in the file manager
     taskToggled = Signal(int)  # the position of a checklist box among all boxes in the note
     hovered = Signal(str)
+    sourceClicked = Signal(int)  # the nth written block of the note was clicked
 
     def __init__(self, asset_path: Callable[[str], Path | None], parent=None):
         super().__init__(parent)
@@ -203,6 +236,21 @@ class NotePreview(QTextBrowser):
             for text, callback in self.image_actions(asset):
                 menu.addAction(text, callback)
         menu.exec(event.globalPos())
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().mouseReleaseEvent(event)
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        block = self.cursorForPosition(event.pos()).block()
+        index = written_index(self.document(), block)
+        if index is not None:
+            self.sourceClicked.emit(index)
+
+    def center_written_block(self, index: int) -> None:
+        """Scroll so the index-th written block sits in the middle of the view."""
+        block = written_block(self.document(), index) or written_block(self.document(), index - 1)
+        if block is not None:
+            center_block(self, block)
 
     def _scroll_offset(self) -> QPoint:
         return QPoint(self.horizontalScrollBar().value(), self.verticalScrollBar().value())

@@ -225,6 +225,7 @@ class MarkdownEditor(QPlainTextEdit):
     imageError = Signal(str)
     fileLinkError = Signal(str)
     linkActivated = Signal(str, str)  # kind ("note", "url" or "tag"), target
+    caretPlaced = Signal()  # a click or drag (mouse) moved the caret
 
     def __init__(self, store_image: Callable[[bytes, str], str], parent=None):
         super().__init__(parent)
@@ -462,6 +463,15 @@ class MarkdownEditor(QPlainTextEdit):
         ):
             self.move_lines(event.key() == Qt.Key.Key_Up)
             return
+        if (
+            event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
+            and not self.extra_cursors
+            and not event.modifiers()
+            & ~(Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.KeypadModifier)
+            and self._snap_line_edge(event.key() == Qt.Key.Key_Down, event.modifiers())
+        ):
+            event.accept()
+            return
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not event.modifiers():
             self._continue_list()
             return
@@ -558,6 +568,8 @@ class MarkdownEditor(QPlainTextEdit):
             event.accept()
             return
         super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.caretPlaced.emit()
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         super().mouseMoveEvent(event)
@@ -573,6 +585,30 @@ class MarkdownEditor(QPlainTextEdit):
                 QToolTip.showText(event.globalPos(), self._link_tip(*link), self.viewport())
             return True
         return super().viewportEvent(event)
+
+    def _snap_line_edge(self, down: bool, modifiers) -> bool:
+        """Down on the last line puts the caret at the end of the line, Up on the first one
+        at its start (Qt leaves the caret where it is; a wrapped line counts visual lines,
+        so only its true edge snaps). True when the press was handled."""
+        probe = QTextCursor(self.textCursor())
+        probe.movePosition(
+            QTextCursor.MoveOperation.Down if down else QTextCursor.MoveOperation.Up,
+            QTextCursor.MoveMode.KeepAnchor
+            if modifiers & Qt.KeyboardModifier.ShiftModifier
+            else QTextCursor.MoveMode.MoveAnchor,
+        )
+        if probe.position() != self.textCursor().position():
+            return False
+        cursor = self.textCursor()
+        cursor.movePosition(
+            QTextCursor.MoveOperation.EndOfLine if down else QTextCursor.MoveOperation.StartOfLine,
+            QTextCursor.MoveMode.KeepAnchor
+            if modifiers & Qt.KeyboardModifier.ShiftModifier
+            else QTextCursor.MoveMode.MoveAnchor,
+        )
+        self.setTextCursor(cursor)
+        self.ensureCursorVisible()
+        return True
 
     def _continue_list(self) -> None:
         cursor = self.textCursor()

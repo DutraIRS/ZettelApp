@@ -42,7 +42,7 @@ from zettelapp.ui.dialogs import AlarmDialog, CardDialog, FormulaDialog, TextPro
 from zettelapp.ui.findbar import FindBar
 from zettelapp.ui.markdown_editor import MarkdownEditor, referenced_assets
 from zettelapp.ui.mindmap import MindMapView
-from zettelapp.ui.preview import NotePreview
+from zettelapp.ui.preview import NotePreview, written_block, written_index
 from zettelapp.ui.widgets import (
     FlowLayout,
     TagEditor,
@@ -263,6 +263,8 @@ class NoteEditor(QWidget):
         self.preview.hovered.connect(self.statusMessage)
         self.preview.taskToggled.connect(self._toggle_task)
         self.preview.image_actions = self._image_actions
+        self.body.caretPlaced.connect(self._center_preview_on_caret)
+        self.preview.sourceClicked.connect(self._center_text_on_source)
         size = settings.get(settings.EDITOR_FONT_SIZE)  # Options ▸ General ▸ Editor text size
         self.body.set_font_size(size)
         self.preview.set_font_size(size)
@@ -300,6 +302,13 @@ class NoteEditor(QWidget):
                 _("Build a mind map from this note's links"),
                 self.mindmap_from_links,
                 text=_("From links"),
+            )
+        )
+        mind_bar.addWidget(
+            tool_button(
+                "note",
+                _("To notes: create a note for every idea without one, linked to its parent"),
+                self.mindmap_to_notes,
             )
         )
         mind_bar.addWidget(
@@ -475,6 +484,32 @@ class NoteEditor(QWidget):
     def _refresh_preview(self) -> None:
         if self.note is not None and self.preview.isVisible():
             self.preview.show_markdown(self.body.toPlainText())
+
+    # --- the text and the preview keep each other in view --------------------------------
+
+    def _center_preview_on_caret(self) -> None:
+        """Clicking or selecting text in the text panel centers it in the reading panel."""
+        if self.mode_group.checkedId() != SPLIT:
+            return
+        index = written_index(self.body.document(), self.body.textCursor().block())
+        if index is not None:
+            self.preview.center_written_block(index)
+
+    def _center_text_on_source(self, index: int) -> None:
+        """Clicking text in the reading panel centers it in the text panel."""
+        if self.mode_group.checkedId() != SPLIT:
+            return
+        block = written_block(self.body.document(), index)
+        if block is None:
+            return
+        cursor = QTextCursor(block)
+        self.body.setTextCursor(cursor)
+        # QPlainTextEdit's layout gives no usable block rects: measure with cursorRect.
+        rect = self.body.cursorRect(cursor)
+        bar = self.body.verticalScrollBar()
+        bar.setValue(
+            max(0, bar.value() + rect.y() + rect.height() // 2 - self.body.viewport().height() // 2)
+        )
 
     def _refresh_inline_tags(self) -> None:
         if self.note is not None:
@@ -756,6 +791,28 @@ class NoteEditor(QWidget):
             return
         self.note.mindmap = data
         self._edited()
+
+    def mindmap_to_notes(self) -> None:
+        """One step from mind map to Zettelkasten: ideas become notes linked parent→child."""
+        if self.note is None or not self.note.mindmap:
+            self.statusMessage.emit(_("This note has no mind map. Add ideas first."))
+            return
+        vault = self.window.vault
+        created, root = vault.notes_from_mindmap(self.note.mindmap)
+        if created:
+            self._mindmap_changed(root)  # the notes' ids are written onto the nodes
+            self.flush()
+            self.mindmap.set_mindmap(root)
+            self.statusMessage.emit(
+                n_(
+                    "{n} note created from the mind map.",
+                    "{n} notes created from the mind map.",
+                    len(created),
+                ).format(n=len(created))
+            )
+            self.openNote.emit(created[0].id)
+        else:
+            self.statusMessage.emit(_("Every idea in this mind map already has a note."))
 
     def _export_mindmap(self, kind: str) -> None:
         if self.note is None or not self.note.mindmap:

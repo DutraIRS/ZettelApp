@@ -535,3 +535,55 @@ def test_a_picture_alone_is_not_spaced_like_a_line_of_text():
     assert '<p class="picture"><img ' in html
     assert "<p>Before.</p>" in html  # text paragraphs keep their line height
     assert "p.picture" in preview_css()
+
+
+def _press(editor, key, modifiers=None):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    QTest.keyClick(editor, key, modifiers or Qt.KeyboardModifier.NoModifier)
+
+
+def test_down_on_the_last_line_snaps_to_the_end_of_the_line(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QTextCursor
+
+    editor.setPlainText("first\nshort last line")
+    cursor = editor.textCursor()
+    cursor.movePosition(QTextCursor.MoveOperation.End)
+    cursor.movePosition(QTextCursor.MoveOperation.StartOfLine)
+    editor.setTextCursor(cursor)
+    _press(editor, Qt.Key.Key_Down)
+    assert editor.textCursor().position() == len(editor.toPlainText())
+    # midway through the document, Down still moves line by line
+    cursor = editor.textCursor()
+    cursor.setPosition(2)
+    editor.setTextCursor(cursor)
+    _press(editor, Qt.Key.Key_Down)
+    assert editor.textCursor().blockNumber() == 1
+
+
+def test_up_on_the_first_line_snaps_to_the_start_of_the_line(editor):
+    from PySide6.QtCore import Qt
+
+    editor.setPlainText("first line\nsecond")
+    cursor = editor.textCursor()
+    cursor.setPosition(6)
+    editor.setTextCursor(cursor)
+    _press(editor, Qt.Key.Key_Up)
+    assert editor.textCursor().position() == 0
+
+
+def test_shift_down_on_the_last_line_extends_to_the_line_end(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QTextCursor
+
+    editor.setPlainText("first\nshort last line")
+    cursor = editor.textCursor()
+    cursor.movePosition(QTextCursor.MoveOperation.End)
+    cursor.movePosition(QTextCursor.MoveOperation.StartOfLine)
+    editor.setTextCursor(cursor)
+    _press(editor, Qt.Key.Key_Down, Qt.KeyboardModifier.ShiftModifier)
+    cursor = editor.textCursor()
+    assert cursor.position() == len(editor.toPlainText())
+    assert cursor.selectedText() == "short last line"
