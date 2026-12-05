@@ -39,9 +39,12 @@ andere) mit seinen Standard-Grafikbibliotheken. So prüfen Sie einen Download im
 sha256sum ZettelApp-Linux-amd64.deb
 ```
 
+Die App und ihre Dokumentation sind in 11 Sprachen übersetzt; die Sprache der App ändern Sie unter *Optionen*.
+
 API-Schlüssel werden im Secret Service (GNOME Keyring oder KWallet) gespeichert; ohne Schlüsselbund
 liegen sie nur im Speicher. `zettelapp://`-Links aus Anki-Karten öffnen Notizen mit dem `.deb` ohne
-weitere Einrichtung; andere Installationen richten den Handler unter *Optionen ▸ Desktop-Integration* ein.
+weitere Einrichtung; andere Installationen richten den Handler unter *Optionen ▸ Desktop-Integration* ein. Ein Flatpak-Manifest
+und ein Snap-Rezept liegen im Repository (`packaging/`); Einträge in den Stores sind geplant.
 
 ### „Windows hat Ihren PC geschützt“
 
@@ -53,10 +56,11 @@ Die Codesignierung steht auf der [Roadmap](https://github.com/DutraIRS/ZettelApp
 ## Ihr erster Tresor
 
 Ein **Tresor** ist ein Ordner mit Ihren Notizen: einer Datenbankdatei (`zettel.db`) und einem Ordner
-`assets` für Bilder. Beim ersten Start erstellt ZettelApp einen Tresor in **Documents\ZettelApp** mit elf
+`assets` für Bilder. Beim ersten Start erstellt ZettelApp einen Tresor in **Documents\ZettelApp** (Windows) bzw.
+**~/Dokumente/ZettelApp** (Linux) mit elf
 verknüpften Startnotizen. Die Notiz *Willkommen bei ZettelApp* führt Sie durch Links, Tags, Bilder, Mindmaps,
 Lernkarten und die übrigen Funktionen der App. Optional bietet ein zehnminütiges Abenteuer dieselbe
-Einführung anhand echter Aktionen. Neue Tresore, die Sie über *Datei ▸ Neuen Tresor…* oder *Datei ▸ Tresor
+Einführung anhand echter Aktionen. Neue Tresore, die Sie über *Datei ▸ Neuer Tresor…* oder *Datei ▸ Tresor
 öffnen…* erstellen, erhalten dieselben Startinhalte. So können Sie an einem anderen Ort arbeiten, zum
 Beispiel in einem OneDrive-Ordner. Unter *Datei ▸ Zuletzt geöffnet* finden Sie die zuletzt verwendeten Tresore.
 
@@ -66,26 +70,26 @@ Notizen werden beim Tippen automatisch gespeichert. Es gibt keine Schaltfläche 
 
 ![Die Seite „Notizen“](../website/assets/screenshots/notes-light.png)
 
-Mit der **Navigationsleiste** links wechseln Sie zwischen den Seiten (Ctrl+1 bis Ctrl+6):
+Mit der **Navigationsleiste** links wechseln Sie zwischen den Seiten (Strg+1 bis Strg+6):
 
 - **Notizen**: Notizliste, Editor und Seitenleiste.
-  - Die *Liste* enthält Suche (auch Filter wie `tag:name`), Tagfilter, Sortierung und den Papierkorb.
-  - Der *Editor* enthält Titel, Tags, einen optionalen Quellenlink und Registerkarten für die **Notiz** (Markdown mit den Modi Bearbeiten, Geteilte Ansicht und Vorschau), ihre **Mindmap** und ihre **Lernkarten**.
-  - Die *Seitenleiste* zeigt **Linkvorschläge**, die **Links** der Notiz und ihre **Backlinks**.
+  - Die *Liste* enthält Suche (auch Filter wie `tag:name`), Tag-Filter, Sortierung und den Papierkorb.
+  - Der *Editor* enthält Titel, Tags, einen optionalen Quellenlink und Registerkarten für die **Notiz** (Markdown mit den Modi Bearbeiten, Geteilte Ansicht und Leseansicht), ihre **Mindmap** und ihre **Lernkarten**.
+  - Die *Seitenleiste* zeigt **Vorgeschlagene Links**, die **Links** der Notiz und ihre **Rückverweise**.
 - **Graph**: Ihre Notizen als Netzwerk in 2D oder 3D, nach Tag oder Themencluster eingefärbt.
 - **Einblicke**: Statistiken und Diagramme zu Ihrem Tresor.
-- **Wiederholen**: Wiederholungen mit verteiltem Wiederholen, Quizfragen und Anki.
+- **Lernen**: Wiederholungen mit verteiltem Wiederholen, Quizfragen und Anki.
 - **Fragen**: Stellen Sie Fragen zu Ihren Notizen mit einem KI-Anbieter Ihrer Wahl (optional).
 - **Aktivität**: was sich in Ihrem Tresor geändert hat und wer es geändert hat (Sie, ein KI-Assistent, ein
   anderes Gerät, ein Import), mit *Diesen Stapel rückgängig machen…*. Von einem Assistenten vorgeschlagene
   Änderungen warten hier auf Ihre Freigabe, ebenso Bearbeitungen, die die Synchronisierung ersetzt hat
   (siehe [MCP-Server](mcp-server.md)).
 
-Unter **Optionen** (unten in der Navigationsleiste oder über *Werkzeuge ▸ Optionen…*, Ctrl+,) finden Sie
+Unter **Optionen** (unten in der Navigationsleiste oder über *Extras ▸ Optionen…*, Strg+,) finden Sie
 Einstellungen für Design, Editor-Schriftgröße, Linkvorschläge, Linktypen, KI, MCP-Server, Anki, Zotero,
 Desktop-Integration und Sicherungen.
 
-Die App übernimmt die **helle/dunkle** Darstellung und **Akzentfarbe** des Systems. Unter *Ansicht ▸ Design*
+Die App übernimmt die **helle/dunkle** Darstellung und **Akzentfarbe** des Systems (Windows, GNOME und KDE). Unter *Ansicht ▸ Design*
 können Sie ein Design festlegen.
 
 Ändern Sie die Akzentfarbe, während die App geöffnet ist, übernimmt sie sie sofort.
@@ -95,32 +99,31 @@ können Sie eigene Farben wählen: **Primärfarbe** (Schaltflächen und andere A
 **Hervorhebungsfarbe** (markierter Text und Suchtreffer) und **Textfarbe**; *Farbe des Designs verwenden*
 stellt eine Farbe zurück.
 
-## Aktualisierungen
+## Updates
 
 Etwa vier Sekunden nach dem Start sendet ZettelApp eine HTTPS-Anfrage an
 `https://dutrairs.github.io/ZettelApp/version.json`, um die neueste Version zu ermitteln. Es werden keine
 weiteren Informationen gesendet (nur ein User-Agent `ZettelApp/<version>`). Wenn die Anfrage fehlschlägt,
 sehen Sie nichts. Ist eine neuere Version verfügbar, erscheint höchstens einmal pro Version ein kleiner
 Hinweis unten rechts. Er stiehlt nie den Fokus. **Herunterladen** öffnet die Releases-Seite im Browser,
-**✕** schließt den Hinweis und **Nicht nach Aktualisierungen suchen** schaltet die Suche aus. Sie können sie
-unter *Werkzeuge ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach Aktualisierungen suchen* wieder
+**✕** schließt den Hinweis und **Nicht nach Updates suchen** schaltet die Suche aus. Sie können sie
+unter *Extras ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach Updates suchen* wieder
 aktivieren. ZettelApp installiert niemals selbst etwas.
 
 ## Deinstallieren
 
 Deinstallieren Sie unter Windows über *Windows-Einstellungen ▸ Apps ▸ Installierte Apps ▸
-ZettelApp ▸ Deinstallieren*. Unter Linux entfernen Sie das Paket (`sudo apt remove zettelapp`, oder
-deinstallieren es in Ihrem Software-Center); Ihre Notizen und Einstellungen in `~/.config/ZettelApp`
-bleiben erhalten, wenn Sie sie nicht selbst löschen. Nach Ihrer
-Bestätigung bietet ein Dialog die nicht aktivierte Option **Auch meine ZettelApp-Einstellungen und -Daten
+ZettelApp ▸ Deinstallieren*. Nach Ihrer Bestätigung bietet ein Dialog die nicht aktivierte Option **Auch meine ZettelApp-Einstellungen und -Daten
 löschen** an. Sie entfernt Ihre Einstellungen, gespeicherten API-Schlüssel, Protokolle, den Cache und
 automatische Sicherungen (`%LOCALAPPDATA%\ZettelApp`) **sowie alle Ihre Notizen** (die Datenbank und
 Anhänge Ihrer Tresore). Lassen Sie die Option deaktiviert, um Ihre Notizen zu behalten. Bei der portablen
-Version löschen Sie deren Ordner.
+Version löschen Sie deren Ordner. Unter Linux entfernen Sie das Paket (`sudo apt remove zettelapp`, oder
+deinstallieren es in Ihrem Software-Center); Ihre Notizen und Ihre Einstellungen in `~/.config/ZettelApp`
+bleiben erhalten, wenn Sie sie nicht selbst löschen.
 
 ## Nächste Schritte
 
 - Lernen Sie die Notizsyntax unter [Notizen und Links](notes-and-links.md) kennen.
 - Lesen Sie, wie [Linkvorschläge](link-suggestions.md) funktionieren.
 - Drücken Sie jederzeit **F1**, um diese Dokumentation zu öffnen, oder lesen Sie die
-  [Tastenkombinationen](keyboard-shortcuts.md).
+  [Tastenkürzel](keyboard-shortcuts.md).

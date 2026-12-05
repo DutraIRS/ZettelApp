@@ -21,4 +21,5 @@ Categories=Office;ProjectManagement;
 MimeType=x-scheme-handler/zettelapp;
 StartupWMClass=ZettelApp
 StartupNotify=true
-Keywords=notes;zettelkasten;knowledge;links;notas;ideen; Gedanken;ノート; 메모; 笔记; ملاحظات;
+Keywords=notes;zettelkasten;knowledge;links;notas;ノート;메모;笔记;ملاحظات;
+Keywords[de]=Notizen;Zettelkasten;Wissen;Links;Ideen;Gedanken;

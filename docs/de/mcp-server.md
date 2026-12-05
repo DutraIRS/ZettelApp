@@ -30,7 +30,7 @@ beschrieben.
 
 ## Claude Desktop verbinden
 
-Öffnen Sie *Werkzeuge ▸ Optionen ▸ MCP-Server* und klicken Sie auf **Zu Claude Desktop hinzufügen…**.
+Öffnen Sie *Extras ▸ Optionen ▸ MCP-Server* und klicken Sie auf **Zu Claude Desktop hinzufügen…**.
 ZettelApp trägt sich in `%APPDATA%\Claude\claude_desktop_config.json` ein (und sichert die bisherige Datei).
 Starten Sie anschließend Claude Desktop neu. Aktivieren Sie den **MCP-Schalter** in der Statusleiste von
 ZettelApp, bevor Sie Claude Desktop starten. Wenn Sie den Schalter erst später aktivieren, verbinden Sie
@@ -79,8 +79,8 @@ Ihrem Client erneut (in Claude Code mit `/mcp`).
 Der Server öffnet Ihren Tresor **schreibgeschützt**. Die beiden Schreib-Tools werden nur angeboten, wenn
 **beide** folgenden Bedingungen erfüllt sind:
 
-1. Die Option **MCP-Clients dürfen Notizen und Links erstellen** ist unter *Optionen ▸ MCP-Server* aktiviert.
-2. Der Server wurde mit `--allow-writes` gestartet. Sobald Sie die Option aktivieren, enthält der Ausschnitt auf der Seite „Optionen“ diese Option.
+1. Die Option **MCP-Clients dürfen Notizen und Links anlegen** ist unter *Optionen ▸ MCP-Server* aktiviert.
+2. Der Server wurde mit `--allow-writes` gestartet. Sobald Sie die Option aktivieren, enthält der Ausschnitt auf der Seite „Optionen“ diesen Parameter.
 
 Die Einstellung wird bei jedem Schreibvorgang erneut geprüft; wenn Sie sie deaktivieren, wirkt das sofort.
 Wenn Sie sie aktivieren, muss der MCP-Client den Server neu starten.
@@ -89,7 +89,7 @@ Wenn Sie sie aktivieren, muss der MCP-Client den Server neu starten.
 
 Unter dieser Option ist **Deren Änderungen bis zu meiner Freigabe zurückhalten** standardmäßig aktiviert.
 Solange das so ist, ändert eine Notiz oder ein Link, die ein Assistent erstellt, noch nichts: Sie warten
-auf der Seite **Aktivität** (Ctrl+6) unter *Zur Freigabe*, und in der Statusleiste erscheint ein Zähler.
+auf der Seite **Aktivität** (Strg+6) unter *Zur Freigabe*, und in der Statusleiste erscheint ein Zähler.
 Dort sehen Sie jeden Vorschlag (eine neue Notiz so, wie sie lauten würde, einen Link mit den Titeln beider
 Notizen), gruppiert nach der Sitzung, aus der er stammt, und können:
 
