@@ -635,7 +635,7 @@ def test_evernote_10_lists_tables_and_code_blocks():
     )
     assert enml_to_markdown(enml, lambda *_: "") == (
         "- one\n- two\n  - nested\n\n1. first\n2. second\n\n- [x] done\n\n"
-        "| a | b \| c |\n| --- | --- |\n| d |  |\n\n```\nx = 1\ny = 2\n```\n\nafter"
+        "| a | b \\| c |\n| --- | --- |\n| d |  |\n\n```\nx = 1\ny = 2\n```\n\nafter"
     )
 
 
