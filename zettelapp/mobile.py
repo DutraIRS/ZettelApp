@@ -1,13 +1,16 @@
-"""Qt-free facade over the core, for the Android shell (Chaquopy calls this).
+"""Qt-free facade over the core, for the Android app (Chaquopy calls this).
 
-The Android front door is a native Kotlin/Compose screen backed by the same
-core the desktop app uses: storage, models, rendering and security. This
-module keeps the surface small and JSON-friendly (dicts, lists, str, int,
-bool), because Chaquopy maps exactly those between Python and Kotlin.
+The Android app is a native Kotlin/Compose shell over the same core the desktop app uses:
+storage, search, rendering, scheduling, the graph layout and the link suggester. Kotlin
+calls one function, :func:`call`, with a method name and JSON arguments, and gets JSON back:
+``{"ok": result}`` or ``{"error": message}``. One call crosses the JNI boundary once (asking
+a Python dict for each of its keys from Kotlin would cross it per key), and every failure
+comes back the same way, translated, instead of as an exception in Kotlin.
 
-Heavy optional features that need wheels which do not exist on Android yet
-(numpy/scikit search, onnxruntime embeddings, PySide6) stay desktop-only and
-are simply absent from this facade.
+The methods live on :class:`Session`, which holds the open vault and the caches that belong
+to it (graph layout, link suggester). The app keeps one session for its whole process; the
+tests make their own. Everything runs on the one thread the app reserves for Python, since
+SQLite connections must stay on the thread that opened them.
 """
 
 from __future__ import annotations
@@ -15,68 +18,764 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+from collections.abc import Callable
+from datetime import date
 from pathlib import Path
+from typing import Any
+from urllib.parse import quote
 
-from zettelapp import APP_NAME, __version__
-from zettelapp.core.models import Link, Note
-from zettelapp.core.storage import Vault
-from zettelapp.core.textutil import cloze_back, cloze_front
+from zettelapp import APP_NAME, __version__, i18n, settings
+from zettelapp.core.models import Flashcard, LinkType, Note
+from zettelapp.core.security import UnsafeInputError
+from zettelapp.core.storage import Vault, VaultError
+from zettelapp.core.textutil import snippet, snippet_around, strip_markdown
+from zettelapp.i18n import _
 from zettelapp.paths import documents_dir, local_data_dir
 
-_vault: Vault | None = None
-_PREF_NAME = "mobile-vault.json"
 log = logging.getLogger(__name__)
 
-
-def _pref_path() -> Path:
-    return local_data_dir() / _PREF_NAME
-
-
-def _saved_vault_path() -> Path | None:
-    try:
-        data = json.loads(_pref_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    path = data.get("vault") if isinstance(data, dict) else None
-    return Path(path) if path else None
+# The reading view (an Android WebView) loads pictures from this address; the app serves it
+# from the vault's assets folder and nothing else (androidx.webkit's WebViewAssetLoader).
+ASSET_BASE = "https://appassets.androidplatform.net/vault-assets/"
+_LEGACY_PREF = "mobile-vault.json"  # where versions before 1.5 remembered the vault
+API: dict[str, Callable[..., Any]] = {}
 
 
-def _remember_vault(folder: Path) -> None:
-    try:
-        path = _pref_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"vault": str(folder)}), encoding="utf-8")
-    except OSError:
-        pass  # a lost preference only costs the vault choice on the next start
+def api(method: Callable[..., Any]) -> Callable[..., Any]:
+    """Make a Session method callable from Kotlin by its name."""
+    API[method.__name__] = method
+    return method
 
 
-def _candidates() -> list[Path]:
-    folders = [documents_dir() / APP_NAME]
-    saved = _saved_vault_path()
-    if saved:
-        folders.insert(0, saved)
-    return folders
+class Session:
+    """The open vault and what is computed from it, for one Android process."""
 
+    def __init__(self, folder: Path | None = None) -> None:
+        self.folder = folder
+        self._vault: Vault | None = None
+        self._layouts: dict[tuple, dict[str, tuple[float, ...]]] = {}
+        self._suggester: Any = None
+        self._suggester_key: tuple | None = None
 
-def _ensure_vault() -> Vault:
-    global _vault
-    if _vault is not None:
-        return _vault
-    errors: list[str] = []
-    for folder in _candidates():
-        try:
-            fresh = not Vault.is_vault(folder)
-            _vault = Vault.open(folder, create=True)
+    # --- the vault ----------------------------------------------------------
+
+    @property
+    def vault(self) -> Vault:
+        if self._vault is None:
+            self._vault = self._open()
+        return self._vault
+
+    def _candidates(self) -> list[Path]:
+        if self.folder is not None:
+            return [self.folder]
+        folders = [documents_dir() / APP_NAME]
+        saved = settings.get(settings.LAST_VAULT, "") or _legacy_vault_choice()
+        if saved and Path(saved) not in folders:
+            folders.insert(0, Path(saved))
+        return folders
+
+    def _open(self) -> Vault:
+        errors: list[str] = []
+        for folder in self._candidates():
+            try:
+                fresh = not Vault.is_vault(folder)
+                vault = Vault.open(folder, create=True)
+            except (OSError, RuntimeError, sqlite3.Error) as exc:
+                errors.append(f"{folder}: {exc}")
+                continue
             if fresh:  # like the desktop app: only a vault being created, not an emptied one
-                _seed_new_vault(_vault)
-            _remember_vault(folder)
-            return _vault
-        except (OSError, RuntimeError, sqlite3.Error) as exc:
-            errors.append(f"{folder}: {exc}")
-    raise RuntimeError("No writable vault location found (" + "; ".join(errors) + ")")
+                seed_new_vault(vault)
+            settings.put(settings.LAST_VAULT, str(folder))
+            self.folder = folder
+            return vault
+        raise VaultError(
+            _("No writable place for the vault was found.") + " (" + "; ".join(errors) + ")"
+        )
+
+    def close(self) -> None:
+        if self._vault is not None:
+            self._vault.close()
+            self._vault = None
+        self._layouts.clear()
+        self._suggester = self._suggester_key = None
+
+    # --- start-up and preferences -------------------------------------------
+
+    @api
+    def start(self, language: str = "system", system_language: str = "en") -> dict:
+        """Load the interface language and open the vault: the app's first call."""
+        code = i18n.load(i18n.resolve(language, system_language))
+        vault = self.vault
+        return {
+            "app": APP_NAME,
+            "version": __version__,
+            "language": code,
+            "rtl": i18n.is_right_to_left(),
+            "vault": str(vault.folder),
+            "vault_name": vault.name,
+            "assets": str(vault.assets_dir),
+            "notes": vault.count_notes(),
+        }
+
+    @api
+    def status(self) -> dict:
+        vault = self._vault
+        return {
+            "app": APP_NAME,
+            "version": __version__,
+            "vault": str(vault.folder) if vault else "",
+            "notes": vault.count_notes() if vault else 0,
+        }
+
+    @api
+    def get_settings(self, keys: list[str]) -> dict:
+        return {key: settings.get(key) for key in keys}
+
+    @api
+    def put_setting(self, key: str, value: Any) -> dict:
+        settings.put(key, value)
+        if key.startswith("suggest/"):
+            self._suggester = self._suggester_key = None
+        return {"ok": True}
+
+    # --- notes --------------------------------------------------------------
+
+    def _row(self, note: Note, links: dict[str, int], cards: dict[str, int], text: str = "") -> dict:
+        return {
+            "id": note.id,
+            "title": note.display_title,
+            "snippet": snippet_around(note.body, text) if text else snippet(note.body),
+            "tags": note.tags,
+            "created": note.created,
+            "modified": note.modified,
+            "links": links.get(note.id, 0),
+            "cards": cards.get(note.id, 0),
+            "image": note.image,
+        }
+
+    def _counts(self) -> tuple[dict[str, int], dict[str, int]]:
+        links: dict[str, int] = {}
+        for link in self.vault.all_links():
+            links[link.src] = links.get(link.src, 0) + 1
+            links[link.dst] = links.get(link.dst, 0) + 1
+        return links, self.vault.card_counts()
+
+    @api
+    def list_notes(
+        self,
+        query: str = "",
+        tags: list[str] | None = None,
+        match_all: bool = False,
+        sort: str = "modified",
+        trash: bool = False,
+    ) -> list[dict]:
+        """The note list: every live note (or the trash), filtered by tags and a search.
+
+        A search ranks by relevance (full text, typo-tolerant titles and tags, the tag
+        ontology), as the desktop's search box does; otherwise *sort* orders the list.
+        """
+        vault = self.vault
+        notes = [n for n in vault.all_notes(include_deleted=trash) if n.deleted == trash]
+        if tags:
+            allowed = vault.notes_with_tags(tags, match_all=match_all)
+            notes = [n for n in notes if n.id in allowed]
+        links, cards = self._counts()
+        if query.strip():
+            from zettelapp.core.search import hybrid_search
+
+            weights = settings.search_weights()
+            weights["semantic"] = 0.0  # the language model has no Android build yet
+            ranked = hybrid_search(vault, query, notes, weights, include_deleted=trash)
+            by_id = {n.id: n for n in notes}
+            return [
+                self._row(by_id[r.note_id], links, cards, query)
+                for r in ranked
+                if r.note_id in by_id
+            ]
+        keys: dict[str, Callable[[Note], Any]] = {
+            "created": lambda n: n.created,
+            "title": lambda n: n.display_title.casefold(),
+            "links": lambda n: links.get(n.id, 0),
+        }
+        key = keys.get(sort, lambda n: n.modified or n.created)
+        notes.sort(key=key, reverse=sort != "title")
+        return [self._row(n, links, cards) for n in notes]
+
+    def _note(self, note_id: str) -> Note:
+        note = self.vault.get_note(note_id)
+        if note is None:
+            raise VaultError(_("That note no longer exists."))
+        return note
+
+    @api
+    def read_note(self, note_id: str) -> dict:
+        note = self._note(note_id)
+        return {
+            "id": note.id,
+            "title": note.title,
+            "body": note.body,
+            "tags": note.tags,
+            "manual_tags": self.vault.manual_tags(note.id),
+            "url": note.url,
+            "image": note.image,
+            "created": note.created,
+            "modified": note.modified,
+            "deleted": note.deleted,
+            "has_mindmap": bool(note.mindmap),
+        }
+
+    @api
+    def open_note(self, note_id: str) -> dict:
+        """The user opened a note: its next save starts a new edit in the journal."""
+        self.vault.end_editing_session()
+        return self.read_note(note_id)
+
+    @api
+    def save_note(
+        self,
+        note_id: str,
+        title: str,
+        body: str,
+        tags: list[str] | None = None,
+        url: str | None = None,
+    ) -> dict:
+        """Save an edit. *tags* are the tags added by hand (#tags in the text count too)."""
+        vault = self.vault
+        note = self._note(note_id)
+        same_text = note.title == title and note.body == body
+        same_url = url is None or note.url == url.strip()
+        same_tags = tags is None or sorted(tags) == sorted(vault.manual_tags(note_id))
+        if same_text and same_url and same_tags:
+            return self.read_note(note_id)  # nothing changed: keep the date as it is
+        note.title, note.body = title, body
+        if url is not None:
+            note.url = url.strip()
+        mirror = settings.get(settings.LINK_MIRROR, "") or ""
+        vault.save_note(note, manual_tags=tags, mirror=mirror)
+        return self.read_note(note_id)
+
+    @api
+    def create_note(self, title: str = "", body: str = "", tags: list[str] | None = None) -> dict:
+        note = self.vault.create_note(title=title, body=body, tags=tags or ())
+        return self.read_note(note.id)
+
+    @api
+    def duplicate_note(self, note_id: str) -> dict:
+        note = self._note(note_id)
+        title = _("{title} (copy)").format(title=note.display_title)
+        return self.read_note(self.vault.duplicate_note(note_id, title).id)
+
+    @api
+    def trash_note(self, note_id: str) -> dict:
+        self.vault.trash_note(note_id)
+        return {"ok": True}
+
+    @api
+    def restore_note(self, note_id: str) -> dict:
+        self.vault.restore_note(note_id)
+        return {"ok": True}
+
+    @api
+    def purge_note(self, note_id: str) -> dict:
+        self.vault.purge_note(note_id)
+        return {"ok": True}
+
+    @api
+    def empty_trash(self) -> dict:
+        return {"removed": self.vault.empty_trash()}
+
+    @api
+    def toggle_task(self, note_id: str, index: int) -> dict:
+        """Tick or untick the index-th checklist box in a note (tapped in the reading view)."""
+        from zettelapp.core.textutil import toggle_task
+
+        note = self._note(note_id)
+        body = toggle_task(note.body, index)
+        if body != note.body:
+            note.body = body
+            self.vault.save_note(note)
+        return self.read_note(note_id)
+
+    @api
+    def add_image(self, path: str) -> dict:
+        """Copy a picture (already copied out of its content URI by the app) into the vault."""
+        from zettelapp.core.render import ASSET_SCHEME
+
+        name = self.vault.add_image_file(path)
+        return {"name": name, "markdown": f"![]({ASSET_SCHEME}{name})"}
+
+    @api
+    def titles(self, prefix: str = "", limit: int = 30, exclude: str = "") -> list[dict]:
+        """Notes whose title starts with (then contains) *prefix*, for [[link]] completion."""
+        wanted = prefix.casefold().strip()
+        found = [
+            (i, t) for i, t in self.vault.titles().items() if wanted in t.casefold() and i != exclude
+        ]
+        found.sort(key=lambda it: (not it[1].casefold().startswith(wanted), it[1].casefold()))
+        return [{"id": i, "title": t or _("Untitled")} for i, t in found[:limit]]
+
+    # --- rendering ----------------------------------------------------------
+
+    def _renderer(self, reading: bool = False):
+        from zettelapp.core.render import NoteRenderer
+
+        vault = self.vault
+        titles = vault.titles()
+        renderer = NoteRenderer(
+            vault.resolve_title,
+            lambda i: titles.get(i) or _("Untitled"),
+            asset_href=lambda name: ASSET_BASE + quote(name),
+            link_types=vault.link_type_map(),
+            allow_new_note_links=not reading,
+            task_links=not reading,
+        )
+        renderer.set_line_breaks(settings.get(settings.PREVIEW_LINE_BREAKS))
+        return renderer
+
+    @api
+    def render(self, note_id: str = "", text: str | None = None) -> dict:
+        """A note's text as an HTML fragment for the reading view (raw HTML stays text)."""
+        from zettelapp.core.render import mindmap_to_html
+
+        note = self.vault.get_note(note_id) if note_id else None
+        body = text if text is not None else (note.body if note else "")
+        mindmap = ""
+        if note is not None and note.mindmap:
+            mindmap = mindmap_to_html(note.mindmap, lambda i: "zettel:" + i)
+        return {
+            "html": self._renderer().render(body),
+            "mindmap": mindmap,
+            "image": ASSET_BASE + quote(note.image) if note is not None and note.image else "",
+            "justify": settings.get(settings.PREVIEW_ALIGN) == "justify",
+        }
+
+    @api
+    def render_markdown(self, texts: list[str]) -> list[str]:
+        """Several snippets of Markdown (flashcards, answers) as HTML, in one call."""
+        renderer = self._renderer(reading=True)
+        return [renderer.render(text) for text in texts]
+
+    @api
+    def resolve_link(self, href: str) -> dict:
+        """Where a link tapped in the reading view leads: a note's id, or a note to create."""
+        from zettelapp.core.render import NEW_NOTE_SCHEME, NOTE_SCHEME, new_note_title
+
+        if href.startswith(NEW_NOTE_SCHEME):
+            return {"id": "", "new_title": new_note_title(href) or ""}
+        note_id = href.removeprefix(NOTE_SCHEME)
+        return {"id": note_id if self.vault.note_exists(note_id) else "", "new_title": ""}
+
+    # --- links, backlinks, flashcards and suggestions --------------------------
+
+    @api
+    def note_details(self, note_id: str) -> dict:
+        """Links, backlinks and flashcards attached to a note."""
+        vault = self.vault
+        self._note(note_id)
+        titles = vault.titles()
+        types = vault.link_type_map()
+
+        def link_dict(link, outgoing: bool) -> dict:
+            lt = types.get(link.type)
+            other = link.dst if outgoing else link.src
+            return {
+                "id": other,
+                "title": titles.get(other) or _("Untitled"),
+                "type": link.type,
+                "label": lt.label_for(outgoing) if lt else link.type,
+                "color": lt.color if lt else "#898781",
+                "from_text": link.from_text,
+                "outgoing": outgoing,
+            }
+
+        outgoing = vault.links_from(note_id)
+        # Both notes naming each other with an undirected type is one link: list it once.
+        mutual = {
+            (l.dst, l.type) for l in outgoing if l.type in types and not types[l.type].directed
+        }
+        incoming = [l for l in vault.links_to(note_id) if (l.src, l.type) not in mutual]
+        return {
+            "links": [link_dict(l, True) for l in outgoing],
+            "backlinks": [link_dict(l, False) for l in incoming],
+            "cards": [_card_dict(c) for c in vault.cards_for(note_id)],
+        }
+
+    @api
+    def add_link(self, src: str, dst: str, link_type: str = "related") -> dict:
+        return {"added": bool(self.vault.add_link(src, dst, link_type))}
+
+    @api
+    def remove_link(self, src: str, dst: str, link_type: str | None = None) -> dict:
+        self.vault.remove_link(src, dst, link_type)
+        return {"ok": True}
+
+    @api
+    def change_link_type(self, src: str, dst: str, old_type: str, new_type: str) -> dict:
+        self.vault.change_link_type(src, dst, old_type, new_type)
+        return {"ok": True}
+
+    @api
+    def reverse_link(self, src: str, dst: str, link_type: str) -> dict:
+        self.vault.reverse_link(src, dst, link_type)
+        return {"ok": True}
+
+    @api
+    def link_types(self) -> list[dict]:
+        counts: dict[str, int] = {}
+        for link in self.vault.all_links():
+            counts[link.type] = counts.get(link.type, 0) + 1
+        return [_type_dict(lt, counts.get(lt.id, 0)) for lt in self.vault.link_types()]
+
+    @api
+    def save_link_type(
+        self,
+        type_id: str,
+        label: str,
+        inverse_label: str,
+        color: str,
+        directed: bool,
+        line_style: str = "solid",
+        arrow: str = "triangle",
+    ) -> dict:
+        existing = self.vault.link_type_map().get(type_id)
+        lt = LinkType(
+            id=type_id,
+            label=label.strip(),
+            inverse_label=inverse_label.strip() or label.strip(),
+            color=color,
+            directed=directed,
+            builtin=existing.builtin if existing else False,
+            line_style=line_style,
+            arrow=arrow,
+            start_arrow=existing.start_arrow if existing else "none",
+        )
+        return _type_dict(self.vault.save_link_type(lt), 0)
+
+    @api
+    def delete_link_type(self, type_id: str) -> dict:
+        self.vault.delete_link_type(type_id)
+        return {"ok": True}
+
+    def _link_suggester(self):
+        from zettelapp.core.suggest import LinkSuggester, NoteData
+
+        vault = self.vault
+        key = (vault.generation, settings.get(settings.SUGGEST_PRIOR))
+        if self._suggester is None or self._suggester_key != key:
+            suggester = LinkSuggester(prior_strength=settings.get(settings.SUGGEST_PRIOR))
+            corpus = [NoteData(n.id, n.title, n.body, frozenset(n.tags)) for n in vault.all_notes()]
+            links = [(l.src, l.dst) for l in vault.all_links()]
+            suggester.rebuild(corpus, links, vault.feedback())
+            self._suggester, self._suggester_key = suggester, key
+        return self._suggester
+
+    @api
+    def suggestions(self, note_id: str) -> list[dict]:
+        """Notes worth linking to this one, and why (the suggester that learns from you)."""
+        from zettelapp.core.suggest import NoteData
+
+        if not settings.get(settings.SUGGEST_ENABLED):
+            return []
+        note = self._note(note_id)
+        found = self._link_suggester().suggest(
+            NoteData(note.id, note.title, note.body, frozenset(note.tags)),
+            limit=settings.get(settings.SUGGEST_LIMIT),
+            min_probability=settings.get(settings.SUGGEST_MIN_PROB),
+        )
+        titles = self.vault.titles()
+        return [
+            {
+                "id": s.note_id,
+                "title": titles.get(s.note_id) or _("Untitled"),
+                "probability": round(float(s.probability), 3),
+                "reasons": [_(label) for label, weight in s.contributions if weight > 0][:3],
+            }
+            for s in found
+            if s.note_id in titles
+        ]
+
+    @api
+    def suggestion_feedback(
+        self, src: str, dst: str, accepted: bool, link_type: str = "related"
+    ) -> dict:
+        """Accept (link the notes) or dismiss a suggestion; the suggester learns from both."""
+        if accepted:
+            self.vault.add_link(src, dst, link_type)
+        self.vault.record_feedback(src, dst, 1 if accepted else 0)
+        return {"ok": True}
+
+    # --- tags ---------------------------------------------------------------
+
+    @api
+    def tags(self) -> list[dict]:
+        """Every tag or ontology concept, with how many notes a filter on it shows."""
+        return [{"tag": t, "count": n} for t, n in self.vault.tag_filter_counts()]
+
+    @api
+    def tag_relationships(self) -> list[dict]:
+        return [
+            {"source": r.source, "target": r.target, "type": r.relation_type}
+            for r in self.vault.tag_relationships()
+        ]
+
+    @api
+    def add_tag_relationship(self, source: str, target: str, relation_type: str) -> dict:
+        r = self.vault.add_tag_relationship(source, target, relation_type)
+        return {"source": r.source, "target": r.target, "type": r.relation_type}
+
+    @api
+    def remove_tag_relationship(self, source: str, target: str, relation_type: str) -> dict:
+        self.vault.remove_tag_relationship(source, target, relation_type)
+        return {"ok": True}
+
+    # --- graph --------------------------------------------------------------
+
+    @api
+    def graph(self, center: str = "", depth: int = 2, hidden_types: list[str] | None = None) -> dict:
+        """Notes and links laid out by the desktop's force-directed layout, with x and y
+        from 0 to 1; with *center*, only the notes within *depth* links of it (a local
+        graph). The layout is kept until the vault changes, so opening it again is instant."""
+        from zettelapp.core.graph import force_layout, hop_distances, merge_reciprocal
+
+        vault = self.vault
+        types = vault.link_type_map()
+        hidden = set(hidden_types or ())
+        notes = {n.id: n for n in vault.all_notes()}
+        undirected = {t for t, lt in types.items() if not lt.directed}
+        links = [
+            l
+            for l in merge_reciprocal(vault.all_links(), undirected)
+            if l.type not in hidden and l.src in notes and l.dst in notes
+        ]
+        ids = list(notes)
+        depth = max(1, min(depth, 4))
+        if center in notes:
+            near = hop_distances([center], links, depth)
+            ids = [i for i in ids if i in near]
+            links = [l for l in links if l.src in near and l.dst in near]
+        key = (vault.generation, center, depth, tuple(sorted(hidden)))
+        positions = self._layouts.get(key)
+        if positions is None:
+            groups = {i: (notes[i].tags[0] if notes[i].tags else "") for i in ids}
+            positions = _unit_box(
+                force_layout(ids, [(l.src, l.dst) for l in links], groups=groups, group_strength=0.3)
+            )
+            self._layouts = {key: positions}  # the latest layout is the one worth keeping
+        degree: dict[str, int] = {}
+        for l in links:
+            degree[l.src] = degree.get(l.src, 0) + 1
+            degree[l.dst] = degree.get(l.dst, 0) + 1
+        return {
+            "nodes": [
+                {
+                    "id": i,
+                    "title": notes[i].display_title,
+                    "tags": notes[i].tags,
+                    "x": round(positions[i][0], 4),
+                    "y": round(positions[i][1], 4),
+                    "degree": degree.get(i, 0),
+                }
+                for i in ids
+                if i in positions
+            ],
+            "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
+            "types": [_type_dict(lt, 0) for lt in types.values()],
+        }
+
+    # --- review and quizzes -------------------------------------------------
+
+    @api
+    def review_home(self) -> dict:
+        from zettelapp.core.quiz import MODES
+
+        vault = self.vault
+        return {
+            "due": len(vault.due_cards()),
+            "total": sum(vault.card_counts().values()),
+            "notes": vault.count_notes(),
+            "modes": [{"id": k, "label": _(v)} for k, v in MODES.items()],
+        }
+
+    @api
+    def start_quiz(
+        self,
+        mode: str = "flashcards",
+        count: int = 20,
+        note_ids: list[str] | None = None,
+        due_only: bool = True,
+    ) -> list[dict]:
+        """Questions for a session: the cards due today (flashcards), every card of some
+        notes (*due_only* False), or a quiz."""
+        from zettelapp.core.quiz import build_quiz
+
+        vault = self.vault
+        wanted = set(note_ids) if note_ids else None
+        notes = {n.id: n for n in vault.all_notes() if wanted is None or n.id in wanted}
+        if mode == "flashcards":
+            cards = vault.due_cards(note_ids=wanted) if due_only else vault.cards_for_notes(wanted)
+            questions = build_quiz("flashcards", notes, cards, count=500)
+        else:
+            questions = build_quiz(mode, notes, vault.cards_for_notes(wanted), count=count)
+        renderer = self._renderer(reading=True)
+        return [
+            {
+                "kind": q.kind,
+                "prompt": renderer.render(q.prompt),
+                "answer": renderer.render(q.answer),
+                "answer_text": strip_markdown(q.answer),
+                "note_id": q.note_id,
+                "note_title": q.note_title,
+                "card_id": q.card_id,
+                "choices": [strip_markdown(c) for c in q.choices],
+                "correct": q.correct,
+                "in_place": q.in_place,
+                "intervals": self._intervals(q.card_id) if q.card_id is not None else {},
+            }
+            for q in questions
+        ]
+
+    def _intervals(self, card_id: int) -> dict[str, int]:
+        """Days until the card comes back, for each answer button."""
+        from zettelapp.core.quiz import GRADES, schedule
+
+        state = self.vault.review_state(card_id)
+        return {grade: schedule(state, grade).interval for grade in GRADES}
+
+    @api
+    def grade_card(self, card_id: int, grade: str) -> dict:
+        """Record a review with the desktop's SM-2 schedule: again, hard, good or easy."""
+        from zettelapp.core.quiz import GRADES, schedule
+
+        if grade not in GRADES:
+            raise UnsafeInputError(f"Unknown grade: {grade}")
+        state = schedule(self.vault.review_state(card_id), grade)
+        self.vault.save_review(state)
+        return {"interval": state.interval, "due": state.due}
+
+    @api
+    def check_typed(self, given: str, expected: str) -> dict:
+        from zettelapp.core.quiz import grade_typed
+
+        score, verdict = grade_typed(given, expected)
+        return {"score": round(float(score), 3), "verdict": verdict}
+
+    @api
+    def save_card(
+        self, note_id: str, front: str, back: str = "", card_id: int | None = None
+    ) -> dict:
+        card = Flashcard(card_id, note_id, front.strip(), back.strip())
+        return _card_dict(self.vault.save_card(card))
+
+    @api
+    def delete_card(self, card_id: int) -> dict:
+        self.vault.delete_card(card_id)
+        return {"ok": True}
+
+    # --- insights -----------------------------------------------------------
+
+    @api
+    def insights(self) -> dict:
+        vault = self.vault
+        notes = vault.all_notes()
+        links = vault.all_links()
+        tags = vault.all_tags()
+        linked = {l.src for l in links} | {l.dst for l in links}
+        today = date.today()
+        months = []
+        for back in range(11, -1, -1):
+            year, month = divmod(today.year * 12 + today.month - 1 - back, 12)
+            prefix = f"{year:04d}-{month + 1:02d}"
+            count = sum(1 for n in notes if (n.created or "").startswith(prefix))
+            months.append({"month": prefix, "count": count})
+        types = vault.link_type_map()
+        by_type: dict[str, int] = {}
+        degree: dict[str, int] = {}
+        for l in links:
+            by_type[l.type] = by_type.get(l.type, 0) + 1
+            degree[l.src] = degree.get(l.src, 0) + 1
+            degree[l.dst] = degree.get(l.dst, 0) + 1
+        titles = {n.id: n.display_title for n in notes}
+        hubs = sorted((i for i in degree if i in titles), key=lambda i: -degree[i])[:5]
+        orphans = sorted(
+            (n for n in notes if n.id not in linked), key=lambda n: n.modified, reverse=True
+        )
+        return {
+            "notes": len(notes),
+            "links": len(links),
+            "tags": len(tags),
+            "unlinked": len(orphans),
+            "cards": sum(vault.card_counts().values()),
+            "due": len(vault.due_cards()),
+            "words": sum(len(n.body.split()) for n in notes),
+            "months": months,
+            "top_tags": [
+                {"tag": t, "count": c} for t, c in sorted(tags, key=lambda tc: -tc[1])[:8]
+            ],
+            "links_by_type": [
+                {
+                    "type": t,
+                    "label": types[t].label if t in types else t,
+                    "color": types[t].color if t in types else "#898781",
+                    "count": c,
+                }
+                for t, c in sorted(by_type.items(), key=lambda kv: -kv[1])
+            ],
+            "hubs": [{"id": i, "title": titles[i], "count": degree[i]} for i in hubs],
+            "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
+        }
 
 
-def _seed_new_vault(vault: Vault) -> None:
+def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float, float]]:
+    """A layout scaled into the box 0..1 on both axes, keeping its proportions and centred."""
+    if not positions:
+        return {}
+    xs = [p[0] for p in positions.values()]
+    ys = [p[1] for p in positions.values()]
+    span = max(max(xs) - min(xs), max(ys) - min(ys)) or 1.0
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    return {
+        node: (0.5 + (p[0] - cx) / span, 0.5 + (p[1] - cy) / span)
+        for node, p in positions.items()
+    }
+
+
+def _card_dict(card: Flashcard) -> dict:
+    from zettelapp.core.textutil import cloze_back, cloze_front
+
+    cloze = card.kind == "cloze"
+    return {
+        "id": card.id,
+        # A cloze shows its blanks on the front and the filled-in text on the back.
+        "front": cloze_front(card.front) if cloze else card.front,
+        "back": cloze_back(card.front) if cloze else card.back,
+        "kind": card.kind,
+        "from_text": card.source == "inline",
+    }
+
+
+def _type_dict(lt: LinkType, count: int) -> dict:
+    return {
+        "id": lt.id,
+        "label": lt.label,
+        "inverse_label": lt.inverse_label,
+        "color": lt.color,
+        "directed": lt.directed,
+        "builtin": lt.builtin,
+        "line_style": lt.line_style,
+        "arrow": lt.arrow,
+        "count": count,
+    }
+
+
+def _legacy_vault_choice() -> str:
+    try:
+        data = json.loads((local_data_dir() / _LEGACY_PREF).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return str(data.get("vault") or "") if isinstance(data, dict) else ""
+
+
+def seed_new_vault(vault: Vault) -> None:
     """Fill a new vault with the starter notes, in the interface language."""
     try:
         from zettelapp.core.starter import create_starter_notes
@@ -86,334 +785,39 @@ def _seed_new_vault(vault: Vault) -> None:
         log.exception("Could not write the starter notes")
 
 
-def open_default_vault() -> dict:
-    """Open (creating if needed) the default or last-used vault. JSON-friendly."""
-    vault = _ensure_vault()
-    return {"path": str(vault.folder), "notes": vault.count_notes()}
+# --- the entry point Kotlin calls --------------------------------------------
+
+_session: Session | None = None
 
 
-def _summary(note: Note) -> dict:
-    return {
-        "id": note.id,
-        "title": note.title,
-        "modified": note.modified,
-        "tags": note.tags,
-    }
+def session() -> Session:
+    global _session
+    if _session is None:
+        _session = Session()
+    return _session
 
 
-def list_notes(limit: int = 500) -> list[dict]:
-    """Most recently modified notes, for the list screen."""
-    notes = [n for n in _ensure_vault().all_notes() if not n.deleted]
-    notes.sort(key=lambda n: n.modified or n.created, reverse=True)
-    return [_summary(n) for n in notes[: max(1, limit)]]
+def call(method: str, args: str = "") -> str:
+    """Run a Session method by name with JSON arguments; JSON back, never an exception."""
+    try:
+        target = API.get(method)
+        if target is None:
+            raise LookupError(f"No such method: {method}")
+        params = json.loads(args) if args else {}
+        return json.dumps({"ok": target(session(), **params)}, ensure_ascii=False)
+    except (VaultError, UnsafeInputError) as exc:
+        return json.dumps({"error": str(exc)}, ensure_ascii=False)
+    except Exception as exc:
+        if type(exc).__name__ == "LLMError":  # core.llm's, imported only when it is used
+            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+        log.exception("Android call %s failed", method)
+        message = _("Something went wrong: {error}").format(error=f"{type(exc).__name__}: {exc}")
+        return json.dumps({"error": message, "bug": True}, ensure_ascii=False)
 
 
-def read_note(note_id: str) -> dict:
-    note = _ensure_vault().get_note(note_id)
-    if note is None:
-        return {"error": "not_found", "id": note_id}
-    return {
-        "id": note.id,
-        "title": note.title,
-        "body": note.body,
-        "tags": note.tags,
-        "url": note.url,
-        "created": note.created,
-        "modified": note.modified,
-    }
-
-
-def save_note(note_id: str, title: str, body: str, tags: list[str] | None = None) -> dict:
-    vault = _ensure_vault()
-    note = vault.get_note(note_id)
-    if note is None:
-        return {"error": "not_found", "id": note_id}
-    note.title = title
-    note.body = body
-    if tags is not None:
-        saved = vault.save_note(note, manual_tags=tags)
-    else:
-        saved = vault.save_note(note)
-    return _summary(saved)
-
-
-def create_note(title: str = "", body: str = "") -> dict:
-    note = _ensure_vault().create_note(title=title, body=body)
-    return _summary(note)
-
-
-def trash_note(note_id: str) -> dict:
-    _ensure_vault().trash_note(note_id)
-    return {"ok": True}
-
-
-def trashed_notes() -> list[dict]:
-    """Notes in the trash, for a trash screen."""
-    notes = [n for n in _ensure_vault().all_notes(include_deleted=True) if n.deleted]
-    notes.sort(key=lambda n: n.modified or n.created, reverse=True)
-    return [_summary(n) for n in notes]
-
-
-def restore_note(note_id: str) -> dict:
-    _ensure_vault().restore_note(note_id)
-    return {"ok": True}
-
-
-def empty_trash() -> dict:
-    removed = _ensure_vault().empty_trash()
-    return {"removed": removed}
-
-
-def search_notes(query: str) -> list[dict]:
-    """Notes matching a query (supports `tag:name` filters), for search-as-you-type."""
-    vault = _ensure_vault()
-    if not query.strip():
-        return list_notes()
-    ids = vault.search(query)
-    found = vault.notes_by_ids(ids)
-    found.sort(key=lambda n: n.modified or n.created, reverse=True)
-    return [_summary(n) for n in found]
-
-
-def all_tags() -> list[dict]:
-    return [{"tag": tag, "count": count} for tag, count in _ensure_vault().all_tags()]
-
-
-def note_details(note_id: str) -> dict:
-    """Links, backlinks and flashcards attached to a note. JSON-friendly."""
-    vault = _ensure_vault()
-    note = vault.get_note(note_id)
-    if note is None:
-        return {"error": "not_found", "id": note_id}
-    titles = vault.titles()
-    type_map = {lt.id: lt for lt in vault.link_types()}
-
-    def link_dict(link, outgoing: bool) -> dict:
-        lt = type_map.get(link.type)
-        other = link.dst if outgoing else link.src
-        return {
-            "id": other,
-            "title": titles.get(other, other),
-            "type": link.type,
-            "label": lt.label_for(outgoing) if lt else link.type,
-            "color": lt.color if lt else "#898781",
-        }
-
-    cards = vault.cards_for(note_id)
-    outgoing = vault.links_from(note_id)
-    # Both notes naming each other with an undirected type is one link: list it once.
-    mutual = {
-        (l.dst, l.type) for l in outgoing if l.type in type_map and not type_map[l.type].directed
-    }
-    incoming = [l for l in vault.links_to(note_id) if (l.src, l.type) not in mutual]
-    return {
-        "links": [link_dict(l, True) for l in outgoing],
-        "backlinks": [link_dict(l, False) for l in incoming],
-        "cards": [{"id": c.id, "front": c.front, "back": c.back} for c in cards],
-    }
-
-
-def add_link(src: str, dst: str, link_type: str = "related") -> dict:
-    _ensure_vault().add_link(src, dst, link_type)
-    return {"ok": True}
-
-
-def remove_link(src: str, dst: str, link_type: str | None = None) -> dict:
-    _ensure_vault().remove_link(src, dst, link_type)
-    return {"ok": True}
-
-
-def link_types() -> list[dict]:
-    return [
-        {
-            "id": lt.id,
-            "label": lt.label,
-            "color": lt.color,
-            "directed": lt.directed,
-        }
-        for lt in _ensure_vault().link_types()
-    ]
-
-
-def insights() -> dict:
-    """Stats for the Insights dashboard. JSON-friendly."""
-    from datetime import date
-
-    vault = _ensure_vault()
-    notes = [n for n in vault.all_notes() if not n.deleted]
-    links = vault.all_links()
-    tags = vault.all_tags()
-    card_total = sum(vault.card_counts().values())
-    due_count = len(vault.due_cards())
-    linked_ids = set()
-    for l in links:
-        linked_ids.add(l.src)
-        linked_ids.add(l.dst)
-    unlinked = sum(1 for n in notes if n.id not in linked_ids)
-
-    today = date.today()
-    months: list[dict] = []
-    for back in range(11, -1, -1):
-        m = today.month - back
-        y = today.year
-        while m <= 0:
-            m += 12
-            y -= 1
-        label = date(y, m, 1).strftime("%b")
-        count = sum(1 for n in notes if (n.created or "")[:7] == f"{y:04d}-{m:02d}")
-        months.append({"label": label, "count": count})
-
-    type_counts: dict[str, int] = {}
-    for l in links:
-        type_counts[l.type] = type_counts.get(l.type, 0) + 1
-    type_map = {lt.id: lt for lt in vault.link_types()}
-    by_type = [
-        {
-            "type": t,
-            "label": type_map[t].label if t in type_map else t,
-            "color": type_map[t].color if t in type_map else "#898781",
-            "count": c,
-        }
-        for t, c in sorted(type_counts.items(), key=lambda kv: -kv[1])
-    ]
-
-    return {
-        "notes": len(notes),
-        "links": len(links),
-        "tags": len(tags),
-        "unlinked": unlinked,
-        "cards": card_total,
-        "due": due_count,
-        "months": months,
-        "top_tags": [{"tag": t, "count": c} for t, c in tags[:9]],
-        "links_by_type": by_type,
-    }
-
-
-def review_deck() -> dict:
-    """Cards due for review today, with their note titles."""
-    vault = _ensure_vault()
-    titles = vault.titles()
-    due = vault.due_cards()
-    return {
-        "due": len(due),
-        "total": sum(vault.card_counts().values()),
-        "cards": [
-            {
-                "id": c.id,
-                "note_id": c.note_id,
-                "note_title": titles.get(c.note_id, c.note_id),
-                # A cloze shows its blanks on the front and the filled-in text on the back
-                # (plain text: the review screen doesn't render Markdown).
-                "front": cloze_front(c.front) if c.kind == "cloze" else c.front,
-                "back": cloze_back(c.front) if c.kind == "cloze" else c.back,
-                "kind": c.kind,
-            }
-            for c in due
-        ],
-    }
-
-
-def grade_card(card_id: int, grade: int) -> dict:
-    """Record a review; grade: 0 = again, 1 = good, 2 = easy. Simple SM-2 style."""
-    from datetime import date, timedelta
-
-    vault = _ensure_vault()
-    state = vault.review_state(card_id)
-    state.reps += 1
-    if grade == 0:
-        state.lapses += 1
-        state.ease = max(1.3, state.ease - 0.2)
-        state.interval = 1
-    else:
-        if state.interval == 0:
-            state.interval = 1 if grade == 1 else 3
-        elif state.interval == 1:
-            state.interval = 6
-        else:
-            state.interval = round(state.interval * state.ease)
-            if grade == 2:
-                state.interval = round(state.interval * 1.3)
-        state.ease = min(3.0, state.ease + 0.1)
-    state.due = (date.today() + timedelta(days=state.interval)).isoformat()
-    vault.save_review(state)
-    return {"interval": state.interval, "due": state.due}
-
-
-def status() -> dict:
-    vault = _vault
-    return {
-        "app": APP_NAME,
-        "version": __version__,
-        "vault": str(vault.folder) if vault else "",
-        "notes": vault.count_notes() if vault else 0,
-    }
-
-
-def close_vault() -> None:
-    """Release the vault (called when the shell pauses or for tests)."""
-    global _vault
-    if _vault is not None:
-        _vault.close()
-        _vault = None
-
-
-def get_graph() -> dict:
-    vault = _ensure_vault()
-    notes = [
-        {"id": n.id, "title": n.title, "tags": n.tags} for n in vault.all_notes() if not n.deleted
-    ]
-    undirected = {lt.id for lt in vault.link_types() if not lt.directed}
-    edges = [
-        {"src": l.src, "dst": l.dst, "type": l.type}
-        for l in _merge_reciprocal(vault.all_links(), undirected)
-    ]
-    return {"notes": notes, "edges": edges}
-
-
-def _merge_reciprocal(links: list[Link], undirected: set[str]) -> list[Link]:
-    """Each undirected link once (core.graph has the same, but imports numpy)."""
-    seen: set[tuple[str, frozenset[str]]] = set()
-    out = []
-    for link in links:
-        key = (link.type, frozenset((link.src, link.dst)))
-        if link.type in undirected:
-            if key in seen:
-                continue
-            seen.add(key)
-        out.append(link)
-    return out
-
-
-def get_quest_info() -> dict:
-    return {
-        "title": "The Lost Prince of the Archive",
-        "description": "An optional adventure that teaches ZettelApp. Explore notes, links, tags, and the knowledge graph.",
-        "chapters": [
-            {
-                "num": 1,
-                "title": "Welcome to ZettelApp",
-                "clue": "Open the Welcome note and follow the first link.",
-            },
-            {
-                "num": 2,
-                "title": "One idea per note",
-                "clue": "Create a new atomic note about your own idea.",
-            },
-            {
-                "num": 3,
-                "title": "Link with a reason",
-                "clue": "Write a typed link connecting your notes.",
-            },
-            {
-                "num": 4,
-                "title": "Tags gather notes",
-                "clue": "Add a tag like #idea to group your notes.",
-            },
-            {
-                "num": 5,
-                "title": "The graph and Insights",
-                "clue": "Explore the knowledge graph view.",
-            },
-        ],
-    }
+def close() -> None:
+    """Release the vault (the process is ending, or a test is done)."""
+    global _session
+    if _session is not None:
+        _session.close()
+        _session = None

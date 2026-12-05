@@ -1,4 +1,4 @@
-"""Tests for the Qt-free mobile facade used by the Android shell."""
+"""Tests for the Qt-free facade the Android app calls (zettelapp.mobile)."""
 
 from __future__ import annotations
 
@@ -7,20 +7,21 @@ from pathlib import Path
 
 import pytest
 
-from zettelapp import androidintegration, mobile, paths
+from zettelapp import androidintegration, mobile, paths, settings
+from zettelapp.mobile import Session
 
 
 @pytest.fixture()
-def private_dirs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    """Keep every facade location inside tmp: shell dirs + Documents override."""
-    base, cache = tmp_path / "files", tmp_path / "cache"
-    monkeypatch.setattr(paths, "_ANDROID_BASE", base)
-    monkeypatch.setattr(paths, "_ANDROID_CACHE", cache)
-    monkeypatch.setattr(mobile, "documents_dir", lambda: base / "Documents")
-    monkeypatch.setattr(mobile, "local_data_dir", lambda: base)
-    monkeypatch.setattr(mobile, "_seed_new_vault", lambda vault: None)  # an empty vault
-    yield base, cache
-    mobile.close_vault()
+def s(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """A session on an empty vault in tmp (no starter notes)."""
+    monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
+    session = Session(tmp_path / "vault")
+    yield session
+    session.close()
+
+
+def call(method: str, **args) -> dict:
+    return json.loads(mobile.call(method, json.dumps(args)))
 
 
 def test_bootstrap_registers_dirs_and_activity(
@@ -33,77 +34,201 @@ def test_bootstrap_registers_dirs_and_activity(
 
     monkeypatch.setattr(paths, "set_android_dirs", fake_set_dirs)
     androidintegration.bootstrap(str(tmp_path / "f"), str(tmp_path / "c"), activity="act")
-    assert seen["base"] == str(tmp_path / "f")
-    assert seen["cache"] == str(tmp_path / "c")
+    assert seen == {"base": str(tmp_path / "f"), "cache": str(tmp_path / "c")}
     assert androidintegration._activity == "act"
     androidintegration.set_activity(None)
 
 
-def test_open_vault_creates_and_persists_choice(private_dirs) -> None:
-    base, _cache = private_dirs
-    opened = mobile.open_default_vault()
-    assert opened["notes"] == 0
-    # Documents on the private base is not mounted, so the vault is app-private.
-    assert str(base) in opened["path"]
-    # The choice is remembered for the next start.
-    saved = json.loads((base / "mobile-vault.json").read_text())
-    assert saved["vault"] == opened["path"]
+def test_call_returns_json_results_and_translated_errors(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
+    monkeypatch.setattr(mobile, "_session", Session(tmp_path / "v"))
+    try:
+        started = call("start", language="en")
+        assert started["ok"]["notes"] == 0 and started["ok"]["language"] == "en"
+        created = call("create_note", title="Één", body="text")["ok"]
+        assert call("read_note", note_id=created["id"])["ok"]["title"] == "Één"
+        assert call("read_note", note_id="20000101000000")["error"] == "That note no longer exists."
+        unknown = call("no_such_method")
+        assert unknown["bug"] is True and "no_such_method" in unknown["error"]
+        bad_args = call("read_note", wrong="x")
+        assert bad_args["bug"] is True
+    finally:
+        mobile.close()
 
 
-def test_note_round_trip(private_dirs) -> None:
-    created = mobile.create_note("First", "# Hello\n\nBody text.")
-    assert created["title"] == "First"
-
-    notes = mobile.list_notes()
-    assert [n["id"] for n in notes] == [created["id"]]
-
-    saved = mobile.save_note(created["id"], "First (edited)", "Updated.")
-    assert saved["title"] == "First (edited)"
-
-    note = mobile.read_note(created["id"])
-    assert note["body"] == "Updated."
-    assert "error" not in note
-
-    assert mobile.read_note("no-such-id")["error"] == "not_found"
-    assert mobile.save_note("no-such-id", "t", "b")["error"] == "not_found"
-
-    status = mobile.status()
-    assert status["notes"] == 1
-    assert status["app"] == "ZettelApp"
-
-
-def test_list_notes_orders_by_recency(private_dirs) -> None:
-    first = mobile.create_note("First")
-    second = mobile.create_note("Second")
-    # created first → older; save it last to make it the most recent
-    mobile.save_note(first["id"], "First", "touched later")
-    mobile.save_note(second["id"], "Second", "")
-    mobile.save_note(first["id"], "First", "touched last")
-    titles = [n["title"] for n in mobile.list_notes()]
-    assert titles == ["First", "Second"]
-
-
-def test_a_new_vault_gets_the_starter_notes_once(private_dirs, monkeypatch) -> None:
+def test_the_first_vault_is_remembered_and_seeded_once(monkeypatch, tmp_path) -> None:
     from zettelapp.core.starter import create_starter_notes
 
-    monkeypatch.setattr(mobile, "_seed_new_vault", create_starter_notes)
-    notes = mobile.list_notes()
-    assert len(notes) > 5
-    for note in notes:
-        mobile.trash_note(note["id"])
-    mobile.empty_trash()
-    mobile.close_vault()
-    assert mobile.list_notes() == []  # an emptied vault stays empty on the next start
+    monkeypatch.setattr(mobile, "documents_dir", lambda: tmp_path / "Documents")
+    monkeypatch.setattr(mobile, "seed_new_vault", create_starter_notes)
+    first = Session()
+    assert len(first.list_notes()) > 5
+    folder = first.folder
+    assert settings.get(settings.LAST_VAULT) == str(folder)
+    for row in first.list_notes():
+        first.trash_note(row["id"])
+    first.empty_trash()
+    first.close()
+    again = Session()
+    assert again.list_notes() == []  # an emptied vault stays empty on the next start
+    assert again.folder == folder
+    again.close()
 
 
-def test_graph_and_details_show_a_mutual_link_once_and_clozes_have_blanks(private_dirs) -> None:
-    a = mobile.create_note("A", "[[B]]")
-    b = mobile.create_note("B", "related::[[A]]\n\n{{c1::Paris}} is the capital of France.")
-    mobile.save_note(a["id"], "A", "[[B]]")  # resolve the link now that B exists
-    graph = mobile.get_graph()
-    assert len(graph["edges"]) == 1
-    details = mobile.note_details(a["id"])
+def test_a_vault_chosen_by_an_older_version_is_found(monkeypatch, tmp_path) -> None:
+    old = tmp_path / "old-vault"
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "mobile-vault.json").write_text(json.dumps({"vault": str(old)}), encoding="utf-8")
+    monkeypatch.setattr(mobile, "local_data_dir", lambda: data)
+    monkeypatch.setattr(mobile, "documents_dir", lambda: tmp_path / "Documents")
+    monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
+    session = Session()
+    session.list_notes()
+    assert session.folder == old
+    session.close()
+
+
+def test_notes_round_trip_and_an_unchanged_save_keeps_the_date(s: Session) -> None:
+    created = s.create_note("First", "# Hello\n\nBody text.", tags=["idea"])
+    assert created["title"] == "First" and created["tags"] == ["idea"]
+    saved = s.save_note(created["id"], "First (edited)", "Updated #topic", tags=["idea"])
+    assert saved["title"] == "First (edited)"
+    assert sorted(saved["tags"]) == ["idea", "topic"] and saved["manual_tags"] == ["idea"]
+    again = s.save_note(created["id"], "First (edited)", "Updated #topic", tags=["idea"])
+    assert again["modified"] == saved["modified"]
+    copy = s.duplicate_note(created["id"])
+    assert copy["title"] == "First (edited) (copy)" and copy["id"] != created["id"]
+
+
+def test_the_list_sorts_filters_by_tag_and_searches_with_typos(s: Session) -> None:
+    b = s.create_note("Bayesian inference", "Priors and posteriors.", tags=["statistics"])
+    q = s.create_note("Quantum mechanics", "Waves.", tags=["physics"])
+    s.save_note(b["id"], "Bayesian inference", "Priors and posteriors, touched.")
+    assert [r["title"] for r in s.list_notes()] == ["Bayesian inference", "Quantum mechanics"]
+    assert [r["title"] for r in s.list_notes(sort="title")][0] == "Bayesian inference"
+    assert [r["id"] for r in s.list_notes(tags=["physics"])] == [q["id"]]
+    assert [r["id"] for r in s.list_notes(query="Bayesan infrence")] == [b["id"]]
+    found = s.list_notes(query="posteriors")
+    assert found[0]["id"] == b["id"] and "posteriors" in found[0]["snippet"]
+
+
+def test_trash_restore_and_purge(s: Session) -> None:
+    note = s.create_note("Gone soon")
+    s.trash_note(note["id"])
+    assert s.list_notes() == [] and [r["id"] for r in s.list_notes(trash=True)] == [note["id"]]
+    s.restore_note(note["id"])
+    assert [r["id"] for r in s.list_notes()] == [note["id"]]
+    s.trash_note(note["id"])
+    s.purge_note(note["id"])
+    assert s.list_notes(trash=True) == []
+
+
+def test_a_mutual_link_is_listed_once_and_clozes_have_blanks(s: Session) -> None:
+    a = s.create_note("A", "[[B]]")
+    b = s.create_note("B", "related::[[A]]\n\n{{c1::Paris}} is the capital of France.")
+    s.save_note(a["id"], "A", "[[B]] again")  # resolve the link now that B exists
+    details = s.note_details(a["id"])
     assert [l["id"] for l in details["links"]] == [b["id"]] and details["backlinks"] == []
-    card = mobile.review_deck()["cards"][0]
+    assert details["links"][0]["from_text"] is True
+    card = s.note_details(b["id"])["cards"][0]
     assert card["front"] == "[…] is the capital of France."
     assert card["back"] == "Paris is the capital of France."
+    assert len(s.graph()["edges"]) == 1
+
+
+def test_links_by_hand_and_link_types(s: Session) -> None:
+    a, b = s.create_note("A"), s.create_note("B")
+    assert s.add_link(a["id"], b["id"], "supports")["added"] is True
+    back = s.note_details(b["id"])["backlinks"]
+    assert back[0]["id"] == a["id"] and back[0]["label"] == "Supported by"
+    s.change_link_type(a["id"], b["id"], "supports", "contradicts")
+    assert s.note_details(a["id"])["links"][0]["type"] == "contradicts"
+    made = s.save_link_type("", "inspires", "inspired by", "#123456", True)
+    assert made["id"] == "inspires"
+    assert "inspires" in {t["id"] for t in s.link_types()}
+    s.remove_link(a["id"], b["id"], "contradicts")
+    assert s.note_details(a["id"])["links"] == []
+
+
+def test_the_reading_view_html_is_safe_and_links_resolve(s: Session) -> None:
+    target = s.create_note("Target")
+    note = s.create_note(
+        "Note", "See [[Target]] and [[Nowhere]].\n\n- [ ] a task\n\n<script>x()</script>"
+    )
+    html = s.render(note["id"])["html"]
+    assert "<script>" not in html and "&lt;script&gt;" in html
+    assert f'href="zettel:{target["id"]}"' in html and "zettel-new:" in html
+    assert s.resolve_link(f"zettel:{target['id']}") == {"id": target["id"], "new_title": ""}
+    assert s.resolve_link("zettel-new:Nowhere")["new_title"] == "Nowhere"
+    ticked = s.toggle_task(note["id"], 0)
+    assert "- [x] a task" in ticked["body"]
+
+
+def test_pictures_are_served_from_the_vault_assets_address(s: Session, tmp_path) -> None:
+    from tests.conftest import tiny_png
+
+    picture = tmp_path / "photo.png"
+    picture.write_bytes(tiny_png())
+    added = s.add_image(str(picture))
+    note = s.create_note("Pic", added["markdown"])
+    assert mobile.ASSET_BASE + added["name"] in s.render(note["id"])["html"]
+
+
+def test_review_uses_the_desktop_schedule_with_four_grades(s: Session) -> None:
+    note = s.create_note("Cards", "Q: Capital of France?\nA: Paris")
+    home = s.review_home()
+    assert home["due"] == 1 and home["total"] == 1
+    assert {m["id"] for m in home["modes"]} == {"flashcards", "choice", "typed", "notes"}
+    [question] = s.start_quiz("flashcards")
+    assert question["note_id"] == note["id"] and "Capital of France?" in question["prompt"]
+    assert set(question["intervals"]) == {"again", "hard", "good", "easy"}
+    assert question["intervals"]["again"] == 1
+    graded = s.grade_card(question["card_id"], "good")
+    assert graded["interval"] == question["intervals"]["good"]
+    assert s.review_home()["due"] == 0
+    assert s.check_typed("paris", "Paris")["score"] == 1.0
+
+
+def test_the_graph_is_laid_out_and_a_local_graph_keeps_near_notes(s: Session) -> None:
+    a, b, c, far = (s.create_note(t) for t in ("A", "B", "C", "Far"))
+    s.add_link(a["id"], b["id"])
+    s.add_link(b["id"], c["id"])
+    whole = s.graph()
+    assert {n["id"] for n in whole["nodes"]} == {a["id"], b["id"], c["id"], far["id"]}
+    assert all(0 <= n["x"] <= 1 and 0 <= n["y"] <= 1 for n in whole["nodes"])
+    assert s.graph() == whole  # the cached layout comes back unchanged
+    local = s.graph(center=a["id"], depth=1)
+    assert {n["id"] for n in local["nodes"]} == {a["id"], b["id"]}
+
+
+def test_suggestions_learn_from_feedback(s: Session) -> None:
+    s.put_setting(settings.SUGGEST_MIN_PROB, 0.0)  # an untrained model is unsure of everything
+    base = s.create_note("Spaced repetition", "Reviewing flashcards at growing intervals.")
+    near = s.create_note("Flashcards", "Spaced repetition reviews flashcards at intervals.")
+    for i in range(6):
+        s.create_note(f"Cooking {i}", "Recipes with onions and garlic and olive oil.")
+    found = s.suggestions(base["id"])
+    assert found and found[0]["id"] == near["id"] and found[0]["reasons"]
+    s.suggestion_feedback(base["id"], near["id"], accepted=False)
+    assert near["id"] not in {f["id"] for f in s.suggestions(base["id"])}
+
+
+def test_insights_and_settings(s: Session) -> None:
+    a = s.create_note("A", "one two three", tags=["x"])
+    s.create_note("B")
+    data = s.insights()
+    assert data["notes"] == 2 and data["unlinked"] == 2 and data["words"] == 3
+    assert len(data["months"]) == 12 and data["months"][-1]["count"] == 2
+    assert data["top_tags"] == [{"tag": "x", "count": 1}]
+    assert data["orphans"][0]["id"] in {a["id"], s.list_notes()[0]["id"]}
+    s.put_setting(settings.NOTES_SORT, "title")
+    assert s.get_settings([settings.NOTES_SORT]) == {settings.NOTES_SORT: "title"}
+
+
+def test_titles_complete_links(s: Session) -> None:
+    s.create_note("Alpha")
+    beta = s.create_note("Alphabet")
+    s.create_note("Gamma alpha")
+    assert [t["title"] for t in s.titles("alph")] == ["Alpha", "Alphabet", "Gamma alpha"]
+    assert "Alphabet" not in [t["title"] for t in s.titles("alph", exclude=beta["id"])]
