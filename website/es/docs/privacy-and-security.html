@@ -15,7 +15,7 @@ que puede hacer:</p>
 <tr>
 <td>Unos 4 segundos después de iniciar ZettelApp (se puede desactivar)</td>
 <td><code>https://dutrairs.github.io/ZettelApp/version.json</code></td>
-<td>Una solicitud HTTPS de ese archivo, con la cabecera <code>User-Agent: ZettelApp/&lt;version&gt;</code>. Nada más: ni notas, ni ajustes, ni identificadores. Cualquier fallo es silencioso. Consulta <a href="getting-started.html#updates">Actualizaciones</a>.</td>
+<td>Una solicitud HTTPS de ese archivo, con la cabecera <code>User-Agent: ZettelApp/&lt;version&gt;</code>. Nada más: ni notas, ni ajustes, ni identificadores. Cualquier fallo es silencioso. Consulta <a href="getting-started.html#actualizaciones">Actualizaciones</a>.</td>
 </tr>
 <tr>
 <td>Haces una pregunta en la página <strong>Preguntar</strong></td>
@@ -30,7 +30,7 @@ que puede hacer:</p>
 <tr>
 <td>Pulsas <strong>Descargar el modelo</strong> en <em>Herramientas ▸ Opciones ▸ Búsqueda</em> y confirmas (o marcaste <em>Configurar la búsqueda semántica</em> en el instalador: entonces, al abrirlo por primera vez)</td>
 <td><code>huggingface.co</code>, que puede redirigir a sus servidores de descarga</td>
-<td>Una solicitud HTTPS por cada archivo del modelo de búsqueda semántica, con la cabecera <code>User-Agent: ZettelApp/&lt;version&gt;</code>. Nada sobre tus notas. Cada archivo se comprueba con un SHA-256 fijo antes de usarlo. Consulta <a href="notes-and-links.html#busqueda-semantica">Notas y enlaces</a>.</td>
+<td>Una solicitud HTTPS por cada archivo del modelo de búsqueda semántica, con la cabecera <code>User-Agent: ZettelApp/&lt;version&gt;</code>. Nada sobre tus notas. Cada archivo se comprueba con un SHA-256 fijo antes de usarlo. Consulta <a href="notes-and-links.html#busqueda-semantica">Búsqueda semántica</a>.</td>
 </tr>
 <tr>
 <td><strong>Sincronizas con Anki</strong></td>
@@ -76,7 +76,7 @@ El servidor MCP no hace ninguna solicitud de red.</p>
 </tr>
 <tr>
 <td>Claves de API</td>
-<td><strong>El llavero del sistema</strong> — el Administrador de credenciales de Windows en Windows, o el Servicio de secretos (GNOME Keyring o KWallet) en Linux (<code>ZettelApp/llm/…</code>) —, nunca en archivos ni en el registro.</td>
+<td><strong>El llavero del sistema</strong> — el <strong>Administrador de credenciales de Windows</strong> (<code>ZettelApp/llm/…</code>) en Windows, o el Servicio de secretos (GNOME Keyring o KWallet) en Linux —, nunca en archivos ni en el registro.</td>
 </tr>
 <tr>
 <td>Registros</td>
@@ -120,7 +120,7 @@ web ni de otro lugar del disco.</li>
 <li><strong>Lista de enlaces permitidos.</strong> Al hacer clic en un enlace solo se abren páginas web (<code>http</code>/<code>https</code>), correo (<code>mailto</code>), notas,
 enlaces de Zotero <em>seleccionar elemento</em> / <em>abrir PDF</em> y enlaces a archivos locales (más abajo). <code>javascript:</code> y otros
 esquemas se rechazan.</li>
-<li><strong>Los enlaces a archivos locales solo muestran el archivo.</strong> Un enlace <code>file:///</code> abre el <strong>tu gestor de archivos con el archivo
+<li><strong>Los enlaces a archivos locales solo muestran el archivo.</strong> Un enlace <code>file:///</code> abre <strong>tu administrador de archivos con el archivo
 seleccionado</strong>; el archivo en sí nunca se abre ni se ejecuta. Solo se permiten rutas de una unidad local. Las rutas de red
 (UNC) como <code>\\servidor\recurso</code> se rechazan, porque consultar una puede enviar tus credenciales de red
 a ese servidor.</li>
@@ -140,7 +140,7 @@ ignora.</li>
 <li><strong>Una sola instancia por usuario.</strong> Un segundo inicio entrega su solicitud a la aplicación en ejecución mediante una
 canalización con nombre de Windows (o un socket local solo para tu usuario, en Linux) a la que solo puede acceder tu cuenta de usuario.</li>
 <li><strong>Seguridad de la IA.</strong> El modelo de IA no recibe herramientas, así que las instrucciones ocultas en una nota no pueden hacerlo actuar, y su
-respuesta se renderiza con el mismo renderizador seguro. Las claves de API permanecen en el Administrador de credenciales y se eliminan de los
+respuesta se renderiza con el mismo renderizador seguro. Las claves de API permanecen en el llavero del sistema y se eliminan de los
 mensajes de error.</li>
 <li><strong>Servidor MCP y su interruptor.</strong> El servidor MCP de ZettelApp solo responde mientras ZettelApp está abierto <strong>y</strong> el
 interruptor MCP de su barra de estado está activado. El interruptor es tu consentimiento, no un candado:
@@ -150,13 +150,12 @@ El servidor es de solo lectura por defecto, se ejecuta solo cuando tu cliente MC
 estándar sin puerto de red. Consulta <a href="mcp-server.html">Servidor MCP</a>.</li>
 </ul>
 <h2 id="desinstalacion">Desinstalación</h2>
-<p>En Windows, desinstala desde <em>Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar</em>.
-En Linux, elimina el paquete (<code>sudo apt remove zettelapp</code>, o desinstálalo desde tu centro de software); tus notas y tu
-configuración en <code>~/.config/ZettelApp</code> se conservan salvo que los borres tú. El desinstalador ofrece
-una opción sin marcar, <strong>Eliminar también mi configuración y mis datos de ZettelApp</strong>. Si la marcas, elimina tu
+<p>En Windows, desinstala desde <em>Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar</em>. El desinstalador ofrece
+una opción sin marcar, <strong>Eliminar también mi configuración y datos de ZettelApp</strong>. Si la marcas, elimina tu
 configuración, las claves de API guardadas en el Administrador de credenciales, los registros, la caché, las copias de seguridad automáticas y el modelo e índice de la búsqueda semántica
 (<code>%LOCALAPPDATA%\ZettelApp</code>) <strong>y todas tus notas</strong> (la base de datos y los adjuntos de tus bóvedas). Sin marcar,
-tus notas se quedan donde están.</p>
+tus notas se quedan donde están. En Linux, elimina el paquete (<code>sudo apt remove zettelapp</code>, o desinstálalo desde tu
+centro de software); tus notas y tu configuración en <code>~/.config/ZettelApp</code> se conservan salvo que las borres tú.</p>
 <p>¿Encontraste un problema de seguridad? Infórmalo de forma privada; consulta
 <a href="https://github.com/DutraIRS/ZettelApp/blob/main/SECURITY.md">SECURITY.md</a>.</p>
 <p class="doc-footer">¿Encontraste un error? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/es/privacy-and-security.md">Edita esta página en GitHub</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Inicio</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Incidencias</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Donar</a></li></ul></div><ul class="nav lang-row" aria-label="Idiomas"><li><a href="../../docs/privacy-and-security.html" lang="en" hreflang="en">English</a></li><li><a href="../../es/docs/privacy-and-security.html" lang="es" hreflang="es" aria-current="true">Español</a></li><li><a href="../../pt-br/docs/privacy-and-security.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/docs/privacy-and-security.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../../de/docs/privacy-and-security.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../it/docs/privacy-and-security.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../../ru/docs/privacy-and-security.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../zh-cn/docs/privacy-and-security.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../../ja/docs/privacy-and-security.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../ko/docs/privacy-and-security.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../../ar/docs/privacy-and-security.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>

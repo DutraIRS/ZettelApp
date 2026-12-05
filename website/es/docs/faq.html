@@ -16,7 +16,7 @@ desactivar), cuando haces una pregunta en la página <strong>Preguntar</strong> 
 <p>Sí, una vez al iniciar: una solicitud de un pequeño archivo en el sitio web del proyecto, sin nada sobre ti ni
 tus notas. Si existe una versión más nueva, aparece un aviso en la esquina inferior derecha. Desactívalo con
 <em>Herramientas ▸ Opciones ▸ General ▸ Buscar actualizaciones al iniciar ZettelApp</em>, o con <strong>No buscar actualizaciones</strong>
-en el aviso. Consulta <a href="getting-started.html#updates">Primeros pasos</a>.</p>
+en el aviso. Consulta <a href="getting-started.html#actualizaciones">Primeros pasos</a>.</p>
 <h3 id="que-es-el-interruptor-mcp-de-la-barra-de-estado">¿Qué es el interruptor MCP de la barra de estado?</h3>
 <p>Permite que asistentes de IA como Claude Desktop o Claude Code usen tus notas a través de
 <a href="mcp-server.html">MCP</a>. Está <strong>desactivado cada vez que se inicia ZettelApp</strong>. Mientras está desactivado, o ZettelApp está cerrado,
@@ -25,7 +25,7 @@ reinicia el cliente).</p>
 <h3 id="puedo-usar-un-modelo-en-mi-propio-equipo">¿Puedo usar un modelo en mi propio equipo?</h3>
 <p>Sí. En <em>Herramientas ▸ Opciones ▸ Asistente de IA</em>, elige <strong>OpenAI</strong> y establece <strong>Punto de acceso</strong> con tu servidor local, por
 ejemplo <code>http://localhost:11434/v1</code> (Ollama) o <code>http://localhost:1234/v1</code> (LM Studio). No se necesita clave de API
-para <code>localhost</code>. Consulta <a href="ai-assistant.html#bring-your-own-llm">Trae tu propio LLM</a>.</p>
+para <code>localhost</code>. Consulta <a href="ai-assistant.html#trae-tu-propio-llm">Trae tu propio LLM</a>.</p>
 <h3 id="donde-estan-mis-notas">¿Dónde están mis notas?</h3>
 <p>En la carpeta de tu bóveda, por defecto <strong>Documentos\ZettelApp</strong>: una base de datos <code>zettel.db</code> y una carpeta <code>assets</code>.
 <em>Archivo ▸ Mostrar bóveda en el administrador de archivos</em> la abre.</p>
@@ -60,10 +60,11 @@ aún no es compatible; está en la <a href="https://github.com/DutraIRS/ZettelAp
 ruso, chino simplificado, japonés, coreano y árabe. La aplicación sigue por defecto el idioma de tu sistema;
 cámbialo en <em>Opciones</em>. El texto que falte recurre al inglés.</p>
 <h3 id="como-desinstalo-y-que-pasa-con-mis-datos">¿Cómo desinstalo y qué pasa con mis datos?</h3>
-<p><em>Configuración ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar</em>. El desinstalador ofrece una opción sin marcar <strong>Eliminar
-también mi configuración y mis datos de ZettelApp</strong> que elimina las preferencias, las claves de API guardadas, los registros, la caché y las
-copias de seguridad automáticas, <strong>y todas tus notas</strong> (bases de datos de bóvedas y adjuntos). Sin marcar, tus notas se conservan. En la
-versión portable, elimina su carpeta; sus preferencias viven en el registro, en
+<p>En Windows, usa <em>Configuración ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar</em>. El desinstalador ofrece una opción sin marcar <strong>Eliminar
+también mi configuración y datos de ZettelApp</strong> que elimina las preferencias, las claves de API guardadas, los registros, la caché y las
+copias de seguridad automáticas, <strong>y todas tus notas</strong> (bases de datos de bóvedas y adjuntos). Sin marcar, tus notas se conservan. En Linux, elimina el paquete (<code>sudo apt remove zettelapp</code>, o desinstálalo
+desde tu centro de software); tus notas y tu configuración en <code>~/.config/ZettelApp</code> se conservan salvo que las borres
+tú. En la versión portátil, elimina su carpeta; sus preferencias viven en el registro, en
 <code>HKEY_CURRENT_USER\Software\ZettelApp</code> en Windows, o en <code>~/.config/ZettelApp/ZettelApp.conf</code> en Linux; los
 registros y copias de seguridad en <code>%LOCALAPPDATA%\ZettelApp</code> en Windows, o <code>~/.local/share/ZettelApp</code> en Linux.</p>
 <h3 id="algo-salio-mal-donde-estan-los-registros">Algo salió mal. ¿Dónde están los registros?</h3>

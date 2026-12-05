@@ -57,20 +57,23 @@ y la aplicación están traducidos a 11 idiomas; cambia el idioma de la aplicaci
 </tr>
 </tbody>
 </table></div>
-<p>Ambas incluyen Python y Qt; necesitan un escritorio de 64 bits (X11 o Wayland — GNOME, KDE y otros)
+<p>Todas incluyen Python y Qt; necesitan un escritorio de 64 bits (X11 o Wayland — GNOME, KDE y otros)
 con sus bibliotecas gráficas estándar. Para verificar una descarga en una terminal:</p>
 <pre><code class="language-bash">sha256sum ZettelApp-Linux-amd64.deb
 </code></pre>
+<p>La aplicación y su documentación están traducidas a 11 idiomas; cambia el idioma de la aplicación en <em>Opciones</em>.</p>
 <p>Las claves de API se guardan en el Servicio de secretos (GNOME Keyring o KWallet); sin un llavero se
 mantienen solo en memoria. Los enlaces <code>zettelapp://</code> de las tarjetas de Anki abren notas desde el primer
-momento con el <code>.deb</code>; las demás instalaciones configuran el gestor en <em>Opciones ▸ Integración con el escritorio</em>.</p>
+momento con el <code>.deb</code>; las demás instalaciones configuran el gestor en <em>Opciones ▸ Integración con el escritorio</em>. En el repositorio (<code>packaging/</code>)
+hay un manifiesto de Flatpak y una receta de Snap, y está prevista su publicación en las tiendas.</p>
 <h3 id="windows-protegio-su-pc">«Windows protegió su PC»</h3>
 <p>Las compilaciones aún no están firmadas digitalmente, por lo que Microsoft Defender SmartScreen puede mostrar una advertencia la primera vez que ejecutes el
 instalador. Si lo descargaste de la página oficial de versiones y la suma de comprobación coincide, elige
 <strong>Más información ▸ Ejecutar de todas formas</strong>. La firma de código está en la <a href="https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md">hoja de ruta</a>.</p>
 <h2 id="tu-primera-boveda">Tu primera bóveda</h2>
 <p>Una <strong>bóveda</strong> es una carpeta que contiene tus notas: un archivo de base de datos (<code>zettel.db</code>) y una carpeta <code>assets</code> para imágenes.
-Al iniciar por primera vez, ZettelApp crea una en <strong>Documentos\ZettelApp</strong> con once notas de ejemplo enlazadas. La nota
+Al iniciar por primera vez, ZettelApp crea una en <strong>Documentos\ZettelApp</strong> (Windows) o <strong>~/Documentos/ZettelApp</strong>
+(Linux) con once notas de ejemplo enlazadas. La nota
 <em>Te damos la bienvenida a ZettelApp</em> guía por los enlaces, las etiquetas, las imágenes, los mapas mentales, las tarjetas y el resto de la aplicación. Una
 aventura opcional de diez minutos ofrece el mismo recorrido mediante acciones reales. Las bóvedas nuevas creadas con
 <em>Archivo ▸ Nueva bóveda…</em> o <em>Archivo ▸ Abrir bóveda…</em> reciben el mismo material de ejemplo, así que puedes trabajar en otro lugar,
@@ -84,8 +87,8 @@ por ejemplo en una carpeta de OneDrive.
 <li><strong>Notas</strong>: la lista de notas, el editor y un panel lateral.
 <ul>
 <li>La <em>lista</em> tiene búsqueda (los filtros <code>tag:name</code> también funcionan), un filtro de etiquetas, ordenación y la papelera.</li>
-<li>El <em>editor</em> tiene el título, las etiquetas, un enlace de fuente opcional y pestañas para la <strong>Nota</strong> (Markdown, con
-los modos Editar, Dividir y Vista previa), su <strong>Mapa mental</strong> y sus <strong>Tarjetas</strong>.</li>
+<li>El <em>editor</em> tiene el título, las etiquetas, un enlace de la fuente opcional y pestañas para la <strong>Nota</strong> (Markdown, con
+los modos Editar, Vista dividida y Vista de lectura), su <strong>Mapa mental</strong> y sus <strong>Tarjetas</strong>.</li>
 <li>El <em>panel lateral</em> muestra los <strong>Enlaces sugeridos</strong>, los <strong>Enlaces</strong> de la nota y sus <strong>Retroenlaces</strong>.</li>
 </ul>
 </li>
@@ -99,9 +102,9 @@ igual que las ediciones que reemplazó la sincronización (consulta el <a href="
 </ul>
 <p><strong>Opciones</strong> (al final de la barra, o <em>Herramientas ▸ Opciones…</em>, Ctrl+,) contiene las preferencias: tema, tamaño del texto del editor,
 sugerencias de enlaces, tipos de enlace, IA, servidor MCP, Anki, Zotero, integración con el escritorio y copias de seguridad.</p>
-<p>La aplicación sigue tu configuración <strong>claro/oscuro</strong> y el <strong>color de énfasis</strong> del sistema. Puedes forzar un tema en
-<em>Ver ▸ Tema</em>.</p>
-<p>Si cambias el color de acento con la app abierta, lo sigue al instante.</p>
+<p>La aplicación sigue la configuración <strong>claro/oscuro</strong> y el <strong>color de énfasis</strong> del sistema (Windows, GNOME y KDE). Puedes
+forzar un tema en <em>Ver ▸ Tema</em>.</p>
+<p>Si cambias el color de énfasis con la aplicación abierta, lo sigue al instante.</p>
 <p><em>Negro (OLED)</em> es el tema oscuro sobre negro puro, para pantallas OLED. En <em>Opciones ▸ General</em> puedes
 elegir tu propio <strong>color principal</strong> (botones y demás acentos), <strong>color secundario</strong> (enlaces), <strong>color de
 resaltado</strong> (texto seleccionado y coincidencias de búsqueda) y <strong>color del texto</strong>; <em>Usar el color del tema</em>
@@ -116,12 +119,12 @@ toma el foco. <strong>Descargar</strong> abre la página de versiones en tu nave
 <em>Herramientas ▸ Opciones ▸ General ▸ Buscar actualizaciones al iniciar ZettelApp</em>. ZettelApp nunca instala
 nada por sí mismo.</p>
 <h2 id="desinstalacion">Desinstalación</h2>
-<p>En Windows, usa <em>Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar</em>.
-En Linux, elimina el paquete (<code>sudo apt remove zettelapp</code>, o desinstálalo desde tu centro de software); tus notas y tu
-configuración en <code>~/.config/ZettelApp</code> se conservan salvo que los borres tú. Tras confirmar, un cuadro de diálogo ofrece
-una opción sin marcar <strong>Eliminar también mi configuración y mis datos de ZettelApp</strong>. Elimina tu configuración, las claves de API guardadas,
+<p>En Windows, usa <em>Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar</em>. Tras confirmar, un cuadro de diálogo ofrece
+una opción sin marcar <strong>Eliminar también mi configuración y datos de ZettelApp</strong>. Elimina tu configuración, las claves de API guardadas,
 los registros, la caché y las copias de seguridad automáticas (<code>%LOCALAPPDATA%\ZettelApp</code>) <strong>y todas tus notas</strong> (la base de datos
-y los adjuntos de tus bóvedas). Déjala sin marcar para conservar tus notas. En la versión portable, elimina su carpeta.</p>
+y los adjuntos de tus bóvedas). Déjala sin marcar para conservar tus notas. En la versión portátil, elimina su carpeta. En Linux, elimina
+el paquete (<code>sudo apt remove zettelapp</code>, o desinstálalo desde tu centro de software); tus notas y tu
+configuración en <code>~/.config/ZettelApp</code> se conservan salvo que las borres tú.</p>
 <h2 id="siguientes-pasos">Siguientes pasos</h2>
 <ul>
 <li>Aprende la sintaxis de las notas en <a href="notes-and-links.html">Notas y enlaces</a>.</li>

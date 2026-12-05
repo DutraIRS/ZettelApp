@@ -4,23 +4,23 @@
 <ol>
 <li>Utilisez <strong>Zotero 7 ou une version ultérieure</strong> et laissez-le ouvert.</li>
 <li>Dans Zotero, ouvrez <em>Paramètres ▸ Avancé</em> et activez <strong>« Autoriser les autres applications de cet ordinateur à communiquer avec Zotero »</strong>.</li>
-<li>Dans ZettelApp, <em>Outils ▸ Options ▸ Zotero ▸ Tester la connexion</em> doit afficher <em>Connecté to Zotero</em>.</li>
+<li>Dans ZettelApp, <em>Outils ▸ Options ▸ Zotero ▸ Tester la connexion</em> doit afficher <em>Connecté à Zotero</em>.</li>
 </ol>
-<p>ZettelApp lit votre bibliothèque à l’aide de l’<strong>API locale</strong> de Zotero sur cet ordinateur (<code>127.0.0.1</code>, port 23119 par défaut). L’application ne fait que lire : elle ne modifie jamais votre bibliothèque Zotero et aucune donnée n’est transmise par Internet. La recherche porte sur votre bibliothèque personnelle (<em>My Library</em>), pas encore sur les bibliothèques de groupe.</p>
+<p>ZettelApp lit votre bibliothèque à l’aide de l’<strong>API locale</strong> de Zotero sur cet ordinateur (<code>127.0.0.1</code>, port 23119 par défaut). L’application ne fait que lire : elle ne modifie jamais votre bibliothèque Zotero et aucune donnée n’est transmise par Internet. La recherche porte sur votre bibliothèque personnelle (<em>Ma bibliothèque</em>), pas encore sur les bibliothèques de groupe.</p>
 <h2 id="citer-une-reference">Citer une référence</h2>
 <p><em>Insertion ▸ Référence Zotero…</em>, ou le bouton en forme de livres dans la barre d’outils de l’éditeur, ouvre un champ de recherche. Saisissez une partie d’un titre, un nom d’auteur ou une année. Si le champ est vide, les éléments modifiés récemment s’affichent. Sélectionnez un élément pour consulter ses détails, puis :</p>
 <ul>
 <li>
-<p><strong>Insertion citation</strong> (ou double-cliquez) ajoute une citation auteur-année qui ouvre l’élément dans Zotero :</p>
+<p><strong>Insérer une citation</strong> (ou double-cliquez) ajoute une citation auteur-année qui ouvre l’élément dans Zotero :</p>
 <pre><code class="language-markdown">[Ebbinghaus (1885)](zotero://select/library/items/ABCD2345)
 </code></pre>
 </li>
 <li>
-<p><strong>Nouvelle literature note</strong> crée une note pour l’élément, contenant :</p>
+<p><strong>Nouvelle note de lecture</strong> crée une note pour l’élément, contenant :</p>
 <ul>
 <li>le titre de l’élément ;</li>
 <li>une ligne de référence (auteurs, année, titre, publication, DOI) ;</li>
-<li>des liens vers <em>Ouvrir in Zotero</em>, <em>Ouvrir PDF</em> (si l’élément possède une pièce jointe PDF) et le DOI ;</li>
+<li>des liens vers <em>Ouvrir dans Zotero</em>, <em>Ouvrir le PDF</em> (si l’élément possède une pièce jointe PDF) et le DOI ;</li>
 <li>le résumé ;</li>
 <li>des sections <em>Idées clés</em> et <em>Mes réflexions</em> à compléter ;</li>
 <li>le tag <code>literature</code> ainsi que les tags Zotero de l’élément ;</li>
@@ -28,7 +28,7 @@
 </ul>
 </li>
 </ul>
-<p>Les notes de lecture sont le lien classique entre le Zettelkasten et vos notes permanentes : formulez les idées essentielles avec vos propres mots, puis reliez-les aux notes qu’elles étayent, prolongent ou contredisent.</p>
+<p>Les notes de lecture sont, dans un Zettelkasten, le pont classique entre la lecture et vos propres notes permanentes : formulez les idées essentielles avec vos propres mots, puis reliez-les aux notes qu’elles soutiennent, étendent ou contredisent.</p>
 <h2 id="liens-zotero">Liens Zotero</h2>
 <p>Cliquer sur un lien Zotero dans une note ouvre l’élément dans Zotero ou son PDF dans le lecteur Zotero. Par sécurité, ZettelApp ne suit que deux types de liens Zotero et refuse toute autre adresse <code>zotero://</code> :</p>
 <pre><code class="language-text">zotero://select/library/items/&lt;KEY&gt;
@@ -50,7 +50,7 @@ zotero://open-pdf/library/items/&lt;KEY&gt;?page=&lt;N&gt;
 </tr>
 <tr>
 <td><em>Zotero a refusé la requête</em></td>
-<td>Activez le réglage <em>Allow other applications…</em> (étape 2 ci-dessus).</td>
+<td>Activez le réglage <em>Autoriser les autres applications…</em> (étape 2 ci-dessus).</td>
 </tr>
 <tr>
 <td><em>Cette version de Zotero n’a pas d’API locale</em></td>

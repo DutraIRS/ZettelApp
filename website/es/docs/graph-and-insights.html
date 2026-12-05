@@ -14,7 +14,7 @@ tiene, y cada línea es un enlace.</p>
 <tbody>
 <tr>
 <td><strong>Todas las notas / Local</strong></td>
-<td>Muestra toda la colección, o solo la nota abierta y las notas a una distancia de hasta <strong>Profundidad</strong> enlaces (siguiendo los enlaces en ambos sentidos). <em>Mostrar en el grafo</em> en el menú ⋯ de una nota abre el grafo local.</td>
+<td>Muestra toda la colección, o solo la nota abierta en el editor y las notas a una distancia de hasta <strong>Profundidad</strong> enlaces (siguiendo los enlaces en ambos sentidos). Junto a la profundidad, <em>En torno a «…»</em> nombra esa nota (haz clic en ella para encontrarla en el grafo). Para centrarlo en otra nota, haz clic derecho en ella y elige <em>Mostrar grafo local</em>, o usa <em>Mostrar en el grafo</em> en el menú ⋯ de una nota.</td>
 </tr>
 <tr>
 <td><strong>2D / 3D</strong></td>
@@ -33,12 +33,12 @@ tiene, y cada línea es un enlace.</p>
 <td>Junta las notas del mismo grupo y sombrea el área de cada grupo. En 2D, haz clic en un área para seleccionarla y arrástrala para mover todas sus notas.</td>
 </tr>
 <tr>
-<td><strong>Etiquetas</strong></td>
+<td><strong>Etiquetas de texto</strong></td>
 <td>Muestra los títulos de las notas. En grafos grandes, solo se rotulan las notas mejor conectadas hasta que pasas el cursor.</td>
 </tr>
 <tr>
 <td><strong>Tipos de enlace</strong></td>
-<td>Oculta o muestra tipos de enlace individuales.</td>
+<td>Marca los tipos de enlace que quieres mostrar.</td>
 </tr>
 <tr>
 <td><strong>Etiquetas</strong></td>
@@ -50,16 +50,16 @@ tiene, y cada línea es un enlace.</p>
 </tr>
 </tbody>
 </table></div>
-<p>En la parte inferior derecha están el zoom, ajustar, <strong>recalcular disposición</strong>, <strong>guardar como imagen</strong> (PNG) y <strong>exportar estas
+<p>En la parte inferior derecha están el zoom, ajustar, <strong>recalcular la disposición</strong>, <strong>guardar como imagen</strong> (PNG) y <strong>exportar estas
 notas</strong> (abre el cuadro de <a href="export-import.html">exportación</a> con las notas que hay en pantalla).</p>
-<p><strong>En 2D</strong>, arrastra una nota para moverla, arrastra el fondo para desplazar y usa la rueda del ratón para hacer zoom. Haz doble clic en
-una nota para abrirla; haz clic derecho en ella para ver más opciones (abrir, grafo local, cuestionario sobre las notas vecinas, exportar con
-notas enlazadas). La imagen de una nota se muestra dentro de su círculo.</p>
+<p><strong>En 2D</strong>, arrastra una nota para moverla, arrastra el fondo para desplazar la vista, haz clic en él para deseleccionar la nota y usa la rueda del ratón para hacer zoom. Haz doble clic en
+una nota para abrirla; haz clic derecho en ella para ver más opciones (abrir, grafo local, cuestionario sobre sus notas vecinas, exportar con
+notas enlazadas). La imagen del título de una nota se muestra dentro de su círculo.</p>
 <p>Varios enlaces entre las mismas dos notas se dibujan como <strong>curvas separadas</strong>, cada una con su propia punta de flecha
 siguiendo la curva, para que ninguna oculte a otra. Al pasar el cursor o seleccionar una nota se <strong>atenúan los demás enlaces</strong>, se mantienen los enlaces de la propia nota en los
 colores de su tipo de enlace y se rotula cada vecina con los tipos de enlace <strong>tal como se leen desde esa nota</strong>, por ejemplo
 <em>Apoya a · Ampliada por</em>. Funciona igual en 2D y en 3D.</p>
-<p><strong>En 3D</strong>, arrastra para orbitar, usa la rueda para hacer zoom y haz doble clic en una nota para abrirla. Ctrl+arrastrar mueve una nota. <strong>Rotar
+<p><strong>En 3D</strong>, arrastra para orbitar, usa la rueda para hacer zoom y haz doble clic en una nota para abrirla. Ctrl+arrastrar mueve una nota. <strong>Girar
 automáticamente</strong> hace girar la vista. Las notas más cercanas son más grandes y brillantes, así que la profundidad se lee con facilidad, y cada
 grupo aparece como un halo de color suave.</p>
 <p>La disposición es dirigida por fuerzas (Fruchterman–Reingold): los enlaces juntan las notas, todas las notas se repelen
@@ -79,7 +79,7 @@ grupos redondeados y de tamaño parejo.</li>
 algoritmo de cadena de vecinos más cercanos (O(n²)). Funciona mejor con temas desiguales y anidados. Las bóvedas de más de
 4000 notas recurren a k-means.</li>
 </ul>
-<p>Con <strong>k automático</strong>, ZettelApp prueba k desde 2 hasta aproximadamente √(n/2) + 2 (como máximo 12) y se queda con la k de
+<p>Con <strong>k automático</strong>, ZettelApp prueba k desde 2 hasta aproximadamente √(n/2) + 2 (como máximo 12) y se queda con el k de
 mejor <strong>puntuación de silueta</strong>. La puntuación, que se muestra bajo la leyenda, mide lo bien separados que están los grupos:
 1 es perfecto y alrededor de 0 significa grupos solapados. Cada grupo recibe el nombre de sus palabras más distintivas,
 los términos más frecuentes dentro de él que en el resto de la bóveda.</p>
@@ -91,7 +91,7 @@ resaltar sus notas.</p>
 como oscuro. Los colores se asignan en un orden fijo y nunca se reutilizan: los grupos más allá del octavo comparten un
 color gris neutro «Otros». Los <strong>tipos de enlace</strong> usan una segunda pista además del color: cada uno tiene su propia línea
 (continua, de guiones, punteada, etc.), y los tipos dirigidos dibujan una punta de flecha como un triángulo o un rombo.
-Elígelos en <em>Herramientas ▸ Opciones ▸ Tipos de enlace</em> (consulta <a href="notes-and-links.html#your-own-link-types">Tus propios tipos de enlace</a>).
+Elígelos en <em>Herramientas ▸ Opciones ▸ Tipos de enlace</em> (consulta <a href="notes-and-links.html#tus-propios-tipos-de-enlace">Tus propios tipos de enlace</a>).
 La leyenda siempre nombra todo, así que nada depende solo del color.</p>
 <h3 id="difusion">Difusión</h3>
 <p>Selecciona una nota (o abre una en el editor) y haz clic en <strong>Difusión</strong> para ver cómo su influencia se

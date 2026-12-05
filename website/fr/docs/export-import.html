@@ -4,26 +4,26 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Périmètre</th>
+<th>Portée</th>
 <th>Contenu exporté</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Collection entière</strong></td>
-<td>Toutes les notes (sauf celles de la Corbeille).</td>
+<td>Toutes les notes (sauf celles de la corbeille).</td>
 </tr>
 <tr>
 <td><strong>Note actuelle et notes liées</strong></td>
 <td>La note ouverte et les notes situées à <strong>Profondeur</strong> liens ou moins, en suivant les liens dans les deux sens : un <em>sous-graphe</em>.</td>
 </tr>
 <tr>
-<td><strong>Notes avec un tag</strong></td>
+<td><strong>Notes avec le tag</strong></td>
 <td>Les notes portant le tag, y compris les tags imbriqués (<code>math</code> inclut <code>math/algebra</code>).</td>
 </tr>
 </tbody>
 </table></div>
-<p>La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire dans le périmètre. Vous pouvez aussi exporter depuis la liste des notes (clic droit ▸ <em>Exporter with linked notes…</em>), le menu ⋯ d’une note, le graphe (le bouton d’exportation inclut les notes affichées) ou le menu d’un nœud du graphe.</p>
+<p>La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire dans la portée. Vous pouvez aussi exporter depuis la liste des notes (clic droit ▸ <em>Exporter avec les notes liées…</em>), le menu ⋯ d’une note, le graphe (le bouton d’exportation inclut les notes affichées) ou le menu d’un nœud du graphe.</p>
 <h3 id="formats">Formats</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -45,7 +45,7 @@
 <td>Un fichier <code>.md</code> par note, avec front matter YAML (id, titre, tags, lien source, dates, liens typés, carte mentale) et des <code>[[liens wiki]]</code> entre fichiers. Les liens absents du texte sont répertoriés sous <em>Liens</em> sous la forme <code>type:: [[Note]]</code>, et les cartes mémoire manuelles sous <em>Cartes mémoire</em> au format <code>Q:</code>/<code>A:</code>. Les images se trouvent dans <code>assets/</code>. Ouvrable dans Obsidian et d’autres éditeurs Markdown.</td>
 </tr>
 <tr>
-<td><strong>Site Web</strong></td>
+<td><strong>Site web</strong></td>
 <td><code>.zip</code></td>
 <td>Un site statique autonome : un index avec un aperçu du graphe, un index des tags et une page par note. Les liens y sont dessinés avec les couleurs et styles de ligne de leur type ; le site comprend aussi les cartes mentales et cartes mémoire (réponses révélées au clic). Aucun script : il fonctionne hors ligne en ouvrant <code>index.html</code>. Thèmes clair et sombre.</td>
 </tr>
