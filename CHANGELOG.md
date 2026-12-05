@@ -79,6 +79,26 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Sync logs** record, with each change, the version it was made on (`base`), which is how a round
   tells a conflict from an edit that built on the other device's. Older logs still import.
 - **Disabled checkboxes look disabled**: a greyed box and muted text, in every theme.
+- **The Brazilian Portuguese, Spanish, French and German translations were read through in full**
+  and corrected: the app with its starter notes and the adventure, the user guide with the
+  tutorial, and the website. The tutorial's examples are now in the reader's language, and every
+  website language says ZettelApp runs on Windows and Linux.
+
+### Fixed
+
+- **Screen readers can name and place every control**: Narrator and Orca read a name for each
+  button, field, list and table (icon-only buttons used to read out an icon-font glyph or nothing,
+  and the search fields' clear buttons had no name). They read the panes in the order they show
+  (the note list came after the note), the page rail as tabs and the view, scope and 2D/3D buttons
+  as radio buttons, not check boxes. A note in the list is named by its title, with the rest of
+  its row after it, rather than by its title and the start of its text. A test walks every page
+  and dialog for all of it.
+- **Strings that stayed in English**: the review grades (*Again / Hard / Good / Easy*), the export
+  formats, the AI effort levels, *Other* in the charts, the count of replacements, *No tip* for a
+  link type's arrow, and the key names in the Keyboard Shortcuts window (now *Strg*, *Umschalt*,
+  *Maj*… as the interface's language writes them).
+- **Options opens where you left it**, at the size you left it; the first time, centred on the main
+  window and fitted to its screen. It used to open wherever the system put it.
 
 ## [1.5.0] - 2026-11-25
 
