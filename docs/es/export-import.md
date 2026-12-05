@@ -19,7 +19,7 @@ exporta las notas en pantalla) y desde el menú de un nodo del grafo.
 | Formato | Archivo | Contenido |
 |---|---|---|
 | **Archivo de ZettelApp** | `.zip` | Todo, incluidas las imágenes: notas, enlaces con tipo, tipos de enlace (con sus colores, estilos de línea y puntas de flecha), tarjetas, mapas mentales, la ontología de etiquetas. Vuelve a importarlo en ZettelApp en cualquier equipo. Lo mejor para copias de seguridad y para mover bóvedas. |
-| **Archivos Markdown** | `.zip` | Un archivo `.md` por nota con front matter YAML (id, título, etiquetas, enlace de la fuente, fechas, enlaces con tipo, mapa mental) y `[[enlaces wiki]]` entre archivos. Los enlaces no escritos en el texto se listan bajo *Links* como `type:: [[Nota]]`, y las tarjetas manuales bajo *Tarjetas* como `Q:`/`A:`. Las imágenes están en `assets/`. Se abre en Obsidian y otros editores Markdown. |
+| **Archivos Markdown** | `.zip` | Un archivo `.md` por nota con front matter YAML (id, título, etiquetas, enlace de la fuente, fechas, enlaces con tipo, mapa mental) y `[[enlaces wiki]]` entre archivos. Los enlaces no escritos en el texto se listan bajo *Links* como `type:: [[Nota]]`, y las tarjetas manuales bajo *Flashcards* como `Q:`/`A:`. Las imágenes están en `assets/`. Se abre en Obsidian y otros editores Markdown. |
 | **Sitio web** | `.zip` | Un sitio web estático autónomo: un índice con una vista general del grafo, un índice de etiquetas y una página por nota, con enlaces dibujados con los colores y estilos de línea de sus tipos de enlace, mapas mentales y tarjetas (respuestas reveladas al hacer clic). Sin scripts; funciona sin conexión abriendo `index.html`. Temas claro y oscuro. |
 | **JSON** | `.json` | Datos estructurados para scripts y otras herramientas (las imágenes se referencian, no se incluyen). |
 | **GraphML** | `.graphml` | El grafo de enlaces para Gephi, yEd, Cytoscape o NetworkX, con títulos, etiquetas y fechas en los nodos y tipos de enlace en las aristas (dirigidas o no), con el color, el estilo de línea y la punta de flecha de cada tipo. |
@@ -39,9 +39,9 @@ puede guardarse como imagen PNG.
 
 - **archivos de ZettelApp** (`.zip`) y exportaciones **JSON**;
 - **archivos Markdown** (`.md`) o un **`.zip` de archivos Markdown**;
-- **Exportaciones de Evernote** (`.enex`);
+- **exportaciones de Evernote** (`.enex`);
 - *Archivo ▸ Importar carpeta de Markdown…* para una carpeta de archivos Markdown, como una **bóveda de Obsidian**.
-- Otras apps que exportan Markdown, como **Notion**, Joplin, Bear o Logseq, se importan igual.
+- Otras aplicaciones que exportan Markdown, como **Notion**, Joplin, Bear o Logseq, se importan igual.
 
 Qué se conserva:
 
