@@ -243,7 +243,9 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
         stamp = local_stamp(note.modified, Stamp.from_list(held) if held else None, device)
         stamps[note.id] = stamp.as_list()
         exported[note.id] = key
-        ops.append({"stamp": stamp.as_list(), "note": state})
+        # base: the state this one was edited from, so a peer can tell an edit that built on
+        # its own (no conflict) from one made alongside it (a conflict, flagged for the user)
+        ops.append({"stamp": stamp.as_list(), "base": held, "note": state})
     append_ops(_own_log(folder, vault_id, device), ops)
 
     # --- import: the greatest stamp per note across every peer's new entries -----------
@@ -264,7 +266,7 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
             if known is None or stamp.order() > Stamp.from_list(known["stamp"]).order():
                 best[note_id] = entry
 
-    applied = 0
+    applied = conflicts = 0
     with vault.acting("sync"):  # the journal keeps what each applied state replaced
         for note_id, entry in best.items():
             stamp = Stamp.from_list(entry["stamp"])
@@ -272,10 +274,19 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
             if mine is not None and Stamp.from_list(mine).order() >= stamp.order():
                 continue  # what we hold is the same state or a later one
             vault.via = stamp.device  # the device the state comes from
-            if _apply(vault, entry):
+            key = _state_key(_state_from_op(entry))
+            conflict = (
+                mine is not None
+                and mine[2] == device  # what we hold is an edit made here…
+                and "base" in entry
+                and entry["base"] != mine  # …that the peer didn't build on…
+                and exported.get(note_id) != key  # …and the texts differ
+            )
+            if _apply(vault, entry, conflict):
                 stamps[note_id] = stamp.as_list()
-                exported[note_id] = _state_key(_state_from_op(entry))
+                exported[note_id] = key
                 applied += 1
+                conflicts += conflict
 
     _meta_put(vault, "stamps", stamps)
     _meta_put(vault, "exported", exported)
@@ -283,6 +294,7 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
     return {
         "exported": len(ops),
         "imported": applied,
+        "conflicts": conflicts,
         "peers": len(peer_logs(folder, vault_id, device)),
     }
 
@@ -297,8 +309,9 @@ def _device_id(vault) -> str:
     return device
 
 
-def _apply(vault, entry: dict) -> bool:
-    """Write a peer's note state into the vault. False when the entry is unusable."""
+def _apply(vault, entry: dict, conflict: bool = False) -> bool:
+    """Write a peer's note state into the vault (flagged in the journal when it replaced an
+    edit made here alongside it). False when the entry is unusable."""
     state = _state_from_op(entry)
     try:
         note = Note(
@@ -315,7 +328,10 @@ def _apply(vault, entry: dict) -> bool:
             alarm=state.get("alarm", ""),
         )
         vault.apply_sync_note(
-            note, tags=[t for t in state.get("tags", []) if t], manual=list(state.get("manual", []))
+            note,
+            tags=[t for t in state.get("tags", []) if t],
+            manual=list(state.get("manual", [])),
+            conflict=conflict,
         )
         return True
     except (KeyError, TypeError, ValueError):  # one bad entry must not stop the round

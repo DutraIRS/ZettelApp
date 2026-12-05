@@ -74,10 +74,11 @@ class Change:
     action: str  # note.create | note.edit | note.trash | note.restore | note.purge
     #              link.add | link.remove | link.retype | link.reverse
     target: str  # a note id, or src>dst:type for a link
-    status: str  # applied | pending | rejected | reverted
+    status: str  # applied | reverted (undone) | pending | approved | rejected (proposals)
     before: dict | None
     after: dict | None
     reason: str = ""
+    flag: str = ""  # conflict: a synced state replaced an edit made here | resolved
 
 
 @dataclass(frozen=True)
