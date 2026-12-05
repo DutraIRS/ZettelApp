@@ -4,13 +4,13 @@
 
 *Fichier ▸ Exporter…* (Ctrl+Shift+E) exporte **toute la collection ou une partie de celle-ci** :
 
-| Périmètre | Contenu exporté |
+| Portée | Contenu exporté |
 |---|---|
-| **Collection entière** | Toutes les notes (sauf celles de la Corbeille). |
+| **Collection entière** | Toutes les notes (sauf celles de la corbeille). |
 | **Note actuelle et notes liées** | La note ouverte et les notes situées à **Profondeur** liens ou moins, en suivant les liens dans les deux sens : un *sous-graphe*. |
-| **Notes avec un tag** | Les notes portant le tag, y compris les tags imbriqués (`math` inclut `math/algebra`). |
+| **Notes avec le tag** | Les notes portant le tag, y compris les tags imbriqués (`math` inclut `math/algebra`). |
 
-La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire dans le périmètre. Vous pouvez aussi exporter depuis la liste des notes (clic droit ▸ *Exporter with linked notes…*), le menu ⋯ d’une note, le graphe (le bouton d’exportation inclut les notes affichées) ou le menu d’un nœud du graphe.
+La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire dans la portée. Vous pouvez aussi exporter depuis la liste des notes (clic droit ▸ *Exporter avec les notes liées…*), le menu ⋯ d’une note, le graphe (le bouton d’exportation inclut les notes affichées) ou le menu d’un nœud du graphe.
 
 ### Formats
 
@@ -18,7 +18,7 @@ La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire
 |---|---|---|
 | **Archive ZettelApp** | `.zip` | Tout, y compris les images : notes, liens typés, types de liens (avec leurs couleurs, styles de ligne et pointes de flèche), cartes mémoire, cartes mentales et l’ontologie des tags. Réimportez-la dans ZettelApp sur n’importe quel ordinateur. Idéale pour les sauvegardes et le transfert de coffres. |
 | **Fichiers Markdown** | `.zip` | Un fichier `.md` par note, avec front matter YAML (id, titre, tags, lien source, dates, liens typés, carte mentale) et des `[[liens wiki]]` entre fichiers. Les liens absents du texte sont répertoriés sous *Liens* sous la forme `type:: [[Note]]`, et les cartes mémoire manuelles sous *Cartes mémoire* au format `Q:`/`A:`. Les images se trouvent dans `assets/`. Ouvrable dans Obsidian et d’autres éditeurs Markdown. |
-| **Site Web** | `.zip` | Un site statique autonome : un index avec un aperçu du graphe, un index des tags et une page par note. Les liens y sont dessinés avec les couleurs et styles de ligne de leur type ; le site comprend aussi les cartes mentales et cartes mémoire (réponses révélées au clic). Aucun script : il fonctionne hors ligne en ouvrant `index.html`. Thèmes clair et sombre. |
+| **Site web** | `.zip` | Un site statique autonome : un index avec un aperçu du graphe, un index des tags et une page par note. Les liens y sont dessinés avec les couleurs et styles de ligne de leur type ; le site comprend aussi les cartes mentales et cartes mémoire (réponses révélées au clic). Aucun script : il fonctionne hors ligne en ouvrant `index.html`. Thèmes clair et sombre. |
 | **JSON** | `.json` | Données structurées destinées aux scripts et autres outils (les images sont référencées, mais pas incluses). |
 | **GraphML** | `.graphml` | Le graphe des liens pour Gephi, yEd, Cytoscape ou NetworkX, avec titres, tags et dates sur les nœuds, types de liens sur les arêtes (orientées ou non), et couleur, style de ligne et pointe de flèche pour chaque type. |
 | **Graphviz DOT** | `.dot` | Le graphe sous forme de diagramme Graphviz, avec des types de liens colorés, nommés et stylisés : lignes pleines, tiretées ou pointillées (Graphviz représente les lignes tiret-point et tirets longs par des tirets), ainsi que la pointe de flèche de chaque type ; les types non orientés n’ont pas de flèche. |

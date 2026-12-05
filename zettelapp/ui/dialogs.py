@@ -405,8 +405,8 @@ class ExportDialog(QDialog):
         layout.addWidget(label(_("Format"), "section"))
         self.group = QButtonGroup(self)
         for i, fmt in enumerate(FORMATS):
-            radio = QRadioButton(f"{fmt.label} ({fmt.extension})")
-            radio.setToolTip(fmt.description)
+            radio = QRadioButton(f"{_(fmt.label)} ({fmt.extension})")
+            radio.setToolTip(_(fmt.description))
             radio.setProperty("fmt", fmt.key)
             self.group.addButton(radio, i)
             layout.addWidget(radio)
@@ -435,7 +435,7 @@ class ExportDialog(QDialog):
                 len=len(ids), links=links, cards=cards
             )
         )
-        self.description.setText(FORMATS_BY_KEY[self.fmt()].description)
+        self.description.setText(_(FORMATS_BY_KEY[self.fmt()].description))
 
     def destination(self) -> Path | None:
         fmt = FORMATS_BY_KEY[self.fmt()]
@@ -528,6 +528,7 @@ SHORTCUTS = [
             (N_("Insights"), "Ctrl+3"),
             (N_("Review"), "Ctrl+4"),
             (N_("Ask your notes"), "Ctrl+5"),
+            (N_("Activity"), "Ctrl+6"),
             (N_("Full screen"), "F11"),
             (N_("Hide or show the note list"), "Ctrl+Shift+L"),
             (N_("Hide or show the links panel"), "Ctrl+Shift+K"),
@@ -568,6 +569,7 @@ class ShortcutsDialog(QDialog):
         layout = QVBoxLayout(self)
         table = QTableWidget(0, 2)
         table.setHorizontalHeaderLabels([_("Action"), _("Shortcut")])
+        table.setAccessibleName(_("Keyboard shortcuts"))
         table.verticalHeader().setVisible(False)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
@@ -602,8 +604,10 @@ class TextPromptDialog(QDialog):
         self.setWindowTitle(_(title))
         self.setMinimumWidth(420)
         layout = QVBoxLayout(self)
-        layout.addWidget(label(prompt, "secondary", wrap=True))
+        question = label(prompt, "secondary", wrap=True)
+        layout.addWidget(question)
         self.edit = QLineEdit(text)
+        question.setBuddy(self.edit)  # a screen reader names the field after it
         layout.addWidget(self.edit)
         layout.addWidget(_buttons(self, ok_text))
 

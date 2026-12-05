@@ -213,6 +213,7 @@ class GraphPage(QWidget):
         self.depth_spin.setRange(1, 5)
         self.depth_spin.setValue(2)
         self.depth_spin.setPrefix(_("Depth "))
+        self.depth_spin.setAccessibleName(_("Depth ").strip())
         self.depth_spin.setToolTip(_("Links away from the open note"))
         # Says which note the local graph is about; a click finds it in the graph.
         self.center_button = link_button("", self._find_center)
@@ -237,6 +238,7 @@ class GraphPage(QWidget):
         self.k.setRange(0, 20)
         self.k.setSpecialValueText(_("Auto k"))
         self.k.setPrefix("k = ")
+        self.k.setAccessibleName(_("Clusters"))
         self.k.setToolTip(
             _(
                 "Number of clusters. Auto picks k with the best silhouette score. "

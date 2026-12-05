@@ -33,7 +33,7 @@ um item para ver seus detalhes e então:
   - o resumo;
   - as seções *Ideias-chave* e *Meus pensamentos* para você preencher;
   - a tag `literature` mais as tags do item no Zotero;
-  - o item do Zotero como **link de fonte** da nota.
+  - o item do Zotero como **link da fonte** da nota.
 
 As notas de literatura são a ponte clássica do Zettelkasten entre a leitura e suas próprias notas permanentes: escreva
 as ideias-chave com suas palavras e depois ligue-as às notas que elas apoiam, estendem ou contradizem.
@@ -49,13 +49,13 @@ zotero://open-pdf/library/items/<KEY>?page=<N>
 ```
 
 Links de bibliotecas de grupo (`zotero://select/groups/<ID>/items/<KEY>`) também são aceitos. Você também pode colar um
-link do Zotero no campo de **link de fonte** de uma nota. No Zotero, clique com o botão direito em um item e copie o link dele (ou use
+link do Zotero no campo de **link da fonte** de uma nota. No Zotero, clique com o botão direito em um item e copie o link dele (ou use
 um complemento como o Zutilo), depois cole-o.
 
 ## Solução de problemas
 
 | Mensagem | O que fazer |
 |---|---|
-| *Could not reach Zotero* | Inicie o Zotero 7 ou posterior. Verifique a porta em *Opções ▸ Zotero* (padrão 23119). |
-| *Zotero refused the request* | Ative a configuração *Permitir que outros aplicativos…* (passo 2 acima). |
-| *This Zotero version has no local API* | Atualize o Zotero para a versão 7 ou posterior. |
+| *Não foi possível acessar o Zotero* | Inicie o Zotero 7 ou posterior. Verifique a porta em *Opções ▸ Zotero* (padrão 23119). |
+| *O Zotero recusou a solicitação* | Ative a configuração *Permitir que outros aplicativos…* (passo 2 acima). |
+| *Esta versão do Zotero não tem API local* | Atualize o Zotero para a versão 7 ou posterior. |

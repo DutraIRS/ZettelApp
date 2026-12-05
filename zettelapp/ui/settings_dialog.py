@@ -73,7 +73,7 @@ from zettelapp.ui.link_style import (
     type_color,
     type_icon,
 )
-from zettelapp.ui.widgets import label, link_button
+from zettelapp.ui.widgets import label, link_button, place_dialog, save_dialog_place
 from zettelapp.ui.workers import run_task
 
 
@@ -88,6 +88,14 @@ def _merge_mcp_entry(config: dict, entry: dict) -> dict:
 
 
 # Page names are also their keys (open_options("AI assistant")); they are translated where shown.
+# The answer effort Claude may take (core.llm.EFFORTS), as the Options page names it.
+EFFORT_LABELS = {
+    "low": N_("Low"),
+    "medium": N_("Medium"),
+    "high": N_("High"),
+    "xhigh": N_("Extra high"),
+    "max": N_("Max"),
+}
 PAGES = [
     N_("General"),
     N_("Search"),
@@ -262,7 +270,6 @@ class OptionsDialog(QDialog):
         super().__init__(window)
         self.window = window
         self.setWindowTitle(_("Options"))
-        self.resize(820, 600)
         outer = QVBoxLayout(self)
         body = QHBoxLayout()
         self.nav = QListWidget()
@@ -312,6 +319,11 @@ class OptionsDialog(QDialog):
         box.rejected.connect(self.reject)
         box.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         outer.addWidget(box)
+        place_dialog(self, settings.OPTIONS_GEOMETRY, QSize(880, 640))
+
+    def done(self, result: int) -> None:
+        save_dialog_place(self, settings.OPTIONS_GEOMETRY)  # opens there next time
+        super().done(result)
 
     # --- pages ------------------------------------------------------------
 
@@ -608,6 +620,7 @@ class OptionsDialog(QDialog):
         self.suggest_limit.setValue(settings.get(settings.SUGGEST_LIMIT))
         form.addRow(_("Show at most"), self.suggest_limit)
         self.min_prob = QSlider(Qt.Orientation.Horizontal)
+        self.min_prob.setAccessibleName(_("Minimum match"))
         self.min_prob.setRange(5, 95)
         self.min_prob.setValue(round(settings.get(settings.SUGGEST_MIN_PROB) * 100))
         self.min_prob_label = label("", "secondary")
@@ -1027,7 +1040,7 @@ class OptionsDialog(QDialog):
         form.addRow(_("Endpoint (optional)"), self.base_url)
         self.effort = QComboBox()
         for e in EFFORTS:
-            self.effort.addItem(e.capitalize(), e)
+            self.effort.addItem(_(EFFORT_LABELS.get(e, e)), e)
         self.effort.setCurrentIndex(max(0, self.effort.findData(settings.get(settings.LLM_EFFORT))))
         self.effort.setToolTip(
             _("Claude only: how much the model thinks before answering (higher costs more)")
@@ -1258,9 +1271,19 @@ class OptionsDialog(QDialog):
         self.mcp_writes.setChecked(settings.get(settings.MCP_ALLOW_WRITES))
         self.mcp_writes.toggled.connect(self._update_mcp_snippets)
         lay.addWidget(self.mcp_writes)
+        self.mcp_review = QCheckBox(_("Hold their changes for my approval (Activity ▸ To approve)"))
+        self.mcp_review.setChecked(settings.get(settings.MCP_REVIEW_WRITES))
+        self.mcp_review.setEnabled(self.mcp_writes.isChecked())
+        self.mcp_writes.toggled.connect(self.mcp_review.setEnabled)
+        review_row = QHBoxLayout()
+        review_row.addSpacing(24)  # it belongs to the option above
+        review_row.addWidget(self.mcp_review)
+        review_row.addStretch(1)
+        lay.addLayout(review_row)
         lay.addWidget(label("Claude Desktop (claude_desktop_config.json)", "section"))
         self.mcp_json = QPlainTextEdit()
         self.mcp_json.setReadOnly(True)
+        self.mcp_json.setAccessibleName("Claude Desktop (claude_desktop_config.json)")
         self.mcp_json.setFixedHeight(150)
         lay.addWidget(self.mcp_json)
         row = QHBoxLayout()
@@ -1275,6 +1298,7 @@ class OptionsDialog(QDialog):
         lay.addWidget(label("Claude Code", "section"))
         self.mcp_cli = QLineEdit()
         self.mcp_cli.setReadOnly(True)
+        self.mcp_cli.setAccessibleName("Claude Code")
         lay.addWidget(self.mcp_cli)
         lay.addWidget(
             link_button(
@@ -1461,6 +1485,42 @@ class OptionsDialog(QDialog):
         row.addStretch(1)
         lay.addLayout(row)
 
+        lay.addSpacing(12)
+        lay.addWidget(label(_("History"), "section"))
+        lay.addWidget(
+            label(
+                _(
+                    "Every change to your notes is kept in the vault: every version for 30 days, "
+                    "then the first of each day, and past a year the first of each week. Deleting "
+                    "a note for good, from the trash, deletes its history too. Edit ▸ Note History… "
+                    "shows a note's versions."
+                ),
+                "caption",
+                wrap=True,
+            )
+        )
+        clear = QPushButton(_("Clear History…"))
+        clear.setEnabled(self.window.vault is not None)
+        clear.clicked.connect(self._clear_history)
+        row = QHBoxLayout()
+        row.addWidget(clear)
+        row.addStretch(1)
+        lay.addLayout(row)
+
+    def _clear_history(self) -> None:
+        vault = self.window.vault
+        if vault is None:
+            return
+        answer = QMessageBox.question(
+            self,
+            _("Clear History…").rstrip("…"),
+            _("Forget the history of every note in this vault? This can't be undone."),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        vault.clear_history()
+        self.window.statusBar().showMessage(_("History cleared."), 5000)
+
     # --- apply --------------------------------------------------------------
 
     def apply(self) -> bool:
@@ -1505,6 +1565,7 @@ class OptionsDialog(QDialog):
         settings.put(settings.BACKUP_ENABLED, self.backup_on.isChecked())
         settings.put(settings.BACKUP_KEEP, self.backup_keep.value())
         settings.put(settings.MCP_ALLOW_WRITES, self.mcp_writes.isChecked())
+        settings.put(settings.MCP_REVIEW_WRITES, self.mcp_review.isChecked())
         settings.put(settings.LLM_PROVIDER, self.provider.currentData())
         settings.put(settings.LLM_MODEL, self.model.currentText().strip())
         settings.put(settings.LLM_EFFORT, self.effort.currentData())

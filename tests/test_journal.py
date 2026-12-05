@@ -76,8 +76,23 @@ def _restore(vault, a, b):
     vault.restore_note(a.id)
 
 
-# What a scenario needs in place first (outside the change it is measured on).
-PREPARE = {"restore_note": lambda v, a, b: v.trash_note(a.id)}
+def _restore_version(vault, a, b):
+    vault.restore_version(a.id, vault.note_versions(a.id)[-1][0].id)  # back to as created
+
+
+def _propose_note(vault, a=None, b=None) -> int:
+    return vault.propose("note.create", vault.new_note_id(), {"title": "Proposed", "body": ""})
+
+
+def _import_one(vault, a, b):
+    with vault.acting("import", via="notes.zip"):
+        vault.create_note("Imported", "")
+
+
+def _conflict(vault, a, b):
+    note = vault.get_note(a.id)
+    note.body = "theirs"
+    vault.apply_sync_note(note, tags=[], manual=[], conflict=True)
 
 
 def _mindmap(vault, a, b):
@@ -97,11 +112,24 @@ JOURNALED = {
     "purge_note": _purge,
     "empty_trash": _empty_trash,
     "notes_from_mindmap": _mindmap,
+    "restore_version": _restore_version,
+    "approve_change": lambda v, a, b: v.approve_change(v.pending_changes()[0].id),
+    "revert_batch": lambda v, a, b: v.revert_batch(v.changes()[0].batch),
+    "resolve_conflict": lambda v, a, b: v.resolve_conflict(v.conflicts()[0].id, keep_mine=True),
     "add_link": lambda v, a, b: v.add_link(a.id, b.id, "cites"),
     "remove_link": lambda v, a, b: v.remove_link(a.id, b.id),
     "change_link_type": lambda v, a, b: v.change_link_type(a.id, b.id, "related", "cites"),
     "reverse_link": lambda v, a, b: v.reverse_link(a.id, b.id, "related"),
     "delete_link_type": lambda v, a, b: v.delete_link_type("echoes"),
+}
+
+# What a scenario needs in place first (outside the change it is measured on).
+PREPARE = {
+    "restore_note": lambda v, a, b: v.trash_note(a.id),
+    "restore_version": _edit,
+    "approve_change": _propose_note,
+    "revert_batch": _import_one,
+    "resolve_conflict": _conflict,
 }
 
 # Every other public method, and a call for those that write: they must leave notes and links
@@ -126,6 +154,9 @@ NOT_JOURNALED = {
     "prune_history": lambda v, a, b: v.prune_history(),
     "clear_history": lambda v, a, b: v.clear_history(),
     "end_editing_session": lambda v, a, b: v.end_editing_session(),
+    "propose": _propose_note,
+    "update_proposal": lambda v, a, b: v.update_proposal(_propose_note(v), {"title": "Edited"}),
+    "reject_change": lambda v, a, b: v.reject_change(_propose_note(v), "no"),
     "acting": None,
     "transaction": None,
     "close": None,
@@ -136,10 +167,10 @@ NOT_JOURNALED = {
 }
 READERS = {
     "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts",
-    "cards_for", "cards_for_notes", "changes", "count_notes", "due_alarms", "due_cards",
+    "cards_for", "cards_for_notes", "change", "changes", "conflicts", "count_notes", "due_alarms", "due_cards",
     "feedback", "get_meta", "get_note", "link_type_map", "link_types", "links_from", "links_to",
-    "manual_tags", "neighbors", "note_exists", "notes_by_ids", "notes_by_tag", "notes_with_tags",
-    "pending_alarm_count", "resolve_title", "review_state", "search", "tag_filter_counts",
+    "manual_tags", "neighbors", "note_exists", "note_versions", "notes_by_ids", "notes_by_tag", "notes_with_tags",
+    "pending_alarm_count", "pending_changes", "pending_count", "pending_note", "resolve_title", "review_state", "search", "tag_filter_counts",
     "tag_graph", "tag_relationships", "titles",
 }  # fmt: skip
 

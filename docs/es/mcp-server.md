@@ -68,6 +68,7 @@ y vuelve a conectar el servidor (en Claude Code, `/mcp`) si lo activas después.
 | `list_link_types` | Los tipos de enlace de la bóveda, como *apoya a*, *contradice a* y *parte de*. |
 | `create_note` | *(escritura)* Crea una nota. `[[Título]]` en el cuerpo enlaza con notas existentes. |
 | `add_link` | *(escritura)* Añade un enlace con tipo de una nota a otra. |
+| `list_my_changes` | Las notas y enlaces que propuso el asistente, y si los aprobaste o rechazaste (se ofrece con las herramientas de escritura). |
 
 ## Solo lectura por defecto
 
@@ -79,6 +80,26 @@ El servidor abre tu bóveda en **solo lectura**. Las dos herramientas de escritu
 
 El ajuste se comprueba de nuevo en cada escritura, así que desmarcarlo surte efecto de inmediato. Activarlo
 requiere que el cliente MCP reinicie el servidor.
+
+## Los cambios esperan tu aprobación
+
+Bajo esa opción, **Retener sus cambios hasta que yo los apruebe** está marcado por defecto. Mientras lo
+esté, una nota o un enlace que cree un asistente todavía no cambia nada: espera en la página **Actividad**
+(Ctrl+6), en *Por aprobar*, y aparece un contador en la barra de estado. Allí ves cada propuesta (una nota
+nueva tal como quedaría, un enlace con los títulos de ambas notas), agrupadas por la sesión que las hizo, y
+puedes:
+
+- **Aprobar los marcados**: los cambios se aplican, registrados como del asistente y aprobados por ti;
+- **Rechazar los marcados…**: no cambia nada. Puedes dar un motivo, que el asistente puede leer;
+- **Editar antes de aprobar…**: corrige primero el título, las etiquetas o el texto de una nota propuesta.
+
+Al asistente se le dice que su cambio está pendiente. Una nota propuesta ya tiene su ID, así que el
+asistente puede enlazarla y volver a leerla, y `list_my_changes` le dice qué aprobaste o rechazaste, y por
+qué. Nada de lo que envíe un asistente puede aprobar sus propios cambios: la aprobación solo ocurre en
+ZettelApp.
+
+Desmarca la opción y los cambios se aplican al instante. Aun así aparecen en la pestaña *Historial* de la
+página Actividad, donde **Deshacer este lote…** revierte todo lo que hizo un asistente en una sesión.
 
 El contenido de las notas se pasa al asistente como datos, y el servidor le indica que no los trate
 como instrucciones. Las entradas se validan (IDs, tamaños y límites), y el servidor nunca toca archivos
@@ -92,3 +113,5 @@ fuera de la bóveda.
   Ejecuta tú mismo el comando en una terminal: informa de qué falla (por ejemplo, «No ZettelApp vault
   found») en el error estándar.
 - **Faltan las herramientas de escritura.** Marca la opción *y* añade `--allow-writes`; luego reinicia el cliente.
+- **Las notas del asistente no aparecen.** Están esperando tu aprobación en la página Actividad
+  (*Por aprobar*), o desmarca *Retener sus cambios hasta que yo los apruebe*.

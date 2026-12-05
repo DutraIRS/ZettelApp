@@ -8,10 +8,10 @@ que puede hacer:
 
 | Cuando… | ZettelApp contacta con | Qué se envía |
 |---|---|---|
-| Unos 4 segundos después de iniciar ZettelApp (se puede desactivar) | `https://dutrairs.github.io/ZettelApp/version.json` | Una solicitud HTTPS de ese archivo, con la cabecera `User-Agent: ZettelApp/<version>`. Nada más: ni notas, ni ajustes, ni identificadores. Cualquier fallo es silencioso. Consulta [Actualizaciones](getting-started.md#updates). |
+| Unos 4 segundos después de iniciar ZettelApp (se puede desactivar) | `https://dutrairs.github.io/ZettelApp/version.json` | Una solicitud HTTPS de ese archivo, con la cabecera `User-Agent: ZettelApp/<version>`. Nada más: ni notas, ni ajustes, ni identificadores. Cualquier fallo es silencioso. Consulta [Actualizaciones](getting-started.md#actualizaciones). |
 | Haces una pregunta en la página **Preguntar** | El proveedor de IA que configuraste (Anthropic, OpenAI, Z.ai o tu propio punto de acceso) | Tu pregunta y las notas indicadas en *Fuentes enviadas* |
 | Pruebas la conexión de IA o actualizas la lista de modelos | El mismo proveedor | Tu clave de API, para autenticarte |
-| Pulsas **Descargar el modelo** en *Herramientas ▸ Opciones ▸ Búsqueda* y confirmas (o marcaste *Configurar la búsqueda semántica* en el instalador: entonces, al abrirlo por primera vez) | `huggingface.co`, que puede redirigir a sus servidores de descarga | Una solicitud HTTPS por cada archivo del modelo de búsqueda semántica, con la cabecera `User-Agent: ZettelApp/<version>`. Nada sobre tus notas. Cada archivo se comprueba con un SHA-256 fijo antes de usarlo. Consulta [Notas y enlaces](notes-and-links.md#busqueda-semantica). |
+| Pulsas **Descargar el modelo** en *Herramientas ▸ Opciones ▸ Búsqueda* y confirmas (o marcaste *Configurar la búsqueda semántica* en el instalador: entonces, al abrirlo por primera vez) | `huggingface.co`, que puede redirigir a sus servidores de descarga | Una solicitud HTTPS por cada archivo del modelo de búsqueda semántica, con la cabecera `User-Agent: ZettelApp/<version>`. Nada sobre tus notas. Cada archivo se comprueba con un SHA-256 fijo antes de usarlo. Consulta [Búsqueda semántica](notes-and-links.md#busqueda-semantica). |
 | **Sincronizas con Anki** | AnkiConnect en **este equipo** (`127.0.0.1`) | Las tarjetas del alcance elegido |
 | Usas **Insertar ▸ Referencia de Zotero** o *Probar conexión* en las opciones de Zotero | Zotero en **este equipo** (`127.0.0.1`) | Tus palabras de búsqueda (solo lectura) |
 | Haces clic en un enlace web, o usas *Ayuda ▸ Sitio web de ZettelApp / Documentación / Buscar actualizaciones*, o el botón **Descargar** del aviso de actualización | Tu navegador web abre la página | Nada de ZettelApp |
@@ -29,7 +29,7 @@ El servidor MCP no hace ninguna solicitud de red.
 | Notas, enlaces, tarjetas, historial de repaso | La carpeta de tu bóveda: `zettel.db` (SQLite). Por defecto **Documentos\ZettelApp**. |
 | Imágenes | La carpeta `assets` de la bóveda. |
 | Preferencias | El registro, en `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| Claves de API | **El llavero del sistema** — el Administrador de credenciales de Windows en Windows, o el Servicio de secretos (GNOME Keyring o KWallet) en Linux (`ZettelApp/llm/…`) —, nunca en archivos ni en el registro. |
+| Claves de API | **El llavero del sistema** — el **Administrador de credenciales de Windows** (`ZettelApp/llm/…`) en Windows, o el Servicio de secretos (GNOME Keyring o KWallet) en Linux —, nunca en archivos ni en el registro. |
 | Registros | `%LOCALAPPDATA%\ZettelApp\Logs` (rotados, como máximo unos pocos MB). Registran errores, no tus notas, y nunca incluyen claves de API. |
 | Copias de seguridad automáticas | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Pequeña caché de la interfaz | `%LOCALAPPDATA%\ZettelApp\Cache` |
@@ -62,7 +62,7 @@ Las notas pueden venir de importaciones, de la web o de respuestas de IA, así q
 - **Lista de enlaces permitidos.** Al hacer clic en un enlace solo se abren páginas web (`http`/`https`), correo (`mailto`), notas,
   enlaces de Zotero *seleccionar elemento* / *abrir PDF* y enlaces a archivos locales (más abajo). `javascript:` y otros
   esquemas se rechazan.
-- **Los enlaces a archivos locales solo muestran el archivo.** Un enlace `file:///` abre el **tu gestor de archivos con el archivo
+- **Los enlaces a archivos locales solo muestran el archivo.** Un enlace `file:///` abre **tu administrador de archivos con el archivo
   seleccionado**; el archivo en sí nunca se abre ni se ejecuta. Solo se permiten rutas de una unidad local. Las rutas de red
   (UNC) como `\\servidor\recurso` se rechazan, porque consultar una puede enviar tus credenciales de red
   a ese servidor.
@@ -82,7 +82,7 @@ Las notas pueden venir de importaciones, de la web o de respuestas de IA, así q
 - **Una sola instancia por usuario.** Un segundo inicio entrega su solicitud a la aplicación en ejecución mediante una
   canalización con nombre de Windows (o un socket local solo para tu usuario, en Linux) a la que solo puede acceder tu cuenta de usuario.
 - **Seguridad de la IA.** El modelo de IA no recibe herramientas, así que las instrucciones ocultas en una nota no pueden hacerlo actuar, y su
-  respuesta se renderiza con el mismo renderizador seguro. Las claves de API permanecen en el Administrador de credenciales y se eliminan de los
+  respuesta se renderiza con el mismo renderizador seguro. Las claves de API permanecen en el llavero del sistema y se eliminan de los
   mensajes de error.
 - **Servidor MCP y su interruptor.** Los clientes MCP solo pueden acceder a tus notas mientras ZettelApp está abierto **y** el
   interruptor MCP de su barra de estado está activado. El interruptor está desactivado cada vez que se inicia ZettelApp y nunca se guarda.
@@ -91,13 +91,12 @@ Las notas pueden venir de importaciones, de la web o de respuestas de IA, así q
 
 ## Desinstalación
 
-En Windows, desinstala desde *Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar*.
-En Linux, elimina el paquete (`sudo apt remove zettelapp`, o desinstálalo desde tu centro de software); tus notas y tu
-configuración en `~/.config/ZettelApp` se conservan salvo que los borres tú. El desinstalador ofrece
-una opción sin marcar, **Eliminar también mi configuración y mis datos de ZettelApp**. Si la marcas, elimina tu
+En Windows, desinstala desde *Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar*. El desinstalador ofrece
+una opción sin marcar, **Eliminar también mi configuración y datos de ZettelApp**. Si la marcas, elimina tu
 configuración, las claves de API guardadas en el Administrador de credenciales, los registros, la caché, las copias de seguridad automáticas y el modelo e índice de la búsqueda semántica
 (`%LOCALAPPDATA%\ZettelApp`) **y todas tus notas** (la base de datos y los adjuntos de tus bóvedas). Sin marcar,
-tus notas se quedan donde están.
+tus notas se quedan donde están. En Linux, elimina el paquete (`sudo apt remove zettelapp`, o desinstálalo desde tu
+centro de software); tus notas y tu configuración en `~/.config/ZettelApp` se conservan salvo que las borres tú.
 
 ¿Encontraste un problema de seguridad? Infórmalo de forma privada; consulta
 [SECURITY.md](https://github.com/DutraIRS/ZettelApp/blob/main/SECURITY.md).

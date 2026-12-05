@@ -18,13 +18,13 @@ similitud y combina la evidencia en una probabilidad.
 | Característica | Qué mide |
 |---|---|
 | **Similitud semántica (LSA)** | Similitud del coseno en un espacio semántico latente: una SVD truncada de la matriz TF-IDF (SVD aleatorizada, hasta 64 dimensiones). Las notas que usan vocabulario relacionado quedan cerca aunque compartan pocas palabras exactas. |
-| **Palabras clave compartidas (coseno TF-IDF)** | Similitud del coseno de vectores TF-IDF (frecuencia de términos sublineal, frecuencia inversa de documento suavizada). Los títulos cuentan el doble; se incluyen las etiquetas. |
-| **Similitud de títulos (Levenshtein)** | 1 − distancia de edición ÷ longitud del título más largo. |
-| **Similitud de títulos (Jaro-Winkler)** | Similitud Jaro-Winkler de los títulos, que premia un comienzo compartido. |
-| **Similitud de texto (Levenshtein)** | Distancia de edición normalizada entre los primeros 400 caracteres de los dos textos. |
-| **Etiquetas compartidas (Jaccard)** | Etiquetas en común ÷ etiquetas en total. |
+| **Palabras clave en común (coseno TF-IDF)** | Similitud del coseno de vectores TF-IDF (frecuencia de términos sublineal, frecuencia inversa de documento suavizada). Los títulos cuentan el doble; se incluyen las etiquetas. |
+| **Similitud del título (Levenshtein)** | 1 − distancia de edición ÷ longitud del título más largo. |
+| **Similitud del título (Jaro-Winkler)** | Similitud Jaro-Winkler de los títulos, que premia un comienzo compartido. |
+| **Similitud del texto (Levenshtein)** | Distancia de edición normalizada entre los primeros 400 caracteres de los dos textos. |
+| **Etiquetas en común (Jaccard)** | Etiquetas en común ÷ etiquetas en total. |
 | **Título mencionado en el texto** | 1 si el título de alguna de las notas aparece como palabras completas en el texto de la otra, si no 0. |
-| **Enlaces compartidos (Jaccard)** | Solapamiento entre las notas enlazadas de las dos notas (cierre de triángulos en el grafo). |
+| **Enlaces en común (Jaccard)** | Solapamiento entre las notas enlazadas de las dos notas (cierre de triángulos en el grafo). |
 
 El texto se pasa a minúsculas, se pliegan los acentos (así *informação* coincide con *informacao*), se elimina la sintaxis Markdown
 y se ignoran las palabras vacías comunes del inglés, el portugués y el español. Las distancias de edición usan
@@ -41,7 +41,7 @@ P(link | f1 … f8)  ∝  P(link) × Π P(fi | link)
 ```
 
 La **evidencia** de una característica es su razón de verosimilitud logarítmica, log P(intervalo | enlace) − log P(intervalo | sin enlace).
-La probabilidad mostrada es la función logística de las log-probabilidades a priori más la suma (ponderada) de la
+La probabilidad mostrada es la función logística de los log-odds a priori más la suma (ponderada) de la
 evidencia.
 
 **De dónde salen los recuentos.** El modelo se entrena con tu bóveda cada vez que cambia de forma apreciable:
@@ -62,7 +62,7 @@ Como los positivos y los negativos se muestrean de uno a tres, el a priori de cl
 1. **Sin fuga de etiquetas.** Los `[[enlaces wiki]]` se eliminan del texto antes de calcular las características.
    De lo contrario, un enlace en línea pondría el título del destino en el texto, y el modelo aprendería a
    reconocer los enlaces existentes en lugar de ideas relacionadas. Por la misma razón, al entrenar con un par
-   enlazado, la característica de «enlaces compartidos» ignora el enlace entre las dos notas.
+   enlazado, la característica de «enlaces en común» ignora el enlace entre las dos notas.
 2. **La evidencia correlacionada se pondera.** Naive Bayes asume que las características son independientes, pero algunas
    no lo son: TF-IDF y LSA se solapan, y también las tres distancias de cadenas. Contar la evidencia correlacionada como
    independiente hace que el Naive Bayes simple sea demasiado confiado. Por eso ZettelApp multiplica la
@@ -96,7 +96,7 @@ puede ser una buena sugerencia. Lo que más importa es el orden.
 | Características | las ocho | Desmarca las características que no quieras que se consideren. |
 | Mostrar como máximo | 8 | Número de sugerencias listadas. |
 | Coincidencia mínima | 10 % | Oculta las sugerencias por debajo de esta probabilidad. |
-| Fuerza del a priori | 10 | Cuántas pseudo-observaciones respaldan el a priori. Valores más altos confían más tiempo en el a priori; valores más bajos se adaptan antes a tus enlaces. |
+| Fuerza de la creencia previa | 10 | Cuántas pseudo-observaciones respaldan el a priori. Valores más altos confían más tiempo en el a priori; valores más bajos se adaptan antes a tus enlaces. |
 
 - **Detalles del modelo…** muestra con cuántos pares enlazados y no enlazados se entrenó el modelo y cuán informativa es
   cada característica (la divergencia de Kullback–Leibler simétrica entre sus distribuciones para pares enlazados y

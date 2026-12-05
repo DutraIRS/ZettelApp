@@ -8,7 +8,7 @@ de rede que ele pode fazer:
 
 | Quando… | O ZettelApp contata | O que é enviado |
 |---|---|---|
-| Cerca de 4 segundos depois que o ZettelApp inicia (pode ser desativado) | `https://dutrairs.github.io/ZettelApp/version.json` | Uma requisição HTTPS para esse arquivo, com o cabeçalho `User-Agent: ZettelApp/<version>`. Nada mais: nenhuma nota, configuração ou identificador. Qualquer falha é silenciosa. Veja [Atualizações](getting-started.md#updates). |
+| Cerca de 4 segundos depois que o ZettelApp inicia (pode ser desativado) | `https://dutrairs.github.io/ZettelApp/version.json` | Uma requisição HTTPS para esse arquivo, com o cabeçalho `User-Agent: ZettelApp/<version>`. Nada mais: nenhuma nota, configuração ou identificador. Qualquer falha é silenciosa. Veja [Atualizações](getting-started.md#atualizacoes). |
 | Você faz uma pergunta na página **Perguntar** | O provedor de IA que você configurou (Anthropic, OpenAI, Z.ai ou seu próprio endpoint) | Sua pergunta e as notas listadas em *Fontes enviadas* |
 | Você testa a conexão de IA ou atualiza a lista de modelos | O mesmo provedor | Sua chave de API, para autenticação |
 | Você clica em **Baixar o modelo** em *Ferramentas ▸ Opções ▸ Busca* e confirma (ou marcou *Configurar a busca semântica* no instalador: então, na primeira vez que abrir) | `huggingface.co`, que pode redirecionar para seus servidores de download | Uma requisição HTTPS por arquivo do modelo de busca semântica, com o cabeçalho `User-Agent: ZettelApp/<version>`. Nada sobre suas notas. Cada arquivo é verificado com um SHA-256 fixo antes de ser usado. Veja [Notas e links](notes-and-links.md#busca-semantica). |
@@ -16,7 +16,7 @@ de rede que ele pode fazer:
 | Você usa **Inserir ▸ Referência do Zotero** ou *Testar conexão* nas opções do Zotero | O Zotero **neste computador** (`127.0.0.1`) | Suas palavras de busca (somente leitura) |
 | Você clica em um link web, ou usa *Ajuda ▸ Site / Documentação / Verificar atualizações*, ou o botão **Baixar** do aviso de atualização | Seu navegador abre a página | Nada do ZettelApp |
 
-Para interromper a verificação de atualização, desmarque *Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações quando o ZettelApp iniciar*;
+Para interromper a verificação de atualização, desmarque *Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*;
 o ZettelApp então não faz nenhuma requisição até você fazer uma pergunta ou usar um dos outros recursos acima.
 
 As conexões locais com o Anki e o Zotero nunca usam proxy, então não podem ser redirecionadas para fora do seu computador.
@@ -29,7 +29,7 @@ O servidor MCP não faz nenhuma requisição de rede.
 | Notas, links, flashcards, histórico de revisão | A pasta do seu cofre: `zettel.db` (SQLite). Por padrão **Documentos\ZettelApp**. |
 | Imagens | A pasta `assets` do cofre. |
 | Preferências | O registro, em `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| Chaves de API | **O chaveiro do sistema** — o Gerenciador de Credenciais do Windows no Windows, ou o Serviço de Segredos (GNOME Keyring ou KWallet) no Linux (`ZettelApp/llm/…`) —, nunca em arquivos nem no registro. |
+| Chaves de API | O chaveiro do sistema — o **Gerenciador de Credenciais do Windows** (`ZettelApp/llm/…`) no Windows, o Serviço de Segredos (GNOME Keyring / KWallet) no Linux —, nunca em arquivos nem no registro. |
 | Logs | `%LOCALAPPDATA%\ZettelApp\Logs` (rotacionados, no máximo alguns MB). Registram erros, não suas notas, e nunca incluem chaves de API. |
 | Backups automáticos | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Pequeno cache da interface | `%LOCALAPPDATA%\ZettelApp\Cache` |
@@ -82,7 +82,7 @@ As notas podem vir de importações, da web ou de respostas de IA, então o Zett
 - **Uma única instância por usuário.** Uma segunda inicialização repassa sua requisição ao aplicativo em execução por um pipe nomeado do Windows (ou um soquete local exclusivo do seu usuário, no Linux)
   que somente a sua conta de usuário pode acessar.
 - **Segurança da IA.** O modelo de IA não recebe ferramentas, então instruções escondidas em uma nota não podem fazê-lo agir, e sua
-  resposta é renderizada com o mesmo renderizador seguro. As chaves de API ficam no Gerenciador de Credenciais e são removidas das
+  resposta é renderizada com o mesmo renderizador seguro. As chaves de API ficam no chaveiro do sistema e são removidas das
   mensagens de erro.
 - **Servidor MCP e seu interruptor.** Os clientes MCP só alcançam suas notas enquanto o ZettelApp está aberto **e** o
   interruptor MCP na barra de status dele está ligado. O interruptor fica desligado toda vez que o ZettelApp inicia e nunca é salvo.
@@ -91,13 +91,12 @@ As notas podem vir de importações, da web ou de respostas de IA, então o Zett
 
 ## Desinstalação
 
-No Windows, desinstale em *Configurações do Windows ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*.
-No Linux, remova o pacote (`sudo apt remove zettelapp`, ou desinstale pelo seu centro de aplicativos); suas notas e
-suas configurações em `~/.config/ZettelApp` permanecem, a menos que você as exclua. O desinstalador oferece
-uma opção desmarcada, **Excluir também minhas configurações e dados do ZettelApp**. Se você marcá-la, ela remove suas
+No Windows, desinstale em *Configurações do Windows ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*. O desinstalador oferece
+uma opção desmarcada, **Apagar também minhas configurações e dados do ZettelApp**. Se você marcá-la, ela remove suas
 configurações, as chaves de API salvas no Gerenciador de Credenciais, os logs, o cache, os backups automáticos e o modelo e o índice da busca semântica
 (`%LOCALAPPDATA%\ZettelApp`) **e todas as suas notas** (o banco de dados e os anexos dos seus cofres). Desmarcada,
-suas notas permanecem onde estão.
+suas notas permanecem onde estão. No Linux, remova o pacote (`sudo apt remove zettelapp`, ou desinstale pelo
+seu centro de aplicativos); suas notas e suas configurações em `~/.config/ZettelApp` permanecem, a menos que você as exclua.
 
 Encontrou um problema de segurança? Por favor, relate-o em particular; veja
 [SECURITY.md](https://github.com/DutraIRS/ZettelApp/blob/main/SECURITY.md).

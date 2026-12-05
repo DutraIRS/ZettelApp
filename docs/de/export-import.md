@@ -2,7 +2,7 @@
 
 ## Exportieren
 
-Mit *Datei ▸ Exportieren…* (Ctrl+Shift+E) exportieren Sie **die gesamte Sammlung oder einen beliebigen Teil davon**:
+Mit *Datei ▸ Exportieren…* (Strg+Umschalt+E) exportieren Sie **die gesamte Sammlung oder einen beliebigen Teil davon**:
 
 | Bereich | Exportierter Inhalt |
 |---|---|
@@ -12,7 +12,7 @@ Mit *Datei ▸ Exportieren…* (Ctrl+Shift+E) exportieren Sie **die gesamte Samm
 
 Der Dialog zeigt, wie viele Notizen, Links und Lernkarten der ausgewählte Bereich enthält. Sie können auch
 über die Notizliste exportieren (Rechtsklick ▸ *Mit verknüpften Notizen exportieren…*), über das ⋯-Menü
-einer Notiz, über den Graph (die Export-Schaltfläche exportiert die sichtbaren Notizen) und über das Menü
+einer Notiz, über den Graphen (die Export-Schaltfläche exportiert die sichtbaren Notizen) und über das Menü
 eines Graphknotens.
 
 ### Formate
@@ -21,7 +21,7 @@ eines Graphknotens.
 |---|---|---|
 | **ZettelApp-Archiv** | `.zip` | Alles, einschließlich Bildern: Notizen, typisierte Links, Linktypen (mit Farben, Linienstilen und Pfeilspitzen), Lernkarten, Mindmaps und die Tag-Ontologie. Importieren Sie das Archiv auf einem beliebigen Computer wieder in ZettelApp. Am besten für Sicherungen und zum Verschieben von Tresoren. |
 | **Markdown-Dateien** | `.zip` | Eine `.md`-Datei pro Notiz mit YAML-Frontmatter (ID, Titel, Tags, Quellenlink, Daten, typisierte Links, Mindmap) und `[[Wiki-Links]]` zwischen den Dateien. Links, die nicht im Text stehen, sind unter *Links* im Format `type:: [[Note]]` aufgeführt; manuelle Lernkarten unter *Lernkarten* im Format `Q:`/`A:`. Bilder liegen in `assets/`. Lässt sich in Obsidian und anderen Markdown-Editoren öffnen. |
-| **Website** | `.zip` | Eine eigenständige statische Website: ein Index mit Graphübersicht, ein Tagindex und eine Seite pro Notiz. Links sind in den Farben und Linienstilen ihrer Typen dargestellt; hinzu kommen Mindmaps und Lernkarten (Antworten werden per Klick eingeblendet). Keine Skripte; funktioniert offline, indem Sie `index.html` öffnen. Helle und dunkle Designs. |
+| **Website** | `.zip` | Eine eigenständige statische Website: ein Index mit Graphübersicht, ein Tag-Index und eine Seite pro Notiz. Links sind in den Farben und Linienstilen ihrer Typen dargestellt; hinzu kommen Mindmaps und Lernkarten (Antworten werden per Klick eingeblendet). Keine Skripte; funktioniert offline, indem Sie `index.html` öffnen. Helle und dunkle Designs. |
 | **JSON** | `.json` | Strukturierte Daten für Skripte und andere Tools (Bilder werden referenziert, aber nicht mitgeliefert). |
 | **GraphML** | `.graphml` | Der Linkgraph für Gephi, yEd, Cytoscape oder NetworkX, mit Titeln, Tags und Daten auf den Knoten und Linktypen auf den Kanten (gerichtet oder ungerichtet), einschließlich Farbe, Linienstil und Pfeilspitze jedes Typs. |
 | **Graphviz DOT** | `.dot` | Der Graph als Graphviz-Diagramm mit farblich gekennzeichneten, beschrifteten und gestalteten Linktypen: durchgezogene, gestrichelte oder gepunktete Linien (Graphviz stellt Strich-Punkt und lange Striche gestrichelt dar) und Pfeilspitzen je Typ; ungerichtete Typen haben keine Pfeile. |
@@ -29,7 +29,7 @@ eines Graphknotens.
 
 Exporte werden in eine temporäre Datei geschrieben und erst nach vollständiger Erstellung an den
 Zielspeicherort verschoben. Ein abgebrochener Export hinterlässt daher nie eine unvollständige Datei. Der
-Export läuft im Hintergrund; **Im Ordner anzeigen** öffnet das Ergebnis im Dateimanager.
+Export läuft im Hintergrund; **Im Ordner zeigen** öffnet das Ergebnis im Dateimanager.
 
 Mindmaps können außerdem in der Registerkarte **Mindmap** als PNG, SVG oder FreeMind-Datei (`.mm`)
 exportiert werden. Der Graph lässt sich als PNG-Bild speichern.

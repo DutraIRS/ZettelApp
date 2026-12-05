@@ -12,7 +12,7 @@ Tout reste sur votre ordinateur, sauf si vous demandez une fonctionnalité qui n
 ## Sommaire
 
 - [Bien démarrer](getting-started.md) : installation, premier coffre et découverte de la fenêtre
-- [Notes et liens](notes-and-links.md) : Markdown, liens wiki, liens typés et orientés, tags, images, cartes mentales, cartes mémoire, recherche et Corbeille
+- [Notes et liens](notes-and-links.md) : Markdown, liens wiki, liens typés et orientés, tags, images, cartes mentales, cartes mémoire, recherche et corbeille
 - [Suggestions de liens](link-suggestions.md) : fonctionnement du classificateur Naive Bayes et réglages
 - [Graphe et Insights](graph-and-insights.md) : graphes 2D et 3D, regroupement, clusters et graphiques
 - [Révision, quiz et Anki](review-and-anki.md) : répétition espacée, modes quiz, synchronisation Anki et paquets
@@ -33,6 +33,6 @@ Un **Zettelkasten** (« boîte à fiches ») est une méthode de prise de notes 
 ZettelApp conserve cette discipline tout en supprimant les frictions :
 
 - **Les identifiants sont automatiques** : chaque note reçoit un identifiant horodaté, par exemple `20261027153012`.
-- **Les liens précisent les relations entre les notes** : *étaye*, *contredit*, *prolonge*, *exemple de*, *fait partie de*, *cite*, ou vos propres types de liens.
-- **Les suggestions révèlent des connexions oubliées** : un classificateur compare une note au reste de votre coffre et apprend des liens que vous acceptez ou rejetez.
+- **Les liens précisent les relations entre les notes** : *soutient*, *contredit*, *étend*, *exemple de*, *fait partie de*, *cite*, ou vos propres types de liens.
+- **Les suggestions révèlent des connexions oubliées** : un classificateur compare une note au reste de votre coffre et apprend des liens que vous acceptez ou ignorez.
 - **La révision est intégrée** : vos notes deviennent des cartes mémoire et des quiz, avec répétition espacée ou Anki.

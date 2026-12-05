@@ -164,11 +164,17 @@ class TitleBar(QWidget):
         """Show the window's state: Maximise, or Restore once maximised."""
         maximised = self._window.isMaximized()
         self.buttons["minimise"].setText(self._glyph("minimise"))
-        self.buttons["minimise"].setToolTip(_("Minimise"))
+        names = {
+            "minimise": _("Minimise"),
+            "maximise": _("Restore Down") if maximised else _("Maximise"),
+            "close": _("Close"),
+        }
         self.buttons["maximise"].setText(self._glyph("restore" if maximised else "maximise"))
-        self.buttons["maximise"].setToolTip(_("Restore Down") if maximised else _("Maximise"))
         self.buttons["close"].setText(self._glyph("close"))
-        self.buttons["close"].setToolTip(_("Close"))
+        for name, text in names.items():
+            # The text is an icon-font glyph: a screen reader reads the name instead.
+            self.buttons[name].setToolTip(text)
+            self.buttons[name].setAccessibleName(text)
 
     def is_caption(self, point: QPoint) -> bool:
         """Whether a point of the row (in its own pixels) drags the window: not a menu or button."""

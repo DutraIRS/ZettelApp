@@ -143,7 +143,7 @@ CHROME = {
         "Zum Inhalt springen",
         "Funktionen",
         "Tutorial",
-        "Doku",
+        "Dokumentation",
         "Spenden",
         "Herunterladen",
         "Menü",

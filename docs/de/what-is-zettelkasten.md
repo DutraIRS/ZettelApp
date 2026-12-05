@@ -32,13 +32,13 @@ Ahrens beschreibt drei Arten von Notizen mit jeweils unterschiedlicher Lebensdau
 | Art | Was sie ist | Was Sie damit tun sollten |
 |---|---|---|
 | **Flüchtige Notizen** | Schnelle Erinnerungen an einen Gedanken, die Sie überall festhalten. | Bearbeiten Sie sie innerhalb von ein bis zwei Tagen und verwerfen Sie sie anschließend. |
-| **Literatur-Notizen** | Kurze Notizen zu einer Quelle, in eigenen Worten und mit Referenz. | Bewahren Sie sie bei der Quelle auf (zum Beispiel mit dem Zotero-Eintrag verknüpft). |
+| **Literaturnotizen** | Kurze Notizen zu einer Quelle, in eigenen Worten und mit Referenz. | Bewahren Sie sie bei der Quelle auf (zum Beispiel mit dem Zotero-Eintrag verknüpft). |
 | **Dauerhafte Notizen** | Eigenständige Notizen mit Ihren Ideen, für Ihr zukünftiges Ich geschrieben und in das Netzwerk eingebunden. | Sie bilden den Zettelkasten. Schreiben Sie sie sorgfältig und verknüpfen Sie sie. |
 
 ## Häufige Stolperfallen
 
 - **Sammeln statt Denken.** Artikel und Markierungen zu speichern fühlt sich nach Fortschritt an, aber ein Zettelkasten wächst nur durch Notizen, die Sie schreiben und verknüpfen. Diese Falle heißt oft „Sammelwahn“ („collector's fallacy“).
-- **Zitate kopieren.** Eine Notiz, die größtenteils aus Zitaten besteht, wurde noch nicht wirklich verstanden. Bewahren Sie das Zitat bei Bedarf in einer Literatur-Notiz auf und schreiben Sie die dauerhafte Notiz in eigenen Worten.
+- **Zitate kopieren.** Eine Notiz, die größtenteils aus Zitaten besteht, wurde noch nicht wirklich verstanden. Bewahren Sie das Zitat bei Bedarf in einer Literaturnotiz auf und schreiben Sie die dauerhafte Notiz in eigenen Worten.
 - **Zu viele Tags.** Dutzende Tags pro Notiz bilden Ordner unter anderem Namen nach. Einige wenige breit gefasste Tags helfen beim Finden; die Bedeutung steckt in den Links.
 - **Verwaiste Notizen.** Eine Notiz ohne Links ist schwer wiederzufinden und trägt nichts zum Netzwerk bei. Verknüpfen Sie jede neue Notiz mit mindestens einer vorhandenen.
 - **Übermäßige Planung.** Die Methode braucht kaum etwas: eine Notiz, eine ID und einen Link. Fangen Sie an zu schreiben; die Struktur kommt später.
@@ -48,13 +48,13 @@ Ahrens beschreibt drei Arten von Notizen mit jeweils unterschiedlicher Lebensdau
 | Prinzip | In ZettelApp |
 |---|---|
 | Eindeutige, dauerhafte IDs | Jede Notiz erhält automatisch eine Zeitstempel-ID (zum Beispiel `20261027153012`). Verknüpfen Sie sie über Titel oder ID: [Wiki-Links](notes-and-links.md#wiki-links) funktionieren auch nach einer Titeländerung. |
-| Atomare Notizen | Schnelles Erstellen von Notizen (Ctrl+N), automatisches Speichern und kleine Notizen mit guter Vorschau. |
-| Links mit Begründung | [Typisierte Links](notes-and-links.md#typed-links): `supports:: [[…]]`, *widerspricht*, *erweitert*, *Beispiel für*, *Teil von*, *zitiert* oder Ihre eigenen Typen. Gerichtete Typen lassen sich von beiden Seiten natürlich lesen (*Wird unterstützt von*). |
-| Keine Verbindung übersehen | [Linkvorschläge](link-suggestions.md) vergleichen jede Notiz mit Ihrem Tresor und lernen aus Ihren Annahmen und Ablehnungen. **Backlinks** zeigen, welche Notizen auf eine Notiz verweisen. |
+| Atomare Notizen | Schnelles Erstellen von Notizen (Strg+N), automatisches Speichern und kleine Notizen mit guter Vorschau. |
+| Links mit Begründung | [Typisierte Links](notes-and-links.md#typisierte-links): `supports:: [[…]]`, *widerspricht*, *erweitert*, *Beispiel für*, *Teil von*, *zitiert* oder Ihre eigenen Typen. Gerichtete Typen lassen sich von beiden Seiten natürlich lesen (*Unterstützt durch*). |
+| Keine Verbindung übersehen | [Linkvorschläge](link-suggestions.md) vergleichen jede Notiz mit Ihrem Tresor und lernen aus Ihren Annahmen und Ablehnungen. **Rückverweise** zeigen, welche Notizen auf eine Notiz verweisen. |
 | Struktur entstehen lassen | Der [Graph](graph-and-insights.md): ein **lokaler Graph** um jede Notiz und **Cluster**, die Themen sichtbar machen, die Sie nie abgelegt haben. *Einblicke* listet **unverknüpfte Notizen** auf, die Sie bearbeiten können. |
 | Struktur-Notizen | Mindmaps in Notizen, verknüpft mit den Notizen, die sie ordnen, sowie Links vom Typ *Teil von*. |
-| Literatur-Notizen | Die [Zotero](zotero.md)-Integration erstellt Literatur-Notizen, die mit dem Eintrag und seinem PDF verknüpft sind. |
+| Literaturnotizen | Die [Zotero](zotero.md)-Integration erstellt Literaturnotizen, die mit dem Eintrag und seinem PDF verknüpft sind. |
 | Wiederholen und wiederentdecken | Aus Ihren Notizen erstellte [Lernkarten, verteiltes Wiederholen und Quizfragen](review-and-anki.md) oder Synchronisierung mit Anki. |
-| Alles bewahren | Notizen landen im **Papierkorb** statt sofort gelöscht zu werden; tägliche Sicherungen bewahren Ihre Chronik. |
+| Alles bewahren | Notizen landen im **Papierkorb** statt sofort gelöscht zu werden; tägliche Sicherungen schützen Ihren Verlauf. |
 
 Möchten Sie es ausprobieren? Beginnen Sie mit dem [Tutorial](tutorial.md).

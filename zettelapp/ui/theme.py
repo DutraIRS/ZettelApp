@@ -722,6 +722,9 @@ QTreeWidget::indicator:hover {{ border-color: {t.text_secondary}; }}
 QCheckBox::indicator:checked, QGroupBox::indicator:checked, QTableWidget::indicator:checked,
 QListWidget::indicator:checked, QTreeWidget::indicator:checked {{
     background: {t.accent}; border-color: {t.accent}; image: url({images}/check.png); }}
+QCheckBox::indicator:disabled {{ border-color: {t.border}; background: {t.surface_alt}; }}
+QCheckBox::indicator:checked:disabled {{ border-color: {t.text_muted}; background: {t.text_muted}; }}
+QCheckBox:disabled, QRadioButton:disabled {{ color: {t.text_muted}; }}
 QRadioButton::indicator {{ width: 16px; height: 16px; border: 1px solid {t.border_strong}; border-radius: 9px;
     background: {t.surface}; }}
 QRadioButton::indicator:checked {{ width: 8px; height: 8px; border: 5px solid {t.accent}; background: {t.on_accent}; }}
@@ -799,6 +802,7 @@ QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget {{ back
 QListWidget::item, QTreeWidget::item {{ border-radius: 4px; padding: 5px 6px; }}
 QListWidget::item:hover, QTreeWidget::item:hover {{ background: {t.hover}; }}
 QListWidget::item:selected, QTreeWidget::item:selected, QTableWidget::item:selected {{ background: {t.accent_subtle}; color: {t.text}; }}
+QTreeView {{ show-decoration-selected: 0; }}
 QHeaderView::section {{ background: transparent; border: none; border-bottom: 1px solid {t.border};
     padding: 6px 8px; color: {t.text_secondary}; font-weight: 600; }}
 QTabWidget::pane {{ border: none; }}

@@ -49,6 +49,7 @@ class ZoteroDialog(QDialog):
         self.results.setWordWrap(True)
         self.details = QTextBrowser()
         self.details.setOpenLinks(False)
+        self.details.setAccessibleName(_("Preview"))
         split.addWidget(self.results)
         split.addWidget(self.details)
         split.setSizes([420, 340])

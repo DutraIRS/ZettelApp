@@ -38,9 +38,12 @@ con sus bibliotecas gráficas estándar. Para verificar una descarga en una term
 sha256sum ZettelApp-Linux-amd64.deb
 ```
 
+La aplicación y su documentación están traducidas a 11 idiomas; cambia el idioma de la aplicación en *Opciones*.
+
 Las claves de API se guardan en el Servicio de secretos (GNOME Keyring o KWallet); sin un llavero se
 mantienen solo en memoria. Los enlaces `zettelapp://` de las tarjetas de Anki abren notas desde el primer
-momento con el `.deb`; las demás instalaciones configuran el gestor en *Opciones ▸ Integración con el escritorio*.
+momento con el `.deb`; las demás instalaciones configuran el gestor en *Opciones ▸ Integración con el escritorio*. En el repositorio (`packaging/`)
+hay un manifiesto de Flatpak y una receta de Snap, y está prevista su publicación en las tiendas.
 
 ### «Windows protegió su PC»
 
@@ -51,7 +54,8 @@ instalador. Si lo descargaste de la página oficial de versiones y la suma de co
 ## Tu primera bóveda
 
 Una **bóveda** es una carpeta que contiene tus notas: un archivo de base de datos (`zettel.db`) y una carpeta `assets` para imágenes.
-Al iniciar por primera vez, ZettelApp crea una en **Documentos\ZettelApp** con once notas de ejemplo enlazadas. La nota
+Al iniciar por primera vez, ZettelApp crea una en **Documentos\ZettelApp** (Windows) o **~/Documents/ZettelApp**
+(Linux) con once notas de ejemplo enlazadas. La nota
 *Te damos la bienvenida a ZettelApp* guía por los enlaces, las etiquetas, las imágenes, los mapas mentales, las tarjetas y el resto de la aplicación. Una
 aventura opcional de diez minutos ofrece el mismo recorrido mediante acciones reales. Las bóvedas nuevas creadas con
 *Archivo ▸ Nueva bóveda…* o *Archivo ▸ Abrir bóveda…* reciben el mismo material de ejemplo, así que puedes trabajar en otro lugar,
@@ -64,25 +68,28 @@ Las notas se guardan automáticamente mientras escribes. No hay botón Guardar.
 
 ![La página Notas](../website/assets/screenshots/notes-light.png)
 
-La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl+5):
+La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl+6):
 
 - **Notas**: la lista de notas, el editor y un panel lateral.
   - La *lista* tiene búsqueda (los filtros `tag:name` también funcionan), un filtro de etiquetas, ordenación y la papelera.
-  - El *editor* tiene el título, las etiquetas, un enlace de fuente opcional y pestañas para la **Nota** (Markdown, con
-    los modos Editar, Dividir y Vista previa), su **Mapa mental** y sus **Tarjetas**.
+  - El *editor* tiene el título, las etiquetas, un enlace de la fuente opcional y pestañas para la **Nota** (Markdown, con
+    los modos Editar, Vista dividida y Vista previa), su **Mapa mental** y sus **Tarjetas**.
   - El *panel lateral* muestra los **Enlaces sugeridos**, los **Enlaces** de la nota y sus **Retroenlaces**.
 - **Grafo**: tus notas como una red en 2D o 3D, coloreadas por etiqueta o por grupo temático.
 - **Estadísticas**: estadísticas y gráficos de tu bóveda.
 - **Repaso**: repasos de repetición espaciada, cuestionarios y Anki.
 - **Preguntar**: haz preguntas sobre tus notas con un proveedor de IA de tu elección (opcional).
+- **Actividad**: qué cambió en tu bóveda y quién lo cambió (tú, un asistente de IA, otro dispositivo, una
+  importación), con *Deshacer este lote…*. Los cambios que propuso un asistente esperan aquí tu aprobación,
+  igual que las ediciones que reemplazó la sincronización (consulta el [servidor MCP](mcp-server.md)).
 
 **Opciones** (al final de la barra, o *Herramientas ▸ Opciones…*, Ctrl+,) contiene las preferencias: tema, tamaño del texto del editor,
 sugerencias de enlaces, tipos de enlace, IA, servidor MCP, Anki, Zotero, integración con el escritorio y copias de seguridad.
 
-La aplicación sigue tu configuración **claro/oscuro** y el **color de énfasis** del sistema. Puedes forzar un tema en
-*Ver ▸ Tema*.
+La aplicación sigue la configuración **claro/oscuro** y el **color de énfasis** del sistema (Windows, GNOME y KDE). Puedes
+forzar un tema en *Ver ▸ Tema*.
 
-Si cambias el color de acento con la app abierta, lo sigue al instante.
+Si cambias el color de énfasis con la aplicación abierta, lo sigue al instante.
 
 *Negro (OLED)* es el tema oscuro sobre negro puro, para pantallas OLED. En *Opciones ▸ General* puedes
 elegir tu propio **color principal** (botones y demás acentos), **color secundario** (enlaces), **color de
@@ -102,12 +109,12 @@ nada por sí mismo.
 
 ## Desinstalación
 
-En Windows, usa *Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar*.
-En Linux, elimina el paquete (`sudo apt remove zettelapp`, o desinstálalo desde tu centro de software); tus notas y tu
-configuración en `~/.config/ZettelApp` se conservan salvo que los borres tú. Tras confirmar, un cuadro de diálogo ofrece
-una opción sin marcar **Eliminar también mi configuración y mis datos de ZettelApp**. Elimina tu configuración, las claves de API guardadas,
+En Windows, usa *Configuración de Windows ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar*. Tras confirmar, un cuadro de diálogo ofrece
+una opción sin marcar **Eliminar también mi configuración y datos de ZettelApp**. Elimina tu configuración, las claves de API guardadas,
 los registros, la caché y las copias de seguridad automáticas (`%LOCALAPPDATA%\ZettelApp`) **y todas tus notas** (la base de datos
-y los adjuntos de tus bóvedas). Déjala sin marcar para conservar tus notas. En la versión portable, elimina su carpeta.
+y los adjuntos de tus bóvedas). Déjala sin marcar para conservar tus notas. En la versión portátil, elimina su carpeta. En Linux, elimina
+el paquete (`sudo apt remove zettelapp`, o desinstálalo desde tu centro de software); tus notas y tu
+configuración en `~/.config/ZettelApp` se conservan salvo que las borres tú.
 
 ## Siguientes pasos
 

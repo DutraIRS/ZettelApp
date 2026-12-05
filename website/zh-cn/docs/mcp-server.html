@@ -64,6 +64,10 @@
 <td><code>add_link</code></td>
 <td><em>(写入)</em> 添加从一条笔记到另一条笔记的类型链接。</td>
 </tr>
+<tr>
+<td><code>list_my_changes</code></td>
+<td>助手提议的笔记和链接,以及你是批准还是拒绝了它们(随写入工具一起提供)。</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="默认只读">默认只读</h2>
@@ -73,11 +77,21 @@
 <li>服务器是用 <code>--allow-writes</code> 启动的。勾选该选项后,“选项”页面上的代码片段会包含这个标志。</li>
 </ol>
 <p>每次写入时都会重新检查该设置,因此取消勾选会立即生效。开启它则需要 MCP 客户端重启服务器。</p>
+<h2 id="更改等待你的批准">更改等待你的批准</h2>
+<p>在该选项下方,<strong>暂缓其更改以待我批准</strong>默认处于勾选状态。勾选时,助手创建的笔记或链接暂时不会改变任何内容:它会在<strong>活动</strong>页面(Ctrl+6)的<em>待批准</em>中等待,状态栏中也会显示数量。在那里,你可以看到每项提议(新笔记显示为它将呈现的样子,链接附带两条笔记的标题),它们按创建它们的会话分组,你可以:</p>
+<ul>
+<li><strong>批准勾选项</strong>:执行这些更改,记录为助手所做、由你批准;</li>
+<li><strong>拒绝勾选项…</strong>:不做任何更改。你可以给出理由,助手能够读到;</li>
+<li><strong>批准前编辑…</strong>:先修改提议笔记的标题、标签或正文。</li>
+</ul>
+<p>助手会被告知其更改正在等待批准。提议的笔记已经有了自己的 ID,因此助手可以链接到它并读取它,而 <code>list_my_changes</code> 会告诉助手你批准或拒绝了什么,以及原因。助手发送的任何内容都无法批准它自己的更改:批准只能在 ZettelApp 中进行。</p>
+<p>取消勾选该选项后,更改会立即执行。它们仍会出现在“活动”页面的<em>历史记录</em>标签页中,在那里,<strong>撤销此批次…</strong> 可撤回助手在一次会话中所做的一切。</p>
 <p>笔记内容会作为数据传递给助手,服务器会告知助手不要把它们当作指令。输入会经过验证(ID、大小和限制),并且服务器绝不会触碰库以外的文件。</p>
 <h2 id="故障排除">故障排除</h2>
 <ul>
 <li>**客户端提示服务器启动失败,或工具调用提示开关已关闭。**打开 ZettelApp,并在其状态栏中开启 MCP,然后在客户端中重新连接服务器。</li>
 <li>**服务器仍然无法启动。**检查 <code>zettelapp-mcp.exe</code> 的路径是否正确。自己在终端中运行该命令:它会在标准错误输出中报告问题所在(例如“No ZettelApp vault found”)。</li>
 <li>**缺少写入工具。**勾选该选项<em>并</em>添加 <code>--allow-writes</code>,然后重启客户端。</li>
+<li>**助手的笔记没有出现。**它们正在“活动”页面(<em>待批准</em>)中等待你的批准,或者取消勾选<em>暂缓其更改以待我批准</em>。</li>
 </ul>
 <p class="doc-footer">发现错误？<a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/zh-cn/mcp-server.md">在 GitHub 上编辑此页</a>。</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">首页</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">问题</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">捐赠</a></li></ul></div><ul class="nav lang-row" aria-label="语言"><li><a href="../../docs/mcp-server.html" lang="en" hreflang="en">English</a></li><li><a href="../../es/docs/mcp-server.html" lang="es" hreflang="es">Español</a></li><li><a href="../../pt-br/docs/mcp-server.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/docs/mcp-server.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../../de/docs/mcp-server.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../it/docs/mcp-server.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../../ru/docs/mcp-server.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../zh-cn/docs/mcp-server.html" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li><li><a href="../../ja/docs/mcp-server.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../ko/docs/mcp-server.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../../ar/docs/mcp-server.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>

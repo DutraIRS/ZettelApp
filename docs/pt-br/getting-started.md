@@ -3,7 +3,7 @@
 ## Instalação
 
 O ZettelApp roda no **Windows 10 (21H2 ou posterior), no Windows 11 e em desktops Linux de 64 bits recentes**. Baixe-o da
-[versão mais recente](https://github.com/DutraIRS/ZettelApp/releases/latest):
+[versão mais recente](https://github.com/DutraIRS/ZettelApp/releases/latest).
 
 ### Windows
 
@@ -38,9 +38,12 @@ outros) com suas bibliotecas gráficas padrão. Para verificar um download em um
 sha256sum ZettelApp-Linux-amd64.deb
 ```
 
+O aplicativo e a documentação são traduzidos para 11 idiomas; altere o idioma do aplicativo em *Opções*.
+
 As chaves de API são armazenadas no Serviço de Segredos (GNOME Keyring ou KWallet); sem um chaveiro,
 ficam apenas na memória. Links `zettelapp://` de cartões do Anki abrem notas de imediato com o `.deb`;
-outras instalações configuram o manipulador em *Opções ▸ Integração com a área de trabalho*.
+outras instalações configuram o manipulador em *Opções ▸ Integração com a área de trabalho*. Um manifesto Flatpak e uma receita Snap
+estão no repositório (`packaging/`), e a publicação nas lojas está planejada.
 
 ### "O Windows protegeu seu computador"
 
@@ -51,7 +54,8 @@ instalador. Se você o baixou da página oficial de versões e a soma de verific
 ## Seu primeiro cofre
 
 Um **cofre** é uma pasta que guarda suas notas: um arquivo de banco de dados (`zettel.db`) e uma pasta `assets` para imagens.
-Na primeira inicialização, o ZettelApp cria um em **Documentos\ZettelApp** com onze notas iniciais ligadas entre si. A nota
+Na primeira inicialização, o ZettelApp cria um em **Documentos\ZettelApp** (Windows) ou **~/Documents/ZettelApp**
+(Linux) com onze notas iniciais ligadas entre si. A nota
 *Bem-vindo ao ZettelApp* conduz por links, tags, imagens, mapas mentais, flashcards e o restante do aplicativo. Uma
 aventura opcional de dez minutos oferece o mesmo tour por meio de ações reais. Os novos cofres criados com
 *Arquivo ▸ Novo cofre…* ou *Arquivo ▸ Abrir cofre…* recebem o mesmo material inicial, então você pode trabalhar em outro lugar,
@@ -64,28 +68,31 @@ As notas são salvas automaticamente enquanto você digita. Não há botão Salv
 
 ![A página Notas](../website/assets/screenshots/notes-light.png)
 
-A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+5):
+A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+6):
 
 - **Notas**: a lista de notas, o editor e um painel lateral.
   - A *lista* tem busca (filtros `tag:nome` também funcionam), um filtro de tags, ordenação e a Lixeira.
-  - O *editor* tem o título, as tags, um link de fonte opcional e abas para a **Nota** (Markdown, com
+  - O *editor* tem o título, as tags, um link da fonte opcional e abas para a **Nota** (Markdown, com
     os modos Editar, Dividir e Pré-visualizar), seu **Mapa mental** e seus **Flashcards**.
   - O *painel lateral* mostra os **Links sugeridos**, os **Links** da nota e seus **Backlinks**.
 - **Grafo**: suas notas como uma rede em 2D ou 3D, coloridas por tag ou por cluster de assunto.
 - **Insights**: estatísticas e gráficos sobre o seu cofre.
 - **Revisão**: revisões por repetição espaçada, quizzes e Anki.
 - **Perguntar**: faça perguntas sobre suas notas usando um provedor de IA à sua escolha (opcional).
+- **Atividade**: o que mudou no seu cofre e quem mudou (você, um assistente de IA, outro dispositivo, uma
+  importação), com *Desfazer este lote…*. As alterações que um assistente propôs aguardam aqui sua aprovação,
+  assim como as edições que a sincronização substituiu (veja o [servidor MCP](mcp-server.md)).
 
 As **Opções** (na parte inferior da barra, ou *Ferramentas ▸ Opções…*, Ctrl+,) reúnem as preferências: tema, tamanho do texto
 do editor, sugestões de links, tipos de link, IA, servidor MCP, Anki, Zotero, integração com a área de trabalho e backups.
 
-O aplicativo segue a configuração **claro/escuro** e a **cor de destaque** do sistema. Você pode forçar um tema em
+O aplicativo segue a configuração **claro/escuro** e a **cor de destaque** do sistema (Windows, GNOME e KDE). Você pode forçar um tema em
 *Exibir ▸ Tema*.
 
 Se você mudar a cor de destaque com o app aberto, ele acompanha na hora.
 
 *Preto (OLED)* é o tema escuro sobre preto puro, para telas OLED. Em *Opções ▸ Geral* você pode escolher
-sua **cor principal** (botões e outros destaques), **cor secundária** (links), **cor de destaque** (texto
+sua **cor principal** (botões e outros destaques), **cor secundária** (links), **cor de realce** (texto
 selecionado e resultados da busca) e **cor do texto**; *Usar a cor do tema* volta à original.
 
 ## Atualizações
@@ -96,17 +103,17 @@ Cerca de quatro segundos depois de iniciar, o ZettelApp faz uma requisição HTT
 mais nova, um pequeno aviso aparece no canto inferior direito, no máximo uma vez por versão. Ele nunca
 rouba o foco. **Baixar** abre a página de versões no navegador, **✕** fecha o aviso e
 **Não verificar atualizações** desativa a verificação. Você pode reativá-la em
-*Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações quando o ZettelApp iniciar*. O ZettelApp nunca instala
+*Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*. O ZettelApp nunca instala
 nada por conta própria.
 
 ## Desinstalação
 
-No Windows, use *Configurações do Windows ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*.
-No Linux, remova o pacote (`sudo apt remove zettelapp`, ou desinstale pelo seu centro de aplicativos); suas notas e
-suas configurações em `~/.config/ZettelApp` permanecem, a menos que você as exclua. Depois que você confirmar, uma caixa de diálogo oferece
-uma opção desmarcada **Excluir também minhas configurações e dados do ZettelApp**. Ela remove suas configurações, chaves de API
+No Windows, use *Configurações do Windows ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*. Depois que você confirmar, uma caixa de diálogo oferece
+uma opção desmarcada **Apagar também minhas configurações e dados do ZettelApp**. Ela remove suas configurações, chaves de API
 salvas, logs, cache e backups automáticos (`%LOCALAPPDATA%\ZettelApp`) **e todas as suas notas** (o banco de dados
-e os anexos dos seus cofres). Deixe-a desmarcada para manter suas notas. Na versão portátil, exclua a pasta dela.
+e os anexos dos seus cofres). Deixe-a desmarcada para manter suas notas. Na versão portátil, exclua a pasta dela. No Linux, remova
+o pacote (`sudo apt remove zettelapp`, ou desinstale pelo seu centro de aplicativos); suas notas e suas
+configurações em `~/.config/ZettelApp` permanecem, a menos que você as exclua.
 
 ## Próximos passos
 

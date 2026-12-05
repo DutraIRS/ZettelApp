@@ -20,10 +20,17 @@ from zettelapp import settings
 from zettelapp.core.anki import AnkiConnect, anki_renderer, build_payloads
 from zettelapp.core.quiz import MODES, Question, build_quiz, grade_typed, schedule
 from zettelapp.core.render import NoteRenderer
-from zettelapp.i18n import _, n_
+from zettelapp.i18n import N_, _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.preview import NotePreview
-from zettelapp.ui.widgets import Card, ScopePicker, accent_button, label, link_button
+from zettelapp.ui.widgets import (
+    Card,
+    ScopePicker,
+    accent_button,
+    count_unit,
+    label,
+    link_button,
+)
 from zettelapp.ui.workers import run_task
 
 
@@ -81,7 +88,8 @@ class ReviewPage(QWidget):
         self.count = QSpinBox()
         self.count.setRange(3, 100)
         self.count.setValue(15)
-        self.count.setSuffix(" questions")
+        count_unit(self.count, lambda n: n_("{n} question", "{n} questions", n))
+        self.count.setAccessibleName(_("Number of questions"))
         line.addWidget(self.mode_combo, 1)
         line.addWidget(self.count)
         quiz.body.addLayout(line)
@@ -165,10 +173,12 @@ class ReviewPage(QWidget):
         # The prompt and answer share the card's height: a capped prompt hid the blank of a
         # cloze in a table below its fold.
         self.prompt.setMinimumHeight(110)
+        self.prompt.setAccessibleName(_("Question"))
         self.prompt.noteRequested.connect(self.openNote)
         card.body.addWidget(self.prompt, 3)
         self.answer = NotePreview(self._asset_path)
         self.answer.document().setDefaultFont(theme.ui_font(12))
+        self.answer.setAccessibleName(_("Answer"))
         self.answer.noteRequested.connect(self.openNote)
         card.body.addWidget(self.answer, 2)
         self.source = link_button("")
@@ -180,6 +190,7 @@ class ReviewPage(QWidget):
         card.body.addWidget(self.feedback)
         self.typed = QLineEdit()
         self.typed.setPlaceholderText(_("Type your answer and press Enter"))
+        self.typed.setAccessibleName(_("Type your answer and press Enter"))
         self.typed.returnPressed.connect(self._check_typed)
         card.body.addWidget(self.typed)
         self.choices_row = QVBoxLayout()
@@ -191,9 +202,15 @@ class ReviewPage(QWidget):
         buttons.addWidget(self.show_button)
         self.grade_buttons = []
         for i, (grade, text) in enumerate(
-            (("again", "Again"), ("hard", "Hard"), ("good", "Good"), ("easy", "Easy")), 1
+            (
+                ("again", N_("Again")),
+                ("hard", N_("Hard")),
+                ("good", N_("Good")),
+                ("easy", N_("Easy")),
+            ),
+            1,
         ):
-            b = QPushButton(f"{text}  ({i})")
+            b = QPushButton(f"{_(text)}  ({i})")
             b.clicked.connect(lambda _unused=False, g=grade: self._grade(g))
             if grade == "good":
                 b.setProperty("accent", True)

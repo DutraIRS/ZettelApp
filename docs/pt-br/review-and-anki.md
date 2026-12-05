@@ -31,8 +31,8 @@ O **Quiz de prática** monta um quiz a partir de um escopo: a coleção inteira,
 |---|---|
 | **Flashcards (repetição espaçada)** | Como uma revisão, e suas avaliações atualizam o agendamento. |
 | **Múltipla escolha** | Escolha a resposta certa entre quatro. As respostas erradas são respostas de outros cartões, de tamanho parecido, então são plausíveis. As teclas 1–4 escolhem. |
-| **Digite a resposta** | Digite a resposta e pressione Enter. Ela é avaliada pela similaridade de edição (Levenshtein), ignorando maiúsculas, acentos e formatação: 85% ou mais conta como correta e 60% ou mais como *quase*, então pequenos erros de digitação não te prejudicam. |
-| **Dê um nome a essa nota** | Mostra o texto de uma nota com as palavras do título apagadas; escolha o título certo. As opções erradas são as **notas mais parecidas** (por TF-IDF), para que você aprenda a distinguir ideias relacionadas. Não precisa de flashcards. |
+| **Digite a resposta** | Digite a resposta e pressione Enter. Ela é avaliada pela similaridade de edição (Levenshtein), ignorando maiúsculas, acentos e formatação: 85% ou mais conta como correta e 60% ou mais como *quase*, então pequenos erros de digitação não contam contra você. |
+| **Adivinhe a nota** | Mostra o texto de uma nota com as palavras do título apagadas; escolha o título certo. As opções erradas são as **notas mais parecidas** (por TF-IDF), para que você aprenda a distinguir ideias relacionadas. Não precisa de flashcards. |
 
 *Ferramentas ▸ Quiz sobre a vizinhança desta nota* inicia um quiz sobre a nota aberta e as notas a até dois links
 de distância dela. Clique com o botão direito em uma nota no grafo para o mesmo.
@@ -55,7 +55,7 @@ são incluídas como mídia.
    e reinicie o Anki.
 2. Com o Anki em execução, abra a **Revisão** no ZettelApp, escolha o nome do baralho (**Baralho padrão** em
    *Opções ▸ Anki*, `ZettelApp` no início) e o escopo, e pressione
-   **Sincronizar com o Anki** (ou *Ferramentas ▸ Sincronizar com o Anki*). *Testar conexão* verifica a ligação.
+   **Sincronizar com o Anki** (ou *Ferramentas ▸ Sincronizar com o Anki*). *Testar conexão* verifica a comunicação com o Anki.
 
 O ZettelApp lembra qual nota do Anki pertence a cada cartão. Sincronizar de novo **atualiza** os cartões em vez de
 adicionar duplicatas, e um cartão pode ser reencontrado pelo seu *CardKey* mesmo que essa memória tenha se perdido. Os cartões

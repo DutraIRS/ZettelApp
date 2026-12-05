@@ -79,6 +79,10 @@ first, and reconnect the server (in Claude Code, <code>/mcp</code>) if you switc
 <td><code>add_link</code></td>
 <td><em>(write)</em> Add a typed link from one note to another.</td>
 </tr>
+<tr>
+<td><code>list_my_changes</code></td>
+<td>The notes and links the assistant proposed, and whether you approved or rejected them (offered with the write tools).</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="read-only-by-default">Read-only by default</h2>
@@ -91,6 +95,21 @@ you tick the option.</li>
 </ol>
 <p>The setting is checked again on every write, so unticking it takes effect immediately. Turning it on
 needs the MCP client to restart the server.</p>
+<h2 id="changes-wait-for-your-approval">Changes wait for your approval</h2>
+<p>Under that option, <strong>Hold their changes for my approval</strong> is ticked by default. While it is, a note or
+link an assistant creates changes nothing yet: it waits on the <strong>Activity</strong> page (Ctrl+6), under
+<em>To approve</em>, and a count appears in the status bar. There you see each proposal (a new note as it
+would read, a link with both notes' titles), grouped by the session that made it, and you can:</p>
+<ul>
+<li><strong>Approve Ticked</strong>: the changes are made, recorded as the assistant's, approved by you;</li>
+<li><strong>Reject Ticked…</strong>: nothing changes. You can give a reason, which the assistant can read;</li>
+<li><strong>Edit Before Approving…</strong>: fix a proposed note's title, tags or text first.</li>
+</ul>
+<p>The assistant is told its change is waiting. A proposed note already has its id, so the assistant can
+link to it and read it back, and <code>list_my_changes</code> tells it what you approved or rejected, and why.
+Nothing an assistant sends can approve its own changes: approval happens only in ZettelApp.</p>
+<p>Untick the option and changes are made at once. They still appear on the Activity page's <em>History</em>
+tab, where <strong>Undo This Batch…</strong> takes back everything an assistant did in one session.</p>
 <p>Note contents are passed to the assistant as data, and the server tells the assistant not to treat them
 as instructions. Inputs are validated (IDs, sizes and limits), and the server never touches files
 outside the vault.</p>
@@ -102,5 +121,7 @@ and turn on MCP in its status bar, then reconnect the server in your client.</li
 Run the command yourself in a terminal: it reports what's wrong (for example &quot;No ZettelApp vault
 found&quot;) on standard error.</li>
 <li><strong>Write tools are missing.</strong> Tick the option <em>and</em> add <code>--allow-writes</code>, then restart the client.</li>
+<li><strong>The assistant's notes don't appear.</strong> They are waiting for your approval on the Activity page
+(<em>To approve</em>), or untick <em>Hold their changes for my approval</em>.</li>
 </ul>
 <p class="doc-footer">Found a mistake? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/mcp-server.md">Edit this page on GitHub</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Home</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Issues</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Donate</a></li></ul></div><ul class="nav lang-row" aria-label="Languages"><li><a href="mcp-server.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/mcp-server.html" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/mcp-server.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/mcp-server.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/mcp-server.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/mcp-server.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/mcp-server.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/mcp-server.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/mcp-server.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/mcp-server.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/mcp-server.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>

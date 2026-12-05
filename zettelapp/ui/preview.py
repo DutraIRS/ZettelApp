@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, QPointF, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QFontInfo, QImage, QTextDocument
+from PySide6.QtGui import QDesktopServices, QFontInfo, QImage, QTextCursor, QTextDocument
 from PySide6.QtWidgets import QTextBrowser
 
 from zettelapp import settings
@@ -27,6 +28,7 @@ from zettelapp.core.security import (
     is_valid_note_id,
     local_file_path,
 )
+from zettelapp.core.sourcemap import anchor_line, matching_offset
 from zettelapp.i18n import _
 from zettelapp.ui import mathrender, theme
 
@@ -86,38 +88,14 @@ def justified(html: str) -> str:
     return re.sub(r"<(p|li)>", r'<\1 align="justify">', html)
 
 
-def written_index(document, block) -> int | None:
-    """Which written (non-blank) block of *document* *block* is; None if it is blank."""
-    if not block.text().strip():
-        return None
-    index = 0
-    other = document.begin()
-    while other.isValid() and other.blockNumber() < block.blockNumber():
-        if other.text().strip():
-            index += 1
-        other = other.next()
-    return index
-
-
-def written_block(document, index: int):
-    """The index-th written (non-blank) block of *document*, or None when there isn't one."""
-    other = document.begin()
-    while other.isValid():
-        if other.text().strip():
-            if index == 0:
-                return other
-            index -= 1
-        other = other.next()
-    return None
-
-
 class NotePreview(QTextBrowser):
     noteRequested = Signal(str)
     newNoteRequested = Signal(str)
     fileRequested = Signal(str)  # a local path to show in the file manager
     taskToggled = Signal(int)  # the position of a checklist box among all boxes in the note
     hovered = Signal(str)
-    sourceClicked = Signal(int, float)  # the nth written block clicked, and how far into it
+    # A click on what source line N shows: N, what that line shows as, and where in it.
+    sourceClicked = Signal(int, str, int)
 
     def __init__(self, asset_path: Callable[[str], Path | None], parent=None):
         super().__init__(parent)
@@ -138,6 +116,8 @@ class NotePreview(QTextBrowser):
         # Reading view's wider column) they are loaded again for the new width.
         self._resize_pictures = QTimer(self, singleShot=True, interval=120)
         self._resize_pictures.timeout.connect(self._rerender)
+        # Where each source line starts to show: (position, line), in document order.
+        self._line_starts: list[tuple[int, int]] = []
 
     def set_font_size(self, size: float) -> None:
         """Read in the editor's font size (points); shown from the next render."""
@@ -211,12 +191,69 @@ class NotePreview(QTextBrowser):
             )
         )
         self.renderer.set_line_breaks(settings.get(settings.PREVIEW_LINE_BREAKS))
-        html = self.renderer.render(text)
+        html = self.renderer.render(text, source_lines=True)
         if settings.get(settings.PREVIEW_ALIGN) == "justify":
             html = justified(html)
         self.setHtml(html)
+        self._index_source_lines()
         self._place_column()
         self.verticalScrollBar().setValue(scroll)
+
+    def _index_source_lines(self) -> None:
+        starts = []
+        block = self.document().begin()
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                fragment = it.fragment()
+                for name in fragment.charFormat().anchorNames():
+                    line = anchor_line(name)
+                    if line is not None:
+                        starts.append((fragment.position(), line))
+                it += 1
+            block = block.next()
+        self._line_starts = starts
+
+    def _shown_text(self, start: int, end: int) -> str:
+        cursor = QTextCursor(self.document())
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        return cursor.selectedText()
+
+    def _line_extent(self, index: int) -> tuple[int, int]:
+        """Where the index-th entry of _line_starts shows: up to the next line's start."""
+        start = self._line_starts[index][0]
+        if index + 1 < len(self._line_starts):
+            return start, self._line_starts[index + 1][0]
+        return start, max(start, self.document().characterCount() - 1)
+
+    def source_spot(self, position: int) -> tuple[int, str, int] | None:
+        """The source line shown at document *position*, what it shows as, and the offset of
+        *position* in that; None before the first line (or without source anchors)."""
+        index = bisect_right([pos for pos, _line in self._line_starts], position) - 1
+        if index < 0:
+            return None
+        start, end = self._line_extent(index)
+        return self._line_starts[index][1], self._shown_text(start, end), position - start
+
+    def center_source(self, line: int, text: str, column: int) -> None:
+        """Scroll so the spot at *column* of source line *line* (whose text is *text*) sits
+        mid-view: the same word in what the line shows as, else where the line starts."""
+        lines = [source for _pos, source in self._line_starts]
+        index = bisect_right(lines, line) - 1
+        if index < 0:
+            index = 0 if self._line_starts else -1
+        if index < 0:
+            return
+        start, end = self._line_extent(index)
+        position = start
+        if self._line_starts[index][1] == line:
+            position += matching_offset(text, column, self._shown_text(start, end))
+        cursor = QTextCursor(self.document())
+        cursor.setPosition(min(position, max(self.document().characterCount() - 1, 0)))
+        rect = self.cursorRect(cursor)
+        bar = self.verticalScrollBar()
+        bar.setValue(max(0, bar.value() + rect.center().y() - self.viewport().height() // 2))
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 - Qt API
         menu = self.createStandardContextMenu(event.pos())
@@ -234,26 +271,9 @@ class NotePreview(QTextBrowser):
         super().mouseReleaseEvent(event)
         if event.button() != Qt.MouseButton.LeftButton:
             return
-        block = self.cursorForPosition(event.pos()).block()
-        index = written_index(self.document(), block)
-        if index is not None:
-            self.sourceClicked.emit(index, self._fraction_in_block(block, event.pos()))
-
-    def _fraction_in_block(self, block, pos) -> float:
-        """How far into *block* the click sits, vertically: 0 its first line, 1 its last."""
-        rect = self.document().documentLayout().blockBoundingRect(block)
-        y = pos.y() + self.verticalScrollBar().value() - rect.y()
-        return min(1.0, max(0.0, y / rect.height())) if rect.height() else 0.5
-
-    def center_written_block(self, index: int, fraction: float = 0.5) -> None:
-        """Scroll so the *fraction* point of the index-th written block sits mid-view."""
-        block = written_block(self.document(), index) or written_block(self.document(), index - 1)
-        if block is not None:
-            rect = self.document().documentLayout().blockBoundingRect(block)
-            bar = self.verticalScrollBar()
-            bar.setValue(
-                max(0, int(rect.y() + fraction * rect.height() - self.viewport().height() / 2))
-            )
+        spot = self.source_spot(self.cursorForPosition(event.pos()).position())
+        if spot is not None:
+            self.sourceClicked.emit(*spot)
 
     def _scroll_offset(self) -> QPoint:
         return QPoint(self.horizontalScrollBar().value(), self.verticalScrollBar().value())

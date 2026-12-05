@@ -83,6 +83,10 @@ Ihrem Client erneut (in Claude Code mit <code>/mcp</code>).</p>
 <td><code>add_link</code></td>
 <td><em>(schreibt)</em> Fügt einen typisierten Link von einer Notiz zu einer anderen hinzu.</td>
 </tr>
+<tr>
+<td><code>list_my_changes</code></td>
+<td>Die vom Assistenten vorgeschlagenen Notizen und Links und ob Sie sie freigegeben oder abgelehnt haben (wird mit den Schreib-Tools angeboten).</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="standardmaßig-schreibgeschutzt">Standardmäßig schreibgeschützt</h2>
@@ -94,6 +98,25 @@ Ihrem Client erneut (in Claude Code mit <code>/mcp</code>).</p>
 </ol>
 <p>Die Einstellung wird bei jedem Schreibvorgang erneut geprüft; wenn Sie sie deaktivieren, wirkt das sofort.
 Wenn Sie sie aktivieren, muss der MCP-Client den Server neu starten.</p>
+<h2 id="anderungen-warten-auf-ihre-freigabe">Änderungen warten auf Ihre Freigabe</h2>
+<p>Unter dieser Option ist <strong>Deren Änderungen bis zu meiner Freigabe zurückhalten</strong> standardmäßig aktiviert.
+Solange das so ist, ändert eine Notiz oder ein Link, die ein Assistent erstellt, noch nichts: Sie warten
+auf der Seite <strong>Aktivität</strong> (Ctrl+6) unter <em>Zur Freigabe</em>, und in der Statusleiste erscheint ein Zähler.
+Dort sehen Sie jeden Vorschlag (eine neue Notiz so, wie sie lauten würde, einen Link mit den Titeln beider
+Notizen), gruppiert nach der Sitzung, aus der er stammt, und können:</p>
+<ul>
+<li><strong>Angehakte freigeben</strong>: Die Änderungen werden vorgenommen, als die des Assistenten verbucht und von
+Ihnen freigegeben;</li>
+<li><strong>Angehakte ablehnen…</strong>: Nichts ändert sich. Sie können einen Grund angeben, den der Assistent lesen kann;</li>
+<li><strong>Vor der Freigabe bearbeiten…</strong>: Titel, Tags oder Text einer vorgeschlagenen Notiz vorher korrigieren.</li>
+</ul>
+<p>Der Assistent erfährt, dass seine Änderung wartet. Eine vorgeschlagene Notiz hat bereits ihre ID, sodass
+der Assistent auf sie verlinken und sie wieder lesen kann, und <code>list_my_changes</code> sagt ihm, was Sie
+freigegeben oder abgelehnt haben und warum. Nichts, was ein Assistent sendet, kann seine eigenen
+Änderungen freigeben: Freigegeben wird nur in ZettelApp.</p>
+<p>Wenn Sie die Option deaktivieren, werden Änderungen sofort vorgenommen. Sie erscheinen trotzdem auf der
+Registerkarte <em>Verlauf</em> der Seite Aktivität, wo <strong>Diesen Stapel rückgängig machen…</strong> alles zurücknimmt,
+was ein Assistent in einer Sitzung getan hat.</p>
 <p>Notizinhalte werden dem Assistenten als Daten übergeben, und der Server weist ihn an, sie nicht als
 Anweisungen zu behandeln. Eingaben (IDs, Größen und Grenzwerte) werden validiert; der Server greift nie auf
 Dateien außerhalb des Tresors zu.</p>
@@ -102,5 +125,6 @@ Dateien außerhalb des Tresors zu.</p>
 <li><strong>Der Client meldet, dass der Server nicht gestartet werden konnte, oder Tool-Aufrufe melden, dass der Schalter ausgeschaltet ist.</strong> Öffnen Sie ZettelApp, schalten Sie MCP in der Statusleiste ein und verbinden Sie den Server in Ihrem Client erneut.</li>
 <li><strong>Der Server lässt sich weiterhin nicht starten.</strong> Prüfen Sie, ob der Pfad zu <code>zettelapp-mcp.exe</code> stimmt. Führen Sie den Befehl selbst in einem Terminal aus: Auf der Standardfehlerausgabe steht, was nicht stimmt (zum Beispiel „No ZettelApp vault found“).</li>
 <li><strong>Schreib-Tools fehlen.</strong> Aktivieren Sie die Option <em>und</em> fügen Sie <code>--allow-writes</code> hinzu; starten Sie anschließend den Client neu.</li>
+<li><strong>Die Notizen des Assistenten erscheinen nicht.</strong> Sie warten auf der Seite Aktivität (<em>Zur Freigabe</em>) auf Ihre Freigabe. Oder deaktivieren Sie <em>Deren Änderungen bis zu meiner Freigabe zurückhalten</em>.</li>
 </ul>
 <p class="doc-footer">Fehler gefunden? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/de/mcp-server.md">Diese Seite auf GitHub bearbeiten</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Start</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Issues</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Spenden</a></li></ul></div><ul class="nav lang-row" aria-label="Sprachen"><li><a href="../../docs/mcp-server.html" lang="en" hreflang="en">English</a></li><li><a href="../../es/docs/mcp-server.html" lang="es" hreflang="es">Español</a></li><li><a href="../../pt-br/docs/mcp-server.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/docs/mcp-server.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../../de/docs/mcp-server.html" lang="de" hreflang="de" aria-current="true">Deutsch</a></li><li><a href="../../it/docs/mcp-server.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../../ru/docs/mcp-server.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../zh-cn/docs/mcp-server.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../../ja/docs/mcp-server.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../ko/docs/mcp-server.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../../ar/docs/mcp-server.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>

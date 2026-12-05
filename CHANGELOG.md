@@ -45,8 +45,25 @@ All notable changes to ZettelApp are documented here. The format follows
   and purged, and links added, removed, re-typed and reversed, each with who made it (you, an MCP
   client by name, a synced device, an import) and what was there before. Typing folds into editing
   sessions; every version stays for 30 days, then the first of each day, and past a year the first
-  of each week. Deleting a note for good deletes its history. The screens to browse and restore it
-  come next (see the [roadmap](ROADMAP.md)).
+  of each week. Deleting a note for good deletes its history.
+- **A note's history** (*Edit ▸ Note History…*): every version of the open note, with who made it
+  and when, each compared with the one before — title and tags summed up, the text as a word diff
+  marked `[-removed-]` and `{+added+}` (in colour too, but never only in colour) — and *Restore
+  This Version*, which puts back the text, title, source, picture, mind map and tags. Restoring is
+  an edit of its own, so the text it replaces stays in the history. *Options ▸ Backups ▸ Clear
+  History…* forgets the history of every note.
+- **AI agents' changes wait for your approval** (*Options ▸ MCP server ▸ Hold their changes for my
+  approval*, on by default): a note or link an MCP client creates is held as a proposal, with a count
+  in the status bar, until you approve it, edit it first, or reject it with a reason the agent can
+  read. The agent gets the note's id at once, can link to it and read it back, and a new
+  `list_my_changes` tool tells it what you decided. No tool can approve anything.
+- **The Activity page** (Ctrl+6): changes to approve, sync conflicts, and the history of the whole
+  vault — who changed what and when, filtered by you, AI agents, other devices or imports — with
+  *Undo This Batch…* for an agent's session, an import or a sync round, and *Copy as Text*.
+- **Sync says when it replaced your edit**: when another device's later edit wins over an edit made
+  here that hadn't been synced yet, the round says so and the note appears under *Activity ▸
+  Conflicts*, compared with your version: *Keep Mine* puts yours back everywhere, *Keep Theirs*
+  leaves it.
 
 ### Changed
 
@@ -57,6 +74,11 @@ All notable changes to ZettelApp are documented here. The format follows
   visual lines: only the true edge snaps.
 - **The graph's k number owns up to what it does**: it steers only the two cluster modes, so the
   spin is disabled while colouring by tags or nothing, and its tooltip says so.
+- **MCP**: `create_note` answers `status: "created"` (or `"pending_review"`), and `add_link` refuses a
+  link from a note to itself instead of answering `added: false`.
+- **Sync logs** record, with each change, the version it was made on (`base`), which is how a round
+  tells a conflict from an edit that built on the other device's. Older logs still import.
+- **Disabled checkboxes look disabled**: a greyed box and muted text, in every theme.
 
 ## [1.5.0] - 2026-11-25
 

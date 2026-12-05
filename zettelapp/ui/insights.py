@@ -244,7 +244,9 @@ class ColumnChart(QWidget):
             int((event.position().x() - plot.left()) / (plot.width() / len(self.rows))),
         )
         name, value = self.rows[i]
-        QToolTip.showText(event.globalPosition().toPoint(), f"{name}: {int(value)} notes", self)
+        QToolTip.showText(
+            event.globalPosition().toPoint(), f"{name}: {_counted('notes', value)}", self
+        )
 
 
 class ChartCard(Card):
@@ -262,6 +264,10 @@ class ChartCard(Card):
         self.stack = QStackedWidget()
         self.chart = chart
         self.table = QTableWidget(0, 2)
+        # Drawn charts say nothing to a screen reader: the table holds the same data.
+        chart.setAccessibleName(title)
+        chart.setAccessibleDescription(_("Show as table"))
+        self.table.setAccessibleName(title)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)

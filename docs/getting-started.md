@@ -68,7 +68,7 @@ Notes save automatically as you type. There is no Save button.
 
 ![The Notes page](../website/assets/screenshots/notes-light.png)
 
-The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+5):
+The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+6):
 
 - **Notes**: the note list, the editor and a side panel.
   - The *list* has search (`tag:name` filters work too), a tag filter, sorting and the Trash.
@@ -79,6 +79,9 @@ The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+5):
 - **Insights**: statistics and charts about your vault.
 - **Review**: spaced-repetition reviews, quizzes and Anki.
 - **Ask**: ask questions about your notes using an AI provider of your choice (optional).
+- **Activity**: what changed in your vault and who changed it (you, an AI assistant, another device, an
+  import), with *Undo This Batch…*. Changes an assistant proposed wait here for your approval, and so do
+  edits sync replaced (see [MCP server](mcp-server.md)).
 
 **Options** (bottom of the rail, or *Tools ▸ Options…*, Ctrl+,) holds the preferences: theme, editor text
 size, link suggestions, link types, AI, MCP server, Anki, Zotero, Desktop integration and backups.

@@ -35,6 +35,7 @@ from zettelapp.core.security import (
     normalize_source_url,
     normalize_web_url,
 )
+from zettelapp.core.sourcemap import matching_offset, word_span
 from zettelapp.core.textutil import extract_hashtags, strip_markdown, task_edit
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
@@ -42,9 +43,10 @@ from zettelapp.ui.dialogs import AlarmDialog, CardDialog, FormulaDialog, TextPro
 from zettelapp.ui.findbar import FindBar
 from zettelapp.ui.markdown_editor import MarkdownEditor, referenced_assets
 from zettelapp.ui.mindmap import MindMapView
-from zettelapp.ui.preview import NotePreview, written_block, written_index
+from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import (
     FlowLayout,
+    IconLineEdit,
     TagEditor,
     accent_button,
     dialog_start,
@@ -191,6 +193,7 @@ class NoteEditor(QWidget):
         more = QToolButton()
         more.setIcon(icons.icon("more"))
         more.setToolTip(_("More"))
+        more.setAccessibleName(_("More"))
         more.setProperty("noindicator", True)
         more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.more_menu = QMenu(more)
@@ -228,13 +231,9 @@ class NoteEditor(QWidget):
         layout.addWidget(self.tags)
 
         url_row = QHBoxLayout()
-        self.url = QLineEdit()
+        self.url = IconLineEdit("globe")
         self.url.setPlaceholderText(_("Source link (optional): https://… or a zotero:// item link"))
         self.url.setAccessibleName(_("Source link"))
-        self.url.addAction(
-            icons.icon("globe", theme.current().text_muted, 16),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
         self.url.editingFinished.connect(self._url_finished)
         self.url.textEdited.connect(self._edited)
         url_row.addWidget(self.url, 1)
@@ -257,6 +256,7 @@ class NoteEditor(QWidget):
         self.preview = NotePreview(
             lambda name: self.window.vault.asset_path(name) if self.window.vault else None
         )
+        self.preview.setAccessibleName(_("Preview"))
         self.preview.noteRequested.connect(self.openNote)
         self.preview.newNoteRequested.connect(self.newNoteRequested)
         self.preview.fileRequested.connect(lambda path: self.window.reveal_file(path))
@@ -266,7 +266,6 @@ class NoteEditor(QWidget):
         self.body.caretPlaced.connect(self._center_preview_on_caret)
         self.preview.sourceClicked.connect(self._center_text_on_source)
         self._syncing = False  # a panel the user just moved must not be moved again by the echo
-        self._source_focus = None  # the (block, fraction) the reading panel last focused
         size = settings.get(settings.EDITOR_FONT_SIZE)  # Options ▸ General ▸ Editor text size
         self.body.set_font_size(size)
         self.preview.set_font_size(size)
@@ -321,6 +320,7 @@ class NoteEditor(QWidget):
         export = QToolButton()
         export.setIcon(icons.icon("export"))
         export.setToolTip(_("Export mind map"))
+        export.setAccessibleName(_("Export mind map"))
         export.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         export_menu = QMenu(export)
         export_menu.addAction(_("PNG image…"), lambda: self._export_mindmap("png"))
@@ -494,51 +494,40 @@ class NoteEditor(QWidget):
         if self.mode_group.checkedId() != SPLIT or self._syncing:
             return
         cursor = self.body.textCursor()
-        index = written_index(self.body.document(), cursor.block())
-        if index is not None:
-            text = cursor.block().text()
-            fraction = (cursor.position() - cursor.block().position()) / len(text) if text else 0.5
-            self._syncing = True
-            try:
-                self.preview.center_written_block(index, fraction)
-            finally:
-                self._syncing = False
+        self._syncing = True
+        try:
+            block = cursor.block()  # the editor's blocks are the source lines
+            self.preview.center_source(block.blockNumber(), block.text(), cursor.positionInBlock())
+        finally:
+            self._syncing = False
 
-    def _center_text_on_source(self, index: int, fraction: float) -> None:
-        """Clicking text in the reading panel centers it in the text panel."""
+    def _center_text_on_source(self, line: int, shown: str, offset: int) -> None:
+        """Clicking text in the reading panel centers the same word in the text panel."""
         if self.mode_group.checkedId() != SPLIT or self._syncing:
             return
-        # The same spot clicked again is already in focus: do nothing, or the panels would
-        # jump about under a steady hand.
-        spot = (index, round(fraction, 2))
-        if spot == self._source_focus:
+        block = self.body.document().findBlockByNumber(line)
+        if not block.isValid():
             return
-        self._source_focus = spot
-        block = written_block(self.body.document(), index)
-        if block is None:
+        column = matching_offset(shown, offset, block.text())
+        caret = self.body.textCursor()
+        # The word the caret is already in, in view, is in focus: clicking it again changes
+        # nothing, or the text would jump about under a steady hand.
+        if (
+            not caret.hasSelection()
+            and caret.blockNumber() == line
+            and word_span(block.text(), caret.positionInBlock())
+            == word_span(block.text(), column)
+            != (column, column)
+            and self.body.viewport().rect().contains(self.body.cursorRect(caret).center())
+        ):
             return
         self._syncing = True
         try:
             cursor = self.body.textCursor()
-            cursor.setPosition(
-                min(
-                    block.position() + round(fraction * max(len(block.text()) - 1, 0)),
-                    block.position() + max(len(block.text()) - 1, 0),
-                )
-            )
+            cursor.setPosition(block.position() + column)
             self.body.setTextCursor(cursor)
-            # QPlainTextEdit's layout gives no usable block rects: measure with cursorRect.
-            rect = self.body.cursorRect(cursor)
-            bar = self.body.verticalScrollBar()
-            bar.setValue(
-                max(
-                    0,
-                    bar.value()
-                    + rect.y()
-                    + rect.height() // 2
-                    - self.body.viewport().height() // 2,
-                )
-            )
+            # QPlainTextEdit scrolls by lines, not pixels: let it do the centring.
+            self.body.centerCursor()
         finally:
             self._syncing = False
 

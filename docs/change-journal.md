@@ -1,6 +1,6 @@
 # Design: the change journal (edit history, MCP review, safe sync)
 
-Status: **the journal is built** (steps 1–2); the screens are planned. Tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
+Status: **built** (steps 1–6). Tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
 published on the website.
 
 ## The problem
@@ -123,7 +123,7 @@ without saving. Rows by `mcp` and `sync` never fold into the user's.
 - Every version for 30 days, then the first of each day, and past a year the first of each week
   (`Vault.prune_history`, run when a vault opens). Thinning merges an edit into the one before it —
   same note, same actor, same day or week, nothing in between — so only intermediate states go.
-- *Options ▸ Backups and history*: *Keep history for…* and *Clear history*.
+- *Options ▸ Backups ▸ Clear History…* forgets it (the periods above are fixed for now).
 - Purging a note from the trash purges its history too: *delete forever* means it.
 - Pending and rejected rows are kept until the user clears them.
 
@@ -148,6 +148,11 @@ pending queue is the staging area, and *Restore* adds a new row instead of rewri
      afterwards*, never *no record*.
 3. **Sync safety.** A round journals what it overwrites, so a losing edit is never destroyed; when the
    overwritten state was an edit not yet sent, the row is flagged for *keep mine / keep theirs*.
+   As built: every log entry carries `base`, the stamp of the state it was made on. An incoming entry
+   is a conflict when the state held here is this device's own edit, the entry wasn't made on that
+   edit (`base` differs), and the two states differ. Two copies of one vault meeting, and an edit made
+   after syncing the other's, are not conflicts. *Keep mine* puts the replaced state back as a new
+   edit, so the next round sends it everywhere; *keep theirs* only clears the flag.
 
 ## MCP details
 
@@ -190,18 +195,26 @@ A sixth rail page, **Activity** (*Review* is the flashcards page):
   rendered, an edit as a word diff, a link drawn in its link type's style.
 - Diffs mark insertions and deletions with underline / strikethrough **and** `+` / `−`, never colour
   alone, so they read in Narrator and in the high-contrast theme.
-- The History tab shows the log with filters (actor, note, date) and *Restore* / *Undo this batch*.
-- A note's own history opens from the editor (*Note ▸ History…*).
+- As built, the page has three tabs: *To approve*, *Conflicts* and *History*. A proposed link is
+  described in words (*Link «A» → «B» (Supports)*), not drawn. Selecting a batch lists what it would do.
+- The History tab shows the log filtered by actor (everyone, you, AI agents, other devices, imports),
+  with *Undo This Batch…* and *Copy as Text*; double-clicking a row opens its note. Undoing is
+  journaled as the user's own change, so it can be looked at, and undone, like any other. A purge
+  can't be undone, and a removed link that was written in a note's text comes back with the text.
+- A note's own history opens from *Edit ▸ Note History…*: its versions, each compared with the
+  one before (title and tags summed up above the word diff), and *Restore This Version*, which
+  puts back the text, title, source, picture, mind map and tags but leaves the trash and the alarm
+  as they are. The restore is an edit of its own, so nothing is lost by it.
 
 ## Steps
 
 Each step is one small commit (or a few), with tests.
 
-1. **Sync fixes**: export before import, stamps from edit time, links and inline cards rebuilt on apply.
+1. **Sync fixes**: export before import, stamps from edit time, links and inline cards rebuilt on apply. ✔
 2. **The journal**: schema 8, the hooks in every `Vault` write path, grouping, retention. No UI. A test
-   calls every public `Vault` method that writes and expects a journal row, so no path can skip it.
-3. **Per-note history**: *Note ▸ History…* with versions, diff and *Restore*.
+   calls every public `Vault` method that writes and expects a journal row, so no path can skip it. ✔
+3. **Per-note history**: *Edit ▸ Note History…* with versions, diff and *Restore*. ✔
 4. **MCP pending mode**: the option, id reservation, pending notes readable by the agent,
-   `list_my_changes`, docs (`mcp-server.md`, `mcp-reference.md`).
-5. **The Activity page** and the count by the MCP switch.
-6. **Sync conflict flags**: *keep mine / keep theirs* on rows where sync replaced an edit not yet sent.
+   `list_my_changes`, docs (`mcp-server.md`, `mcp-reference.md`). ✔
+5. **The Activity page** and the count by the MCP switch. ✔
+6. **Sync conflict flags**: *keep mine / keep theirs* on rows where sync replaced an edit not yet sent. ✔

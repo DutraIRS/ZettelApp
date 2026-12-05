@@ -30,7 +30,7 @@ beschrieben.
 
 ## Claude Desktop verbinden
 
-Öffnen Sie *Werkzeuge ▸ Optionen ▸ MCP-Server* und klicken Sie auf **Zu Claude Desktop hinzufügen…**.
+Öffnen Sie *Extras ▸ Optionen ▸ MCP-Server* und klicken Sie auf **Zu Claude Desktop hinzufügen…**.
 ZettelApp trägt sich in `%APPDATA%\Claude\claude_desktop_config.json` ein (und sichert die bisherige Datei).
 Starten Sie anschließend Claude Desktop neu. Aktivieren Sie den **MCP-Schalter** in der Statusleiste von
 ZettelApp, bevor Sie Claude Desktop starten. Wenn Sie den Schalter erst später aktivieren, verbinden Sie
@@ -72,17 +72,40 @@ Ihrem Client erneut (in Claude Code mit `/mcp`).
 | `list_link_types` | Die Linktypen im Tresor, etwa *unterstützt*, *widerspricht* und *Teil von*. |
 | `create_note` | *(schreibt)* Erstellt eine Notiz. `[[Title]]` im Text verknüpft bestehende Notizen. |
 | `add_link` | *(schreibt)* Fügt einen typisierten Link von einer Notiz zu einer anderen hinzu. |
+| `list_my_changes` | Die vom Assistenten vorgeschlagenen Notizen und Links und ob Sie sie freigegeben oder abgelehnt haben (wird mit den Schreib-Tools angeboten). |
 
 ## Standardmäßig schreibgeschützt
 
 Der Server öffnet Ihren Tresor **schreibgeschützt**. Die beiden Schreib-Tools werden nur angeboten, wenn
 **beide** folgenden Bedingungen erfüllt sind:
 
-1. Die Option **MCP-Clients dürfen Notizen und Links erstellen** ist unter *Optionen ▸ MCP-Server* aktiviert.
-2. Der Server wurde mit `--allow-writes` gestartet. Sobald Sie die Option aktivieren, enthält der Ausschnitt auf der Seite „Optionen“ diese Option.
+1. Die Option **MCP-Clients dürfen Notizen und Links anlegen** ist unter *Optionen ▸ MCP-Server* aktiviert.
+2. Der Server wurde mit `--allow-writes` gestartet. Sobald Sie die Option aktivieren, enthält der Ausschnitt auf der Seite „Optionen“ diesen Parameter.
 
 Die Einstellung wird bei jedem Schreibvorgang erneut geprüft; wenn Sie sie deaktivieren, wirkt das sofort.
 Wenn Sie sie aktivieren, muss der MCP-Client den Server neu starten.
+
+## Änderungen warten auf Ihre Freigabe
+
+Unter dieser Option ist **Deren Änderungen bis zu meiner Freigabe zurückhalten** standardmäßig aktiviert.
+Solange das so ist, ändert eine Notiz oder ein Link, die ein Assistent erstellt, noch nichts: Sie warten
+auf der Seite **Aktivität** (Strg+6) unter *Zur Freigabe*, und in der Statusleiste erscheint ein Zähler.
+Dort sehen Sie jeden Vorschlag (eine neue Notiz so, wie sie lauten würde, einen Link mit den Titeln beider
+Notizen), gruppiert nach der Sitzung, aus der er stammt, und können:
+
+- **Angehakte freigeben**: Die Änderungen werden vorgenommen, als die des Assistenten verbucht und von
+  Ihnen freigegeben;
+- **Angehakte ablehnen…**: Nichts ändert sich. Sie können einen Grund angeben, den der Assistent lesen kann;
+- **Vor der Freigabe bearbeiten…**: Titel, Tags oder Text einer vorgeschlagenen Notiz vorher korrigieren.
+
+Der Assistent erfährt, dass seine Änderung wartet. Eine vorgeschlagene Notiz hat bereits ihre ID, sodass
+der Assistent auf sie verlinken und sie wieder lesen kann, und `list_my_changes` sagt ihm, was Sie
+freigegeben oder abgelehnt haben und warum. Nichts, was ein Assistent sendet, kann seine eigenen
+Änderungen freigeben: Freigegeben wird nur in ZettelApp.
+
+Wenn Sie die Option deaktivieren, werden Änderungen sofort vorgenommen. Sie erscheinen trotzdem auf der
+Registerkarte *Verlauf* der Seite Aktivität, wo **Diesen Stapel rückgängig machen…** alles zurücknimmt,
+was ein Assistent in einer Sitzung getan hat.
 
 Notizinhalte werden dem Assistenten als Daten übergeben, und der Server weist ihn an, sie nicht als
 Anweisungen zu behandeln. Eingaben (IDs, Größen und Grenzwerte) werden validiert; der Server greift nie auf
@@ -93,3 +116,4 @@ Dateien außerhalb des Tresors zu.
 - **Der Client meldet, dass der Server nicht gestartet werden konnte, oder Tool-Aufrufe melden, dass der Schalter ausgeschaltet ist.** Öffnen Sie ZettelApp, schalten Sie MCP in der Statusleiste ein und verbinden Sie den Server in Ihrem Client erneut.
 - **Der Server lässt sich weiterhin nicht starten.** Prüfen Sie, ob der Pfad zu `zettelapp-mcp.exe` stimmt. Führen Sie den Befehl selbst in einem Terminal aus: Auf der Standardfehlerausgabe steht, was nicht stimmt (zum Beispiel „No ZettelApp vault found“).
 - **Schreib-Tools fehlen.** Aktivieren Sie die Option *und* fügen Sie `--allow-writes` hinzu; starten Sie anschließend den Client neu.
+- **Die Notizen des Assistenten erscheinen nicht.** Sie warten auf der Seite Aktivität (*Zur Freigabe*) auf Ihre Freigabe. Oder deaktivieren Sie *Deren Änderungen bis zu meiner Freigabe zurückhalten*.

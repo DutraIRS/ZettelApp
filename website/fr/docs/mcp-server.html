@@ -64,6 +64,10 @@
 <td><code>add_link</code></td>
 <td><em>(écriture)</em> Ajouter un lien typé entre deux notes.</td>
 </tr>
+<tr>
+<td><code>list_my_changes</code></td>
+<td>Les notes et liens proposés par l’assistant, et si vous les avez approuvés ou refusés (proposé avec les outils d’écriture).</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="lecture-seule-par-defaut">Lecture seule par défaut</h2>
@@ -73,11 +77,21 @@
 <li>le serveur a été lancé avec <code>--allow-writes</code>. L’extrait de la page Options inclut cet argument lorsque vous cochez l’option.</li>
 </ol>
 <p>Le réglage est vérifié à chaque écriture : le décocher prend donc effet immédiatement. L’activer nécessite de redémarrer le serveur depuis le client MCP.</p>
+<h2 id="les-modifications-attendent-votre-approbation">Les modifications attendent votre approbation</h2>
+<p>Sous cette option, <strong>Retenir leurs modifications jusqu’à mon approbation</strong> est coché par défaut. Tant qu’il l’est, une note ou un lien créé par un assistant ne change encore rien : il attend sur la page <strong>Activité</strong> (Ctrl+6), sous <em>À approuver</em>, et un compteur apparaît dans la barre d’état. Vous y voyez chaque proposition (une nouvelle note telle qu’elle se lirait, un lien avec les titres des deux notes), regroupées par la session qui les a faites, et vous pouvez :</p>
+<ul>
+<li><strong>Approuver les modifications cochées</strong> : les modifications sont appliquées, enregistrées comme celles de l’assistant et approuvées par vous ;</li>
+<li><strong>Refuser les modifications cochées…</strong> : rien ne change. Vous pouvez donner un motif, que l’assistant peut lire ;</li>
+<li><strong>Modifier avant d’approuver…</strong> : corrigez d’abord le titre, les tags ou le texte d’une note proposée.</li>
+</ul>
+<p>L’assistant est informé que sa modification est en attente. Une note proposée a déjà son identifiant : l’assistant peut donc créer un lien vers elle et la relire, et <code>list_my_changes</code> lui indique ce que vous avez approuvé ou refusé, et pourquoi. Rien de ce qu’envoie un assistant ne peut approuver ses propres modifications : l’approbation n’a lieu que dans ZettelApp.</p>
+<p>Décochez l’option et les modifications sont appliquées aussitôt. Elles apparaissent toujours dans l’onglet <em>Historique</em> de la page Activité, où <strong>Annuler ce lot…</strong> reprend tout ce qu’un assistant a fait au cours d’une session.</p>
 <p>Le contenu des notes est transmis à l’assistant comme des données, et le serveur lui indique de ne pas les traiter comme des instructions. Les entrées sont validées (identifiants, tailles et limites) et le serveur ne touche jamais aux fichiers situés hors du coffre.</p>
 <h2 id="depannage">Dépannage</h2>
 <ul>
 <li><strong>Le client indique que le serveur n’a pas démarré, ou que le commutateur est désactivé.</strong> Ouvrez ZettelApp, activez MCP dans la barre d’état, puis reconnectez le serveur dans votre client.</li>
 <li><strong>Le serveur ne démarre toujours pas.</strong> Vérifiez le chemin de <code>zettelapp-mcp.exe</code>. Exécutez vous-même la commande dans un terminal : la cause de l’erreur (par exemple « No ZettelApp vault found ») s’affiche sur la sortie d’erreur standard.</li>
 <li><strong>Les outils d’écriture sont absents.</strong> Cochez l’option, ajoutez <code>--allow-writes</code>, puis redémarrez le client.</li>
+<li><strong>Les notes de l’assistant n’apparaissent pas.</strong> Elles attendent votre approbation sur la page Activité (<em>À approuver</em>), ou décochez <em>Retenir leurs modifications jusqu’à mon approbation</em>.</li>
 </ul>
 <p class="doc-footer">Une erreur ? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/fr/mcp-server.md">Modifier cette page sur GitHub</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Accueil</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Tickets</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Faire un don</a></li></ul></div><ul class="nav lang-row" aria-label="Langues"><li><a href="../../docs/mcp-server.html" lang="en" hreflang="en">English</a></li><li><a href="../../es/docs/mcp-server.html" lang="es" hreflang="es">Español</a></li><li><a href="../../pt-br/docs/mcp-server.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/docs/mcp-server.html" lang="fr" hreflang="fr" aria-current="true">Français</a></li><li><a href="../../de/docs/mcp-server.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../it/docs/mcp-server.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../../ru/docs/mcp-server.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../zh-cn/docs/mcp-server.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../../ja/docs/mcp-server.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../ko/docs/mcp-server.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../../ar/docs/mcp-server.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>

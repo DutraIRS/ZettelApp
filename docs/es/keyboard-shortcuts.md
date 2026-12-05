@@ -36,6 +36,7 @@ y luego la letra subrayada.
 | Estadísticas | Ctrl+3 |
 | Repaso | Ctrl+4 |
 | Pregunta a tus notas | Ctrl+5 |
+| Actividad | Ctrl+6 |
 | Pantalla completa | F11 |
 | Ocultar o mostrar la lista de notas | Ctrl+Shift+L, o clic en la pestaña de su borde (arrastra el borde para cambiar el tamaño) |
 | Ocultar o mostrar el panel de enlaces | Ctrl+Shift+K, o clic en la pestaña de su borde |
