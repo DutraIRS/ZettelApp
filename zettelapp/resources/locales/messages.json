@@ -356,7 +356,7 @@
  "A little": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:809"
+   "zettelapp/ui/graph_page.py:810"
   ]
  },
  "A mind map cannot be deeper than {n} levels.": {
@@ -422,7 +422,7 @@
  "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:820"
+   "zettelapp/ui/graph_page.py:821"
   ]
  },
  "A self-contained static website with a graph overview. No scripts; open index.html.": {
@@ -723,8 +723,8 @@
  "All": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:543",
-   "zettelapp/ui/graph_page.py:621"
+   "zettelapp/ui/graph_page.py:544",
+   "zettelapp/ui/graph_page.py:622"
   ]
  },
  "All around you, the shelves begin to whisper the names of notes…": {
@@ -909,7 +909,7 @@
  "Around “{title}”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:507"
+   "zettelapp/ui/graph_page.py:508"
   ]
  },
  "Arrow keys": {
@@ -1411,7 +1411,7 @@
  "Cluster {n}: {keywords}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:962"
+   "zettelapp/ui/graph_page.py:963"
   ]
  },
  "Clustering": {
@@ -1424,7 +1424,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:244",
-   "zettelapp/ui/graph_page.py:1038"
+   "zettelapp/ui/graph_page.py:1039"
   ]
  },
  "Clusters: hierarchical": {
@@ -1462,13 +1462,13 @@
  "Computing graph layout…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:890"
+   "zettelapp/ui/graph_page.py:891"
   ]
  },
  "Computing layout…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:889"
+   "zettelapp/ui/graph_page.py:890"
   ]
  },
  "conflict": {
@@ -1594,7 +1594,7 @@
  "Could not draw the graph: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:1023"
+   "zettelapp/ui/graph_page.py:1024"
   ]
  },
  "Could not get an answer.": {
@@ -1947,13 +1947,13 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:360",
-   "zettelapp/ui/graph_page.py:738"
+   "zettelapp/ui/graph_page.py:739"
   ]
  },
  "Diffusion from “{title}”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:803"
+   "zettelapp/ui/graph_page.py:804"
   ]
  },
  "Diffusion measure": {
@@ -2110,7 +2110,7 @@
  "Each note takes the colour of its most common tag.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:944"
+   "zettelapp/ui/graph_page.py:945"
   ]
  },
  "Easy": {
@@ -2676,7 +2676,7 @@
  "Graph image saved": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:1102"
+   "zettelapp/ui/graph_page.py:1103"
   ]
  },
  "Grey tags are only in the ontology, on no note. Double-click a tag to show its notes.": {
@@ -2696,7 +2696,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:438",
-   "zettelapp/ui/graph_page.py:1038"
+   "zettelapp/ui/graph_page.py:1039"
   ]
  },
  "Groups legend": {
@@ -3510,7 +3510,7 @@
  "local graph": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:1015"
+   "zettelapp/ui/graph_page.py:1016"
   ]
  },
  "Long dash": {
@@ -3969,13 +3969,13 @@
  "No note in the graph matches that title.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:1093"
+   "zettelapp/ui/graph_page.py:1094"
   ]
  },
  "No note open: showing all notes": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:512"
+   "zettelapp/ui/graph_page.py:513"
   ]
  },
  "No notes are tagged #{tag} yet.": {
@@ -4030,7 +4030,7 @@
  "No tags yet": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:633"
+   "zettelapp/ui/graph_page.py:634"
   ]
  },
  "No text": {
@@ -4056,8 +4056,8 @@
  "None": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:544",
-   "zettelapp/ui/graph_page.py:622"
+   "zettelapp/ui/graph_page.py:545",
+   "zettelapp/ui/graph_page.py:623"
   ]
  },
  "Not a relevant result": {
@@ -4081,7 +4081,7 @@
  "Not reached yet": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:810"
+   "zettelapp/ui/graph_page.py:811"
   ]
  },
  "Not registered.": {
@@ -4377,7 +4377,7 @@
  "Open a note to see its local graph": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:513"
+   "zettelapp/ui/graph_page.py:514"
   ]
  },
  "Open a note's Mind map tab and add an idea.": {
@@ -4491,7 +4491,7 @@
  "Other / untagged ({n})": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:1052"
+   "zettelapp/ui/graph_page.py:1053"
   ]
  },
  "Other devices": {
@@ -4583,7 +4583,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:847",
-   "zettelapp/ui/graph_page.py:1097"
+   "zettelapp/ui/graph_page.py:1098"
   ]
  },
  "PNG image…": {
@@ -5125,7 +5125,7 @@
  "Save graph as image": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:1097"
+   "zettelapp/ui/graph_page.py:1098"
   ]
  },
  "Scope": {
@@ -5198,7 +5198,7 @@
  "Select a note in the graph to start a diffusion from.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:753"
+   "zettelapp/ui/graph_page.py:754"
   ]
  },
  "Select a note or create a new one": {
@@ -5421,7 +5421,7 @@
  "Silhouette score {score} (higher is better, max 1).": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:982"
+   "zettelapp/ui/graph_page.py:983"
   ]
  },
  "Silver threads are links: they tie one note to another.": {
@@ -5471,7 +5471,7 @@
  "Some influence": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:808"
+   "zettelapp/ui/graph_page.py:809"
   ]
  },
  "Some items were skipped:": {
@@ -5586,7 +5586,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:176",
-   "zettelapp/ui/graph_page.py:776"
+   "zettelapp/ui/graph_page.py:777"
   ]
  },
  "Stopped.": {
@@ -5781,7 +5781,7 @@
    "zettelapp/ui/activity_page.py:309",
    "zettelapp/ui/graph_page.py:236",
    "zettelapp/ui/graph_page.py:354",
-   "zettelapp/ui/graph_page.py:1038",
+   "zettelapp/ui/graph_page.py:1039",
    "zettelapp/ui/insights.py:336"
   ]
  },
@@ -5812,7 +5812,7 @@
  "Tags related as synonyms or as child and parent share a group.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:946"
+   "zettelapp/ui/graph_page.py:947"
   ]
  },
  "Tags removed: {tags}": {
@@ -6052,7 +6052,7 @@
  "The influence moves one link further at each step, then starts again.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:818"
+   "zettelapp/ui/graph_page.py:819"
   ]
  },
  "The language model is installed. With the index it takes {size} MB.": {
@@ -6106,7 +6106,7 @@
  "The local graph is centred on the note open in the editor": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:509"
+   "zettelapp/ui/graph_page.py:510"
   ]
  },
  "The local server answered but has no models installed.": {
@@ -6154,7 +6154,7 @@
  "The most influence": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph_page.py:807"
+   "zettelapp/ui/graph_page.py:808"
   ]
  },
  "The most relevant notes": {
@@ -7222,13 +7222,13 @@
  "{n} cluster by average-linkage hierarchical clustering of LSA embeddings.": {
   "plural": "{n} clusters by average-linkage hierarchical clustering of LSA embeddings.",
   "where": [
-   "zettelapp/ui/graph_page.py:975"
+   "zettelapp/ui/graph_page.py:976"
   ]
  },
  "{n} cluster by k-means clustering of LSA embeddings.": {
   "plural": "{n} clusters by k-means clustering of LSA embeddings.",
   "where": [
-   "zettelapp/ui/graph_page.py:969"
+   "zettelapp/ui/graph_page.py:970"
   ]
  },
  "{n} flashcard": {
@@ -7271,7 +7271,7 @@
  "{n} link": {
   "plural": "{n} links",
   "where": [
-   "zettelapp/ui/graph_page.py:1012",
+   "zettelapp/ui/graph_page.py:1013",
    "zettelapp/ui/insights.py:89",
    "zettelapp/ui/main_window.py:1469",
    "zettelapp/ui/main_window.py:1416",
@@ -7302,7 +7302,7 @@
   "plural": "{n} notes",
   "where": [
    "zettelapp/ui/ask_page.py:163",
-   "zettelapp/ui/graph_page.py:1011",
+   "zettelapp/ui/graph_page.py:1012",
    "zettelapp/ui/insights.py:87",
    "zettelapp/ui/main_window.py:1468",
    "zettelapp/ui/main_window.py:1415",
@@ -7324,7 +7324,7 @@
  "{n} note in this group": {
   "plural": "{n} notes in this group",
   "where": [
-   "zettelapp/ui/graph_page.py:1077"
+   "zettelapp/ui/graph_page.py:1078"
   ]
  },
  "{n} note moved to the Trash.": {

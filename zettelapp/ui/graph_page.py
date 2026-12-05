@@ -459,6 +459,7 @@ class GraphPage(QWidget):
             lambda _unused: self.refresh() if self.scope_group.checkedId() == 1 else None
         )
         self.color_by.currentIndexChanged.connect(self._mode_changed)
+        self.color_by.currentIndexChanged.connect(lambda _unused: self.refresh())
         self.k.valueChanged.connect(lambda _unused: self.refresh())
         self.group_box.toggled.connect(lambda _unused: self.refresh())
         self.labels_box.toggled.connect(
