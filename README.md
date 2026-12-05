@@ -39,9 +39,9 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
   multiple choice, typed answers and *Name that note*.
 - **Anki**: sync through AnkiConnect or export `.apkg` decks; links on cards open the note.
 - **Zotero**: cite references and create literature notes linked to the item and its PDF.
-- **Ask your notes**: answers with citations from Anthropic Claude, OpenAI or Z.ai, using your own key,
-  stored in the system keyring (Windows Credential Manager, or GNOME Keyring / KWallet through the
-  Secret Service on Linux).
+- **Ask your notes**: answers with citations from Anthropic Claude, OpenAI or Z.ai using your own key, or
+  from a local model with Ollama. Keys are stored in the system keyring (Windows Credential Manager, or
+  GNOME Keyring / KWallet through the Secret Service on Linux).
 - **MCP server**: let Claude Desktop, Claude Code and other MCP clients search and read your vault, only
   while ZettelApp is open with its status-bar MCP switch on (read-only by default).
 - **Learn by doing** with *The Lost Prince of the Archive*, an optional first-run adventure that guides

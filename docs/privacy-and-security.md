@@ -9,7 +9,7 @@ requests it can make:
 | When… | ZettelApp contacts | What is sent |
 |---|---|---|
 | About 4 seconds after ZettelApp starts (can be turned off) | `https://dutrairs.github.io/ZettelApp/version.json` | One HTTPS request for that file, with the header `User-Agent: ZettelApp/<version>`. Nothing else: no notes, settings or identifiers. Any failure is silent. See [Updates](getting-started.md#updates). |
-| You ask a question on the **Ask** page | The AI provider you configured (Anthropic, OpenAI, Z.ai or your own endpoint) | Your question and the notes listed under *Sources sent* |
+| You ask a question on the **Ask** page | The AI provider you configured (Anthropic, OpenAI, Z.ai or your own endpoint); with Ollama on this computer, nothing leaves it | Your question and the notes listed under *Sources sent* |
 | You test the AI connection or refresh the model list | The same provider | Your API key, to authenticate |
 | You click **Download model** in *Tools ▸ Options ▸ Search* and confirm (or ticked *Set up semantic search* in the installer: then at the first start) | `huggingface.co`, which may redirect to its download servers | One HTTPS request per file of the semantic search model, with the header `User-Agent: ZettelApp/<version>`. Nothing about your notes. Each file is checked against a fixed SHA-256 before it is used. See [Semantic search](notes-and-links.md#semantic-search). |
 | You **Sync to Anki** | AnkiConnect on **this computer** (`127.0.0.1`) | The flashcards in the chosen scope |

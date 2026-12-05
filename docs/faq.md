@@ -35,9 +35,10 @@ restart the client).
 
 ### Can I use a model on my own computer?
 
-Yes. In *Tools ▸ Options ▸ AI assistant*, choose **OpenAI** and set **Endpoint** to your local server, for
-example `http://localhost:11434/v1` (Ollama) or `http://localhost:1234/v1` (LM Studio). No API key is
-needed for `localhost`. See [Bring your own LLM](ai-assistant.md#bring-your-own-llm).
+Yes. Install [Ollama](https://ollama.com) and a model, then in *Tools ▸ Options ▸ AI assistant* choose
+**Ollama (local)**: no API key is needed, and the model list shows the models you have installed. For
+another local server, such as LM Studio, choose **OpenAI** and set **Endpoint** to its address, for example
+`http://localhost:1234/v1`. See [Bring your own LLM](ai-assistant.md#bring-your-own-llm).
 
 ### Where are my notes?
 

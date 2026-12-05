@@ -20,7 +20,7 @@ makes no request at all unless you use one of the features below.
 
 | You… | ZettelApp contacts | What is sent |
 |---|---|---|
-| ask a question on the **Ask** page, or test the AI connection | the AI provider you configured yourself (Anthropic, OpenAI, Z.ai or your own endpoint) | your question and the notes listed under *Sources sent*, or just your API key for a test |
+| ask a question on the **Ask** page, or test the AI connection | the AI provider you configured yourself (Anthropic, OpenAI, Z.ai or your own endpoint); with Ollama on this computer, nothing leaves it | your question and the notes listed under *Sources sent*, or just your API key for a test |
 | click **Download model** for semantic search | `huggingface.co` | requests for the model files; nothing about your notes |
 | **Sync to Anki** or search **Zotero** | Anki and Zotero on **this computer** (`127.0.0.1`), never the internet | the flashcards, or your search words |
 | click a web link or a *Help* menu item | your web browser opens the page | nothing from ZettelApp |
