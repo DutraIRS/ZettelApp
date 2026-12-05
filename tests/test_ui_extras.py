@@ -486,3 +486,37 @@ def test_the_first_window_fits_the_screen():
     laptop = first_window_size(QSize(1366, 740), minimum)
     assert laptop.width() <= 1366 - 40 and laptop.height() <= 740 - 60
     assert first_window_size(QSize(800, 560), minimum) == minimum  # never below the minimum
+
+
+# --- the tag field ------------------------------------------------------------------------
+
+
+def test_a_half_typed_tag_is_not_carried_to_the_next_note(window):
+    from PySide6.QtTest import QTest
+
+    note = window.vault.create_note("First", "")
+    window.open_note(note.id)
+    window.editor.tags.input.setFocus()
+    QTest.keyClicks(window.editor.tags.input, " draft")
+    other = window.vault.create_note("Second", "")
+    window.open_note(other.id)
+    assert window.editor.tags.input.text() == ""
+    assert window.editor.tags.tags() == []
+
+
+def test_tag_suggestions_ignore_accents(window):
+    from PySide6.QtTest import QTest
+
+    window.vault.create_note("One", "", tags=["Ação"])
+    tags = window.editor.tags
+    tags.set_known_tags(["Ação", "livro", "Informação"])
+    tags.input.setFocus()
+    QTest.keyClicks(tags.input, "acao")
+    popup = tags.completer.popup().model()
+    shown = [popup.index(i, 0).data() for i in range(popup.rowCount())]
+    assert shown == ["Ação", "Informação"]  # folded matching, the real accents displayed
+    tags.input.clear()
+    QTest.keyClicks(tags.input, "l")
+    popup = tags.completer.popup().model()
+    shown = [popup.index(i, 0).data() for i in range(popup.rowCount())]
+    assert shown == ["livro"]

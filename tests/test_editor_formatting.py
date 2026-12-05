@@ -160,6 +160,127 @@ def test_one_undo_takes_back_a_whole_format(editor):
     assert editor.toPlainText() == "one\ntwo"
 
 
+def test_the_asterisk_and_underscore_keys_wrap_the_selection(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    _select(editor, "Pedro está aqui.", "está")
+    QTest.keyClicks(editor, "*")
+    assert editor.toPlainText() == "Pedro *está* aqui."
+    assert _selected(editor) == "está"
+    QTest.keyClicks(editor, "_")  # italics over italics come off, as the button does
+    assert editor.toPlainText() == "Pedro está aqui."
+    _select(editor, editor.toPlainText(), "está")
+    QTest.keyClicks(editor, "_")
+    assert editor.toPlainText() == "Pedro _está_ aqui."
+    QTest.keyClick(editor, Qt.Key.Key_B, Qt.KeyboardModifier.ControlModifier)  # bold as well
+    assert editor.toPlainText() == "Pedro _**está**_ aqui."
+    assert _selected(editor) == "está"  # the keys keep the text selected, like the buttons
+
+
+def test_the_emphasis_keys_still_type_when_nothing_is_selected(editor):
+    from PySide6.QtTest import QTest
+
+    editor.setPlainText("ab")
+    cursor = editor.textCursor()
+    cursor.setPosition(1)
+    editor.setTextCursor(cursor)
+    QTest.keyClicks(editor, "*")
+    assert editor.toPlainText() == "a*b"
+
+
+def _caret(ed, pos):
+    cursor = ed.textCursor()
+    cursor.setPosition(pos)
+    ed.setTextCursor(cursor)
+
+
+def _selection(ed, a, b):
+    from PySide6.QtGui import QTextCursor
+
+    cursor = ed.textCursor()
+    cursor.setPosition(a)
+    cursor.setPosition(b, QTextCursor.MoveMode.KeepAnchor)
+    ed.setTextCursor(cursor)
+
+
+def test_tab_indents_the_selected_lines_and_shift_tab_takes_it_back(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    editor.setPlainText("one\ntwo\nthree")
+    editor.setFocus()
+    _selection(editor, 4, 7)  # "two"
+    QTest.keyClick(editor, Qt.Key.Key_Tab)
+    assert editor.toPlainText() == "one\n    two\nthree"
+    editor.undo()  # one undo for the indent
+    assert editor.toPlainText() == "one\ntwo\nthree"
+    _selection(editor, 0, 7)  # "one\ntwo"
+    QTest.keyClick(editor, Qt.Key.Key_Tab)
+    assert editor.toPlainText() == "    one\n    two\nthree"
+    QTest.keyClick(editor, Qt.Key.Key_Backtab)  # Shift+Tab takes the level off
+    assert editor.toPlainText() == "one\ntwo\nthree"
+
+
+def test_shift_tab_outdents_a_tab_or_up_to_four_spaces(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    editor.setPlainText("\t-tabbed\n  two\n   three\n    four\n none")
+    editor.selectAll()
+    QTest.keyClick(editor, Qt.Key.Key_Backtab)
+    assert editor.toPlainText() == "-tabbed\ntwo\nthree\nfour\nnone"  # a partial indent also goes
+
+
+# --- moving lines -------------------------------------------------------------------------
+
+
+def test_alt_up_moves_the_caret_line_above(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    editor.setPlainText("um\ndois\ntrês")
+    editor.setFocus()
+    _caret(editor, 4)  # the "d" of "dois"
+    QTest.keyClick(editor, Qt.Key.Key_Up, Qt.KeyboardModifier.AltModifier)
+    assert editor.toPlainText() == "dois\num\ntrês"
+    assert editor.textCursor().position() == 1  # still after the "d"
+    QTest.keyClick(editor, Qt.Key.Key_Up, Qt.KeyboardModifier.AltModifier)
+    assert editor.toPlainText() == "dois\num\ntrês"  # the first line stays put
+    QTest.keyClick(editor, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+    assert editor.toPlainText() == "um\ndois\ntrês"  # and back
+    assert editor.textCursor().position() == 4
+
+
+def test_alt_down_moves_the_selected_lines_below(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    editor.setPlainText("um\ndois\ntrês")
+    editor.setFocus()
+    _selection(editor, 0, 7)  # "um\ndois"
+    QTest.keyClick(editor, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+    assert editor.toPlainText() == "três\num\ndois"
+    assert _selected(editor) == "um\ndois"
+    editor.undo()  # one undo for the whole move
+    assert editor.toPlainText() == "um\ndois\ntrês"
+
+
+def test_moving_lines_keeps_astral_characters_whole(editor):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    text = "a\n😀b\nc"
+    editor.setPlainText(text)
+    editor.setFocus()
+    _caret(editor, text.index("😀") + 1)
+    QTest.keyClick(editor, Qt.Key.Key_Up, Qt.KeyboardModifier.AltModifier)
+    assert editor.toPlainText() == "😀b\na\nc"
+    assert editor.textCursor().position() == editor.toPlainText().index("😀") + 1
+    QTest.keyClick(editor, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+    assert editor.toPlainText() == "a\n😀b\nc"
+
+
 # --- [[ completion ------------------------------------------------------------------------
 
 

@@ -92,6 +92,7 @@ PAGES = [
     N_("Search"),
     N_("Link suggestions"),
     N_("Link types"),
+    N_("Tag ontology"),
     N_("AI assistant"),
     N_("MCP server"),
     N_("Anki"),
@@ -104,6 +105,7 @@ PAGE_ICONS = {
     "Search": "search",
     "Link suggestions": "lightbulb",
     "Link types": "relationship",
+    "Tag ontology": "tag",
     "AI assistant": "chat",
     "MCP server": "server",
     "Anki": "cards",
@@ -273,6 +275,7 @@ class OptionsDialog(QDialog):
             self._search,
             self._suggestions,
             self._link_types,
+            self._ontology,
             self._ai,
             self._mcp,
             self._anki,
@@ -951,6 +954,11 @@ class OptionsDialog(QDialog):
             lt.id = vault.save_link_type(replace(lt)).id  # new types keep their id from now on
         self._refresh_type()
         return True
+
+    def _ontology(self, lay: QVBoxLayout) -> None:
+        open_dialog = QPushButton(_("Manage tag ontology…"))
+        open_dialog.clicked.connect(self.window.open_tag_ontology)
+        lay.addWidget(open_dialog)
 
     def _ai(self, lay: QVBoxLayout) -> None:
         lay.addWidget(

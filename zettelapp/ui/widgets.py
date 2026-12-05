@@ -5,7 +5,18 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import (
+    QAbstractListModel,
+    QModelIndex,
+    QPoint,
+    QPointF,
+    QRect,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
+    Signal,
+)
 from PySide6.QtGui import QAction, QFontMetrics, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -28,7 +39,7 @@ from PySide6.QtWidgets import (
     QWidgetItem,
 )
 
-from zettelapp.core.textutil import normalize_tag
+from zettelapp.core.textutil import fold, normalize_tag
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 
@@ -227,6 +238,53 @@ class FlowLayout(QLayout):
         return y + line - rect.y()
 
 
+class FoldedTags(QAbstractListModel):
+    """The tag list behind TagCompleter: the display text is the tag itself, while the
+    completion role carries it folded, so matching needs no accents."""
+
+    FoldedRole = Qt.ItemDataRole.UserRole + 1
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._tags: list[str] = []
+
+    def set_tags(self, tags: list[str]) -> None:
+        self.beginResetModel()
+        self._tags = list(tags)
+        self.endResetModel()
+
+    def rowCount(self, parent=QModelIndex()) -> int:  # noqa: N802 - Qt API
+        return 0 if parent.isValid() else len(self._tags)
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):  # noqa: N802 - Qt API
+        if not index.isValid():
+            return None
+        tag = self._tags[index.row()]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return tag
+        if role == self.FoldedRole:
+            return fold(tag)
+        return None
+
+
+class TagCompleter(QCompleter):
+    """Completes tags ignoring accents: what was typed and the candidates are compared
+    folded, so “acao” finds “Ação” and “ação” finds it too."""
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setModel(FoldedTags(self))
+        self.setCompletionRole(FoldedTags.FoldedRole)  # after setModel, which resets the role
+        self.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.setFilterMode(Qt.MatchFlag.MatchContains)
+
+    def set_tags(self, tags: list[str]) -> None:
+        self.model().set_tags(tags)
+
+    def splitPath(self, path: str) -> list[str]:  # noqa: N802 - Qt API
+        return [fold(path)]
+
+
 class TagEditor(QWidget):
     """Tag chips plus an inline field with completion. Emits the new tag list.
 
@@ -249,19 +307,18 @@ class TagEditor(QWidget):
             "QLineEdit { border: none; background: transparent; padding: 2px 4px; }"
         )
         self.input.returnPressed.connect(self._commit)
-        self.completer = QCompleter([])
-        self.completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        self.completer = TagCompleter(self)
         self.input.setCompleter(self.completer)
         self.completer.activated.connect(lambda _unused: QTimer.singleShot(0, self._commit))
         self.flow.addWidget(self.input)
 
     def set_known_tags(self, tags: list[str]) -> None:
-        self.completer.model().setStringList(tags)  # QCompleter(list) owns a QStringListModel
+        self.completer.set_tags(tags)
 
     def set_tags(self, tags: list[str], inline: list[str] | None = None) -> None:
         self._tags = list(tags)
         self._inline = [t for t in inline or [] if t not in self._tags]
+        self.input.clear()  # a tag typed but not entered belongs to the note it was typed on
         self._rebuild()
 
     def set_inline_tags(self, inline: list[str]) -> None:

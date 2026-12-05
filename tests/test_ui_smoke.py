@@ -118,6 +118,24 @@ def test_the_tag_options_menu_opens_the_ontology_and_toggles_related_tags(window
     assert [row["title"] for row in panel.model.rows] == ["Near"]
 
 
+def test_the_options_page_for_the_tag_ontology_opens_the_dialog(window, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+
+    from zettelapp.ui import main_window
+    from zettelapp.ui.dialogs import TagOntologyDialog
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    opened = []
+    monkeypatch.setattr(main_window, "run_dialog", opened.append)
+    options = OptionsDialog(window, "Tag ontology")
+    button = options.pages.currentWidget().findChild(QPushButton)
+    assert button is not None
+    button.click()
+    assert isinstance(opened[0], TagOntologyDialog)
+    opened[0].deleteLater()
+    options.close()
+
+
 def test_a_semantic_weight_of_zero_does_not_run_the_model(window):
     from zettelapp import settings
 

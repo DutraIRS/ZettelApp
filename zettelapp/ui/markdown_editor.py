@@ -447,6 +447,21 @@ class MarkdownEditor(QPlainTextEdit):
         if event.matches(QKeySequence.StandardKey.Italic):
             self.toggle_emphasis("*")
             return
+        if event.text() in ("*", "_") and self.textCursor().hasSelection():
+            self.toggle_emphasis(event.text())  # Shift+8 and Shift+_ wrap the selection
+            return
+        if event.key() == Qt.Key.Key_Tab and self.textCursor().hasSelection():
+            self.prefix_lines("    ")  # Tab indents the selected lines one level
+            return
+        if event.key() == Qt.Key.Key_Backtab:
+            self.outdent_lines()
+            return
+        if (
+            event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
+            and event.modifiers() == Qt.KeyboardModifier.AltModifier
+        ):
+            self.move_lines(event.key() == Qt.Key.Key_Up)
+            return
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not event.modifiers():
             self._continue_list()
             return
@@ -699,6 +714,72 @@ class MarkdownEditor(QPlainTextEdit):
             ):
                 break
         cursor.endEditBlock()
+
+    def outdent_lines(self) -> None:
+        """Shift+Tab: take one indent level (a tab or up to four spaces) off every line
+        the selection touches."""
+        cursor = self.textCursor()
+        start, end = sorted((cursor.selectionStart(), cursor.selectionEnd()))
+        last_number = self.document().findBlock(end).blockNumber()
+        cursor.beginEditBlock()
+        block = self.document().findBlock(start)
+        while block.isValid() and block.blockNumber() <= last_number:
+            m = re.match(r"\t| {1,4}", block.text())
+            if m:
+                cursor.setPosition(block.position())
+                cursor.setPosition(block.position() + m.end(), QTextCursor.MoveMode.KeepAnchor)
+                cursor.removeSelectedText()
+            block = block.next()
+        cursor.endEditBlock()
+
+    def move_lines(self, up: bool) -> None:
+        """Alt+Up / Alt+Down: carry the caret's line — or the selected lines — past the
+        neighbouring line, the caret and any selection going with them."""
+        cursor = self.textCursor()
+        start, end = sorted((cursor.selectionStart(), cursor.selectionEnd()))
+        first, last = self.document().findBlock(start), self.document().findBlock(end)
+        neighbour = first.previous() if up else last.next()
+        if not neighbour.isValid():
+            return
+        lines = [
+            self.document().findBlockByNumber(n)
+            for n in range(first.blockNumber(), last.blockNumber() + 1)
+        ]
+        before = [b.position() for b in lines]
+        edited = QTextCursor(self.document())
+        edited.beginEditBlock()
+
+        def swap(above, below):
+            # In-block text replacement only: no block is ever split, so both handles
+            # keep pointing at their lines and their lengths stay readable.
+            for block, text in ((above, below.text()), (below, above.text())):
+                edited.setPosition(block.position())
+                edited.setPosition(
+                    block.position() + block.length() - 1, QTextCursor.MoveMode.KeepAnchor
+                )
+                edited.insertText(text)
+
+        if up:  # the neighbour's text bubbles down; each selected line goes one up
+            swap(neighbour, lines[0])
+            for k in range(len(lines) - 1):
+                swap(lines[k], lines[k + 1])
+        else:  # it bubbles up; each selected line goes one down
+            swap(lines[-1], neighbour)
+            for k in range(len(lines) - 1, 0, -1):
+                swap(lines[k - 1], lines[k])
+        edited.endEditBlock()
+
+        def moved(pos: int, k: int) -> int:  # where that column sits after the exchange
+            if up:
+                to = neighbour if k == 0 else lines[k - 1]
+            else:
+                to = neighbour if k + 1 == len(lines) else lines[k + 1]
+            return to.position() + (pos - before[k])
+
+        cursor.setPosition(moved(start, 0))
+        cursor.setPosition(moved(end, len(lines) - 1), QTextCursor.MoveMode.KeepAnchor)
+        self.setTextCursor(cursor)
+        self.ensureCursorVisible()
 
     def insert_block(self, text: str) -> None:
         cursor = self.textCursor()
