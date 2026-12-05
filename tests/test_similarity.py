@@ -87,3 +87,15 @@ def test_semantic_index_ranks_related_documents():
     assert lsa is not None
     assert lsa[index.position["b"]] > lsa[index.position["e"]]
     assert 0.0 <= index.pair_cosine(0, 1) <= 1.0
+
+
+def test_indel_ratio_fallback_agrees_with_rapidfuzz(monkeypatch):
+    from rapidfuzz import fuzz
+
+    rng = random.Random(7)
+    words = ["quantum", "quantom", "mechanics", "étranger", "etranger", "math", "path", ""]
+    words += ["".join(rng.choice("abcde") for _ in range(rng.randint(1, 12))) for _ in range(60)]
+    monkeypatch.setattr(similarity, "_RFIndel", None)
+    for a in words:
+        for b in words[:20]:
+            assert similarity.indel_ratio(a, b) == pytest.approx(fuzz.ratio(a, b))

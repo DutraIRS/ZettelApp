@@ -531,3 +531,19 @@ def test_opening_a_vault_read_only_for_indexing_leaves_it_writable(vault, tmp_pa
     vault.create_note("Note", "text")
     sync(tmp_path / "search", vault, StubEmbedder())
     assert vault.create_note("Another", "text") and Vault.is_vault(vault.folder)
+
+
+def test_fuzzy_search_without_rapidfuzz_ranks_the_same(library, monkeypatch):
+    """Android has no RapidFuzz build: the pure-Python scores must be the same."""
+    from zettelapp.core import search as search_module
+    from zettelapp.core import similarity
+
+    queries = ["Bayesan infrence", "etranger", "quantom", "math"]
+    notes = library.all_notes()
+    expected = [fuzzy_scores(q, notes) for q in queries]
+    tags = [ontology_scores(library, q) for q in queries]
+    monkeypatch.setattr(search_module, "process", None)
+    monkeypatch.setattr(similarity, "_RFIndel", None)
+    for query, fuzzy, onto in zip(queries, expected, tags, strict=True):
+        assert fuzzy_scores(query, notes) == pytest.approx(fuzzy)
+        assert ontology_scores(library, query) == pytest.approx(onto)

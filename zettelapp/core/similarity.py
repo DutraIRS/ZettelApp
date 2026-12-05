@@ -14,14 +14,41 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 try:  # pragma: no cover - exercised implicitly
+    from rapidfuzz.distance import Indel as _RFIndel
     from rapidfuzz.distance import JaroWinkler as _RFJaroWinkler
     from rapidfuzz.distance import Levenshtein as _RFLevenshtein
 except ImportError:  # pragma: no cover
+    _RFIndel = None
     _RFLevenshtein = None
     _RFJaroWinkler = None
 
 
 # --- edit distances ---------------------------------------------------------
+
+
+def _lcs_length(a: str, b: str) -> int:
+    """Length of the longest common subsequence (Hyyrö's bit-parallel algorithm)."""
+    if not a or not b:
+        return 0
+    full = (1 << len(b)) - 1
+    peq: dict[str, int] = {}
+    for i, ch in enumerate(b):
+        peq[ch] = peq.get(ch, 0) | (1 << i)
+    v = full
+    for ch in a:
+        u = v & peq.get(ch, 0)
+        v = ((v + u) | (v - u)) & full
+    return len(b) - v.bit_count()
+
+
+def indel_ratio(a: str, b: str) -> float:
+    """How alike two strings are, 0 to 100: RapidFuzz's fuzz.ratio, 2·LCS / (len a + len b)."""
+    if _RFIndel is not None:
+        return _RFIndel.normalized_similarity(a, b) * 100
+    total = len(a) + len(b)
+    if not total:
+        return 100.0
+    return 200.0 * _lcs_length(a, b) / total
 
 
 def _levenshtein_bitparallel(text: str, pattern: str) -> int:
