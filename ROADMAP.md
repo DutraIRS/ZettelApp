@@ -34,12 +34,48 @@ think better about how this should work
 ### Android
 
 **In progress** (`android/`): a native Kotlin/Compose app runs ZettelApp's Python core on the
-device through [Chaquopy](https://chaquo.com/chaquopy/). It has the note list with search and tag
-filter, editing, links, backlinks, flashcards, a graph, Insights, review and `zettelapp://` links.
+device through [Chaquopy](https://chaquo.com/chaquopy/), with the lessons of
+[ANDROID_PORTING_NOTES.md](ANDROID_PORTING_NOTES.md) applied.
 
-- [ ] **Open notes in a reading view** first, as the desktop's Reading view.
-- [ ] **The Markdown preview**, a force-directed graph and translated screens.
-- [ ] **A vault in shared storage**, through the Storage Access Framework.
-- [ ] **Semantic search and *Ask your notes*** on the device (they need Android builds of
-  onnxruntime and tokenizers), and flashcard export to AnkiDroid.
-- [ ] **A signed release** and the Google Play listing.
+- [x] **Toolchain**: Chaquopy 17.2 with Python 3.13 (16 KB pages), AGP 8.10, SDK 36, numpy.
+- [x] **The core runs without Qt or RapidFuzz** (preferences in a JSON file, the same fuzzy
+  scores in pure Python); `tests/test_android_imports.py` keeps every shipped module importable.
+- [x] **One JSON facade** (`zettelapp/mobile.py`) on the desktop's own logic: SM-2, rendering,
+  suggestions, graph layout, link types, the tag ontology, insights.
+- [x] **Material 3 screens in Compose**: notes open in a reading view (the core's Markdown in a
+  locked-down WebView) and switch to an editor with undo, a format bar, `[[` completion, tags and
+  pictures; links, backlinks, suggestions and flashcards in a sheet; the graph; review and quizzes;
+  Insights; link types, the tag ontology, the trash and settings. A bar on phones, a rail and the
+  list beside the open note on tablets; the desktop's theme modes plus wallpaper colours; the
+  desktop's translations, right to left in Arabic; an adaptive and themed icon; a splash while
+  Python starts; open screens restored after Android ends the app.
+- [ ] **Translate the Android strings**: `tools/i18n.py` learns the Kotlin `tr()` and `trn()`
+  calls (written, waiting) and the ~150 strings the desktop doesn't already have are translated in
+  the ten catalogues, in the same commit so `test_i18n` stays green.
+- [ ] **Starter notes for touch**: the starter notes say *hold Ctrl and click*, *Ctrl+N*, *the side
+  panel on the right*, *Help ▸ …*. Give `core.starter` a platform and Android variants of the notes
+  whose text differs (tap a link, the links button, the menu), in every language.
+- [ ] **Sync with the desktop through a synced folder**: Python can't open `content://` files, so
+  the vault stays in the app's storage and syncs. The user picks a folder with the Storage Access
+  Framework (Syncthing, Nextcloud, Drive…); Kotlin copies `.zettelapp-sync/*.zsync` into a staging
+  folder, `core.sync.sync_folder` runs a round there and the device's own log is copied back. Rounds
+  on start, on leaving the app and from a *Sync now* button; pictures travel in the same folder.
+- [ ] **Import and export**: the vault as a Markdown zip and flashcards as `.apkg` (genanki is
+  bundled) through *Save to…*, Markdown files and zips in through *Open…*, `.md` files opened from
+  other apps as new notes.
+- [ ] **Flashcards to AnkiDroid** through its content provider (permission asked when used), as
+  the desktop sends them to AnkiConnect.
+- [ ] ***Ask your notes***: the `anthropic` SDK has no Android wheel, so a small `urllib` client
+  in `core.llm` for the Messages API and the OpenAI-compatible one (Ollama on the network); the key
+  in the Android Keystore through `core.secrets`; the same privacy notice and context review.
+- [ ] **Search and sort by meaning**: the LSA index already runs on the device; add the *meaning*
+  and *distance* sorts and LSA as the semantic search signal. Neural embeddings wait for Android
+  builds of onnxruntime and tokenizers.
+- [ ] **A better editor**: Markdown colouring as you type (Compose foundation 1.8 styles in an
+  output transformation), the desktop's list continuation and indent keys.
+- [ ] **History**: each note's versions from the change journal, with the word diff and *Restore*.
+- [ ] **Mind maps and math**: edit a note's mind map (shown, read-only, today); math in the
+  reading view, rendered without letting notes run JavaScript.
+- [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
+  and kotlinx.serialization, every `.so` checked for 16 KB alignment, a pass on an arm64 phone, the
+  APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).
