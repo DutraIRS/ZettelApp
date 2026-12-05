@@ -14,6 +14,7 @@
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "これらのノートは、ここで編集している間に別のデバイスで変更されました。そちらの編集のほうが後だったため、すべてのデバイスでそちらが採用されています。そのまま残すか、自分の編集に戻してください。比較は自分の編集から相手の編集への変化を示します。",
  "Approve Ticked": "チェックした項目を承認",
  "Changes to approve": "承認待ちの変更",
+ "Clear": "クリア",
  "Clear History…": "履歴を消去…",
  "Conflicts": "競合",
  "Conflicts ({n})": "競合 ({n})",
@@ -93,6 +94,7 @@
  "Note created": "ノートを作成",
  "Note edited": "ノートを編集",
  "Nothing is waiting for your approval.": "承認待ちの変更はありません。",
+ "Number of questions": "問題数",
  "Only a proposed note can be edited.": "編集できるのは提案されたノートだけです。",
  "Other devices": "他のデバイス",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "このバージョンのノートに戻しますか？現在のテキストは履歴に残るので、後で戻すことができます。",
@@ -1078,6 +1080,9 @@
   "{n} 件のノートを復元しました。"
  ],
  "{n} per note": "ノートあたり {n}",
+ "{n} question": [
+  "{n} 問"
+ ],
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": [
   "{n} 件のノートが、ここで行った編集を置き換えました。変更履歴 ▸ 競合 を確認してください。"
  ],

@@ -14,6 +14,7 @@
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "غيّر جهاز آخر هذه الملاحظات أثناء تحريرها هنا. كان تعديله هو الأحدث، فاعتُمد على كل الأجهزة. احتفظ به، أو أعد تعديلك. تبدأ المقارنة من تعديلك وتنتهي بتعديل الجهاز الآخر.",
  "Approve Ticked": "الموافقة على المحدد",
  "Changes to approve": "تغييرات بانتظار الموافقة",
+ "Clear": "مسح",
  "Clear History…": "مسح السجل…",
  "Conflicts": "التعارضات",
  "Conflicts ({n})": "التعارضات ({n})",
@@ -93,6 +94,7 @@
  "Note created": "أُنشئت الملاحظة",
  "Note edited": "عُدّلت الملاحظة",
  "Nothing is waiting for your approval.": "لا شيء بانتظار موافقتك.",
+ "Number of questions": "عدد الأسئلة",
  "Only a proposed note can be edited.": "لا يمكن تحرير إلا ملاحظة مقترحة.",
  "Other devices": "أجهزة أخرى",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "هل تريد إعادة هذا الإصدار من الملاحظة؟ يبقى النص الحالي في السجل، لذا يمكنك الرجوع إليه.",
@@ -1233,6 +1235,14 @@
   "تمت استعادة {n} ملاحظة."
  ],
  "{n} per note": "{n} لكل ملاحظة",
+ "{n} question": [
+  "لا أسئلة",
+  "سؤال واحد",
+  "سؤالان",
+  "{n} أسئلة",
+  "{n} سؤالًا",
+  "{n} سؤال"
+ ],
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": [
   "لم تستبدل أي ملاحظة تعديلًا أُجري هنا.",
   "استبدلت ملاحظة واحدة تعديلًا أُجري هنا: راجع النشاط ▸ التعارضات.",

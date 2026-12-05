@@ -569,6 +569,7 @@ class ShortcutsDialog(QDialog):
         layout = QVBoxLayout(self)
         table = QTableWidget(0, 2)
         table.setHorizontalHeaderLabels([_("Action"), _("Shortcut")])
+        table.setAccessibleName(_("Keyboard shortcuts"))
         table.verticalHeader().setVisible(False)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
@@ -603,8 +604,10 @@ class TextPromptDialog(QDialog):
         self.setWindowTitle(_(title))
         self.setMinimumWidth(420)
         layout = QVBoxLayout(self)
-        layout.addWidget(label(prompt, "secondary", wrap=True))
+        question = label(prompt, "secondary", wrap=True)
+        layout.addWidget(question)
         self.edit = QLineEdit(text)
+        question.setBuddy(self.edit)  # a screen reader names the field after it
         layout.addWidget(self.edit)
         layout.addWidget(_buttons(self, ok_text))
 

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import (
     QAbstractListModel,
+    QEvent,
     QModelIndex,
     QPoint,
     QPointF,
@@ -17,7 +18,7 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QAction, QFontMetrics, QPainter, QPalette, QPen
+from PySide6.QtGui import QAction, QFontMetrics, QIcon, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
     QComboBox,
@@ -405,17 +406,82 @@ class TagEditor(QWidget):
             self.tagsChanged.emit(self.tags())
 
 
-class SearchBox(QLineEdit):
-    def __init__(self, placeholder: str = "Search", parent: QWidget | None = None):
+CLEAR_ACTION = "_q_qlineeditclearaction"
+"""The name Qt gives the action behind a line edit's clear button."""
+
+
+def clear_button(edit: QLineEdit) -> None:
+    """Give a line edit its clear button, named: Qt leaves the name blank, and a screen reader
+    then announces a button without saying what it does. The button is named, not its action:
+    a change to the action shows the button even while the field is empty."""
+    edit.setClearButtonEnabled(True)
+    action = edit.findChild(QAction, CLEAR_ACTION)
+    for button in edit.findChildren(QToolButton):
+        if action is not None and button.defaultAction() is action:
+            button.setAccessibleName(_("Clear"))
+            button.setToolTip(_("Clear"))
+
+
+def count_unit(spin: QSpinBox, form: Callable[[int], str]) -> None:
+    """Write a count's unit around a spin box's number, in the plural form the number takes.
+    *form* gives the text for a count with {n} where the number goes, as
+    ``lambda n: n_("{n} note", "{n} notes", n)``. A form that spells its number out (Arabic
+    says "one note" and "two notes" in words) gives way to the form for many: the spin box
+    shows the number in figures."""
+
+    def update(value: int) -> None:
+        text = form(value)
+        if "{n}" not in text:
+            text = form(100)
+        before, _gap, after = text.partition("{n}")
+        spin.setPrefix(before)
+        spin.setSuffix(after)
+
+    spin.valueChanged.connect(update)
+    update(spin.value())
+
+
+class IconLineEdit(QLineEdit):
+    """A line edit with an icon at its start, painted as Qt places a leading action's icon. An
+    icon added as an action becomes a button with no name that does nothing, which a screen
+    reader still announces."""
+
+    ICON = 16
+    ROOM = 26  # Qt's leading action: a 22-pixel button, 4 pixels in from the edge
+
+    def __init__(self, icon_name: str, parent: QWidget | None = None):
         super().__init__(parent)
+        self._icon_name = icon_name
+        self._fit_margins()
+
+    def _fit_margins(self) -> None:
+        if self.isRightToLeft():
+            self.setTextMargins(0, 0, self.ROOM, 0)
+        else:
+            self.setTextMargins(self.ROOM, 0, 0, 0)
+
+    def changeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.type() == QEvent.Type.LayoutDirectionChange:
+            self._fit_margins()
+        super().changeEvent(event)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().paintEvent(event)
+        size = self.ICON
+        x = self.width() - 7 - size if self.isRightToLeft() else 7
+        mode = QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled
+        icon = icons.icon(self._icon_name, theme.current().text_muted, size)
+        painter = QPainter(self)
+        icon.paint(painter, QRect(x, (self.height() - size) // 2, size, size), mode=mode)
+
+
+class SearchBox(IconLineEdit):
+    def __init__(self, placeholder: str = "Search", parent: QWidget | None = None):
+        super().__init__("search", parent)
         self.setObjectName("Search")
         self.setPlaceholderText(placeholder)
         self.setAccessibleName(placeholder)
-        self.setClearButtonEnabled(True)
-        self.addAction(
-            QAction(icons.icon("search", theme.current().text_muted, 16), "", self),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
+        clear_button(self)
         self.setStyleSheet("QLineEdit#Search { padding-left: 4px; }")
 
 
@@ -528,6 +594,7 @@ class ScopePicker(QWidget):
         self.depth_spin.setRange(1, 6)
         self.depth_spin.setValue(2)
         self.depth_spin.setPrefix(_("Depth "))
+        self.depth_spin.setAccessibleName(_("Depth ").strip())
         self.depth_spin.setToolTip(_("How many links away from the current note to include"))
         self.tag = QComboBox()
         self.tag.setAccessibleName(_("Tag"))

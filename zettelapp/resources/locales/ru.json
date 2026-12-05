@@ -14,6 +14,7 @@
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "Другое устройство изменило эти заметки, пока их редактировали здесь. Его правка была более поздней, поэтому она победила на всех устройствах. Оставьте её или верните свою. Сравнение идёт от вашей правки к их правке.",
  "Approve Ticked": "Одобрить отмеченные",
  "Changes to approve": "Изменения на одобрение",
+ "Clear": "Очистить",
  "Clear History…": "Очистить историю…",
  "Conflicts": "Конфликты",
  "Conflicts ({n})": "Конфликты ({n})",
@@ -93,6 +94,7 @@
  "Note created": "Заметка создана",
  "Note edited": "Заметка изменена",
  "Nothing is waiting for your approval.": "Ничего не ждёт вашего одобрения.",
+ "Number of questions": "Количество вопросов",
  "Only a proposed note can be edited.": "Изменить можно только предложенную заметку.",
  "Other devices": "Другие устройства",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "Вернуть эту версию заметки? Текущий текст останется в истории, так что к нему можно вернуться.",
@@ -1140,6 +1142,11 @@
   "{n} заметок восстановлено."
  ],
  "{n} per note": "{n} на заметку",
+ "{n} question": [
+  "{n} вопрос",
+  "{n} вопроса",
+  "{n} вопросов"
+ ],
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": [
   "{n} заметка заменила правку, сделанную здесь: см. Активность ▸ Конфликты.",
   "{n} заметки заменили правки, сделанные здесь: см. Активность ▸ Конфликты.",

@@ -46,6 +46,7 @@ from zettelapp.ui.mindmap import MindMapView
 from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import (
     FlowLayout,
+    IconLineEdit,
     TagEditor,
     accent_button,
     dialog_start,
@@ -192,6 +193,7 @@ class NoteEditor(QWidget):
         more = QToolButton()
         more.setIcon(icons.icon("more"))
         more.setToolTip(_("More"))
+        more.setAccessibleName(_("More"))
         more.setProperty("noindicator", True)
         more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.more_menu = QMenu(more)
@@ -229,13 +231,9 @@ class NoteEditor(QWidget):
         layout.addWidget(self.tags)
 
         url_row = QHBoxLayout()
-        self.url = QLineEdit()
+        self.url = IconLineEdit("globe")
         self.url.setPlaceholderText(_("Source link (optional): https://… or a zotero:// item link"))
         self.url.setAccessibleName(_("Source link"))
-        self.url.addAction(
-            icons.icon("globe", theme.current().text_muted, 16),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
         self.url.editingFinished.connect(self._url_finished)
         self.url.textEdited.connect(self._edited)
         url_row.addWidget(self.url, 1)
@@ -258,6 +256,7 @@ class NoteEditor(QWidget):
         self.preview = NotePreview(
             lambda name: self.window.vault.asset_path(name) if self.window.vault else None
         )
+        self.preview.setAccessibleName(_("Preview"))
         self.preview.noteRequested.connect(self.openNote)
         self.preview.newNoteRequested.connect(self.newNoteRequested)
         self.preview.fileRequested.connect(lambda path: self.window.reveal_file(path))
@@ -321,6 +320,7 @@ class NoteEditor(QWidget):
         export = QToolButton()
         export.setIcon(icons.icon("export"))
         export.setToolTip(_("Export mind map"))
+        export.setAccessibleName(_("Export mind map"))
         export.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         export_menu = QMenu(export)
         export_menu.addAction(_("PNG image…"), lambda: self._export_mindmap("png"))

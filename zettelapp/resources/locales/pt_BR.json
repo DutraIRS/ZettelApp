@@ -17,6 +17,7 @@
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "Outro dispositivo alterou estas notas enquanto eram editadas aqui. A edição dele foi a mais recente, então prevaleceu em todos os dispositivos. Mantenha-a ou recoloque a sua. A comparação vai da sua edição à dele.",
  "Approve Ticked": "Aprovar as marcadas",
  "Changes to approve": "Alterações a aprovar",
+ "Clear": "Limpar",
  "Clear History…": "Limpar histórico…",
  "Conflicts": "Conflitos",
  "Conflicts ({n})": "Conflitos ({n})",
@@ -106,6 +107,7 @@
  "Note created": "Nota criada",
  "Note edited": "Nota editada",
  "Nothing is waiting for your approval.": "Nada está aguardando sua aprovação.",
+ "Number of questions": "Número de perguntas",
  "One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.": "Um arquivo .md por nota, com front matter e [[links wiki]]. Abre no Obsidian e em outros editores.",
  "Only a proposed note can be edited.": "Só uma nota proposta pode ser editada.",
  "Other devices": "Outros dispositivos",
@@ -1129,6 +1131,10 @@
   "{n} notas restauradas."
  ],
  "{n} per note": "{n} por nota",
+ "{n} question": [
+  "{n} pergunta",
+  "{n} perguntas"
+ ],
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": [
   "{n} substituiu uma edição feita aqui: veja Atividade ▸ Conflitos.",
   "{n} substituíram edições feitas aqui: veja Atividade ▸ Conflitos."

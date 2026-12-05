@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from zettelapp.i18n import _
 from zettelapp.ui import theme
-from zettelapp.ui.widgets import SearchBox, label, tool_button
+from zettelapp.ui.widgets import SearchBox, clear_button, label, tool_button
 
 MAX_HIGHLIGHTS = 2000  # beyond this, matches are counted but not all painted
 
@@ -71,7 +71,7 @@ class FindBar(QWidget):
         self.replacement = QLineEdit()
         self.replacement.setPlaceholderText(_("Replace with"))
         self.replacement.setAccessibleName(_("Replace with"))
-        self.replacement.setClearButtonEnabled(True)
+        clear_button(self.replacement)
         self.replacement.returnPressed.connect(self.replace_one)
         replace.addWidget(self.replacement, 1)
         self.replace_button = QPushButton(_("Replace"))

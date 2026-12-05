@@ -14,6 +14,7 @@
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "Un altro dispositivo ha cambiato queste note mentre venivano modificate qui. La sua modifica era la più recente, quindi ha prevalso su tutti i dispositivi. Tienila, o rimetti la tua. Il confronto va dalla tua modifica alla sua.",
  "Approve Ticked": "Approva le modifiche spuntate",
  "Changes to approve": "Modifiche da approvare",
+ "Clear": "Cancella",
  "Clear History…": "Cancella cronologia…",
  "Conflicts": "Conflitti",
  "Conflicts ({n})": "Conflitti ({n})",
@@ -93,6 +94,7 @@
  "Note created": "Nota creata",
  "Note edited": "Nota modificata",
  "Nothing is waiting for your approval.": "Niente attende la tua approvazione.",
+ "Number of questions": "Numero di domande",
  "Only a proposed note can be edited.": "Si può modificare solo una nota proposta.",
  "Other devices": "Altri dispositivi",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "Ripristinare questa versione della nota? Il testo attuale resta nella cronologia, quindi potrai tornarci.",
@@ -1109,6 +1111,10 @@
   "{n} note ripristinate."
  ],
  "{n} per note": "{n} per nota",
+ "{n} question": [
+  "{n} domanda",
+  "{n} domande"
+ ],
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": [
   "{n} ha sostituito una modifica fatta qui: vedi Attività ▸ Conflitti.",
   "{n} hanno sostituito modifiche fatte qui: vedi Attività ▸ Conflitti."

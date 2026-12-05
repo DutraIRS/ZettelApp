@@ -363,6 +363,9 @@ class MainWindow(QMainWindow):
 
     def _build_menus(self) -> None:
         bar = self._menu_bar()
+        more = bar.findChild(QToolButton, "qt_menubar_ext_button")
+        if more is not None:  # the » that holds the menus a narrow window has no room for
+            more.setAccessibleName(_("More"))
         f = bar.addMenu(_("&File"))
         self._action(f, "&New Note", self.new_note, QKeySequence.StandardKey.New, "add")
         self._action(f, "New &Vault…", self.new_vault_dialog, None, "folder")

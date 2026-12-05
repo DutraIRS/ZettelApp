@@ -78,8 +78,10 @@ class ActivityPage(QWidget):
         head.addWidget(tool_button("refresh", _("Refresh"), self.refresh, text=_("Refresh")))
         layout.addLayout(head)
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._approve_tab(), "")
-        self.tabs.addTab(self._conflicts_tab(), "")
+        # Counted from the first refresh on; never blank, as a screen reader names the row of
+        # tabs after the current one.
+        self.tabs.addTab(self._approve_tab(), _("To approve ({n})").format(n=0))
+        self.tabs.addTab(self._conflicts_tab(), _("Conflicts ({n})").format(n=0))
         self.tabs.addTab(self._history_tab(), _("History"))
         layout.addWidget(self.tabs, 1)
 

@@ -14,6 +14,7 @@
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "这些笔记在此处编辑期间，另一台设备也更改了它们。那台设备的编辑较晚，因此在所有设备上都以它为准。你可以保留它，或恢复你的编辑。对比显示的是从你的编辑到对方编辑的变化。",
  "Approve Ticked": "批准勾选项",
  "Changes to approve": "待批准的更改",
+ "Clear": "清除",
  "Clear History…": "清除历史记录…",
  "Conflicts": "冲突",
  "Conflicts ({n})": "冲突 ({n})",
@@ -93,6 +94,7 @@
  "Note created": "创建了笔记",
  "Note edited": "编辑了笔记",
  "Nothing is waiting for your approval.": "没有等待你批准的更改。",
+ "Number of questions": "问题数量",
  "Only a proposed note can be edited.": "只能编辑提议的笔记。",
  "Other devices": "其他设备",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "要将笔记恢复为此版本吗？当前文本会保留在历史记录中，你可以随时回到它。",
@@ -1078,6 +1080,9 @@
   "已还原 {n} 条笔记。"
  ],
  "{n} per note": "每条笔记 {n} 个",
+ "{n} question": [
+  "{n} 个问题"
+ ],
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": [
   "有 {n} 条笔记替换了在此处所做的编辑：请查看 活动 ▸ 冲突。"
  ],

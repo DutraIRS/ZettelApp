@@ -620,6 +620,7 @@ class OptionsDialog(QDialog):
         self.suggest_limit.setValue(settings.get(settings.SUGGEST_LIMIT))
         form.addRow(_("Show at most"), self.suggest_limit)
         self.min_prob = QSlider(Qt.Orientation.Horizontal)
+        self.min_prob.setAccessibleName(_("Minimum match"))
         self.min_prob.setRange(5, 95)
         self.min_prob.setValue(round(settings.get(settings.SUGGEST_MIN_PROB) * 100))
         self.min_prob_label = label("", "secondary")
@@ -1282,6 +1283,7 @@ class OptionsDialog(QDialog):
         lay.addWidget(label("Claude Desktop (claude_desktop_config.json)", "section"))
         self.mcp_json = QPlainTextEdit()
         self.mcp_json.setReadOnly(True)
+        self.mcp_json.setAccessibleName("Claude Desktop (claude_desktop_config.json)")
         self.mcp_json.setFixedHeight(150)
         lay.addWidget(self.mcp_json)
         row = QHBoxLayout()
@@ -1296,6 +1298,7 @@ class OptionsDialog(QDialog):
         lay.addWidget(label("Claude Code", "section"))
         self.mcp_cli = QLineEdit()
         self.mcp_cli.setReadOnly(True)
+        self.mcp_cli.setAccessibleName("Claude Code")
         lay.addWidget(self.mcp_cli)
         lay.addWidget(
             link_button(

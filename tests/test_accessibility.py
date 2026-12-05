@@ -1,0 +1,141 @@
+# ruff: noqa: F811  (the `window` fixture is imported, then used as a test argument)
+"""What a screen reader gets: every control on every page and dialog has a name.
+
+Narrator (UI Automation) and Orca (AT-SPI) both read Qt's accessibility interfaces: a control
+without a name is announced as just "button" or "edit", with nothing to say what it is for."""
+
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+pytest.importorskip("PySide6.QtWidgets")
+
+from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
+
+
+def _unnamed(root) -> list[str]:
+    """The controls under *root* a screen reader can't name, as "Class (parent/…)"."""
+    from PySide6.QtGui import QAccessible
+    from PySide6.QtWidgets import (
+        QAbstractButton,
+        QAbstractItemView,
+        QAbstractSlider,
+        QAbstractSpinBox,
+        QCalendarWidget,
+        QComboBox,
+        QGraphicsView,
+        QHeaderView,
+        QLineEdit,
+        QMenu,
+        QPlainTextEdit,
+        QScrollBar,
+        QTabBar,
+        QTextEdit,
+        QWidget,
+    )
+
+    controls = (
+        QAbstractButton,
+        QLineEdit,
+        QTextEdit,
+        QPlainTextEdit,
+        QComboBox,
+        QAbstractSpinBox,
+        QAbstractSlider,
+        QAbstractItemView,
+        QTabBar,
+        QGraphicsView,
+    )
+    parts_of = (QComboBox, QAbstractSpinBox, QCalendarWidget, QMenu, QAbstractItemView)
+
+    def inside(widget, kinds) -> bool:
+        parent = widget.parentWidget()
+        while parent is not None:
+            if isinstance(parent, kinds):
+                return True
+            parent = parent.parentWidget()
+        return False
+
+    def where(widget) -> str:
+        names = []
+        while widget is not None and len(names) < 4:
+            names.append(widget.objectName() or type(widget).__name__)
+            widget = widget.parentWidget()
+        return "/".join(reversed(names))
+
+    found = []
+    for widget in [root, *root.findChildren(QWidget)]:
+        if not isinstance(widget, controls) or isinstance(widget, (QScrollBar, QHeaderView)):
+            continue
+        if widget.isHidden() or inside(widget, parts_of):
+            continue  # hidden on purpose, or a part of a control that has the name
+        if isinstance(widget, QAbstractButton) and not widget.text() and widget.icon().isNull():
+            continue  # an empty button shows nothing: its text comes before it is shown
+        name = QAccessible.queryAccessibleInterface(widget).text(QAccessible.Text.Name).strip()
+        glyphs = all(0xE000 <= ord(c) <= 0xF8FF for c in name)  # an icon font's private area
+        if not name or glyphs:
+            found.append(f"{type(widget).__name__} ({where(widget)})")
+    return found
+
+
+def test_every_page_names_its_controls(window):
+    from tools.demo_vault import build_demo
+
+    ids = build_demo(window.vault)
+    window.list.refresh()
+    window.open_note(ids["Atomic notes"])
+    pump()
+    missing = {}
+    for page in range(window.pages.count()):
+        window.show_page(page)
+        pump(150)
+        for mode in (0, 1, 2) if page == 0 else (0,):
+            window.editor.set_view_mode(mode)
+            missing.update(dict.fromkeys(_unnamed(window)))
+    assert not missing, list(missing)
+
+
+def test_every_dialog_names_its_controls(window):
+    from zettelapp.core.models import Flashcard
+    from zettelapp.ui import dialogs
+    from zettelapp.ui.history_dialog import NoteHistoryDialog
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    note = window.vault.create_note("One", "text")
+    made = [
+        dialogs.AboutDialog(window),
+        dialogs.ShortcutsDialog(window),
+        dialogs.LinkPickerDialog(window.vault, set(), window),
+        dialogs.ExportDialog(window.vault, None, window.resolve_scope, window),
+        dialogs.TagOntologyDialog(window.vault, window),
+        dialogs.FormulaDialog(window, "a+b"),
+        dialogs.AlarmDialog(window),
+        dialogs.TextPromptDialog("Add a web link", "Web address", "", window),
+        dialogs.CardDialog(Flashcard(id=None, note_id=note.id, front="f", back="b"), window),
+        NoteHistoryDialog(window, window.vault, note.id),
+        OptionsDialog(window),
+    ]
+    missing = {}
+    for dialog in made:
+        dialog.show()
+        pages = getattr(dialog, "pages", None)
+        for i in range(pages.count() if pages is not None else 1):
+            if pages is not None:
+                dialog.nav.setCurrentRow(i)
+            missing.update(dict.fromkeys(_unnamed(dialog)))
+        dialog.close()
+        dialog.deleteLater()
+    assert not missing, list(missing)
+
+
+def test_the_zotero_dialog_names_its_controls(window, monkeypatch):
+    from zettelapp.ui import zotero_dialog
+
+    monkeypatch.setattr(zotero_dialog.ZoteroDialog, "_run_search", lambda self: None)
+    dialog = zotero_dialog.ZoteroDialog(window)
+    dialog.show()
+    assert not _unnamed(dialog)
+    dialog.close()
+    dialog.deleteLater()

@@ -32,10 +32,17 @@ from zettelapp.core.llm import (
     stream_answer,
 )
 from zettelapp.core.render import NoteRenderer
-from zettelapp.i18n import _
+from zettelapp.i18n import _, n_
 from zettelapp.ui import icons
 from zettelapp.ui.preview import NotePreview
-from zettelapp.ui.widgets import Card, ScopePicker, accent_button, label, link_button
+from zettelapp.ui.widgets import (
+    Card,
+    ScopePicker,
+    accent_button,
+    count_unit,
+    label,
+    link_button,
+)
 from zettelapp.ui.workers import StreamThread
 
 
@@ -153,7 +160,8 @@ class AskPage(QWidget):
         self.limit = QSpinBox()
         self.limit.setRange(1, 40)
         self.limit.setValue(settings.get(settings.LLM_CONTEXT_NOTES))
-        self.limit.setSuffix(" notes")
+        count_unit(self.limit, lambda n: n_("{n} note", "{n} notes", n))
+        self.limit.setAccessibleName(_("Notes to send"))
         self.limit.setToolTip(_("How many of the most relevant notes to send with the question"))
         row.addWidget(self.limit)
         self.review = QCheckBox(_("Review before sending"))
@@ -188,6 +196,7 @@ class AskPage(QWidget):
         self.answer = NotePreview(
             lambda name: self.window.vault.asset_path(name) if self.window.vault else None
         )
+        self.answer.setAccessibleName(_("Answer"))
         self.answer.noteRequested.connect(self.openNote)
         answer_card.body.addWidget(self.answer, 1)
         body.addWidget(answer_card, 3)
