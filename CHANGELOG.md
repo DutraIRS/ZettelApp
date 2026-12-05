@@ -41,6 +41,13 @@ All notable changes to ZettelApp are documented here. The format follows
   and deletion. Assets stay out — keep them in the same synced folder — and the links table, like
   the review history, stays behind (links written in the text come back with the text).
 
+- **A history of every change**, kept inside the vault: notes created, edited, trashed, restored
+  and purged, and links added, removed, re-typed and reversed, each with who made it (you, an MCP
+  client by name, a synced device, an import) and what was there before. Typing folds into editing
+  sessions; every version stays for 30 days, then the first of each day, and past a year the first
+  of each week. Deleting a note for good deletes its history. The screens to browse and restore it
+  come next (see the [roadmap](ROADMAP.md)).
+
 ### Changed
 
 - **The Snap Store's badge** on the website's Download section (in each language Snapcraft offers)

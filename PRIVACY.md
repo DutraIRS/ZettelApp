@@ -34,5 +34,9 @@ Your notes are a SQLite file in your vault folder (by default *Documents/ZettelA
 kept in the system keyring (Windows Credential Manager, or GNOME Keyring / KWallet on Linux), never
 in files. On Android, the vault lives in the app's private storage.
 
+The vault file also keeps a history of your changes, so earlier versions of a note (including text
+you deleted from it) stay in it: every version for 30 days, then fewer. Deleting a note for good,
+from the trash, deletes its history too.
+
 The full details, including every folder the app writes to and how untrusted content is handled,
 are in [Privacy and security](docs/privacy-and-security.md).

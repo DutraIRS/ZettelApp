@@ -1,6 +1,6 @@
 # Design: the change journal (edit history, MCP review, safe sync)
 
-Status: **planned**, tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
+Status: **the journal is built** (steps 1–2); the screens are planned. Tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
 published on the website.
 
 ## The problem
@@ -67,6 +67,7 @@ code of their own, and the daily backup carries the history with it.
 CREATE TABLE changes (
   id     INTEGER PRIMARY KEY AUTOINCREMENT,
   at     TEXT NOT NULL,            -- UTC ISO time
+  updated TEXT NOT NULL,           -- the last save folded into the row (an editing session)
   actor  TEXT NOT NULL,            -- user | mcp | sync | import
   via    TEXT NOT NULL DEFAULT '', -- "Claude Desktop" (MCP clientInfo.name), a device, "Zotero"
   batch  TEXT NOT NULL,            -- one MCP session / sync round / import / mind-map run
@@ -74,18 +75,32 @@ CREATE TABLE changes (
                                    -- link.add | link.remove | link.retype | link.reverse
   target TEXT NOT NULL,            -- a note id, or "src>dst:type" for a link
   status TEXT NOT NULL,            -- applied | pending | rejected | reverted
-  before BLOB,                     -- zlib(JSON note state): what Restore puts back
-  after  BLOB,                     -- pending rows only: the proposal
+  before BLOB,                     -- zlib(JSON state): what Restore puts back (None: created)
+  after  BLOB,                     -- links: the link afterwards; pending rows: the proposal
   base   TEXT,                     -- hash of the note text a proposal was made against
-  reason TEXT                      -- why the user rejected it (the agent can read this)
+  reason TEXT NOT NULL DEFAULT ''  -- why the user rejected it (the agent can read this)
 );
 CREATE INDEX changes_target ON changes(target, id);
 CREATE INDEX changes_status ON changes(status, id);
 ```
 
+Who made a change comes from the vault's identity: `user` by default; `Vault.acting(actor, via)`
+sets another for a block (the MCP server sets `mcp` and the client's name for its whole connection,
+a sync round `sync` and the device, an import `import` and the file), each in a batch of its own.
+
+**What is journaled:** notes (create, edit, trash, restore, purge — including the notes a rename
+rewrites, the lines *mirror links* writes into other notes, and states that arrive by sync) and links
+made by hand (add, remove, retype, reverse, and those a deleted link type re-types). **What isn't:**
+links and flashcards written in a note's text (they follow the text, so restoring the text restores
+them), flashcards and review history, the tag ontology, link type styles, assets, suggestion
+feedback. `tests/test_journal.py` lists every public `Vault` method as journaled or not, and checks
+that the ones that aren't never change notes or links.
+
 ### Snapshots, not diffs
 
-Each row stores the note **as it was before** the change. The state *after* a change is the `before` of
+Each note row stores the note **as it was before** the change (text, title, source, picture, mind
+map as stored, alarm, deletion, tags and which were added by hand).
+A link row stores the link before and after. The state *after* a change is the `before` of
 the next row for that note, or the note as it is now. Diffs are computed only for display (`difflib`, at
 word level). A stored `{+:"…", -:"…"}` without positions can't be reversed or replayed, so the log
 format from the request is a **view** (and a text export), not the storage:
@@ -105,7 +120,9 @@ without saving. Rows by `mcp` and `sync` never fold into the user's.
 
 ### Retention
 
-- Every version for 30 days, then one per day, then one per week (thinning, like backup rotation).
+- Every version for 30 days, then the first of each day, and past a year the first of each week
+  (`Vault.prune_history`, run when a vault opens). Thinning merges an edit into the one before it —
+  same note, same actor, same day or week, nothing in between — so only intermediate states go.
 - *Options ▸ Backups and history*: *Keep history for…* and *Clear history*.
 - Purging a note from the trash purges its history too: *delete forever* means it.
 - Pending and rejected rows are kept until the user clears them.
