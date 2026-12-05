@@ -61,7 +61,7 @@ primeiro e reconecte o servidor (no Claude Code, `/mcp`) se você o ligar depois
 | Ferramenta | O que faz |
 |---|---|
 | `search_notes` | Busca de texto completo em títulos, textos e tags (filtros `tag:nome` funcionam). Uma consulta vazia lista as notas editadas recentemente. |
-| `get_note` | O texto completo de uma nota, tags, link de fonte, datas, links tipados nos dois sentidos, flashcards e estrutura do mapa mental. |
+| `get_note` | O texto completo de uma nota, tags, link da fonte, datas, links tipados nos dois sentidos, flashcards e estrutura do mapa mental. |
 | `list_tags` | Todas as tags, com o número de notas que usam cada uma. |
 | `get_subgraph` | As notas a 1–4 links de uma nota e os links tipados entre elas (opcionalmente apenas alguns tipos de link). |
 | `suggest_links` | Notas provavelmente relacionadas a uma nota, mas ainda não ligadas, ordenadas pelo [sugeridor Naive Bayes](link-suggestions.md). |

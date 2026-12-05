@@ -1,7 +1,7 @@
 # Sugestões de links
 
 Enquanto você escreve, o painel **Links sugeridos** lista as notas que provavelmente combinam com a que você está
-editando. Clique em **Link** para conectá-las (a seta ao lado dele escolhe o tipo de link) ou em **✕** para dispensar uma
+editando. Clique em **Ligar** para conectá-las (a seta ao lado dele escolhe o tipo de link) ou em **✕** para dispensar uma
 sugestão. As duas ações ensinam o modelo. Passe o mouse sobre uma sugestão para ver *por que* ela foi sugerida.
 
 As sugestões são atualizadas cerca de um segundo depois que você para de digitar, em segundo plano, de modo que o editor nunca espera
@@ -18,13 +18,13 @@ e combina as evidências em uma probabilidade.
 | Característica | O que mede |
 |---|---|
 | **Similaridade semântica (LSA)** | Similaridade de cosseno em um espaço semântico latente: uma SVD truncada da matriz TF-IDF (SVD randomizada, até 64 dimensões). Notas que usam vocabulário relacionado ficam próximas mesmo quando compartilham poucas palavras exatas. |
-| **Palavras-chave compartilhadas (cosseno TF-IDF)** | Similaridade de cosseno de vetores TF-IDF (frequência de termo sublinear, frequência inversa de documento suavizada). Os títulos contam em dobro; as tags são incluídas. |
-| **Similaridade de título (Levenshtein)** | 1 − distância de edição ÷ comprimento do título mais longo. |
-| **Similaridade de título (Jaro-Winkler)** | Similaridade Jaro-Winkler dos títulos, que recompensa um início em comum. |
-| **Similaridade de texto (Levenshtein)** | Distância de edição normalizada entre os primeiros 400 caracteres dos dois textos. |
-| **Tags compartilhadas (Jaccard)** | Tags em comum ÷ total de tags. |
+| **Palavras-chave em comum (cosseno TF-IDF)** | Similaridade de cosseno de vetores TF-IDF (frequência de termo sublinear, frequência inversa de documento suavizada). Os títulos contam em dobro; as tags são incluídas. |
+| **Similaridade do título (Levenshtein)** | 1 − distância de edição ÷ comprimento do título mais longo. |
+| **Similaridade do título (Jaro-Winkler)** | Similaridade Jaro-Winkler dos títulos, que recompensa um início em comum. |
+| **Similaridade do texto (Levenshtein)** | Distância de edição normalizada entre os primeiros 400 caracteres dos dois textos. |
+| **Tags em comum (Jaccard)** | Tags em comum ÷ total de tags. |
 | **Título mencionado no texto** | 1 se o título de uma das notas aparece como palavras inteiras no texto da outra, senão 0. |
-| **Links compartilhados (Jaccard)** | Sobreposição entre as notas ligadas às duas notas (fechando triângulos no grafo). |
+| **Links em comum (Jaccard)** | Sobreposição entre as notas ligadas às duas notas (fechando triângulos no grafo). |
 
 O texto é convertido para minúsculas, os acentos são eliminados (então *informação* corresponde a *informacao*), a sintaxe Markdown é
 removida e as stop words comuns do inglês, do português e do espanhol são ignoradas. As distâncias de edição usam
@@ -41,7 +41,7 @@ P(link | f1 … f8)  ∝  P(link) × Π P(fi | link)
 ```
 
 A **evidência** de uma característica é sua razão de log-verossimilhança, log P(bin | link) − log P(bin | no link).
-A probabilidade exibida é a função logística do log-odds a priori somado à soma (ponderada) das
+A probabilidade exibida é a função logística do log-odds a priori mais a soma (ponderada) das
 evidências.
 
 **De onde vêm as contagens.** O modelo treina com o seu cofre toda vez que ele muda de forma perceptível:
@@ -51,11 +51,11 @@ evidências.
 - **exemplos negativos**: pares aleatórios de notas não ligadas, três para cada exemplo positivo, mais todas as
   sugestões que você **dispensou**, que contam em dobro.
 
-**Uma priori para funcionar desde o primeiro dia.** Antes de qualquer dado, cada intervalo começa com *pseudo-contagens* de Dirichlet
+**Uma crença a priori para funcionar desde o primeiro dia.** Antes de qualquer dado, cada intervalo começa com *pseudo-contagens* de Dirichlet
 (10 por característica e classe, por padrão). Elas codificam uma crença fraca: para pares ligados, as contagens crescem
 com a similaridade, e para pares não ligados elas caem acentuadamente. Isso basta para ordenar sugestões em um cofre
-novo. Conforme você liga notas, as contagens reais superam a priori e o modelo se adapta ao *seu* jeito de ligar.
-Como positivos e negativos são amostrados na proporção de um para três, a priori da classe P(link) é cerca de um em quatro
+novo. Conforme você liga notas, as contagens reais superam a crença a priori e o modelo se adapta ao *seu* jeito de ligar.
+Como positivos e negativos são amostrados na proporção de um para três, a probabilidade a priori da classe P(link) é cerca de um em quatro
 (com pseudo-contagens correspondentes).
 
 **Duas correções mantêm as estimativas honestas:**
@@ -63,7 +63,7 @@ Como positivos e negativos são amostrados na proporção de um para três, a pr
 1. **Sem vazamento de rótulo.** Os `[[links wiki]]` são removidos do texto antes de as características serem calculadas.
    Caso contrário, um link em linha colocaria o título do destino no texto, e o modelo aprenderia a
    reconhecer links existentes em vez de ideias relacionadas. Pelo mesmo motivo, ao treinar com um par ligado,
-   a característica "links compartilhados" ignora o link entre as duas notas.
+   a característica "links em comum" ignora o link entre as duas notas.
 2. **A evidência correlacionada é ponderada.** O Naive Bayes assume que as características são independentes, mas algumas
    não são: TF-IDF e LSA se sobrepõem, assim como as três distâncias de texto. Contar evidências correlacionadas como
    independentes deixa o Naive Bayes simples excessivamente confiante. Por isso o ZettelApp multiplica a evidência de cada característica
@@ -97,7 +97,7 @@ ser uma boa sugestão. O que mais importa é a ordem.
 | Características | todas as oito | Desmarque as características que você não quer considerar. |
 | Mostrar no máximo | 8 | Número de sugestões listadas. |
 | Correspondência mínima | 10% | Oculta sugestões abaixo dessa probabilidade. |
-| Força da priori | 10 | Quantas pseudo-observações sustentam a priori. Valores maiores confiam na priori por mais tempo; valores menores se adaptam mais rápido aos seus links. |
+| Força da crença a priori | 10 | Quantas pseudo-observações sustentam a crença a priori. Valores maiores confiam nela por mais tempo; valores menores se adaptam mais rápido aos seus links. |
 
 - **Detalhes do modelo…** mostra com quantos pares ligados e não ligados o modelo treinou e quão informativa é
   cada característica (a divergência de Kullback–Leibler simétrica entre suas distribuições para pares ligados e

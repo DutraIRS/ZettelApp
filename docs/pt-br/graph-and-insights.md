@@ -11,22 +11,22 @@ que ela tem, e cada linha é um link.
 
 | Controle | O que faz |
 |---|---|
-| **Todas as notas / Local** | Mostra a coleção inteira, ou somente a nota aberta e as notas a até **Profundidade** links de distância dela (seguindo links nos dois sentidos). *Mostrar no grafo*, no menu ⋯ de uma nota, abre o grafo local. |
+| **Todas as notas / Local** | Mostra a coleção inteira, ou somente a nota aberta no editor e as notas a até **Profundidade** links de distância dela (seguindo links nos dois sentidos). Ao lado da profundidade, *Em torno de "…"* nomeia essa nota (clique para encontrá-la no grafo). Para centralizar em outra nota, clique nela com o botão direito e escolha *Mostrar grafo local*, ou use *Mostrar no grafo* no menu ⋯ de uma nota. |
 | **2D / 3D** | Alterna entre um layout plano e arrastável e uma visão 3D que você pode orbitar. |
-| **Cor por** | Tags, *Grupos: k-means*, *Clusters: hierárquico* ou nada. |
+| **Colorir por** | Tags, *Clusters: k-means*, *Clusters: hierárquico* ou nada. |
 | **k** | Número de clusters. *k automático* escolhe por você (veja abaixo). |
 | **Grupo** | Junta notas do mesmo grupo e sombreia a área de cada grupo. Em 2D, clique em uma área para selecioná-la e arraste-a para mover todas as suas notas. |
 | **Rótulos** | Mostra os títulos das notas. Em grafos grandes, somente as notas mais conectadas recebem rótulo até você passar o mouse. |
-| **Tipos de link** | Oculta ou mostra tipos de link individuais. |
+| **Tipos de link** | Marque os tipos de link a mostrar. |
 | **Tags** | Duas caixas por tag. **Mostrar**: desmarque para ocultar as notas com essa tag. **Agrupar**: desmarque para que a tag não forme grupo ao colorir por tag nem conte para os clusters (útil para tags como `#todo`). |
 | **Buscar no grafo** | Digite parte de um título e pressione Enter para ir até a nota. |
 
 No canto inferior direito estão zoom, ajustar, **recalcular layout**, **salvar como imagem** (PNG) e **exportar estas
 notas** (abre a caixa de diálogo de [exportação](export-import.md) com as notas na tela).
 
-**Em 2D**, arraste uma nota para movê-la, arraste o fundo para deslocar a visão e use a roda do mouse para dar zoom. Clique duas vezes
+**Em 2D**, arraste uma nota para movê-la, arraste o fundo para deslocar a visão, clique nele para desmarcar a nota e use a roda do mouse para dar zoom. Clique duas vezes
 em uma nota para abri-la; clique com o botão direito para mais opções (abrir, grafo local, quiz sobre esta vizinhança, exportar com
-notas ligadas). A imagem de uma nota é exibida dentro do círculo dela.
+notas ligadas). A imagem do título de uma nota é exibida dentro do círculo dela.
 
 Vários links entre as mesmas duas notas são desenhados como **curvas separadas**, cada uma com sua própria ponta de seta
 acompanhando a curva, de modo que nenhuma esconde outra. Passar o mouse sobre uma nota ou selecioná-la **esmaece os outros links**, mantém os links da própria nota nas
@@ -71,9 +71,9 @@ destacar suas notas.
 
 As cores de grupos e gráficos vêm de uma paleta **validada para deficiências de visão de cores** nos modos claro
 e escuro. As cores são atribuídas em ordem fixa e nunca reutilizadas: os grupos além do oitavo compartilham uma cor
-cinza neutra "Outros". Os **Tipos de link** usam uma segunda pista além da cor: cada um tem sua própria linha
+cinza neutra "Outras". Os **Tipos de link** usam uma segunda pista além da cor: cada um tem sua própria linha
 (sólida, tracejada, pontilhada e assim por diante), e os tipos direcionados desenham uma ponta de seta, como um triângulo ou um losango.
-Escolha-os em *Ferramentas ▸ Opções ▸ Tipos de link* (veja [Seus próprios tipos de link](notes-and-links.md#your-own-link-types)).
+Escolha-os em *Ferramentas ▸ Opções ▸ Tipos de link* (veja [Seus próprios tipos de link](notes-and-links.md#seus-proprios-tipos-de-link)).
 A legenda sempre nomeia tudo, então nada depende apenas da cor.
 
 ### Difusão

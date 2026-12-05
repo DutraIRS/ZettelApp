@@ -2,7 +2,7 @@
 
 ### O ZettelApp é gratuito?
 
-Sim. É gratuito e de código aberto, liberado para o domínio público sob
+Sim. É gratuito e de código aberto, lançado em domínio público sob
 [The Unlicense](https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE). O recurso opcional de IA usa
 a sua própria chave de API, então o provedor cobra diretamente de você.
 
@@ -23,8 +23,8 @@ desativar), quando você faz uma pergunta na página **Perguntar** e quando voc�
 
 Sim, uma vez na inicialização: uma requisição para um pequeno arquivo no site do projeto, sem nada sobre você ou
 suas notas. Se existir uma versão mais nova, um aviso aparece no canto inferior direito. Desative-o em
-*Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações quando o ZettelApp iniciar*, ou com **Não verificar atualizações**
-no aviso. Veja [Primeiros passos](getting-started.md#updates).
+*Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*, ou com **Não verificar atualizações**
+no aviso. Veja [Primeiros passos](getting-started.md#atualizacoes).
 
 ### O que é o interruptor MCP na barra de status?
 
@@ -37,7 +37,7 @@ reinicie o cliente).
 
 Sim. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha **OpenAI** e defina o **Endpoint** com o seu servidor local, por
 exemplo `http://localhost:11434/v1` (Ollama) ou `http://localhost:1234/v1` (LM Studio). Nenhuma chave de API é
-necessária para `localhost`. Veja [Traga seu próprio LLM](ai-assistant.md#bring-your-own-llm).
+necessária para `localhost`. Veja [Traga seu próprio LLM](ai-assistant.md#traga-seu-proprio-llm).
 
 ### Onde estão minhas notas?
 
@@ -92,10 +92,11 @@ altere-o em *Opções*. Textos ausentes recorrem ao inglês.
 
 ### Como desinstalo, e o que acontece com meus dados?
 
-*Configurações ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*. O desinstalador oferece uma opção desmarcada **Excluir
+No Windows, use *Configurações ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*. O desinstalador oferece uma opção desmarcada **Apagar
 também minhas configurações e dados do ZettelApp** que remove preferências, chaves de API salvas, logs, cache e
-backups automáticos, **e todas as suas notas** (bancos de dados e anexos dos cofres). Desmarcada, suas notas são mantidas. Na
-versão portátil, exclua a pasta dela; as preferências ficam no registro em
+backups automáticos, **e todas as suas notas** (bancos de dados e anexos dos cofres). Desmarcada, suas notas são mantidas. No Linux, remova o pacote (`sudo apt remove zettelapp`, ou desinstale
+pelo seu centro de aplicativos); suas notas e suas configurações em `~/.config/ZettelApp` permanecem, a menos que você
+as exclua. Na versão portátil, exclua a pasta dela; as preferências ficam no registro em
 `HKEY_CURRENT_USER\Software\ZettelApp` no Windows, ou em `~/.config/ZettelApp/ZettelApp.conf` no Linux; os
 logs e backups em `%LOCALAPPDATA%\ZettelApp` no Windows, ou `~/.local/share/ZettelApp` no Linux.
 
