@@ -42,7 +42,9 @@ def test_word_span():
 
 def test_source_line_anchors_only_when_asked():
     renderer = NoteRenderer(resolve=lambda target: None, math_href=lambda latex, d: "math:x")
-    text = "# Head\n\none\ntwo **bold**\n\n$$\na+b\n$$\n\nafter\n\n- item\n\n```\ncode 1\ncode 2\n```"
+    text = (
+        "# Head\n\none\ntwo **bold**\n\n$$\na+b\n$$\n\nafter\n\n- item\n\n```\ncode 1\ncode 2\n```"
+    )
     html = renderer.render(text, source_lines=True)
     for line in (0, 2, 3, 5, 7, 9, 11, 14, 15):
         assert f'<a name="zl-{line}"></a>' in html, line
