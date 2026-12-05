@@ -88,9 +88,7 @@ class Session:
             settings.put(settings.LAST_VAULT, str(folder))
             self.folder = folder
             return vault
-        raise VaultError(
-            _("Could not open vault") + " (" + "; ".join(errors) + ")"
-        )
+        raise VaultError(_("Could not open vault") + " (" + "; ".join(errors) + ")")
 
     def close(self) -> None:
         if self._vault is not None:
@@ -140,7 +138,9 @@ class Session:
 
     # --- notes --------------------------------------------------------------
 
-    def _row(self, note: Note, links: dict[str, int], cards: dict[str, int], text: str = "") -> dict:
+    def _row(
+        self, note: Note, links: dict[str, int], cards: dict[str, int], text: str = ""
+    ) -> dict:
         return {
             "id": note.id,
             "title": note.display_title,
@@ -309,7 +309,9 @@ class Session:
         """Notes whose title starts with (then contains) *prefix*, for [[link]] completion."""
         wanted = prefix.casefold().strip()
         found = [
-            (i, t) for i, t in self.vault.titles().items() if wanted in t.casefold() and i != exclude
+            (i, t)
+            for i, t in self.vault.titles().items()
+            if wanted in t.casefold() and i != exclude
         ]
         found.sort(key=lambda it: (not it[1].casefold().startswith(wanted), it[1].casefold()))
         return [{"id": i, "title": t or _("Untitled")} for i, t in found[:limit]]
@@ -531,7 +533,9 @@ class Session:
     # --- graph --------------------------------------------------------------
 
     @api
-    def graph(self, center: str = "", depth: int = 2, hidden_types: list[str] | None = None) -> dict:
+    def graph(
+        self, center: str = "", depth: int = 2, hidden_types: list[str] | None = None
+    ) -> dict:
         """Notes and links laid out by the desktop's force-directed layout, with x and y
         from 0 to 1; with *center*, only the notes within *depth* links of it (a local
         graph). The layout is kept until the vault changes, so opening it again is instant."""
@@ -558,7 +562,9 @@ class Session:
         if positions is None:
             groups = {i: (notes[i].tags[0] if notes[i].tags else "") for i in ids}
             positions = _unit_box(
-                force_layout(ids, [(l.src, l.dst) for l in links], groups=groups, group_strength=0.3)
+                force_layout(
+                    ids, [(l.src, l.dst) for l in links], groups=groups, group_strength=0.3
+                )
             )
             self._layouts = {key: positions}  # the latest layout is the one worth keeping
         degree: dict[str, int] = {}
@@ -734,8 +740,7 @@ def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float,
     span = max(max(xs) - min(xs), max(ys) - min(ys)) or 1.0
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     return {
-        node: (0.5 + (p[0] - cx) / span, 0.5 + (p[1] - cy) / span)
-        for node, p in positions.items()
+        node: (0.5 + (p[0] - cx) / span, 0.5 + (p[1] - cy) / span) for node, p in positions.items()
     }
 
 

@@ -95,7 +95,9 @@ def ontology_scores(vault: Vault, text: str, include_related: bool = False) -> d
     scores: dict[str, float] = {}
     for name in names:
         parts = tokenize(name)
-        match = max((score for word in words for _part, score in _near_words(word, parts)), default=0.0)
+        match = max(
+            (score for word in words for _part, score in _near_words(word, parts)), default=0.0
+        )
         if not match:
             continue
         for tag in graph.expand(name, include_related):
