@@ -77,6 +77,24 @@ def _unnamed(root) -> list[str]:
         glyphs = all(0xE000 <= ord(c) <= 0xF8FF for c in name)  # an icon font's private area
         if not name or glyphs:
             found.append(f"{type(widget).__name__} ({where(widget)})")
+    return found + _read_out_of_order(root)
+
+
+def _read_out_of_order(root) -> list[str]:
+    """Splitters whose panes a screen reader would read in another order than they show:
+    it reads a widget's children in their stacking order."""
+    from PySide6.QtWidgets import QSplitter
+
+    found = []
+    for splitter in root.findChildren(QSplitter):
+        panes = [splitter.widget(i) for i in range(splitter.count())]
+        read = [child for child in splitter.children() if child in panes]
+        if read != panes:
+            found.append(f"reading order of {[type(p).__name__ for p in panes]}")
+        handles = [splitter.handle(i) for i in range(splitter.count())]
+        order = splitter.children()
+        if handles and min(order.index(h) for h in handles) < max(map(order.index, panes)):
+            found.append(f"handles under the panes of {[type(p).__name__ for p in panes]}")
     return found
 
 

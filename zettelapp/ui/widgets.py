@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSpinBox,
+    QSplitter,
     QStyle,
     QStyleOptionComboBox,
     QStylePainter,
@@ -439,6 +440,27 @@ def count_unit(spin: QSpinBox, form: Callable[[int], str]) -> None:
 
     spin.valueChanged.connect(update)
     update(spin.value())
+
+
+class Splitter(QSplitter):
+    """A QSplitter whose panes a screen reader reads in the order they show. QSplitter lowers
+    each pane it takes under its handles, which leaves its children, the order Narrator and
+    Orca read, the reverse of the panes'. The panes are put back in order, under the handles
+    still (a thin handle overlaps its neighbours to be easier to grab)."""
+
+    def addWidget(self, widget: QWidget) -> None:  # noqa: N802 - Qt API
+        super().addWidget(widget)
+        self._read_in_order()
+
+    def insertWidget(self, index: int, widget: QWidget) -> None:  # noqa: N802 - Qt API
+        super().insertWidget(index, widget)
+        self._read_in_order()
+
+    def _read_in_order(self) -> None:
+        for i in range(self.count()):
+            self.widget(i).raise_()
+        for i in range(self.count()):
+            self.handle(i).raise_()
 
 
 class IconLineEdit(QLineEdit):

@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenuBar,
     QMessageBox,
-    QSplitter,
     QStackedWidget,
     QSystemTrayIcon,
     QToolButton,
@@ -80,7 +79,14 @@ from zettelapp.ui.review_page import ReviewPage
 from zettelapp.ui.settings_dialog import OptionsDialog
 from zettelapp.ui.side_panel import SidePanel
 from zettelapp.ui.update_notice import UpdateNotice
-from zettelapp.ui.widgets import InfoBar, ToggleSwitch, label, link_button, run_dialog
+from zettelapp.ui.widgets import (
+    InfoBar,
+    Splitter,
+    ToggleSwitch,
+    label,
+    link_button,
+    run_dialog,
+)
 from zettelapp.ui.workers import SemanticService, SuggestionService, run_task
 
 log = logging.getLogger(__name__)
@@ -232,7 +238,7 @@ class MainWindow(QMainWindow):
         self.list = NoteListPanel()
         self.editor = NoteEditor(self)
         self.side = SidePanel()
-        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter = Splitter(Qt.Orientation.Horizontal)
         self.splitter.addWidget(self.list)
         self.splitter.addWidget(self.editor)
         self.splitter.addWidget(self.side)

@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
-    QSplitter,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -25,7 +24,7 @@ from zettelapp.core.models import Change
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.i18n import N_, _
 from zettelapp.ui import theme
-from zettelapp.ui.widgets import label
+from zettelapp.ui.widgets import Splitter, label
 
 RESTORED_FIELDS = ("title", "body", "url", "image", "mindmap", "tags", "manual")
 
@@ -97,7 +96,7 @@ class NoteHistoryDialog(QDialog):
         self.versions = vault.note_versions(note_id)
 
         lay = QVBoxLayout(self)
-        split = QSplitter(Qt.Orientation.Horizontal)
+        split = Splitter(Qt.Orientation.Horizontal)
         self.list = QListWidget()
         self.list.setAccessibleName(_("Versions"))
         self.list.setSpacing(4)
