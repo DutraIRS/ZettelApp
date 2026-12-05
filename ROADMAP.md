@@ -50,8 +50,12 @@ device through [Chaquopy](https://chaquo.com/chaquopy/), with the lessons of
   desktop's translations, right to left in Arabic; an adaptive and themed icon; a splash while
   Python starts; open screens restored after Android ends the app.
 - [ ] **Translate the Android strings**: `tools/i18n.py` learns the Kotlin `tr()` and `trn()`
-  calls (written, waiting) and the ~150 strings the desktop doesn't already have are translated in
-  the ten catalogues, in the same commit so `test_i18n` stays green.
+  calls (done on branch `android-i18n`, not merged) and the ~150 strings the desktop doesn't already
+  have are translated in the ten catalogues, merged together so `test_i18n` stays green.
+- [ ] **Start-up on a real phone**: 4–12 s on the software-rendered emulator (Python 1–4 s, the
+  core's imports 0.6–2 s, opening the vault 0.3–1 s; the WebView's first page a few seconds more).
+  Measure on an arm64 phone (`ZettelCore` in logcat logs each phase) and trim if it passes ~2 s:
+  lazy imports in the core, a baseline profile for the Kotlin side.
 - [ ] **Starter notes for touch**: the starter notes say *hold Ctrl and click*, *Ctrl+N*, *the side
   panel on the right*, *Help ▸ …*. Give `core.starter` a platform and Android variants of the notes
   whose text differs (tap a link, the links button, the menu), in every language.
@@ -73,7 +77,9 @@ device through [Chaquopy](https://chaquo.com/chaquopy/), with the lessons of
   builds of onnxruntime and tokenizers.
 - [ ] **A better editor**: Markdown colouring as you type (Compose foundation 1.8 styles in an
   output transformation), the desktop's list continuation and indent keys.
-- [ ] **History**: each note's versions from the change journal, with the word diff and *Restore*.
+- [ ] **History and Activity**: each note's versions from the change journal, with the word diff
+  and *Restore*, in the note's menu; the Activity page's history, and its sync conflicts once sync
+  lands (MCP approvals stay desktop-only: the MCP server doesn't run on the phone).
 - [ ] **Mind maps and math**: edit a note's mind map (shown, read-only, today); math in the
   reading view, rendered without letting notes run JavaScript.
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
