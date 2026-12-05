@@ -104,6 +104,11 @@ def documents_dir() -> Path:
         # there by an older install (different UID) is permanently inaccessible.
         # Shared access can return via the Storage Access Framework if ever needed.
         return _android_base() / "Documents"
+    override = os.environ.get(
+        "ZETTELAPP_DOCUMENTS_DIR"
+    )  # used by tests, like the settings override
+    if override:
+        return Path(override)
     if IS_WINDOWS:
         return _known_folder_documents() or Path.home() / "Documents"
     return _xdg_documents() or Path.home() / "Documents"

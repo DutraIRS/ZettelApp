@@ -16,6 +16,14 @@ def _own_local_data(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path_factory.mktemp("local")))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path_factory.mktemp("data")))
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
+    # Preferences and the default-vault folder too: no test may ever read or write the real
+    # settings store (the Windows registry) or touch the real library in Documents — a test
+    # that opens "the last vault" or falls back to the default one must land in the temporary
+    # sandbox, never in the user's own notes.
+    monkeypatch.setenv(
+        "ZETTELAPP_SETTINGS_FILE", str(tmp_path_factory.mktemp("conf") / "settings.ini")
+    )
+    monkeypatch.setenv("ZETTELAPP_DOCUMENTS_DIR", str(tmp_path_factory.mktemp("docs")))
 
 
 def _delete_top_level_widgets() -> None:
