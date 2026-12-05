@@ -45,8 +45,13 @@ All notable changes to ZettelApp are documented here. The format follows
   and purged, and links added, removed, re-typed and reversed, each with who made it (you, an MCP
   client by name, a synced device, an import) and what was there before. Typing folds into editing
   sessions; every version stays for 30 days, then the first of each day, and past a year the first
-  of each week. Deleting a note for good deletes its history. The screens to browse and restore it
-  come next (see the [roadmap](ROADMAP.md)).
+  of each week. Deleting a note for good deletes its history.
+- **A note's history** (*Edit ▸ Note History…*): every version of the open note, with who made it
+  and when, each compared with the one before — title and tags summed up, the text as a word diff
+  marked `[-removed-]` and `{+added+}` (in colour too, but never only in colour) — and *Restore
+  This Version*, which puts back the text, title, source, picture, mind map and tags. Restoring is
+  an edit of its own, so the text it replaces stays in the history. *Options ▸ Backups ▸ Clear
+  History…* forgets the history of every note.
 
 ### Changed
 

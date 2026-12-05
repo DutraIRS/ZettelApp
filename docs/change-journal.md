@@ -1,6 +1,6 @@
 # Design: the change journal (edit history, MCP review, safe sync)
 
-Status: **the journal is built** (steps 1–2); the screens are planned. Tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
+Status: **the journal and a note's history are built** (steps 1–3); MCP review is next. Tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
 published on the website.
 
 ## The problem
@@ -123,7 +123,7 @@ without saving. Rows by `mcp` and `sync` never fold into the user's.
 - Every version for 30 days, then the first of each day, and past a year the first of each week
   (`Vault.prune_history`, run when a vault opens). Thinning merges an edit into the one before it —
   same note, same actor, same day or week, nothing in between — so only intermediate states go.
-- *Options ▸ Backups and history*: *Keep history for…* and *Clear history*.
+- *Options ▸ Backups ▸ Clear History…* forgets it (the periods above are fixed for now).
 - Purging a note from the trash purges its history too: *delete forever* means it.
 - Pending and rejected rows are kept until the user clears them.
 
@@ -191,7 +191,10 @@ A sixth rail page, **Activity** (*Review* is the flashcards page):
 - Diffs mark insertions and deletions with underline / strikethrough **and** `+` / `−`, never colour
   alone, so they read in Narrator and in the high-contrast theme.
 - The History tab shows the log with filters (actor, note, date) and *Restore* / *Undo this batch*.
-- A note's own history opens from the editor (*Note ▸ History…*).
+- A note's own history opens from *Edit ▸ Note History…*: its versions, each compared with the
+  one before (title and tags summed up above the word diff), and *Restore This Version*, which
+  puts back the text, title, source, picture, mind map and tags but leaves the trash and the alarm
+  as they are. The restore is an edit of its own, so nothing is lost by it.
 
 ## Steps
 
@@ -200,7 +203,7 @@ Each step is one small commit (or a few), with tests.
 1. **Sync fixes**: export before import, stamps from edit time, links and inline cards rebuilt on apply.
 2. **The journal**: schema 8, the hooks in every `Vault` write path, grouping, retention. No UI. A test
    calls every public `Vault` method that writes and expects a journal row, so no path can skip it.
-3. **Per-note history**: *Note ▸ History…* with versions, diff and *Restore*.
+3. **Per-note history**: *Edit ▸ Note History…* with versions, diff and *Restore*. ✔
 4. **MCP pending mode**: the option, id reservation, pending notes readable by the agent,
    `list_my_changes`, docs (`mcp-server.md`, `mcp-reference.md`).
 5. **The Activity page** and the count by the MCP switch.
