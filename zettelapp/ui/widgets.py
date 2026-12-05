@@ -23,6 +23,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import (
     QAccessible,
     QAccessibleActionInterface,
+    QAccessibleAnnouncementEvent,
     QAccessibleInterface,
     QAction,
     QFontMetrics,
@@ -515,6 +516,20 @@ def read_as(widget: QWidget, role: QAccessible.Role) -> None:
     widget.setProperty(ROLE_PROPERTY, role.value)
 
 
+def announce(widget: QWidget, text: str, assertive: bool = False) -> None:
+    """Have the screen reader speak *text* while the focus stays put: what appears without
+    taking focus (an info bar, a toast, a picked idea, a revealed answer) is otherwise only
+    seen, never heard. Polite announcements wait for the reader to fall silent; assertive
+    ones (errors) interrupt it."""
+    event = QAccessibleAnnouncementEvent(widget, text)
+    event.setPoliteness(
+        QAccessible.AnnouncementPoliteness.Assertive
+        if assertive
+        else QAccessible.AnnouncementPoliteness.Polite
+    )
+    QAccessible.updateAccessibility(event)
+
+
 class Splitter(QSplitter):
     """A QSplitter whose panes a screen reader reads in the order they show. QSplitter lowers
     each pane it takes under its handles, which leaves its children, the order Narrator and
@@ -644,6 +659,7 @@ class InfoBar(QFrame):
         self._kind = kind
         self.refresh_style()
         self.text.setText(text)
+        announce(self, text, assertive=kind == "error")
         self.action.setVisible(bool(action))
         self.action.setText(action or "")
         self._callback = callback

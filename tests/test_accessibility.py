@@ -193,3 +193,86 @@ def test_the_zotero_dialog_names_its_controls(window, monkeypatch):
     assert not _unnamed(dialog)
     dialog.close()
     dialog.deleteLater()
+
+
+@pytest.fixture
+def announcements(monkeypatch):
+    """Record what announce() posts, instead of letting a screen reader hear it."""
+    from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent
+
+    seen: list = []
+
+    def record(event) -> None:
+        if isinstance(event, QAccessibleAnnouncementEvent):
+            seen.append(event)
+
+    monkeypatch.setattr(QAccessible, "updateAccessibility", record)
+    return seen
+
+
+def test_the_info_bar_is_announced(window, announcements):
+    from PySide6.QtGui import QAccessible
+
+    window.info.show_message("Synced just now.")
+    assert [(e.message(), e.politeness()) for e in announcements] == [
+        ("Synced just now.", QAccessible.AnnouncementPoliteness.Polite)
+    ]
+    window.info.show_message("The vault file is locked.", kind="error")
+    assert announcements[-1].politeness() == QAccessible.AnnouncementPoliteness.Assertive
+
+
+def test_a_toast_announces_itself(window, announcements):
+    from zettelapp.i18n import _
+    from zettelapp.ui.update_notice import UpdateNotice
+
+    notice = UpdateNotice(window, "9.9.9")
+    assert announcements[-1].message() == _("ZettelApp {version} is available").format(
+        version="9.9.9"
+    )
+    notice.close()
+    notice.deleteLater()
+
+
+def test_the_quest_card_announces_its_title(window, announcements):
+    from zettelapp.ui.quest_card import CardContent, QuestCard
+
+    card = QuestCard(window, lambda: None, "Close")
+    card.set_content(
+        CardContent(image="", glyph="sparkle", kicker="Tip", title="Links make structure", story="")
+    )
+    assert announcements[-1].message() == "Links make structure"
+    card.deleteLater()
+
+
+def test_the_mind_map_announces_the_picked_idea(window, announcements):
+    from PySide6.QtCore import Qt
+
+    from zettelapp.ui.mindmap import MindMapView, new_mindmap_node
+
+    view = MindMapView()
+    root = new_mindmap_node("Central idea")
+    root["children"] = [new_mindmap_node("First"), new_mindmap_node("Second")]
+    view.set_mindmap(root)
+    view._navigate(Qt.Key.Key_Right)  # the first arrow picks the central idea
+    assert announcements[-1].message() == "Central idea"
+    view._navigate(Qt.Key.Key_Right)  # the next one moves to its first child
+    assert announcements[-1].message() == "First"
+    view.deleteLater()
+
+
+def test_the_review_answer_is_announced(window, announcements):
+    from zettelapp.core.quiz import Question
+
+    page = window.review
+    page.questions = [
+        Question(
+            kind="choice",
+            prompt="Why?",
+            answer="Because it converges.",
+            note_id="n",
+            note_title="T",
+        )
+    ]
+    page.position = 0
+    page._reveal()
+    assert announcements[-1].message() == "Because it converges."

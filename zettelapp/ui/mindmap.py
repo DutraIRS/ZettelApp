@@ -24,6 +24,7 @@ from zettelapp.core.models import (
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 from zettelapp.ui.graph_common import render_scene
+from zettelapp.ui.widgets import announce
 
 H_GAP = 56
 V_GAP = 12
@@ -243,6 +244,10 @@ class MindMapView(QGraphicsView):
     def select(self, node_id: str | None) -> None:
         self.selected_id = node_id
         self.scene().update()
+        if node_id is not None:  # a screen reader hears the idea the focus never reaches
+            node, _unused = _find(self.root, node_id)
+            if node is not None:
+                announce(self, node.get("text", ""))
 
     def _count(self) -> int:
         return sum(1 for _unused in mindmap_nodes(self.root)) if self.root else 0

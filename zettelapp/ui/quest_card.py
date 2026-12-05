@@ -47,7 +47,7 @@ from PySide6.QtWidgets import (
 from zettelapp import i18n
 from zettelapp.paths import resource_path
 from zettelapp.ui import icons, theme
-from zettelapp.ui.widgets import accent_button, label, link_button, tool_button
+from zettelapp.ui.widgets import accent_button, announce, label, link_button, tool_button
 
 CARD_WIDTH = 384
 HERO_HEIGHT = 128  # illustrations are 3:1 (1200 x 400 px)
@@ -313,6 +313,7 @@ class QuestCard(QFrame):
         self.dots.set_states(c.progress or [])
         self.title.setText(c.title)
         self.setAccessibleName(c.title)
+        announce(self, c.title)
         self.story.setText(story_html(c.story))
         self.story.setVisible(bool(c.story))
         self.task.setText(c.task)

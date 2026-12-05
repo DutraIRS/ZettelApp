@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 from zettelapp import DESKTOP_ID, DOWNLOAD_URL, RELEASES_URL, REPO_URL, settings
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
-from zettelapp.ui.widgets import accent_button, label, link_button, tool_button
+from zettelapp.ui.widgets import accent_button, announce, label, link_button, tool_button
 
 MARGIN = 16
 
@@ -95,6 +95,7 @@ class UpdateNotice(QFrame):
             button.setFocusPolicy(Qt.FocusPolicy.TabFocus)  # clicking never steals focus
         self.setFixedWidth(360)
         self.adjustSize()
+        announce(self, self.accessibleName())
         window.installEventFilter(self)
         self.reposition()
 

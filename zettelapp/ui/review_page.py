@@ -27,6 +27,7 @@ from zettelapp.ui.widgets import (
     Card,
     ScopePicker,
     accent_button,
+    announce,
     count_unit,
     label,
     link_button,
@@ -357,6 +358,7 @@ class ReviewPage(QWidget):
             self.answer.setVisible(True)
         self.source.setVisible(True)
         self.show_button.setVisible(False)
+        announce(self.prompt if q.in_place else self.answer, q.answer)
         if q.kind == "flashcard":
             state = self.window.vault.review_state(q.card_id)
             for b, grade in zip(self.grade_buttons, ("again", "hard", "good", "easy"), strict=True):
