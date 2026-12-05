@@ -470,7 +470,7 @@
  "Action": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:571"
+   "zettelapp/ui/dialogs.py:586"
   ]
  },
  "Activity": {
@@ -697,7 +697,7 @@
  "Alarm": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:697",
+   "zettelapp/ui/dialogs.py:712",
    "zettelapp/ui/main_window.py:677"
   ]
  },
@@ -765,7 +765,13 @@
  "Also set a time of day": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:722"
+   "zettelapp/ui/dialogs.py:737"
+  ]
+ },
+ "Alt+Shift+click": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/dialogs.py:520"
   ]
  },
  "An optional adventure · about 10 minutes": {
@@ -1805,7 +1811,7 @@
  "Date": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:721"
+   "zettelapp/ui/dialogs.py:736"
   ]
  },
  "Deck": {
@@ -1848,6 +1854,7 @@
  "Delete": {
   "plural": null,
   "where": [
+   "zettelapp/ui/dialogs.py:553",
    "zettelapp/ui/mindmap.py:414",
    "zettelapp/ui/settings_dialog.py:1025"
   ]
@@ -2978,13 +2985,13 @@
  "Inline, inside a sentence": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:642"
+   "zettelapp/ui/dialogs.py:657"
   ]
  },
  "Insert": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:658",
+   "zettelapp/ui/dialogs.py:673",
    "zettelapp/ui/editor.py:721"
   ]
  },
@@ -2997,7 +3004,7 @@
  "Insert formula": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:623"
+   "zettelapp/ui/dialogs.py:638"
   ]
  },
  "Insert formula (LaTeX)": {
@@ -3140,8 +3147,8 @@
  "Keyboard shortcuts": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:567",
-   "zettelapp/ui/dialogs.py:572"
+   "zettelapp/ui/dialogs.py:582",
+   "zettelapp/ui/dialogs.py:587"
   ]
  },
  "Knowledge graph": {
@@ -3178,7 +3185,7 @@
  "LaTeX": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:637"
+   "zettelapp/ui/dialogs.py:652"
   ]
  },
  "Learned preferences reset.": {
@@ -4029,6 +4036,13 @@
    "zettelapp/ui/note_list.py:155"
   ]
  },
+ "No tip": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/settings_dialog.py:758",
+   "zettelapp/ui/settings_dialog.py:766"
+  ]
+ },
  "No vault found in {folder}": {
   "plural": null,
   "where": [
@@ -4039,9 +4053,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:541",
-   "zettelapp/ui/graph_page.py:619",
-   "zettelapp/ui/settings_dialog.py:758",
-   "zettelapp/ui/settings_dialog.py:766"
+   "zettelapp/ui/graph_page.py:619"
   ]
  },
  "Not a relevant result": {
@@ -4089,7 +4101,7 @@
  "Not understood: {problem}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:675"
+   "zettelapp/ui/dialogs.py:690"
   ]
  },
  "Note": {
@@ -4271,7 +4283,7 @@
  "On its own line, centred": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:643"
+   "zettelapp/ui/dialogs.py:658"
   ]
  },
  "One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.": {
@@ -4466,6 +4478,12 @@
    "zettelapp/ui/dialogs.py:105"
   ]
  },
+ "Other": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/graph_common.py:76"
+  ]
+ },
  "Other / untagged ({n})": {
   "plural": null,
   "where": [
@@ -4597,7 +4615,7 @@
  "Preview": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:654",
+   "zettelapp/ui/dialogs.py:669",
    "zettelapp/ui/editor.py:259",
    "zettelapp/ui/settings_dialog.py:162",
    "zettelapp/ui/zotero_dialog.py:52"
@@ -4824,7 +4842,7 @@
  "Remind me on": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:729"
+   "zettelapp/ui/dialogs.py:744"
   ]
  },
  "Remove": {
@@ -4842,7 +4860,7 @@
  "Remove alarm": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:736"
+   "zettelapp/ui/dialogs.py:751"
   ]
  },
  "Remove link": {
@@ -5245,7 +5263,7 @@
  "Set alarm": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:734"
+   "zettelapp/ui/dialogs.py:749"
   ]
  },
  "Set an alarm for this note": {
@@ -5281,7 +5299,7 @@
  "Shortcut": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:571"
+   "zettelapp/ui/dialogs.py:586"
   ]
  },
  "Show": {
@@ -5866,7 +5884,7 @@
  "That time has passed, so the notification will appear straight away.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:753"
+   "zettelapp/ui/dialogs.py:768"
   ]
  },
  "That version of the note is no longer in its history.": {
@@ -6874,7 +6892,7 @@
  "With no time of day, the alarm goes off at {time}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:758"
+   "zettelapp/ui/dialogs.py:773"
   ]
  },
  "With the current note and linked notes, every note in the scope means its neighbours up to the depth chosen, the nearest first": {
@@ -6916,7 +6934,7 @@
  "Write the formula in LaTeX, for example {example}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:629"
+   "zettelapp/ui/dialogs.py:644"
   ]
  },
  "writing": {
@@ -7031,7 +7049,7 @@
  "ZettelApp shows a notification for this note at the time you choose. It has to be running (it can sit in the background) for the notification to appear.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/dialogs.py:704"
+   "zettelapp/ui/dialogs.py:719"
   ]
  },
  "ZettelApp won't check for updates. Turn it back on in Tools ▸ Options ▸ General.": {
@@ -7323,7 +7341,7 @@
   ]
  },
  "{n} replaced": {
-  "plural": null,
+  "plural": "{n} replaced",
   "where": [
    "zettelapp/ui/findbar.py:228"
   ]

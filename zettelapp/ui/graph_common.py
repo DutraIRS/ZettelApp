@@ -20,6 +20,7 @@ from PySide6.QtGui import (
 )
 
 from zettelapp.core.models import Link, LinkType
+from zettelapp.i18n import _
 from zettelapp.ui import theme
 from zettelapp.ui.link_style import ARROW_SIZE, tip_shape
 
@@ -72,7 +73,7 @@ class GraphData:
         return t.category(group)
 
     def group_label(self, group: int) -> str:
-        return self.group_names[group] if group < len(self.group_names) else "Other"
+        return self.group_names[group] if group < len(self.group_names) else _("Other")
 
     def link_color(self, link: Link) -> QColor:
         lt = self.types.get(link.type)

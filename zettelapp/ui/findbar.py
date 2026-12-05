@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zettelapp.i18n import _
+from zettelapp.i18n import _, n_
 from zettelapp.ui import theme
 from zettelapp.ui.widgets import SearchBox, clear_button, label, tool_button
 
@@ -225,7 +225,7 @@ class FindBar(QWidget):
             cursor.insertText(self.replacement.text())
         edit.endEditBlock()
         self._refresh()
-        self.count.setText(_("{n} replaced").format(n=len(found)))
+        self.count.setText(n_("{n} replaced", "{n} replaced", len(found)).format(n=len(found)))
         return len(found)
 
     # --- highlighting -----------------------------------------------------------

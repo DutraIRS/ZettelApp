@@ -755,7 +755,7 @@ class OptionsDialog(QDialog):
         self.type_arrow = QComboBox()
         self.type_arrow.setAccessibleName(_("Arrow tip"))
         self.type_arrow.setIconSize(LIST_ICON)
-        self.type_arrow.addItem(_("None"), "none")
+        self.type_arrow.addItem(_("No tip"), "none")
         for key, name in ARROW_TIP_NAMES.items():
             self.type_arrow.addItem(_(name), key)
         self.type_arrow.currentIndexChanged.connect(self._type_edited)
@@ -763,7 +763,7 @@ class OptionsDialog(QDialog):
         self.type_start = QComboBox()
         self.type_start.setAccessibleName(_("Tip at the start"))
         self.type_start.setIconSize(LIST_ICON)
-        self.type_start.addItem(_("None"), "none")
+        self.type_start.addItem(_("No tip"), "none")
         for key, name in ARROW_TIP_NAMES.items():
             self.type_start.addItem(_(name), key)
         self.type_start.currentIndexChanged.connect(self._type_edited)
