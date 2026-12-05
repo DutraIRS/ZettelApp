@@ -16,8 +16,9 @@ All notable changes to ZettelApp are documented here. The format follows
   same direction, either end of an undirected one — achieves nothing, as before. A new checkbox in
   Options ▸ Links, *Allow the same link more than once*, lets the repeated link be created.
 - **Text and reading view keep each other in view**: clicking or selecting text in the editor
-  centers it in the preview, and clicking text in the preview moves the caret and the editor's
-  scroll to it (in the text-and-preview mode).
+  centres the same word in the preview, and clicking a word in the preview moves the caret and the
+  editor's scroll to it (in the text-and-preview mode). Clicking the word already in view again
+  does nothing.
 - **The tag ontology reaches the graph**: colouring by tags groups synonyms and child tags with
   their root tag (the ontology's first ancestor), and the graph says so in the quality line.
 - **A tag-filter rule you can pick**: the Tags popup states its rule and carries a checkbox —
