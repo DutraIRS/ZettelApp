@@ -16,11 +16,13 @@ from zettelapp.core.llm import (
     LLMError,
     LLMSettings,
     build_prompt,
+    pack_context,
     parse_sse,
     retrieve_context,
     stream_answer,
     validate_base_url,
 )
+from zettelapp.core.models import Note
 from zettelapp.core.secrets import delete_secret, get_secret, set_secret
 from zettelapp.ui.workers import StreamThread
 
@@ -30,7 +32,7 @@ NOTE = ContextNote(
 
 
 def test_registry():
-    assert set(PROVIDERS) == {"anthropic", "openai", "zai"}
+    assert set(PROVIDERS) == {"anthropic", "openai", "zai", "ollama"}
     for p in PROVIDERS.values():
         assert validate_base_url(p.base_url) == p.base_url
         assert p.default_model in p.suggested_models
@@ -182,6 +184,46 @@ def test_openai_models_and_local_endpoint_without_key(monkeypatch):
     assert "Connected" in llm.test_connection(local, None)
     with pytest.raises(LLMError):
         llm.list_models(LLMSettings(provider="openai"), None)  # cloud endpoint needs a key
+
+
+def test_ollama_preset(monkeypatch):
+    seen = {}
+
+    def fake_urlopen(request, timeout):
+        seen.update(url=request.full_url, auth=request.get_header("Authorization"), timeout=timeout)
+        return io.BytesIO(b'{"data":[{"id":"llama3.2"},{"id":"qwen3"}]}')
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    cfg = LLMSettings(provider="ollama")
+    assert cfg.info.base_url == "http://localhost:11434/v1"
+    assert not cfg.info.requires_key
+    assert llm.list_models(cfg, None, timeout=3.0) == ["llama3.2", "qwen3"]
+    assert seen["url"] == "http://localhost:11434/v1/models"
+    assert seen["auth"] == "Bearer zettelapp-local"  # a placeholder, no key needed locally
+    assert seen["timeout"] == 3.0  # the liveness check gives up fast
+
+
+def test_local_models_short_timeout(monkeypatch):
+    seen = {}
+
+    def fake_urlopen(request, timeout):
+        seen["timeout"] = timeout
+        return io.BytesIO(b'{"data":[]}')
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    local = LLMSettings(provider="openai", base_url="http://localhost:11434/v1", model="m")
+    assert llm.list_models(local, None, timeout=3.0) == []
+    assert seen["timeout"] == 3.0
+
+
+def test_context_is_bounded_per_provider():
+    body = "x" * 30_000
+    note = Note(id="20261027120000", title="Big", body=body)
+    small = llm.PROVIDERS["ollama"].max_context_chars
+    assert small < len(body)
+    context = pack_context([note], [note.id], max_chars=small)
+    assert len(context) == 1 and len(context[0].body) <= small
+    assert context[0].body.endswith(llm.TRUNCATED_MARKER)
 
 
 @pytest.mark.parametrize(

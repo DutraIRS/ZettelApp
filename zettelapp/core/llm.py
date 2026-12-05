@@ -64,6 +64,8 @@ class ProviderInfo:
     suggested_models: tuple[str, ...]
     key_url: str
     requires_key: bool = True
+    # How much retrieved note text may be sent: local models run on small context windows.
+    max_context_chars: int = MAX_CONTEXT_CHARS
 
     @property
     def secret_name(self) -> str:
@@ -98,6 +100,17 @@ PROVIDERS: dict[str, ProviderInfo] = {
         "glm-5.3",
         ("glm-5.3", "glm-5.3-flash", "glm-4.7-flash"),
         "https://docs.z.ai/api-reference/introduction",
+    ),
+    "ollama": ProviderInfo(
+        "ollama",
+        "Ollama (local)",
+        OPENAI_COMPATIBLE,
+        "http://localhost:11434/v1",
+        "llama3.2",
+        ("llama3.2", "qwen3", "mistral"),
+        "https://ollama.com",
+        requires_key=False,
+        max_context_chars=24_000,
     ),
 }
 
@@ -162,11 +175,15 @@ class ContextNote:
 
 
 def retrieve_context(
-    notes: list[Note], question: str, limit: int, focus_ids: Iterable[str] = ()
+    notes: list[Note],
+    question: str,
+    limit: int,
+    focus_ids: Iterable[str] = (),
+    max_chars: int | None = None,
 ) -> list[ContextNote]:
     """The notes to send with *question*: *focus_ids* first, then the best matches.
 
-    The total size is capped at MAX_CONTEXT_CHARS; a note cut to fit ends with
+    The total size is capped at *max_chars*; a note cut to fit ends with
     a visible "[note truncated]" marker, and notes that do not fit are left out
     (the returned list is exactly what will be sent).
     """
@@ -181,15 +198,18 @@ def retrieve_context(
                 break
             if note_id not in chosen:
                 chosen.append(note_id)
-    return pack_context(live, chosen)
+    return pack_context(live, chosen, max_chars)
 
 
 def scope_context(
-    notes: list[Note], question: str, distances: dict[str, int] | None = None
+    notes: list[Note],
+    question: str,
+    distances: dict[str, int] | None = None,
+    max_chars: int | None = None,
 ) -> list[ContextNote]:
     """Every note in *notes*, not only the best matches: the nearest first when *distances*
     (links away from the open note) are given, then the most relevant to *question*. As many
-    as fit in MAX_CONTEXT_CHARS are sent."""
+    as fit in *max_chars* are sent."""
     live = [n for n in notes if not n.deleted]
     scores = relevance(live, question) if live else {}
     far = len(live) + 1
@@ -197,7 +217,7 @@ def scope_context(
     def order(note: Note) -> tuple:
         return ((distances or {}).get(note.id, far), -scores.get(note.id, 0.0), note.title)
 
-    return pack_context(live, [n.id for n in sorted(live, key=order)])
+    return pack_context(live, [n.id for n in sorted(live, key=order)], max_chars)
 
 
 def relevance(notes: list[Note], question: str) -> dict[str, float]:
@@ -214,10 +234,13 @@ def relevance(notes: list[Note], question: str) -> dict[str, float]:
     return {note_id: float(scores[i]) for i, note_id in enumerate(index.ids)}
 
 
-def pack_context(notes: list[Note], chosen: list[str]) -> list[ContextNote]:
+def pack_context(
+    notes: list[Note], chosen: list[str], max_chars: int | None = None
+) -> list[ContextNote]:
     """The *chosen* notes, in order, as they will be sent: the total size is capped at
-    MAX_CONTEXT_CHARS, a note cut to fit ends with a visible marker, and notes that do not
-    fit are left out."""
+    *max_chars* (MAX_CONTEXT_CHARS when not given), a note cut to fit ends with a visible
+    marker, and notes that do not fit are left out."""
+    max_chars = max_chars if max_chars is not None else MAX_CONTEXT_CHARS
     by_id = {n.id: n for n in notes}
     context: list[ContextNote] = []
     used = 0
@@ -226,7 +249,7 @@ def pack_context(notes: list[Note], chosen: list[str]) -> list[ContextNote]:
             continue
         n = by_id[note_id]
         body = n.body
-        room = MAX_CONTEXT_CHARS - used
+        room = max_chars - used
         if len(body) > room:
             if room < 1000:
                 break
@@ -363,7 +386,9 @@ class AnthropicAdapter:
         if final.stop_reason == "max_tokens":
             yield "\n\n*(" + _("The answer was cut off at the length limit.") + ")*"
 
-    def list_models(self, settings: LLMSettings, api_key: str | None) -> list[str]:
+    def list_models(
+        self, settings: LLMSettings, api_key: str | None, timeout: float = 20
+    ) -> list[str]:
         import anthropic
 
         client = self._client(settings, api_key)
@@ -419,11 +444,8 @@ class OpenAICompatibleAdapter:
         self, settings: LLMSettings, api_key: str | None, path: str, body: dict | None = None
     ) -> urllib.request.Request:
         info = settings.info
-        if (
-            info.requires_key
-            and not api_key
-            and urlsplit(settings.effective_base_url()).hostname not in _LOCAL_HOSTS
-        ):
+        local = urlsplit(settings.effective_base_url()).hostname in _LOCAL_HOSTS
+        if info.requires_key and not api_key and not local:
             raise LLMError(
                 _("Add your {label} API key in Tools ▸ Options ▸ AI assistant first.").format(
                     label=info.label
@@ -435,6 +457,9 @@ class OpenAICompatibleAdapter:
         }
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
+        elif local:
+            # Local daemons ignore the key; a placeholder keeps strict servers content.
+            headers["Authorization"] = "Bearer zettelapp-local"
         data = json.dumps(body).encode("utf-8") if body is not None else None
         return urllib.request.Request(
             settings.effective_base_url() + path,
@@ -507,9 +532,11 @@ class OpenAICompatibleAdapter:
         with self._open(settings, api_key, request, timeout=300) as response:
             yield from parse_sse(response)
 
-    def list_models(self, settings: LLMSettings, api_key: str | None) -> list[str]:
+    def list_models(
+        self, settings: LLMSettings, api_key: str | None, timeout: float = 20
+    ) -> list[str]:
         request = self._request(settings, api_key, "/models")
-        with self._open(settings, api_key, request, timeout=20) as response:
+        with self._open(settings, api_key, request, timeout=timeout) as response:
             try:
                 payload = json.loads(response.read(MAX_STREAM_BYTES).decode("utf-8"))
             except ValueError:
@@ -541,8 +568,8 @@ def stream_answer(
     yield from _adapter(settings).stream(settings, api_key, system, user)
 
 
-def list_models(settings: LLMSettings, api_key: str | None) -> list[str]:
-    return _adapter(settings).list_models(settings, api_key)
+def list_models(settings: LLMSettings, api_key: str | None, timeout: float = 20) -> list[str]:
+    return _adapter(settings).list_models(settings, api_key, timeout)
 
 
 def test_connection(settings: LLMSettings, api_key: str | None) -> str:

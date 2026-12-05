@@ -316,14 +316,22 @@ class AskPage(QWidget):
         focus = [current] if mode == "subgraph" and current else []
         if self.send_mode.currentData() == "all":
             distances = hop_distances(focus, vault.all_links(), depth) if focus else None
-            context = scope_context(notes, question, distances)
+            context = scope_context(notes, question, distances, max_chars=info.max_context_chars)
         else:
-            context = retrieve_context(notes, question, self.limit.value(), focus_ids=focus)
+            context = retrieve_context(
+                notes,
+                question,
+                self.limit.value(),
+                focus_ids=focus,
+                max_chars=info.max_context_chars,
+            )
         if self.review.isChecked():
             kept = review_context(self, context, info.label)
             if not kept:
                 return
-            context = pack_context(notes, kept)  # left-out notes may leave room for cut ones
+            context = pack_context(
+                notes, kept, max_chars=info.max_context_chars
+            )  # left-out notes may leave room for cut ones
         self.show_sources(context)
         self.question_text = question
         self.answer_text = ""
