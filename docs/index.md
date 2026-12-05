@@ -27,6 +27,7 @@ Everything stays on your computer unless you ask for something that needs the ne
 - [Export and import](export-import.md): the whole collection or any subgraph, in seven formats,
   and sync between devices
 - [Keyboard shortcuts](keyboard-shortcuts.md)
+- [Accessibility](accessibility.md): screen readers, the keyboard, text size and contrast
 - [Privacy and security](privacy-and-security.md): what leaves your computer, where data lives and
   how ZettelApp protects it
 - [Development](development.md): build from source, run the tests, package a release

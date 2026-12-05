@@ -1,0 +1,38 @@
+# Accessibility
+
+ZettelApp should be usable by everyone: with a screen reader, with the keyboard alone, and with low
+vision. This page collects what the app does and where to set it.
+
+## Screen readers
+
+ZettelApp works with **Narrator** on Windows and **Orca** on Linux — both read the same Qt
+accessibility interfaces, so one app serves the two.
+
+Every page and dialog has been audited through those interfaces. Each control has a name, including
+icon-only buttons (their description is in the tooltip, which the reader also reads). Panes are read
+in the order they show on screen, and a choice of several is read as what it is — the page rail as
+tabs, the view and 2D/3D buttons as radio buttons — not as a row of identical check boxes.
+
+What appears without taking your focus is announced: messages in the info bar, the update notice and
+the teaching tips in the corner of the window, the mind-map idea you pick, and a review answer when
+you reveal it. Errors interrupt the reader; everything else waits for it to fall silent.
+
+## The keyboard
+
+Every action has a shortcut; the full list is in [Keyboard shortcuts](keyboard-shortcuts.md), and
+*Help ▸ Keyboard Shortcuts* shows the same list in the app. Every menu also has access keys: press
+**Alt**, then the underlined letter.
+
+## Low vision
+
+Three settings in *Options ▸ General*:
+
+- **App theme ▸ High contrast**: strong, plain colours for text, borders and the accent, in the dark
+  family. The other themes (Light, Dark, Black OLED) can also take custom colours.
+- **Editor text size**: 9–20 pt for the editor, the preview and the reading view.
+- **Line spacing** and **Space between paragraphs**: percentages that loosen the reading view's
+  text without changing the text size.
+
+The categorical palette used for clusters and tag groups was checked against the common
+colour-vision deficiencies, in both themes, and every group is named in the graph's legend, so
+colour is never the only thing that tells groups apart.
