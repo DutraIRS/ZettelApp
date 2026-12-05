@@ -24,7 +24,8 @@ Everything stays on your computer unless you ask for something that needs the ne
 - [Ask your notes (AI)](ai-assistant.md): answers from Claude, OpenAI, Z.ai or a local model with Ollama, grounded in your notes
 - [MCP server](mcp-server.md): let Claude Desktop, Claude Code and other MCP clients read your vault
 - [MCP API reference](mcp-reference.md): the protocol, tools and errors, for people building MCP clients
-- [Export and import](export-import.md): the whole collection or any subgraph, in seven formats
+- [Export and import](export-import.md): the whole collection or any subgraph, in seven formats,
+  and sync between devices
 - [Keyboard shortcuts](keyboard-shortcuts.md)
 - [Privacy and security](privacy-and-security.md): what leaves your computer, where data lives and
   how ZettelApp protects it

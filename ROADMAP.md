@@ -8,21 +8,6 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
 
 ## Next
 
-- [ ] **Sync in the user guide**: *Tools ▸ Sync with a Synced Folder…* is in no doc page yet, and
-  the FAQ (*Can I use it with OneDrive…?*) still only says to put the vault in a synced folder and
-  close it on one computer first. A *Sync between devices* section in `docs/export-import.md`,
-  linked from that FAQ answer, from getting-started and from privacy-and-security, covering (see
-  `zettelapp/core/sync.py`):
-  - Every device starts from a copy of the same vault: logs are keyed by vault id, so an archive
-    imported into a new vault syncs separately.
-  - Pick the same synced folder on every device, each round: it sends what changed here, then
-    brings in the rest. Each device writes only its own log, in a hidden `.zettelapp-sync` folder.
-  - The later edit of a note wins everywhere; the one it replaced waits in *Activity ▸ Conflicts*
-    (*Keep Mine / Keep Theirs*).
-  - What travels: title, text, tags, source, picture reference, mind map, alarm, deletion; links
-    and flashcards written in the text come with it. What doesn't: image files in `assets/`,
-    links added only in the Links panel, flashcards added only in the Flashcards tab, link types,
-    the tag ontology, review history.
 - [ ] **Translations**: one agent per language reads all of it (the app's catalogue, with the
   starter notes and the adventure; `docs/<lang>/` with the tutorial; the landing page) and fixes
   it, two at a time. Reviewed: pt-BR, es, fr, de. Still to review: it, ru, ja, zh-CN, ko, ar.
@@ -32,7 +17,9 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
     *Number of questions*, *Other*, *No tip*…) in it, ja, ko, ru, zh_CN and ar;
   - the Ollama changes of the English docs (ai-assistant, faq, index, privacy-and-security,
     tutorial) and landing page: the translations still offer Claude, OpenAI or Z.ai, and their
-    FAQ sends Ollama users through the OpenAI option, which works but is no longer the easy way.
+    FAQ sends Ollama users through the OpenAI option, which works but is no longer the easy way;
+  - the *Sync between devices* section of export-import, and its links from faq (two answers),
+    getting-started (two places), privacy-and-security and index.
 
   Then rebuild `website/` (`tools/build_site.py`) and commit it.
 

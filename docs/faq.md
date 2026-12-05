@@ -47,13 +47,17 @@ In your vault folder, by default **Documents\ZettelApp**: a `zettel.db` database
 
 ### Can I use it with OneDrive, Dropbox or Google Drive?
 
-Yes. Put the vault in a synced folder (*File ▸ New Vault…*). Close ZettelApp on one computer before
-opening the same vault on another, because two computers writing at once can conflict.
+Yes. To use the same notes on several computers, give each one its own copy of the vault and sync
+them through the synced folder with *Tools ▸ Sync with a Synced Folder…*: see
+[Sync between devices](export-import.md#sync-between-devices). You can also keep the vault itself in a synced folder
+(*File ▸ New Vault…*), as long as ZettelApp is closed on one computer before the vault is opened on
+another: two computers writing the same database at once can conflict.
 
 ### How do I move to another computer?
 
 Copy the vault folder, or use *File ▸ Export…* ▸ **ZettelApp archive** and import it on the other
-computer.
+computer. To keep working on both, copy the folder and [sync them](export-import.md#sync-between-devices): an imported
+archive becomes a separate vault.
 
 ### Can I use my Obsidian vault?
 

@@ -77,3 +77,42 @@ Imported files are treated as untrusted:
 
 A daily backup is made when a vault is opened, and you can make one any time with *File ▸ Back Up Vault
 Now*. See [Privacy and security](privacy-and-security.md).
+
+## Sync between devices
+
+*Tools ▸ Sync with a Synced Folder…* keeps a vault the same on several computers through any folder
+they all keep synchronised: OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing, a network drive or
+a USB stick. There is no account and no server: ZettelApp writes files in that folder, and your sync
+service carries them.
+
+1. **Start every device from a copy of the same vault.** Close ZettelApp, copy the vault folder to
+   the other computer and open it there with *File ▸ Open Vault…*. Keep each copy outside the synced
+   folder, so the sync service doesn't copy the database itself. A vault rebuilt from an archive with
+   *File ▸ Import…* is a different vault and doesn't sync with the original.
+2. **Sync on each device**: choose *Tools ▸ Sync with a Synced Folder…* and pick the synced folder,
+   the same one on every device, every time. A round sends what changed on this device since its
+   last round, then brings in what the other devices sent. The status bar says how many notes went
+   each way.
+3. **Mind the order.** A device's changes reach the others once the sync service has copied them:
+   sync on the computer you worked on, let the folder catch up, then sync on the next one.
+
+In the synced folder, ZettelApp writes to a hidden `.zettelapp-sync` folder, one log per device and
+vault. Each device writes only its own log, so the sync service never has two devices editing the same
+file.
+
+### When a note changed on two devices
+
+The later edit of a note wins, on every device. If the edit that lost was made on this computer, it
+isn't thrown away: it waits on the **Activity** page (Ctrl+6), under *Conflicts*, with a comparison
+from your edit to theirs. *Keep Theirs* settles it; *Keep Mine* puts your edit back, and the next
+round sends it to the other devices.
+
+### What travels
+
+- **Synced:** each note's title, text, tags, source link, picture, mind map and alarm; new notes;
+  notes moved to the Trash or restored from it. Links and flashcards written in a note's text come
+  with it.
+- **Not synced:** the picture files themselves, in the vault's `assets` folder (copy them to the
+  other devices' vaults; pictures are named after their content, so a copy never replaces a different
+  picture); links added only in the *Links* panel and flashcards added only in the *Flashcards* tab;
+  emptying the Trash; link types, the tag ontology and review history; your options.

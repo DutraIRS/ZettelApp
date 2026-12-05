@@ -41,7 +41,10 @@ small UI cache in `~/.cache/ZettelApp`.
 
 The vault is an ordinary folder: you can copy it, back it up or keep it in OneDrive. ZettelApp writes the
 database with full synchronisation, a setting chosen to suit synced folders. Avoid opening the same vault on two
-computers at the same time.
+computers at the same time. To use the same notes on several computers, [sync them through a synced
+folder](export-import.md#sync-between-devices) instead: ZettelApp writes each device's changes there as plain
+files, with the notes' text unencrypted like the vault itself, and your sync service carries them. Nothing
+goes through a ZettelApp server.
 
 ## Backups and undo
 

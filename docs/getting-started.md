@@ -60,7 +60,8 @@ On first start ZettelApp creates one in **Documents\ZettelApp** (Windows) or **~
 optional ten-minute adventure offers the same tour through real actions. New vaults created with
 *File ▸ New Vault…* or *File ▸ Open Vault…* receive the same starter material, so you can work elsewhere,
 for example in a OneDrive folder.
-*File ▸ Open Recent* lists the vaults you used last.
+*File ▸ Open Recent* lists the vaults you used last. To use the same notes on several computers, see
+[Sync between devices](export-import.md#sync-between-devices).
 
 Notes save automatically as you type. There is no Save button.
 
@@ -81,7 +82,7 @@ The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+6):
 - **Ask**: ask questions about your notes using an AI provider of your choice (optional).
 - **Activity**: what changed in your vault and who changed it (you, an AI assistant, another device, an
   import), with *Undo This Batch…*. Changes an assistant proposed wait here for your approval, and so do
-  edits sync replaced (see [MCP server](mcp-server.md)).
+  edits sync replaced (see [MCP server](mcp-server.md) and [Sync between devices](export-import.md#sync-between-devices)).
 
 **Options** (bottom of the rail, or *Tools ▸ Options…*, Ctrl+,) holds the preferences: theme, editor text
 size, link suggestions, link types, AI, MCP server, Anki, Zotero, Desktop integration and backups.

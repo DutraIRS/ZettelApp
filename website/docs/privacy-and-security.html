@@ -101,7 +101,10 @@ The MCP server makes no network requests at all.</p>
 small UI cache in <code>~/.cache/ZettelApp</code>.</p>
 <p>The vault is an ordinary folder: you can copy it, back it up or keep it in OneDrive. ZettelApp writes the
 database with full synchronisation, a setting chosen to suit synced folders. Avoid opening the same vault on two
-computers at the same time.</p>
+computers at the same time. To use the same notes on several computers, <a href="export-import.html#sync-between-devices">sync them through a synced
+folder</a> instead: ZettelApp writes each device's changes there as plain
+files, with the notes' text unencrypted like the vault itself, and your sync service carries them. Nothing
+goes through a ZettelApp server.</p>
 <h2 id="backups-and-undo">Backups and undo</h2>
 <ul>
 <li><strong>Daily backups:</strong> the first time a vault is opened each day, a consistent copy of its database is

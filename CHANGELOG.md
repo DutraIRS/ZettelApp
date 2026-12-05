@@ -39,8 +39,9 @@ All notable changes to ZettelApp are documented here. The format follows
   its own append-only log there, HLC-stamped (hybrid logical clocks). The greatest stamp per note
   wins, so concurrent edits converge to the same state everywhere without a server. Notes travel
   whole: text, source, picture reference, tags (with which were added by hand), mind map, alarm
-  and deletion. Assets stay out — keep them in the same synced folder — and the links table, like
-  the review history, stays behind (links written in the text come back with the text).
+  and deletion. Picture files stay out (copy the vault's `assets` folder across), and the links
+  table, like the review history, stays behind (links written in the text come back with the
+  text). The user guide explains it under *Export and import ▸ Sync between devices*.
 
 - **A history of every change**, kept inside the vault: notes created, edited, trashed, restored
   and purged, and links added, removed, re-typed and reversed, each with who made it (you, an MCP

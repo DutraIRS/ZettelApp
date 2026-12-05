@@ -123,4 +123,39 @@ are refused;</li>
 </ul>
 <p>A daily backup is made when a vault is opened, and you can make one any time with <em>File ▸ Back Up Vault
 Now</em>. See <a href="privacy-and-security.html">Privacy and security</a>.</p>
+<h2 id="sync-between-devices">Sync between devices</h2>
+<p><em>Tools ▸ Sync with a Synced Folder…</em> keeps a vault the same on several computers through any folder
+they all keep synchronised: OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing, a network drive or
+a USB stick. There is no account and no server: ZettelApp writes files in that folder, and your sync
+service carries them.</p>
+<ol>
+<li><strong>Start every device from a copy of the same vault.</strong> Close ZettelApp, copy the vault folder to
+the other computer and open it there with <em>File ▸ Open Vault…</em>. Keep each copy outside the synced
+folder, so the sync service doesn't copy the database itself. A vault rebuilt from an archive with
+<em>File ▸ Import…</em> is a different vault and doesn't sync with the original.</li>
+<li><strong>Sync on each device</strong>: choose <em>Tools ▸ Sync with a Synced Folder…</em> and pick the synced folder,
+the same one on every device, every time. A round sends what changed on this device since its
+last round, then brings in what the other devices sent. The status bar says how many notes went
+each way.</li>
+<li><strong>Mind the order.</strong> A device's changes reach the others once the sync service has copied them:
+sync on the computer you worked on, let the folder catch up, then sync on the next one.</li>
+</ol>
+<p>In the synced folder, ZettelApp writes to a hidden <code>.zettelapp-sync</code> folder, one log per device and
+vault. Each device writes only its own log, so the sync service never has two devices editing the same
+file.</p>
+<h3 id="when-a-note-changed-on-two-devices">When a note changed on two devices</h3>
+<p>The later edit of a note wins, on every device. If the edit that lost was made on this computer, it
+isn't thrown away: it waits on the <strong>Activity</strong> page (Ctrl+6), under <em>Conflicts</em>, with a comparison
+from your edit to theirs. <em>Keep Theirs</em> settles it; <em>Keep Mine</em> puts your edit back, and the next
+round sends it to the other devices.</p>
+<h3 id="what-travels">What travels</h3>
+<ul>
+<li><strong>Synced:</strong> each note's title, text, tags, source link, picture, mind map and alarm; new notes;
+notes moved to the Trash or restored from it. Links and flashcards written in a note's text come
+with it.</li>
+<li><strong>Not synced:</strong> the picture files themselves, in the vault's <code>assets</code> folder (copy them to the
+other devices' vaults; pictures are named after their content, so a copy never replaces a different
+picture); links added only in the <em>Links</em> panel and flashcards added only in the <em>Flashcards</em> tab;
+emptying the Trash; link types, the tag ontology and review history; your options.</li>
+</ul>
 <p class="doc-footer">Found a mistake? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/export-import.md">Edit this page on GitHub</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Home</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Issues</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Donate</a></li></ul></div><ul class="nav lang-row" aria-label="Languages"><li><a href="export-import.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/export-import.html" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/export-import.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/export-import.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/export-import.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/export-import.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/export-import.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/export-import.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/export-import.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/export-import.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/export-import.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>
