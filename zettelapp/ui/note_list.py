@@ -59,6 +59,29 @@ from zettelapp.ui.workers import run_task
 ROW_HEIGHT = 78
 
 
+def spoken_details(row: dict) -> str:
+    """The rest of a note's row, as a screen reader reads it after the title: why a search
+    found it, its date, the start of its text, its tags, links, cards and alarm."""
+    parts = []
+    if row.get("meaning"):
+        parts.append(_("≈ similar meaning").replace("≈", "").strip())
+    parts += [row["date"], row["snippet"] or _("No text")]
+    if row["tags"]:
+        parts.append(" ".join("#" + tag for tag in row["tags"]))
+    if row["links"]:
+        parts.append(n_("{n} link", "{n} links", row["links"]).format(n=row["links"]))
+    if row["cards"]:
+        parts.append(n_("{n} card", "{n} cards", row["cards"]).format(n=row["cards"]))
+    if row.get("alarm"):
+        parts.append(_("Alarm"))
+    text = ""
+    for part in filter(None, parts):
+        if text:  # a full stop between the parts, but not after one the text ends with
+            text += " " if text[-1] in ".!?…。！？" else ". "
+        text += part
+    return text
+
+
 class NoteListModel(QAbstractListModel):
     def __init__(self):
         super().__init__()
@@ -76,9 +99,9 @@ class NoteListModel(QAbstractListModel):
         if role == Qt.ItemDataRole.UserRole:
             return row
         if role == Qt.ItemDataRole.AccessibleTextRole:
-            return f"{row['title']}. {row['snippet']}" + (
-                f". {_('≈ similar meaning')}" if row.get("meaning") else ""
-            )
+            return row["title"]  # a screen reader names the row by its title, as eyes scan it
+        if role == Qt.ItemDataRole.AccessibleDescriptionRole:
+            return spoken_details(row)
         if role == Qt.ItemDataRole.ToolTipRole and row.get("meaning"):
             return _(
                 "Found by semantic search: by what the note means, not by the words you typed."

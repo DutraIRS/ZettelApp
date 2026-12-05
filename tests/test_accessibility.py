@@ -1,5 +1,6 @@
 # ruff: noqa: F811  (the `window` fixture is imported, then used as a test argument)
-"""What a screen reader gets: every control on every page and dialog has a name.
+"""What a screen reader gets: every control on every page and dialog has a name, panes are
+read in the order they show, and a choice of several is read as one.
 
 Narrator (UI Automation) and Orca (AT-SPI) both read Qt's accessibility interfaces: a control
 without a name is announced as just "button" or "edit", with nothing to say what it is for."""
@@ -77,7 +78,27 @@ def _unnamed(root) -> list[str]:
         glyphs = all(0xE000 <= ord(c) <= 0xF8FF for c in name)  # an icon font's private area
         if not name or glyphs:
             found.append(f"{type(widget).__name__} ({where(widget)})")
-    return found + _read_out_of_order(root)
+    return found + _read_out_of_order(root) + _misread(root)
+
+
+def _misread(root) -> list[str]:
+    """Choices read as check boxes: a checkable button of an exclusive group is one choice of
+    several, a radio button or, when it shows a page, a tab, read as on only when it is."""
+    from PySide6.QtGui import QAccessible
+    from PySide6.QtWidgets import QAbstractButton
+
+    found = []
+    for button in root.findChildren(QAbstractButton):
+        group = button.group()
+        if group is None or not group.exclusive() or not button.isCheckable():
+            continue
+        iface = QAccessible.queryAccessibleInterface(button)
+        role, state = iface.role(), iface.state()
+        on = state.selected if role == QAccessible.Role.PageTab else state.checked
+        choice = role in (QAccessible.Role.RadioButton, QAccessible.Role.PageTab)
+        if not choice or bool(on) != button.isChecked():
+            found.append(f"{role.name} {iface.text(QAccessible.Text.Name)!r} ({bool(on)})")
+    return found
 
 
 def _read_out_of_order(root) -> list[str]:
@@ -113,6 +134,21 @@ def test_every_page_names_its_controls(window):
             window.editor.set_view_mode(mode)
             missing.update(dict.fromkeys(_unnamed(window)))
     assert not missing, list(missing)
+
+
+def test_a_note_row_is_named_by_its_title(window):
+    """Arrowing through the note list says each title; the rest of the row comes after it."""
+    from PySide6.QtGui import QAccessible
+
+    window.vault.create_note("Spaced repetition", "Reviews at growing intervals.", ["memory"])
+    window.list.refresh()
+    pump()
+    row = QAccessible.queryAccessibleInterface(window.list.view).child(0)
+    assert row.text(QAccessible.Text.Name) == "Spaced repetition"
+    details = row.text(QAccessible.Text.Description)
+    assert "Reviews at growing intervals." in details
+    assert "#memory" in details
+    assert ".." not in details
 
 
 def test_every_dialog_names_its_controls(window):

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from PySide6.QtCore import QLocale, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QGuiApplication, QPixmap, QTextCursor
+from PySide6.QtGui import QAccessible, QDesktopServices, QGuiApplication, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -51,6 +51,7 @@ from zettelapp.ui.widgets import (
     accent_button,
     dialog_start,
     label,
+    read_as,
     remember_folder,
     run_dialog,
     tool_button,
@@ -187,6 +188,7 @@ class NoteEditor(QWidget):
             (("edit", _("Edit")), ("view", _("Split view")), ("document", _("Reading view")))
         ):
             b = tool_button(name, _("{tip} (Ctrl+E cycles)").format(tip=tip), checkable=True)
+            read_as(b, QAccessible.Role.RadioButton)  # one of three views, not a check box
             self.mode_group.addButton(b, i)
             bar.addWidget(b, 0, top)
         self.mode_group.idClicked.connect(self.set_view_mode)

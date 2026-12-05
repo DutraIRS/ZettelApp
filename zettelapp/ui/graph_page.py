@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PySide6.QtGui import QAccessible, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -55,6 +55,7 @@ from zettelapp.ui.widgets import (
     dialog_start,
     label,
     link_button,
+    read_as,
     remember_folder,
     tool_button,
 )
@@ -207,6 +208,7 @@ class GraphPage(QWidget):
             b.setText(text)
             b.setToolTip(tip)
             b.setCheckable(True)
+            read_as(b, QAccessible.Role.RadioButton)
             self.scope_group.addButton(b, i)
         self.scope_group.button(0).setChecked(True)
         self.depth_spin = QSpinBox()
@@ -225,6 +227,7 @@ class GraphPage(QWidget):
             b.setText(text)
             b.setCheckable(True)
             b.setToolTip(tip)
+            read_as(b, QAccessible.Role.RadioButton)
             self.dim_group.addButton(b, i)
         self.dim_group.button(0).setChecked(True)
         group(*self.dim_group.buttons())

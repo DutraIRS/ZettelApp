@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from PySide6.QtCore import (
     QAbstractListModel,
     QEvent,
     QModelIndex,
+    QObject,
     QPoint,
     QPointF,
     QRect,
@@ -18,9 +20,20 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QAction, QFontMetrics, QIcon, QPainter, QPalette, QPen
+from PySide6.QtGui import (
+    QAccessible,
+    QAccessibleActionInterface,
+    QAccessibleInterface,
+    QAction,
+    QFontMetrics,
+    QIcon,
+    QPainter,
+    QPalette,
+    QPen,
+)
 from PySide6.QtWidgets import (
     QAbstractButton,
+    QAccessibleWidget,
     QComboBox,
     QCompleter,
     QDialog,
@@ -440,6 +453,66 @@ def count_unit(spin: QSpinBox, form: Callable[[int], str]) -> None:
 
     spin.valueChanged.connect(update)
     update(spin.value())
+
+
+ROLE_PROPERTY = "accessibleRole"
+"""The widget property read_as() keeps the role in."""
+
+
+class _ReadAs(QAccessibleWidget):
+    """A widget as a screen reader gets it under the role read_as() gave it. A button keeps
+    what Qt's own interface gives it: its name, its checked state and its press action."""
+
+    def text(self, kind: QAccessible.Text) -> str:
+        widget = self.widget()
+        if kind == QAccessible.Text.Name and isinstance(widget, QAbstractButton):
+            mnemonic_free = widget.text().replace("&&", "\0").replace("&", "").replace("\0", "&")
+            return widget.accessibleName() or mnemonic_free
+        return super().text(kind)
+
+    def state(self) -> QAccessible.State:
+        state = super().state()
+        widget = self.widget()
+        if isinstance(widget, QAbstractButton) and widget.isCheckable():
+            if self.role() == QAccessible.Role.PageTab:  # a tab is selected, not checked
+                state.selectable = True
+                state.selected = widget.isChecked()
+            else:
+                state.checkable = True
+                state.checked = widget.isChecked()
+        return state
+
+    def actionNames(self) -> list[str]:  # noqa: N802 - Qt API
+        names = super().actionNames()
+        if isinstance(self.widget(), QAbstractButton):
+            names = [QAccessibleActionInterface.pressAction(), *names]
+        return names
+
+    def doAction(self, name: str) -> None:  # noqa: N802 - Qt API
+        widget = self.widget()
+        if name == QAccessibleActionInterface.pressAction() and isinstance(widget, QAbstractButton):
+            widget.click()
+        else:
+            super().doAction(name)
+
+
+def _read_as_factory(_class_name: str, obj: QObject) -> QAccessibleInterface | None:
+    role = obj.property(ROLE_PROPERTY) if obj is not None and obj.isWidgetType() else None
+    return _ReadAs(obj, QAccessible.Role(role)) if role else None
+
+
+@functools.cache
+def _install_read_as() -> None:
+    QAccessible.installFactory(_read_as_factory)
+
+
+def read_as(widget: QWidget, role: QAccessible.Role) -> None:
+    """Have screen readers read *widget* as *role*; call it before the widget is first shown.
+    Qt reads every checkable button as a check box, even one of an exclusive group, where only
+    one can be on: give those QAccessible.Role.RadioButton, or PageTab when the button shows
+    one of several pages."""
+    _install_read_as()
+    widget.setProperty(ROLE_PROPERTY, role.value)
 
 
 class Splitter(QSplitter):

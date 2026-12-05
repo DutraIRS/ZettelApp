@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
+from PySide6.QtGui import QAccessible, QAction, QActionGroup, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -85,6 +85,7 @@ from zettelapp.ui.widgets import (
     ToggleSwitch,
     label,
     link_button,
+    read_as,
     run_dialog,
 )
 from zettelapp.ui.workers import SemanticService, SuggestionService, run_task
@@ -115,6 +116,7 @@ class NavRail(QWidget):
         for i, (glyph, text) in enumerate(NAV):
             b = self._button(glyph, _(text))
             b.setCheckable(True)
+            read_as(b, QAccessible.Role.PageTab)  # one of the pages, not a check box
             b.setToolTip(f"{_(text)} (Ctrl+{i + 1})")
             self.group.addButton(b, i)
             self.buttons.append(b)
