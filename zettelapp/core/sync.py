@@ -265,15 +265,17 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
                 best[note_id] = entry
 
     applied = 0
-    for note_id, entry in best.items():
-        stamp = Stamp.from_list(entry["stamp"])
-        mine = stamps.get(note_id)
-        if mine is not None and Stamp.from_list(mine).order() >= stamp.order():
-            continue  # what we hold is the same state or a later one
-        if _apply(vault, entry):
-            stamps[note_id] = stamp.as_list()
-            exported[note_id] = _state_key(_state_from_op(entry))
-            applied += 1
+    with vault.acting("sync"):  # the journal keeps what each applied state replaced
+        for note_id, entry in best.items():
+            stamp = Stamp.from_list(entry["stamp"])
+            mine = stamps.get(note_id)
+            if mine is not None and Stamp.from_list(mine).order() >= stamp.order():
+                continue  # what we hold is the same state or a later one
+            vault.via = stamp.device  # the device the state comes from
+            if _apply(vault, entry):
+                stamps[note_id] = stamp.as_list()
+                exported[note_id] = _state_key(_state_from_op(entry))
+                applied += 1
 
     _meta_put(vault, "stamps", stamps)
     _meta_put(vault, "exported", exported)

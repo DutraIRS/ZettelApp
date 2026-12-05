@@ -79,7 +79,13 @@ class ImportResult:
 
 
 def import_path(vault: Vault, path: str | Path) -> ImportResult:
+    """Import a file or folder; the journal records it as one import, named after it."""
     path = Path(path)
+    with vault.acting("import", via=path.name):
+        return _import_path(vault, path)
+
+
+def _import_path(vault: Vault, path: Path) -> ImportResult:
     if path.is_dir():
         return import_markdown_folder(vault, path)
     suffix = path.suffix.lower()

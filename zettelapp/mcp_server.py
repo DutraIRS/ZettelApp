@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO
@@ -155,6 +156,9 @@ class ZettelMcpServer:
         switched_on: Callable[[], bool] | None = None,
     ):
         self.vault = vault
+        # Whatever this server changes is journaled as the MCP client's, in one batch per
+        # connection, so the user can review or undo an agent's session as a whole.
+        vault.actor, vault.via, vault.batch = "mcp", "", uuid.uuid4().hex
         self.allow_writes = allow_writes
         self._writes_enabled = writes_enabled
         self._switched_on = switched_on
@@ -257,6 +261,10 @@ class ZettelMcpServer:
             self.protocol_version = (
                 requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
             )
+            client = params.get("clientInfo")
+            name = client.get("name") if isinstance(client, dict) else None
+            if isinstance(name, str):  # shown in the journal: "Claude Desktop created…"
+                self.vault.via = "".join(ch for ch in name if ch.isprintable())[:100]
             return {
                 "protocolVersion": self.protocol_version,
                 "capabilities": {"tools": {"listChanged": False}},

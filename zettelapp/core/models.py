@@ -59,6 +59,28 @@ TAG_RELATION_TYPES = ("parent", "related", "synonym")
 
 
 @dataclass(frozen=True)
+class Change:
+    """One row of the vault's change journal (see docs/change-journal.md). *before* is the
+    note or link as it was (None for a creation); *after* is stored for links and for
+    proposals only — a note's state after a change is the next row's *before*, or the note
+    as it is now."""
+
+    id: int
+    at: str
+    updated: str  # the last save folded into this row (an editing session)
+    actor: str  # user | mcp | sync | import
+    via: str  # the MCP client, the device, the file imported
+    batch: str
+    action: str  # note.create | note.edit | note.trash | note.restore | note.purge
+    #              link.add | link.remove | link.retype | link.reverse
+    target: str  # a note id, or src>dst:type for a link
+    status: str  # applied | pending | rejected | reverted
+    before: dict | None
+    after: dict | None
+    reason: str = ""
+
+
+@dataclass(frozen=True)
 class TagRelationship:
     source: str
     target: str

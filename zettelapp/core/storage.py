@@ -13,6 +13,7 @@ import os
 import re
 import sqlite3
 import uuid
+import zlib
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import replace
@@ -29,6 +30,7 @@ from zettelapp.core.models import (
     TAG_RELATION_TYPES,
     TARGET_TIPS,
     TEXT_ORIGINS,
+    Change,
     Flashcard,
     Link,
     LinkType,
@@ -67,9 +69,14 @@ from zettelapp.i18n import _
 # 5: tag_relationships stores the optional tag ontology
 # 6: link_types.start_arrow stores the tip at a link's start (both ends when undirected)
 # 7: links lost their PRIMARY KEY, so Options can allow the same link twice
-SCHEMA_VERSION = 7
+# 8: changes, the journal of every change to notes and links (docs/change-journal.md)
+SCHEMA_VERSION = 8
 MAX_TITLE = 500
 MAX_BODY = 5_000_000
+
+HISTORY_ALL_DAYS = 30  # every version is kept this long
+HISTORY_DAILY_DAYS = 365  # then the first of each day, and after this the first of each week
+SESSION_MINUTES = 10  # saves of one note closer than this fold into one editing session
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -146,6 +153,23 @@ CREATE TABLE IF NOT EXISTS reviews (
     lapses INTEGER NOT NULL,
     due TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    updated TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    via TEXT NOT NULL DEFAULT '',
+    batch TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'applied',
+    before BLOB,
+    after BLOB,
+    base TEXT,
+    reason TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_changes_target ON changes(target, id);
+CREATE INDEX IF NOT EXISTS idx_changes_status ON changes(status, id);
 CREATE TABLE IF NOT EXISTS suggestion_feedback (
     a TEXT NOT NULL,
     b TEXT NOT NULL,
@@ -225,6 +249,37 @@ def _remove_line(body: str, line: str) -> str:
     return "\n".join(kept).strip("\n")
 
 
+def _pack(state: dict | None) -> bytes | None:
+    if state is None:
+        return None
+    return zlib.compress(json.dumps(state, ensure_ascii=False).encode("utf-8"))
+
+
+def _unpack(blob: bytes | None) -> dict | None:
+    if not blob:
+        return None
+    try:
+        state = json.loads(zlib.decompress(blob).decode("utf-8"))
+    except (zlib.error, ValueError, UnicodeDecodeError):
+        return None
+    return state if isinstance(state, dict) else None
+
+
+def _content(state: dict) -> dict:
+    """A note state without its modified time: what an edit must change to count."""
+    return {k: v for k, v in state.items() if k != "modified"}
+
+
+def _when(iso: str) -> datetime:
+    when = datetime.fromisoformat(iso)
+    return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
+def link_key(src: str, dst: str, link_type: str) -> str:
+    """How the journal names a link: src>dst:type."""
+    return f"{src}>{dst}:{link_type}"
+
+
 class Vault:
     DB_NAME = "zettel.db"
     ASSETS_DIR = "assets"
@@ -239,6 +294,12 @@ class Vault:
         self._transaction_depth = 0
         self._pending_changes: set[str] = set()
         self._rollback_paths: set[Path] = set()
+        # Who the journal says made the changes: the user, unless a caller says otherwise
+        # (see acting). One batch per opening, so "undo this batch" never spans two.
+        self.actor = "user"
+        self.via = ""
+        self.batch = uuid.uuid4().hex
+        self._session_row: int | None = None  # the journal row saves may still fold into
 
     # --- lifecycle --------------------------------------------------------
 
@@ -497,7 +558,8 @@ class Vault:
                 "INSERT INTO notes (id, created, modified) VALUES (?, ?, ?)",
                 (note.id, note.created, note.modified),
             )
-            self._write_note(note, touch=False)
+            self._journal("note.create", note.id)
+            self._write_note(note, touch=False)  # journaled as an edit, folded into the creation
         self._changed("notes")
         return note
 
@@ -533,6 +595,7 @@ class Vault:
         with self.transaction():
             row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note.id,)).fetchone()
             old_title = row["title"] if row else ""
+            before = self._note_snapshot(note.id)
             self.conn.execute(
                 "INSERT INTO notes (id, title, body, url, image, mindmap, created, modified,"
                 " deleted, alarm, alarm_fired) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)"
@@ -571,6 +634,7 @@ class Vault:
             self._sync_inline_cards(note)
             if row is None or fold(old_title.strip()) != fold(note.title.strip()):
                 self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
+            self._journal_note(note.id, before)
         self._changed("notes")
         self._changed("links")
 
@@ -581,6 +645,7 @@ class Vault:
         manual_tags: Iterable[str] | None = None,
         mirror: str = "",
     ) -> None:
+        before = self._note_snapshot(note.id)
         note.title = (note.title or "")[:MAX_TITLE]
         note.body = (note.body or "")[:MAX_BODY]
         note.url = (normalize_source_url(note.url) or "") if note.url else ""
@@ -644,6 +709,7 @@ class Vault:
         if fold(old_title.strip()) != fold(note.title.strip()):
             self._retarget_wikilinks(old_title, note)
             self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
+        self._journal_note(note.id, before)
 
     def _resync_references(self, titles: set[str], skip: str) -> None:
         """Re-resolve [[Title]] links in other notes after a note is created or renamed."""
@@ -688,6 +754,7 @@ class Vault:
         ).fetchall():
             body = WIKILINK_RE.sub(swap, row["body"])
             if body != row["body"]:
+                before = self._note_snapshot(row["id"])
                 self.conn.execute(
                     "UPDATE notes SET body = ?, modified = ? WHERE id = ?",
                     (body, utc_now(), row["id"]),
@@ -697,6 +764,7 @@ class Vault:
                         "UPDATE notes_fts SET body = ? WHERE note_id = ?",
                         (body, row["id"]),
                     )
+                self._journal_note(row["id"], before)
 
     def _row_to_note(self, row: sqlite3.Row, tags: list[str]) -> Note:
         mindmap = None
@@ -856,21 +924,37 @@ class Vault:
 
     def trash_note(self, note_id: str) -> None:
         with self.transaction():
+            before = self._note_snapshot(note_id)
             self.conn.execute(
                 "UPDATE notes SET deleted = 1, modified = ? WHERE id = ?", (utc_now(), note_id)
             )
+            if before is not None:
+                self._journal_note(note_id, before)
         self._changed("notes")
 
     def restore_note(self, note_id: str) -> None:
         with self.transaction():
+            before = self._note_snapshot(note_id)
             self.conn.execute(
                 "UPDATE notes SET deleted = 0, modified = ? WHERE id = ?", (utc_now(), note_id)
             )
+            if before is not None:
+                self._journal_note(note_id, before)
         self._changed("notes")
 
     def purge_note(self, note_id: str) -> None:
+        """Delete a note for good, and its history with it: nothing of its text is kept,
+        only a journal row saying that it was purged."""
         with self.transaction():
+            exists = self.note_exists(note_id, include_deleted=True)
+            self.conn.execute(
+                "DELETE FROM changes WHERE status != 'pending'"
+                " AND (target = ? OR target LIKE ? OR target LIKE ?)",
+                (note_id, f"{note_id}>%", f"%>{note_id}:%"),
+            )
             self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+            if exists:
+                self._journal("note.purge", note_id)
             self.conn.execute(
                 "DELETE FROM suggestion_feedback WHERE a = ? OR b = ?", (note_id, note_id)
             )
@@ -1139,6 +1223,17 @@ class Vault:
         if row is not None and row["builtin"]:
             raise VaultError(_("Built-in link types can be renamed and restyled but not removed."))
         with self.transaction():
+            for r in self.conn.execute(
+                "SELECT src, dst, origin, EXISTS (SELECT 1 FROM links r WHERE r.src = l.src"
+                " AND r.dst = l.dst AND r.type = 'related') AS covered FROM links l WHERE type = ?",
+                (type_id,),
+            ).fetchall():
+                old = Link(r["src"], r["dst"], type_id, r["origin"])
+                if r["covered"]:
+                    self._journal_link("link.remove", old, None)
+                else:
+                    new = Link(r["src"], r["dst"], "related", r["origin"])
+                    self._journal_link("link.retype", old, new)
             # Re-type existing links, except where an equivalent "related" link is already
             # there (the links table has no PRIMARY KEY since schema 7).
             self.conn.execute(
@@ -1181,6 +1276,8 @@ class Vault:
                 "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, ?, ?)",
                 (src, dst, link_type, origin, utc_now()),
             )
+            if cur.rowcount > 0:
+                self._journal_link("link.add", None, Link(src, dst, link_type, origin))
         self._changed("links")
         return cur.rowcount > 0
 
@@ -1190,6 +1287,12 @@ class Vault:
 
     def remove_link(self, src: str, dst: str, link_type: str | None = None) -> None:
         with self.transaction():
+            for r in self.conn.execute(
+                "SELECT type, origin FROM links WHERE src = ? AND dst = ?"
+                + ("" if link_type is None else " AND type = ?"),
+                (src, dst) if link_type is None else (src, dst, link_type),
+            ).fetchall():
+                self._journal_link("link.remove", Link(src, dst, r["type"], r["origin"]), None)
             if link_type is None:
                 self.conn.execute("DELETE FROM links WHERE src = ? AND dst = ?", (src, dst))
             else:
@@ -1204,10 +1307,21 @@ class Vault:
         if old_type == new_type:
             return
         with self.transaction():
+            old = self.conn.execute(
+                "SELECT origin FROM links WHERE src = ? AND dst = ? AND type = ?",
+                (src, dst, old_type),
+            ).fetchone()
+            if old is None:
+                return
             exists = self.conn.execute(
                 "SELECT 1 FROM links WHERE src = ? AND dst = ? AND type = ?",
                 (src, dst, new_type),
             ).fetchone()
+            self._journal_link(
+                "link.retype",
+                Link(src, dst, old_type, old["origin"]),
+                Link(src, dst, new_type, "manual"),
+            )
             if exists is not None:
                 self.conn.execute(
                     "DELETE FROM links WHERE src = ? AND dst = ? AND type = ?",
@@ -1229,6 +1343,11 @@ class Vault:
             ).fetchone()
             if row is None or row["origin"] in TEXT_ORIGINS:
                 return  # links written in the text are reversed by editing the text
+            self._journal_link(
+                "link.reverse",
+                Link(src, dst, link_type, row["origin"]),
+                Link(dst, src, link_type, "manual"),
+            )
             self.conn.execute(
                 "DELETE FROM links WHERE src = ? AND dst = ? AND type = ?", (src, dst, link_type)
             )
@@ -1593,6 +1712,210 @@ class Vault:
         with self.transaction():
             self.conn.execute("DELETE FROM suggestion_feedback")
         self._changed("feedback")
+
+    # --- the change journal ----------------------------------------------
+
+    @contextlib.contextmanager
+    def acting(self, actor: str | None = None, via: str | None = None, new_batch: bool = True):
+        """Journal the changes made inside as *actor*, through *via* (an MCP client, a
+        device, a file), in a batch of their own unless *new_batch* is False. The previous
+        identity comes back afterwards."""
+        saved = (self.actor, self.via, self.batch, self._session_row)
+        if actor is not None:
+            self.actor = actor
+        if via is not None:
+            self.via = str(via)[:200]
+        if new_batch:
+            self.batch = uuid.uuid4().hex
+        self._session_row = None
+        try:
+            yield
+        finally:
+            self.actor, self.via, self.batch, self._session_row = saved
+
+    def end_editing_session(self) -> None:
+        """The next save of any note starts a new journal row (the user opened a note)."""
+        self._session_row = None
+
+    def _note_snapshot(self, note_id: str) -> dict | None:
+        """Everything a note's history needs to put it back as it is now."""
+        row = self.conn.execute(
+            "SELECT title, body, url, image, mindmap, created, modified, deleted, alarm"
+            " FROM notes WHERE id = ?",
+            (note_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        tags = self.conn.execute(
+            "SELECT tag, source FROM tags WHERE note_id = ? ORDER BY tag", (note_id,)
+        ).fetchall()
+        return {
+            "id": note_id,
+            "title": row["title"],
+            "body": row["body"],
+            "url": row["url"],
+            "image": row["image"],
+            "mindmap": row["mindmap"],  # the stored JSON text, kept as is
+            "created": row["created"],
+            "modified": row["modified"],
+            "deleted": bool(row["deleted"]),
+            "alarm": row["alarm"],
+            "tags": [t["tag"] for t in tags],
+            "manual": [t["tag"] for t in tags if t["source"] == "manual"],
+        }
+
+    def _journal_note(self, note_id: str, before: dict | None) -> None:
+        """Journal what happened to a note since *before* (its snapshot, None when it didn't
+        exist): a creation, a trash, a restore or an edit — or nothing, when only its
+        modified time moved."""
+        after = self._note_snapshot(note_id)
+        if after is None:
+            return
+        if before is None:
+            action = "note.create"
+        elif _content(before) == _content(after):
+            return
+        elif after["deleted"] and not before["deleted"]:
+            action = "note.trash"
+        elif before["deleted"] and not after["deleted"]:
+            action = "note.restore"
+        else:
+            action = "note.edit"
+        self._journal(action, note_id, before=before)
+
+    def _journal_link(self, action: str, before: Link | None, after: Link | None) -> None:
+        def state(link: Link | None) -> dict | None:
+            if link is None:
+                return None
+            return {"src": link.src, "dst": link.dst, "type": link.type, "origin": link.origin}
+
+        named = before or after
+        assert named is not None
+        self._journal(
+            action, link_key(named.src, named.dst, named.type), state(before), state(after)
+        )
+
+    def _journal(
+        self, action: str, target: str, before: dict | None = None, after: dict | None = None
+    ) -> None:
+        """Add a row to the journal, in the transaction of the change itself. Saves of the
+        same note by the same actor, one after another and closer than SESSION_MINUTES,
+        fold into one row: the editing session keeps the state from before its first save."""
+        now = utc_now()
+        if action == "note.edit" and self._session_row is not None:
+            last = self.conn.execute(
+                "SELECT id, target, actor, batch, status, updated FROM changes"
+                " ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            if (
+                last is not None
+                and last["id"] == self._session_row
+                and last["target"] == target
+                and last["actor"] == self.actor
+                and last["batch"] == self.batch
+                and last["status"] == "applied"
+                and _when(now) - _when(last["updated"]) < timedelta(minutes=SESSION_MINUTES)
+            ):
+                self.conn.execute("UPDATE changes SET updated = ? WHERE id = ?", (now, last["id"]))
+                return
+        cur = self.conn.execute(
+            "INSERT INTO changes (at, updated, actor, via, batch, action, target, status,"
+            " before, after) VALUES (?, ?, ?, ?, ?, ?, ?, 'applied', ?, ?)",
+            (
+                now,
+                now,
+                self.actor,
+                self.via,
+                self.batch,
+                action,
+                target,
+                _pack(before),
+                _pack(after),
+            ),
+        )
+        if action in ("note.create", "note.edit"):
+            self._session_row = cur.lastrowid
+
+    def changes(self, target: str | None = None, limit: int = 1000) -> list[Change]:
+        """The journal, newest first: every row, or those of one note (and its links) or link."""
+        if not self._table_exists("changes"):
+            return []  # a vault from before schema 8, opened read-only
+        if target is None:
+            where, params = "", ()
+        elif is_valid_note_id(target):
+            where = " WHERE target = ? OR target LIKE ? OR target LIKE ?"
+            params = (target, f"{target}>%", f"%>{target}:%")
+        else:
+            where, params = " WHERE target = ?", (target,)
+        rows = self.conn.execute(
+            "SELECT * FROM changes" + where + " ORDER BY id DESC LIMIT ?", (*params, limit)
+        ).fetchall()
+        return [
+            Change(
+                id=r["id"],
+                at=r["at"],
+                updated=r["updated"],
+                actor=r["actor"],
+                via=r["via"],
+                batch=r["batch"],
+                action=r["action"],
+                target=r["target"],
+                status=r["status"],
+                before=_unpack(r["before"]),
+                after=_unpack(r["after"]),
+                reason=r["reason"],
+            )
+            for r in rows
+        ]
+
+    def prune_history(self, now: datetime | None = None) -> int:
+        """Thin the journal: every version of the last HISTORY_ALL_DAYS days, then the first
+        of each day, and past HISTORY_DAILY_DAYS the first of each week. Thinning merges
+        an edit into the one before it — same note, same actor, same day (or week), nothing
+        in between — so what is dropped is only an intermediate state. Returns the rows
+        dropped."""
+        now = now or datetime.now(UTC)
+        recent = (now - timedelta(days=HISTORY_ALL_DAYS)).isoformat(timespec="seconds")
+        daily = now - timedelta(days=HISTORY_DAILY_DAYS)
+
+        def bucket(at: str) -> str:
+            when = _when(at)
+            if when < daily:
+                year, week, _day = when.isocalendar()
+                return f"w{year}-{week}"
+            return when.date().isoformat()
+
+        rows = self.conn.execute(
+            "SELECT id, at, actor, action, target, status FROM changes WHERE target IN"
+            " (SELECT target FROM changes WHERE at < ? AND action = 'note.edit')"
+            " ORDER BY target, id",
+            (recent,),
+        ).fetchall()
+        drop: list[int] = []
+        previous = None
+        for row in rows:
+            if (
+                previous is not None
+                and row["at"] < recent
+                and previous["target"] == row["target"]
+                and previous["action"] == row["action"] == "note.edit"
+                and previous["status"] == row["status"] == "applied"
+                and previous["actor"] == row["actor"]
+                and bucket(previous["at"]) == bucket(row["at"])
+            ):
+                drop.append(row["id"])
+                continue  # the earlier row stays the bucket's first and absorbs this one
+            previous = row
+        if drop:
+            with self.transaction():
+                self.conn.executemany("DELETE FROM changes WHERE id = ?", [(i,) for i in drop])
+        return len(drop)
+
+    def clear_history(self) -> None:
+        """Forget the journal (changes waiting for approval stay)."""
+        with self.transaction():
+            self.conn.execute("DELETE FROM changes WHERE status != 'pending'")
+        self._session_row = None
 
     # --- backups ----------------------------------------------------------
 

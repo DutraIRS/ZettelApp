@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
@@ -713,6 +714,10 @@ class MainWindow(QMainWindow):
         self.quest.attach(vault)
         self._data_version = self._read_data_version()
         self._maybe_backup()
+        try:
+            vault.prune_history()
+        except sqlite3.Error:
+            log.exception("Could not thin the change history")
         settings.put(settings.LAST_VAULT, str(vault.folder))
         recent = [str(vault.folder)] + [
             p for p in settings.get_list(settings.RECENT_VAULTS) if p != str(vault.folder)
@@ -960,6 +965,8 @@ class MainWindow(QMainWindow):
         if note.deleted and not self.list.trash_mode:
             self.list.trash_button.setChecked(True)
             self.list.toggle_trash()
+        self.editor.flush()
+        self.vault.end_editing_session()  # its saves start a new row in the history
         self.editor.load(note)
         self.list.set_anchor(note_id)  # the list may be ordered by closeness to it
         self.list.select(note_id, emit=False)
