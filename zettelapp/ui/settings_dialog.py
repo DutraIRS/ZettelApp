@@ -88,6 +88,14 @@ def _merge_mcp_entry(config: dict, entry: dict) -> dict:
 
 
 # Page names are also their keys (open_options("AI assistant")); they are translated where shown.
+# The answer effort Claude may take (core.llm.EFFORTS), as the Options page names it.
+EFFORT_LABELS = {
+    "low": N_("Low"),
+    "medium": N_("Medium"),
+    "high": N_("High"),
+    "xhigh": N_("Extra high"),
+    "max": N_("Max"),
+}
 PAGES = [
     N_("General"),
     N_("Search"),
@@ -1031,7 +1039,7 @@ class OptionsDialog(QDialog):
         form.addRow(_("Endpoint (optional)"), self.base_url)
         self.effort = QComboBox()
         for e in EFFORTS:
-            self.effort.addItem(e.capitalize(), e)
+            self.effort.addItem(_(EFFORT_LABELS.get(e, e)), e)
         self.effort.setCurrentIndex(max(0, self.effort.findData(settings.get(settings.LLM_EFFORT))))
         self.effort.setToolTip(
             _("Claude only: how much the model thinks before answering (higher costs more)")

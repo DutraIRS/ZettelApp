@@ -405,8 +405,8 @@ class ExportDialog(QDialog):
         layout.addWidget(label(_("Format"), "section"))
         self.group = QButtonGroup(self)
         for i, fmt in enumerate(FORMATS):
-            radio = QRadioButton(f"{fmt.label} ({fmt.extension})")
-            radio.setToolTip(fmt.description)
+            radio = QRadioButton(f"{_(fmt.label)} ({fmt.extension})")
+            radio.setToolTip(_(fmt.description))
             radio.setProperty("fmt", fmt.key)
             self.group.addButton(radio, i)
             layout.addWidget(radio)
@@ -435,7 +435,7 @@ class ExportDialog(QDialog):
                 len=len(ids), links=links, cards=cards
             )
         )
-        self.description.setText(FORMATS_BY_KEY[self.fmt()].description)
+        self.description.setText(_(FORMATS_BY_KEY[self.fmt()].description))
 
     def destination(self) -> Path | None:
         fmt = FORMATS_BY_KEY[self.fmt()]

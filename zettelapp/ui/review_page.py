@@ -20,7 +20,7 @@ from zettelapp import settings
 from zettelapp.core.anki import AnkiConnect, anki_renderer, build_payloads
 from zettelapp.core.quiz import MODES, Question, build_quiz, grade_typed, schedule
 from zettelapp.core.render import NoteRenderer
-from zettelapp.i18n import _, n_
+from zettelapp.i18n import N_, _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import Card, ScopePicker, accent_button, label, link_button
@@ -191,9 +191,15 @@ class ReviewPage(QWidget):
         buttons.addWidget(self.show_button)
         self.grade_buttons = []
         for i, (grade, text) in enumerate(
-            (("again", "Again"), ("hard", "Hard"), ("good", "Good"), ("easy", "Easy")), 1
+            (
+                ("again", N_("Again")),
+                ("hard", N_("Hard")),
+                ("good", N_("Good")),
+                ("easy", N_("Easy")),
+            ),
+            1,
         ):
-            b = QPushButton(f"{text}  ({i})")
+            b = QPushButton(f"{_(text)}  ({i})")
             b.clicked.connect(lambda _unused=False, g=grade: self._grade(g))
             if grade == "good":
                 b.setProperty("accent", True)

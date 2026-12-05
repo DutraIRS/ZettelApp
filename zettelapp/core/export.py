@@ -37,6 +37,7 @@ from zettelapp.core.render import NoteRenderer, mindmap_to_freemind, mindmap_to_
 from zettelapp.core.security import is_openable_url, safe_filename
 from zettelapp.core.storage import Vault
 from zettelapp.core.textutil import WIKILINK_RE, fold, snippet
+from zettelapp.i18n import N_, _
 
 ASSET_REF_RE = re.compile(r"asset:([0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp))")
 ARCHIVE_FORMAT = "zettelapp"
@@ -46,49 +47,55 @@ ARCHIVE_VERSION = 1
 @dataclass(frozen=True)
 class ExportFormat:
     key: str
-    label: str
+    label: str  # English, marked with N_(): shown through _()
     extension: str
-    description: str
+    description: str  # likewise
 
     @property
     def file_filter(self) -> str:
-        return f"{self.label} (*{self.extension})"
+        return f"{_(self.label)} (*{self.extension})"
 
 
 FORMATS = [
     ExportFormat(
         "archive",
-        "ZettelApp archive",
+        N_("ZettelApp archive"),
         ".zip",
-        "Everything, including images. Re-import it into ZettelApp on any computer.",
+        N_("Everything, including images. Re-import it into ZettelApp on any computer."),
     ),
     ExportFormat(
         "markdown",
-        "Markdown files",
+        N_("Markdown files"),
         ".zip",
-        "One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.",
+        N_(
+            "One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and "
+            "other editors."
+        ),
     ),
     ExportFormat(
         "html",
-        "Website",
+        N_("Website"),
         ".zip",
-        "A self-contained static website with a graph overview. No scripts; open index.html.",
+        N_("A self-contained static website with a graph overview. No scripts; open index.html."),
     ),
     ExportFormat(
         "json",
         "JSON",
         ".json",
-        "Structured data for scripts and other tools (images not included).",
+        N_("Structured data for scripts and other tools (images not included)."),
     ),
     ExportFormat(
-        "graphml", "GraphML", ".graphml", "The link graph for Gephi, yEd, Cytoscape or NetworkX."
+        "graphml",
+        "GraphML",
+        ".graphml",
+        N_("The link graph for Gephi, yEd, Cytoscape or NetworkX."),
     ),
-    ExportFormat("dot", "Graphviz DOT", ".dot", "The link graph as a Graphviz diagram."),
+    ExportFormat("dot", "Graphviz DOT", ".dot", N_("The link graph as a Graphviz diagram.")),
     ExportFormat(
         "anki",
-        "Anki deck",
+        N_("Anki deck"),
         ".apkg",
-        "The flashcards of the exported notes, ready to import into Anki.",
+        N_("The flashcards of the exported notes, ready to import into Anki."),
     ),
 ]
 FORMATS_BY_KEY = {f.key: f for f in FORMATS}
