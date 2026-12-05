@@ -31,7 +31,7 @@ Get-FileHash .\ZettelApp-Setup.exe -Algorithm SHA256
 | `ZettelApp-Linux-x86_64.flatpak` | If you use Flatpak: `flatpak install --user ./ZettelApp-Linux-x86_64.flatpak` (the runtime comes from Flathub). |
 | `zettelapp` (Snap) | From the Snap Store: `sudo snap install zettelapp`. |
 
-Both bundle Python and Qt; they need a 64-bit desktop (X11 or Wayland — GNOME, KDE and others) with
+All of them bundle Python and Qt; they need a 64-bit desktop (X11 or Wayland — GNOME, KDE and others) with
 its standard graphics libraries. To check a download in a terminal:
 
 ```bash
@@ -73,7 +73,7 @@ The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+6):
 - **Notes**: the note list, the editor and a side panel.
   - The *list* has search (`tag:name` filters work too), a tag filter, sorting and the Trash.
   - The *editor* has the title, tags, an optional source link, and tabs for the **Note** (Markdown, with
-    Edit, Split and Preview modes), its **Mind map** and its **Flashcards**.
+    Edit, Split view and Reading view modes), its **Mind map** and its **Flashcards**.
   - The *side panel* shows **Suggested links**, the note's **Links** and its **Backlinks**.
 - **Graph**: your notes as a network in 2D or 3D, coloured by tag or by topic cluster.
 - **Insights**: statistics and charts about your vault.

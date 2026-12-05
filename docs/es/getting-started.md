@@ -31,7 +31,7 @@ Get-FileHash .\ZettelApp-Setup.exe -Algorithm SHA256
 | `ZettelApp-Linux-x86_64.flatpak` | Si usas Flatpak: `flatpak install --user ./ZettelApp-Linux-x86_64.flatpak` (el runtime se descarga de Flathub). |
 | `zettelapp` (Snap) | Desde la Snap Store: `sudo snap install zettelapp`. |
 
-Ambas incluyen Python y Qt; necesitan un escritorio de 64 bits (X11 o Wayland — GNOME, KDE y otros)
+Todas incluyen Python y Qt; necesitan un escritorio de 64 bits (X11 o Wayland — GNOME, KDE y otros)
 con sus bibliotecas gráficas estándar. Para verificar una descarga en una terminal:
 
 ```bash
@@ -54,7 +54,7 @@ instalador. Si lo descargaste de la página oficial de versiones y la suma de co
 ## Tu primera bóveda
 
 Una **bóveda** es una carpeta que contiene tus notas: un archivo de base de datos (`zettel.db`) y una carpeta `assets` para imágenes.
-Al iniciar por primera vez, ZettelApp crea una en **Documentos\ZettelApp** (Windows) o **~/Documents/ZettelApp**
+Al iniciar por primera vez, ZettelApp crea una en **Documentos\ZettelApp** (Windows) o **~/Documentos/ZettelApp**
 (Linux) con once notas de ejemplo enlazadas. La nota
 *Te damos la bienvenida a ZettelApp* guía por los enlaces, las etiquetas, las imágenes, los mapas mentales, las tarjetas y el resto de la aplicación. Una
 aventura opcional de diez minutos ofrece el mismo recorrido mediante acciones reales. Las bóvedas nuevas creadas con
@@ -73,7 +73,7 @@ La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl
 - **Notas**: la lista de notas, el editor y un panel lateral.
   - La *lista* tiene búsqueda (los filtros `tag:name` también funcionan), un filtro de etiquetas, ordenación y la papelera.
   - El *editor* tiene el título, las etiquetas, un enlace de la fuente opcional y pestañas para la **Nota** (Markdown, con
-    los modos Editar, Vista dividida y Vista previa), su **Mapa mental** y sus **Tarjetas**.
+    los modos Editar, Vista dividida y Vista de lectura), su **Mapa mental** y sus **Tarjetas**.
   - El *panel lateral* muestra los **Enlaces sugeridos**, los **Enlaces** de la nota y sus **Retroenlaces**.
 - **Grafo**: tus notas como una red en 2D o 3D, coloreadas por etiqueta o por grupo temático.
 - **Estadísticas**: estadísticas y gráficos de tu bóveda.

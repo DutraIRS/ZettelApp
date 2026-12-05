@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QMessageBox,
-    QSplitter,
     QStackedWidget,
     QTabWidget,
     QToolButton,
@@ -47,6 +46,7 @@ from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import (
     FlowLayout,
     IconLineEdit,
+    Splitter,
     TagEditor,
     accent_button,
     dialog_start,
@@ -278,7 +278,7 @@ class NoteEditor(QWidget):
         self.find_bar = FindBar(self.body)
         text_layout.addWidget(self.find_bar)
         text_layout.addWidget(self.body, 1)
-        self.split = QSplitter(Qt.Orientation.Horizontal)
+        self.split = Splitter(Qt.Orientation.Horizontal)
         self.split.addWidget(text_pane)
         self.split.addWidget(self.preview)
         self.split.setChildrenCollapsible(False)

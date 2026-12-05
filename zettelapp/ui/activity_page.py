@@ -26,7 +26,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
-    QSplitter,
     QTabWidget,
     QTextBrowser,
     QTreeWidget,
@@ -40,7 +39,7 @@ from zettelapp.core.storage import VaultError
 from zettelapp.core.textutil import normalize_tag
 from zettelapp.i18n import N_, _, n_
 from zettelapp.ui.history_dialog import diff_html, when, who
-from zettelapp.ui.widgets import accent_button, label, run_dialog, tool_button
+from zettelapp.ui.widgets import Splitter, accent_button, label, run_dialog, tool_button
 
 ID_ROLE = Qt.ItemDataRole.UserRole
 
@@ -137,7 +136,7 @@ class ActivityPage(QWidget):
                 wrap=True,
             )
         )
-        split = QSplitter(Qt.Orientation.Horizontal)
+        split = Splitter(Qt.Orientation.Horizontal)
         self.pending_tree = QTreeWidget()
         self.pending_tree.setHeaderHidden(True)
         self.pending_tree.setAccessibleName(_("Changes to approve"))
@@ -340,7 +339,7 @@ class ActivityPage(QWidget):
                 wrap=True,
             )
         )
-        split = QSplitter(Qt.Orientation.Horizontal)
+        split = Splitter(Qt.Orientation.Horizontal)
         self.conflict_list = QListWidget()
         self.conflict_list.setSpacing(4)
         self.conflict_list.setAccessibleName(_("Conflicts"))

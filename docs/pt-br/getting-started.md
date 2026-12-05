@@ -31,7 +31,7 @@ Get-FileHash .\ZettelApp-Setup.exe -Algorithm SHA256
 | `ZettelApp-Linux-x86_64.flatpak` | Se você usa Flatpak: `flatpak install --user ./ZettelApp-Linux-x86_64.flatpak` (o runtime vem do Flathub). |
 | `zettelapp` (Snap) | Pela Snap Store: `sudo snap install zettelapp`. |
 
-Ambos incluem Python e Qt; eles precisam de um desktop de 64 bits (X11 ou Wayland — GNOME, KDE e
+Todos incluem Python e Qt; eles precisam de um desktop de 64 bits (X11 ou Wayland — GNOME, KDE e
 outros) com suas bibliotecas gráficas padrão. Para verificar um download em um terminal:
 
 ```bash
@@ -54,7 +54,7 @@ instalador. Se você o baixou da página oficial de versões e a soma de verific
 ## Seu primeiro cofre
 
 Um **cofre** é uma pasta que guarda suas notas: um arquivo de banco de dados (`zettel.db`) e uma pasta `assets` para imagens.
-Na primeira inicialização, o ZettelApp cria um em **Documentos\ZettelApp** (Windows) ou **~/Documents/ZettelApp**
+Na primeira inicialização, o ZettelApp cria um em **Documentos\ZettelApp** (Windows) ou **~/Documentos/ZettelApp**
 (Linux) com onze notas iniciais ligadas entre si. A nota
 *Bem-vindo ao ZettelApp* conduz por links, tags, imagens, mapas mentais, flashcards e o restante do aplicativo. Uma
 aventura opcional de dez minutos oferece o mesmo tour por meio de ações reais. Os novos cofres criados com
@@ -73,7 +73,7 @@ A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+
 - **Notas**: a lista de notas, o editor e um painel lateral.
   - A *lista* tem busca (filtros `tag:nome` também funcionam), um filtro de tags, ordenação e a Lixeira.
   - O *editor* tem o título, as tags, um link da fonte opcional e abas para a **Nota** (Markdown, com
-    os modos Editar, Dividir e Pré-visualizar), seu **Mapa mental** e seus **Flashcards**.
+    os modos Editar, Visão dividida e Modo leitura), seu **Mapa mental** e seus **Flashcards**.
   - O *painel lateral* mostra os **Links sugeridos**, os **Links** da nota e seus **Backlinks**.
 - **Grafo**: suas notas como uma rede em 2D ou 3D, coloridas por tag ou por cluster de assunto.
 - **Insights**: estatísticas e gráficos sobre o seu cofre.

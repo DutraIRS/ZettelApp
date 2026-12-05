@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QSplitter,
     QTextBrowser,
     QVBoxLayout,
 )
@@ -21,7 +20,7 @@ from zettelapp import settings
 from zettelapp.core.zotero import ZoteroClient, ZoteroItem
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons
-from zettelapp.ui.widgets import SearchBox, label
+from zettelapp.ui.widgets import SearchBox, Splitter, label
 from zettelapp.ui.workers import run_task
 
 
@@ -42,7 +41,7 @@ class ZoteroDialog(QDialog):
         layout.addWidget(self.search)
         self.state = label("", "caption", wrap=True)
         layout.addWidget(self.state)
-        split = QSplitter(Qt.Orientation.Horizontal)
+        split = Splitter(Qt.Orientation.Horizontal)
         self.results = QListWidget()
         self.results.ensurePolished()  # or rows filled before showing overlap
         self.results.setAccessibleName(_("Zotero items"))

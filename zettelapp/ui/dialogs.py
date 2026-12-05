@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from PySide6.QtCore import QDateTime, QLocale, QSize, Qt, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QPixmap
+from PySide6.QtGui import QDesktopServices, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -517,7 +517,7 @@ SHORTCUTS = [
             (N_("Move selected notes to Trash (in the note list)"), N_("Del")),
             (N_("Select several notes"), N_("Ctrl+click, Shift+click, Shift+arrows")),
             (N_("Bold / italic"), "Ctrl+B / Ctrl+I"),
-            (N_("Type in several places at once"), "Alt+Shift+click"),
+            (N_("Type in several places at once"), N_("Alt+Shift+click")),
         ],
     ),
     (
@@ -550,7 +550,7 @@ SHORTCUTS = [
             (N_("Add child"), N_("Tab")),
             (N_("Add sibling"), N_("Enter")),
             (N_("Rename"), "F2"),
-            ("Delete", N_("Del")),
+            (N_("Delete"), N_("Del")),
             (N_("Move selection"), N_("Arrow keys")),
         ],
     ),
@@ -559,6 +559,21 @@ SHORTCUTS = [
         [(N_("Show answer"), N_("Space")), (N_("Again / Hard / Good / Easy"), "1 / 2 / 3 / 4")],
     ),
 ]
+
+
+def shortcut_text(keys: str) -> str:
+    """A shortcut in the interface's language: a key name the catalogue translates as its
+    translator wrote it ("Entf"), and a key combination as Qt names it for the menus
+    (Strg+Umschalt+I in German), so the two match."""
+    shown = []
+    for part in keys.split(" / "):
+        translated = _(part)
+        sequence = QKeySequence.fromString(part, QKeySequence.SequenceFormat.PortableText)
+        known = [sequence[i].key() != Qt.Key.Key_unknown for i in range(sequence.count())]
+        if translated == part and known and all(known):
+            translated = sequence.toString(QKeySequence.SequenceFormat.NativeText)
+        shown.append(translated)
+    return " / ".join(shown)
 
 
 class ShortcutsDialog(QDialog):
@@ -586,7 +601,7 @@ class ShortcutsDialog(QDialog):
                 r = table.rowCount()
                 table.insertRow(r)
                 table.setItem(r, 0, QTableWidgetItem("    " + _(action)))
-                table.setItem(r, 1, QTableWidgetItem(_(keys)))
+                table.setItem(r, 1, QTableWidgetItem(shortcut_text(keys)))
         table.resizeColumnToContents(0)
         layout.addWidget(table)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)

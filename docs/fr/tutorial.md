@@ -34,11 +34,11 @@ recherche `tag:memory` retrouve la note.
 
 ## 4. Relier une autre note
 
-1. Créez une deuxième note (**Ctrl+N**) intitulée *Forgetting curve*, avec une phrase : *La mémoire s’efface rapidement si l’on ne révise pas.*
-2. Revenez à *Répétition espacée* (cliquez dessus dans la liste). Dans le texte, saisissez `[[`, puis `Forg`.
-3. Choisissez **Forgetting curve** dans la liste de complétion et appuyez sur **Entrée**.
+1. Créez une deuxième note (**Ctrl+N**) intitulée *Courbe de l’oubli*, avec une phrase : *La mémoire s’efface rapidement si l’on ne révise pas.*
+2. Revenez à *Répétition espacée* (cliquez dessus dans la liste). Dans le texte, saisissez `[[`, puis `Cour`.
+3. Choisissez **Courbe de l’oubli** dans la liste de complétion et appuyez sur **Entrée**.
 
-**Vous devriez voir** `[[Forgetting curve]]` souligné dans le texte. Dans le panneau latéral, *Forgetting curve* apparaît sous **Liens**.
+**Vous devriez voir** `[[Courbe de l’oubli]]` souligné dans le texte. Dans le panneau latéral, *Courbe de l’oubli* apparaît sous **Liens**.
 Cliquez sur le bouton en forme d’œil (**Vue partagée**) de la barre d’outils : l’aperçu affiche un lien cliquable.
 
 ## 5. Préciser *comment* les notes sont liées
@@ -46,10 +46,10 @@ Cliquez sur le bouton en forme d’œil (**Vue partagée**) de la barre d’outi
 Transformez le lien en lien typé en ajoutant `supports::` devant :
 
 ```markdown
-supports:: [[Forgetting curve]]
+supports:: [[Courbe de l’oubli]]
 ```
 
-**Vous devriez voir** le lien répertorié sous *Soutient* dans le panneau latéral. Ouvrez *Forgetting curve* : ses **Rétroliens** affichent
+**Vous devriez voir** le lien répertorié sous *Soutient* dans le panneau latéral. Ouvrez *Courbe de l’oubli* : ses **Rétroliens** affichent
 *Répétition espacée : **Soutenu par***, car *supports* est un type de lien orienté. Un simple `[[lien]]` signifie *Lié à*.
 
 ## 6. Utiliser une suggestion de lien
@@ -93,10 +93,10 @@ permet d’enregistrer la carte en PNG, SVG ou FreeMind.
 Ajoutez ces lignes au texte de *Répétition espacée* :
 
 ```markdown
-Q: Why space reviews out?
-A: Each effortful retrieval just before forgetting strengthens the memory.
+Q: Pourquoi espacer les révisions ?
+A: Chaque rappel qui demande un effort juste avant l’oubli renforce la mémoire.
 
-{{c1::Hermann Ebbinghaus}} described the forgetting curve.
+{{c1::Hermann Ebbinghaus}} a décrit la courbe de l’oubli.
 ```
 
 **Vous devriez voir** **Cartes mémoire (2)** dans l’onglet : une carte question-réponse et une carte à trous. Ouvrez ensuite **Révision**
