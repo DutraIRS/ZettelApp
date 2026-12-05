@@ -312,3 +312,22 @@ makes and the flashcards you wrote by hand. Links to it, its alarm and its revie
 the **Trash** button under the note list shows trashed notes: right-click to **Restore** or **Delete
 permanently**. **Empty Trash** deletes everything in it after asking. Links to trashed notes are hidden,
 and come back when the note is restored.
+
+## A note's history
+
+ZettelApp keeps the earlier versions of your notes inside the vault. *Edit ▸ Note History…* opens the
+history of the open note: every version, newest first, with when it was made and who made it (you, an
+AI assistant through MCP, another device by sync, or an import).
+
+Select a version to compare it with the one before it: changes to the title and tags are summed up
+above, and the text shows what was removed as `[-removed-]` and what was added as `{+added+}`, in colour
+too. **Restore This Version** puts that version's text, title, source link, picture, mind map and tags
+back. Restoring is an edit of its own, so the text it replaces stays in the history.
+
+Typing doesn't make a version per keystroke: an editing session becomes one version. Every version is
+kept for 30 days; after that, the first of each day, and after a year the first of each week. Deleting a
+note for good, from the Trash, deletes its history too, and *Options ▸ Backups ▸ Clear History…* forgets
+the history of every note.
+
+For the whole vault's history, and to undo everything an import or an assistant did at once, see the
+**Activity** page (Ctrl+6) in [Getting started](getting-started.md).
