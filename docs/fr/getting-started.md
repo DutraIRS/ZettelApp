@@ -2,7 +2,7 @@
 
 ## Installation
 
-ZettelApp fonctionne sous **Windows 10 (21H2 ou version ultérieure), Windows 11 et les bureaux Linux 64 bits récents**. Téléchargez l’application depuis la [dernière version](https://github.com/DutraIRS/ZettelApp/releases/latest) :
+ZettelApp fonctionne sous **Windows 10 (21H2 ou version ultérieure), Windows 11 et les bureaux Linux 64 bits récents**. Téléchargez l’application depuis la [dernière version](https://github.com/DutraIRS/ZettelApp/releases/latest).
 
 ### Windows
 
@@ -36,17 +36,19 @@ autres) avec ses bibliothèques graphiques standard. Pour vérifier un télécha
 sha256sum ZettelApp-Linux-amd64.deb
 ```
 
-Les clés API sont stockées dans le Service de secrets (GNOME Keyring ou KWallet) ; sans trousseau,
+L’application et sa documentation sont traduites en 11 langues ; vous pouvez changer la langue de l’application dans *Options*.
+
+Les clés d’API sont stockées dans le Service de secrets (GNOME Keyring ou KWallet) ; sans trousseau,
 elles ne restent qu’en mémoire. Les liens `zettelapp://` des cartes Anki ouvrent les notes sans
-configuration avec le `.deb` ; les autres installations configurent le gestionnaire dans *Options ▸ Intégration au bureau*.
+configuration avec le `.deb` ; les autres installations configurent le gestionnaire dans *Options ▸ Intégration au bureau*. Un manifeste Flatpak et une recette Snap se trouvent dans le dépôt (`packaging/`) ; leur publication dans les boutiques est prévue.
 
 ### « Windows a protégé votre ordinateur »
 
-Les versions ne sont pas encore signées ; Microsoft Defender SmartScreen peut donc afficher un avertissement lors du premier lancement de l’installateur. Si vous l’avez téléchargé depuis la page officielle et que la somme de contrôle correspond, choisissez **Plus d’informations ▸ Exécuter quand même**. La signature de code figure sur la [feuille de route](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+Les versions ne sont pas encore signées ; Microsoft Defender SmartScreen peut donc afficher un avertissement lors du premier lancement de l’installateur. Si vous l’avez téléchargé depuis la page officielle et que la somme de contrôle correspond, choisissez **Informations complémentaires ▸ Exécuter quand même**. La signature de code figure sur la [feuille de route](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
 
 ## Votre premier coffre
 
-Un **coffre** est un dossier contenant vos notes : un fichier de base de données (`zettel.db`) et un dossier `assets` pour les images. Au premier démarrage, ZettelApp en crée un dans **Documents\ZettelApp**, avec onze notes de démarrage reliées entre elles. La note *Bienvenue dans ZettelApp* présente les liens, tags, images, cartes mentales, cartes mémoire et le reste de l’application. Une aventure facultative d’une dizaine de minutes propose la même visite sous forme d’actions concrètes. Les nouveaux coffres créés avec *Fichier ▸ Nouvelle Vault…* ou *Fichier ▸ Ouvrir un coffre…* reçoivent les mêmes notes de démarrage ; vous pouvez donc travailler ailleurs, par exemple dans un dossier OneDrive. *Fichier ▸ Ouvrir Recent* répertorie les coffres récemment utilisés.
+Un **coffre** est un dossier contenant vos notes : un fichier de base de données (`zettel.db`) et un dossier `assets` pour les images. Au premier démarrage, ZettelApp en crée un dans **Documents\ZettelApp** (Windows) ou **~/Documents/ZettelApp** (Linux), avec onze notes de démarrage reliées entre elles. La note *Bienvenue dans ZettelApp* présente les liens, tags, images, cartes mentales, cartes mémoire et le reste de l’application. Une aventure facultative d’une dizaine de minutes propose la même visite sous forme d’actions concrètes. Les nouveaux coffres créés avec *Fichier ▸ Nouveau coffre…* ou *Fichier ▸ Ouvrir un coffre…* reçoivent les mêmes notes de démarrage ; vous pouvez donc travailler ailleurs, par exemple dans un dossier OneDrive. *Fichier ▸ Ouvrir un coffre récent* répertorie les coffres récemment utilisés.
 
 Les notes sont enregistrées automatiquement pendant la saisie. Il n’y a pas de bouton Enregistrer.
 
@@ -57,35 +59,33 @@ Les notes sont enregistrées automatiquement pendant la saisie. Il n’y a pas d
 La **barre de navigation** à gauche permet de passer d’une page à l’autre (Ctrl+1 à Ctrl+6) :
 
 - **Notes** : liste des notes, éditeur et panneau latéral.
-  - La *liste* comporte la recherche (les filtres `tag:name` fonctionnent aussi), un filtre par tag, le tri et la Corbeille.
-  - L’*éditeur* contient le titre, les tags, un lien source facultatif et des onglets pour la **Note** (Markdown, modes Edit, Split et Preview), sa **carte mentale** et ses **cartes mémoire**.
-  - Le *panneau latéral* affiche les **Suggestions de liens**, les **Liens** de la note et ses **rétroliens**.
+  - La *liste* comporte la recherche (les filtres `tag:name` fonctionnent aussi), un filtre par tag, le tri et la corbeille.
+  - L’*éditeur* contient le titre, les tags, un lien source facultatif et des onglets **Note** (Markdown, avec les modes Modifier, Vue partagée et Mode lecture), **Carte mentale** et **Cartes mémoire**.
+  - Le *panneau latéral* affiche les **Liens suggérés**, les **Liens** de la note et ses **Rétroliens**.
 - **Graphe** : représentation de vos notes en réseau 2D ou 3D, avec couleurs par tag ou par cluster de sujets.
 - **Insights** : statistiques et graphiques sur votre coffre.
 - **Révision** : révisions espacées, quiz et Anki.
-- **Ask** : posez des questions sur vos notes avec le fournisseur d’IA de votre choix (facultatif).
+- **Demander** : posez des questions sur vos notes avec le fournisseur d’IA de votre choix (facultatif).
 - **Activité** : ce qui a changé dans votre coffre et qui l’a changé (vous, un assistant IA, un autre appareil, un import), avec *Annuler ce lot…*. Les modifications proposées par un assistant attendent ici votre approbation, tout comme les modifications que la synchronisation a remplacées (voir le [serveur MCP](mcp-server.md)).
 
 **Options** (en bas de la barre ou dans *Outils ▸ Options…*, Ctrl+,) regroupe les préférences : thème, taille du texte de l’éditeur, suggestions de liens, types de liens, IA, serveur MCP, Anki, Zotero, intégration au bureau et sauvegardes.
 
-L’application suit le réglage **clair/sombre** et la **couleur d’accentuation** du système. Vous pouvez imposer un thème dans *Affichage ▸ Thème*.
+L’application suit le réglage **clair/sombre** et la **couleur d’accentuation** du système (Windows, GNOME et KDE). Vous pouvez imposer un thème dans *Affichage ▸ Thème*.
 
-Si vous changez la couleur d’accent pendant que l’app est ouverte, elle suit aussitôt.
+Si vous changez la couleur d’accentuation pendant que l’application est ouverte, elle suit aussitôt.
 
 *Noir (OLED)* est le thème sombre sur un noir pur, pour les écrans OLED. Dans *Options ▸ Général*, vous pouvez
-choisir votre **couleur principale** (boutons et autres accents), votre **couleur secondaire** (liens), votre
+choisir votre **couleur principale** (boutons et autres touches de couleur), votre **couleur secondaire** (liens), votre
 **couleur de surbrillance** (texte sélectionné et résultats de recherche) et votre **couleur du texte** ;
 *Utiliser la couleur du thème* rétablit l’originale.
 
 ## Mises à jour
 
-Environ quatre secondes après le démarrage, ZettelApp envoie une requête HTTPS à `https://dutrairs.github.io/ZettelApp/version.json` pour connaître la version la plus récente. Rien d’autre n’est envoyé (seul l’agent utilisateur `ZettelApp/<version>` est transmis) ; en cas d’échec, aucun message ne s’affiche. Si une nouvelle version existe, une petite notification apparaît dans le coin inférieur droit, au plus une fois par version. Elle ne prend jamais le focus. **Télécharger** ouvre la page des versions dans votre navigateur, **✕** ferme la notification et **Ne pas rechercher les mises à jour** désactive la recherche. Vous pouvez la réactiver dans *Outils ▸ Options ▸ Général ▸ Vérifier les mises à jour au démarrage de ZettelApp*. ZettelApp n’installe jamais de mise à jour automatiquement.
+Environ quatre secondes après le démarrage, ZettelApp envoie une requête HTTPS à `https://dutrairs.github.io/ZettelApp/version.json` pour connaître la version la plus récente. Rien d’autre n’est envoyé (seul l’agent utilisateur `ZettelApp/<version>` est transmis) ; en cas d’échec, aucun message ne s’affiche. Si une nouvelle version existe, une petite notification apparaît dans le coin inférieur droit, au plus une fois par version. Elle ne prend jamais le focus. **Télécharger** ouvre la page des versions dans votre navigateur, **✕** ferme la notification et **Ne pas rechercher les mises à jour** désactive la recherche. Vous pouvez la réactiver dans *Outils ▸ Options ▸ Général ▸ Rechercher des mises à jour au démarrage de ZettelApp*. ZettelApp n’installe jamais de mise à jour automatiquement.
 
 ## Désinstallation
 
-Sous Windows, utilisez *Paramètres Windows ▸ Applications ▸ Applications installées ▸ ZettelApp ▸ Désinstaller*.
-Sous Linux, supprimez le paquet (`sudo apt remove zettelapp`, ou désinstallez-le depuis votre logithèque) ; vos notes
-et vos paramètres dans `~/.config/ZettelApp` restent en place tant que vous ne les supprimez pas vous-même. Après confirmation, une boîte de dialogue propose l’option **Supprimer aussi mes paramètres et données ZettelApp**, décochée par défaut. Elle supprime vos paramètres, clés API enregistrées, journaux, cache et sauvegardes automatiques (`%LOCALAPPDATA%\ZettelApp`), **ainsi que toutes vos notes** (base de données et pièces jointes de vos coffres). Laissez-la décochée pour conserver vos notes. Pour la version portable, supprimez son dossier.
+Sous Windows, utilisez *Paramètres Windows ▸ Applications ▸ Applications installées ▸ ZettelApp ▸ Désinstaller*. Après confirmation, une boîte de dialogue propose l’option **Supprimer aussi mes paramètres et données ZettelApp**, décochée par défaut. Elle supprime vos paramètres, clés d’API enregistrées, journaux, cache et sauvegardes automatiques (`%LOCALAPPDATA%\ZettelApp`), **ainsi que toutes vos notes** (base de données et pièces jointes de vos coffres). Laissez-la décochée pour conserver vos notes. Pour la version portable, supprimez son dossier. Sous Linux, supprimez le paquet (`sudo apt remove zettelapp`, ou désinstallez-le depuis votre logithèque) ; vos notes et vos paramètres dans `~/.config/ZettelApp` restent en place tant que vous ne les supprimez pas vous-même.
 
 ## Étapes suivantes
 

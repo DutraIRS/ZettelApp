@@ -32,7 +32,7 @@
 
   <section id="start" class="section">
     <div class="wrap">
-      <h2 class="section-title">Vous découvrez Zettelkasten ?</h2>
+      <h2 class="section-title">Vous découvrez le Zettelkasten ?</h2>
       <p class="section-lead">Découvrez la méthode en cinq minutes, puis mettez-la en pratique.</p>
       <ul class="cards duo">
         <li class="card feature-link">
@@ -60,17 +60,17 @@
         </li>
         <li class="card">
           <h3>Liens typés et orientés</h3>
-          <p>Saisissez <code>supports:: [[Claim]]</code>. <em>Contredit</em>, <em>prolonge</em>,
+          <p>Saisissez <code>supports:: [[Claim]]</code>. <em>Contredit</em>, <em>étend</em>,
             <em>exemple de</em>, <em>fait partie de</em>, <em>cite</em> ou vos propres types. Les rétroliens se lisent naturellement :
-            <em>Étayer par</em>.</p>
+            <em>Soutenu par</em>.</p>
         </li>
         <li class="card">
           <h3>Des suggestions qui apprennent</h3>
-          <p>Un modèle Naive Bayes évalue les similarités sémantiques, lexicales et textuelles, les tags et les liens communs, et apprend de chaque suggestion acceptée ou rejetée.</p>
+          <p>Un modèle Naive Bayes évalue les similarités sémantiques, lexicales et textuelles, les tags et les liens communs, et apprend de chaque suggestion acceptée ou ignorée.</p>
         </li>
         <li class="card">
           <h3>Graphe 2D et 3D</h3>
-          <p>Coloriez les notes par tag ou par clusters de sens k-means et hiérarchiques, et rapprochez les groupes sur des fonds ombrés.</p>
+          <p>Colorez les notes par tag ou par clusters de sens k-means et hiérarchiques, et rapprochez les groupes sur des fonds ombrés.</p>
         </li>
         <li class="card">
           <h3>Cartes mentales</h3>
@@ -78,7 +78,7 @@
         </li>
         <li class="card">
           <h3>Révisions et quiz</h3>
-          <p>Cartes mémoire créées à partir de <code>Q:</code>/<code>A:</code> et <code>{{c1::cloze}}</code> texte, répétition espacée SM-2, choix multiple, réponses saisies et <em>Nommez cette note</em>.</p>
+          <p>Cartes mémoire créées à partir de texte <code>Q:</code>/<code>A:</code> et <code>{{c1::cloze}}</code>, répétition espacée SM-2, choix multiple, réponses saisies et <em>Devinez la note</em>.</p>
         </li>
       </ul>
     </div>
@@ -97,7 +97,7 @@
           <li>tags et liens communs, titres mentionnés dans le texte.</li>
         </ul>
         <p>Un classificateur Naive Bayes convertit ces indices en probabilité et explique chaque suggestion.</p>
-        <p>Acceptez une suggestion en un clic et choisissez son type de lien, ou rejetez-la. Dans les deux cas, le modèle apprend comment
+        <p>Acceptez une suggestion en un clic et choisissez son type de lien, ou ignorez-la. Dans les deux cas, le modèle apprend comment
           <em>vous</em> reliez les idées.</p>
         <p><a class="more" href="docs/link-suggestions.html">Fonctionnement des suggestions de liens</a></p>
       </div>
@@ -118,13 +118,13 @@
       <div class="split-text">
         <p class="eyebrow">Graphe</p>
         <h2>Vos connaissances en 2D et en 3D</h2>
-        <p>Explorez toute la collection ou le voisinage d’une seule note. Coloriez les notes par tag ou laissez le clustering faire émerger vos sujets :</p>
+        <p>Explorez toute la collection ou le voisinage d’une seule note. Colorez les notes par tag ou laissez le clustering faire émerger vos sujets :</p>
         <ul class="ticks">
-          <li><b>k-means</b> ou <b>hiérarchique</b> clustering des notes par sens ;</li>
+          <li>clustering <b>k-means</b> ou <b>hiérarchique</b> des notes par sens ;</li>
           <li>nombre de clusters choisi selon le score de silhouette ;</li>
           <li>clusters nommés d’après leurs mots-clés.</li>
         </ul>
-        <p>Activez <b>Groupe</b> pour rapprocher les notes apparentées sur des fonds ombrés. Les couleurs restent distinctes en cas de déficience de la vision des couleurs.</p>
+        <p>Activez <b>Regrouper</b> pour rapprocher les notes apparentées sur des fonds ombrés. Les couleurs restent distinctes en cas de déficience de la vision des couleurs.</p>
         <p><a class="more" href="docs/graph-and-insights.html">Graphe et Insights</a></p>
       </div>
       <figure class="shot">
@@ -146,12 +146,12 @@
         <h2>Pensez en branches</h2>
         <p>Chaque note peut contenir une carte mentale :</p>
         <ul class="ticks">
-          <li><kbd>Tab</kbd> ajoute une idée enfant, <kbd>Enter</kbd> une idée sœur, <kbd>F2</kbd> renomme ;</li>
+          <li><kbd>Tab</kbd> ajoute une idée enfant, <kbd>Entrée</kbd> une idée sœur, <kbd>F2</kbd> renomme ;</li>
           <li>reliez chaque idée à une note ;</li>
           <li>créez en un clic une carte à partir des liens d’une note ;</li>
           <li>exportez en PNG, SVG ou FreeMind.</li>
         </ul>
-        <p><a class="more" href="docs/notes-and-links.html#mind-maps">Cartes mentales</a></p>
+        <p><a class="more" href="docs/notes-and-links.html#cartes-mentales">Cartes mentales</a></p>
       </div>
       <figure class="shot">
         <a class="shot-link" href="../assets/screenshots/mindmap-light.png">
@@ -174,7 +174,7 @@
         <ul class="ticks">
           <li>choix multiple ;</li>
           <li>réponses saisies, avec tolérance aux fautes de frappe ;</li>
-          <li><em>Nommez cette note</em>, où les mauvaises propositions sont les notes les plus similaires.</li>
+          <li><em>Devinez la note</em>, où les mauvaises propositions sont les notes les plus similaires.</li>
         </ul>
         <p>Vous préférez Anki ? Synchronisez avec AnkiConnect ou exportez un paquet. Chaque carte renvoie à sa note.</p>
         <p><a class="more" href="docs/review-and-anki.html">Révision, quiz et Anki</a></p>
@@ -184,7 +184,7 @@
           <picture>
             <source srcset="../assets/screenshots/insights-dark.png" media="(prefers-color-scheme: dark)">
             <img src="../assets/screenshots/insights-light.png" width="1440" height="900" loading="lazy"
-                 alt="Page Insights : tuiles indiquant le nombre de notes, liens, tags, notes sans lien et cartes mémoire, graphique des notes ajoutées par mois et histogrammes des principaux tags et liens par type.">
+                 alt="Page Insights : tuiles indiquant le nombre de notes, liens, tags, notes non liées et cartes mémoire, graphique des notes ajoutées par mois et histogrammes des principaux tags et liens par type.">
           </picture>
         </a>
       </figure>
@@ -201,7 +201,7 @@
           <li>Les notes les plus pertinentes sont sélectionnées sur votre ordinateur.</li>
           <li>Seules ces notes sont envoyées ; vous voyez précisément lesquelles.</li>
           <li>Les réponses les citent au moyen de liens cliquables.</li>
-          <li>Les clés restent dans le Gestionnaire d’identifiants Windows.</li>
+          <li>Les clés restent dans le Gestionnaire d’informations d’identification de Windows.</li>
         </ul>
         <p><a class="more" href="docs/ai-assistant.html">Interrogez vos notes</a></p>
       </div>
@@ -210,7 +210,7 @@
           <picture>
             <source srcset="../assets/screenshots/ask-dark.png" media="(prefers-color-scheme: dark)">
             <img src="../assets/screenshots/ask-light.png" width="1440" height="900" loading="lazy"
-                 alt="Page Ask avec une question sur l’espacement et la récupération en mémoire, et une réponse citant des notes sous forme de liens.">
+                 alt="Page Demander avec une question sur l’espacement et la récupération en mémoire, et une réponse citant des notes sous forme de liens.">
           </picture>
         </a>
       </figure>
@@ -228,23 +228,23 @@
         </li>
         <li class="card">
           <h3>Anki</h3>
-          <p>Synchronisez les cartes mémoire avec AnkiConnect ou exportez <code>.apkg</code> paquets. Une nouvelle synchronisation met à jour les cartes au lieu de les dupliquer.</p>
+          <p>Synchronisez les cartes mémoire avec AnkiConnect ou exportez des paquets <code>.apkg</code>. Une nouvelle synchronisation met à jour les cartes au lieu de les dupliquer.</p>
           <a class="more" href="docs/review-and-anki.html#anki">Anki</a>
         </li>
         <li class="card">
           <h3>Serveur MCP</h3>
-          <p>Permettez à Claude Desktop, Claude Code et aux autres clients MCP de rechercher dans votre coffre et de le lire, uniquement lorsque ZettelApp est ouvert et son commutateur MCP activé. L’accès est en lecture seule, sauf autorisation de modification.</p>
+          <p>Permettez à Claude Desktop, Claude Code et aux autres clients MCP de rechercher dans votre coffre et de le lire, uniquement lorsque ZettelApp est ouvert et son interrupteur MCP activé. L’accès est en lecture seule, sauf autorisation de modification.</p>
           <a class="more" href="docs/mcp-server.html">Serveur MCP</a>
         </li>
         <li class="card">
           <h3>Obsidian et Markdown</h3>
-          <p>Importerez des dossiers Markdown et des coffres Obsidian, ou exportez les notes en fichiers Markdown avec front matter et
+          <p>Importez des dossiers Markdown et des coffres Obsidian, ou exportez les notes en fichiers Markdown avec front matter et
             <code>[[links]]</code>.</p>
           <a class="more" href="docs/export-import.html">Importer</a>
         </li>
         <li class="card">
           <h3>Tout exporter</h3>
-          <p>Exporterez toute la collection ou n’importe quel sous-graphe sous forme d’archive, de site statique, de JSON, GraphML, Graphviz ou paquet Anki.</p>
+          <p>Exportez toute la collection ou n’importe quel sous-graphe sous forme d’archive, de site web statique, de JSON, GraphML, Graphviz ou de paquet Anki.</p>
           <a class="more" href="docs/export-import.html">Exporter</a>
         </li>
         <li class="card">
@@ -262,9 +262,9 @@
       <p class="section-lead">Vos notes vous appartiennent. ZettelApp fonctionne hors ligne. À l’exception d’une vérification discrète de nouvelle version au démarrage, désactivable, l’application n’utilise le réseau que lorsque vous le lui demandez.</p>
       <ul class="cards compact">
         <li class="card"><h3>Hors ligne par défaut</h3><p>Aucun compte, aucune télémétrie, aucun suivi. Les notes se trouvent dans le dossier de votre choix.</p></li>
-        <li class="card"><h3>Aucun contenu actif</h3><p>Les notes ne peuvent exécuter des scripts ni charger du contenu Web. Les importations sont vérifiées contre les détournements de chemins et les bombes de décompression.</p></li>
-        <li class="card"><h3>Les clés restent secrètes</h3><p>Les clés API sont conservées dans le Gestionnaire d’identifiants Windows, jamais dans les fichiers ou journaux.</p></li>
-        <li class="card"><h3>Filets de sécurité</h3><p>Enregistrement automatique, Corbeille avec restauration et sauvegarde quotidienne de chaque coffre ouvert.</p></li>
+        <li class="card"><h3>Aucun contenu actif</h3><p>Les notes ne peuvent exécuter des scripts ni charger du contenu web. Les importations sont vérifiées pour détecter les détournements de chemins et les bombes de décompression.</p></li>
+        <li class="card"><h3>Les clés restent secrètes</h3><p>Les clés d’API sont conservées dans le Gestionnaire d’informations d’identification de Windows, jamais dans les fichiers ou journaux.</p></li>
+        <li class="card"><h3>Filets de sécurité</h3><p>Enregistrement automatique, corbeille avec restauration et sauvegarde quotidienne de chaque coffre ouvert.</p></li>
       </ul>
       <p class="center"><a class="more" href="docs/privacy-and-security.html">Confidentialité et sécurité en détail</a></p>
     </div>
@@ -291,13 +291,13 @@
             <source srcset="../assets/badges/snap-store-fr-white.svg" media="(prefers-color-scheme: dark)">
             <img src="../assets/badges/snap-store-fr-black.svg" width="182" height="56" alt="Disponible sur le Snap Store">
           </picture></a></p>
-        <p class="fine">Linux:<br><code>sudo snap install zettelapp</code> (Snap Store)<br><code>flatpak install --user ./ZettelApp-Linux-x86_64.flatpak</code> (<a href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.flatpak">.flatpak</a>)<br><code>sudo apt install ./ZettelApp-Linux-amd64.deb</code> (.deb)</p>
+        <p class="fine">Linux :<br><code>sudo snap install zettelapp</code> (Snap Store)<br><code>flatpak install --user ./ZettelApp-Linux-x86_64.flatpak</code> (<a href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.flatpak">.flatpak</a>)<br><code>sudo apt install ./ZettelApp-Linux-amd64.deb</code> (.deb)</p>
         <p class="fine"><a href="https://github.com/DutraIRS/ZettelApp/releases/latest">Toutes les versions, notes de version et sommes de contrôle SHA-256</a></p>
       </div>
       <dl class="specs">
         <dt>Système</dt><dd>Windows 10 (21H2 ou version ultérieure), Windows 11 ou un Linux 64 bits (X11 ou Wayland)</dd>
         <dt>Installation</dt><dd>Pour un seul utilisateur, sans droits d’administrateur. Choisissez la langue de l’installateur au démarrage.</dd>
-        <dt>SmartScreen</dt><dd>Les versions ne sont pas encore signées. Si Windows affiche un avertissement, choisissez <i>Plus d’informations ▸ Exécuter quand même</i>
+        <dt>SmartScreen</dt><dd>Les versions ne sont pas encore signées. Si Windows affiche un avertissement, choisissez <i>Informations complémentaires ▸ Exécuter quand même</i>
           après avoir vérifié la somme de contrôle.</dd>
         <dt>Code source</dt><dd><a href="https://github.com/DutraIRS/ZettelApp">github.com/DutraIRS/ZettelApp</a></dd>
       </dl>

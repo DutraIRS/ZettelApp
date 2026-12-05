@@ -12,13 +12,13 @@ zettelapp-mcp --vault "C:\Users\me\Documents\ZettelApp" [--allow-writes]
 
 Sans `--vault`, il utilise le dernier coffre ouvert dans ZettelApp. Les modifications effectuées via MCP apparaissent dans l’application après quelques secondes.
 
-## Commutateur MCP
+## L’interrupteur MCP
 
-Les clients MCP n’accèdent à vos notes que lorsque **ZettelApp est ouvert et que le commutateur MCP de sa barre d’état est activé**. Le commutateur est **désactivé à chaque démarrage de ZettelApp** : vous décidez à chaque session si les assistants peuvent lire vos notes. Désactivez-le ou fermez ZettelApp : le serveur s’arrête en une seconde environ. Sans ce commutateur, le serveur refuse de démarrer et en indique la raison. Consultez la [référence de l’API MCP](mcp-reference.md) pour le fonctionnement détaillé.
+Les clients MCP n’accèdent à vos notes que lorsque **ZettelApp est ouvert et que l’interrupteur MCP de sa barre d’état est activé**. L’interrupteur est **désactivé à chaque démarrage de ZettelApp** : vous décidez à chaque session si les assistants peuvent lire vos notes. Désactivez-le ou fermez ZettelApp : le serveur s’arrête en une seconde environ. Sans l’interrupteur activé, le serveur refuse de démarrer et en indique la raison. Consultez la [référence de l’API MCP](mcp-reference.md) pour le fonctionnement détaillé.
 
 ## Connecter Claude Desktop
 
-Ouvrez *Outils ▸ Options ▸ Serveur MCP* et cliquez sur **Ajouter à Claude Desktop…**. ZettelApp s’ajoute à `%APPDATA%\Claude\claude_desktop_config.json` (une copie de sauvegarde de l’ancien fichier est conservée). Redémarrez ensuite Claude Desktop. Activez le **commutateur MCP** dans la barre d’état de ZettelApp avant de lancer Claude Desktop ; si vous l’activez plus tard, reconnectez ZettelApp dans Claude Desktop ou redémarrez-le. Pour le faire manuellement, copiez dans le fichier l’extrait affiché sur cette page. Il ressemble à ceci :
+Ouvrez *Outils ▸ Options ▸ Serveur MCP* et cliquez sur **Ajouter à Claude Desktop…**. ZettelApp s’ajoute à `%APPDATA%\Claude\claude_desktop_config.json` (une copie de sauvegarde de l’ancien fichier est conservée). Redémarrez ensuite Claude Desktop. Activez l’**interrupteur MCP** dans la barre d’état de ZettelApp avant de lancer Claude Desktop ; si vous l’activez plus tard, reconnectez ZettelApp dans Claude Desktop ou redémarrez-le. Pour le faire manuellement, copiez dans le fichier l’extrait affiché sur cette page. Il ressemble à ceci :
 
 ```json
 {
@@ -39,7 +39,7 @@ La même page Options indique la commande à copier :
 claude mcp add zettelapp -- "C:\Users\me\AppData\Local\Programs\ZettelApp\zettelapp-mcp.exe" --vault "C:\Users\me\Documents\ZettelApp"
 ```
 
-Les autres clients MCP ont besoin de la même commande et des mêmes arguments. Comme avec Claude Desktop, activez d’abord MCP dans ZettelApp et reconnectez le serveur ensuite (dans Claude Code, `/mcp`).
+Les autres clients MCP ont besoin de la même commande et des mêmes arguments. Comme avec Claude Desktop, activez d’abord MCP dans ZettelApp, et reconnectez le serveur (dans Claude Code, `/mcp`) si vous l’activez après coup.
 
 ## Outils
 
@@ -49,8 +49,8 @@ Les autres clients MCP ont besoin de la même commande et des mêmes arguments. 
 | `get_note` | Texte intégral, tags, lien source, dates, liens typés dans les deux sens, cartes mémoire et plan de la carte mentale d’une note. |
 | `list_tags` | Tous les tags et le nombre de notes associées à chacun. |
 | `get_subgraph` | Notes situées à 1–4 liens d’une note et liens typés entre elles (avec la possibilité de limiter les types). |
-| `suggest_links` | Notes probablement liées à une note mais qui ne le sont pas encore, classées par le [suggesteur Naive Bayes](link-suggestions.md). |
-| `list_link_types` | Types de liens du coffre, par exemple *supports*, *contradicts* et *part of*. |
+| `suggest_links` | Notes probablement liées à une note mais qui ne le sont pas encore, classées par le [moteur de suggestions Naive Bayes](link-suggestions.md). |
+| `list_link_types` | Types de liens du coffre, par exemple *soutient*, *contredit* et *fait partie de*. |
 | `create_note` | *(écriture)* Créer une note. `[[Titre]]` dans le corps renvoie aux notes existantes. |
 | `add_link` | *(écriture)* Ajouter un lien typé entre deux notes. |
 | `list_my_changes` | Les notes et liens proposés par l’assistant, et si vous les avez approuvés ou refusés (proposé avec les outils d’écriture). |
@@ -80,7 +80,7 @@ Le contenu des notes est transmis à l’assistant comme des données, et le ser
 
 ## Dépannage
 
-- **Le client indique que le serveur n’a pas démarré, ou que le commutateur est désactivé.** Ouvrez ZettelApp, activez MCP dans la barre d’état, puis reconnectez le serveur dans votre client.
+- **Le client indique que le serveur n’a pas démarré, ou les appels d’outils signalent que l’interrupteur est désactivé.** Ouvrez ZettelApp, activez MCP dans la barre d’état, puis reconnectez le serveur dans votre client.
 - **Le serveur ne démarre toujours pas.** Vérifiez le chemin de `zettelapp-mcp.exe`. Exécutez vous-même la commande dans un terminal : la cause de l’erreur (par exemple « No ZettelApp vault found ») s’affiche sur la sortie d’erreur standard.
 - **Les outils d’écriture sont absents.** Cochez l’option, ajoutez `--allow-writes`, puis redémarrez le client.
 - **Les notes de l’assistant n’apparaissent pas.** Elles attendent votre approbation sur la page Activité (*À approuver*), ou décochez *Retenir leurs modifications jusqu’à mon approbation*.

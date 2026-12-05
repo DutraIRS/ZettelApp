@@ -1,8 +1,8 @@
 # Suggestions de liens
 
-Pendant que vous écrivez, le panneau **Suggestions de liens** répertorie les notes qui pourraient être liées à celle que
+Pendant que vous écrivez, le panneau **Liens suggérés** répertorie les notes qui pourraient être liées à celle que
 vous modifiez. Cliquez sur **Lier** pour les relier (la flèche voisine permet de choisir le type de lien) ou sur **✕** pour
-rejeter une suggestion. Ces deux actions aident le modèle à apprendre. Survolez une suggestion pour comprendre *pourquoi*
+ignorer une suggestion. Ces deux actions aident le modèle à apprendre. Survolez une suggestion pour comprendre *pourquoi*
 elle a été proposée.
 
 Les suggestions sont actualisées en arrière-plan environ une seconde après la fin de votre saisie, sans faire attendre
@@ -20,8 +20,8 @@ similarité et combine les indices en une probabilité.
 |---|---|
 | **Similarité sémantique (LSA)** | Similarité cosinus dans un espace sémantique latent : SVD tronquée de la matrice TF-IDF (SVD randomisée, jusqu’à 64 dimensions). Des notes au vocabulaire apparenté sont proches même si elles partagent peu de mots exacts. |
 | **Mots-clés communs (cosinus TF-IDF)** | Similarité cosinus des vecteurs TF-IDF (fréquence des termes sous-linéaire, fréquence inverse des documents lissée). Les titres comptent double ; les tags sont inclus. |
-| **Similarité des titres (Levenshtein)** | 1 − distance d’édition ÷ longueur du titre le plus long. |
-| **Similarité des titres (Jaro-Winkler)** | Similarité Jaro-Winkler des titres, qui favorise un début commun. |
+| **Similarité du titre (Levenshtein)** | 1 − distance d’édition ÷ longueur du titre le plus long. |
+| **Similarité du titre (Jaro-Winkler)** | Similarité Jaro-Winkler des titres, qui favorise un début commun. |
 | **Similarité du texte (Levenshtein)** | Distance d’édition normalisée entre les 400 premiers caractères des deux textes. |
 | **Tags communs (Jaccard)** | Nombre de tags communs ÷ nombre total de tags. |
 | **Titre mentionné dans le texte** | 1 si le titre de l’une des notes apparaît comme mot entier dans le texte de l’autre, sinon 0. |
@@ -29,7 +29,7 @@ similarité et combine les indices en une probabilité.
 
 Le texte est converti en minuscules, les accents sont neutralisés (ainsi *informação* correspond à *informacao*), la
 syntaxe Markdown est supprimée et les mots vides fréquents en anglais, portugais et espagnol sont ignorés. Les distances
-d’édition utilisent [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) ; en son absence, un algorithme binaire parallèle
+d’édition utilisent [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) ; en son absence, un algorithme bit-parallèle
 en Python pur produit les mêmes résultats.
 
 ### Des caractéristiques à une probabilité
@@ -50,7 +50,7 @@ pondérée des indices.
 - **exemples positifs** : chaque paire de notes liées, ainsi que les suggestions acceptées (jusqu’à 600 paires échantillonnées
 dans les très grands coffres) ;
 - **exemples négatifs** : paires aléatoires de notes non liées, à raison de trois par exemple positif, ainsi que toutes les
-suggestions **rejetées**, comptées double.
+suggestions **ignorées**, comptées double.
 
 **Un a priori opérationnel dès le premier jour.** Avant de disposer de données, chaque tranche commence avec des
 *pseudo-comptages* de Dirichlet (10 par caractéristique et classe par défaut). Ils encodent une hypothèse faible : pour
@@ -77,7 +77,7 @@ pas être calculée, elle ne contribue pas au résultat ; c’est le traitement 
 
 La comparaison de longs textes par distance de Levenshtein est l’étape la plus lente ; le classement se fait donc en deux étapes.
 Toutes les notes candidates sont d’abord évaluées sans la caractéristique de similarité du texte ; seules les 150 meilleures
-reçoivent ensuite le score complet. Les notes déjà liées à la note courante et les paires rejetées ne sont jamais suggérées.
+reçoivent ensuite le score complet. Les notes déjà liées à la note courante et les paires ignorées ne sont jamais suggérées.
 
 ## Lire l’infobulle « pourquoi »
 
@@ -94,13 +94,13 @@ suggestion à 15–30 % peut donc être bonne. Le classement est l’élément l
 
 | Option | Valeur par défaut | Effet |
 |---|---|---|
-| Suggérer des liens pendant la saisie | activé | Désactive complètement les suggestions du panneau. |
+| Suggérer des liens pendant que j’écris | activé | Désactive complètement les suggestions du panneau. |
 | Caractéristiques | les huit | Décochez les caractéristiques que vous ne souhaitez pas prendre en compte. |
-| Afficher au maximum | 8 | Nombre de suggestions affichées. |
+| Afficher au plus | 8 | Nombre de suggestions affichées. |
 | Correspondance minimale | 10 % | Masque les suggestions dont la probabilité est inférieure. |
-| Force de l’a priori | 10 | Nombre de pseudo-observations qui définissent l’a priori. Une valeur élevée lui fait davantage confiance plus longtemps ; une valeur basse permet au modèle de s’adapter plus rapidement à vos liens. |
+| Force de l’a priori | 10 | Nombre de pseudo-observations sur lesquelles repose l’a priori. Plus la valeur est élevée, plus l’a priori pèse longtemps ; plus elle est basse, plus le modèle s’adapte vite à vos liens. |
 
-- **Modèle details…** indique le nombre de paires liées et non liées utilisées pour l’entraînement ainsi que la capacité informative de
+- **Détails du modèle…** indique le nombre de paires liées et non liées utilisées pour l’entraînement ainsi que la capacité informative de
 chaque caractéristique (divergence symétrique de Kullback–Leibler entre ses distributions pour les paires liées et non liées).
-- **Oublier les suggestions ignorées** efface vos rejets : ces paires pourront être proposées à nouveau et ne compteront plus comme
+- **Oublier les suggestions ignorées** les remet en jeu : ces paires pourront être proposées à nouveau et ne compteront plus comme
 exemples négatifs.

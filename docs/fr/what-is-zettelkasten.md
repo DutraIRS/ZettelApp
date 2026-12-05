@@ -33,7 +33,7 @@ Ahrens décrit trois types de notes, chacune ayant une durée de vie différente
 |---|---|---|
 | **Notes éphémères** | Rappels rapides d’une pensée, saisis n’importe où. | Traitez-les dans les jours qui suivent, puis supprimez-les. |
 | **Notes de lecture** | Notes courtes sur une source, rédigées avec vos propres mots et accompagnées de la référence. | Gardez-les avec la source (par exemple, liées à son entrée Zotero). |
-| **Notes permanentes** | Notes autonomes contenant vos idées, écrites pour votre futur vous et intégrées au réseau. | Elles constituent le Zettelkasten. Rédigez-les soigneusement et reliez-les. |
+| **Notes permanentes** | Notes autonomes contenant vos idées, écrites pour vous-même à l’avenir et intégrées au réseau. | Elles constituent le Zettelkasten. Rédigez-les soigneusement et reliez-les. |
 
 ## Pièges fréquents
 
@@ -47,11 +47,11 @@ Ahrens décrit trois types de notes, chacune ayant une durée de vie différente
 
 | Principe | Dans ZettelApp |
 |---|---|
-| Identifiants uniques et permanents | Chaque note reçoit automatiquement un identifiant horodaté (par exemple `20261027153012`). Reliez-la par titre ou identifiant : les [liens wiki](notes-and-links.md#wiki-links) restent valides même si le titre change. |
+| Identifiants uniques et permanents | Chaque note reçoit automatiquement un identifiant horodaté (par exemple `20261027153012`). Reliez-la par titre ou identifiant : les [liens wiki](notes-and-links.md#liens-wiki) restent valides même si le titre change. |
 | Notes atomiques | Création rapide (Ctrl+N), enregistrement automatique et notes courtes faciles à prévisualiser. |
-| Justifier les liens | [Liens typés](notes-and-links.md#typed-links) : `supports:: [[…]]`, *contredit*, *étend*, *exemple de*, *fait partie de*, *cite*, ou vos propres types. Les types orientés se lisent naturellement dans les deux sens (*Soutenu par*). |
-| Ne manquer aucune connexion | Les [suggestions de liens](link-suggestions.md) comparent chaque note à votre coffre et apprennent de vos acceptations et rejets. Les **rétroliens** indiquent quelles notes pointent vers une note. |
-| Laisser la structure émerger | Le [graphe](graph-and-insights.md) : un **graphe local** autour de chaque note et des **clusters** qui révèlent des sujets que vous n’aviez pas classés. *Insights* répertorie les **notes sans lien** à traiter. |
+| Justifier les liens | [Liens typés](notes-and-links.md#liens-types) : `supports:: [[…]]`, *contredit*, *étend*, *exemple de*, *fait partie de*, *cite*, ou vos propres types. Les types orientés se lisent naturellement dans les deux sens (*Soutenu par*). |
+| Ne manquer aucune connexion | Les [suggestions de liens](link-suggestions.md) comparent chaque note à votre coffre et apprennent de ce que vous acceptez et ignorez. Les **rétroliens** indiquent quelles notes pointent vers une note. |
+| Laisser la structure émerger | Le [graphe](graph-and-insights.md) : un **graphe local** autour de chaque note et des **clusters** qui révèlent des sujets que vous n’aviez pas classés. *Insights* répertorie les **notes non liées** à traiter. |
 | Notes de structure | Cartes mentales dans les notes, liées aux notes qu’elles organisent, et liens *fait partie de*. |
 | Notes de lecture | L’intégration [Zotero](zotero.md) crée des notes de lecture liées à l’élément et à son PDF. |
 | Réviser et faire ressurgir | [Cartes mémoire, répétition espacée et quiz](review-and-anki.md) créés à partir de vos notes ou synchronisés avec Anki. |
