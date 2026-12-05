@@ -2,17 +2,24 @@
 Windows, in ~/.config/ZettelApp/ZettelApp.conf ($XDG_CONFIG_HOME) on Linux.
 
 Only QtCore is used here, so the MCP server (which has no GUI) can read the
-same preferences as the desktop app. Secrets such as API keys never go here:
-they live in Windows Credential Manager or the Secret Service (see
-zettelapp.core.secrets).
+same preferences as the desktop app. Where Qt is absent (the Android app runs the
+core without it) the same keys live in a JSON file in the app's private data folder.
+Secrets such as API keys never go here: they live in Windows Credential Manager,
+the Secret Service or the Android Keystore (see zettelapp.core.secrets).
 """
 
 from __future__ import annotations
 
+import json
 import os
+import threading
+from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QSettings
+try:
+    from PySide6.QtCore import QSettings
+except ImportError:  # Android: the core runs without Qt
+    QSettings = None
 
 from zettelapp import APP_NAME, ORG_NAME
 
@@ -128,8 +135,58 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
-def store() -> QSettings:
+class JsonSettings:
+    """The part of QSettings the app uses, kept in a JSON file (for a core without Qt).
+
+    Every write replaces the file whole (a temporary file, then a rename), so a crash or
+    a killed app leaves the old preferences or the new ones, never half of each.
+    """
+
+    _lock = threading.Lock()
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def _read(self) -> dict[str, Any]:
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def value(self, key: str, default: Any = None) -> Any:
+        return self._read().get(key, default)
+
+    def contains(self, key: str) -> bool:
+        return key in self._read()
+
+    def setValue(self, key: str, value: Any) -> None:  # noqa: N802 - QSettings' name
+        self._change(lambda data: data.__setitem__(key, value))
+
+    def remove(self, key: str) -> None:
+        self._change(lambda data: data.pop(key, None))
+
+    def sync(self) -> None:
+        pass  # every change is already on disk
+
+    def _change(self, edit) -> None:
+        with self._lock:
+            data = self._read()
+            edit(data)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_name(self.path.name + ".tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            os.replace(tmp, self.path)
+
+
+def store() -> QSettings | JsonSettings:
     override = os.environ.get("ZETTELAPP_SETTINGS_FILE")  # used by tests and screenshot tooling
+    if QSettings is None:
+        if override:
+            return JsonSettings(Path(override).with_suffix(".json"))
+        from zettelapp.paths import local_data_dir
+
+        return JsonSettings(local_data_dir() / "settings.json")
     if override:
         return QSettings(override, QSettings.Format.IniFormat)
     return QSettings(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, ORG_NAME, APP_NAME)
