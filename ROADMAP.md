@@ -171,6 +171,8 @@ device through [Chaquopy](https://chaquo.com/chaquopy/), with the lessons of
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
   and kotlinx.serialization, every `.so` checked for 16 KB alignment, a pass on an arm64 phone, the
   APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).
+  The website's Google Play button is ready, kept out of the site: once the listing is live, set
+  `GOOGLE_PLAY_LISTED` in `tools/website.py` and rebuild the site.
 
 <!-- from review-fixes, to place -->
 ## 10. Code structure (from the 24 November 2026 review)

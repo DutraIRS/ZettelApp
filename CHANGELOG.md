@@ -64,6 +64,9 @@ All notable changes to ZettelApp are documented here. The format follows
   here that hadn't been synced yet, the round says so and the note appears under *Activity ▸
   Conflicts*, compared with your version: *Keep Mine* puts yours back everywhere, *Keep Theirs*
   leaves it.
+- **A Google Play button on the website** (all 11 languages), shown to Android visitors in place
+  of the desktop downloads. It stays out of the site until the app is listed: then set
+  `GOOGLE_PLAY_LISTED` in `tools/website.py` and rebuild.
 
 ### Changed
 
