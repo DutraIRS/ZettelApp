@@ -165,7 +165,7 @@ def clustering(adj: dict[str, set[str]]) -> tuple[float, float]:
     """The average local clustering coefficient (over notes with two or more neighbours) and the
     transitivity (the share of connected triples that close into a triangle)."""
     local, triangles, triples = [], 0, 0
-    for v, nbs in adj.items():
+    for nbs in adj.values():
         k = len(nbs)
         if k < 2:
             continue
