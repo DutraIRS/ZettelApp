@@ -422,6 +422,7 @@ class MainWindow(QMainWindow):
         )
         e.addSeparator()
         self._action(e, "&Duplicate Note", self.duplicate_current, "Ctrl+D", "copy")
+        self._action(e, "Note &History…", self.show_note_history, None, "history")
         self._action(e, "&Move Note to Trash", self.trash_current, "Ctrl+Delete", "delete")
 
         v = bar.addMenu(_("&View"))
@@ -1034,6 +1035,27 @@ class MainWindow(QMainWindow):
     def trash_current(self) -> None:
         if ids := self._targets():
             self.trash_notes(ids)
+
+    def show_note_history(self) -> None:
+        """The open note's versions, to compare them and put one back."""
+        from zettelapp.ui.history_dialog import NoteHistoryDialog
+
+        note_id = self.current_note_id()
+        if self.vault is None or not note_id:
+            return
+        self.editor.flush()  # the text on screen is the newest version
+        dialog = NoteHistoryDialog(self, self.vault, note_id)
+        run_dialog(dialog)
+        if not dialog.restored:
+            return
+        self.editor.load(self.vault.get_note(note_id))
+        self.editor.body.set_titles(list(self.vault.titles().values()))
+        self.list.refresh()
+        self.list.refresh_tags()
+        self.suggestions.invalidate()
+        self.graph.invalidate()
+        self._refresh_side()
+        self.statusBar().showMessage(_("Restored an earlier version."), 5000)
 
     def duplicate_current(self) -> None:
         if ids := self._targets():

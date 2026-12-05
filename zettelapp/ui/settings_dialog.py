@@ -1461,6 +1461,42 @@ class OptionsDialog(QDialog):
         row.addStretch(1)
         lay.addLayout(row)
 
+        lay.addSpacing(12)
+        lay.addWidget(label(_("History"), "section"))
+        lay.addWidget(
+            label(
+                _(
+                    "Every change to your notes is kept in the vault: every version for 30 days, "
+                    "then the first of each day, and past a year the first of each week. Deleting "
+                    "a note for good, from the trash, deletes its history too. Edit ▸ Note History… "
+                    "shows a note's versions."
+                ),
+                "caption",
+                wrap=True,
+            )
+        )
+        clear = QPushButton(_("Clear History…"))
+        clear.setEnabled(self.window.vault is not None)
+        clear.clicked.connect(self._clear_history)
+        row = QHBoxLayout()
+        row.addWidget(clear)
+        row.addStretch(1)
+        lay.addLayout(row)
+
+    def _clear_history(self) -> None:
+        vault = self.window.vault
+        if vault is None:
+            return
+        answer = QMessageBox.question(
+            self,
+            _("Clear History…").rstrip("…"),
+            _("Forget the history of every note in this vault? This can't be undone."),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        vault.clear_history()
+        self.window.statusBar().showMessage(_("History cleared."), 5000)
+
     # --- apply --------------------------------------------------------------
 
     def apply(self) -> bool:

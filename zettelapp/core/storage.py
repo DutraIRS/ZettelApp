@@ -1868,6 +1868,45 @@ class Vault:
             for r in rows
         ]
 
+    def note_versions(self, note_id: str) -> list[tuple[Change, dict]]:
+        """A note's versions, newest first: each change to it, with the note as that change
+        left it (the next change's *before*, or the note as it is now)."""
+        rows = [
+            c
+            for c in self.changes(note_id, limit=1_000_000)
+            if c.target == note_id and c.status == "applied" and c.action != "note.purge"
+        ]
+        state = self._note_snapshot(note_id)
+        if state is None:
+            return []
+        versions = []
+        for change in rows:  # newest first: each one's state is the one after it
+            versions.append((change, state))
+            if change.before is None:
+                break  # the creation: nothing came before it
+            state = change.before
+        return versions
+
+    def restore_version(self, note_id: str, change_id: int) -> Note:
+        """Put a note back as the change *change_id* left it: title, text, source, picture,
+        mind map and tags. Whether it is in the trash, and its alarm, stay as they are now.
+        The restore is itself a change: the text it replaces stays in the history."""
+        state = next((s for c, s in self.note_versions(note_id) if c.id == change_id), None)
+        note = self.get_note(note_id)
+        if state is None or note is None:
+            raise VaultError(_("That version of the note is no longer in its history."))
+        try:
+            mindmap = json.loads(state["mindmap"]) if state.get("mindmap") else None
+        except (TypeError, ValueError):
+            mindmap = note.mindmap
+        note.title, note.body = state.get("title", ""), state.get("body", "")
+        note.url, note.image, note.mindmap = state.get("url", ""), state.get("image", ""), mindmap
+        note.tags = list(state.get("tags", []))
+        self.end_editing_session()  # a row of its own, never folded into the typing around it
+        self.save_note(note, manual_tags=state.get("manual", []))
+        self.end_editing_session()
+        return note
+
     def prune_history(self, now: datetime | None = None) -> int:
         """Thin the journal: every version of the last HISTORY_ALL_DAYS days, then the first
         of each day, and past HISTORY_DAILY_DAYS the first of each week. Thinning merges

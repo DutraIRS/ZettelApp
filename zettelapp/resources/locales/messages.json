@@ -646,7 +646,7 @@
  "AI agent": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:43"
+   "zettelapp/ui/history_dialog.py:45"
   ]
  },
  "AI assistant": {
@@ -780,7 +780,7 @@
  "Another device": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:45"
+   "zettelapp/ui/history_dialog.py:47"
   ]
  },
  "Answer": {
@@ -1664,7 +1664,7 @@
  "Current version": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:104"
+   "zettelapp/ui/history_dialog.py:109"
   ]
  },
  "D&onate (Ko-fi)…": {
@@ -2625,7 +2625,7 @@
  "History of “{title}”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:91"
+   "zettelapp/ui/history_dialog.py:94"
   ]
  },
  "Hollow diamond": {
@@ -2741,7 +2741,7 @@
  "Import of {name}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:47"
+   "zettelapp/ui/history_dialog.py:49"
   ]
  },
  "Imported {items}.": {
@@ -3497,7 +3497,7 @@
  "Moved to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:33"
+   "zettelapp/ui/history_dialog.py:35"
   ]
  },
  "Multiple choice": {
@@ -3861,13 +3861,13 @@
  "Note created": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:31"
+   "zettelapp/ui/history_dialog.py:33"
   ]
  },
  "Note edited": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:32"
+   "zettelapp/ui/history_dialog.py:34"
   ]
  },
  "Note picture (shown in the graph). Right-click to remove.": {
@@ -4355,7 +4355,7 @@
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:172"
+   "zettelapp/ui/history_dialog.py:184"
   ]
  },
  "Q&A": {
@@ -4674,9 +4674,9 @@
  "Restore This Version": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:123",
-   "zettelapp/ui/history_dialog.py:171",
-   "zettelapp/ui/history_dialog.py:182"
+   "zettelapp/ui/history_dialog.py:129",
+   "zettelapp/ui/history_dialog.py:183",
+   "zettelapp/ui/history_dialog.py:194"
   ]
  },
  "Restore {n} note": {
@@ -4694,7 +4694,7 @@
  "Restored from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:34"
+   "zettelapp/ui/history_dialog.py:36"
   ]
  },
  "Resume the adventure where you left it": {
@@ -5424,7 +5424,7 @@
  "Tags added: {tags}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:150"
+   "zettelapp/ui/history_dialog.py:159"
   ]
  },
  "Tags gather notes": {
@@ -5454,7 +5454,7 @@
  "Tags removed: {tags}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:152"
+   "zettelapp/ui/history_dialog.py:161"
   ]
  },
  "Test connection": {
@@ -5486,7 +5486,7 @@
  "Text unchanged.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:158"
+   "zettelapp/ui/history_dialog.py:167"
   ]
  },
  "That is the end of the tour. Happy writing!": {
@@ -5867,7 +5867,7 @@
  "The source link, picture or mind map changed too.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:154"
+   "zettelapp/ui/history_dialog.py:163"
   ]
  },
  "The space under each paragraph, as a share of the text size": {
@@ -6006,7 +6006,7 @@
  "This note has no history yet.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:117"
+   "zettelapp/ui/history_dialog.py:123"
   ]
  },
  "This note has no links yet. Link it to other notes first.": {
@@ -6099,7 +6099,7 @@
  "Title: {old} → {new}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:148"
+   "zettelapp/ui/history_dialog.py:157"
   ]
  },
  "To": {
@@ -6337,7 +6337,7 @@
  "Versions": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:99"
+   "zettelapp/ui/history_dialog.py:102"
   ]
  },
  "Watch the selected note's influence spread through the network (the note open in the editor if none is selected)": {
@@ -6379,7 +6379,7 @@
  "What this change did": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:110"
+   "zettelapp/ui/history_dialog.py:116"
   ]
  },
  "What to export": {
@@ -6493,7 +6493,7 @@
  "You": {
   "plural": null,
   "where": [
-   "zettelapp/ui/history_dialog.py:41"
+   "zettelapp/ui/history_dialog.py:43"
   ]
  },
  "You can start the adventure any time from Help ▸ {title}.": {

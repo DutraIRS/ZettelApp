@@ -77,7 +77,11 @@ def _restore(vault, a, b):
 
 
 # What a scenario needs in place first (outside the change it is measured on).
-PREPARE = {"restore_note": lambda v, a, b: v.trash_note(a.id)}
+PREPARE = {"restore_note": lambda v, a, b: v.trash_note(a.id), "restore_version": _edit}
+
+
+def _restore_version(vault, a, b):
+    vault.restore_version(a.id, vault.note_versions(a.id)[-1][0].id)  # back to as created
 
 
 def _mindmap(vault, a, b):
@@ -97,6 +101,7 @@ JOURNALED = {
     "purge_note": _purge,
     "empty_trash": _empty_trash,
     "notes_from_mindmap": _mindmap,
+    "restore_version": _restore_version,
     "add_link": lambda v, a, b: v.add_link(a.id, b.id, "cites"),
     "remove_link": lambda v, a, b: v.remove_link(a.id, b.id),
     "change_link_type": lambda v, a, b: v.change_link_type(a.id, b.id, "related", "cites"),
@@ -138,7 +143,7 @@ READERS = {
     "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts",
     "cards_for", "cards_for_notes", "changes", "count_notes", "due_alarms", "due_cards",
     "feedback", "get_meta", "get_note", "link_type_map", "link_types", "links_from", "links_to",
-    "manual_tags", "neighbors", "note_exists", "notes_by_ids", "notes_by_tag", "notes_with_tags",
+    "manual_tags", "neighbors", "note_exists", "note_versions", "notes_by_ids", "notes_by_tag", "notes_with_tags",
     "pending_alarm_count", "resolve_title", "review_state", "search", "tag_filter_counts",
     "tag_graph", "tag_relationships", "titles",
 }  # fmt: skip
