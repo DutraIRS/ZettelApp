@@ -4,7 +4,8 @@
     python tools/i18n.py check     report missing, stale and broken translations
 
 messages.json lists every string passed to _(), N_() and n_() (with its plural form and
-where it is used); it is what translators work from. Each <code>.json catalog maps the
+where it is used), and to tr() and trn() in the Android app's Kotlin code, which reads the
+same catalogs; it is what translators work from. Each <code>.json catalog maps the
 English text to its translation, or to a list of plural forms for n_() strings (one form
 for zh_CN/ja/ko, two for most languages, three for Russian, six for Arabic).
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -24,6 +26,35 @@ from zettelapp.i18n import placeholders  # noqa: E402
 LOCALES = ROOT / "zettelapp" / "resources" / "locales"
 TEMPLATE = LOCALES / "messages.json"
 PLURAL_FORMS = {"zh_CN": 1, "ja": 1, "ko": 1, "ru": 3, "ar": 6}
+ANDROID_SOURCES = ROOT / "android" / "app" / "src" / "main" / "java"
+
+_KOTLIN_STRING = r'"((?:[^"\\\n]|\\.)*)"'
+_KOTLIN_TR = re.compile(r"\btr\(\s*" + _KOTLIN_STRING)
+_KOTLIN_TRN = re.compile(r"\btrn\(\s*" + _KOTLIN_STRING + r"\s*,\s*" + _KOTLIN_STRING)
+_KOTLIN_ESCAPES = {"n": "\n", "t": "\t", '"': '"', "'": "'", "\\": "\\", "$": "$"}
+
+
+def _kotlin_text(literal: str) -> str:
+    return re.sub(r"\\(.)", lambda m: _KOTLIN_ESCAPES.get(m.group(1), m.group(0)), literal)
+
+
+def _extract_kotlin(messages: dict[str, dict]) -> None:
+    """tr("English") and trn("one", "many", n) calls of the Android app (core/Tr.kt)."""
+    for path in sorted(ANDROID_SOURCES.rglob("*.kt")):
+        rel = path.relative_to(ROOT).as_posix()
+        source = path.read_text(encoding="utf-8")
+        for pattern in (_KOTLIN_TRN, _KOTLIN_TR):
+            for match in pattern.finditer(source):
+                text = _kotlin_text(match.group(1))
+                if not text:
+                    continue
+                line = source.count("\n", 0, match.start()) + 1
+                entry = messages.setdefault(text, {"plural": None, "where": []})
+                if pattern is _KOTLIN_TRN:
+                    entry["plural"] = _kotlin_text(match.group(2))
+                where = f"{rel}:{line}"
+                if where not in entry["where"]:
+                    entry["where"].append(where)
 
 
 def extract() -> dict[str, dict]:
@@ -58,6 +89,7 @@ def extract() -> dict[str, dict]:
             else:
                 continue
             entry["where"].append(f"{rel}:{node.lineno}")
+    _extract_kotlin(messages)
     return dict(sorted(messages.items(), key=lambda kv: kv[0].casefold()))
 
 
