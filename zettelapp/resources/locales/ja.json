@@ -103,6 +103,7 @@
  "Alarm": "アラーム",
  "Alarm {when}": "アラーム {when}",
  "Alarm: {title}": "アラーム: {title}",
+ "All": "すべて",
  "All around you, the shelves begin to whisper the names of notes…": "あなたの周りで、書棚がノートの名前をささやき始めます…",
  "All notes": "すべてのノート",
  "All tags": "すべてのタグ",
@@ -269,7 +270,6 @@
  "Depth ": "深さ ",
  "Desktop integration": "デスクトップ統合",
  "Details were written to the log in {folder}.": "詳細は {folder} のログに書き込まれました。",
- "Diamond": "ひし形",
  "Directed: reads differently from each side": "有向: 見る側によって意味が変わります",
  "Dismiss": "非表示",
  "Dismissed suggestions will be suggested again and stop counting as negative examples. Continue?": "却下した提案が再び表示されるようになり、負例として数えられなくなります。続行しますか？",
@@ -332,6 +332,7 @@
  "Features used by the Naive Bayes classifier": "ナイーブベイズ分類器が使う特徴",
  "File not found: {path}": "ファイルが見つかりません: {path}",
  "Files": "ファイル",
+ "Filled diamond": "塗りつぶし菱形",
  "Filled triangle": "塗りつぶし三角",
  "Filter by tag": "タグで絞り込み",
  "Find in graph": "グラフ内を検索",
@@ -378,6 +379,8 @@
  "Heading": "見出し",
  "Help": "ヘルプ",
  "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue hides in a corner of this app. Will you help?”": "彼のフクロウ、クィルが机に舞い降ります。「彼を見つけられるのはキツネの鼻だけ。手がかりはこのアプリの隅々に隠れています。手伝ってくれますか?」",
+ "Hollow diamond": "白抜き菱形",
+ "Hollow triangle": "白抜き三角",
  "How informative each feature is (symmetric KL divergence):": "各特徴の情報量 (対称 KL ダイバージェンス):",
  "How many links away from the current note to include": "現在のノートから何リンク先まで含めるか",
  "How many of the most relevant notes to send with the question": "質問と一緒に送る関連性の高いノートの数",
@@ -433,6 +436,7 @@
  "Left out {n} link: a mind map holds at most {limit} ideas.": [
   "{n} 件のリンクを除外しました。マインドマップに含められるアイデアは最大 {limit} 個です。"
  ],
+ "Let a note belong to every group it matches: both clusters when it sits between two, and all of its tags' groups. Colour and place still follow its main one.": "一致するすべてのグループにノートを属させます:2つのクラスタの間にあるなら両方に、タグのグループすべてにも属します。色と位置は依然として主グループに従います。",
  "Let AI agents use ZettelApp through MCP": "AI エージェントに MCP 経由で ZettelApp の利用を許可する",
  "Let the title state the idea, like the title of this note. When a note grows a second idea, split it: press **Ctrl+N** for a new note, move the text there and link the two.": "タイトルは、このノートのように、アイデアをそのまま表すものにします。ノートに 2 つ目のアイデアが生まれたら分割しましょう。**Ctrl+N** で新しいノートを作成し、テキストを移して 2 つをリンクします。",
  "Lets the search box (Ctrl+F) also find notes by what they mean, even when they share no words with your search. A language model does this on your computer and your notes never leave it. The model is a one-time download from Hugging Face.": "検索ボックス (Ctrl+F) で、検索語と同じ言葉がなくても意味からノートを見つけられるようになります。処理はお使いのコンピューター上の言語モデルが行い、ノートが外部に送られることはありません。モデルは Hugging Face から一度だけダウンロードします。",
@@ -565,7 +569,6 @@
  "Nothing": "なし",
  "Nothing to review": "復習するものがありません",
  "Nothing to show yet": "まだ表示するものがありません",
- "Number of clusters. Auto picks k with the best silhouette score.": "クラスターの数。自動ではシルエットスコアが最も良い k を選びます。",
  "of {n} flashcard": [
   "{n} 枚中"
  ],
@@ -583,6 +586,7 @@
  "Open": "開く",
  "Open &Recent": "最近使ったファイル(&R)",
  "Open a note's Mind map tab and add an idea.": "ノートの「マインドマップ」タブを開き、アイデアを追加します。",
+ "Open a vault to manage its tag ontology.": "ボルトを開くと、そのタグオントロジーを管理できます。",
  "Open arrow": "開いた矢印",
  "Open backups folder": "バックアップフォルダーを開く",
  "Open in Zotero": "Zotero で開く",
@@ -599,6 +603,7 @@
  "Organize tags with parent, synonym, and related-concept relationships.": "親子・同義語・関連概念の関係でタグを整理します。",
  "Other / untagged ({n})": "その他 / タグなし ({n})",
  "Outgoing links": "発リンク",
+ "Overlapping groups": "重なるグループ",
  "Parent of": "親",
  "Parent → child": "親 → 子",
  "Part of": "の一部",
@@ -1033,7 +1038,6 @@
  "Open a note to see its local graph": "ローカルグラフを見るにはノートを開いてください",
  "Show": "表示",
  "Show the note open in the editor and the notes a few links away. To centre on another note, right-click it and choose Show local graph.": "エディターで開いているノートと、そこから数リンク以内のノートを表示します。別のノートを中心にするには、そのノートを右クリックして「ローカルグラフを表示」を選びます。",
- "Show the notes with this tag": "このタグの付いたノートを表示する",
  "Tags in the graph": "グラフのタグ",
  "The linked note gets the same link seen from its side (discussed_by::[[A]] for discusses::[[B]]), and loses it again when you delete the link.": "リンク先のノートにも、その側から見た同じリンクが書き込まれ（discusses::[[B]] に対して discussed_by::[[A]]）、リンクを削除すると再び取り除かれます。",
  "The local graph is centred on the note open in the editor": "ローカルグラフはエディターで開いているノートを中心にしています",
@@ -1142,5 +1146,29 @@
  "A little": "わずか",
  "Not reached yet": "まだ届いていない",
  "The influence moves one link further at each step, then starts again.": "影響は 1 ステップごとに 1 リンク先へ進み、最後まで行くと最初から繰り返します。",
- "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": "リスタート付きランダムウォーク：影響はリンクでつながるノート同士の類似度（LSA 埋め込み）に比例してリンクを流れ、一部は起点に戻ります。"
+ "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": "リスタート付きランダムウォーク：影響はリンクでつながるノート同士の類似度（LSA 埋め込み）に比例してリンクを流れ、一部は起点に戻ります。",
+ "Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created.": "既にあるリンクを追加しても、既定では何も起きません。同じメモ・同じ種類・同じ方向です。繰り返しのリンクを作成できるようにするにはチェックしてください。",
+ "Allow the same link more than once": "同じリンクを複数回許可",
+ "Choose the folder your devices keep synchronised": "デバイス間で同期しているフォルダーを選択",
+ "Every idea in this mind map already has a note.": "このマインドマップのアイデアにはすべてメモがあります。",
+ "Hide a note when any of its tags is hidden": "タグのいずれかが隠れたらメモを隠す",
+ "High contrast": "ハイコントラスト",
+ "Looking for the local server…": "ローカルサーバーを探しています…",
+ "Number of clusters. Auto picks k with the best silhouette score. It only applies when colouring by clusters.": "クラスタ数。Auto はシルエット得点が最良の k を選びます。クラスタで色分けするときにだけ働きます。",
+ "Show the notes with this tag. By default, unticking hides every note that has the tag even when it has other tags still ticked; the checkbox below switches to hiding a note only when all of its tags are unticked.": "このタグのメモを表示します。既定では、チェックを外すとそのタグを持つすべてのメモが隠れます（他のタグが表示中でも）。下のチェックボックスで、すべてのタグのチェックが外れたときだけ隠すように切り替えられます。",
+ "Sync with a Synced &Folder…": "同期フォルダーと同期(&F)…",
+ "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).": "同期しました。{exported} 件のメモを送り、{imported} 件を受け取りました（他の {peers} 台のデバイスを検出）。",
+ "Tag filter rule": "タグ絞り込みの規則",
+ "Tags related as synonyms or as child and parent share a group.": "同義語、または親子として関係づけられたタグは同じグループになります。",
+ "The local server answered but has no models installed.": "ローカルサーバーは応答しましたが、モデルがインストールされていません。",
+ "The local server isn't reachable. Start it and press Refresh list; until then pick a model by hand or type one.": "ローカルサーバーに接続できません。起動して「一覧を更新」を押してください。それまでの間はモデルを手動で選ぶか入力してください。",
+ "This note has no mind map. Add ideas first.": "このメモにはマインドマップがありません。先にアイデアを追加してください。",
+ "Ticked: unticking one tag hides every note that has it, even when other tags of the note are still shown. Unticked: a note only leaves the graph when all of its tags are unticked.": "オン: 1 つのタグのチェックを外すと、そのタグを持つすべてのメモが隠れます（メモの他のタグが表示中でも）。オフ: すべてのタグのチェックが外れたときだけ、メモがグラフから消えます。",
+ "{n} model installed.": [
+  "{n} 個のモデルがインストールされています。"
+ ],
+ "{n} note created from the mind map.": [
+  "マインドマップから {n} 件のメモを作成しました。"
+ ],
+ "To notes: create a note for every idea without one, linked to its parent": "メモに変換: メモのない各アイデアにメモを作成し、親のメモとリンクします"
 }

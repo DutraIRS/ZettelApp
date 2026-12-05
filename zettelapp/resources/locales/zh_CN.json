@@ -103,6 +103,7 @@
  "Alarm": "闹钟",
  "Alarm {when}": "闹钟 {when}",
  "Alarm: {title}": "闹钟:{title}",
+ "All": "全部",
  "All around you, the shelves begin to whisper the names of notes…": "你周围的书架开始低声呼唤笔记的名字……",
  "All notes": "所有笔记",
  "All tags": "所有标签",
@@ -269,7 +270,6 @@
  "Depth ": "深度 ",
  "Desktop integration": "桌面集成",
  "Details were written to the log in {folder}.": "详细信息已写入 {folder} 中的日志。",
- "Diamond": "菱形",
  "Directed: reads differently from each side": "有向:从两侧读起来不同",
  "Dismiss": "忽略",
  "Dismissed suggestions will be suggested again and stop counting as negative examples. Continue?": "已忽略的建议将再次出现，并且不再作为负例计算。要继续吗？",
@@ -332,6 +332,7 @@
  "Features used by the Naive Bayes classifier": "朴素贝叶斯分类器使用的特征",
  "File not found: {path}": "找不到文件：{path}",
  "Files": "文件",
+ "Filled diamond": "实心菱形",
  "Filled triangle": "实心三角形",
  "Filter by tag": "按标签筛选",
  "Find in graph": "在图谱中查找",
@@ -378,6 +379,8 @@
  "Heading": "标题",
  "Help": "帮助",
  "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue hides in a corner of this app. Will you help?”": "他的猫头鹰 Quill 落在你的桌上:“只有狐狸的鼻子能找到他。每条线索都藏在这个应用的某个角落。你愿意帮忙吗?”",
+ "Hollow diamond": "空心菱形",
+ "Hollow triangle": "空心三角",
  "How informative each feature is (symmetric KL divergence):": "各特征的信息量（对称 KL 散度）：",
  "How many links away from the current note to include": "包含距当前笔记几层链接以内的笔记",
  "How many of the most relevant notes to send with the question": "随问题一起发送多少条最相关的笔记",
@@ -433,6 +436,7 @@
  "Left out {n} link: a mind map holds at most {limit} ideas.": [
   "已省略 {n} 个链接:思维导图最多容纳 {limit} 个想法。"
  ],
+ "Let a note belong to every group it matches: both clusters when it sits between two, and all of its tags' groups. Colour and place still follow its main one.": "让笔记属于它匹配的每个分组:位于两个簇之间时同时属于两者,也属于它所有标签的分组。颜色和位置仍跟随主分组。",
  "Let AI agents use ZettelApp through MCP": "允许 AI 智能体通过 MCP 使用 ZettelApp",
  "Let the title state the idea, like the title of this note. When a note grows a second idea, split it: press **Ctrl+N** for a new note, move the text there and link the two.": "让标题陈述想法,就像这条笔记的标题。当笔记长出第二个想法时就拆分它:按 **Ctrl+N** 新建笔记,把文本移过去并链接两者。",
  "Lets the search box (Ctrl+F) also find notes by what they mean, even when they share no words with your search. A language model does this on your computer and your notes never leave it. The model is a one-time download from Hugging Face.": "让搜索框 (Ctrl+F) 也能按含义查找笔记，即使它们与搜索内容没有相同的词。这由你电脑上的语言模型完成，你的笔记绝不会离开电脑。模型只需从 Hugging Face 下载一次。",
@@ -565,7 +569,6 @@
  "Nothing": "无",
  "Nothing to review": "没有可复习的内容",
  "Nothing to show yet": "暂无可显示的内容",
- "Number of clusters. Auto picks k with the best silhouette score.": "聚类数量。自动会选择轮廓系数最好的 k。",
  "of {n} flashcard": [
   "共 {n} 张闪卡"
  ],
@@ -583,6 +586,7 @@
  "Open": "打开",
  "Open &Recent": "最近打开(&R)",
  "Open a note's Mind map tab and add an idea.": "打开笔记的 Mind map 标签页并添加一个想法。",
+ "Open a vault to manage its tag ontology.": "打开一个知识库即可管理它的标签本体。",
  "Open arrow": "开放箭头",
  "Open backups folder": "打开备份文件夹",
  "Open in Zotero": "在 Zotero 中打开",
@@ -599,6 +603,7 @@
  "Organize tags with parent, synonym, and related-concept relationships.": "用父级、同义词和相关概念关系来组织标签。",
  "Other / untagged ({n})": "其他 / 无标签 ({n})",
  "Outgoing links": "出链",
+ "Overlapping groups": "重叠分组",
  "Parent of": "父级",
  "Parent → child": "父级 → 子级",
  "Part of": "属于",
@@ -1033,7 +1038,6 @@
  "Open a note to see its local graph": "打开一篇笔记以查看它的局部图谱",
  "Show": "显示",
  "Show the note open in the editor and the notes a few links away. To centre on another note, right-click it and choose Show local graph.": "显示编辑器中打开的笔记以及与它相隔几条链接的笔记。要以另一篇笔记为中心，请右键单击它并选择“显示局部图谱”。",
- "Show the notes with this tag": "显示带有此标签的笔记",
  "Tags in the graph": "图谱中的标签",
  "The linked note gets the same link seen from its side (discussed_by::[[A]] for discusses::[[B]]), and loses it again when you delete the link.": "被链接的笔记会写入从它那一侧看的同一链接（对 discusses::[[B]] 写入 discussed_by::[[A]]），删除链接时也会再次移除。",
  "The local graph is centred on the note open in the editor": "局部图谱以编辑器中打开的笔记为中心",
@@ -1142,5 +1146,29 @@
  "A little": "少许",
  "Not reached yet": "尚未到达",
  "The influence moves one link further at each step, then starts again.": "影响每一步前进一个链接，然后重新开始。",
- "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": "带重启的随机游走：影响沿链接按所连笔记的相似程度（LSA 嵌入）流动，并有一部分回到起点。"
+ "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": "带重启的随机游走：影响沿链接按所连笔记的相似程度（LSA 嵌入）流动，并有一部分回到起点。",
+ "Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created.": "默认情况下，添加已存在的链接不会有任何效果：相同的笔记、相同的类型、相同的方向。勾选此项后允许创建重复的链接。",
+ "Allow the same link more than once": "允许同一链接出现多次",
+ "Choose the folder your devices keep synchronised": "选择你的设备保持同步的文件夹",
+ "Every idea in this mind map already has a note.": "这张思维导图中的每个想法都已经有笔记了。",
+ "Hide a note when any of its tags is hidden": "任一标签被隐藏时隐藏笔记",
+ "High contrast": "高对比度",
+ "Looking for the local server…": "正在查找本地服务器…",
+ "Number of clusters. Auto picks k with the best silhouette score. It only applies when colouring by clusters.": "簇数。自动会选择轮廓分数最好的 k。仅按簇着色时生效。",
+ "Show the notes with this tag. By default, unticking hides every note that has the tag even when it has other tags still ticked; the checkbox below switches to hiding a note only when all of its tags are unticked.": "显示带有此标签的笔记。默认情况下，取消勾选会隐藏带有该标签的每条笔记，即使它还有其他标签仍然勾选；下方的复选框可改为：只有当笔记的所有标签都取消勾选时才隐藏它。",
+ "Sync with a Synced &Folder…": "与同步文件夹同步(&F)…",
+ "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).": "已同步：发送 {exported} 条笔记，导入 {imported} 条（发现 {peers} 台其他设备）。",
+ "Tag filter rule": "标签过滤规则",
+ "Tags related as synonyms or as child and parent share a group.": "以同义词或父子关系相连的标签共用一个分组。",
+ "The local server answered but has no models installed.": "本地服务器已响应，但没有安装任何模型。",
+ "The local server isn't reachable. Start it and press Refresh list; until then pick a model by hand or type one.": "无法连接本地服务器。请启动它并点击刷新列表；在此之前请手动选择或输入模型名称。",
+ "This note has no mind map. Add ideas first.": "这条笔记还没有思维导图。请先添加想法。",
+ "Ticked: unticking one tag hides every note that has it, even when other tags of the note are still shown. Unticked: a note only leaves the graph when all of its tags are unticked.": "勾选：取消一个标签会隐藏带有它的每条笔记，即使该笔记的其他标签仍然显示。取消勾选：只有当笔记的所有标签都取消勾选时，它才会离开关系图。",
+ "{n} model installed.": [
+  "已安装 {n} 个模型。"
+ ],
+ "{n} note created from the mind map.": [
+  "已从思维导图创建 {n} 条笔记。"
+ ],
+ "To notes: create a note for every idea without one, linked to its parent": "转为笔记：为每个没有笔记的想法创建笔记，并链接到其父笔记"
 }

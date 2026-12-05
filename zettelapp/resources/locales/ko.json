@@ -103,6 +103,7 @@
  "Alarm": "알람",
  "Alarm {when}": "알람 {when}",
  "Alarm: {title}": "알람: {title}",
+ "All": "모두",
  "All around you, the shelves begin to whisper the names of notes…": "주변의 책장들이 노트의 이름을 속삭이기 시작해요…",
  "All notes": "모든 노트",
  "All tags": "모든 태그",
@@ -269,7 +270,6 @@
  "Depth ": "깊이 ",
  "Desktop integration": "데스크톱 통합",
  "Details were written to the log in {folder}.": "자세한 내용은 {folder}의 로그에 기록되었어요.",
- "Diamond": "마름모",
  "Directed: reads differently from each side": "방향 있음: 양쪽에서 다르게 읽혀요",
  "Dismiss": "닫기",
  "Dismissed suggestions will be suggested again and stop counting as negative examples. Continue?": "거절한 제안이 다시 표시되고 더 이상 부정 예시로 쓰이지 않아요. 계속할까요?",
@@ -332,6 +332,7 @@
  "Features used by the Naive Bayes classifier": "나이브 베이즈 분류기가 쓰는 특징",
  "File not found: {path}": "파일을 찾을 수 없어요: {path}",
  "Files": "파일",
+ "Filled diamond": "채운 마름모",
  "Filled triangle": "채워진 삼각형",
  "Filter by tag": "태그로 필터링",
  "Find in graph": "그래프에서 찾기",
@@ -378,6 +379,8 @@
  "Heading": "제목",
  "Help": "도움말",
  "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue hides in a corner of this app. Will you help?”": "그의 올빼미 Quill이 책상에 내려앉아요. “여우의 코만이 그를 찾을 수 있어요. 단서는 이 앱의 구석구석에 숨어 있어요. 도와주시겠어요?”",
+ "Hollow diamond": "빈 마름모",
+ "Hollow triangle": "빈 삼각형",
  "How informative each feature is (symmetric KL divergence):": "특징별 정보량(대칭 KL 발산):",
  "How many links away from the current note to include": "현재 노트에서 몇 단계 떨어진 링크까지 포함할지",
  "How many of the most relevant notes to send with the question": "질문과 함께 보낼 가장 관련 있는 노트의 수",
@@ -433,6 +436,7 @@
  "Left out {n} link: a mind map holds at most {limit} ideas.": [
   "링크 {n}개 제외됨: 마인드맵에는 아이디어를 최대 {limit}개까지 넣을 수 있어요."
  ],
+ "Let a note belong to every group it matches: both clusters when it sits between two, and all of its tags' groups. Colour and place still follow its main one.": "노트가 일치하는 모든 그룹에 속하게 합니다: 두 클러스터 사이에 있으면 둘 모두, 태그의 그룹 모두에도 속해요. 색과 위치는 여전히 주 그룹을 따라요.",
  "Let AI agents use ZettelApp through MCP": "AI 에이전트가 MCP로 ZettelApp을 쓰도록 허용",
  "Let the title state the idea, like the title of this note. When a note grows a second idea, split it: press **Ctrl+N** for a new note, move the text there and link the two.": "제목에 아이디어를 담으세요. 이 노트의 제목처럼요. 노트에 두 번째 아이디어가 생기면 나누세요. **Ctrl+N**으로 새 노트를 만들고 텍스트를 옮긴 다음 두 노트를 연결하세요.",
  "Lets the search box (Ctrl+F) also find notes by what they mean, even when they share no words with your search. A language model does this on your computer and your notes never leave it. The model is a one-time download from Hugging Face.": "검색 상자(Ctrl+F)가 검색어와 같은 단어가 없어도 의미로 노트를 찾아요. 언어 모델이 컴퓨터 안에서 처리하므로 노트는 밖으로 나가지 않아요. 모델은 Hugging Face에서 한 번만 다운로드해요.",
@@ -565,7 +569,6 @@
  "Nothing": "없음",
  "Nothing to review": "복습할 항목 없음",
  "Nothing to show yet": "아직 표시할 내용이 없어요",
- "Number of clusters. Auto picks k with the best silhouette score.": "클러스터 수예요. 자동은 실루엣 점수가 가장 좋은 k를 골라요.",
  "of {n} flashcard": [
   "플래시카드 {n}개 중"
  ],
@@ -583,6 +586,7 @@
  "Open": "열기",
  "Open &Recent": "최근 항목 열기(&R)",
  "Open a note's Mind map tab and add an idea.": "노트의 마인드맵 탭을 열고 아이디어를 추가하세요.",
+ "Open a vault to manage its tag ontology.": "볼트를 열면 그 태그 온톨로지를 관리할 수 있어요.",
  "Open arrow": "열린 화살표",
  "Open backups folder": "백업 폴더 열기",
  "Open in Zotero": "Zotero에서 열기",
@@ -599,6 +603,7 @@
  "Organize tags with parent, synonym, and related-concept relationships.": "상위, 동의어, 관련 개념 관계로 태그를 정리해요.",
  "Other / untagged ({n})": "기타 / 태그 없음 ({n})",
  "Outgoing links": "나가는 링크",
+ "Overlapping groups": "겹치는 그룹",
  "Parent of": "상위",
  "Parent → child": "상위 → 하위",
  "Part of": "상위 항목",
@@ -1033,7 +1038,6 @@
  "Open a note to see its local graph": "로컬 그래프를 보려면 노트를 여세요",
  "Show": "표시",
  "Show the note open in the editor and the notes a few links away. To centre on another note, right-click it and choose Show local graph.": "편집기에 열린 노트와 거기서 몇 링크 안에 있는 노트를 표시합니다. 다른 노트를 중심에 두려면 그 노트를 오른쪽 클릭하고 로컬 그래프 보기를 고르세요.",
- "Show the notes with this tag": "이 태그가 붙은 노트 표시",
  "Tags in the graph": "그래프의 태그",
  "The linked note gets the same link seen from its side (discussed_by::[[A]] for discusses::[[B]]), and loses it again when you delete the link.": "링크된 노트에도 그쪽에서 본 같은 링크가 쓰이고(discusses::[[B]]에 대해 discussed_by::[[A]]), 링크를 지우면 다시 빠집니다.",
  "The local graph is centred on the note open in the editor": "로컬 그래프는 편집기에 열린 노트를 중심으로 합니다",
@@ -1142,5 +1146,29 @@
  "A little": "약간",
  "Not reached yet": "아직 닿지 않음",
  "The influence moves one link further at each step, then starts again.": "영향은 단계마다 링크 하나씩 나아가고, 그다음 처음부터 다시 시작합니다.",
- "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": "재시작이 있는 랜덤 워크: 영향은 연결된 노트끼리 얼마나 비슷한지(LSA 임베딩)에 비례해 링크를 따라 흐르고, 일부는 시작점으로 돌아갑니다."
+ "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": "재시작이 있는 랜덤 워크: 영향은 연결된 노트끼리 얼마나 비슷한지(LSA 임베딩)에 비례해 링크를 따라 흐르고, 일부는 시작점으로 돌아갑니다.",
+ "Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created.": "이미 있는 링크를 추가하면 기본적으로 아무 일도 일어나지 않습니다. 같은 노트, 같은 종류, 같은 방향입니다. 이 항목에 체크하면 반복된 링크도 만들어집니다.",
+ "Allow the same link more than once": "같은 링크를 여러 번 허용",
+ "Choose the folder your devices keep synchronised": "기기들이 함께 동기화하는 폴더를 고르세요",
+ "Every idea in this mind map already has a note.": "이 마인드맵의 아이디어는 모두 노트가 있습니다.",
+ "Hide a note when any of its tags is hidden": "태그 중 하나가 숨겨지면 노트를 숨김",
+ "High contrast": "고대비",
+ "Looking for the local server…": "로컬 서버를 찾는 중…",
+ "Number of clusters. Auto picks k with the best silhouette score. It only applies when colouring by clusters.": "클러스터 수. 자동은 실루엣 점수가 가장 좋은 k를 고릅니다. 클러스터로 색칠할 때만 작동합니다.",
+ "Show the notes with this tag. By default, unticking hides every note that has the tag even when it has other tags still ticked; the checkbox below switches to hiding a note only when all of its tags are unticked.": "이 태그가 있는 노트를 표시합니다. 기본값으로 체크를 해제하면 그 태그를 가진 모든 노트가 숨겨집니다(노트의 다른 태그가 체크 중이어도). 아래 체크박스는 노트의 모든 태그가 해제되었을 때만 숨기도록 바꿉니다.",
+ "Sync with a Synced &Folder…": "동기화 폴더와 동기화(&F)…",
+ "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).": "동기화됨: 노트 {exported}개를 보내고 {imported}개를 가져왔습니다(다른 기기 {peers}대 발견).",
+ "Tag filter rule": "태그 필터 규칙",
+ "Tags related as synonyms or as child and parent share a group.": "동의어 또는 부모-자식으로 연결된 태그는 하나의 그룹을 공유합니다.",
+ "The local server answered but has no models installed.": "로컬 서버가 응답했지만 설치된 모델이 없습니다.",
+ "The local server isn't reachable. Start it and press Refresh list; until then pick a model by hand or type one.": "로컬 서버에 연결할 수 없습니다. 서버를 시작하고 목록 새로 고침을 누르세요. 그 전에는 모델을 직접 고르거나 입력하세요.",
+ "This note has no mind map. Add ideas first.": "이 노트에는 마인드맵이 없습니다. 먼저 아이디어를 추가하세요.",
+ "Ticked: unticking one tag hides every note that has it, even when other tags of the note are still shown. Unticked: a note only leaves the graph when all of its tags are unticked.": "체크함: 태그 하나의 체크를 해제하면 그 태그를 가진 모든 노트가 숨겨집니다(노트의 다른 태그가 표시 중이어도). 체크 해제함: 노트의 모든 태그가 해제되었을 때만 그래프에서 사라집니다.",
+ "{n} model installed.": [
+  "설치된 모델 {n}개."
+ ],
+ "{n} note created from the mind map.": [
+  "마인드맵에서 노트 {n}개를 만들었습니다."
+ ],
+ "To notes: create a note for every idea without one, linked to its parent": "노트로 만들기: 노트 없는 아이디어마다 노트를 만들고 부모 노트와 연결합니다"
 }

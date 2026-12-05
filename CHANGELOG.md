@@ -6,10 +6,50 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Renaming writes through to the references**: changing a note's title rewrites `[[old title]]`
+  in every other note's text (anchors and aliases kept), so the links other notes declare survive
+  the rename. A title that wouldn't sit safely inside `[[…]]` is replaced by the note id, which
+  resolves just as well.
+- **Duplicate links are a choice**: adding a link that is already there — same notes, same type,
+  same direction, either end of an undirected one — achieves nothing, as before. A new checkbox in
+  Options ▸ Links, *Allow the same link more than once*, lets the repeated link be created.
+- **Text and reading view keep each other in view**: clicking or selecting text in the editor
+  centers it in the preview, and clicking text in the preview moves the caret and the editor's
+  scroll to it (in the text-and-preview mode).
+- **The tag ontology reaches the graph**: colouring by tags groups synonyms and child tags with
+  their root tag (the ontology's first ancestor), and the graph says so in the quality line.
+- **A tag-filter rule you can pick**: the Tags popup states its rule and carries a checkbox —
+  hide a note when any of its tags is unticked (the old behaviour), or only when every tag of the
+  note is unticked.
+- **Local models with Ollama** (*Options ▸ AI assistant*): a local provider preset whose endpoint
+  defaults to `http://localhost:11434/v1`, no API key (a placeholder goes on the wire instead),
+  a three-second liveness check that fills the model box with the server's installed models from
+  `/v1/models`, and Ask-your-notes note chunks bounded to the provider's context window. When the
+  daemon is unreachable, the suggested model names stay and retrieval keeps running on LSA.
+- **Mind map to notes** (mind-map tab ▸ *To notes*): every idea without a note becomes one,
+  linked to its parent's note in one step; the notes' ids are written onto the nodes, so running
+  it again creates nothing twice.
+- **A high-contrast theme** (*Options ▸ App theme ▸ High contrast*): pure black under pure white,
+  borders that state themselves and one loud accent, for low vision.
+- **Sync with a synced folder** (*Tools ▸ Sync with a Synced Folder…*): point at a folder your
+  devices keep synchronised (a cloud folder, a network drive, a USB stick) and each device keeps
+  its own append-only log there, HLC-stamped (hybrid logical clocks). The greatest stamp per note
+  wins, so concurrent edits converge to the same state everywhere without a server. Notes travel
+  whole: text, source, picture reference, tags (with which were added by hand), mind map, alarm
+  and deletion. Assets stay out — keep them in the same synced folder — and the links table, like
+  the review history, stays behind (links written in the text come back with the text).
+
 ### Changed
 
 - **The Snap Store's badge** on the website's Download section (in each language Snapcraft offers)
   and in the README, which now also lists the Microsoft Store, the Snap and the Flatpak bundle.
+- **Down at the last line of the editor puts the caret at the end of the line, and Up at the
+  first one at its start** (Qt used to leave the caret where it was). A wrapped line counts its
+  visual lines: only the true edge snaps.
+- **The graph's k number owns up to what it does**: it steers only the two cluster modes, so the
+  spin is disabled while colouring by tags or nothing, and its tooltip says so.
 
 ## [1.5.0] - 2026-11-25
 
