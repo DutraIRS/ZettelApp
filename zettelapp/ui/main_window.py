@@ -483,6 +483,7 @@ class MainWindow(QMainWindow):
         self._action(
             t, "&Sync with Anki", lambda: (self.show_page(3), self.review.sync_anki()), None, "sync"
         )
+        self._action(t, "Sync with a Synced &Folder…", self.sync_folder_dialog, None, "sync")
         self._action(t, "&Tag Ontology…", self.open_tag_ontology, None, "tag")
         t.addSeparator()
         self._action(t, "&Options…", lambda: self.open_options(), "Ctrl+,", "settings")
@@ -774,6 +775,31 @@ class MainWindow(QMainWindow):
         )
         if folder:
             self._open_vault_with_onboarding(folder)
+
+    def sync_folder_dialog(self) -> None:
+        """One sync round with the note logs kept in a folder the user syncs (a cloud
+        folder, a network drive, a USB stick): export what changed here, bring in what
+        changed on the other devices that sync through the same folder."""
+        if self.vault is None:
+            return
+        folder = QFileDialog.getExistingDirectory(
+            self, _("Choose the folder your devices keep synchronised"), str(documents_dir())
+        )
+        if not folder:
+            return
+        from zettelapp.core.sync import sync_folder
+
+        result = sync_folder(self.vault, Path(folder))
+        self.list.refresh()
+        self._update_counts()
+        self.graph.invalidate()
+        self.statusBar().showMessage(
+            _(
+                "Synced: {exported} notes sent, {imported} notes brought in "
+                "({peers} other devices seen)."
+            ).format(**result),
+            6000,
+        )
 
     def open_default_vault(self) -> None:
         last = settings.get(settings.LAST_VAULT, "")

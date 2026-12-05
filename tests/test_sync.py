@@ -1,0 +1,164 @@
+"""Device sync through a synced folder: deterministic merge, no conflicts, convergence."""
+
+import json
+import shutil
+import time
+
+import pytest
+
+from zettelapp.core.models import new_mindmap_node
+from zettelapp.core.storage import Vault
+from zettelapp.core.sync import Clock, Stamp, read_ops, sync_folder
+
+
+@pytest.fixture
+def twins(tmp_path):
+    """One vault and a wholesale copy of it (a second device holding the same vault)."""
+    a = Vault.open(tmp_path / "vault")
+    a.create_note("Seed", "start", tags=["idea"])
+    a.close()
+    shutil.copytree(tmp_path / "vault", tmp_path / "copy")
+    a = Vault.open(tmp_path / "vault")
+    b = Vault.open(tmp_path / "copy")
+    yield a, b
+    a.close()
+    b.close()
+
+
+def _round(vault, folder, device):
+    time.sleep(0.002)  # rounds on real machines are milliseconds apart; so are these
+    result = sync_folder(vault, folder, device=device)
+    vault._changed("notes")  # wake the UI as a real round would
+    return result
+
+
+def test_stamps_order_total_and_clock_moves_forward():
+    clock = Clock("a")
+    first = clock.tick()
+    second = clock.tick()
+    assert first.order() < second.order()  # same millisecond: the counter breaks the tie
+    received = Stamp(first.wall + 5, 0, "b")
+    after = clock.update(received)
+    assert after.wall >= received.wall  # the clock never goes back
+
+
+def test_log_roundtrip(tmp_path):
+    from zettelapp.core.sync import append_ops
+
+    path = tmp_path / "log.zsync"
+    ops = [{"stamp": [1, 0, "a"], "note": {"id": "n1"}}]
+    append_ops(path, ops)
+    append_ops(path, ops)  # appended, never rewritten
+    entries, offset = read_ops(path, 0)
+    assert len(entries) == 2
+    assert read_ops(path, offset) == ([], offset)  # nothing new after the cursor
+    path.write_bytes(path.read_bytes() + b'{"partial": tru')  # a peer writing right now
+    entries, offset = read_ops(path, offset)
+    assert entries == []  # an unfinished line is left for the next round
+
+
+def test_notes_travel_between_devices(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    note = b.all_notes()[0]
+    assert note.title == "Seed" and note.tags == ["idea"]
+
+    note.body = "edited on B with #plain"
+    b.save_note(note, touch=False)
+    _round(b, folder, "devB")
+    _round(a, folder, "devA")
+    assert a.get_note(note.id).body == "edited on B with #plain"
+
+    # both directions keep working; a second round exports nothing new
+    again = _round(a, folder, "devA")
+    assert again["exported"] == 0
+
+
+def test_concurrent_edits_converge_without_conflicts(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    note_id = a.all_notes()[0].id
+
+    # both devices edit the same note before seeing each other
+    note_a = a.get_note(note_id)
+    note_a.body = "version A"
+    a.save_note(note_a, touch=False)
+    note_b = b.get_note(note_id)
+    note_b.body = "version B"
+    b.save_note(note_b, touch=False)
+
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    assert a.get_note(note_id).body == b.get_note(note_id).body
+    assert a.get_note(note_id).body in ("version A", "version B")  # one state won, everywhere
+
+
+def test_deletion_and_creation_propagate(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    note_id = a.all_notes()[0].id
+    fresh = a.create_note("Created on A", "body")
+    fresh.mindmap = new_mindmap_node("Idea")
+    a.save_note(fresh, touch=False)
+    _round(a, folder, "devA")
+
+    a.trash_note(note_id)
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    assert b.get_note(note_id).deleted
+    arrived = b.get_note(fresh.id)
+    assert arrived is not None and arrived.title == "Created on A"
+    assert arrived.mindmap and arrived.mindmap["text"] == "Idea"
+
+    # restoring on B travels back to A
+    b.restore_note(fresh.id)
+    _round(b, folder, "devB")
+    _round(a, folder, "devA")
+    assert not a.get_note(fresh.id).deleted
+
+
+def test_manual_tags_survive_the_trip(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    note = a.get_note(a.all_notes()[0].id)
+    note.body = "No hashtags here"
+    a.save_note(note, manual_tags=["pinned"], touch=False)
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    arrived = b.get_note(note.id)
+    assert arrived.tags == ["pinned"]
+    assert b.manual_tags(note.id) == ["pinned"]  # still hand-added after the trip
+
+
+def test_a_broken_line_never_blocks_the_round(tmp_path):
+    vault = Vault.open(tmp_path / "v")
+    vault.create_note("A", "")
+    folder = tmp_path / "folder"
+    _round(vault, folder, "devA")
+    log = next((folder / ".zettelapp-sync").glob("*.zsync"))
+    good = log.read_text(encoding="utf-8")
+    log.write_text("this is not json\n" + good, encoding="utf-8")  # pre-log garbage
+    entries, _offset = read_ops(log, 0)
+    assert entries  # the good entries survive the broken one
+    result = sync_folder(vault, folder, device="devA")
+    assert result["exported"] == 0  # unchanged notes are not written again
+    vault.close()
+
+
+def test_log_lines_are_uniqe_json_objects(tmp_path):
+    vault = Vault.open(tmp_path / "v")
+    note = vault.create_note("A", "body")
+    folder = tmp_path / "folder"
+    sync_folder(vault, folder, device="devA")
+    log = next((folder / ".zettelapp-sync").glob("*.zsync"))
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+    entry = json.loads(lines[0])
+    assert entry["note"]["id"] == note.id and entry["stamp"][2] == "devA"
+    vault.close()

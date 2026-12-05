@@ -1,0 +1,293 @@
+"""Syncing a vault across devices through a user-synced folder.
+
+Every device appends its note states to its own log file inside a folder the user
+keeps synchronised (Dropbox, Nextcloud, a USB drive, a self-hosted WebDAV mount…).
+A log is JSON Lines: one note state per line, stamped with a hybrid logical clock,
+so the entries order the same way on every device. Merging takes, for each note,
+the state with the greatest stamp — the same winner everywhere, so concurrent
+edits converge without a server and without conflicts. Each peer log is read from
+where the device last left off (the entries are append-only), so a round only
+walks what is new.
+
+What moves is the notes: text, title, source, picture reference, tags (with which
+of them were added by hand), mind map, alarm and deletion. What does not: the
+assets themselves (keep them in the same synced folder), the links table (links
+written in the text come back with the text), and the review history.
+
+A vault copied wholesale to a new device keeps its vault id (so the note ids and
+the log prefix still match), while the device id lives in the machine's settings —
+so the two copies become two devices the moment they sync from different machines.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from pathlib import Path
+
+from zettelapp import settings
+from zettelapp.core.models import Note, utc_now
+
+SYNC_DIR = ".zettelapp-sync"
+LOG_SUFFIX = ".zsync"
+STATE_DIR = "sync"  # meta keys live under this prefix
+MAX_BODY_BYTES = 6_000_000  # refuse to write a log line that can't travel well
+
+
+class Stamp:
+    """A hybrid logical clock stamp: wall time, a tie-break counter, and the device.
+
+    Stamps order total: wall first, then the counter, then the device id — so two
+    devices that note an edit at the same millisecond still agree on the winner."""
+
+    __slots__ = ("wall", "counter", "device")
+
+    def __init__(self, wall: int, counter: int, device: str):
+        self.wall, self.counter, self.device = wall, counter, device
+
+    @classmethod
+    def from_list(cls, parts: list) -> Stamp:
+        wall, counter, device = parts
+        return cls(int(wall), int(counter), str(device))
+
+    def as_list(self) -> list:
+        return [self.wall, self.counter, self.device]
+
+    def order(self) -> tuple:
+        return (self.wall, self.counter, self.device)
+
+    def __lt__(self, other: Stamp) -> bool:
+        return self.order() < other.order()
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Stamp) and self.order() == other.order()
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"Stamp({self.wall}, {self.counter}, {self.device!r})"
+
+
+def _now_ms() -> int:
+    return int(time.time() * 1000)
+
+
+class Clock:
+    """One device's hybrid logical clock (Kulkarni et al. 2014): wall time, advanced by
+    received stamps, with a counter for ticks and receptions at the same millisecond."""
+
+    def __init__(self, device: str, wall: int = 0, counter: int = 0):
+        self.device = device
+        self.wall, self.counter = wall, counter
+
+    def tick(self) -> Stamp:
+        now = _now_ms()
+        if now > self.wall:
+            self.wall, self.counter = now, 0
+        else:
+            self.counter += 1
+        return Stamp(self.wall, self.counter, self.device)
+
+    def update(self, stamp: Stamp) -> Stamp:
+        now = _now_ms()
+        if now > max(self.wall, stamp.wall):
+            self.wall, self.counter = now, 0
+        elif self.wall > stamp.wall:
+            self.counter += 1
+        elif stamp.wall > self.wall:
+            self.wall, self.counter = stamp.wall, stamp.counter + 1
+        else:
+            self.counter = max(self.counter, stamp.counter) + 1
+        return Stamp(self.wall, self.counter, self.device)
+
+    def as_list(self) -> list:
+        return [self.wall, self.counter]
+
+
+def _log_name(vault_id: str, device: str) -> str:
+    return f"{vault_id}-{device[:8]}{LOG_SUFFIX}"
+
+
+def _own_log(folder: Path, vault_id: str, device: str) -> Path:
+    return folder / SYNC_DIR / _log_name(vault_id, device)
+
+
+def peer_logs(folder: Path, vault_id: str, device: str) -> list[Path]:
+    """Every other device's log for this vault in the synced folder."""
+    logs = sorted((folder / SYNC_DIR).glob(f"{vault_id}-*{LOG_SUFFIX}"))
+    return [p for p in logs if p.name != _log_name(vault_id, device)]
+
+
+def append_ops(path: Path, ops: list[dict]) -> None:
+    """Add *ops* to the device's log, one JSON object per line. The log is append-only."""
+    if not ops:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8", newline="\n") as fh:
+        for op in ops:
+            fh.write(json.dumps(op, ensure_ascii=False) + "\n")
+
+
+def read_ops(path: Path, offset: int = 0) -> tuple[list[dict], int]:
+    """The complete entries written after *offset* bytes, and the offset to resume from.
+    A last line without its newline is still being written by a peer: it is left for the
+    next round."""
+    entries: list[dict] = []
+    end = offset
+    with open(path, "rb") as fh:
+        fh.seek(offset)
+        for line in fh:
+            if not line.endswith(b"\n"):
+                break
+            end += len(line)
+            try:
+                entry = json.loads(line.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                continue  # a corrupted line never blocks the rest
+            if isinstance(entry, dict):
+                entries.append(entry)
+    return entries, end
+
+
+# --- the round ---------------------------------------------------------------------
+
+
+def _note_state(note: Note, manual: list[str]) -> dict:
+    return {
+        "id": note.id,
+        "title": note.title,
+        "body": note.body,
+        "url": note.url,
+        "image": note.image,
+        "created": note.created,
+        "modified": note.modified,
+        "deleted": note.deleted,
+        "alarm": note.alarm,
+        "mindmap": note.mindmap,
+        "tags": list(note.tags),
+        "manual": list(manual),
+    }
+
+
+def _state_from_op(op: dict) -> dict:
+    return op["note"]
+
+
+def _state_key(state: dict) -> str:
+    """A stable fingerprint of a note state, to tell 'the same as exported' from 'new'."""
+    return json.dumps(state, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def _meta_get(vault, key: str, default):
+    raw = vault.get_meta(f"{STATE_DIR}/{key}")
+    return json.loads(raw) if raw else default
+
+
+def _meta_put(vault, key: str, value) -> None:
+    with vault.transaction():  # a bare execute would open a transaction nobody commits
+        vault._set_meta(f"{STATE_DIR}/{key}", json.dumps(value, ensure_ascii=False))
+
+
+def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
+    """One sync round with the logs in *folder*: export what changed here, import what
+    changed elsewhere, apply the greatest stamp per note. Returns the round's counts.
+    *device* overrides this machine's identity (tests, and future peer-to-peer sync)."""
+    vault_id = vault.vault_id
+    device = device or _device_id(vault)
+    clock = Clock(device, *_meta_get(vault, "clock", [0, 0]))
+    stamps = _meta_get(vault, "stamps", {})  # note id -> stamp list of the state we hold
+    exported = _meta_get(vault, "exported", {})  # note id -> state fingerprint sent out
+    cursors = _meta_get(vault, "cursors", {})  # peer file name -> bytes read
+
+    # --- import: the greatest stamp per note across every peer's new entries -----------
+    # Import first, so a peer's newer state is in before we export: exporting the state a
+    # peer just sent (or an older one from before the copy) would only noise the logs.
+    best: dict[str, dict] = {}
+    for peer in peer_logs(folder, vault_id, device):
+        entries, end = read_ops(peer, cursors.get(peer.name, 0))
+        cursors[peer.name] = end
+        for entry in entries:
+            try:
+                stamp = Stamp.from_list(entry["stamp"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            state = _state_from_op(entry)
+            note_id = state.get("id")
+            if not note_id:
+                continue
+            clock.update(stamp)
+            known = best.get(note_id)
+            if known is None or stamp.order() > Stamp.from_list(known["stamp"]).order():
+                best[note_id] = entry
+
+    applied = 0
+    for note_id, entry in best.items():
+        stamp = Stamp.from_list(entry["stamp"])
+        mine = stamps.get(note_id)
+        if mine is not None and Stamp.from_list(mine).order() >= stamp.order():
+            continue  # what we hold is the same state or a later one
+        if _apply(vault, entry):
+            stamps[note_id] = stamp.as_list()
+            exported[note_id] = _state_key(_state_from_op(entry))
+            applied += 1
+
+    # --- export: one entry per note that changed since the last round ------------------
+    ops = []
+    notes = vault.all_notes(include_deleted=True)
+    for note in sorted(notes, key=lambda n: n.id):
+        state = _note_state(note, vault.manual_tags(note.id))
+        if len(state["body"].encode("utf-8")) > MAX_BODY_BYTES:
+            continue  # a note too big for a log line is left out rather than wedging it
+        key = _state_key(state)
+        if exported.get(note.id) == key:
+            continue
+        stamp = clock.tick()
+        stamps[note.id] = stamp.as_list()
+        exported[note.id] = key
+        ops.append({"stamp": stamp.as_list(), "note": state})
+    own = _own_log(folder, vault_id, device)
+    append_ops(own, ops)
+
+    _meta_put(vault, "clock", clock.as_list())
+    _meta_put(vault, "stamps", stamps)
+    _meta_put(vault, "exported", exported)
+    _meta_put(vault, "cursors", cursors)
+    return {
+        "exported": len(ops),
+        "imported": applied,
+        "peers": len(peer_logs(folder, vault_id, device)),
+    }
+
+
+def _device_id(vault) -> str:
+    """This machine's sync identity, the same for every vault it syncs (in the settings,
+    not the vault: a vault copied to another machine must become a different device)."""
+    device = settings.get(settings.SYNC_DEVICE, "")
+    if not device:
+        device = uuid.uuid4().hex
+        settings.put(settings.SYNC_DEVICE, device)
+    return device
+
+
+def _apply(vault, entry: dict) -> bool:
+    """Write a peer's note state into the vault. False when the entry is unusable."""
+    state = _state_from_op(entry)
+    try:
+        note = Note(
+            id=state["id"],
+            title=state.get("title", ""),
+            body=state.get("body", ""),
+            url=state.get("url", ""),
+            image=state.get("image", ""),
+            tags=sorted({t for t in state.get("tags", []) if t}),
+            mindmap=state.get("mindmap"),
+            created=state.get("created") or utc_now(),
+            modified=state.get("modified") or utc_now(),
+            deleted=bool(state.get("deleted")),
+            alarm=state.get("alarm", ""),
+        )
+        vault.apply_sync_note(
+            note, tags=[t for t in state.get("tags", []) if t], manual=list(state.get("manual", []))
+        )
+        return True
+    except (KeyError, TypeError, ValueError):  # one bad entry must not stop the round
+        return False
