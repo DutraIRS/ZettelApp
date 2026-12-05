@@ -528,6 +528,7 @@ SHORTCUTS = [
             (N_("Insights"), "Ctrl+3"),
             (N_("Review"), "Ctrl+4"),
             (N_("Ask your notes"), "Ctrl+5"),
+            (N_("Activity"), "Ctrl+6"),
             (N_("Full screen"), "F11"),
             (N_("Hide or show the note list"), "Ctrl+Shift+L"),
             (N_("Hide or show the links panel"), "Ctrl+Shift+K"),

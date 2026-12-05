@@ -1,10 +1,13 @@
 """Undoing a batch, sync conflicts, and the Activity page (docs/change-journal.md)."""
 
+# ruff: noqa: F811  (the `window` fixture is imported, then used as a test argument)
+
 import shutil
 import time
 
 import pytest
 
+from tests.test_ui_smoke import window  # noqa: F401
 from zettelapp.core.storage import Vault
 from zettelapp.core.sync import sync_folder
 
@@ -125,3 +128,131 @@ def test_keeping_theirs_only_clears_the_flag(twins):
     sync_folder(a, folder, device="devA")
     a.resolve_conflict(a.conflicts()[0].id, keep_mine=False)
     assert a.get_note(note_id).body == "B's edit" and not a.conflicts()
+
+
+# --- the Activity page ------------------------------------------------------------------
+
+
+def _propose(vault, title, link_to=None):
+    with vault.acting("mcp", via="Claude Desktop", new_batch=False):
+        note_id = vault.new_note_id()
+        change = vault.propose("note.create", note_id, {"title": title, "body": "", "tags": []})
+        if link_to:
+            after = {"src": note_id, "dst": link_to, "type": "related"}
+            vault.propose("link.add", f"{note_id}>{link_to}:related", after)
+    return note_id, change
+
+
+def test_approving_from_the_activity_page(window):
+    vault = window.vault
+    target = vault.create_note("Target", "")
+    new_id, _change = _propose(vault, "Proposed", link_to=target.id)
+    window.vault_changed_elsewhere()
+    assert window.activity_badge.isVisibleTo(window)
+    assert "2" in window.activity_badge.text()
+
+    window.show_changes_to_approve()
+    page = window.activity
+    assert page.tabs.currentIndex() == 0 and len(page._ticked()) == 2
+    page._approve()
+    assert vault.get_note(new_id).title == "Proposed"
+    assert vault.links_from(new_id)[0].dst == target.id
+    assert not window.activity_badge.isVisibleTo(window)
+    assert page.pending_empty.isVisibleTo(page)
+
+
+def test_rejecting_with_a_reason(window, monkeypatch):
+    from PySide6.QtWidgets import QLineEdit
+
+    from zettelapp.ui import activity_page
+
+    vault = window.vault
+    _new_id, change = _propose(vault, "Too vague")
+    window.show_changes_to_approve()
+
+    def answer(dialog):
+        dialog.findChild(QLineEdit).setText("Say more.")
+        return 1
+
+    monkeypatch.setattr(activity_page, "run_dialog", answer)
+    window.activity._reject()
+    rejected = vault.change(change)
+    assert rejected.status == "rejected" and rejected.reason == "Say more."
+    assert vault.pending_count() == 0
+
+
+def test_editing_a_proposal_before_approving(window, monkeypatch):
+    from PySide6.QtWidgets import QLineEdit
+
+    from zettelapp.ui import activity_page
+
+    vault = window.vault
+    new_id, _change = _propose(vault, "Draft title")
+    window.show_changes_to_approve()
+
+    def answer(dialog):
+        title, tags = dialog.findChildren(QLineEdit)[:2]
+        title.setText("Better title")
+        tags.setText("One two")
+        return 1
+
+    monkeypatch.setattr(activity_page, "run_dialog", answer)
+    window.activity._edit_pending()
+    window.activity._approve()
+    note = vault.get_note(new_id)
+    assert note.title == "Better title" and note.tags == ["one", "two"]
+
+
+def test_history_tab_lists_and_undoes_a_batch(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    vault = window.vault
+    with vault.acting("import", via="notes.zip"):
+        imported = vault.create_note("Imported", "")
+    page = window.activity
+    window.choose_page(window.pages.indexOf(page))
+    tree = page.history_tree
+    assert tree.topLevelItemCount() >= 1
+    assert "Imported" in tree.topLevelItem(0).text(2)
+    page.history_filter.setCurrentIndex(4)  # imports only
+    assert all("notes.zip" in tree.topLevelItem(i).text(1) for i in range(tree.topLevelItemCount()))
+    tree.setCurrentItem(tree.topLevelItem(0))
+    assert page.undo_button.isEnabled()
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    page._undo_batch()
+    assert vault.get_note(imported.id).deleted
+    page._copy_history()
+    from PySide6.QtGui import QGuiApplication
+
+    assert "Imported" in QGuiApplication.clipboard().text()
+
+
+def test_conflicts_tab_keeps_mine(window):
+    vault = window.vault
+    note = vault.create_note("Shared", "mine")
+    theirs = vault.get_note(note.id)
+    theirs.body = "theirs"
+    with vault.acting("sync", via="devB"):
+        vault.apply_sync_note(theirs, tags=[], manual=[], conflict=True)
+    page = window.activity
+    window.choose_page(window.pages.indexOf(page))
+    assert page.conflict_list.count() == 1
+    assert "[-mine-]" in page.conflict_view.toPlainText()
+    page._resolve(True)
+    assert vault.get_note(note.id).body == "mine"
+    assert page.conflict_list.count() == 0
+
+
+def test_the_review_option_follows_the_write_option_and_is_saved(window):
+    from zettelapp import settings
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    assert settings.get(settings.MCP_REVIEW_WRITES)  # on by default
+    options = OptionsDialog(window, "MCP server")
+    assert options.mcp_review.isChecked() and not options.mcp_review.isEnabled()
+    options.mcp_writes.setChecked(True)
+    assert options.mcp_review.isEnabled()
+    options.mcp_review.setChecked(False)
+    assert options.apply()
+    options.close()
+    assert settings.get(settings.MCP_ALLOW_WRITES) and not settings.get(settings.MCP_REVIEW_WRITES)

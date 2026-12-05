@@ -62,6 +62,7 @@ from zettelapp.paths import (
     resource_path,
 )
 from zettelapp.ui import icons, theme, title_bar
+from zettelapp.ui.activity_page import ActivityPage
 from zettelapp.ui.ask_page import AskPage
 from zettelapp.ui.dialogs import (
     AboutDialog,
@@ -79,7 +80,7 @@ from zettelapp.ui.review_page import ReviewPage
 from zettelapp.ui.settings_dialog import OptionsDialog
 from zettelapp.ui.side_panel import SidePanel
 from zettelapp.ui.update_notice import UpdateNotice
-from zettelapp.ui.widgets import InfoBar, ToggleSwitch, label, run_dialog
+from zettelapp.ui.widgets import InfoBar, ToggleSwitch, label, link_button, run_dialog
 from zettelapp.ui.workers import SemanticService, SuggestionService, run_task
 
 log = logging.getLogger(__name__)
@@ -90,6 +91,7 @@ NAV = [
     ("insights", N_("Insights")),
     ("review", N_("Review")),
     ("chat", N_("Ask")),
+    ("history", N_("Activity")),
 ]
 
 
@@ -243,11 +245,12 @@ class MainWindow(QMainWindow):
         self.insights = InsightsPage(self)
         self.review = ReviewPage(self)
         self.ask = AskPage(self)
+        self.activity = ActivityPage(self)
         notes_page = QWidget()
         notes_layout = QVBoxLayout(notes_page)
         notes_layout.setContentsMargins(0, 0, 0, 0)
         notes_layout.addWidget(self.splitter)
-        for page in (notes_page, self.graph, self.insights, self.review, self.ask):
+        for page in (notes_page, self.graph, self.insights, self.review, self.ask, self.activity):
             self.pages.addWidget(page)
         self._build_folds(notes_page)
 
@@ -276,6 +279,9 @@ class MainWindow(QMainWindow):
         self._build_menus()
         self.status_vault = label("", "caption")
         self.status_counts = label("", "caption")
+        self.activity_badge = link_button("", self.show_changes_to_approve)
+        self.activity_badge.hide()
+        self.statusBar().addPermanentWidget(self.activity_badge)
         self.statusBar().addPermanentWidget(self._build_mcp_switch())
         self.statusBar().addPermanentWidget(self.status_counts)
         self.statusBar().addPermanentWidget(self.status_vault)
@@ -611,7 +617,7 @@ class MainWindow(QMainWindow):
         self.graph.set_focus_note(self.current_note_id())
 
     def choose_page(self, index: int) -> None:
-        """A page the user picked (the rail, Ctrl+1 to 5): asking for Notes also brings a folded
+        """A page the user picked (the rail, Ctrl+1 to 6): asking for Notes also brings a folded
         note list back, as there is nothing else to see there."""
         self.show_page(index)
         if index == 0 and not self.folds["list"][0].shown():
@@ -738,6 +744,7 @@ class MainWindow(QMainWindow):
         first = self.list.model.rows[0]["id"] if self.list.model.rows else None
         self.open_note(first) if first else self.editor.load(None)
         QTimer.singleShot(1500, self.check_alarms)
+        self.update_activity_badge()
         return True
 
     def close_vault(self) -> None:
@@ -796,16 +803,18 @@ class MainWindow(QMainWindow):
         from zettelapp.core.sync import sync_folder
 
         result = sync_folder(self.vault, Path(folder))
-        self.list.refresh()
-        self._update_counts()
-        self.graph.invalidate()
-        self.statusBar().showMessage(
-            _(
-                "Synced: {exported} notes sent, {imported} notes brought in "
-                "({peers} other devices seen)."
-            ).format(**result),
-            6000,
-        )
+        self.vault_changed_elsewhere()
+        message = _(
+            "Synced: {exported} notes sent, {imported} notes brought in "
+            "({peers} other devices seen)."
+        ).format(**result)
+        if result["conflicts"]:
+            message += " " + n_(
+                "{n} replaced an edit made here: see Activity ▸ Conflicts.",
+                "{n} replaced edits made here: see Activity ▸ Conflicts.",
+                result["conflicts"],
+            ).format(n=result["conflicts"])
+        self.statusBar().showMessage(message, 10000)
 
     def open_default_vault(self) -> None:
         last = settings.get(settings.LAST_VAULT, "")
@@ -869,7 +878,12 @@ class MainWindow(QMainWindow):
         version = self._read_data_version()
         if version is None or version == self._data_version:
             return
-        self._data_version = version
+        self.vault_changed_elsewhere()
+
+    def vault_changed_elsewhere(self) -> None:
+        """Show a change made outside the editor (an MCP client, an approval, an undo, a
+        sync round): the lists, the graph, the counts, the open note and the Activity page."""
+        self._data_version = self._read_data_version()
         self.semantic_timer.start()
         self.list.refresh()
         self.list.refresh_tags()
@@ -883,6 +897,21 @@ class MainWindow(QMainWindow):
             if note and note.modified != self.editor.note.modified:
                 self.editor.load(note)
         self._refresh_side()
+        if self.pages.currentWidget() is self.activity:
+            self.activity.refresh()
+        self.update_activity_badge()
+
+    def update_activity_badge(self) -> None:
+        """The status bar says how many changes AI agents left for approval."""
+        n = self.vault.pending_count() if self.vault else 0
+        self.activity_badge.setText(
+            n_("{n} change to approve", "{n} changes to approve", n).format(n=n)
+        )
+        self.activity_badge.setVisible(n > 0)
+
+    def show_changes_to_approve(self) -> None:
+        self.choose_page(self.pages.indexOf(self.activity))
+        self.activity.tabs.setCurrentIndex(0)
 
     # --- notes ------------------------------------------------------------
 
