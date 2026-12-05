@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.CoreException
@@ -50,6 +51,29 @@ sealed interface Route {
     data object Tags : Route
     data object About : Route
     data class Quiz(val mode: String, val noteIds: List<String>? = null, val dueOnly: Boolean = true) : Route
+
+    companion object {
+        /** A route as text, for the saved state; null for one not worth bringing back (a quiz). */
+        fun encode(route: Route): String? = when (route) {
+            is Note -> "note:${route.id}"
+            Settings -> "settings"
+            Trash -> "trash"
+            LinkTypes -> "linkTypes"
+            Tags -> "tags"
+            About -> "about"
+            is Quiz -> null
+        }
+
+        fun decode(text: String): Route? = when {
+            text.startsWith("note:") -> Note(text.removePrefix("note:"))
+            text == "settings" -> Settings
+            text == "trash" -> Trash
+            text == "linkTypes" -> LinkTypes
+            text == "tags" -> Tags
+            text == "about" -> About
+            else -> null
+        }
+    }
 }
 
 /** Settings keys shared with the desktop (zettelapp/settings.py) and the Android-only ones. */
@@ -66,7 +90,7 @@ object Keys {
     const val OPEN_IN = "android/openNotesIn" // reading | editing
 }
 
-class AppViewModel(app: Application) : AndroidViewModel(app) {
+class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     var info by mutableStateOf<StartInfo?>(null)
         private set
     var startError by mutableStateOf<String?>(null)
@@ -120,7 +144,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var listJob: Job? = null
 
     init {
+        restoreNavigation()
         viewModelScope.launch { start() }
+    }
+
+    /**
+     * Android may end the process while the app is in the background; the open screens come
+     * back from the saved state (their notes were saved when the app left the screen).
+     */
+    private fun restoreNavigation() {
+        saved.get<String>(SAVED_TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name }?.let { tab = it } }
+        saved.get<ArrayList<String>>(SAVED_STACK)?.mapNotNull(Route::decode)?.let(stack::addAll)
+        selectedNote = saved.get<String>(SAVED_NOTE)
+        viewModelScope.launch {
+            snapshotFlow { Triple(tab, stack.mapNotNull(Route::encode), selectedNote) }.collect { (t, routes, note) ->
+                saved[SAVED_TAB] = t.name
+                saved[SAVED_STACK] = ArrayList(routes)
+                saved[SAVED_NOTE] = note
+            }
+        }
     }
 
     private suspend fun start() {
@@ -344,6 +386,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         val SORTS = listOf("modified", "created", "title", "links")
+        private const val SAVED_TAB = "tab"
+        private const val SAVED_STACK = "stack"
+        private const val SAVED_NOTE = "selectedNote"
     }
 }
 
