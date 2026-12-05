@@ -32,7 +32,7 @@ Get-FileHash .\ZettelApp-Setup.exe -Algorithm SHA256
 | `ZettelApp-Linux-x86_64.flatpak` | Wenn Sie Flatpak nutzen: `flatpak install --user ./ZettelApp-Linux-x86_64.flatpak` (die Laufzeitumgebung kommt von Flathub). |
 | `zettelapp` (Snap) | Aus dem Snap Store: `sudo snap install zettelapp`. |
 
-Beide bündeln Python und Qt; sie benötigen einen 64-Bit-Desktop (X11 oder Wayland — GNOME, KDE und
+Alle bündeln Python und Qt; sie benötigen einen 64-Bit-Desktop (X11 oder Wayland — GNOME, KDE und
 andere) mit seinen Standard-Grafikbibliotheken. So prüfen Sie einen Download im Terminal:
 
 ```bash

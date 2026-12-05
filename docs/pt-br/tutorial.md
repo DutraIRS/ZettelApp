@@ -100,10 +100,10 @@ ou FreeMind.
 Adicione estas linhas ao texto de *Repetição espaçada*:
 
 ```markdown
-Q: Why space reviews out?
-A: Each effortful retrieval just before forgetting strengthens the memory.
+Q: Por que espaçar as revisões?
+A: Cada recuperação com esforço logo antes do esquecimento fortalece a memória.
 
-{{c1::Hermann Ebbinghaus}} described the forgetting curve.
+{{c1::Hermann Ebbinghaus}} descreveu a curva do esquecimento.
 ```
 
 **Você deve ver** **Flashcards (2)** na aba: um cartão de pergunta e um cartão de lacuna (cloze). Agora abra **Revisão**

@@ -29,7 +29,7 @@ Get-FileHash .\ZettelApp-Setup.exe -Algorithm SHA256
 | `ZettelApp-Linux-x86_64.flatpak` | Si vous utilisez Flatpak : `flatpak install --user ./ZettelApp-Linux-x86_64.flatpak` (le runtime vient de Flathub). |
 | `zettelapp` (Snap) | Depuis le Snap Store : `sudo snap install zettelapp`. |
 
-Les deux embarquent Python et Qt ; ils nécessitent un bureau 64 bits (X11 ou Wayland — GNOME, KDE et
+Tous embarquent Python et Qt ; ils nécessitent un bureau 64 bits (X11 ou Wayland — GNOME, KDE et
 autres) avec ses bibliothèques graphiques standard. Pour vérifier un téléchargement dans un terminal :
 
 ```bash
