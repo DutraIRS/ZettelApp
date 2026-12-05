@@ -128,7 +128,8 @@ def test_manual_tags_survive_the_trip(twins, tmp_path):
     folder = tmp_path / "folder"
     note = a.get_note(a.all_notes()[0].id)
     note.body = "No hashtags here"
-    a.save_note(note, manual_tags=["pinned"], touch=False)
+    time.sleep(1.1)  # an edit moves the note's time on (one-second resolution)
+    a.save_note(note, manual_tags=["pinned"])
     _round(a, folder, "devA")
     _round(b, folder, "devB")
     arrived = b.get_note(note.id)
@@ -162,3 +163,90 @@ def test_log_lines_are_uniqe_json_objects(tmp_path):
     entry = json.loads(lines[0])
     assert entry["note"]["id"] == note.id and entry["stamp"][2] == "devA"
     vault.close()
+
+
+def test_a_local_edit_made_between_rounds_is_never_lost(twins, tmp_path):
+    """B's edit reaches the folder first, then A edits the same note later in time: A's edit
+    must win on both devices — before, A's round imported B's state over it, unsent."""
+    a, b = twins
+    folder = tmp_path / "folder"
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    note_id = a.all_notes()[0].id
+
+    note_b = b.get_note(note_id)
+    note_b.body = "B's edit, earlier"
+    b.save_note(note_b)
+    _round(b, folder, "devB")
+    time.sleep(1.1)  # note times have one-second resolution
+    note_a = a.get_note(note_id)
+    note_a.body = "A's edit, later"
+    a.save_note(note_a)
+
+    result = _round(a, folder, "devA")
+    assert result["exported"] == 1  # A's edit went out
+    assert a.get_note(note_id).body == "A's edit, later"
+    _round(b, folder, "devB")
+    assert b.get_note(note_id).body == "A's edit, later"
+
+
+def test_an_edit_made_after_taking_in_a_peers_state_beats_it(twins, tmp_path):
+    """Even when the peer's clock runs ahead: what A edits after receiving B's state is newer."""
+    a, b = twins
+    folder = tmp_path / "folder"
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    note_id = a.all_notes()[0].id
+    note_b = b.get_note(note_id)
+    note_b.body = "from B's fast clock"
+    note_b.modified = "2099-01-01T00:00:00+00:00"
+    b.save_note(note_b, touch=False)
+    _round(b, folder, "devB")
+    _round(a, folder, "devA")
+    assert a.get_note(note_id).body == "from B's fast clock"
+
+    note_a = a.get_note(note_id)
+    note_a.body = "A, after reading B"
+    a.save_note(note_a)  # its own time is far behind B's stamp
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    assert b.get_note(note_id).body == "A, after reading B"
+
+
+def test_links_and_cards_written_in_the_text_arrive_with_it(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    seed = a.all_notes()[0]
+    # "Early" links to a note created after it, so it arrives first in the round: its link
+    # must resolve once "Target" arrives too.
+    early = a.create_note("Early", "see [[Target]]")
+    time.sleep(1.1)
+    target = a.create_note("Target", "")
+    linker = a.create_note("Linker", "see [[Seed]]\n\nQ: What grows?\nA: A seed")
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+
+    links = {(l.src, l.dst) for l in b.all_links()}
+    assert (linker.id, seed.id) in links
+    assert (early.id, target.id) in links
+    assert [(c.front, c.back) for c in b.cards_for(linker.id)] == [("What grows?", "A seed")]
+    assert _round(b, folder, "devB")["exported"] == 0  # what arrived isn't sent back
+
+
+def test_a_renamed_note_keeps_the_links_written_to_it_elsewhere(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    seed = a.all_notes()[0]
+    a.create_note("Linker", "see [[Seed]]")
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    renamed = a.get_note(seed.id)
+    renamed.title = "Sprout"
+    a.save_note(renamed)  # rewrites [[Seed]] to [[Sprout]] in Linker, here
+    _round(a, folder, "devA")
+    _round(b, folder, "devB")
+    linker = next(n for n in b.all_notes() if n.title == "Linker")
+    assert linker.body == "see [[Sprout]]"
+    assert (linker.id, seed.id) in {(l.src, l.dst) for l in b.all_links()}

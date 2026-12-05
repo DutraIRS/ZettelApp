@@ -350,7 +350,7 @@
  "A link type needs a name.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1090"
+   "zettelapp/core/storage.py:1102"
   ]
  },
  "A little": {
@@ -1029,7 +1029,7 @@
  "Built-in link types can be renamed and restyled but not removed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1128",
+   "zettelapp/core/storage.py:1140",
    "zettelapp/ui/settings_dialog.py:835",
    "zettelapp/ui/settings_dialog.py:911"
   ]
@@ -2031,7 +2031,7 @@
  "Enter two different tags.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1026"
+   "zettelapp/core/storage.py:1038"
   ]
  },
  "Entire collection": {
@@ -2637,8 +2637,8 @@
  "Images larger than 25 MB are not supported.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1421",
-   "zettelapp/core/storage.py:1442"
+   "zettelapp/core/storage.py:1433",
+   "zettelapp/core/storage.py:1454"
   ]
  },
  "Import": {
@@ -5369,14 +5369,14 @@
  "That note no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:832",
+   "zettelapp/core/storage.py:844",
    "zettelapp/ui/main_window.py:956"
   ]
  },
  "That parent relationship would create a cycle.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1028"
+   "zettelapp/core/storage.py:1040"
   ]
  },
  "That time has passed, so the notification will appear straight away.": {
@@ -5443,7 +5443,7 @@
  "The default link type cannot be removed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1123"
+   "zettelapp/core/storage.py:1135"
   ]
  },
  "The door swings open onto a spiral stair. At the top shines the Tower of Insight.": {
@@ -6091,7 +6091,7 @@
  "Unknown tag relationship type.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1018"
+   "zettelapp/core/storage.py:1030"
   ]
  },
  "Unlinked notes": {
@@ -6116,13 +6116,13 @@
  "Unsupported image format. Use PNG, JPEG, GIF, WebP or BMP.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1424"
+   "zettelapp/core/storage.py:1436"
   ]
  },
  "Untitled": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:808",
+   "zettelapp/core/storage.py:820",
    "zettelapp/ui/ask_page.py:70",
    "zettelapp/ui/ask_page.py:406",
    "zettelapp/ui/editor.py:207",

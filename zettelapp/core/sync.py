@@ -2,12 +2,14 @@
 
 Every device appends its note states to its own log file inside a folder the user
 keeps synchronised (Dropbox, Nextcloud, a USB drive, a self-hosted WebDAV mount…).
-A log is JSON Lines: one note state per line, stamped with a hybrid logical clock,
-so the entries order the same way on every device. Merging takes, for each note,
-the state with the greatest stamp — the same winner everywhere, so concurrent
-edits converge without a server and without conflicts. Each peer log is read from
-where the device last left off (the entries are append-only), so a round only
-walks what is new.
+A log is JSON Lines: one note state per line, stamped with the time the note was
+edited, never below the stamp of the state it was edited from (the hybrid-logical-
+clock rule, per note), so the entries order the same way on every device. Merging
+takes, for each note, the state with the greatest stamp — the same winner everywhere,
+so concurrent edits converge without a server and without conflicts. A round sends
+what changed here before it weighs what came in, so an edit made between rounds can
+lose to a later one but never goes unsent. Each peer log is read from where the
+device last left off (the entries are append-only), so a round only walks what is new.
 
 What moves is the notes: text, title, source, picture reference, tags (with which
 of them were added by hand), mind map, alarm and deletion. What does not: the
@@ -24,6 +26,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 from zettelapp import settings
@@ -73,7 +76,11 @@ def _now_ms() -> int:
 
 class Clock:
     """One device's hybrid logical clock (Kulkarni et al. 2014): wall time, advanced by
-    received stamps, with a counter for ticks and receptions at the same millisecond."""
+    received stamps, with a counter for ticks and receptions at the same millisecond.
+
+    Rounds through a synced folder don't need it (they stamp each change from its note's
+    edit time, see local_stamp); live peer-to-peer sync, which stamps changes as they
+    happen, will."""
 
     def __init__(self, device: str, wall: int = 0, counter: int = 0):
         self.device = device
@@ -101,6 +108,28 @@ class Clock:
 
     def as_list(self) -> list:
         return [self.wall, self.counter]
+
+
+def _iso_ms(value: str) -> int:
+    """An ISO time as milliseconds since the epoch (0 when it can't be read)."""
+    try:
+        when = datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return 0
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    return int(when.timestamp() * 1000)
+
+
+def local_stamp(modified: str, held: Stamp | None, device: str) -> Stamp:
+    """The stamp of a change made on this device: the time the note was edited, so the
+    later of two edits wins wherever they meet — but never below the stamp of the state it
+    was edited from. An edit made after taking in a peer's state beats that state, even when
+    the peer's clock runs ahead (the hybrid-logical-clock rule, applied per note)."""
+    wall = _iso_ms(modified)
+    if held is not None and wall <= held.wall:
+        return Stamp(held.wall, held.counter + 1, device)
+    return Stamp(wall, 0, device)
 
 
 def _log_name(vault_id: str, device: str) -> str:
@@ -193,14 +222,31 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
     *device* overrides this machine's identity (tests, and future peer-to-peer sync)."""
     vault_id = vault.vault_id
     device = device or _device_id(vault)
-    clock = Clock(device, *_meta_get(vault, "clock", [0, 0]))
     stamps = _meta_get(vault, "stamps", {})  # note id -> stamp list of the state we hold
     exported = _meta_get(vault, "exported", {})  # note id -> state fingerprint sent out
     cursors = _meta_get(vault, "cursors", {})  # peer file name -> bytes read
 
+    # --- export: one entry per note that changed here since the last round -------------
+    # Export first: a change made here is stamped and in the log before any peer state is
+    # weighed against it, so an edit made between rounds can lose to a newer one but is
+    # never overwritten unsent.
+    ops = []
+    notes = vault.all_notes(include_deleted=True)
+    for note in sorted(notes, key=lambda n: n.id):
+        state = _note_state(note, vault.manual_tags(note.id))
+        if len(state["body"].encode("utf-8")) > MAX_BODY_BYTES:
+            continue  # a note too big for a log line is left out rather than wedging it
+        key = _state_key(state)
+        if exported.get(note.id) == key:
+            continue
+        held = stamps.get(note.id)
+        stamp = local_stamp(note.modified, Stamp.from_list(held) if held else None, device)
+        stamps[note.id] = stamp.as_list()
+        exported[note.id] = key
+        ops.append({"stamp": stamp.as_list(), "note": state})
+    append_ops(_own_log(folder, vault_id, device), ops)
+
     # --- import: the greatest stamp per note across every peer's new entries -----------
-    # Import first, so a peer's newer state is in before we export: exporting the state a
-    # peer just sent (or an older one from before the copy) would only noise the logs.
     best: dict[str, dict] = {}
     for peer in peer_logs(folder, vault_id, device):
         entries, end = read_ops(peer, cursors.get(peer.name, 0))
@@ -214,7 +260,6 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
             note_id = state.get("id")
             if not note_id:
                 continue
-            clock.update(stamp)
             known = best.get(note_id)
             if known is None or stamp.order() > Stamp.from_list(known["stamp"]).order():
                 best[note_id] = entry
@@ -230,24 +275,6 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
             exported[note_id] = _state_key(_state_from_op(entry))
             applied += 1
 
-    # --- export: one entry per note that changed since the last round ------------------
-    ops = []
-    notes = vault.all_notes(include_deleted=True)
-    for note in sorted(notes, key=lambda n: n.id):
-        state = _note_state(note, vault.manual_tags(note.id))
-        if len(state["body"].encode("utf-8")) > MAX_BODY_BYTES:
-            continue  # a note too big for a log line is left out rather than wedging it
-        key = _state_key(state)
-        if exported.get(note.id) == key:
-            continue
-        stamp = clock.tick()
-        stamps[note.id] = stamp.as_list()
-        exported[note.id] = key
-        ops.append({"stamp": stamp.as_list(), "note": state})
-    own = _own_log(folder, vault_id, device)
-    append_ops(own, ops)
-
-    _meta_put(vault, "clock", clock.as_list())
     _meta_put(vault, "stamps", stamps)
     _meta_put(vault, "exported", exported)
     _meta_put(vault, "cursors", cursors)

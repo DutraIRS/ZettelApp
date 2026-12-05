@@ -523,9 +523,16 @@ class Vault:
     def apply_sync_note(self, note: Note, tags: list[str], manual: list[str]) -> None:
         """Write a synced note state wholesale: insert it when this vault doesn't have it,
         overwrite every field when it does. *tags* are all of the note's tags, *manual*
-        the ones added by hand (the rest count as written in the text)."""
+        the ones added by hand (the rest count as written in the text).
+
+        The links and flashcards written in the text are rebuilt from it, and [[Title]] in
+        other notes is resolved again when the title changed. The rename is not written
+        through to those notes' texts: the device that renamed it did that, and their new
+        texts travel as states of their own."""
         manual_set = {t for t in manual if t in set(tags)}
         with self.transaction():
+            row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note.id,)).fetchone()
+            old_title = row["title"] if row else ""
             self.conn.execute(
                 "INSERT INTO notes (id, title, body, url, image, mindmap, created, modified,"
                 " deleted, alarm, alarm_fired) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)"
@@ -560,7 +567,12 @@ class Vault:
                     "INSERT INTO notes_fts (note_id, title, body, tags) VALUES (?, ?, ?, ?)",
                     (note.id, note.title, note.body, " ".join(sorted(set(tags)))),
                 )
+            self._sync_inline_links(note)
+            self._sync_inline_cards(note)
+            if row is None or fold(old_title.strip()) != fold(note.title.strip()):
+                self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
         self._changed("notes")
+        self._changed("links")
 
     def _write_note(
         self,
