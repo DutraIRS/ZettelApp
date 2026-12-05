@@ -1599,6 +1599,7 @@
  "Could not open vault": {
   "plural": null,
   "where": [
+   "zettelapp/mobile.py:92",
    "zettelapp/ui/main_window.py:714",
    "zettelapp/ui/main_window.py:718"
   ]
@@ -2367,6 +2368,7 @@
  "Failed: {error}": {
   "plural": null,
   "where": [
+   "zettelapp/mobile.py:814",
    "zettelapp/ui/settings_dialog.py:1229",
    "zettelapp/ui/settings_dialog.py:1251"
   ]
@@ -5854,6 +5856,7 @@
   "where": [
    "zettelapp/core/storage.py:940",
    "zettelapp/core/storage.py:1957",
+   "zettelapp/mobile.py:207",
    "zettelapp/ui/main_window.py:994"
   ]
  },
@@ -6689,6 +6692,10 @@
   "plural": null,
   "where": [
    "zettelapp/core/storage.py:916",
+   "zettelapp/mobile.py:315",
+   "zettelapp/mobile.py:326",
+   "zettelapp/mobile.py:383",
+   "zettelapp/mobile.py:489",
    "zettelapp/ui/activity_page.py:100",
    "zettelapp/ui/activity_page.py:103",
    "zettelapp/ui/activity_page.py:181",
@@ -7403,6 +7410,7 @@
  "{title} (copy)": {
   "plural": null,
   "where": [
+   "zettelapp/mobile.py:265",
    "zettelapp/ui/main_window.py:1178"
   ]
  },

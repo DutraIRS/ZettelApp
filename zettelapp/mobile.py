@@ -89,7 +89,7 @@ class Session:
             self.folder = folder
             return vault
         raise VaultError(
-            _("No writable place for the vault was found.") + " (" + "; ".join(errors) + ")"
+            _("Could not open vault") + " (" + "; ".join(errors) + ")"
         )
 
     def close(self) -> None:
@@ -811,7 +811,7 @@ def call(method: str, args: str = "") -> str:
         if type(exc).__name__ == "LLMError":  # core.llm's, imported only when it is used
             return json.dumps({"error": str(exc)}, ensure_ascii=False)
         log.exception("Android call %s failed", method)
-        message = _("Something went wrong: {error}").format(error=f"{type(exc).__name__}: {exc}")
+        message = _("Failed: {error}").format(error=f"{type(exc).__name__}: {exc}")
         return json.dumps({"error": message, "bug": True}, ensure_ascii=False)
 
 
