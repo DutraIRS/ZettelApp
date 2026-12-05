@@ -743,6 +743,7 @@ QMainWindow, QDialog {{ background: {t.window}; }}
 QWidget {{ color: {t.text}; }}
 QWidget#Page, QWidget#Pane {{ background: {t.window}; }}
 QFrame#Card, QWidget#Card {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: 8px; }}
+QFrame#ruleLine {{ border: none; border-top: 1px solid {t.border}; max-height: 1px; background: transparent; }}
 QWidget#NavRail {{ background: {t.sidebar}; }}
 QWidget#ListPane {{ background: {t.surface_alt}; border-right: 1px solid {t.border}; }}
 QWidget#EditorPane {{ background: {t.surface}; }}

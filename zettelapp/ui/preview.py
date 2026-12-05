@@ -111,20 +111,13 @@ def written_block(document, index: int):
     return None
 
 
-def center_block(editor, block) -> None:
-    """Scroll *editor* so *block* sits in the middle of the view."""
-    rect = editor.document().documentLayout().blockBoundingRect(block)
-    bar = editor.verticalScrollBar()
-    bar.setValue(max(0, int(rect.y() + rect.height() / 2 - editor.viewport().height() / 2)))
-
-
 class NotePreview(QTextBrowser):
     noteRequested = Signal(str)
     newNoteRequested = Signal(str)
     fileRequested = Signal(str)  # a local path to show in the file manager
     taskToggled = Signal(int)  # the position of a checklist box among all boxes in the note
     hovered = Signal(str)
-    sourceClicked = Signal(int)  # the nth written block of the note was clicked
+    sourceClicked = Signal(int, float)  # the nth written block clicked, and how far into it
 
     def __init__(self, asset_path: Callable[[str], Path | None], parent=None):
         super().__init__(parent)
@@ -244,13 +237,23 @@ class NotePreview(QTextBrowser):
         block = self.cursorForPosition(event.pos()).block()
         index = written_index(self.document(), block)
         if index is not None:
-            self.sourceClicked.emit(index)
+            self.sourceClicked.emit(index, self._fraction_in_block(block, event.pos()))
 
-    def center_written_block(self, index: int) -> None:
-        """Scroll so the index-th written block sits in the middle of the view."""
+    def _fraction_in_block(self, block, pos) -> float:
+        """How far into *block* the click sits, vertically: 0 its first line, 1 its last."""
+        rect = self.document().documentLayout().blockBoundingRect(block)
+        y = pos.y() + self.verticalScrollBar().value() - rect.y()
+        return min(1.0, max(0.0, y / rect.height())) if rect.height() else 0.5
+
+    def center_written_block(self, index: int, fraction: float = 0.5) -> None:
+        """Scroll so the *fraction* point of the index-th written block sits mid-view."""
         block = written_block(self.document(), index) or written_block(self.document(), index - 1)
         if block is not None:
-            center_block(self, block)
+            rect = self.document().documentLayout().blockBoundingRect(block)
+            bar = self.verticalScrollBar()
+            bar.setValue(
+                max(0, int(rect.y() + fraction * rect.height() - self.viewport().height() / 2))
+            )
 
     def _scroll_offset(self) -> QPoint:
         return QPoint(self.horizontalScrollBar().value(), self.verticalScrollBar().value())

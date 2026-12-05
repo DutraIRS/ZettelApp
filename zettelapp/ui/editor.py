@@ -265,6 +265,8 @@ class NoteEditor(QWidget):
         self.preview.image_actions = self._image_actions
         self.body.caretPlaced.connect(self._center_preview_on_caret)
         self.preview.sourceClicked.connect(self._center_text_on_source)
+        self._syncing = False  # a panel the user just moved must not be moved again by the echo
+        self._source_focus = None  # the (block, fraction) the reading panel last focused
         size = settings.get(settings.EDITOR_FONT_SIZE)  # Options ▸ General ▸ Editor text size
         self.body.set_font_size(size)
         self.preview.set_font_size(size)
@@ -489,27 +491,56 @@ class NoteEditor(QWidget):
 
     def _center_preview_on_caret(self) -> None:
         """Clicking or selecting text in the text panel centers it in the reading panel."""
-        if self.mode_group.checkedId() != SPLIT:
+        if self.mode_group.checkedId() != SPLIT or self._syncing:
             return
-        index = written_index(self.body.document(), self.body.textCursor().block())
+        cursor = self.body.textCursor()
+        index = written_index(self.body.document(), cursor.block())
         if index is not None:
-            self.preview.center_written_block(index)
+            text = cursor.block().text()
+            fraction = (cursor.position() - cursor.block().position()) / len(text) if text else 0.5
+            self._syncing = True
+            try:
+                self.preview.center_written_block(index, fraction)
+            finally:
+                self._syncing = False
 
-    def _center_text_on_source(self, index: int) -> None:
+    def _center_text_on_source(self, index: int, fraction: float) -> None:
         """Clicking text in the reading panel centers it in the text panel."""
-        if self.mode_group.checkedId() != SPLIT:
+        if self.mode_group.checkedId() != SPLIT or self._syncing:
             return
+        # The same spot clicked again is already in focus: do nothing, or the panels would
+        # jump about under a steady hand.
+        spot = (index, round(fraction, 2))
+        if spot == self._source_focus:
+            return
+        self._source_focus = spot
         block = written_block(self.body.document(), index)
         if block is None:
             return
-        cursor = QTextCursor(block)
-        self.body.setTextCursor(cursor)
-        # QPlainTextEdit's layout gives no usable block rects: measure with cursorRect.
-        rect = self.body.cursorRect(cursor)
-        bar = self.body.verticalScrollBar()
-        bar.setValue(
-            max(0, bar.value() + rect.y() + rect.height() // 2 - self.body.viewport().height() // 2)
-        )
+        self._syncing = True
+        try:
+            cursor = self.body.textCursor()
+            cursor.setPosition(
+                min(
+                    block.position() + round(fraction * max(len(block.text()) - 1, 0)),
+                    block.position() + max(len(block.text()) - 1, 0),
+                )
+            )
+            self.body.setTextCursor(cursor)
+            # QPlainTextEdit's layout gives no usable block rects: measure with cursorRect.
+            rect = self.body.cursorRect(cursor)
+            bar = self.body.verticalScrollBar()
+            bar.setValue(
+                max(
+                    0,
+                    bar.value()
+                    + rect.y()
+                    + rect.height() // 2
+                    - self.body.viewport().height() // 2,
+                )
+            )
+        finally:
+            self._syncing = False
 
     def _refresh_inline_tags(self) -> None:
         if self.note is not None:

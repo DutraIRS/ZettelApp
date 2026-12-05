@@ -46,9 +46,43 @@ def test_clicking_the_text_centers_the_preview(window):
 
     # the other direction: a click in the preview moves the caret and the text's scroll
     body.verticalScrollBar().setValue(0)
-    preview.sourceClicked.emit(20)
+    preview.sourceClicked.emit(20, 0.5)
     assert body.textCursor().block().text().strip() != ""
     assert body.verticalScrollBar().value() > 0
+    assert editor._syncing is False  # the handler never leaves the echo lock on
+
+
+def test_the_same_spot_clicked_twice_is_a_no_op(window):
+    body = _open_split(window)
+    editor = window.editor
+
+    editor._center_text_on_source(20, 0.5)
+    caret = body.textCursor().position()
+    scroll = body.verticalScrollBar().value()
+    editor._center_text_on_source(20, 0.5)  # the second click on the same word
+    assert body.textCursor().position() == caret
+    assert body.verticalScrollBar().value() == scroll
+    # a different spot in the same paragraph still moves the caret
+    editor._source_focus = None
+    editor._center_text_on_source(20, 0.9)
+    assert body.textCursor().position() != caret or body.verticalScrollBar().value() != scroll
+
+
+def test_the_echo_guard_keeps_the_click_from_re_centering(window):
+    from PySide6.QtGui import QTextCursor
+
+    body = _open_split(window)
+    editor = window.editor
+
+    # what the caret echo inside _center_text_on_source sees: the lock on, so no move
+    preview_scroll = editor.preview.verticalScrollBar().value()
+    editor._syncing = True
+    editor._center_preview_on_caret()
+    assert editor.preview.verticalScrollBar().value() == preview_scroll
+    editor._syncing = False
+    body.setTextCursor(QTextCursor(body.document().findBlockByNumber(78)))
+    editor._center_preview_on_caret()
+    assert editor.preview.verticalScrollBar().value() > preview_scroll
 
 
 def test_written_block_helpers_roundtrip(window):

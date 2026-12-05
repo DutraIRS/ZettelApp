@@ -8,17 +8,24 @@ from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
+    QLabel,
     QListWidget,
     QListWidgetItem,
     QMenu,
     QSpinBox,
     QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
     QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
@@ -69,6 +76,29 @@ def _checked(on: bool) -> Qt.CheckState:
     return Qt.CheckState.Checked if on else Qt.CheckState.Unchecked
 
 
+class _CenteredCheckDelegate(QStyledItemDelegate):
+    """Draws the check box in the middle of its cell: Qt parks it at the left edge,
+    which reads badly under the centred Mostrar/Agrupar-style headers."""
+
+    def paint(self, painter, option, index) -> None:
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""  # these cells hold no text, only the check state
+        widget = opt.widget
+        style = QApplication.style() if widget is None else widget.style()
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_PanelItemViewItem, opt, painter, widget)
+        box = QStyleOptionButton()
+        box.state = QStyle.StateFlag.State_Enabled
+        # PySide6 hands the check state back as the enum or the bare int, depending on version.
+        if index.data(Qt.ItemDataRole.CheckStateRole) in (Qt.CheckState.Checked, 2):
+            box.state |= QStyle.StateFlag.State_On
+        if option.state & QStyle.StateFlag.State_MouseOver:
+            box.state |= QStyle.StateFlag.State_MouseOver
+        box.rect = style.subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, box, widget)
+        box.rect.moveCenter(option.rect.center())
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorCheckBox, box, painter, widget)
+
+
 def _popup_button(text: str, icon: str, widget: QWidget, fill) -> QToolButton:
     """A toolbar button opening *widget* (a list of checkboxes); unlike a menu of checkable
     actions it stays open while you tick several boxes. *fill* refreshes it on opening."""
@@ -81,7 +111,12 @@ def _popup_button(text: str, icon: str, widget: QWidget, fill) -> QToolButton:
     action = QWidgetAction(menu)
     action.setDefaultWidget(widget)
     menu.addAction(action)
-    menu.aboutToShow.connect(fill)
+
+    def _fill_and_size() -> None:
+        fill()
+        menu.adjustSize()  # the filled list changes the widget's size hint
+
+    menu.aboutToShow.connect(_fill_and_size)
     button.setMenu(menu)
     return button
 
@@ -241,6 +276,7 @@ class GraphPage(QWidget):
         self.types_list.headerItem().setToolTip(1, _("Choose which link types the graph shows"))
         self.types_list.ensurePolished()
         self.types_list.itemChanged.connect(self._type_ticked)
+        self.types_list.setItemDelegateForColumn(1, _CenteredCheckDelegate(self.types_list))
         self.types_button = _popup_button(
             _("Link types"), "filter", self.types_list, self._fill_types
         )
@@ -269,8 +305,19 @@ class GraphPage(QWidget):
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         self.tags_tree.ensurePolished()
         self.tags_tree.itemChanged.connect(self._tag_ticked)
-        self.any_tag_box = QCheckBox(_("Hide a note when any of its tags is hidden"))
+        for column in (1, 2):
+            self.tags_tree.setItemDelegateForColumn(column, _CenteredCheckDelegate(self.tags_tree))
+        self.any_tag_box = QCheckBox()
         self.any_tag_box.setAccessibleName(_("Tag filter rule"))
+        rule_label = QLabel(_("Hide a note when any of its tags is hidden"))
+        rule_label.setWordWrap(True)  # wrap to the popup's width; one long line would widen it
+        rule_label.setFixedWidth(272)  # the tree is 320 wide: 8px margins, the box, the spacing
+
+        def _click_label(event) -> None:
+            QLabel.mouseReleaseEvent(rule_label, event)  # like the checkbox itself: click to toggle
+            self.any_tag_box.toggle()
+
+        rule_label.mouseReleaseEvent = _click_label
         self.any_tag_box.setToolTip(
             _(
                 "Ticked: unticking one tag hides every note that has it, even when other "
@@ -282,9 +329,23 @@ class GraphPage(QWidget):
         self.any_tag_box.toggled.connect(self._hide_rule_changed)
         tags_popup = QWidget()
         tags_lay = QVBoxLayout(tags_popup)
-        tags_lay.setContentsMargins(0, 0, 0, 0)
+        tags_lay.setContentsMargins(8, 4, 8, 8)
+        tags_lay.setSpacing(4)
         tags_lay.addWidget(self.tags_tree)
-        tags_lay.addWidget(self.any_tag_box)
+        rule_line = QFrame()
+        rule_line.setFrameShape(QFrame.Shape.HLine)
+        rule_line.setObjectName("ruleLine")
+        tags_lay.addWidget(rule_line)
+        rule_row = QHBoxLayout()
+        rule_row.setSpacing(8)
+        gutter = QWidget()
+        gutter.setFixedWidth(28)
+        gutter_lay = QHBoxLayout(gutter)
+        gutter_lay.setContentsMargins(0, 0, 0, 0)
+        gutter_lay.addWidget(self.any_tag_box)  # the box centres in the gutter, both axes
+        rule_row.addWidget(gutter, 0, Qt.AlignmentFlag.AlignCenter)
+        rule_row.addWidget(rule_label, 1)
+        tags_lay.addLayout(rule_row)
         self.tags_button = _popup_button(_("Tags"), "tag", tags_popup, self._fill_tags)
         self.tags_button.setToolTip(
             _("Choose which tags the graph shows and which ones form groups")
@@ -463,10 +524,10 @@ class GraphPage(QWidget):
     # --- data --------------------------------------------------------------
 
     @staticmethod
-    def _fit_popup(view, rows: int, width: int) -> None:
+    def _fit_popup(view, rows: int, width: int, ceiling: int = 420) -> None:
         row = view.sizeHintForRow(0) if rows else 24
         header = view.header().sizeHint().height() if isinstance(view, QTreeWidget) else 0
-        view.setFixedSize(width, min(420, header + max(rows, 1) * row + 8))
+        view.setFixedSize(width, min(ceiling, header + max(rows, 1) * row + 8))
 
     def _fill_types(self) -> None:
         vault = self.window.vault
@@ -569,7 +630,7 @@ class GraphPage(QWidget):
             self.tags_tree.addTopLevelItem(empty)
         self.tags_tree.blockSignals(False)
         self._sync_tag_masters()
-        self._fit_popup(self.tags_tree, len(tags) + 2 if tags else 1, 320)
+        self._fit_popup(self.tags_tree, len(tags) + 2 if tags else 1, 320, ceiling=340)
 
     def _tag_ticked(self, item: QTreeWidgetItem, column: int) -> None:
         tag = item.data(0, Qt.ItemDataRole.UserRole)
