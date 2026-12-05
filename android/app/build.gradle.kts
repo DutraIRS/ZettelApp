@@ -1,21 +1,30 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.chaquo.python")
 }
 
+val repoRoot = layout.projectDirectory.dir("../..")
+
 android {
     namespace = "com.dutrairs.zettelapp"
-    compileSdk = 35
+    compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.dutrairs.zettelapp"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.3.1"
+        targetSdk = 36
+        // The program's one version, from zettelapp/__init__.py: 1.5.0 is code 10500.
+        val version = Regex("""__version__ = "([^"]+)"""")
+            .find(repoRoot.file("zettelapp/__init__.py").asFile.readText())!!.groupValues[1]
+        val (major, minor, patch) = version.split(".").map { part -> part.takeWhile(Char::isDigit).toInt() }
+        versionCode = major * 10000 + minor * 100 + patch
+        versionName = version
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -27,10 +36,6 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
         }
     }
 
@@ -46,31 +51,75 @@ android {
     buildFeatures {
         compose = true
     }
+
+    sourceSets {
+        getByName("main") {
+            assets.srcDir(layout.buildDirectory.dir("generated/zettelAssets"))
+        }
+    }
 }
 
-// Bundle the repo's Python package (zettelapp/…) into the APK. It is copied
-// into a generated directory first: pointing chaquopy's srcDir at the repo
-// root itself would make that directory a Gradle task input that contains
-// other tasks' outputs, which Gradle 8 rejects (implicit dependency problem).
+// Bundle the repository's Python package into the APK, without the desktop interface (Qt) and
+// the desktop-only integrations. It is copied into a generated directory first: pointing
+// Chaquopy's srcDir at the repository root would make it a task input holding other tasks'
+// outputs, which Gradle 8 rejects.
 val pySrcDir = layout.buildDirectory.dir("generated/pythonSrc")
-val bundlePython by tasks.registering(Copy::class) {
-    from(layout.projectDirectory.dir("../.."))
+val bundlePython by tasks.registering(Sync::class) {
+    from(repoRoot)
     include("zettelapp/**")
-    exclude("**/__pycache__/**", "**/*.pyc")
+    exclude(
+        "**/__pycache__/**",
+        "**/*.pyc",
+        "zettelapp/ui/**",
+        "zettelapp/app.py",
+        "zettelapp/__main__.py",
+        "zettelapp/winintegration.py",
+        "zettelapp/linuxintegration.py",
+        "zettelapp/mcp_main.py",
+        "zettelapp/mcp_server.py",
+        "zettelapp/mcp_switch.py",
+        "zettelapp/resources/icon.ico",
+        "zettelapp/resources/icons/**",
+    )
     into(pySrcDir)
 }
 
+// The desktop's translation catalogs, read by the Kotlin screens too: one catalog for both apps.
+val zettelAssets = layout.buildDirectory.dir("generated/zettelAssets")
+val bundleAssets by tasks.registering(Sync::class) {
+    from(repoRoot.dir("zettelapp/resources/locales")) {
+        include("*.json")
+        into("locales")
+    }
+    into(zettelAssets)
+}
+tasks.named("preBuild") { dependsOn(bundleAssets) }
+
+// Chaquopy requires the build Python to match the app's Python version. Where the default
+// Python is another, say which in android/local.properties (zettelapp.buildPython=...) or with
+// -Pzettelapp.buildPython=...
+val localProperties = Properties().apply {
+    rootDir.resolve("local.properties").takeIf { it.isFile }?.inputStream()?.use(::load)
+}
+val buildPythonPath = (findProperty("zettelapp.buildPython") as String?)
+    ?: localProperties.getProperty("zettelapp.buildPython")
+
 chaquopy {
     defaultConfig {
-        version = "3.12"
+        version = "3.13"
+        buildPythonPath?.let { buildPython(it) }
         pip {
-            // Pure-Python dependencies of the core the mobile facade uses.
-            // The heavy desktop wheels (PySide6, onnxruntime, numpy, rapidfuzz)
-            // have no Android builds yet and stay out of the mobile app.
-            install("markdown-it-py==4.2.0")
+            // The core's dependencies that exist for Android. numpy comes from Chaquopy's own
+            // index (1.26.2 is its build for Python 3.13). rapidfuzz has no Android build: the
+            // core falls back to its own pure-Python string distances. onnxruntime (semantic
+            // search) and PySide6 (the desktop interface) stay out.
+            install("numpy==1.26.2")
+            install("markdown-it-py==4.3.0")
             install("PyYAML==6.0.3")
             install("genanki==0.13.1")
         }
+        // The starter notes, the quest and the translations are read as files.
+        extractPackages("zettelapp")
     }
     sourceSets {
         getByName("main") {
@@ -87,17 +136,23 @@ afterEvaluate {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
     implementation(platform("androidx.compose:compose-bom:2025.01.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
     implementation("androidx.compose.material:material-icons-extended")
+    debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }

@@ -12,3 +12,7 @@
 website/**/*.html text eol=lf
 website/assets/lang.js text eol=lf
 website/version.json text eol=lf
+
+# The Android build's wrapper script runs under sh on Linux CI; its jar is binary.
+android/gradlew text eol=lf
+*.jar binary
