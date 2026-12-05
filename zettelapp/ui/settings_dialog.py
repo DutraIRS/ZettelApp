@@ -73,7 +73,7 @@ from zettelapp.ui.link_style import (
     type_color,
     type_icon,
 )
-from zettelapp.ui.widgets import label, link_button
+from zettelapp.ui.widgets import label, link_button, place_dialog, save_dialog_place
 from zettelapp.ui.workers import run_task
 
 
@@ -262,7 +262,6 @@ class OptionsDialog(QDialog):
         super().__init__(window)
         self.window = window
         self.setWindowTitle(_("Options"))
-        self.resize(820, 600)
         outer = QVBoxLayout(self)
         body = QHBoxLayout()
         self.nav = QListWidget()
@@ -312,6 +311,11 @@ class OptionsDialog(QDialog):
         box.rejected.connect(self.reject)
         box.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(self.apply)
         outer.addWidget(box)
+        place_dialog(self, settings.OPTIONS_GEOMETRY, QSize(880, 640))
+
+    def done(self, result: int) -> None:
+        save_dialog_place(self, settings.OPTIONS_GEOMETRY)  # opens there next time
+        super().done(result)
 
     # --- pages ------------------------------------------------------------
 

@@ -104,6 +104,35 @@ def remember_folder(path: str) -> None:
         settings.store().setValue(_LAST_FOLDER_KEY, str(Path(path).parent))
 
 
+def place_dialog(dialog: QDialog, key: str, size: QSize) -> None:
+    """Put *dialog* where the user last left it, kept on a screen by Qt; the first time,
+    centred on its window at *size*, but never larger than that window's screen.
+
+    Call it once the dialog is built; save_dialog_place() keeps the place when it closes."""
+    from zettelapp import settings
+
+    saved = settings.store().value(key)
+    if saved and dialog.restoreGeometry(saved):
+        return
+    parent = dialog.parentWidget()
+    window = parent.window() if parent is not None else None
+    screen = (window.screen() if window is not None else dialog.screen()).availableGeometry()
+    width = min(size.width(), screen.width() - 40)
+    height = min(size.height(), screen.height() - 40)
+    centre = window.frameGeometry().center() if window is not None else screen.center()
+    rect = QRect(0, 0, width, height)
+    rect.moveCenter(centre)
+    rect.moveLeft(max(screen.left() + 20, min(rect.left(), screen.right() - 20 - width)))
+    rect.moveTop(max(screen.top() + 20, min(rect.top(), screen.bottom() - 20 - height)))
+    dialog.setGeometry(rect)
+
+
+def save_dialog_place(dialog: QDialog, key: str) -> None:
+    from zettelapp import settings
+
+    settings.put(key, dialog.saveGeometry())
+
+
 def run_dialog(dialog: QDialog) -> int:
     """Show a modal dialog, then free it: it would otherwise last as long as its parent.
     The caller can still read its answers until returning to the event loop."""

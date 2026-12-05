@@ -67,6 +67,7 @@ PREVIEW_PARAGRAPH_SPACING = (
     "preview/paragraphSpacing"  # space under a block, percent of the text size
 )
 EDITOR_VIEW_MODE = "layout/editorViewMode"  # 0 the text, 1 text and preview, 2 reading
+OPTIONS_GEOMETRY = "layout/optionsGeometry"  # where the Options window was left
 
 # Search ---------------------------------------------------------------------
 SEARCH_FUZZY_WEIGHT = "search/fuzzyWeight"

@@ -1148,3 +1148,18 @@ def test_mindmap_starts_with_nothing_selected_and_a_click_on_the_canvas_clears_i
     QTest.keyClick(view, Qt.Key.Key_Right)
     assert view.selected_id == child["id"]
     view.close()
+
+
+def test_options_open_where_they_were_left(window):
+    from zettelapp import settings
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    screen = window.screen().availableGeometry()
+    first = OptionsDialog(window)
+    assert screen.contains(first.geometry().topLeft())  # the first time: on the screen
+    first.move(first.x() + 13, first.y() + 17)
+    first.reject()
+    assert settings.store().value(settings.OPTIONS_GEOMETRY)  # kept for next time
+    again = OptionsDialog(window)
+    assert screen.contains(again.geometry().topLeft())  # restored, and kept on a screen
+    again.reject()
