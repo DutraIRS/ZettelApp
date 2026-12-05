@@ -94,7 +94,12 @@ def test_read_only_by_default(vault, sample):
 
 def test_writes_need_flag_and_setting(vault, sample):
     switch = {"on": True}
-    server = ZettelMcpServer(vault, allow_writes=True, writes_enabled=lambda: switch["on"])
+    server = ZettelMcpServer(
+        vault,
+        allow_writes=True,
+        writes_enabled=lambda: switch["on"],
+        review_writes=lambda: False,  # the user turned review off: changes apply at once
+    )
     (listing,) = run(server, req(1, "tools/list"))
     assert {"create_note", "add_link"} <= {t["name"] for t in listing["result"]["tools"]}
     created = call(
@@ -416,3 +421,55 @@ def test_the_switch_fails_closed(private_switch):
     assert not private_switch.mcp_switched_on()
     with pytest.raises(OSError):
         private_switch.McpSwitch().on()
+
+
+def test_review_holds_changes_until_the_user_decides(vault, sample):
+    review = {"on": True}
+    server = ZettelMcpServer(
+        vault, allow_writes=True, writes_enabled=lambda: True, review_writes=lambda: review["on"]
+    )
+    before = vault.count_notes()
+    proposed = call(server, "create_note", {"title": "Proposal", "body": "text", "tags": ["AI"]})
+    data = proposed["result"]["structuredContent"]
+    assert data["status"] == "pending_review" and data["tags"] == ["ai"]
+    new_id = data["id"]
+    assert vault.count_notes() == before and vault.get_note(new_id) is None  # nothing changed
+
+    # the agent can read what it proposed, and link to it
+    read = call(server, "get_note", {"id": new_id})["result"]["structuredContent"]
+    assert read["status"] == "pending_review" and read["body"] == "text"
+    link = call(server, "add_link", {"src": new_id, "dst": sample["a"].id, "type": "supports"})
+    assert link["result"]["structuredContent"]["status"] == "pending_review"
+    assert vault.new_note_id() != new_id  # the id stays reserved
+
+    # approving the link approves the note it needs first
+    link_change = link["result"]["structuredContent"]["change"]
+    assert set(vault.approve_change(link_change)) == {data["change"], link_change}
+    assert vault.get_note(new_id).title == "Proposal"
+    assert vault.links_from(new_id)[0].dst == sample["a"].id
+    created = [c for c in vault.changes(new_id) if c.status == "applied"]
+    assert {c.actor for c in created} == {"mcp"}  # journaled as the agent's, approved
+
+    # a rejection reaches the agent with its reason; the links that needed the note go too
+    second = call(server, "create_note", {"title": "Another"})["result"]["structuredContent"]
+    dangling = call(server, "add_link", {"src": second["id"], "dst": sample["a"].id})
+    rejected = vault.reject_change(second["change"], "Too vague.")
+    assert dangling["result"]["structuredContent"]["change"] in rejected
+    mine = call(server, "list_my_changes", {})["result"]["structuredContent"]["changes"]
+    assert mine[0]["status"] == "rejected"
+    assert {"Too vague.", "The note it links was rejected."} <= {c.get("reason") for c in mine}
+
+    # with review off, a link to a note still waiting is refused, not silently made
+    third = call(server, "create_note", {"title": "Waiting"})["result"]["structuredContent"]
+    review["on"] = False
+    refused = call(server, "add_link", {"src": third["id"], "dst": sample["a"].id})
+    assert refused["result"]["isError"] is True
+
+
+def test_review_is_the_default_and_fails_safe(vault, monkeypatch):
+    from zettelapp import settings
+
+    server = ZettelMcpServer(vault, allow_writes=True, writes_enabled=lambda: True)
+    assert server.reviewing()  # on unless the user turns it off
+    monkeypatch.setattr(settings, "get", lambda *a, **k: 1 / 0)
+    assert server.reviewing()  # unreadable settings hold changes rather than apply them

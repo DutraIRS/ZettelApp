@@ -44,6 +44,7 @@ LLM_CONTEXT_MODE = "llm/contextMode"  # relevant (the best matches) | all (every
 LLM_REVIEW_CONTEXT = "llm/reviewContext"  # show the notes to send, to untick any first
 LLM_PRIVACY_ACK = "llm/privacyAcknowledged"
 MCP_ALLOW_WRITES = "mcp/allowWrites"
+MCP_REVIEW_WRITES = "mcp/reviewWrites"  # hold MCP clients' changes for the user's approval
 UPDATE_CHECK = "updates/checkAtStart"
 UPDATE_NOTIFIED = "updates/notifiedVersion"  # the newest version already announced
 QUEST_STATE = "quest/state"  # "" (never offered) | declined | active | paused | finished
@@ -109,6 +110,7 @@ DEFAULTS: dict[str, Any] = {
     LLM_CONTEXT_NOTES: 8,
     LLM_PRIVACY_ACK: False,
     MCP_ALLOW_WRITES: False,
+    MCP_REVIEW_WRITES: True,
     UPDATE_CHECK: True,
     UPDATE_NOTIFIED: "",
     QUEST_STATE: "",
