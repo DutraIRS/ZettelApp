@@ -206,25 +206,26 @@ def _state_key(state: dict) -> str:
     return json.dumps(state, ensure_ascii=False, sort_keys=True, default=str)
 
 
-def _meta_get(vault, key: str, default):
-    raw = vault.get_meta(f"{STATE_DIR}/{key}")
+def _meta_get(vault, key: str, default, state: str = STATE_DIR):
+    raw = vault.get_meta(f"{state}/{key}")
     return json.loads(raw) if raw else default
 
 
-def _meta_put(vault, key: str, value) -> None:
+def _meta_put(vault, key: str, value, state: str = STATE_DIR) -> None:
     with vault.transaction():  # a bare execute would open a transaction nobody commits
-        vault._set_meta(f"{STATE_DIR}/{key}", json.dumps(value, ensure_ascii=False))
+        vault._set_meta(f"{state}/{key}", json.dumps(value, ensure_ascii=False))
 
 
-def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
+def sync_folder(vault, folder: Path, device: str | None = None, state: str = STATE_DIR) -> dict:
     """One sync round with the logs in *folder*: export what changed here, import what
     changed elsewhere, apply the greatest stamp per note. Returns the round's counts.
-    *device* overrides this machine's identity (tests, and future peer-to-peer sync)."""
+    *device* overrides this machine's identity (tests, and peer-to-peer sync, which
+    keeps its own round's state under a different *state* prefix)."""
     vault_id = vault.vault_id
     device = device or _device_id(vault)
-    stamps = _meta_get(vault, "stamps", {})  # note id -> stamp list of the state we hold
-    exported = _meta_get(vault, "exported", {})  # note id -> state fingerprint sent out
-    cursors = _meta_get(vault, "cursors", {})  # peer file name -> bytes read
+    stamps = _meta_get(vault, "stamps", {}, state)  # note id -> stamp list of the state we hold
+    exported = _meta_get(vault, "exported", {}, state)  # note id -> state fingerprint sent out
+    cursors = _meta_get(vault, "cursors", {}, state)  # peer file name -> bytes read
 
     # --- export: one entry per note that changed here since the last round -------------
     # Export first: a change made here is stamped and in the log before any peer state is
@@ -233,10 +234,10 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
     ops = []
     notes = vault.all_notes(include_deleted=True)
     for note in sorted(notes, key=lambda n: n.id):
-        state = _note_state(note, vault.manual_tags(note.id))
-        if len(state["body"].encode("utf-8")) > MAX_BODY_BYTES:
+        note_state = _note_state(note, vault.manual_tags(note.id))
+        if len(note_state["body"].encode("utf-8")) > MAX_BODY_BYTES:
             continue  # a note too big for a log line is left out rather than wedging it
-        key = _state_key(state)
+        key = _state_key(note_state)
         if exported.get(note.id) == key:
             continue
         held = stamps.get(note.id)
@@ -245,7 +246,7 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
         exported[note.id] = key
         # base: the state this one was edited from, so a peer can tell an edit that built on
         # its own (no conflict) from one made alongside it (a conflict, flagged for the user)
-        ops.append({"stamp": stamp.as_list(), "base": held, "note": state})
+        ops.append({"stamp": stamp.as_list(), "base": held, "note": note_state})
     append_ops(_own_log(folder, vault_id, device), ops)
 
     # --- import: the greatest stamp per note across every peer's new entries -----------
@@ -258,8 +259,8 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
                 stamp = Stamp.from_list(entry["stamp"])
             except (KeyError, TypeError, ValueError):
                 continue
-            state = _state_from_op(entry)
-            note_id = state.get("id")
+            note_state = _state_from_op(entry)
+            note_id = note_state.get("id")
             if not note_id:
                 continue
             known = best.get(note_id)
@@ -288,9 +289,9 @@ def sync_folder(vault, folder: Path, device: str | None = None) -> dict:
                 applied += 1
                 conflicts += conflict
 
-    _meta_put(vault, "stamps", stamps)
-    _meta_put(vault, "exported", exported)
-    _meta_put(vault, "cursors", cursors)
+    _meta_put(vault, "stamps", stamps, state)
+    _meta_put(vault, "exported", exported, state)
+    _meta_put(vault, "cursors", cursors, state)
     return {
         "exported": len(ops),
         "imported": applied,
