@@ -118,21 +118,24 @@ def test_the_tag_options_menu_opens_the_ontology_and_toggles_related_tags(window
     assert [row["title"] for row in panel.model.rows] == ["Near"]
 
 
-def test_the_options_page_for_the_tag_ontology_opens_the_dialog(window, monkeypatch):
-    from PySide6.QtWidgets import QPushButton
-
-    from zettelapp.ui import main_window
-    from zettelapp.ui.dialogs import TagOntologyDialog
+def test_the_options_page_holds_the_tag_ontology_panel_itself(window):
+    from zettelapp.ui.dialogs import TagOntologyPanel
     from zettelapp.ui.settings_dialog import OptionsDialog
 
-    opened = []
-    monkeypatch.setattr(main_window, "run_dialog", opened.append)
+    window.vault.create_note("Near", tags=["near"])
     options = OptionsDialog(window, "Tag ontology")
-    button = options.pages.currentWidget().findChild(QPushButton)
-    assert button is not None
-    button.click()
-    assert isinstance(opened[0], TagOntologyDialog)
-    opened[0].deleteLater()
+    panel = options.pages.currentWidget().findChild(TagOntologyPanel)
+    assert panel is not None and panel.vault is window.vault
+    changes = []
+    panel.changed.connect(lambda: changes.append(True))
+    panel.source.setEditText("parent")
+    panel.target.setEditText("near")
+    panel.relation.setCurrentIndex(panel.relation.findData("parent"))
+    panel._add()
+    assert window.vault.tag_graph().descendants("parent") == {"near"}
+    assert changes == [True]  # the main window hears ontology edits made in Options
+    panel.graph.nodeActivated.emit("near")
+    assert window.list.tag_filter.currentData() == "near"  # the tag gets shown
     options.close()
 
 
@@ -509,6 +512,13 @@ def test_options_page_edits_link_types_and_their_styles(window, monkeypatch):
         True,
     )
     assert (inspired.line_style, inspired.directed, inspired.tip) == ("dotted", False, None)
+    # a directed type may have no tip at all: a bare end on a one-way link
+    dialog.types_list.setCurrentRow(ids.index("supports"))
+    dialog.type_arrow.setCurrentIndex(dialog.type_arrow.findData("none"))
+    assert dialog.apply()
+    backs = vault.link_type_map()["supports"]
+    assert (backs.arrow, backs.tip) == ("none", None)
+    dialog.types_list.setCurrentRow(dialog.types_list.count() - 1)  # back to the new type
     assert dialog._types[-1].id == "inspired_by"  # applying twice doesn't add it again
     assert dialog.apply() and len(vault.link_types()) == len(ids) + 1
 
@@ -852,11 +862,11 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
 
     graph._fill_types()
     item = next(
-        graph.types_list.item(i)
-        for i in range(graph.types_list.count())
-        if graph.types_list.item(i).data(Qt.ItemDataRole.UserRole) == "supports"
+        graph.types_list.topLevelItem(i)
+        for i in range(graph.types_list.topLevelItemCount())
+        if graph.types_list.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole) == "supports"
     )
-    item.setCheckState(Qt.CheckState.Unchecked)
+    item.setCheckState(1, Qt.CheckState.Unchecked)
     graph.refresh()
     pump(400)
     assert {l.type for l in graph.view2d.data.links} == {"related"}
@@ -879,6 +889,87 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
     graph.refresh()
     pump(400)
     assert set(graph.view2d.data.ids) == {a.id, b.id}
+
+
+def test_the_graph_filter_popups_have_all_none_and_centered_boxes(window):
+    from PySide6.QtCore import Qt
+
+    from zettelapp import settings
+
+    vault = window.vault
+    vault.create_note("One", "supports::[[Two]]", ["alpha", "beta"])
+    vault.create_note("Two", "", ["beta"])
+    window.show_page(1)
+    pump(400)
+    graph = window.graph
+
+    # Link types: All and None are the first two rows, styled like any other row.
+    graph._fill_types()
+    rows = {
+        graph.types_list.topLevelItem(i).data(
+            0, Qt.ItemDataRole.UserRole
+        ): graph.types_list.topLevelItem(i)
+        for i in range(graph.types_list.topLevelItemCount())
+    }
+    assert list(rows)[:2] == ["__all__", "__none__"]
+    assert rows["__all__"].text(0) == "All" and rows["__none__"].text(0) == "None"
+    all_row, none_row = rows["__all__"], rows["__none__"]
+    assert all_row.checkState(1) == Qt.CheckState.Checked  # everything starts shown
+    assert none_row.checkState(1) == Qt.CheckState.Unchecked
+    assert rows["supports"].textAlignment(1) == int(Qt.AlignmentFlag.AlignCenter)
+    rows["supports"].setCheckState(1, Qt.CheckState.Unchecked)
+    assert all_row.checkState(1) == Qt.CheckState.Unchecked  # one box off unticks All
+    none_row.setCheckState(1, Qt.CheckState.Checked)
+    assert all(
+        rows[key].checkState(1) == Qt.CheckState.Unchecked
+        for key in rows
+        if not key.startswith("__")
+    )
+    assert none_row.checkState(1) == Qt.CheckState.Checked
+    assert settings.get_list(settings.GRAPH_HIDDEN_TYPES) == sorted(
+        key for key in rows if not key.startswith("__")
+    )
+    all_row.setCheckState(1, Qt.CheckState.Checked)
+    assert all(
+        rows[key].checkState(1) == Qt.CheckState.Checked for key in rows if not key.startswith("__")
+    )
+    assert settings.get_list(settings.GRAPH_HIDDEN_TYPES) == []
+
+    # Tags: All and None carry a box for each column, Show and Group.
+    graph._fill_tags()
+    trows = {
+        graph.tags_tree.topLevelItem(i).data(
+            0, Qt.ItemDataRole.UserRole
+        ): graph.tags_tree.topLevelItem(i)
+        for i in range(graph.tags_tree.topLevelItemCount())
+    }
+    t_all, t_none = trows["__all__"], trows["__none__"]
+    assert list(trows)[:2] == ["__all__", "__none__"]
+    assert t_all.checkState(1) == Qt.CheckState.Checked
+    assert t_all.checkState(2) == Qt.CheckState.Checked
+    assert t_none.checkState(1) == Qt.CheckState.Unchecked
+    assert t_none.checkState(2) == Qt.CheckState.Unchecked
+    for column in (1, 2):
+        assert trows["alpha"].textAlignment(column) == int(Qt.AlignmentFlag.AlignCenter)
+    trows["beta"].setCheckState(2, Qt.CheckState.Unchecked)
+    assert t_all.checkState(2) == Qt.CheckState.Unchecked  # the Group column unticks its All
+    t_none.setCheckState(1, Qt.CheckState.Checked)  # None's Show box clears every Show
+    assert all(
+        trows[key].checkState(1) == Qt.CheckState.Unchecked
+        for key in trows
+        if not key.startswith("__")
+    )
+    assert settings.get_list(settings.GRAPH_HIDDEN_TAGS) == ["alpha", "beta"]
+    assert settings.get_list(settings.GRAPH_UNGROUPED_TAGS) == ["beta"]  # only Show ran
+    t_all.setCheckState(2, Qt.CheckState.Checked)  # All's Group box checks every Group back
+    assert all(
+        trows[key].checkState(2) == Qt.CheckState.Checked
+        for key in trows
+        if not key.startswith("__")
+    )
+    assert settings.get_list(settings.GRAPH_UNGROUPED_TAGS) == []
+    assert t_none.checkState(1) == Qt.CheckState.Checked  # Show is still all-unticked
+    assert t_none.checkState(2) == Qt.CheckState.Unchecked
 
 
 def test_note_list_orders_by_closeness_to_the_open_note(window):

@@ -22,6 +22,19 @@ def test_black_is_the_dark_theme_on_true_black():
     assert black.text == dark.text and black.accent == dark.accent
 
 
+def test_high_contrast_is_black_under_white_with_a_loud_accent():
+    t = theme.build_theme("contrast")
+    assert t.dark
+    assert t.window == t.surface == "#000000"
+    assert t.text == "#ffffff"
+    assert t.border_strong == "#ffffff" and t.border != "#ffffff"
+    assert t.accent == "#ffd60a" and t.on_accent == "#000000"
+    # every text shade stays far above the window in luminance
+    for shade in (t.text, t.text_secondary, t.text_muted):
+        assert QColor(shade).lightness() >= 200
+    assert "contrast" in theme.MODES
+
+
 def test_without_choices_links_and_highlights_use_the_accent():
     for mode in ("light", "dark", "black"):
         t = theme.build_theme(mode)

@@ -2,10 +2,10 @@ import pytest
 
 from tests.conftest import tiny_png
 from zettelapp.core.models import (
-    ARROW_TIPS,
     DEFAULT_LINK_TYPES,
     LINE_STYLES,
     MAX_MINDMAP_DEPTH,
+    TARGET_TIPS,
     LinkType,
     new_mindmap_node,
 )
@@ -229,6 +229,21 @@ def test_tag_ontology_reaches_nested_tags_and_chains(vault):
     assert vault.notes_with_tags(["child"]) == {chained.id}
 
 
+def test_tag_ontology_canonical_grouping(vault):
+    vault.create_note("A", tags=["bayes"])
+    vault.create_note("B", tags=["child"])
+    vault.create_note("C", tags=["bayesian"])
+    vault.add_tag_relationship("bayesian", "bayes", "synonym")
+    vault.add_tag_relationship("stats", "bayesian", "parent")
+    vault.add_tag_relationship("bayesian", "child", "parent")
+    graph = vault.tag_graph()
+    # synonyms share one name, and everything rolls up to the root, through synonyms too
+    assert graph.canonical("bayes") == graph.canonical("bayesian") == "stats"
+    assert graph.canonical("child") == "stats"
+    assert graph.canonical("stats") == "stats"
+    assert graph.canonical("unrelated") == "unrelated"
+
+
 def test_related_tags_are_one_step_away(vault):
     near = vault.create_note("Near", tags=["near"])
     vault.create_note("Far", tags=["far"])
@@ -339,13 +354,21 @@ def test_link_types_keep_their_style(vault):
     vault.save_link_type(lt)
     saved = vault.link_type_map()["inspired_by"]
     assert (saved.line_style, saved.arrow, saved.tip) == ("solid", "triangle", None)
+    lt.directed, lt.arrow = True, "none"  # a directed link with a bare end
+    vault.save_link_type(lt)
+    saved = vault.link_type_map()["inspired_by"]
+    assert (saved.arrow, saved.tip) == ("none", None)
+    lt.arrow, lt.start_arrow = "diamond_hollow", "triangle_hollow"  # UML aggregation shapes
+    vault.save_link_type(lt)
+    saved = vault.link_type_map()["inspired_by"]
+    assert (saved.tip, saved.start_tip) == ("diamond_hollow", "triangle_hollow")
 
 
 def test_built_in_link_types_differ_and_can_be_restyled_but_not_removed(vault):
     types = vault.link_types()
     assert [t.id for t in types] == [t.id for t in DEFAULT_LINK_TYPES]
     assert len({t.line_style for t in types}) >= 5  # dashes are a second cue besides colour
-    assert all(t.line_style in LINE_STYLES and t.arrow in ARROW_TIPS for t in types)
+    assert all(t.line_style in LINE_STYLES and t.arrow in TARGET_TIPS for t in types)
     supports = vault.link_type_map()["supports"]
     supports.label, supports.line_style, supports.arrow = "Backs", "dotted", "diamond"
     vault.save_link_type(supports)
@@ -566,3 +589,33 @@ def test_editor_says_which_tags_were_added_by_hand(vault):
     assert vault.get_note(note.id).tags == ["idea"]  # a pinned tag outlives the text
     vault.save_note(note, manual_tags=[])
     assert vault.get_note(note.id).tags == []
+
+
+def test_notes_from_mindmap_creates_linked_notes(vault):
+    from zettelapp.core.models import new_mindmap_node
+
+    root = new_mindmap_node("Root idea")
+    a = new_mindmap_node("Idea A")
+    b = new_mindmap_node("Idea B")
+    a["children"].append(new_mindmap_node("Idea A1"))
+    root["children"].extend([a, b])
+    created, mapped = vault.notes_from_mindmap(root)
+    assert [n.title for n in created] == ["Root idea", "Idea A", "Idea A1", "Idea B"]
+    assert len(vault.links_from(created[0].id)) == 2  # root -> A, root -> B
+    assert [l.dst for l in vault.links_from(created[1].id)] == [created[2].id]
+    # the notes are written onto the nodes, so running it again creates nothing
+    assert mapped["children"][0]["note"] == created[1].id
+    created_again, _unused = vault.notes_from_mindmap(mapped)
+    assert created_again == []
+
+
+def test_notes_from_mindmap_keeps_attached_notes(vault):
+    from zettelapp.core.models import new_mindmap_node
+
+    existing = vault.create_note("Already a note")
+    root = new_mindmap_node("Root", existing.id)
+    root["children"].append(new_mindmap_node("Fresh idea"))
+    created, mapped = vault.notes_from_mindmap(root)
+    assert [n.title for n in created] == ["Fresh idea"]
+    assert [l.dst for l in vault.links_from(existing.id)] == [created[0].id]
+    assert mapped["children"][0]["note"] == created[0].id

@@ -435,9 +435,9 @@ class Graph2DView(QGraphicsView):
         group, last = self._group_drag
         here = self.mapToScene(event.position().toPoint())
         delta = here - last
-        for note_id, g in self.data.group_of.items():
+        for note_id in self.data.ids:
             item = self.node_items.get(note_id)
-            if g == group and item is not None:
+            if group in self.data.groups_of(note_id) and item is not None:
                 item.moveBy(delta.x(), delta.y())  # itemChange updates positions and edges
         self._group_drag = (group, here)
         event.accept()

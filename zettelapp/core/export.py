@@ -745,8 +745,10 @@ def _dot_str(value: str) -> str:
 _DOT_STYLES = {"solid": "solid", "dotted": "dotted"}
 _DOT_ARROWS = {
     "triangle": "normal",
-    "open": "vee",
+    "triangle_hollow": "empty",
     "diamond": "diamond",
+    "diamond_hollow": "odiamond",
+    "open": "vee",
     "circle": "dot",
     "bar": "tee",
 }

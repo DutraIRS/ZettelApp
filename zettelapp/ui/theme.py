@@ -464,8 +464,9 @@ def system_prefers_dark() -> bool:
         return False
 
 
-MODES = ("system", "light", "dark", "black")
-"""The app themes: follow the system, light, dark, or black for OLED screens."""
+MODES = ("system", "light", "dark", "black", "contrast")
+"""The app themes: follow the system, light, dark, black for OLED screens, or a
+high-contrast one for low vision."""
 
 CUSTOM_COLOURS = THEME_COLOURS
 """The colours a user may choose over any theme: primary (the accent), secondary (links),
@@ -541,12 +542,38 @@ def _black(t: Theme) -> Theme:
     )
 
 
+def _high_contrast(t: Theme) -> Theme:
+    """The dark theme pushed to the strongest contrast there is: pure black under pure
+    white, borders that state themselves, one loud accent."""
+    t = _with_accent(t, "#ffd60a")  # yellow on black reads from across the room
+    return replace(
+        t,
+        window="#000000",
+        surface="#000000",
+        surface_alt="#0d0d0d",
+        sidebar="#000000",
+        hover="#2affffff",
+        pressed="#1fffffff",
+        border="#8a8a8a",
+        border_strong="#ffffff",
+        grid="#4d4d4d",
+        axis="#8a8a8a",
+        text="#ffffff",
+        text_secondary="#e6e6e6",
+        text_muted="#cccccc",
+        danger="#ff6b6b",
+        success="#4fe04f",
+    )
+
+
 def build_theme(mode: str = "system", colours: Mapping[str, str] | None = None) -> Theme:
     """The theme for *mode* (one of MODES), with the user's chosen colours over it."""
-    dark = system_prefers_dark() if mode == "system" else mode in ("dark", "black")
+    dark = system_prefers_dark() if mode == "system" else mode in ("dark", "black", "contrast")
     base = _dark_theme() if dark else _light_theme()
     if mode == "black":
         base = _black(base)
+    if mode == "contrast":
+        base = _high_contrast(base)
     return customised(base, colours or {})
 
 

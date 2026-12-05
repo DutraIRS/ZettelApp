@@ -8,8 +8,9 @@ is named by the terms that distinguish it from the rest of the vault.
 from __future__ import annotations
 
 import math
+from collections import defaultdict
 from collections.abc import Collection, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -28,6 +29,9 @@ class Clustering:
     method: str
     k: int
     silhouette: float | None = None
+    # Overlapping clusters: notes that sit between two clusters belong to both. A note's
+    # main cluster is its label; these are the further ones (see overlapping_memberships).
+    extra: dict[str, set[int]] = field(default_factory=dict)
 
     def label_of(self) -> dict[str, int]:
         return {note_id: int(c) for note_id, c in zip(self.ids, self.labels)}
@@ -200,15 +204,41 @@ def _keywords(index: SemanticIndex, labels: np.ndarray, top: int = 4) -> dict[in
     return out
 
 
+def overlapping_memberships(
+    x: np.ndarray, labels: np.ndarray, factor: float = 1.25
+) -> dict[int, set[int]]:
+    """Extra clusters for notes that sit between two clusters: every cluster whose
+    centroid lies within *factor* of the distance to the note's nearest centroid. Row
+    *i* of *x* is the note at *labels[i]*; the result maps its row to further clusters."""
+    norms = np.linalg.norm(x, axis=1, keepdims=True)
+    unit = np.divide(x, norms, out=np.zeros_like(x), where=norms > 0)
+    centers = []
+    for c in sorted(set(labels.tolist())):
+        members = unit[labels == c]
+        center = members.mean(axis=0)
+        norm = np.linalg.norm(center)
+        centers.append(center / norm if norm else center)
+    d = 1.0 - np.clip(unit @ np.array(centers).T, -1.0, 1.0)  # cosine to each centroid
+    own = d[np.arange(len(x)), labels]
+    extra: dict[int, set[int]] = defaultdict(set)
+    for i in range(len(x)):
+        for c in set(labels.tolist()):
+            if c != labels[i] and d[i, c] <= factor * own[i]:
+                extra[i].add(int(c))
+    return extra
+
+
 def cluster_notes(
     notes: Sequence[Note],
     method: str = "kmeans",
     k: int | None = None,
     seed: int = 0,
     ignore_tags: Collection[str] = (),
+    overlap: bool = False,
 ) -> Clustering | None:
     """Cluster notes; *k* None picks the k with the best silhouette score. Tags in
-    *ignore_tags* don't count (a #todo says nothing about what a note is about)."""
+    *ignore_tags* don't count (a #todo says nothing about what a note is about).
+    With *overlap*, notes that sit between two clusters belong to both."""
     if len(notes) < 3:
         return None
     index, x = embed_notes(notes, ignore_tags=ignore_tags)
@@ -237,4 +267,13 @@ def cluster_notes(
         k = max(1, min(k, len(notes)))
         labels = run(k)
     labels = _relabel_by_size(labels)
-    return Clustering(list(index.ids), labels, _keywords(index, labels), method, int(k), best_score)
+    by_row = overlapping_memberships(x, labels) if overlap else {}
+    return Clustering(
+        list(index.ids),
+        labels,
+        _keywords(index, labels),
+        method,
+        int(k),
+        best_score,
+        {index.ids[i]: groups for i, groups in by_row.items()},
+    )

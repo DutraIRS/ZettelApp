@@ -19,14 +19,15 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from zettelapp import settings
 from zettelapp.core.models import (
-    ARROW_TIPS,
     DEFAULT_LINK_TYPES,
     LEGACY_ARROW,
     LEGACY_LINE_STYLES,
     LINE_STYLES,
     START_TIPS,
     TAG_RELATION_TYPES,
+    TARGET_TIPS,
     TEXT_ORIGINS,
     Flashcard,
     Link,
@@ -65,7 +66,8 @@ from zettelapp.i18n import _
 # 4: notes.alarm and notes.alarm_fired remind the user of a note at a chosen time
 # 5: tag_relationships stores the optional tag ontology
 # 6: link_types.start_arrow stores the tip at a link's start (both ends when undirected)
-SCHEMA_VERSION = 6
+# 7: links lost their PRIMARY KEY, so Options can allow the same link twice
+SCHEMA_VERSION = 7
 MAX_TITLE = 500
 MAX_BODY = 5_000_000
 
@@ -116,9 +118,9 @@ CREATE TABLE IF NOT EXISTS links (
     dst TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
     type TEXT NOT NULL DEFAULT 'related',
     origin TEXT NOT NULL DEFAULT 'manual',
-    created TEXT NOT NULL,
-    PRIMARY KEY (src, dst, type)
+    created TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_links_src ON links(src, dst, type);
 CREATE INDEX IF NOT EXISTS idx_links_dst ON links(dst);
 CREATE TABLE IF NOT EXISTS assets (
     name TEXT PRIMARY KEY,
@@ -319,7 +321,29 @@ class Vault:
                 # 5 only adds tag_relationships, which _SCHEMA has just created.
                 if int(version) < 6:
                     self._upgrade_to_v6()
+                if int(version) < 7:
+                    self._upgrade_to_v7()
                 self._set_meta("schema_version", str(SCHEMA_VERSION))
+
+    def _upgrade_to_v7(self) -> None:
+        """Rebuild links without its PRIMARY KEY, so the same link may be allowed twice."""
+        self.conn.execute("DROP INDEX IF EXISTS idx_links_src")
+        rows = self.conn.execute("SELECT src, dst, type, origin, created FROM links").fetchall()
+        self.conn.execute("DROP TABLE links")
+        self.conn.execute(
+            "CREATE TABLE links (\n"
+            "    src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,\n"
+            "    dst TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,\n"
+            "    type TEXT NOT NULL DEFAULT 'related',\n"
+            "    origin TEXT NOT NULL DEFAULT 'manual',\n"
+            "    created TEXT NOT NULL\n"
+            ")"
+        )
+        self.conn.executemany(
+            "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, ?, ?)",
+            [tuple(r) for r in rows],
+        )
+        self.conn.execute("CREATE INDEX IF NOT EXISTS idx_links_src ON links(src, dst, type)")
 
     def _upgrade_to_v6(self) -> None:
         """Add the tip at each link type's start: none, so every type looks as it did."""
@@ -496,6 +520,48 @@ class Vault:
         self._changed("notes")
         return note
 
+    def apply_sync_note(self, note: Note, tags: list[str], manual: list[str]) -> None:
+        """Write a synced note state wholesale: insert it when this vault doesn't have it,
+        overwrite every field when it does. *tags* are all of the note's tags, *manual*
+        the ones added by hand (the rest count as written in the text)."""
+        manual_set = {t for t in manual if t in set(tags)}
+        with self.transaction():
+            self.conn.execute(
+                "INSERT INTO notes (id, title, body, url, image, mindmap, created, modified,"
+                " deleted, alarm, alarm_fired) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)"
+                " ON CONFLICT(id) DO UPDATE SET title = excluded.title, body = excluded.body,"
+                " url = excluded.url, image = excluded.image, mindmap = excluded.mindmap,"
+                " created = excluded.created, modified = excluded.modified,"
+                " deleted = excluded.deleted, alarm = excluded.alarm",
+                (
+                    note.id,
+                    note.title,
+                    note.body,
+                    note.url,
+                    note.image,
+                    json.dumps(note.mindmap, ensure_ascii=False) if note.mindmap else None,
+                    note.created,
+                    note.modified,
+                    int(note.deleted),
+                    note.alarm,
+                ),
+            )
+            self.conn.execute("DELETE FROM tags WHERE note_id = ?", (note.id,))
+            self.conn.executemany(
+                "INSERT INTO tags (note_id, tag, source) VALUES (?, ?, ?)",
+                [
+                    (note.id, t, "manual" if t in manual_set else "inline")
+                    for t in sorted(set(tags))
+                ],
+            )
+            if self.has_fts:
+                self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note.id,))
+                self.conn.execute(
+                    "INSERT INTO notes_fts (note_id, title, body, tags) VALUES (?, ?, ?, ?)",
+                    (note.id, note.title, note.body, " ".join(sorted(set(tags)))),
+                )
+        self._changed("notes")
+
     def _write_note(
         self,
         note: Note,
@@ -564,6 +630,7 @@ class Vault:
         self._sync_inline_links(note, mirror=mirror)
         self._sync_inline_cards(note)
         if fold(old_title.strip()) != fold(note.title.strip()):
+            self._retarget_wikilinks(old_title, note)
             self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
 
     def _resync_references(self, titles: set[str], skip: str) -> None:
@@ -578,6 +645,46 @@ class Vault:
             ).fetchall()
             for r in rows:
                 self._sync_inline_links(Note(id=r["id"], body=r["body"]))
+
+    def _retarget_wikilinks(self, old_title: str, note: Note) -> None:
+        """Write a rename through to the references: [[old]] in other notes' texts becomes
+        [[new]], so the links they declare survive the rename. (Tags need none of this:
+        they live on each note and nowhere else.) The new title is only written where it
+        can't be confused with another note's; a title that wouldn't sit safely inside
+        [[…]] is replaced by the note id, which resolves just as well."""
+        new_title = (note.title or "").strip()
+        target = new_title if not re.search(r"[\[\]|#\n]", new_title) else note.id
+        if not target or not old_title.strip():
+            return
+        wanted = fold(old_title.strip())
+        clash = any(
+            n.id != note.id and fold(n.title.strip()) == fold(new_title) for n in self.all_notes()
+        )
+        if clash:
+            return  # [[new]] would be ambiguous: leave the texts alone
+
+        def swap(m: re.Match) -> str:
+            whole = m.group(0)
+            target_text = m.group("target")
+            if fold(target_text.strip()) != wanted:
+                return whole
+            start = m.start("target") - m.start(0)
+            return whole[:start] + target + whole[start + len(target_text) :]
+
+        for row in self.conn.execute(
+            "SELECT id, body FROM notes WHERE deleted = 0 AND id != ?", (note.id,)
+        ).fetchall():
+            body = WIKILINK_RE.sub(swap, row["body"])
+            if body != row["body"]:
+                self.conn.execute(
+                    "UPDATE notes SET body = ?, modified = ? WHERE id = ?",
+                    (body, utc_now(), row["id"]),
+                )
+                if self.has_fts:
+                    self.conn.execute(
+                        "UPDATE notes_fts SET body = ? WHERE note_id = ?",
+                        (body, row["id"]),
+                    )
 
     def _row_to_note(self, row: sqlite3.Row, tags: list[str]) -> Note:
         mindmap = None
@@ -683,6 +790,38 @@ class Vault:
             if fold(r["title"].strip()) == wanted:
                 return r["id"]
         return None
+
+    def notes_from_mindmap(self, root: dict, link_type: str = "related") -> tuple[list[Note], dict]:
+        """Turn a mind map's ideas into notes in one step: every node without a note gets
+        one (the idea's text as the title), linked to its parent's note with *link_type*.
+        Nodes already attached to a note keep it, so running it again creates nothing new.
+        Returns the created notes, in map order, and the map with the notes attached."""
+        created: list[Note] = []
+        made: dict[str, str] = {}  # node id -> note id, for nodes created here
+
+        def resolve(node: dict) -> str | None:
+            if node.get("note"):
+                return node["note"]
+            known = made.get(node.get("id", ""))
+            if known:
+                return known
+            title = (node.get("text") or "").strip()[:MAX_TITLE] or _("Untitled")
+            note = self.create_note(title, "")
+            made[node["id"]] = note.id
+            node["note"] = note.id
+            created.append(note)
+            return note.id
+
+        def walk(node: dict) -> None:
+            parent = resolve(node)
+            for child in node.get("children", ()):
+                child_note = resolve(child)
+                if parent and child_note and parent != child_note:
+                    self.add_link(parent, child_note, link_type)
+                walk(child)
+
+        walk(root)
+        return created, root
 
     def duplicate_note(self, note_id: str, title: str) -> Note:
         """A copy of a note under *title*: its text, source, tags, picture and mind map, the
@@ -936,7 +1075,7 @@ class Vault:
                 bool(r["directed"]),
                 bool(r["builtin"]),
                 r["line_style"] if r["line_style"] in LINE_STYLES else "solid",
-                r["arrow"] if r["arrow"] in ARROW_TIPS else "triangle",
+                r["arrow"] if r["arrow"] in TARGET_TIPS else "triangle",
                 r["start_arrow"] if r["start_arrow"] in START_TIPS else "none",
             )
             for r in self.conn.execute("SELECT * FROM link_types ORDER BY position, label")
@@ -953,7 +1092,7 @@ class Vault:
             lt.color = "#8A8A8A"
         if lt.line_style not in LINE_STYLES:
             lt.line_style = "solid"
-        if lt.arrow not in ARROW_TIPS:
+        if lt.arrow not in TARGET_TIPS:
             lt.arrow = "triangle"
         if lt.start_arrow not in START_TIPS:
             lt.start_arrow = "none"
@@ -988,10 +1127,14 @@ class Vault:
         if row is not None and row["builtin"]:
             raise VaultError(_("Built-in link types can be renamed and restyled but not removed."))
         with self.transaction():
-            # Re-type existing links; INSERT OR IGNORE avoids clashing with an existing "related" link.
+            # Re-type existing links, except where an equivalent "related" link is already
+            # there (the links table has no PRIMARY KEY since schema 7).
             self.conn.execute(
-                "INSERT OR IGNORE INTO links (src, dst, type, origin, created) "
-                "SELECT src, dst, 'related', origin, created FROM links WHERE type = ?",
+                "INSERT INTO links (src, dst, type, origin, created) "
+                "SELECT src, dst, 'related', origin, created FROM links l "
+                "WHERE l.type = ? AND NOT EXISTS ("
+                "  SELECT 1 FROM links r WHERE r.src = l.src AND r.dst = l.dst AND r.type = 'related'"
+                ")",
                 (type_id,),
             )
             self.conn.execute("DELETE FROM links WHERE type = ?", (type_id,))
@@ -1012,12 +1155,26 @@ class Vault:
             return False
         link_type = self._valid_type(link_type)
         with self.transaction():
+            if not settings.get(settings.LINKS_ALLOW_DUPLICATE, False):
+                # The same link again achieves nothing — between the same notes, same type,
+                # same direction; for an undirected type, either end may write it.
+                reverse = " OR (src = ? AND dst = ?)" if not self._type_directed(link_type) else ""
+                row = self.conn.execute(
+                    "SELECT 1 FROM links WHERE ((src = ? AND dst = ?)" + reverse + ") AND type = ?",
+                    (src, dst, dst, src, link_type) if reverse else (src, dst, link_type),
+                ).fetchone()
+                if row is not None:
+                    return False
             cur = self.conn.execute(
-                "INSERT OR IGNORE INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, ?, ?)",
                 (src, dst, link_type, origin, utc_now()),
             )
         self._changed("links")
         return cur.rowcount > 0
+
+    def _type_directed(self, type_id: str) -> bool:
+        lt = next((t for t in self.link_types() if t.id == type_id), None)
+        return lt.directed if lt else True
 
     def remove_link(self, src: str, dst: str, link_type: str | None = None) -> None:
         with self.transaction():
@@ -1032,11 +1189,23 @@ class Vault:
 
     def change_link_type(self, src: str, dst: str, old_type: str, new_type: str) -> None:
         new_type = self._valid_type(new_type)
+        if old_type == new_type:
+            return
         with self.transaction():
-            self.conn.execute(
-                "UPDATE OR IGNORE links SET type = ?, origin = 'manual' WHERE src = ? AND dst = ? AND type = ?",
-                (new_type, src, dst, old_type),
-            )
+            exists = self.conn.execute(
+                "SELECT 1 FROM links WHERE src = ? AND dst = ? AND type = ?",
+                (src, dst, new_type),
+            ).fetchone()
+            if exists is not None:
+                self.conn.execute(
+                    "DELETE FROM links WHERE src = ? AND dst = ? AND type = ?",
+                    (src, dst, old_type),
+                )
+            else:
+                self.conn.execute(
+                    "UPDATE links SET type = ?, origin = 'manual' WHERE src = ? AND dst = ? AND type = ?",
+                    (new_type, src, dst, old_type),
+                )
         self._changed("links")
 
     def reverse_link(self, src: str, dst: str, link_type: str) -> None:
@@ -1051,10 +1220,15 @@ class Vault:
             self.conn.execute(
                 "DELETE FROM links WHERE src = ? AND dst = ? AND type = ?", (src, dst, link_type)
             )
-            self.conn.execute(
-                "INSERT OR IGNORE INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, 'manual', ?)",
-                (dst, src, link_type, utc_now()),
-            )
+            exists = self.conn.execute(
+                "SELECT 1 FROM links WHERE src = ? AND dst = ? AND type = ?",
+                (dst, src, link_type),
+            ).fetchone()
+            if exists is None:
+                self.conn.execute(
+                    "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, 'manual', ?)",
+                    (dst, src, link_type, utc_now()),
+                )
         self._changed("links")
 
     def _links(self, where: str, params: tuple) -> list[Link]:
@@ -1138,16 +1312,29 @@ class Vault:
             dropped.add(src)
         now = utc_now()
         for dst, link_type in want_out - have_out:
-            self.conn.execute(
-                "INSERT OR IGNORE INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, 'inline', ?)",
-                (note.id, dst, link_type, now),
-            )
+            # The links table has no PRIMARY KEY since schema 7 (Options may allow the same
+            # link twice), so existence must be checked: the same link stored under the other
+            # inline origin must not be duplicated.
+            row = self.conn.execute(
+                "SELECT 1 FROM links WHERE src = ? AND dst = ? AND type = ?",
+                (note.id, dst, link_type),
+            ).fetchone()
+            if row is None:
+                self.conn.execute(
+                    "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, 'inline', ?)",
+                    (note.id, dst, link_type, now),
+                )
         for src, link_type in want_in - have_in:
-            self.conn.execute(
-                "INSERT OR IGNORE INTO links (src, dst, type, origin, created) "
-                "VALUES (?, ?, ?, 'inline-reverse', ?)",
-                (src, note.id, link_type, now),
-            )
+            row = self.conn.execute(
+                "SELECT 1 FROM links WHERE src = ? AND dst = ? AND type = ?",
+                (src, note.id, link_type),
+            ).fetchone()
+            if row is None:
+                self.conn.execute(
+                    "INSERT INTO links (src, dst, type, origin, created) "
+                    "VALUES (?, ?, ?, 'inline-reverse', ?)",
+                    (src, note.id, link_type, now),
+                )
         if mirror in ("top", "bottom"):
             self._mirror_links(
                 note,

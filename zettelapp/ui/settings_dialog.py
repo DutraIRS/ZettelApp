@@ -62,6 +62,7 @@ from zettelapp.core.textutil import slugify_type
 from zettelapp.i18n import N_, _, n_
 from zettelapp.paths import backups_dir
 from zettelapp.ui import icons, theme
+from zettelapp.ui.dialogs import TagOntologyPanel
 from zettelapp.ui.graph_common import draw_edge_label
 from zettelapp.ui.link_style import (
     ARROW_TIP_NAMES,
@@ -322,6 +323,7 @@ class OptionsDialog(QDialog):
             (_("Light"), "light"),
             (_("Dark"), "dark"),
             (_("Black (OLED)"), "black"),
+            (_("High contrast"), "contrast"),
         ):
             self.theme.addItem(text, key)
         self.theme.setCurrentIndex(max(0, self.theme.findData(settings.get(settings.THEME))))
@@ -740,6 +742,7 @@ class OptionsDialog(QDialog):
         self.type_arrow = QComboBox()
         self.type_arrow.setAccessibleName(_("Arrow tip"))
         self.type_arrow.setIconSize(LIST_ICON)
+        self.type_arrow.addItem(_("None"), "none")
         for key, name in ARROW_TIP_NAMES.items():
             self.type_arrow.addItem(_(name), key)
         self.type_arrow.currentIndexChanged.connect(self._type_edited)
@@ -786,6 +789,15 @@ class OptionsDialog(QDialog):
                 wrap=True,
             )
         )
+        self.allow_duplicate = QCheckBox(_("Allow the same link more than once"))
+        self.allow_duplicate.setToolTip(
+            _(
+                "Adding a link that is already there does nothing by default: same notes, "
+                "same type, same direction. Tick this to let the repeated link be created."
+            )
+        )
+        self.allow_duplicate.setChecked(bool(settings.get(settings.LINKS_ALLOW_DUPLICATE, False)))
+        lay.addWidget(self.allow_duplicate)
 
         self._removed_types: list[str] = []
         self._types = [
@@ -872,7 +884,10 @@ class OptionsDialog(QDialog):
         for i in range(self.type_line.count()):
             self.type_line.setItemIcon(i, sample_icon(color, self.type_line.itemData(i), None))
         for i in range(self.type_arrow.count()):
-            self.type_arrow.setItemIcon(i, sample_icon(color, "solid", self.type_arrow.itemData(i)))
+            key = self.type_arrow.itemData(i)
+            self.type_arrow.setItemIcon(
+                i, sample_icon(color, "solid", None if key == "none" else key)
+            )
         for i in range(self.type_start.count()):
             key = self.type_start.itemData(i)
             start = None if key == "none" else key
@@ -956,9 +971,15 @@ class OptionsDialog(QDialog):
         return True
 
     def _ontology(self, lay: QVBoxLayout) -> None:
-        open_dialog = QPushButton(_("Manage tag ontology…"))
-        open_dialog.clicked.connect(self.window.open_tag_ontology)
-        lay.addWidget(open_dialog)
+        if self.window.vault is None:
+            lay.addWidget(
+                label(_("Open a vault to manage its tag ontology."), "secondary", wrap=True)
+            )
+            return
+        panel = TagOntologyPanel(self.window.vault, self)
+        panel.changed.connect(self.window._refresh_after_save)
+        panel.tagSelected.connect(self.window.show_tag)
+        lay.addWidget(panel, 3)  # the panel outgrows the page's trailing stretch
 
     def _ai(self, lay: QVBoxLayout) -> None:
         lay.addWidget(
@@ -1063,6 +1084,43 @@ class OptionsDialog(QDialog):
         if not initial:
             self.base_url.clear()
         self.effort.setEnabled(info.kind == "anthropic")
+        # A local server is checked right away: its model list is the installed models,
+        # so the box fills from /v1/models; an unreachable daemon falls back to the
+        # suggestions above and LSA keeps answering as always.
+        if not info.requires_key:
+            self.model.setEditable(True)
+            self._liveness()
+
+    def _liveness(self) -> None:
+        cfg, key = self._llm_settings(), self._key_for_test()
+        self.ai_status.setText(_("Looking for the local server…"))
+
+        def done(models: list[str]) -> None:
+            if not models:
+                self.ai_status.setText(_("The local server answered but has no models installed."))
+                return
+            self.model.clear()
+            self.model.addItems(models)
+            self.model.setCurrentText(models[0])
+            self.ai_status.setText(
+                n_("{n} model installed.", "{n} models installed.", len(models)).format(
+                    n=len(models)
+                )
+            )
+
+        run_task(
+            list_models,
+            cfg,
+            key,
+            3.0,
+            on_done=done,
+            on_error=lambda _msg: self.ai_status.setText(
+                _(
+                    "The local server isn't reachable. Start it and press Refresh list; "
+                    "until then pick a model by hand or type one."
+                )
+            ),
+        )
 
     def _llm_settings(self) -> LLMSettings:
         return LLMSettings(
@@ -1433,6 +1491,7 @@ class OptionsDialog(QDialog):
         settings.put(settings.AUTOSAVE_MS, self.autosave.value())
         settings.put(settings.UPDATE_CHECK, self.update_check.isChecked())
         settings.put(settings.LINK_MIRROR, self.link_mirror.currentData())
+        settings.put(settings.LINKS_ALLOW_DUPLICATE, self.allow_duplicate.isChecked())
         settings.put(settings.SUGGEST_ENABLED, self.suggest_on.isChecked())
         settings.put(
             settings.SUGGEST_FEATURES, [k for k, b in self.feature_boxes.items() if b.isChecked()]

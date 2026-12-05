@@ -22,9 +22,9 @@ import yaml
 
 from zettelapp.core.enex import enml_to_markdown, read_enex
 from zettelapp.core.models import (
-    ARROW_TIPS,
     LINE_STYLES,
     START_TIPS,
+    TARGET_TIPS,
     TEXT_ORIGINS,
     Flashcard,
     LinkType,
@@ -184,7 +184,7 @@ def _validate_link_style(raw: dict) -> None:
     name = str(raw.get("id"))[:40]
     for key, allowed, message in (
         ("line_style", LINE_STYLES, _("Link type “{name}” has an unknown line style: {value}")),
-        ("arrow", ARROW_TIPS, _("Link type “{name}” has an unknown arrow tip: {value}")),
+        ("arrow", TARGET_TIPS, _("Link type “{name}” has an unknown arrow tip: {value}")),
         ("start_arrow", START_TIPS, _("Link type “{name}” has an unknown arrow tip: {value}")),
     ):
         value = raw.get(key)

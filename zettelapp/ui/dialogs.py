@@ -86,8 +86,12 @@ def _relation_types() -> dict[str, LinkType]:
     }
 
 
-class TagOntologyDialog(QDialog):
-    """Create, remove, and navigate explicit relationships between tags."""
+class TagOntologyPanel(QWidget):
+    """Create, remove, and navigate explicit relationships between tags.
+
+    It lives in Options ▸ Tag ontology; the Tools menu and the tag menu open it in
+    TagOntologyDialog, which is this panel in a window.
+    """
 
     tagSelected = Signal(str)
     changed = Signal()
@@ -95,8 +99,6 @@ class TagOntologyDialog(QDialog):
     def __init__(self, vault: Vault, parent=None):
         super().__init__(parent)
         self.vault = vault
-        self.setWindowTitle(_("Tag ontology"))
-        self.resize(760, 640)
         layout = QVBoxLayout(self)
         layout.addWidget(
             label(
@@ -154,10 +156,6 @@ class TagOntologyDialog(QDialog):
         remove.clicked.connect(self._remove)
         actions.addWidget(remove)
         actions.addStretch(1)
-        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        close.rejected.connect(self.reject)
-        close.accepted.connect(self.accept)
-        actions.addWidget(close)
         layout.addLayout(actions)
         self._refresh()
 
@@ -214,7 +212,6 @@ class TagOntologyDialog(QDialog):
 
     def _show_tag(self, tag: str) -> None:
         self.tagSelected.emit(tag)
-        self.accept()
 
     def _refresh_graph(self, relationships: list) -> None:
         """Tags as nodes, relationships as typed links; tags on notes get the first group
@@ -239,6 +236,33 @@ class TagOntologyDialog(QDialog):
         size = min(1000.0, 90.0 * math.sqrt(len(ids)))
         positions = force_layout(ids, [(link.src, link.dst) for link in links], size=size)
         self.graph.set_graph(data, positions, show_groups=False, show_labels=True)
+
+
+class TagOntologyDialog(QDialog):
+    """The ontology panel in its own window, for the Tools and tag menus."""
+
+    def __init__(self, vault: Vault, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(_("Tag ontology"))
+        self.resize(760, 640)
+        layout = QVBoxLayout(self)
+        self.panel = TagOntologyPanel(vault, self)
+        layout.addWidget(self.panel)
+        # the panel is the whole dialog: the callers and tests speak through it
+        self.source = self.panel.source
+        self.target = self.panel.target
+        self.relation = self.panel.relation
+        self.relationships = self.panel.relationships
+        self.graph = self.panel.graph
+        self.changed = self.panel.changed
+        self.tagSelected = self.panel.tagSelected
+        self._add = self.panel._add
+        self._remove = self.panel._remove
+        self.panel.tagSelected.connect(self.accept)  # a double-clicked tag closes it
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        close.accepted.connect(self.accept)
+        layout.addWidget(close)
 
 
 class LinkPickerDialog(QDialog):

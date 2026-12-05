@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from zettelapp.core.textutil import slugify_type
+from zettelapp.core.textutil import fold, slugify_type
 from zettelapp.i18n import N_, _
 
 
@@ -101,6 +101,29 @@ class TagGraph:
             found = self._reach(found | related, "parent", "synonym")
         return found
 
+    def canonical(self, tag: str) -> str:
+        """The tag that stands for *tag* when things are grouped: the synonym set's first
+        name (alphabetically, so every member agrees), then up the parent chain, so notes
+        tagged with a child or a synonym sit in the root tag's group."""
+        seen = {tag}
+        current = tag
+        while True:
+            closure = self._reach({current}, "synonym")
+            current = min(closure, key=fold)
+            parents = sorted(
+                {
+                    p
+                    for t in closure
+                    for p, children in self._edges["parent"].items()
+                    if t in children
+                },
+                key=fold,
+            )
+            if not parents or parents[0] in seen:
+                return current
+            seen.add(current)
+            current = parents[0]
+
 
 # How a link type is drawn. Dashes are a second cue besides colour (for colour-blind
 # readers and print), so the built-in types don't share one style.
@@ -115,9 +138,12 @@ DASH_PATTERNS: dict[str, tuple[float, ...]] = {
     "dash_dot_dot": (4, 2.5, 0, 2.5, 0, 2.5),
     "long_dash": (9, 3),
 }
-# The tip at the target end of a directed link; undirected links have none.
-ARROW_TIPS = ("triangle", "open", "diamond", "circle", "bar")
-# The tip at the start of a link: none, or one of the above. An undirected link draws it at
+# A tip drawn at one end of a link.
+ARROW_TIPS = ("triangle", "triangle_hollow", "diamond", "diamond_hollow", "open", "circle", "bar")
+# The tip at the target end of a directed link: a tip or "none" for a bare end. Undirected
+# links have no target tip; their start tip draws at both ends.
+TARGET_TIPS = ("none", *ARROW_TIPS)
+# The tip at the start of a link: none, or one of the tips. An undirected link draws it at
 # both ends, so it looks the same from either note.
 START_TIPS = ("none", *ARROW_TIPS)
 # Before schema 3 a type's dash followed its place in the list, cycling through these,
@@ -143,9 +169,10 @@ class LinkType:
 
     @property
     def tip(self) -> str | None:
-        """The arrow tip drawn at the target: *arrow* for a directed type; for an undirected
-        one, its start tip (the same at both ends), or None."""
-        return self.arrow if self.directed else self.start_tip
+        """The arrow tip drawn at the target: *arrow* for a directed type (None for a bare
+        end); for an undirected one, its start tip (the same at both ends), or None."""
+        value = self.arrow if self.directed else self.start_arrow
+        return value if value in ARROW_TIPS else None
 
     @property
     def start_tip(self) -> str | None:

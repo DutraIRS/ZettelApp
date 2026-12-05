@@ -77,3 +77,40 @@ def test_group_layout_pulls_groups_together():
     assert between > within * 0.5
     pos3 = force_layout(nodes, [("0", "1")], dims=3)
     assert len(pos3["0"]) == 3
+
+
+def test_overlapping_memberships_catch_notes_between_two_clusters():
+    from zettelapp.core.cluster import overlapping_memberships
+
+    rng = np.random.default_rng(3)
+    centres = np.array([[5, 0, 0], [0, 5, 0], [0, 0, 5]])
+    x = np.vstack([c + rng.normal(0, 0.05, (10, 3)) for c in centres])
+    x = np.vstack([x, [[2.5, 2.5, 0]]])  # exactly between the first two clusters
+    labels = np.repeat([0, 1, 2], 10)
+    labels = np.append(labels, 0)
+    extra = overlapping_memberships(x, labels)
+    assert extra[30] == {1}  # the middle note belongs to both neighbouring clusters
+    assert all(not extra.get(i) for i in range(30))  # core notes stay single-cluster
+    assert 2 not in extra[30]  # the third cluster is genuinely far away
+
+
+def test_cluster_notes_carries_extras_only_when_overlap_is_asked():
+    topics = {
+        "memory": "memory recall retention review spaced repetition forgetting",
+        "bread": "bread flour dough yeast oven baking crust",
+        "space": "planet orbit star galaxy telescope astronomy",
+    }
+    notes = []
+    for t, words in topics.items():
+        w = words.split()
+        for i in range(6):
+            notes.append(
+                Note(
+                    id=f"2026010200{len(notes):04d}",
+                    title=f"{t} {i}",
+                    body=" ".join(w[i % len(w) :] + w[: i % len(w)]),
+                )
+            )
+    assert cluster_notes(notes, "kmeans", k=3).extra == {}
+    overlapped = cluster_notes(notes, "kmeans", k=3, overlap=True)
+    assert all(isinstance(v, set) for v in overlapped.extra.values())
