@@ -35,6 +35,7 @@
 | Insights | Ctrl+3 |
 | Révision | Ctrl+4 |
 | Interroger vos notes | Ctrl+5 |
+| Activité | Ctrl+6 |
 | Plein écran | F11 |
 | Masquer ou afficher la liste des notes | Ctrl+Shift+L, ou cliquer sur l'onglet de son bord (faire glisser le bord pour redimensionner) |
 | Masquer ou afficher le panneau des liens | Ctrl+Shift+K, ou cliquer sur l'onglet de son bord |

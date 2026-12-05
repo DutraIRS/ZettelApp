@@ -79,6 +79,10 @@ y vuelve a conectar el servidor (en Claude Code, <code>/mcp</code>) si lo activa
 <td><code>add_link</code></td>
 <td><em>(escritura)</em> Añade un enlace con tipo de una nota a otra.</td>
 </tr>
+<tr>
+<td><code>list_my_changes</code></td>
+<td>Las notas y enlaces que propuso el asistente, y si los aprobaste o rechazaste (se ofrece con las herramientas de escritura).</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="solo-lectura-por-defecto">Solo lectura por defecto</h2>
@@ -90,6 +94,23 @@ marcas la opción.</li>
 </ol>
 <p>El ajuste se comprueba de nuevo en cada escritura, así que desmarcarlo surte efecto de inmediato. Activarlo
 requiere que el cliente MCP reinicie el servidor.</p>
+<h2 id="los-cambios-esperan-tu-aprobacion">Los cambios esperan tu aprobación</h2>
+<p>Bajo esa opción, <strong>Retener sus cambios hasta que yo los apruebe</strong> está marcado por defecto. Mientras lo
+esté, una nota o un enlace que cree un asistente todavía no cambia nada: espera en la página <strong>Actividad</strong>
+(Ctrl+6), en <em>Por aprobar</em>, y aparece un contador en la barra de estado. Allí ves cada propuesta (una nota
+nueva tal como quedaría, un enlace con los títulos de ambas notas), agrupadas por la sesión que las hizo, y
+puedes:</p>
+<ul>
+<li><strong>Aprobar los marcados</strong>: los cambios se aplican, registrados como del asistente y aprobados por ti;</li>
+<li><strong>Rechazar los marcados…</strong>: no cambia nada. Puedes dar un motivo, que el asistente puede leer;</li>
+<li><strong>Editar antes de aprobar…</strong>: corrige primero el título, las etiquetas o el texto de una nota propuesta.</li>
+</ul>
+<p>Al asistente se le dice que su cambio está pendiente. Una nota propuesta ya tiene su ID, así que el
+asistente puede enlazarla y volver a leerla, y <code>list_my_changes</code> le dice qué aprobaste o rechazaste, y por
+qué. Nada de lo que envíe un asistente puede aprobar sus propios cambios: la aprobación solo ocurre en
+ZettelApp.</p>
+<p>Desmarca la opción y los cambios se aplican al instante. Aun así aparecen en la pestaña <em>Historial</em> de la
+página Actividad, donde <strong>Deshacer este lote…</strong> revierte todo lo que hizo un asistente en una sesión.</p>
 <p>El contenido de las notas se pasa al asistente como datos, y el servidor le indica que no los trate
 como instrucciones. Las entradas se validan (IDs, tamaños y límites), y el servidor nunca toca archivos
 fuera de la bóveda.</p>
@@ -101,5 +122,7 @@ y activa MCP en su barra de estado; luego vuelve a conectar el servidor en tu cl
 Ejecuta tú mismo el comando en una terminal: informa de qué falla (por ejemplo, «No ZettelApp vault
 found») en el error estándar.</li>
 <li><strong>Faltan las herramientas de escritura.</strong> Marca la opción <em>y</em> añade <code>--allow-writes</code>; luego reinicia el cliente.</li>
+<li><strong>Las notas del asistente no aparecen.</strong> Están esperando tu aprobación en la página Actividad
+(<em>Por aprobar</em>), o desmarca <em>Retener sus cambios hasta que yo los apruebe</em>.</li>
 </ul>
 <p class="doc-footer">¿Encontraste un error? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/es/mcp-server.md">Edita esta página en GitHub</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Inicio</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Incidencias</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Donar</a></li></ul></div><ul class="nav lang-row" aria-label="Idiomas"><li><a href="../../docs/mcp-server.html" lang="en" hreflang="en">English</a></li><li><a href="../../es/docs/mcp-server.html" lang="es" hreflang="es" aria-current="true">Español</a></li><li><a href="../../pt-br/docs/mcp-server.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/docs/mcp-server.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../../de/docs/mcp-server.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../it/docs/mcp-server.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../../ru/docs/mcp-server.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../zh-cn/docs/mcp-server.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../../ja/docs/mcp-server.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../ko/docs/mcp-server.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../../ar/docs/mcp-server.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>

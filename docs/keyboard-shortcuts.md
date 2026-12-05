@@ -36,6 +36,7 @@ then the underlined letter.
 | Insights | Ctrl+3 |
 | Review | Ctrl+4 |
 | Ask your notes | Ctrl+5 |
+| Activity | Ctrl+6 |
 | Full screen | F11 |
 | Hide or show the note list | Ctrl+Shift+L, or click the tab on its edge (drag the edge to resize) |
 | Hide or show the links panel | Ctrl+Shift+K, or click the tab on its edge |

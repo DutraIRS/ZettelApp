@@ -64,7 +64,7 @@ Le note si salvano automaticamente mentre scrivi. Non c'è nessun pulsante Salva
 
 ![La pagina Note](../website/assets/screenshots/notes-light.png)
 
-La **barra di navigazione** a sinistra passa da una pagina all'altra (Ctrl+1 – Ctrl+5):
+La **barra di navigazione** a sinistra passa da una pagina all'altra (Ctrl+1 – Ctrl+6):
 
 - **Nota**: l'elenco delle note, l'editor e un pannello laterale.
   - L'*elenco* ha la ricerca (funzionano anche i filtri `tag:nome`), un filtro per tag, l'ordinamento e il Cestino.
@@ -75,6 +75,9 @@ La **barra di navigazione** a sinistra passa da una pagina all'altra (Ctrl+1 –
 - **Statistiche**: statistiche e grafici sul tuo vault.
 - **Ripasso**: ripassi a ripetizione dilazionata, quiz e Anki.
 - **Chiedi**: fai domande sulle tue note usando un provider di IA a tua scelta (facoltativo).
+- **Attività**: cosa è cambiato nel tuo vault e chi l'ha cambiato (tu, un assistente IA, un altro dispositivo,
+  un'importazione), con *Annulla questo gruppo…*. Le modifiche proposte da un assistente attendono qui la tua
+  approvazione, come pure le modifiche sostituite dalla sincronizzazione (vedi il [server MCP](mcp-server.md)).
 
 **Opzioni** (in fondo alla barra, oppure *Strumenti ▸ Opzioni…*, Ctrl+,) contiene le preferenze: tema, dimensione
 del testo dell'editor, suggerimenti di collegamento, tipi di collegamento, IA, server MCP, Anki, Zotero, integrazione con il desktop e backup.

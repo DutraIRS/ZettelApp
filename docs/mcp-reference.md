@@ -149,6 +149,7 @@ Each tool's `annotations` repeat its `title` and give these hints:
 | Tools | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
 |---|---|---|---|---|
 | `search_notes`, `get_note`, `list_tags`, `get_subgraph`, `suggest_links`, `list_link_types` | `true` | `false` | `true` | `false` |
+| `list_my_changes` | `true` | `false` | `true` | `false` |
 | `create_note`, `add_link` | `false` | `false` | `false` | `false` |
 
 No tool deletes anything or changes the text of existing notes.
@@ -203,6 +204,10 @@ Result:
   (`basic` or `cloze`). For a cloze card, `front` holds the text with its `{{c1::…}}` deletions;
 - `mindmap`: only when the note has a mind map, as an indented Markdown list. Ideas linked to a note
   appear as `[[id|text]]`.
+
+A note proposed with `create_note` and still waiting for the user's approval (see
+[Review](#review)) gives a shorter result: `id`, `status: "pending_review"`, `change`, `title`, `tags`
+and `body`.
 
 ### `list_tags`
 
@@ -293,7 +298,12 @@ notes, `#tags` become tags, and `Q:`/`A:` lines and `{{c1::…}}` deletions beco
 Tags are stored in lower case and cut to 60 characters: spaces become hyphens, and characters other than
 letters, digits, `_`, `-` and `/` are removed.
 
-Result: `id`, `title` and `tags` of the new note. `tags` includes the `#tags` found in the text.
+Result: `status: "created"`, with the `id`, `title` and `tags` of the new note. `tags` includes the
+`#tags` found in the text.
+
+While the user reviews changes (see [Review](#review)), nothing is created yet. The result is
+`status: "pending_review"`, the proposal's `change` number, and the `id`, `title` and `tags` the note
+will have. The id is reserved for it.
 
 ### `add_link`
 
@@ -309,8 +319,26 @@ another, like *Add link…* in the side panel: it isn't written into either note
 An unknown type is refused: *Unknown link type 'x'; see list_link_types.* An empty type means
 `related`.
 
-Result: `added` (`true`, or `false` if that link already exists or both ids are the same note), with the
-`src`, `dst` and `type` used.
+Result: `added` (`true`, or `false` if that link already exists), with the `src`, `dst` and `type`
+used. Linking a note to itself is refused: *A note can't link to itself.*
+
+While the user reviews changes (see [Review](#review)), the link isn't added yet. The result is
+`status: "pending_review"` and the proposal's `change` number, with `src`, `dst` and `type`. Either end
+may be a note that is itself waiting for approval. With review off, such a note is refused: *Note … is
+waiting for the user's approval; link it once approved.*
+
+### `list_my_changes`
+
+**List my changes.** Offered together with the write tools, but changes nothing. The notes and links
+this client proposed for review, newest first.
+
+| Argument | Type | Required | Default | Limits |
+|---|---|---|---|---|
+| `limit` | integer | no | 30 | 1 to 100 |
+
+Result: `changes`, each with `change` (its number), `tool` (`create_note` or `add_link`), `status`
+(`pending`, `approved` or `rejected`) and `proposed` (when). A note adds `id` and `title`; a link adds
+`src`, `dst` and `type`. A rejection the user explained adds `reason`.
 
 ## Write tools
 
@@ -322,8 +350,25 @@ Result: `added` (`true`, or `false` if that link already exists or both ids are 
 3. that option is still ticked. It is read again on every `tools/list` and `tools/call`.
 
 Otherwise they are missing from `tools/list`, and calling them gives error `-32602` *Unknown tool: …*.
-Unticking the option removes them at once; ticking it takes effect when the client restarts the server.
-The server sends no notification when this changes, so clients see it the next time they list the tools.
+The same goes for `list_my_changes`. Unticking the option removes them at once; ticking it takes effect
+when the client restarts the server. The server sends no notification when this changes, so clients see
+it the next time they list the tools.
+
+### Review
+
+**Hold their changes for my approval**, under that option, is ticked by default and read again on every
+write. While it is ticked, `create_note` and `add_link` change nothing: they record a proposal and answer
+`status: "pending_review"`. The user approves or rejects it on ZettelApp's Activity page, and may edit a
+proposed note first. No tool approves anything. If the server can't read ZettelApp's settings, it holds
+changes for review.
+
+- A proposed note's id is reserved: `add_link` accepts it, and `get_note` returns the proposal.
+- Rejecting a note rejects the proposed links to or from it. Approving such a link approves its note
+  first. If the note's id was taken in the meantime, the note is approved under a new id.
+- `list_my_changes` reports each proposal's outcome, and the user's reason for a rejection.
+
+With the option unticked, changes are made at once, as before; the user can still undo an MCP session's
+changes from the Activity page.
 
 ## Example
 

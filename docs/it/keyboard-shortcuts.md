@@ -36,6 +36,7 @@ poi la lettera sottolineata.
 | Statistiche | Ctrl+3 |
 | Ripasso | Ctrl+4 |
 | Chiedi alle tue note | Ctrl+5 |
+| Attività | Ctrl+6 |
 | Schermo intero | F11 |
 | Nascondere o mostrare l'elenco delle note | Ctrl+Shift+L, o clic sulla linguetta sul bordo (trascina il bordo per ridimensionare) |
 | Nascondere o mostrare il pannello dei collegamenti | Ctrl+Shift+K, o clic sulla linguetta sul bordo |

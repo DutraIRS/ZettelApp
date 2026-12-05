@@ -64,7 +64,7 @@ Las notas se guardan automáticamente mientras escribes. No hay botón Guardar.
 
 ![La página Notas](../website/assets/screenshots/notes-light.png)
 
-La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl+5):
+La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl+6):
 
 - **Notas**: la lista de notas, el editor y un panel lateral.
   - La *lista* tiene búsqueda (los filtros `tag:name` también funcionan), un filtro de etiquetas, ordenación y la papelera.
@@ -75,6 +75,9 @@ La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl
 - **Estadísticas**: estadísticas y gráficos de tu bóveda.
 - **Repaso**: repasos de repetición espaciada, cuestionarios y Anki.
 - **Preguntar**: haz preguntas sobre tus notas con un proveedor de IA de tu elección (opcional).
+- **Actividad**: qué cambió en tu bóveda y quién lo cambió (tú, un asistente de IA, otro dispositivo, una
+  importación), con *Deshacer este lote…*. Los cambios que propuso un asistente esperan aquí tu aprobación,
+  igual que las ediciones que reemplazó la sincronización (consulta el [servidor MCP](mcp-server.md)).
 
 **Opciones** (al final de la barra, o *Herramientas ▸ Opciones…*, Ctrl+,) contiene las preferencias: tema, tamaño del texto del editor,
 sugerencias de enlaces, tipos de enlace, IA, servidor MCP, Anki, Zotero, integración con el escritorio y copias de seguridad.

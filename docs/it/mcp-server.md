@@ -68,6 +68,7 @@ e ricollega il server (in Claude Code, `/mcp`) se lo attivi in seguito.
 | `list_link_types` | I tipi di collegamento nel vault, come *supports*, *contradicts* e *part of*. |
 | `create_note` | *(scrittura)* Crea una nota. `[[Titolo]]` nel corpo collega alle note esistenti. |
 | `add_link` | *(scrittura)* Aggiunge un collegamento tipizzato da una nota a un'altra. |
+| `list_my_changes` | Le note e i collegamenti proposti dall'assistente, e se li hai approvati o rifiutati (offerto insieme agli strumenti di scrittura). |
 
 ## Sola lettura per impostazione predefinita
 
@@ -81,6 +82,28 @@ sono vere:
 L'impostazione viene ricontrollata a ogni scrittura, quindi deselezionarla ha effetto immediato. Attivarla
 richiede che il client MCP riavvii il server.
 
+## Le modifiche attendono la tua approvazione
+
+Sotto quell'opzione, **Trattieni le loro modifiche fino alla mia approvazione** è selezionato per
+impostazione predefinita. Finché lo è, una nota o un collegamento creato da un assistente non cambia ancora
+nulla: attende nella pagina **Attività** (Ctrl+6), in *Da approvare*, e nella barra di stato compare un
+contatore. Lì vedi ogni proposta (una nuova nota come si leggerebbe, un collegamento con i titoli di
+entrambe le note), raggruppate per la sessione che le ha fatte, e puoi:
+
+- **Approva le modifiche spuntate**: le modifiche vengono applicate, registrate come dell'assistente e
+  approvate da te;
+- **Rifiuta le modifiche spuntate…**: non cambia nulla. Puoi indicare un motivo, che l'assistente può leggere;
+- **Modifica prima di approvare…**: correggi prima il titolo, i tag o il testo di una nota proposta.
+
+All'assistente viene detto che la sua modifica è in attesa. Una nota proposta ha già il suo ID, quindi
+l'assistente può collegarla e rileggerla, e `list_my_changes` gli dice cosa hai approvato o rifiutato, e
+perché. Niente di ciò che un assistente invia può approvare le sue stesse modifiche: l'approvazione avviene
+solo in ZettelApp.
+
+Deseleziona l'opzione e le modifiche vengono applicate subito. Compaiono comunque nella scheda *Cronologia*
+della pagina Attività, dove **Annulla questo gruppo…** annulla tutto ciò che un assistente ha fatto in una
+sessione.
+
 I contenuti delle note vengono passati all'assistente come dati e il server dice all'assistente di non trattarli
 come istruzioni. Gli input sono validati (ID, dimensioni e limiti) e il server non tocca mai i file
 al di fuori del vault.
@@ -93,3 +116,5 @@ al di fuori del vault.
   Esegui tu stesso il comando in un terminale: segnala cosa non va (per esempio «No ZettelApp vault
   found») sullo standard error.
 - **Mancano gli strumenti di scrittura.** Seleziona l'opzione *e* aggiungi `--allow-writes`, poi riavvia il client.
+- **Le note dell'assistente non compaiono.** Sono in attesa della tua approvazione nella pagina Attività
+  (*Da approvare*), oppure deseleziona *Trattieni le loro modifiche fino alla mia approvazione*.

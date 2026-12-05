@@ -64,7 +64,7 @@ As notas são salvas automaticamente enquanto você digita. Não há botão Salv
 
 ![A página Notas](../website/assets/screenshots/notes-light.png)
 
-A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+5):
+A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+6):
 
 - **Notas**: a lista de notas, o editor e um painel lateral.
   - A *lista* tem busca (filtros `tag:nome` também funcionam), um filtro de tags, ordenação e a Lixeira.
@@ -75,6 +75,9 @@ A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+
 - **Insights**: estatísticas e gráficos sobre o seu cofre.
 - **Revisão**: revisões por repetição espaçada, quizzes e Anki.
 - **Perguntar**: faça perguntas sobre suas notas usando um provedor de IA à sua escolha (opcional).
+- **Atividade**: o que mudou no seu cofre e quem mudou (você, um assistente de IA, outro dispositivo, uma
+  importação), com *Desfazer este lote…*. As alterações que um assistente propôs aguardam aqui sua aprovação,
+  assim como as edições que a sincronização substituiu (veja o [servidor MCP](mcp-server.md)).
 
 As **Opções** (na parte inferior da barra, ou *Ferramentas ▸ Opções…*, Ctrl+,) reúnem as preferências: tema, tamanho do texto
 do editor, sugestões de links, tipos de link, IA, servidor MCP, Anki, Zotero, integração com a área de trabalho e backups.

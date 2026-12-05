@@ -53,6 +53,7 @@ Les autres clients MCP ont besoin de la même commande et des mêmes arguments. 
 | `list_link_types` | Types de liens du coffre, par exemple *supports*, *contradicts* et *part of*. |
 | `create_note` | *(écriture)* Créer une note. `[[Titre]]` dans le corps renvoie aux notes existantes. |
 | `add_link` | *(écriture)* Ajouter un lien typé entre deux notes. |
+| `list_my_changes` | Les notes et liens proposés par l’assistant, et si vous les avez approuvés ou refusés (proposé avec les outils d’écriture). |
 
 ## Lecture seule par défaut
 
@@ -63,6 +64,18 @@ Le serveur ouvre votre coffre **en lecture seule**. Les deux outils d’écritur
 
 Le réglage est vérifié à chaque écriture : le décocher prend donc effet immédiatement. L’activer nécessite de redémarrer le serveur depuis le client MCP.
 
+## Les modifications attendent votre approbation
+
+Sous cette option, **Retenir leurs modifications jusqu’à mon approbation** est coché par défaut. Tant qu’il l’est, une note ou un lien créé par un assistant ne change encore rien : il attend sur la page **Activité** (Ctrl+6), sous *À approuver*, et un compteur apparaît dans la barre d’état. Vous y voyez chaque proposition (une nouvelle note telle qu’elle se lirait, un lien avec les titres des deux notes), regroupées par la session qui les a faites, et vous pouvez :
+
+- **Approuver les modifications cochées** : les modifications sont appliquées, enregistrées comme celles de l’assistant et approuvées par vous ;
+- **Refuser les modifications cochées…** : rien ne change. Vous pouvez donner un motif, que l’assistant peut lire ;
+- **Modifier avant d’approuver…** : corrigez d’abord le titre, les tags ou le texte d’une note proposée.
+
+L’assistant est informé que sa modification est en attente. Une note proposée a déjà son identifiant : l’assistant peut donc créer un lien vers elle et la relire, et `list_my_changes` lui indique ce que vous avez approuvé ou refusé, et pourquoi. Rien de ce qu’envoie un assistant ne peut approuver ses propres modifications : l’approbation n’a lieu que dans ZettelApp.
+
+Décochez l’option et les modifications sont appliquées aussitôt. Elles apparaissent toujours dans l’onglet *Historique* de la page Activité, où **Annuler ce lot…** reprend tout ce qu’un assistant a fait au cours d’une session.
+
 Le contenu des notes est transmis à l’assistant comme des données, et le serveur lui indique de ne pas les traiter comme des instructions. Les entrées sont validées (identifiants, tailles et limites) et le serveur ne touche jamais aux fichiers situés hors du coffre.
 
 ## Dépannage
@@ -70,3 +83,4 @@ Le contenu des notes est transmis à l’assistant comme des données, et le ser
 - **Le client indique que le serveur n’a pas démarré, ou que le commutateur est désactivé.** Ouvrez ZettelApp, activez MCP dans la barre d’état, puis reconnectez le serveur dans votre client.
 - **Le serveur ne démarre toujours pas.** Vérifiez le chemin de `zettelapp-mcp.exe`. Exécutez vous-même la commande dans un terminal : la cause de l’erreur (par exemple « No ZettelApp vault found ») s’affiche sur la sortie d’erreur standard.
 - **Les outils d’écriture sont absents.** Cochez l’option, ajoutez `--allow-writes`, puis redémarrez le client.
+- **Les notes de l’assistant n’apparaissent pas.** Elles attendent votre approbation sur la page Activité (*À approuver*), ou décochez *Retenir leurs modifications jusqu’à mon approbation*.

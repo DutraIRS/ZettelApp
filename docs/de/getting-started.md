@@ -66,7 +66,7 @@ Notizen werden beim Tippen automatisch gespeichert. Es gibt keine Schaltfläche 
 
 ![Die Seite „Notizen“](../website/assets/screenshots/notes-light.png)
 
-Mit der **Navigationsleiste** links wechseln Sie zwischen den Seiten (Ctrl+1 bis Ctrl+5):
+Mit der **Navigationsleiste** links wechseln Sie zwischen den Seiten (Ctrl+1 bis Ctrl+6):
 
 - **Notizen**: Notizliste, Editor und Seitenleiste.
   - Die *Liste* enthält Suche (auch Filter wie `tag:name`), Tagfilter, Sortierung und den Papierkorb.
@@ -76,6 +76,10 @@ Mit der **Navigationsleiste** links wechseln Sie zwischen den Seiten (Ctrl+1 bis
 - **Einblicke**: Statistiken und Diagramme zu Ihrem Tresor.
 - **Wiederholen**: Wiederholungen mit verteiltem Wiederholen, Quizfragen und Anki.
 - **Fragen**: Stellen Sie Fragen zu Ihren Notizen mit einem KI-Anbieter Ihrer Wahl (optional).
+- **Aktivität**: was sich in Ihrem Tresor geändert hat und wer es geändert hat (Sie, ein KI-Assistent, ein
+  anderes Gerät, ein Import), mit *Diesen Stapel rückgängig machen…*. Von einem Assistenten vorgeschlagene
+  Änderungen warten hier auf Ihre Freigabe, ebenso Bearbeitungen, die die Synchronisierung ersetzt hat
+  (siehe [MCP-Server](mcp-server.md)).
 
 Unter **Optionen** (unten in der Navigationsleiste oder über *Werkzeuge ▸ Optionen…*, Ctrl+,) finden Sie
 Einstellungen für Design, Editor-Schriftgröße, Linkvorschläge, Linktypen, KI, MCP-Server, Anki, Zotero,

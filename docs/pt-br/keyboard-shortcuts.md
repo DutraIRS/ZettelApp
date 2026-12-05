@@ -36,6 +36,7 @@ depois a letra sublinhada.
 | Insights | Ctrl+3 |
 | Revisão | Ctrl+4 |
 | Pergunte às suas notas | Ctrl+5 |
+| Atividade | Ctrl+6 |
 | Tela cheia | F11 |
 | Ocultar ou mostrar a lista de notas | Ctrl+Shift+L, ou clique na aba da borda (arraste a borda para redimensionar) |
 | Ocultar ou mostrar o painel de links | Ctrl+Shift+K, ou clique na aba da borda |

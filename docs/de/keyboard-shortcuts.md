@@ -36,6 +36,7 @@ Tastenzugriffstasten: Drücken Sie **Alt** und danach den unterstrichenen Buchst
 | Einblicke | Ctrl+3 |
 | Wiederholen | Ctrl+4 |
 | Ihre Notizen befragen | Ctrl+5 |
+| Aktivität | Ctrl+6 |
 | Vollbild | F11 |
 | Notizliste aus- oder einblenden | Ctrl+Shift+L oder die Lasche am Rand anklicken (den Rand ziehen ändert die Größe) |
 | Link-Leiste aus- oder einblenden | Ctrl+Shift+K oder die Lasche am Rand anklicken |

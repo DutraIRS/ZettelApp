@@ -38,5 +38,8 @@ The vault file also keeps a history of your changes, so earlier versions of a no
 you deleted from it) stay in it: every version for 30 days, then fewer. Deleting a note for good,
 from the trash, deletes its history too.
 
+When you reject a change an AI assistant proposed through MCP, the reason you type (if any) is shown to
+that assistant, like the notes it reads.
+
 The full details, including every folder the app writes to and how untrusted content is handled,
 are in [Privacy and security](docs/privacy-and-security.md).

@@ -54,7 +54,7 @@ Les notes sont enregistrées automatiquement pendant la saisie. Il n’y a pas d
 
 ![La page Notes](../website/assets/screenshots/notes-light.png)
 
-La **barre de navigation** à gauche permet de passer d’une page à l’autre (Ctrl+1 à Ctrl+5) :
+La **barre de navigation** à gauche permet de passer d’une page à l’autre (Ctrl+1 à Ctrl+6) :
 
 - **Notes** : liste des notes, éditeur et panneau latéral.
   - La *liste* comporte la recherche (les filtres `tag:name` fonctionnent aussi), un filtre par tag, le tri et la Corbeille.
@@ -64,6 +64,7 @@ La **barre de navigation** à gauche permet de passer d’une page à l’autre 
 - **Insights** : statistiques et graphiques sur votre coffre.
 - **Révision** : révisions espacées, quiz et Anki.
 - **Ask** : posez des questions sur vos notes avec le fournisseur d’IA de votre choix (facultatif).
+- **Activité** : ce qui a changé dans votre coffre et qui l’a changé (vous, un assistant IA, un autre appareil, un import), avec *Annuler ce lot…*. Les modifications proposées par un assistant attendent ici votre approbation, tout comme les modifications que la synchronisation a remplacées (voir le [serveur MCP](mcp-server.md)).
 
 **Options** (en bas de la barre ou dans *Outils ▸ Options…*, Ctrl+,) regroupe les préférences : thème, taille du texte de l’éditeur, suggestions de liens, types de liens, IA, serveur MCP, Anki, Zotero, intégration au bureau et sauvegardes.
 
