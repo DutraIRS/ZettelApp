@@ -38,9 +38,10 @@ Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
   details need another way. Also to fix: the side panel's link rows put the link type on a second
   line of their name; the note's title picture is an image with no name; the status bar's counts
   go stale.
-- [ ] **Announcements**: what appears without taking focus is spoken (messages in the info bar,
+- [x] ~~**Announcements**: what appears without taking focus is spoken (messages in the info bar,
   toasts, the mind map's selected idea, the review card's answer), through
-  `QAccessibleAnnouncementEvent` (Qt 6.8+).
+  `QAccessibleAnnouncementEvent` (Qt 6.8+).~~ (all four are announced — polite, except errors,
+  which interrupt the reader; hearing it on the real platform stays with the Narrator item above)
 - [ ] **Keyboard**: no trap (Tab in the mind map adds an idea; a way out with Ctrl+Tab), a strong
   focus ring when moving by keyboard, in every theme; F6 / Shift+F6 to move between the note list,
   the note and the side panel, as in other Windows apps.
@@ -66,7 +67,9 @@ Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
     messages are announced and stay at least as long as Windows' *Dismiss notifications after*.
   - Not needed: a colour-blind palette. The categorical palette is already validated for
     colour-vision deficiencies in both themes.
-- [ ] **Docs**: an *Accessibility* section (screen readers, the keyboard, text size, contrast).
+- [x] ~~**Docs**: an *Accessibility* section (screen readers, the keyboard, text size, contrast).~~
+  (docs/accessibility.md, and on the site's English docs; the translations follow the
+  *Translations* item)
 
 ## Sync over Wi-Fi
 

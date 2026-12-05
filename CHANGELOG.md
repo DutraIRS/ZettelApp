@@ -8,6 +8,13 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **What appears without taking focus is announced**: messages in the info bar, the update notice
+  and the teaching tips, the mind-map idea you pick, and the review answer when it is revealed go
+  through `QAccessibleAnnouncementEvent` (Qt 6.8+), so the screen reader speaks them. Errors
+  interrupt the reader; everything else waits its turn.
+- **An *Accessibility* docs page** (docs/accessibility.md, and on the site's English docs): screen
+  readers, the keyboard, and the *Options ▸ General* settings for text size, spacing and contrast.
+
 - **Renaming writes through to the references**: changing a note's title rewrites `[[old title]]`
   in every other note's text (anchors and aliases kept), so the links other notes declare survive
   the rename. A title that wouldn't sit safely inside `[[…]]` is replaced by the note id, which
