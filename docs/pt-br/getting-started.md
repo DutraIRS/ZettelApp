@@ -60,7 +60,8 @@ Na primeira inicialização, o ZettelApp cria um em **Documentos\ZettelApp** (Wi
 aventura opcional de dez minutos oferece o mesmo tour por meio de ações reais. Os novos cofres criados com
 *Arquivo ▸ Novo cofre…* ou *Arquivo ▸ Abrir cofre…* recebem o mesmo material inicial, então você pode trabalhar em outro lugar,
 por exemplo em uma pasta do OneDrive.
-*Arquivo ▸ Abrir recentes* lista os cofres que você usou por último.
+*Arquivo ▸ Abrir recentes* lista os cofres que você usou por último. Para usar as mesmas notas em vários computadores, veja
+[Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos).
 
 As notas são salvas automaticamente enquanto você digita. Não há botão Salvar.
 
@@ -81,7 +82,7 @@ A **barra de navegação** à esquerda alterna entre as páginas (Ctrl+1 a Ctrl+
 - **Perguntar**: faça perguntas sobre suas notas usando um provedor de IA à sua escolha (opcional).
 - **Atividade**: o que mudou no seu cofre e quem mudou (você, um assistente de IA, outro dispositivo, uma
   importação), com *Desfazer este lote…*. As alterações que um assistente propôs aguardam aqui sua aprovação,
-  assim como as edições que a sincronização substituiu (veja o [servidor MCP](mcp-server.md)).
+  assim como as edições que a sincronização substituiu (veja o [servidor MCP](mcp-server.md) e [Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos)).
 
 As **Opções** (na parte inferior da barra, ou *Ferramentas ▸ Opções…*, Ctrl+,) reúnem as preferências: tema, tamanho do texto
 do editor, sugestões de links, tipos de link, IA, servidor MCP, Anki, Zotero, integração com a área de trabalho e backups.

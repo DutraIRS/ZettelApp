@@ -21,11 +21,13 @@ Tudo fica no seu computador, a menos que você peça algo que precise da rede.
 - [Grafo e Insights](graph-and-insights.md): grafos 2D e 3D, agrupamento (clustering), grupos e gráficos
 - [Revisão, quizzes e Anki](review-and-anki.md): repetição espaçada, modos de quiz, sincronização com o Anki e baralhos
 - [Zotero](zotero.md): cite referências e escreva notas de literatura
-- [Pergunte às suas notas (IA)](ai-assistant.md): respostas do Claude, OpenAI ou Z.ai, baseadas nas suas notas
+- [Pergunte às suas notas (IA)](ai-assistant.md): respostas do Claude, OpenAI, Z.ai ou de um modelo local com o Ollama, baseadas nas suas notas
 - [Servidor MCP](mcp-server.md): deixe o Claude Desktop, o Claude Code e outros clientes MCP lerem seu cofre
 - [Referência da API MCP](mcp-reference.md): o protocolo, as ferramentas e os erros, para quem desenvolve clientes MCP
-- [Exportar e importar](export-import.md): a coleção inteira ou qualquer subgrafo, em sete formatos
+- [Exportar e importar](export-import.md): a coleção inteira ou qualquer subgrafo, em sete formatos,
+  e sincronização entre dispositivos
 - [Atalhos de teclado](keyboard-shortcuts.md)
+- [Acessibilidade](accessibility.md): leitores de tela, o teclado, o tamanho do texto e o contraste
 - [Privacidade e segurança](privacy-and-security.md): o que sai do seu computador, onde os dados ficam e
   como o ZettelApp os protege
 - [Desenvolvimento](development.md): compilar a partir do código-fonte, executar os testes, empacotar uma versão

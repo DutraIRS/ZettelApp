@@ -165,8 +165,12 @@ tags…*, ou o pequeno botão ao lado do filtro de tags, e adicione relações:
 
 Uma tag em uma relação não precisa estar em nenhuma nota, então `estatística` pode existir só para reunir
 outras tags. As relações só mudam o que os filtros e as buscas encontram: suas notas e as tags delas continuam
-como estão. Clique duas vezes em uma relação para ver as notas da primeira tag. Os arquivos do ZettelApp levam
-a ontologia, e os clientes MCP podem lê-la. A aba **Grafo** da janela desenha a ontologia: as setas vão dos pais às filhas, linhas tracejadas ligam sinônimos e pontilhadas, tags relacionadas.
+como estão. Os arquivos do ZettelApp levam a ontologia, e os clientes MCP podem lê-la.
+
+A janela abre no seu **Grafo**, que desenha a ontologia inteira: as setas vão dos pais às
+filhas, linhas tracejadas ligam sinônimos e pontilhadas, tags relacionadas. Clique duas vezes em uma tag para ver as
+notas dela. A aba **Lista** lista as relações, para remover uma; clique duas vezes em uma relação para ver
+as notas da primeira tag.
 
 ## Link da fonte
 

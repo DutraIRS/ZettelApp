@@ -9,7 +9,7 @@ de rede que ele pode fazer:
 | Quando… | O ZettelApp contata | O que é enviado |
 |---|---|---|
 | Cerca de 4 segundos depois que o ZettelApp inicia (pode ser desativado) | `https://dutrairs.github.io/ZettelApp/version.json` | Uma requisição HTTPS para esse arquivo, com o cabeçalho `User-Agent: ZettelApp/<version>`. Nada mais: nenhuma nota, configuração ou identificador. Qualquer falha é silenciosa. Veja [Atualizações](getting-started.md#atualizacoes). |
-| Você faz uma pergunta na página **Perguntar** | O provedor de IA que você configurou (Anthropic, OpenAI, Z.ai ou seu próprio endpoint) | Sua pergunta e as notas listadas em *Fontes enviadas* |
+| Você faz uma pergunta na página **Perguntar** | O provedor de IA que você configurou (Anthropic, OpenAI, Z.ai ou seu próprio endpoint); com o Ollama neste computador, nada sai dele | Sua pergunta e as notas listadas em *Fontes enviadas* |
 | Você testa a conexão de IA ou atualiza a lista de modelos | O mesmo provedor | Sua chave de API, para autenticação |
 | Você clica em **Baixar o modelo** em *Ferramentas ▸ Opções ▸ Busca* e confirma (ou marcou *Configurar a busca semântica* no instalador: então, na primeira vez que abrir) | `huggingface.co`, que pode redirecionar para seus servidores de download | Uma requisição HTTPS por arquivo do modelo de busca semântica, com o cabeçalho `User-Agent: ZettelApp/<version>`. Nada sobre suas notas. Cada arquivo é verificado com um SHA-256 fixo antes de ser usado. Veja [Notas e links](notes-and-links.md#busca-semantica). |
 | Você usa **Sincronizar com o Anki** | O AnkiConnect **neste computador** (`127.0.0.1`) | Os flashcards do escopo escolhido |
@@ -41,7 +41,10 @@ preferências em `~/.config/ZettelApp/ZettelApp.conf`, e os logs, backups e o mo
 
 O cofre é uma pasta comum: você pode copiá-la, fazer backup dela ou mantê-la no OneDrive. O ZettelApp grava o
 banco de dados com sincronização total, uma configuração escolhida para se adequar a pastas sincronizadas. Evite abrir o mesmo cofre em dois
-computadores ao mesmo tempo.
+computadores ao mesmo tempo. Para usar as mesmas notas em vários computadores, [sincronize-as por uma pasta
+sincronizada](export-import.md#sincronizar-entre-dispositivos): o ZettelApp grava ali as alterações de cada dispositivo como arquivos
+comuns, com o texto das notas sem criptografia, como o próprio cofre, e o seu serviço de sincronização os leva. Nada
+passa por um servidor do ZettelApp.
 
 ## Backups e desfazer
 

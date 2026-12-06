@@ -35,9 +35,10 @@ reinicie o cliente).
 
 ### Posso usar um modelo no meu próprio computador?
 
-Sim. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha **OpenAI** e defina o **Endpoint** com o seu servidor local, por
-exemplo `http://localhost:11434/v1` (Ollama) ou `http://localhost:1234/v1` (LM Studio). Nenhuma chave de API é
-necessária para `localhost`. Veja [Traga seu próprio LLM](ai-assistant.md#traga-seu-proprio-llm).
+Sim. Instale o [Ollama](https://ollama.com) e um modelo e, em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha
+**Ollama (local)**: nenhuma chave de API é necessária, e a lista de modelos mostra os modelos que você tem instalados. Para
+outro servidor local, como o LM Studio, escolha **OpenAI** e defina o **Endpoint** com o endereço dele, por exemplo
+`http://localhost:1234/v1`. Veja [Traga seu próprio LLM](ai-assistant.md#traga-seu-proprio-llm).
 
 ### Onde estão minhas notas?
 
@@ -46,13 +47,17 @@ Na pasta do seu cofre, por padrão **Documentos\ZettelApp**: um banco de dados `
 
 ### Posso usar com OneDrive, Dropbox ou Google Drive?
 
-Sim. Coloque o cofre em uma pasta sincronizada (*Arquivo ▸ Novo cofre…*). Feche o ZettelApp em um computador antes de
-abrir o mesmo cofre em outro, porque dois computadores gravando ao mesmo tempo podem causar conflitos.
+Sim. Para usar as mesmas notas em vários computadores, dê a cada um a sua própria cópia do cofre e sincronize-as
+pela pasta sincronizada com *Ferramentas ▸ Sincronizar com pasta sincronizada…*: veja
+[Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos). Você também pode manter o próprio cofre em uma pasta sincronizada
+(*Arquivo ▸ Novo cofre…*), desde que o ZettelApp esteja fechado em um computador antes de o cofre ser aberto em
+outro: dois computadores gravando o mesmo banco de dados ao mesmo tempo podem causar conflitos.
 
 ### Como mudo para outro computador?
 
 Copie a pasta do cofre, ou use *Arquivo ▸ Exportar…* ▸ **Arquivo do ZettelApp** e importe-o no outro
-computador.
+computador. Para continuar trabalhando nos dois, copie a pasta e [sincronize-os](export-import.md#sincronizar-entre-dispositivos): um arquivo
+importado vira um cofre separado.
 
 ### Posso usar meu cofre do Obsidian?
 

@@ -77,3 +77,61 @@ Os arquivos importados são tratados como não confiáveis:
 
 Um backup diário é feito quando um cofre é aberto, e você pode fazer um a qualquer momento com *Arquivo ▸ Fazer backup do cofre
 agora*. Veja [Privacidade e segurança](privacy-and-security.md).
+
+## Sincronizar entre dispositivos
+
+*Ferramentas ▸ Sincronizar com pasta sincronizada…* mantém um cofre igual em vários computadores por meio de qualquer pasta
+que todos eles mantenham sincronizada: OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing, uma unidade de rede ou
+um pendrive. Não há conta nem servidor: o ZettelApp grava arquivos nessa pasta, e o seu serviço de sincronização
+os leva.
+
+1. **Comece todos os dispositivos a partir de uma cópia do mesmo cofre.** Feche o ZettelApp, copie a pasta do cofre para
+   o outro computador e abra-a lá com *Arquivo ▸ Abrir cofre…*. Mantenha cada cópia fora da pasta
+   sincronizada, para que o serviço de sincronização não copie o próprio banco de dados. Um cofre reconstruído a partir de um arquivo com
+   *Arquivo ▸ Importar…* é um cofre diferente e não sincroniza com o original.
+2. **Sincronize em cada dispositivo**: escolha *Ferramentas ▸ Sincronizar com pasta sincronizada…* e selecione a pasta sincronizada,
+   a mesma em todos os dispositivos, todas as vezes. Uma rodada envia o que mudou neste dispositivo desde a sua
+   última rodada e depois traz o que os outros dispositivos enviaram. A barra de status diz quantas notas foram
+   em cada sentido.
+3. **Cuide da ordem.** As alterações de um dispositivo chegam aos outros quando o serviço de sincronização as copia:
+   sincronize no computador em que você trabalhou, deixe a pasta se atualizar e depois sincronize no próximo.
+
+Na pasta sincronizada, o ZettelApp grava em uma pasta oculta `.zettelapp-sync`, um log por dispositivo e
+cofre. Cada dispositivo grava apenas o seu próprio log, então o serviço de sincronização nunca tem dois dispositivos editando o mesmo
+arquivo. As imagens que as suas notas mostram vão para a pasta `assets` dela, e cada dispositivo copia as que
+lhe faltam; as imagens recebem o nome do seu conteúdo, então uma cópia nunca substitui uma imagem diferente.
+
+### Sincronizar por Wi-Fi
+
+*Ferramentas ▸ Sincronizar por Wi-Fi…* move os mesmos logs sem nenhuma pasta: os dispositivos de uma mesma rede local
+os entregam uns aos outros. Um cofre com a sincronização por Wi-Fi ligada se anuncia na rede sob um
+hash do id do cofre (a rede não fica sabendo nenhum nome) e encontra os dispositivos que anunciam o mesmo hash.
+
+O emparelhamento acontece uma vez para cada par de dispositivos: com o diálogo aberto nos dois, um mostra um
+código de nove dígitos e o outro o digita. O código nunca trafega; ele é estendido em uma chave que os dois dispositivos guardam, e
+a partir daí eles só conversam por uma conexão criptografada que exige essa chave — um dispositivo não emparelhado
+não recebe resposta nenhuma. *Esquecer* encerra um emparelhamento.
+
+Uma rodada acontece quando o cofre é aberto, de novo pouco depois de cada edição e em *Ferramentas ▸ Sincronizar agora por
+Wi-Fi*: cada lado diz até onde já leu os logs do outro e recebe apenas o que lhe falta; depois, a
+mesma mesclagem da pasta sincronizada o aplica. Os dispositivos repassam: uma nota pode chegar ao terceiro dispositivo
+pelo segundo. A mesma regra de *Quando uma nota mudou em dois dispositivos* decide quem vence, e as
+mesmas coisas trafegam ou não. Os dois jeitos ao mesmo tempo funcionam bem: se a própria pasta do cofre estiver em uma pasta
+sincronizada, a sincronização da pasta e a sincronização por Wi-Fi movem os mesmos logs.
+
+### Quando uma nota mudou em dois dispositivos
+
+A edição mais recente de uma nota vence, em todos os dispositivos. Se a edição que perdeu foi feita neste computador, ela
+não é jogada fora: ela espera na página **Atividade** (Ctrl+6), em *Conflitos*, com uma comparação
+da sua edição com a do outro dispositivo. *Manter a outra* resolve o conflito; *Manter a minha* traz a sua edição de volta, e a próxima
+rodada a envia aos outros dispositivos.
+
+### O que trafega
+
+- **Sincronizado:** o título, o texto, as tags, o link da fonte, a imagem, o mapa mental e o alarme de cada nota; notas novas;
+  notas movidas para a lixeira ou restauradas dela. Links e flashcards escritos no texto de uma nota vão
+  junto com ela.
+- **Imagens:** pela pasta sincronizada, as imagens que as notas mostram viajam com elas. Por Wi-Fi, não:
+  copie-as para as pastas `assets` dos cofres dos outros dispositivos, ou sincronize também por uma pasta.
+- **Não sincronizado:** links adicionados apenas no painel *Links* e flashcards adicionados apenas na aba *Flashcards*;
+  o esvaziamento da lixeira; os tipos de link, a ontologia de tags e o histórico de revisão; as suas opções.

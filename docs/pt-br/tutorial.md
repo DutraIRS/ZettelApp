@@ -150,8 +150,8 @@ seções *Ideias-chave* / *Meus pensamentos*, com a tag `literature`. Veja [Zote
 
 ## 13. Pergunte às suas notas (opcional)
 
-1. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha um provedor (Anthropic, OpenAI ou Z.ai), cole sua chave de API
-   e clique em **Testar conexão**.
+1. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha um provedor (Anthropic, OpenAI ou Z.ai) e cole sua chave de
+   API, ou escolha **Ollama (local)** para um modelo no seu computador. Clique em **Testar conexão**.
 2. Abra **Perguntar** (**Ctrl+5**) e pergunte: *Como o espaçamento e a recordação funcionam juntos?*
 
 **Você deve ver** uma resposta que cita suas notas como links e a lista exata de **fontes enviadas**. Somente
