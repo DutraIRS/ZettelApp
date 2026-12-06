@@ -180,13 +180,13 @@ zettelapp/
   ui/              PySide6 widgets: main window, editor, graph views, pages, dialogs, theme
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
-  platforms/       what differs between systems, behind one interface (where files go):
-                   windows.py, linux.py, android.py; paths.py asks it
+  platforms/       what differs between systems, behind one interface (where files go,
+                   showing one in the file manager): windows.py, linux.py, android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
   winintegration.py  taskbar identity, dark title bars, zettelapp:// protocol (dispatches to
-                     linuxintegration.py on Linux: user-local desktop entry, file manager reveal)
+                     linuxintegration.py on Linux: user-local desktop entry)
 tests/             pytest suite
 tools/             icon, screenshots, demo vault, website builder, translation tools
 packaging/         PyInstaller specs, version info, Inno Setup script, Windows and Linux build scripts,

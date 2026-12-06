@@ -33,8 +33,7 @@ def test_android_integration_url_protocol() -> None:
 
 
 def test_android_integration_helpers(tmp_path: Path) -> None:
-    # Reveal file manager should execute safely on non-Android or fallback
-    androidintegration.reveal_in_file_manager(tmp_path)
+    Android().reveal(tmp_path)  # nothing: no phone screen shows a file in another app
 
     # AnkiDroid check fallback
     available = androidintegration.is_ankidroid_available()

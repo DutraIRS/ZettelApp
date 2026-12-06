@@ -309,17 +309,3 @@ def registered_command() -> str | None:
         except OSError:
             return None
     return linuxintegration.registered_command()
-
-
-def reveal_in_explorer(path: str | Path) -> None:
-    """Open the file manager with *path* selected (or open the folder)."""
-    path = Path(path)
-    if IS_WINDOWS:
-        if path.is_file():
-            # Full path: a bare "explorer" would be looked up in the current folder first.
-            explorer = Path(os.environ.get("WINDIR", r"C:\Windows")) / "explorer.exe"
-            subprocess.Popen([str(explorer), "/select,", str(path)])  # noqa: S603 - list args
-        else:
-            os.startfile(str(path if path.is_dir() else path.parent))  # noqa: S606
-    else:
-        linuxintegration.reveal_in_file_manager(path)

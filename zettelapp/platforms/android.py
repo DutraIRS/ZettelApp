@@ -62,3 +62,9 @@ class Android(Platform):
 
     def make_private_dirs(self) -> None:
         pass  # the app's storage is its own already
+
+    # --- the file manager -----------------------------------------------------------------
+
+    def reveal(self, path: str | Path) -> None:
+        """Nothing: no screen of the phone app shows a file in another app, and Android 7+
+        refuses to hand one over by its file:// path (that takes a FileProvider)."""

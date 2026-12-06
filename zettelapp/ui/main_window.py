@@ -33,6 +33,7 @@ from zettelapp import (
     ISSUES_URL,
     RELEASES_URL,
     SPONSOR_URL,
+    platforms,
     settings,
     winintegration,
 )
@@ -428,7 +429,7 @@ class MainWindow(QMainWindow):
         self._action(
             f,
             "Show Vault in File &Manager",
-            lambda: self.vault and winintegration.reveal_in_explorer(self.vault.folder),
+            lambda: self.vault and platforms.current().reveal(self.vault.folder),
         )
         f.addSeparator()
         self._action(f, "E&xit", self.close, "Alt+F4")
@@ -1047,9 +1048,9 @@ class MainWindow(QMainWindow):
             return
         target = Path(local)
         if target.exists():
-            winintegration.reveal_in_explorer(target)
+            platforms.current().reveal(target)
         elif target.parent.is_dir():
-            winintegration.reveal_in_explorer(target.parent)
+            platforms.current().reveal(target.parent)
             self.statusBar().showMessage(
                 _("{name} is no longer in that folder.").format(name=target.name), 6000
             )
@@ -1572,7 +1573,7 @@ class MainWindow(QMainWindow):
             f"{text}: {Path(path).name}",
             "success",
             _("Show in folder"),
-            lambda: winintegration.reveal_in_explorer(path),
+            lambda: platforms.current().reveal(path),
         )
 
     # --- settings -------------------------------------------------------------

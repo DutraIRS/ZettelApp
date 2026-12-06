@@ -139,10 +139,10 @@ def test_clicking_a_file_link_shows_it_in_explorer(tmp_path, monkeypatch):
     from PySide6.QtGui import QTextCursor
     from PySide6.QtTest import QTest
 
-    from zettelapp import winintegration
+    from zettelapp import platforms
 
     shown = []
-    monkeypatch.setattr(winintegration, "reveal_in_explorer", lambda p: shown.append(str(p)))
+    monkeypatch.setattr(platforms.current(), "reveal", lambda p: shown.append(str(p)))
     document = tmp_path / "My Files" / "report.pdf"
     document.parent.mkdir()
     document.write_bytes(b"%PDF-1.7")

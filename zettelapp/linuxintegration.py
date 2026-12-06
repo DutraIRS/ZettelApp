@@ -1,19 +1,13 @@
-"""Linux desktop integration (no-ops elsewhere).
-
-- the per-user ``zettelapp://`` URL protocol, which lets links on Anki cards
-  open the matching note. A user-local desktop file registers the handler
-  (what a system package's .desktop file does automatically), and the handler
-  only accepts zettelapp://note/<id> (see core.security);
-- revealing files in the file manager, selecting them: with Dolphin on KDE Plasma when it
-  is the default file manager, else through the org.freedesktop.FileManager1 D-Bus service,
-  which another file manager may own (a plain folder opens otherwise).
+"""Linux desktop integration (no-ops elsewhere): the per-user ``zettelapp://`` URL protocol,
+which lets links on Anki cards open the matching note. A user-local desktop file registers the
+handler (what a system package's .desktop file does automatically), and the handler only
+accepts zettelapp://note/<id> (see core.security).
 """
 
 from __future__ import annotations
 
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -107,92 +101,6 @@ def registered_command() -> str | None:
                 if line.startswith("Exec="):
                     return line.removeprefix("Exec=").strip()
     return None
-
-
-def reveal_in_file_manager(path: str | Path) -> None:
-    """Show *path* in the file manager: a file selected in its folder, a folder opened (as
-    Explorer does on Windows)."""
-    path = Path(path)
-    if not IS_LINUX:  # pragma: no cover - Windows has its own implementation
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
-        return
-    if not path.is_dir() and path.exists():
-        if _dolphin_select(path) or _file_manager_show_items(path):
-            return
-    from PySide6.QtCore import QUrl
-    from PySide6.QtGui import QDesktopServices
-
-    QDesktopServices.openUrl(QUrl.fromLocalFile(str(path if path.is_dir() else path.parent)))
-
-
-def _dolphin_select(target: Path) -> bool:
-    """On KDE Plasma with Dolphin as the default file manager, select *target* in Dolphin: the
-    FileManager1 name may belong to another file manager (Nautilus, say, installed alongside)."""
-    desktops = {d.strip().casefold() for d in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")}
-    dolphin = shutil.which("dolphin")
-    if "kde" not in desktops or dolphin is None:
-        return False
-    if _default_folder_handler() != "org.kde.dolphin.desktop":
-        return False
-    from PySide6.QtCore import QProcess
-
-    return QProcess.startDetached(dolphin, ["--select", str(target.absolute())])[0]
-
-
-def _default_folder_handler() -> str:
-    """The desktop file that opens folders (inode/directory), as xdg-mime reports it."""
-    try:
-        result = subprocess.run(  # noqa: S603 - fixed argument list
-            ["xdg-mime", "query", "default", "inode/directory"],  # noqa: S607
-            capture_output=True,
-            text=True,
-            timeout=5,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return result.stdout.strip()
-
-
-def _file_manager_show_items(target: str | Path) -> bool:
-    """Select *target* through org.freedesktop.FileManager1, the standard "show and select"
-    service, when a file manager provides it: already running, or started on demand by D-Bus,
-    which is how Thunar, Nautilus, Dolphin and Nemo install it."""
-    try:
-        from PySide6.QtCore import QUrl
-        from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage
-    except ImportError:  # pragma: no cover - QtDBus ships with PySide6-Essentials
-        return False
-
-    connection = QDBusConnection.sessionBus()
-    if not connection.isConnected():
-        return False
-    service = "org.freedesktop.FileManager1"
-
-    def ask_bus(method: str, *args):
-        message = QDBusMessage.createMethodCall(
-            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", method
-        )
-        message.setArguments(list(args))
-        reply = connection.call(message, QDBus.CallMode.Block, 2000)
-        if reply.type() != QDBusMessage.MessageType.ReplyMessage or not reply.arguments():
-            return None
-        return reply.arguments()[0]
-
-    if ask_bus("NameHasOwner", service) is not True and service not in (
-        ask_bus("ListActivatableNames") or []
-    ):
-        return False
-    message = QDBusMessage.createMethodCall(
-        service, "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1", "ShowItems"
-    )
-    uri = bytes(QUrl.fromLocalFile(str(Path(target).absolute())).toEncoded()).decode("ascii")
-    message.setArguments([[uri], ""])
-    connection.asyncCall(message)  # fire and forget: a file manager is opening
-    return True
 
 
 def _set_mime_handler(entry_name: str) -> None:

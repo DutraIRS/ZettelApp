@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zettelapp import i18n, settings, winintegration
+from zettelapp import i18n, platforms, settings, winintegration
 from zettelapp.core import apikeys, secrets
 from zettelapp.core.embeddings import (
     MODEL_BYTES,
@@ -1493,7 +1493,7 @@ class OptionsDialog(QDialog):
         now = QPushButton(_("Back up now"))
         now.clicked.connect(self.window.backup_now)
         folder = QPushButton(_("Open backups folder"))
-        folder.clicked.connect(lambda: winintegration.reveal_in_explorer(backups_dir()))
+        folder.clicked.connect(lambda: platforms.current().reveal(backups_dir()))
         row.addWidget(now)
         row.addWidget(folder)
         row.addStretch(1)

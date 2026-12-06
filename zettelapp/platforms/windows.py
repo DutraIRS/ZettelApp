@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 
 from zettelapp import APP_NAME
@@ -39,6 +40,17 @@ class Windows(Platform):
 
     def make_private_dirs(self) -> None:
         pass  # %LOCALAPPDATA% is the user's own already
+
+    # --- the file manager -----------------------------------------------------------------
+
+    def reveal(self, path: str | Path) -> None:
+        path = Path(path)
+        if path.is_file():
+            # Full path: a bare "explorer" would be looked up in the current folder first.
+            explorer = Path(os.environ.get("WINDIR", r"C:\Windows")) / "explorer.exe"
+            subprocess.Popen([str(explorer), "/select,", str(path)])  # noqa: S603 - list args
+        else:
+            os.startfile(str(path if path.is_dir() else path.parent))  # noqa: S606
 
 
 def _known_folder_documents() -> Path | None:

@@ -444,35 +444,33 @@ def test_url_handler_command_quotes_paths_with_spaces(monkeypatch):
 # --- show in folder -----------------------------------------------------------------------
 
 
-@_linux
 def test_show_in_folder_selects_a_file_and_opens_a_folder(monkeypatch, tmp_path):
     """Like Explorer on Windows; a file manager that isn't running yet is started by D-Bus."""
     from PySide6.QtGui import QDesktopServices
 
-    from zettelapp import linuxintegration
+    from zettelapp.platforms import linux
 
     note = tmp_path / "Notas de reunião" / "Ata #1 café.txt"
     note.parent.mkdir()
     note.write_text("x", encoding="utf-8")
     selected, opened = [], []
-    monkeypatch.setattr(linuxintegration, "_dolphin_select", lambda p: False)
+    monkeypatch.setattr(linux, "_dolphin_select", lambda p: False)
+    monkeypatch.setattr(linux, "_file_manager_show_items", lambda p: selected.append(p) or True)
     monkeypatch.setattr(
-        linuxintegration, "_file_manager_show_items", lambda p: selected.append(p) or True
+        QDesktopServices,
+        "openUrl",
+        staticmethod(lambda url: opened.append(Path(url.toLocalFile()))),
     )
-    monkeypatch.setattr(
-        QDesktopServices, "openUrl", staticmethod(lambda url: opened.append(url.toLocalFile()))
-    )
-    linuxintegration.reveal_in_file_manager(note)
-    linuxintegration.reveal_in_file_manager(note.parent)
-    assert selected == [note] and opened == [str(note.parent)]
+    linux.Linux().reveal(note)
+    linux.Linux().reveal(note.parent)
+    assert selected == [note] and opened == [note.parent]
 
     # No org.freedesktop.FileManager1 on the bus: the file's folder opens instead.
-    monkeypatch.setattr(linuxintegration, "_file_manager_show_items", lambda p: False)
-    linuxintegration.reveal_in_file_manager(note)
-    assert opened == [str(note.parent), str(note.parent)]
+    monkeypatch.setattr(linux, "_file_manager_show_items", lambda p: False)
+    linux.Linux().reveal(note)
+    assert opened == [note.parent, note.parent]
 
 
-@_linux
 @pytest.mark.parametrize(
     ("desktop", "default", "installed", "used"),
     [
@@ -486,37 +484,36 @@ def test_kde_shows_files_in_dolphin_when_it_is_the_default(
     monkeypatch, tmp_path, desktop, default, installed, used
 ):
     """Whatever file manager owns org.freedesktop.FileManager1, Plasma's default one selects."""
+    import shutil
+
     from PySide6.QtCore import QProcess
 
-    from zettelapp import linuxintegration
+    from zettelapp.platforms import linux
 
     started = []
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", desktop)
-    monkeypatch.setattr(linuxintegration, "_default_folder_handler", lambda: default)
-    monkeypatch.setattr(
-        linuxintegration.shutil, "which", lambda name: "/usr/bin/dolphin" if installed else None
-    )
+    monkeypatch.setattr(linux, "_default_folder_handler", lambda: default)
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/dolphin" if installed else None)
     monkeypatch.setattr(
         QProcess,
         "startDetached",
         staticmethod(lambda program, args: started.append([program, *args]) or (True, 1)),
     )
     note = tmp_path / "note.md"
-    assert linuxintegration._dolphin_select(note) is used
+    assert linux._dolphin_select(note) is used
     assert started == ([["/usr/bin/dolphin", "--select", str(note)]] if used else [])
 
 
-@_linux
 def test_show_in_folder_needs_no_running_file_manager():
     """The D-Bus classes it uses exist (PySide6 has no QDBusCall), and without a session bus
     it reports "not shown" instead of failing."""
     from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage  # noqa: F401
 
-    from zettelapp import linuxintegration
+    from zettelapp.platforms import linux
 
     if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         pytest.skip("a session bus is present")
-    assert linuxintegration._file_manager_show_items(Path("/tmp")) is False
+    assert linux._file_manager_show_items(Path("/tmp")) is False
 
 
 # --- POSIX file-link security ------------------------------------------------------------

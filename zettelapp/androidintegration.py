@@ -2,7 +2,6 @@
 
 - Android environment detection (`IS_ANDROID`);
 - the per-user `zettelapp://` URL scheme handling for Android Intents;
-- file manager and share intent launcher (`reveal_in_file_manager`);
 - AnkiDroid (`com.ichi2.anki`) integration helper;
 - Zotero mobile link (`zotero://`) URI launcher.
 
@@ -15,7 +14,6 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
 
 from zettelapp import URL_SCHEME
 
@@ -109,13 +107,6 @@ def _view_uri(uri: str, mime: str = "") -> bool:
         return True
     except Exception:
         return False
-
-
-def reveal_in_file_manager(path: str | Path) -> None:
-    """Show *path* in an Android file manager or trigger a system VIEW intent."""
-    if not IS_ANDROID:
-        return
-    _view_uri(Path(path).to_uri(), "*/*")
 
 
 def is_ankidroid_available() -> bool:

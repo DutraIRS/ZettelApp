@@ -81,6 +81,16 @@ class Platform:
             except OSError:
                 pass  # a read-only or foreign location: the app still runs
 
+    # --- the file manager -----------------------------------------------------------------
+
+    def reveal(self, path: str | Path) -> None:
+        """Show *path* in the file manager: a file selected in its folder, a folder opened.
+        Without a file manager it knows, the system opens the path itself."""
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+
 
 def _xdg_documents() -> Path | None:
     """The desktop's Documents folder (localised or redirected), via xdg-user-dir."""
