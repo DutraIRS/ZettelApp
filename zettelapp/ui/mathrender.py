@@ -381,55 +381,7 @@ class Delimited(Box):
             return
         s = self.size
         top, bot = y - self.top, y - self.bottom
-        mid = (top + bot) / 2
-        h = bot - top
-        left, right = x + w * 0.18, x + w * 0.82
-        near, far = (right, left) if opening else (left, right)  # far = the bulge side
-        path = QPainterPath()
-        if ch in "()":
-            path.moveTo(near, top)
-            path.cubicTo(far, top + h * 0.25, far, bot - h * 0.25, near, bot)
-        elif ch in "[]":
-            path.moveTo(near, top)
-            path.lineTo(far, top)
-            path.lineTo(far, bot)
-            path.lineTo(near, bot)
-        elif ch in "⌈⌉":
-            path.moveTo(near, top)
-            path.lineTo(far, top)
-            path.lineTo(far, bot)
-        elif ch in "⌊⌋":
-            path.moveTo(far, top)
-            path.lineTo(far, bot)
-            path.lineTo(near, bot)
-        elif ch in "{}":
-            tip = x + (w * 0.1 if opening else w * 0.9)
-            out = x + (w * 0.9 if opening else w * 0.1)
-            c = x + w / 2
-            path.moveTo(out, top)
-            path.cubicTo(c, top, c, top, c, top + h * 0.15)
-            path.lineTo(c, mid - h * 0.07)
-            path.cubicTo(c, mid, tip + (c - tip) * 0.4, mid, tip, mid)
-            path.cubicTo(tip + (c - tip) * 0.4, mid, c, mid, c, mid + h * 0.07)
-            path.lineTo(c, bot - h * 0.15)
-            path.cubicTo(c, bot, c, bot, out, bot)
-        elif ch in "⟨⟩":
-            path.moveTo(near, top)
-            path.lineTo(far, mid)
-            path.lineTo(near, bot)
-        elif ch == "‖":
-            for dx in (w * 0.3, w * 0.7):
-                path.moveTo(x + dx, top)
-                path.lineTo(x + dx, bot)
-        elif ch == "/":
-            path.moveTo(right, top)
-            path.lineTo(left, bot)
-        elif ch == "\\":
-            path.moveTo(left, top)
-            path.lineTo(right, bot)
-        else:  # | and anything else
-            path.moveTo(x + w / 2, top)
-            path.lineTo(x + w / 2, bot)
+        path = _delimiter_path(ch, x, w, top, bot, opening)
         pen = QPen(p.pen())
         pen.setWidthF(max(s * 0.06, 1.0))
         pen.setCapStyle(Qt.PenCapStyle.FlatCap)
@@ -438,6 +390,71 @@ class Delimited(Box):
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawPath(path)
         p.restore()
+
+
+def _delimiter_path(
+    ch: str, x: float, w: float, top: float, bot: float, opening: bool
+) -> QPainterPath:
+    """The outline of a stretchy delimiter *ch*, *w* wide from *x*, between *top* and *bot*."""
+    if ch in "{}":
+        return _brace_path(x, w, top, bot, opening)
+    h = bot - top
+    mid = (top + bot) / 2
+    left, right = x + w * 0.18, x + w * 0.82
+    near, far = (right, left) if opening else (left, right)  # far = the bulge side
+    path = QPainterPath()
+    if ch in "()":
+        path.moveTo(near, top)
+        path.cubicTo(far, top + h * 0.25, far, bot - h * 0.25, near, bot)
+    elif ch in "[]":
+        path.moveTo(near, top)
+        path.lineTo(far, top)
+        path.lineTo(far, bot)
+        path.lineTo(near, bot)
+    elif ch in "⌈⌉":
+        path.moveTo(near, top)
+        path.lineTo(far, top)
+        path.lineTo(far, bot)
+    elif ch in "⌊⌋":
+        path.moveTo(far, top)
+        path.lineTo(far, bot)
+        path.lineTo(near, bot)
+    elif ch in "⟨⟩":
+        path.moveTo(near, top)
+        path.lineTo(far, mid)
+        path.lineTo(near, bot)
+    elif ch == "‖":
+        for dx in (w * 0.3, w * 0.7):
+            path.moveTo(x + dx, top)
+            path.lineTo(x + dx, bot)
+    elif ch == "/":
+        path.moveTo(right, top)
+        path.lineTo(left, bot)
+    elif ch == "\\":
+        path.moveTo(left, top)
+        path.lineTo(right, bot)
+    else:  # | and anything else
+        path.moveTo(x + w / 2, top)
+        path.lineTo(x + w / 2, bot)
+    return path
+
+
+def _brace_path(x: float, w: float, top: float, bot: float, opening: bool) -> QPainterPath:
+    """A curly brace: its tip points out of the bracketed text at mid-height."""
+    h = bot - top
+    mid = (top + bot) / 2
+    path = QPainterPath()
+    tip = x + (w * 0.1 if opening else w * 0.9)
+    out = x + (w * 0.9 if opening else w * 0.1)
+    c = x + w / 2
+    path.moveTo(out, top)
+    path.cubicTo(c, top, c, top, c, top + h * 0.15)
+    path.lineTo(c, mid - h * 0.07)
+    path.cubicTo(c, mid, tip + (c - tip) * 0.4, mid, tip, mid)
+    path.cubicTo(tip + (c - tip) * 0.4, mid, c, mid, c, mid + h * 0.07)
+    path.lineTo(c, bot - h * 0.15)
+    path.cubicTo(c, bot, c, bot, out, bot)
+    return path
 
 
 class Grid(Box):
