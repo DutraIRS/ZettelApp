@@ -102,6 +102,24 @@ def _jaro_winkler_python(a: str, b: str, prefix_weight: float = 0.1) -> float:
     la, lb = len(a), len(b)
     if not la or not lb:
         return 0.0
+    a_flags, b_flags, matches = _jaro_matches(a, b)
+    if not matches:
+        return 0.0
+    t = _transpositions(a, b, a_flags, b_flags) / 2
+    jaro = (matches / la + matches / lb + (matches - t) / matches) / 3
+    if jaro <= 0.7:  # Winkler's boost threshold
+        return jaro
+    prefix = 0
+    for ca, cb in zip(a[:4], b[:4], strict=False):
+        if ca != cb:
+            break
+        prefix += 1
+    return jaro + prefix * prefix_weight * (1 - jaro)
+
+
+def _jaro_matches(a: str, b: str) -> tuple[list[bool], list[bool], int]:
+    """Which characters of *a* and *b* match one in the other near enough, and how many."""
+    la, lb = len(a), len(b)
     window = max(max(la, lb) // 2 - 1, 0)
     a_flags = [False] * la
     b_flags = [False] * lb
@@ -113,26 +131,20 @@ def _jaro_winkler_python(a: str, b: str, prefix_weight: float = 0.1) -> float:
                 a_flags[i] = b_flags[j] = True
                 matches += 1
                 break
-    if not matches:
-        return 0.0
+    return a_flags, b_flags, matches
+
+
+def _transpositions(a: str, b: str, a_flags: list[bool], b_flags: list[bool]) -> int:
+    """How many matched characters come in a different order in *b* than in *a*."""
     transpositions, j = 0, 0
-    for i in range(la):
+    for i in range(len(a)):
         if a_flags[i]:
             while not b_flags[j]:
                 j += 1
             if a[i] != b[j]:
                 transpositions += 1
             j += 1
-    t = transpositions / 2
-    jaro = (matches / la + matches / lb + (matches - t) / matches) / 3
-    if jaro <= 0.7:  # Winkler's boost threshold
-        return jaro
-    prefix = 0
-    for ca, cb in zip(a[:4], b[:4], strict=False):
-        if ca != cb:
-            break
-        prefix += 1
-    return jaro + prefix * prefix_weight * (1 - jaro)
+    return transpositions
 
 
 def jaro_winkler_similarity(a: str, b: str) -> float:
