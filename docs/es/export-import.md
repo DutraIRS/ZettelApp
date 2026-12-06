@@ -77,3 +77,66 @@ Los archivos importados se tratan como no confiables:
 
 Se hace una copia de seguridad diaria cuando se abre una bóveda, y puedes hacer una en cualquier momento con *Archivo ▸ Hacer copia de seguridad
 ahora*. Consulta [Privacidad y seguridad](privacy-and-security.md).
+
+## Sincronizar entre dispositivos
+
+*Herramientas ▸ Sincronizar con una carpeta sincronizada…* mantiene igual una bóveda en varios equipos a través de
+cualquier carpeta que todos mantengan sincronizada: OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing, una unidad
+de red o una memoria USB. No hay cuenta ni servidor: ZettelApp escribe archivos en esa carpeta y tu servicio de
+sincronización los transporta.
+
+1. **Empieza cada dispositivo desde una copia de la misma bóveda.** Cierra ZettelApp, copia la carpeta de la bóveda
+   al otro equipo y ábrela allí con *Archivo ▸ Abrir bóveda…*. Guarda cada copia fuera de la carpeta sincronizada,
+   para que el servicio de sincronización no copie la propia base de datos. Una bóveda reconstruida desde un archivo
+   con *Archivo ▸ Importar…* es una bóveda distinta y no se sincroniza con la original.
+2. **Sincroniza en cada dispositivo**: elige *Herramientas ▸ Sincronizar con una carpeta sincronizada…* y escoge la
+   carpeta sincronizada, la misma en cada dispositivo y cada vez. Una ronda envía lo que cambió en este dispositivo
+   desde su última ronda y luego incorpora lo que enviaron los demás dispositivos. La barra de estado indica cuántas
+   notas fueron en cada sentido.
+3. **Cuida el orden.** Los cambios de un dispositivo llegan a los demás una vez que el servicio de sincronización
+   los ha copiado: sincroniza en el equipo en el que trabajaste, deja que la carpeta se ponga al día y luego
+   sincroniza en el siguiente.
+
+En la carpeta sincronizada, ZettelApp escribe en una carpeta oculta `.zettelapp-sync`, un registro por dispositivo y
+bóveda. Cada dispositivo escribe solo su propio registro, así que el servicio de sincronización nunca tiene a dos
+dispositivos editando el mismo archivo. Las imágenes que muestran tus notas van en su carpeta `assets`, y cada
+dispositivo copia las que le faltan; las imágenes se nombran según su contenido, así que una copia nunca reemplaza
+una imagen distinta.
+
+### Sincronizar por Wi-Fi
+
+*Herramientas ▸ Sincronizar por Wi-Fi…* mueve los mismos registros sin ninguna carpeta: los dispositivos de una misma
+red local se los entregan entre sí. Una bóveda con la sincronización por Wi-Fi activada se anuncia en la red con un
+hash del identificador de su bóveda (la red no conoce ningún nombre) y encuentra los dispositivos que anuncian el
+mismo hash.
+
+El emparejamiento se hace una sola vez por cada par de dispositivos: con el diálogo abierto en ambos, uno muestra un
+código de nueve cifras y el otro lo escribe. El código nunca viaja; se convierte en una clave que ambos dispositivos
+conservan, y a partir de entonces solo se comunican por una conexión cifrada que exige esa clave: a un dispositivo
+no emparejado no se le responde nada. *Olvidar* pone fin a un emparejamiento.
+
+Una ronda se ejecuta al abrir la bóveda, de nuevo poco después de cada edición y desde *Herramientas ▸ Sincronizar
+ahora por Wi-Fi*: cada lado dice hasta dónde ha leído los registros del otro y recibe solo lo que le falta; luego la
+misma fusión que la de la carpeta sincronizada lo aplica. Los dispositivos hacen de relevo: una nota puede llegar al
+tercer dispositivo a través del segundo. La misma regla de *Cuando una nota cambió en dos dispositivos* decide quién
+gana, y viajan y no viajan las mismas cosas. Usar ambas vías a la vez no es problema: si la propia carpeta de la
+bóveda está en una carpeta sincronizada, la sincronización de la carpeta y la de Wi-Fi mueven los mismos registros.
+
+### Cuando una nota cambió en dos dispositivos
+
+La edición más reciente de una nota gana, en todos los dispositivos. Si la edición que perdió se hizo en este equipo,
+no se tira: espera en la página **Actividad** (Ctrl+6), en *Conflictos*, con una comparación que va de tu edición a
+la otra. *Conservar la otra* lo resuelve; *Conservar la mía* vuelve a poner tu edición, y la siguiente ronda la envía
+a los demás dispositivos.
+
+### Qué viaja
+
+- **Se sincroniza:** el título, el texto, las etiquetas, el enlace de la fuente, la imagen, el mapa mental y la
+  alarma de cada nota; las notas nuevas; las notas movidas a la papelera o restauradas desde ella. Los enlaces y las
+  tarjetas escritos en el texto de una nota viajan con ella.
+- **Imágenes:** a través de la carpeta sincronizada, las imágenes que muestran las notas viajan con ellas. Por Wi-Fi
+  no: cópialas a las carpetas `assets` de las bóvedas de los otros dispositivos, o sincroniza también mediante una
+  carpeta.
+- **No se sincroniza:** los enlaces añadidos solo en el panel *Enlaces* y las tarjetas añadidas solo en la pestaña
+  *Tarjetas*; vaciar la papelera; los tipos de enlace, la ontología de etiquetas y el historial de repaso; tus
+  opciones.

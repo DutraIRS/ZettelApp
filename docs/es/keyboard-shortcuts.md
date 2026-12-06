@@ -40,6 +40,7 @@ y luego la letra subrayada.
 | Pantalla completa | F11 |
 | Ocultar o mostrar la lista de notas | Ctrl+Shift+L, o clic en la pestaña de su borde (arrastra el borde para cambiar el tamaño) |
 | Ocultar o mostrar el panel de enlaces | Ctrl+Shift+K, o clic en la pestaña de su borde |
+| Moverse entre los botones de página, la lista de notas, la nota y el panel de enlaces | F6 (Shift+F6: en sentido contrario), volviendo adonde estabas en cada uno |
 | Ocultar el texto de la nota para leer, o volver a mostrarlo | clic en la pestaña entre el texto y la vista previa |
 
 ## Archivos y aplicación
@@ -56,11 +57,13 @@ y luego la letra subrayada.
 
 | Acción | Atajo |
 |---|---|
-| Añadir hija | Tab |
+| Añadir hija | Tab o Insert |
 | Añadir hermana | Enter |
 | Renombrar | F2 o doble clic |
 | Eliminar | Supr |
 | Mover selección | Teclas de flecha |
+| Salir del mapa a la siguiente pestaña de la nota | Ctrl+Tab (Ctrl+Shift+Tab: la anterior) |
+| Menú de la idea seleccionada (enlazarla a una nota…) | Tecla de menú, o clic derecho |
 | Zoom / desplazar | Rueda del ratón / arrastrar |
 
 ## Repaso y cuestionarios

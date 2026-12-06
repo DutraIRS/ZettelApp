@@ -150,8 +150,8 @@ secciones *Ideas clave* / *Mis ideas*, con la etiqueta `literature`. Consulta [Z
 
 ## 13. Pregunta a tus notas (opcional)
 
-1. En *Herramientas ▸ Opciones ▸ Asistente de IA*, elige un proveedor (Anthropic, OpenAI o Z.ai), pega tu clave de API
-   y haz clic en **Probar conexión**.
+1. En *Herramientas ▸ Opciones ▸ Asistente de IA*, elige un proveedor (Anthropic, OpenAI o Z.ai) y pega tu clave de
+   API, o elige **Ollama (local)** para un modelo en tu equipo. Haz clic en **Probar conexión**.
 2. Abre **Preguntar** (**Ctrl+5**) y pregunta: *¿Cómo trabajan juntos el espaciado y la recuperación?*
 
 **Deberías ver** una respuesta que cita tus notas como enlaces y la lista exacta de **fuentes enviadas**. Solo

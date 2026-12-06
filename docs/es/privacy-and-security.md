@@ -9,7 +9,7 @@ que puede hacer:
 | Cuando… | ZettelApp contacta con | Qué se envía |
 |---|---|---|
 | Unos 4 segundos después de iniciar ZettelApp (se puede desactivar) | `https://dutrairs.github.io/ZettelApp/version.json` | Una solicitud HTTPS de ese archivo, con la cabecera `User-Agent: ZettelApp/<version>`. Nada más: ni notas, ni ajustes, ni identificadores. Cualquier fallo es silencioso. Consulta [Actualizaciones](getting-started.md#actualizaciones). |
-| Haces una pregunta en la página **Preguntar** | El proveedor de IA que configuraste (Anthropic, OpenAI, Z.ai o tu propio punto de acceso) | Tu pregunta y las notas indicadas en *Fuentes enviadas* |
+| Haces una pregunta en la página **Preguntar** | El proveedor de IA que configuraste (Anthropic, OpenAI, Z.ai o tu propio punto de acceso); con Ollama en este equipo, nada sale de él | Tu pregunta y las notas indicadas en *Fuentes enviadas* |
 | Pruebas la conexión de IA o actualizas la lista de modelos | El mismo proveedor | Tu clave de API, para autenticarte |
 | Pulsas **Descargar el modelo** en *Herramientas ▸ Opciones ▸ Búsqueda* y confirmas (o marcaste *Configurar la búsqueda semántica* en el instalador: entonces, al abrirlo por primera vez) | `huggingface.co`, que puede redirigir a sus servidores de descarga | Una solicitud HTTPS por cada archivo del modelo de búsqueda semántica, con la cabecera `User-Agent: ZettelApp/<version>`. Nada sobre tus notas. Cada archivo se comprueba con un SHA-256 fijo antes de usarlo. Consulta [Búsqueda semántica](notes-and-links.md#busqueda-semantica). |
 | **Sincronizas con Anki** | AnkiConnect en **este equipo** (`127.0.0.1`) | Las tarjetas del alcance elegido |
@@ -41,7 +41,10 @@ búsqueda en `~/.local/share/ZettelApp`, con la pequeña caché de la interfaz e
 
 La bóveda es una carpeta normal: puedes copiarla, respaldarla o mantenerla en OneDrive. ZettelApp escribe la
 base de datos con sincronización completa, un ajuste elegido para adaptarse a carpetas sincronizadas. Evita abrir la misma bóveda en dos
-equipos al mismo tiempo.
+equipos al mismo tiempo. Para usar las mismas notas en varios equipos, [sincronízalas a través de una carpeta
+sincronizada](export-import.md#sincronizar-entre-dispositivos) en su lugar: ZettelApp escribe allí los cambios de cada dispositivo como archivos
+normales, con el texto de las notas sin cifrar como en la propia bóveda, y tu servicio de sincronización los transporta.
+Nada pasa por un servidor de ZettelApp.
 
 ## Copias de seguridad y deshacer
 

@@ -35,9 +35,10 @@ reinicia el cliente).
 
 ### ¿Puedo usar un modelo en mi propio equipo?
 
-Sí. En *Herramientas ▸ Opciones ▸ Asistente de IA*, elige **OpenAI** y establece **Punto de acceso** con tu servidor local, por
-ejemplo `http://localhost:11434/v1` (Ollama) o `http://localhost:1234/v1` (LM Studio). No se necesita clave de API
-para `localhost`. Consulta [Trae tu propio LLM](ai-assistant.md#trae-tu-propio-llm).
+Sí. Instala [Ollama](https://ollama.com) y un modelo, y luego en *Herramientas ▸ Opciones ▸ Asistente de IA* elige
+**Ollama (local)**: no se necesita clave de API, y la lista de modelos muestra los modelos que tienes instalados. Para
+otro servidor local, como LM Studio, elige **OpenAI** y establece **Punto de acceso** con su dirección, por ejemplo
+`http://localhost:1234/v1`. Consulta [Trae tu propio LLM](ai-assistant.md#trae-tu-propio-llm).
 
 ### ¿Dónde están mis notas?
 
@@ -46,13 +47,17 @@ En la carpeta de tu bóveda, por defecto **Documentos\ZettelApp**: una base de d
 
 ### ¿Puedo usarlo con OneDrive, Dropbox o Google Drive?
 
-Sí. Pon la bóveda en una carpeta sincronizada (*Archivo ▸ Nueva bóveda…*). Cierra ZettelApp en un equipo antes de
-abrir la misma bóveda en otro, porque dos equipos escribiendo a la vez pueden provocar conflictos.
+Sí. Para usar las mismas notas en varios equipos, da a cada uno su propia copia de la bóveda y sincronízalas
+a través de la carpeta sincronizada con *Herramientas ▸ Sincronizar con una carpeta sincronizada…*: consulta
+[Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos). También puedes guardar la propia bóveda en una carpeta
+sincronizada (*Archivo ▸ Nueva bóveda…*), siempre que ZettelApp esté cerrado en un equipo antes de abrir la bóveda en
+otro: dos equipos escribiendo la misma base de datos a la vez pueden provocar conflictos.
 
 ### ¿Cómo me paso a otro equipo?
 
 Copia la carpeta de la bóveda, o usa *Archivo ▸ Exportar…* ▸ **Archivo de ZettelApp** e impórtalo en el otro
-equipo.
+equipo. Para seguir trabajando en ambos, copia la carpeta y [sincronízalos](export-import.md#sincronizar-entre-dispositivos): un archivo
+importado se convierte en una bóveda aparte.
 
 ### ¿Puedo usar mi bóveda de Obsidian?
 

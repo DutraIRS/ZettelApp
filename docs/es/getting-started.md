@@ -60,7 +60,8 @@ Al iniciar por primera vez, ZettelApp crea una en **Documentos\ZettelApp** (Wind
 aventura opcional de diez minutos ofrece el mismo recorrido mediante acciones reales. Las bóvedas nuevas creadas con
 *Archivo ▸ Nueva bóveda…* o *Archivo ▸ Abrir bóveda…* reciben el mismo material de ejemplo, así que puedes trabajar en otro lugar,
 por ejemplo en una carpeta de OneDrive.
-*Archivo ▸ Abrir reciente* muestra las bóvedas que usaste por última vez.
+*Archivo ▸ Abrir reciente* muestra las bóvedas que usaste por última vez. Para usar las mismas notas en varios equipos,
+consulta [Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos).
 
 Las notas se guardan automáticamente mientras escribes. No hay botón Guardar.
 
@@ -81,7 +82,7 @@ La **barra de navegación** de la izquierda cambia entre páginas (Ctrl+1 a Ctrl
 - **Preguntar**: haz preguntas sobre tus notas con un proveedor de IA de tu elección (opcional).
 - **Actividad**: qué cambió en tu bóveda y quién lo cambió (tú, un asistente de IA, otro dispositivo, una
   importación), con *Deshacer este lote…*. Los cambios que propuso un asistente esperan aquí tu aprobación,
-  igual que las ediciones que reemplazó la sincronización (consulta el [servidor MCP](mcp-server.md)).
+  igual que las ediciones que reemplazó la sincronización (consulta el [servidor MCP](mcp-server.md) y [Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos)).
 
 **Opciones** (al final de la barra, o *Herramientas ▸ Opciones…*, Ctrl+,) contiene las preferencias: tema, tamaño del texto del editor,
 sugerencias de enlaces, tipos de enlace, IA, servidor MCP, Anki, Zotero, integración con el escritorio y copias de seguridad.
