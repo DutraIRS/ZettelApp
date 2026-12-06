@@ -112,10 +112,6 @@ the *Translations* item above.
 Larger refactors from the 24 November 2026 review, recorded here instead of being rushed. Each
 step lands separately with the test suite green and no change in behaviour.
 
-- [ ] **Split `Vault`** (`core/storage.py`: 2,244 lines, 122 methods) by concern, keeping `Vault`
-  as a thin facade so callers don't change: schema and migrations, notes and trash, tags and the
-  tag ontology, links and link types, search, alarms, review data, the change journal, images and
-  backups. Each part gets its own test file.
 - [ ] **Long functions**: the editor's set-up, `graph_page.py`, `graph3d.paintEvent`,
   `importer._import_markdown_files` and `mathrender.command`, split into named steps; 31
   functions are over ruff's complexity limit of 10.

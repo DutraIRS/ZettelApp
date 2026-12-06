@@ -150,8 +150,8 @@ and a build of the packaged app with its self-test.
 `packaging/build.ps1` finds Inno Setup on `PATH`, installed for the current user
 (`%LOCALAPPDATA%\Programs\Inno Setup 6`) or for everyone.
 
-The vault database has a **schema version** (currently 5: migrations add tag provenance, link styles, alarms
-and the tag ontology). Older vaults are upgraded automatically when opened.
+The vault database has a **schema version** (currently 8: migrations add tag provenance, link styles, alarms,
+the tag ontology, start arrows, duplicate links and the change journal; `core/vault/schema.py` lists them). Older vaults are upgraded automatically when opened.
 
 The website (`website/`) is deployed to GitHub Pages by `.github/workflows/pages.yml` whenever `docs/` or
 `website/` change on `main`.
@@ -161,7 +161,12 @@ The website (`website/`) is deployed to GitHub Pages by `.github/workflows/pages
 ```text
 zettelapp/
   core/            Qt-free logic (tested without a GUI)
-    storage.py     the vault: SQLite schema, notes, typed links, tags, assets, cards, backups
+    storage.py     the vault (Vault): opening, transactions, change notifications; what callers import
+    vault/         Vault's parts, one module per concern: schema.py (schema, migrations), notes.py
+                   (notes, trash), tags.py (tags, tag ontology), links.py (links, link types),
+                   search.py, alarms.py, review.py (cards, review state, suggestion feedback),
+                   journal.py (change journal, proposals, undo, conflicts), files.py (images,
+                   backups); base.py: what they share
     similarity.py  Levenshtein, Jaro-Winkler, Jaccard, TF-IDF and LSA
     suggest.py     Naive Bayes link suggester
     search.py      hybrid search for the note list; adaptive.py: learning from feedback
