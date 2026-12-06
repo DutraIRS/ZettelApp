@@ -151,6 +151,95 @@ def _dot(color: QColor) -> QIcon:
     return QIcon(px)
 
 
+def _tag_shown(note, hidden: set[str], any_rule: bool) -> bool:
+    """The graph's tag filter: unticking a tag hides notes that have it (default), or — when
+    the checkbox says so — only notes whose EVERY tag is unticked."""
+    hit = hidden.intersection(note.tags)
+    if any_rule:
+        return not hit
+    return not note.tags or not set(note.tags) <= hidden
+
+
+def _graph_data(
+    vault, notes: dict, ids: list[str], links: list, type_map: dict, focus
+) -> GraphData:
+    """What the views draw: the notes' titles, links, degrees and pictures."""
+    degree: Counter[str] = Counter()
+    for l in links:
+        degree[l.src] += 1
+        degree[l.dst] += 1
+    images = {}
+    for i in ids:
+        if notes[i].image:
+            path = vault.asset_path(notes[i].image)
+            if path:
+                images[i] = path
+    return GraphData(
+        ids,
+        {i: notes[i].display_title for i in ids},
+        links,
+        dict(degree),
+        images=images,
+        types=type_map,
+        focus=focus,
+    )
+
+
+def _tag_groups(ids: list[str], notes: dict, canon: dict, overlap: bool, ontology_merges: bool):
+    """Groups by tag: each note in its most common tag's group (and, with overlap, in every
+    tag group it has). Returns group_of, names, quality, extras."""
+    group_of: dict[str, int | None] = {}
+    extras: dict[str, set[int]] = {}
+    counts = Counter(canon[t] for i in ids for t in notes[i].tags if t in canon)
+    top = [t for t, _unused in counts.most_common()]
+    rank = {t: r for r, t in enumerate(top)}
+    for i in ids:
+        groups = sorted(
+            rank[canon[t]] for t in set(notes[i].tags) if t in canon and canon[t] in rank
+        )
+        group_of[i] = groups[0] if groups else None
+        if overlap and len(groups) > 1:
+            extras[i] = set(groups[1:])  # a note joins every tag group it has
+    names = [f"#{t}" for t in top]
+    quality = _("Each note takes the colour of its most common tag.")
+    if ontology_merges:
+        quality += " " + _("Tags related as synonyms or as child and parent share a group.")
+    return group_of, names, quality, extras
+
+
+def _cluster_groups(ids: list[str], cluster_result):
+    """Groups from clustering, named by their keywords. Returns group_of, names, quality,
+    extras."""
+    extras = cluster_result.extra
+    label_of = cluster_result.label_of()
+    group_of = {i: label_of.get(i) for i in ids}
+    names = [
+        _("Cluster {n}: {keywords}").format(
+            n=c + 1, keywords=", ".join(cluster_result.keywords.get(c, [])[:3])
+        )
+        for c in range(cluster_result.k)
+    ]
+    k = cluster_result.k
+    quality = (
+        n_(
+            "{n} cluster by k-means clustering of LSA embeddings.",
+            "{n} clusters by k-means clustering of LSA embeddings.",
+            k,
+        )
+        if cluster_result.method == "kmeans"
+        else n_(
+            "{n} cluster by average-linkage hierarchical clustering of LSA embeddings.",
+            "{n} clusters by average-linkage hierarchical clustering of LSA embeddings.",
+            k,
+        )
+    ).format(n=k)
+    if cluster_result.silhouette is not None:
+        quality += " " + _("Silhouette score {score} (higher is better, max 1).").format(
+            score=f"{cluster_result.silhouette:.2f}"
+        )
+    return group_of, names, quality, extras
+
+
 class GraphPage(QWidget):
     openNote = Signal(str)
     nodeMenuRequested = Signal(str, object)
@@ -836,18 +925,12 @@ class GraphPage(QWidget):
         self.stop_diffusion()
         types = vault.link_types()
         type_map = {lt.id: lt for lt in types}
-        # Tag filter rule: unticking a tag hides notes that have it (default), or — when
-        # the checkbox says so — only notes whose EVERY tag is unticked.
         any_rule = bool(settings.get(settings.GRAPH_TAGS_HIDE_ANY, True))
-        hidden = self.hidden_tags
-
-        def tag_shown(note) -> bool:
-            hit = hidden.intersection(note.tags)
-            if any_rule:
-                return not hit
-            return not note.tags or not set(note.tags) <= hidden
-
-        notes = {n.id: n for n in vault.all_notes() if n.id == self.focus_id or tag_shown(n)}
+        notes = {
+            n.id: n
+            for n in vault.all_notes()
+            if n.id == self.focus_id or _tag_shown(n, self.hidden_tags, any_rule)
+        }
         links = merge_reciprocal(
             (l for l in vault.all_links() if l.type not in self.hidden_types),
             {lt.id for lt in types if not lt.directed},
@@ -862,25 +945,7 @@ class GraphPage(QWidget):
         id_set = set(ids)
         links = [l for l in links if l.src in id_set and l.dst in id_set]
         self._ids = ids
-        degree: Counter[str] = Counter()
-        for l in links:
-            degree[l.src] += 1
-            degree[l.dst] += 1
-        images = {}
-        for i in ids:
-            if notes[i].image:
-                path = vault.asset_path(notes[i].image)
-                if path:
-                    images[i] = path
-        data = GraphData(
-            ids,
-            {i: notes[i].display_title for i in ids},
-            links,
-            dict(degree),
-            images=images,
-            types=type_map,
-            focus=self.focus_id if local else None,
-        )
+        data = _graph_data(vault, notes, ids, links, type_map, self.focus_id if local else None)
         mode = self.color_by.currentData()
         dims = 3 if self.dim_group.checkedId() == 1 else 2
         grouping = self.group_box.isChecked() and mode != "none"
@@ -929,24 +994,9 @@ class GraphPage(QWidget):
             extras: dict[str, set[int]] = {}
             overlap = self.overlap_box.isChecked()
             if mode == "tag":
-                counts = Counter(canon[t] for i in ids for t in notes[i].tags if t in canon)
-                top = [t for t, _unused in counts.most_common()]
-                rank = {t: r for r, t in enumerate(top)}
-                for i in ids:
-                    groups = sorted(
-                        rank[canon[t]]
-                        for t in set(notes[i].tags)
-                        if t in canon and canon[t] in rank
-                    )
-                    group_of[i] = groups[0] if groups else None
-                    if overlap and len(groups) > 1:
-                        extras[i] = set(groups[1:])  # a note joins every tag group it has
-                names = [f"#{t}" for t in top]
-                quality = _("Each note takes the colour of its most common tag.")
-                if ontology_merges:
-                    quality += " " + _(
-                        "Tags related as synonyms or as child and parent share a group."
-                    )
+                group_of, names, quality, extras = _tag_groups(
+                    ids, notes, canon, overlap, ontology_merges
+                )
             elif mode in ("kmeans", "hierarchical"):
                 cluster_result = cached_clusters or cluster_notes(
                     note_payload,
@@ -956,33 +1006,7 @@ class GraphPage(QWidget):
                     overlap=overlap,
                 )
                 if cluster_result is not None:
-                    extras = cluster_result.extra
-                    label_of = cluster_result.label_of()
-                    group_of = {i: label_of.get(i) for i in ids}
-                    names = [
-                        _("Cluster {n}: {keywords}").format(
-                            n=c + 1, keywords=", ".join(cluster_result.keywords.get(c, [])[:3])
-                        )
-                        for c in range(cluster_result.k)
-                    ]
-                    k = cluster_result.k
-                    quality = (
-                        n_(
-                            "{n} cluster by k-means clustering of LSA embeddings.",
-                            "{n} clusters by k-means clustering of LSA embeddings.",
-                            k,
-                        )
-                        if cluster_result.method == "kmeans"
-                        else n_(
-                            "{n} cluster by average-linkage hierarchical clustering of LSA embeddings.",
-                            "{n} clusters by average-linkage hierarchical clustering of LSA embeddings.",
-                            k,
-                        )
-                    ).format(n=k)
-                    if cluster_result.silhouette is not None:
-                        quality += " " + _(
-                            "Silhouette score {score} (higher is better, max 1)."
-                        ).format(score=f"{cluster_result.silhouette:.2f}")
+                    group_of, names, quality, extras = _cluster_groups(ids, cluster_result)
             positions = cached_layout or force_layout(
                 ids,
                 [(l.src, l.dst) for l in links],
