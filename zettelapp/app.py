@@ -263,19 +263,7 @@ def main(argv: list[str] | None = None) -> int:
     platforms.current().set_app_id()
     configure_logging()
     apply_interface_scale()
-    QApplication.setHighDpiScaleFactorRoundingPolicy(
-        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
-    )
-    with theme.kde_file_dialogs():
-        app = QApplication(argv)
-    app.setApplicationName(APP_NAME)
-    app.setOrganizationName(ORG_NAME)
-    app.setApplicationVersion(__version__)
-    icon_file = resource_path("icon-256.png")
-    if not icon_file.exists():  # the Windows build keeps the multi-resolution .ico
-        icon_file = resource_path("icon.ico")
-    if icon_file.exists():
-        app.setWindowIcon(QIcon(str(icon_file)))
+    app = _application(argv)
 
     message = _message_from_args(argv)
     if _send_to_running_instance(message):
@@ -301,6 +289,35 @@ def main(argv: list[str] | None = None) -> int:
     # Look for a newer version once start-up has settled; it never interrupts anything.
     QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.check_for_updates)
     QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.set_up_semantic_search)
+    hints = _follow_desktop_theme(app, window)  # noqa: F841 - held while the app runs
+    log.info("%s %s started", APP_NAME, __version__)
+    code = app.exec()
+    server.close()
+    return code
+
+
+def _application(argv: list[str]) -> QApplication:
+    """The QApplication, named and with ZettelApp's icon."""
+    QApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
+    with theme.kde_file_dialogs():
+        app = QApplication(argv)
+    app.setApplicationName(APP_NAME)
+    app.setOrganizationName(ORG_NAME)
+    app.setApplicationVersion(__version__)
+    icon_file = resource_path("icon-256.png")
+    if not icon_file.exists():  # the Windows build keeps the multi-resolution .ico
+        icon_file = resource_path("icon.ico")
+    if icon_file.exists():
+        app.setWindowIcon(QIcon(str(icon_file)))
+    return app
+
+
+def _follow_desktop_theme(app: QApplication, window):
+    """Re-theme *window* when the system's colour scheme, contrast theme or accent changes.
+    Returns the style hints, which the caller holds while the app runs."""
+    hints = None
 
     def follow_system_theme() -> None:
         if settings.get(settings.THEME) == "system":
@@ -327,7 +344,4 @@ def main(argv: list[str] | None = None) -> int:
     accent_switch = QTimer(window, singleShot=True, interval=150, timeout=follow_desktop_accent)
     theme.watch_desktop_accent(accent_switch.start, window)
     window.desktopThemeChanged.connect(accent_switch.start)
-    log.info("%s %s started", APP_NAME, __version__)
-    code = app.exec()
-    server.close()
-    return code
+    return hints

@@ -86,8 +86,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (app.main); lowered as functions are split.
-max-complexity = 14
+# Today's worst (eight functions at 13); lowered as functions are split.
+max-complexity = 13
 
 [tool.coverage.run]
 branch = true
