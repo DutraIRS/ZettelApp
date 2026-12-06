@@ -74,3 +74,71 @@ Importierte Dateien werden als nicht vertrauenswürdig behandelt:
 
 Beim Öffnen eines Tresors wird täglich eine Sicherung erstellt. Sie können jederzeit über *Datei ▸ Tresor
 jetzt sichern* eine erstellen. Siehe [Datenschutz und Sicherheit](privacy-and-security.md).
+
+## Synchronisation
+
+*Extras ▸ Mit synchronisiertem Ordner abgleichen…* hält einen Tresor auf mehreren Computern gleich, über
+einen beliebigen Ordner, den alle synchron halten: OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing,
+ein Netzlaufwerk oder ein USB-Stick. Es gibt kein Konto und keinen Server: ZettelApp schreibt Dateien in
+diesen Ordner, und Ihr Synchronisierungsdienst überträgt sie.
+
+1. **Beginnen Sie auf jedem Gerät mit einer Kopie desselben Tresors.** Schließen Sie ZettelApp, kopieren
+   Sie den Tresorordner auf den anderen Computer und öffnen Sie ihn dort mit *Datei ▸ Tresor öffnen…*.
+   Legen Sie jede Kopie außerhalb des synchronisierten Ordners ab, damit der Synchronisierungsdienst nicht
+   die Datenbank selbst kopiert. Ein Tresor, der mit *Datei ▸ Importieren…* aus einem Archiv neu aufgebaut
+   wurde, ist ein anderer Tresor und wird nicht mit dem ursprünglichen synchronisiert.
+2. **Gleichen Sie auf jedem Gerät ab**: Wählen Sie *Extras ▸ Mit synchronisiertem Ordner abgleichen…* und
+   den synchronisierten Ordner, auf jedem Gerät und jedes Mal denselben. Ein Abgleich sendet, was sich auf
+   diesem Gerät seit seinem letzten Abgleich geändert hat, und übernimmt dann, was die anderen Geräte
+   gesendet haben. Die Statusleiste zeigt, wie viele Notizen in jede Richtung gingen.
+3. **Achten Sie auf die Reihenfolge.** Die Änderungen eines Geräts erreichen die anderen, sobald der
+   Synchronisierungsdienst sie kopiert hat: Gleichen Sie auf dem Computer ab, an dem Sie gearbeitet haben,
+   lassen Sie den Ordner nachziehen und gleichen Sie dann auf dem nächsten ab.
+
+Im synchronisierten Ordner schreibt ZettelApp in einen versteckten Ordner `.zettelapp-sync`, ein Protokoll
+pro Gerät und Tresor. Jedes Gerät schreibt nur sein eigenes Protokoll, sodass der Synchronisierungsdienst
+nie zwei Geräte hat, die dieselbe Datei bearbeiten. Die Bilder, die Ihre Notizen zeigen, kommen in dessen
+Ordner `assets`, und jedes Gerät kopiert die hinein, die ihm fehlen; Bilder sind nach ihrem Inhalt benannt,
+daher ersetzt eine Kopie nie ein anderes Bild.
+
+### Über WLAN synchronisieren
+
+*Extras ▸ Über WLAN synchronisieren…* überträgt dieselben Protokolle ganz ohne Ordner: Die Geräte in einem
+lokalen Netzwerk liefern sie einander zu. Ein Tresor mit eingeschalteter WLAN-Synchronisierung meldet sich im
+Netzwerk unter einem Hash seiner Tresor-ID an (das Netzwerk erfährt keine Namen) und findet die Geräte, die
+denselben Hash melden.
+
+Die Kopplung geschieht einmal für jedes Gerätepaar: Bei auf beiden Geräten geöffnetem Dialog zeigt eines
+einen neunstelligen Code, und das andere tippt ihn ein. Der Code wird nie übertragen; aus ihm wird ein
+Schlüssel abgeleitet, den beide Geräte aufbewahren, und von da an sprechen sie nur über eine verschlüsselte
+Verbindung miteinander, die diesen Schlüssel verlangt — ein nicht gekoppeltes Gerät erhält keine Antwort.
+*Vergessen* beendet eine Kopplung.
+
+Ein Abgleich läuft beim Öffnen des Tresors, erneut kurz nach jeder Bearbeitung und über *Extras ▸ Jetzt
+über WLAN synchronisieren*: Jede Seite sagt, wie weit sie die Protokolle der anderen gelesen hat, und
+erhält nur, was ihr fehlt; dann wendet dieselbe Zusammenführung wie beim synchronisierten Ordner es an.
+Geräte geben weiter: Eine Notiz kann das dritte Gerät über das zweite erreichen. Dieselbe Regel aus
+*Wenn eine Notiz auf zwei Geräten geändert wurde* bestimmt den Gewinner, und dieselben Dinge werden
+übertragen oder nicht. Beide Wege gleichzeitig sind kein Problem: Liegt der Tresorordner selbst in einem
+synchronisierten Ordner, übertragen die Ordnersynchronisierung und die WLAN-Synchronisierung dieselben
+Protokolle.
+
+### Wenn eine Notiz auf zwei Geräten geändert wurde
+
+Die spätere Bearbeitung einer Notiz gewinnt, auf jedem Gerät. Wurde die unterlegene Bearbeitung auf diesem
+Computer gemacht, wird sie nicht verworfen: Sie wartet auf der Seite **Aktivität** (Strg+6) unter
+*Konflikte*, mit einem Vergleich Ihrer Bearbeitung mit der anderen. *Andere Version behalten* erledigt den
+Konflikt; *Meine Version behalten* stellt Ihre Bearbeitung wieder her, und der nächste Abgleich sendet sie an
+die anderen Geräte.
+
+### Was übertragen wird
+
+- **Synchronisiert:** Titel, Text, Tags, Quellenlink, Bild, Mindmap und Alarm jeder Notiz; neue Notizen;
+  Notizen, die in den Papierkorb verschoben oder daraus wiederhergestellt wurden. Links und Lernkarten, die
+  im Text einer Notiz stehen, kommen mit ihr.
+- **Bilder:** Über den synchronisierten Ordner reisen die Bilder, die Notizen zeigen, mit ihnen. Über WLAN
+  nicht: Kopieren Sie sie in die `assets`-Ordner der Tresore auf den anderen Geräten, oder synchronisieren
+  Sie zusätzlich über einen Ordner.
+- **Nicht synchronisiert:** Links, die nur in der Seitenleiste *Links* hinzugefügt wurden, und Lernkarten,
+  die nur auf der Registerkarte *Lernkarten* hinzugefügt wurden; das Leeren des Papierkorbs; Linktypen, die
+  Tag-Ontologie und der Wiederholungsverlauf; Ihre Optionen.

@@ -62,7 +62,8 @@ verknüpften Startnotizen. Die Notiz *Willkommen bei ZettelApp* führt Sie durch
 Lernkarten und die übrigen Funktionen der App. Optional bietet ein zehnminütiges Abenteuer dieselbe
 Einführung anhand echter Aktionen. Neue Tresore, die Sie über *Datei ▸ Neuer Tresor…* oder *Datei ▸ Tresor
 öffnen…* erstellen, erhalten dieselben Startinhalte. So können Sie an einem anderen Ort arbeiten, zum
-Beispiel in einem OneDrive-Ordner. Unter *Datei ▸ Zuletzt geöffnet* finden Sie die zuletzt verwendeten Tresore.
+Beispiel in einem OneDrive-Ordner. Unter *Datei ▸ Zuletzt geöffnet* finden Sie die zuletzt verwendeten Tresore. Wie Sie dieselben Notizen auf
+mehreren Computern verwenden, lesen Sie unter [Synchronisation](export-import.md#synchronisation).
 
 Notizen werden beim Tippen automatisch gespeichert. Es gibt keine Schaltfläche zum Speichern.
 
@@ -83,7 +84,7 @@ Mit der **Navigationsleiste** links wechseln Sie zwischen den Seiten (Strg+1 bis
 - **Aktivität**: was sich in Ihrem Tresor geändert hat und wer es geändert hat (Sie, ein KI-Assistent, ein
   anderes Gerät, ein Import), mit *Diesen Stapel rückgängig machen…*. Von einem Assistenten vorgeschlagene
   Änderungen warten hier auf Ihre Freigabe, ebenso Bearbeitungen, die die Synchronisierung ersetzt hat
-  (siehe [MCP-Server](mcp-server.md)).
+  (siehe [MCP-Server](mcp-server.md) und [Synchronisation](export-import.md#synchronisation)).
 
 Unter **Optionen** (unten in der Navigationsleiste oder über *Extras ▸ Optionen…*, Strg+,) finden Sie
 Einstellungen für Design, Editor-Schriftgröße, Linkvorschläge, Linktypen, KI, MCP-Server, Anki, Zotero,

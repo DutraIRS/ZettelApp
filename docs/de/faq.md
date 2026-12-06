@@ -37,9 +37,10 @@ aktiviert haben, verbinden Sie ZettelApp in Ihrem MCP-Client erneut (oder starte
 
 ### Kann ich ein Modell auf meinem eigenen Computer verwenden?
 
-Ja. Wählen Sie unter *Extras ▸ Optionen ▸ KI-Assistent* **OpenAI** und geben Sie unter **Endpunkt**
-Ihren lokalen Server an, zum Beispiel `http://localhost:11434/v1` (Ollama) oder
-`http://localhost:1234/v1` (LM Studio). Für `localhost` ist kein API-Schlüssel erforderlich. Siehe
+Ja. Installieren Sie [Ollama](https://ollama.com) und ein Modell und wählen Sie dann unter *Extras ▸
+Optionen ▸ KI-Assistent* **Ollama (local)**: Es ist kein API-Schlüssel nötig, und die Modellliste zeigt die
+Modelle, die Sie installiert haben. Für einen anderen lokalen Server wie LM Studio wählen Sie **OpenAI** und
+geben unter **Endpunkt** seine Adresse an, zum Beispiel `http://localhost:1234/v1`. Siehe
 [Eigenes LLM verwenden](ai-assistant.md#eigenes-llm-verwenden).
 
 ### Wo sind meine Notizen gespeichert?
@@ -49,14 +50,19 @@ Im Tresorordner, standardmäßig **Documents\ZettelApp**: in einer Datenbank `ze
 
 ### Kann ich ZettelApp mit OneDrive, Dropbox oder Google Drive verwenden?
 
-Ja. Legen Sie den Tresor in einem synchronisierten Ordner ab (*Datei ▸ Neuer Tresor…*). Schließen Sie
-ZettelApp auf einem Computer, bevor Sie denselben Tresor auf einem anderen Computer öffnen, da gleichzeitige
-Änderungen zu Konflikten führen können.
+Ja. Um dieselben Notizen auf mehreren Computern zu verwenden, geben Sie jedem eine eigene Kopie des
+Tresors und gleichen Sie sie mit *Extras ▸ Mit synchronisiertem Ordner abgleichen…* über den
+synchronisierten Ordner ab: siehe [Synchronisation](export-import.md#synchronisation). Sie können auch den Tresor selbst in
+einem synchronisierten Ordner ablegen (*Datei ▸ Neuer Tresor…*), sofern ZettelApp auf einem Computer
+geschlossen ist, bevor der Tresor auf einem anderen geöffnet wird: Wenn zwei Computer gleichzeitig in
+dieselbe Datenbank schreiben, kann es zu Konflikten kommen.
 
 ### Wie übertrage ich meine Daten auf einen anderen Computer?
 
 Kopieren Sie den Tresorordner oder verwenden Sie *Datei ▸ Exportieren…* ▸ **ZettelApp-Archiv** und
-importieren Sie das Archiv auf dem anderen Computer.
+importieren Sie das Archiv auf dem anderen Computer. Um auf beiden weiterzuarbeiten, kopieren Sie den
+Ordner und [synchronisieren Sie die beiden](export-import.md#synchronisation): Ein importiertes Archiv wird zu einem eigenen
+Tresor.
 
 ### Kann ich meinen Obsidian-Tresor verwenden?
 

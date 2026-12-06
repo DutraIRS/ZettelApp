@@ -150,7 +150,7 @@ sowie den Abschnitten *Kernideen* und *Meine Gedanken*, versehen mit dem Tag `li
 
 ## 13. Ihre Notizen befragen (optional)
 
-1. Wählen Sie unter *Extras ▸ Optionen ▸ KI-Assistent* einen Anbieter (Anthropic, OpenAI oder Z.ai), geben Sie Ihren API-Schlüssel ein und klicken Sie auf **Verbindung testen**.
+1. Wählen Sie unter *Extras ▸ Optionen ▸ KI-Assistent* einen Anbieter (Anthropic, OpenAI oder Z.ai) und geben Sie Ihren API-Schlüssel ein, oder wählen Sie **Ollama (local)** für ein Modell auf Ihrem Computer. Klicken Sie auf **Verbindung testen**.
 2. Öffnen Sie **Fragen** (**Strg+5**) und fragen Sie: *Wie hängen zeitliche Abstände und Abruf zusammen?*
 
 **Das sollten Sie sehen:** Eine Antwort mit Links zu den zitierten Notizen und einer genauen Liste der

@@ -9,7 +9,7 @@ Netzwerkanfragen kann die App stellen:
 | Wann… | ZettelApp kontaktiert | Gesendete Daten |
 |---|---|---|
 | Etwa 4 Sekunden nach dem Start von ZettelApp (kann deaktiviert werden) | `https://dutrairs.github.io/ZettelApp/version.json` | Eine HTTPS-Anfrage für diese Datei mit dem Header `User-Agent: ZettelApp/<version>`. Sonst nichts: keine Notizen, Einstellungen oder Kennungen. Fehler bleiben unsichtbar. Siehe [Updates](getting-started.md#updates). |
-| Sie eine Frage auf der Seite **Fragen** stellen | Den von Ihnen eingerichteten KI-Anbieter (Anthropic, OpenAI, Z.ai oder Ihren eigenen Endpunkt) | Ihre Frage und die Notizen in der Liste *Gesendete Quellen* |
+| Sie eine Frage auf der Seite **Fragen** stellen | Den von Ihnen eingerichteten KI-Anbieter (Anthropic, OpenAI, Z.ai oder Ihren eigenen Endpunkt); mit Ollama auf diesem Computer verlässt nichts den Computer | Ihre Frage und die Notizen in der Liste *Gesendete Quellen* |
 | Sie die KI-Verbindung testen oder die Modellliste aktualisieren | Denselben Anbieter | Ihren API-Schlüssel zur Authentifizierung |
 | Sie unter *Extras ▸ Optionen ▸ Suche* auf **Modell herunterladen** klicken und bestätigen (oder im Installationsprogramm *Semantische Suche einrichten* aktiviert haben: dann beim ersten Start) | `huggingface.co`, das auf seine Download-Server weiterleiten kann | Eine HTTPS-Anfrage pro Datei des Modells für die semantische Suche, mit dem Header `User-Agent: ZettelApp/<version>`. Nichts über Ihre Notizen. Jede Datei wird vor der Verwendung anhand eines festen SHA-256 geprüft. Siehe [Notizen und Links](notes-and-links.md#semantische-suche). |
 | Sie **Mit Anki synchronisieren** verwenden | AnkiConnect auf **diesem Computer** (`127.0.0.1`) | Die Lernkarten im ausgewählten Bereich |
@@ -42,7 +42,11 @@ Einstellungen in `~/.config/ZettelApp/ZettelApp.conf`, Protokolle, Sicherungen u
 
 Der Tresor ist ein gewöhnlicher Ordner: Sie können ihn kopieren, sichern oder in OneDrive aufbewahren.
 ZettelApp schreibt die Datenbank mit vollständiger Synchronisierung, einer Einstellung für synchronisierte
-Ordner. Vermeiden Sie es, denselben Tresor gleichzeitig auf zwei Computern zu öffnen.
+Ordner. Vermeiden Sie es, denselben Tresor gleichzeitig auf zwei Computern zu öffnen. Um dieselben Notizen auf
+mehreren Computern zu verwenden, [synchronisieren Sie sie stattdessen über einen synchronisierten
+Ordner](export-import.md#synchronisation): ZettelApp schreibt die Änderungen jedes Geräts dort als
+gewöhnliche Dateien, mit unverschlüsseltem Notiztext wie im Tresor selbst, und Ihr Synchronisierungsdienst
+überträgt sie. Nichts läuft über einen Server von ZettelApp.
 
 ## Sicherungen und Rückgängig machen
 

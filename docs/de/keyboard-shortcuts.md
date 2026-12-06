@@ -40,6 +40,7 @@ Zugriffstasten: Drücken Sie **Alt** und danach den unterstrichenen Buchstaben.
 | Vollbild | F11 |
 | Notizliste aus- oder einblenden | Strg+Umschalt+L oder die Lasche am Rand anklicken (den Rand ziehen ändert die Größe) |
 | Link-Leiste aus- oder einblenden | Strg+Umschalt+K oder die Lasche am Rand anklicken |
+| Zwischen den Seitenschaltflächen, der Notizliste, der Notiz und der Link-Leiste wechseln | F6 (Umschalt+F6: in die andere Richtung), jeweils zurück an die Stelle, an der Sie waren |
 | Notiztext zum Lesen ausblenden oder wieder einblenden | die Lasche zwischen Text und Vorschau anklicken |
 
 ## Dateien und App
@@ -56,11 +57,13 @@ Zugriffstasten: Drücken Sie **Alt** und danach den unterstrichenen Buchstaben.
 
 | Aktion | Tastenkürzel |
 |---|---|
-| Unteridee hinzufügen | Tab |
+| Unteridee hinzufügen | Tab oder Einfg |
 | Gleichrangige Idee hinzufügen | Eingabe |
 | Umbenennen | F2 oder Doppelklick |
 | Löschen | Entf |
 | Auswahl verschieben | Pfeiltasten |
+| Die Mindmap zum nächsten Reiter der Notiz verlassen | Strg+Tab (Strg+Umschalt+Tab: zum vorigen) |
+| Menü der ausgewählten Idee (mit einer Notiz verknüpfen…) | Menütaste oder Rechtsklick |
 | Zoomen / verschieben | Mausrad / Ziehen |
 
 ## Wiederholung und Quizfragen

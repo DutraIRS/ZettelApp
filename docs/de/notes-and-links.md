@@ -166,8 +166,12 @@ oder die kleine Schaltfläche neben dem Tag-Filter und fügen Sie Beziehungen hi
 
 Ein Tag in einer Beziehung muss an keiner Notiz hängen, `statistik` kann also nur dazu dienen, andere Tags zu
 bündeln. Beziehungen ändern nur, was Filter und Suchen finden: Ihre Notizen und deren Tags bleiben, wie sie sind.
-Doppelklicken Sie auf eine Beziehung, um die Notizen ihres ersten Tags zu sehen. ZettelApp-Archive enthalten die
-Ontologie, und MCP-Clients können sie lesen. Der Reiter **Graph** im Dialog zeichnet die Ontologie: Pfeile führen von übergeordneten zu untergeordneten Tags, gestrichelte Linien verbinden Synonyme und gepunktete verwandte Tags.
+ZettelApp-Archive enthalten die Ontologie, und MCP-Clients können sie lesen.
+
+Der Dialog öffnet sich mit seinem **Graph**, der die ganze Ontologie zeichnet: Pfeile führen von übergeordneten
+zu untergeordneten Tags, gestrichelte Linien verbinden Synonyme und gepunktete verwandte Tags. Doppelklicken Sie
+auf einen Tag, um seine Notizen zu sehen. Der Reiter **Liste** listet die Beziehungen auf, um eine zu entfernen;
+doppelklicken Sie auf eine Beziehung, um die Notizen ihres ersten Tags zu sehen.
 
 ## Quellenlink
 
