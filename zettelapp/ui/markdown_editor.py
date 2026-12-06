@@ -211,6 +211,24 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             i = j
 
 
+def _link_in_line(text: str, col: int) -> tuple[str, str] | None:
+    """The link at *col* in a line: ("note", title), ("url", href) or ("tag", tag)."""
+    for wl in find_wikilinks(text):
+        if wl.start <= col < wl.end:
+            return "note", wl.target
+    for m in _MD_LINK_RE.finditer(text):
+        if m.start() <= col < m.end():
+            return "url", m.group(1) or m.group(2)
+    for pattern in (_URL_RE, _PATH_RE):
+        for m in pattern.finditer(text):
+            if m.start() <= col < m.end():
+                return "url", m.group(0)
+    for m in HASHTAG_RE.finditer(text):
+        if m.start() <= col < m.end():
+            return "tag", normalize_tag(m.group(1))
+    return None
+
+
 class MarkdownEditor(QPlainTextEdit):
     """Plain-text Markdown editor.
 
@@ -500,20 +518,7 @@ class MarkdownEditor(QPlainTextEdit):
             col -= 1  # the caret snaps to the nearest gap; the character left of it is hovered
         if not 0 <= col < len(text):
             return None
-        for wl in find_wikilinks(text):
-            if wl.start <= col < wl.end:
-                return "note", wl.target
-        for m in _MD_LINK_RE.finditer(text):
-            if m.start() <= col < m.end():
-                return "url", m.group(1) or m.group(2)
-        for pattern in (_URL_RE, _PATH_RE):
-            for m in pattern.finditer(text):
-                if m.start() <= col < m.end():
-                    return "url", m.group(0)
-        for m in HASHTAG_RE.finditer(text):
-            if m.start() <= col < m.end():
-                return "tag", normalize_tag(m.group(1))
-        return None
+        return _link_in_line(text, col)
 
     def _link_tip(self, kind: str, target: str) -> str:
         if kind == "note":
