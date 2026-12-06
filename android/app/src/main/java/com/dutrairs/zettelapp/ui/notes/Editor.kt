@@ -26,11 +26,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatIndentDecrease
+import androidx.compose.material.icons.automirrored.filled.FormatIndentIncrease
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -133,7 +136,8 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 placeholder = tr("Write one idea. Link it with [[Another note]], tag it with #tag, quiz yourself with Q: and A:."),
                 style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
                 singleLine = false,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp).indentKeys(editor.body),
+                inputTransformation = ListContinuation,
                 outputTransformation = rememberMarkdownColouring(),
             )
             Spacer(Modifier.height(96.dp))
@@ -169,12 +173,14 @@ private fun PlainField(
     style: TextStyle,
     singleLine: Boolean,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
 ) {
     val color = MaterialTheme.colorScheme.onSurface
     BasicTextField(
         state = state,
         modifier = modifier,
+        inputTransformation = inputTransformation,
         outputTransformation = outputTransformation,
         textStyle = style.copy(color = color),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -281,6 +287,12 @@ private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onImage: () -> Uni
                 IconButton(onClick = { linePrefix(body, "## ") }) { Icon(Icons.Filled.Title, tr("Heading")) }
                 IconButton(onClick = { linePrefix(body, "- ") }) { Icon(Icons.Filled.FormatListBulleted, tr("Bulleted list")) }
                 IconButton(onClick = { linePrefix(body, "- [ ] ") }) { Icon(Icons.Outlined.CheckBox, tr("Checklist")) }
+                IconButton(onClick = { body.indentLines() }) {
+                    Icon(Icons.AutoMirrored.Filled.FormatIndentIncrease, tr("Increase indent"))
+                }
+                IconButton(onClick = { body.outdentLines() }) {
+                    Icon(Icons.AutoMirrored.Filled.FormatIndentDecrease, tr("Decrease indent"))
+                }
                 IconButton(onClick = { linePrefix(body, "> ") }) { Icon(Icons.Filled.FormatQuote, tr("Quote")) }
                 IconButton(onClick = { insertBlock(body, "Q: \nA: \n", 3) }) { Icon(Icons.Outlined.Quiz, tr("Flashcard")) }
                 IconButton(onClick = { clozeSelection(body) }) {

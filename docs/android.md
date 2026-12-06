@@ -15,7 +15,9 @@ What works:
   `#tags` and typed `[[links]]` in the text), a simple preview, and moving notes to the trash.
 - **The editor** colours the Markdown as you type, the way the desktop's editor does: headings,
   list and checklist marks, `[[links]]`, tags, flashcard lines and clozes, formulas, code, quotes,
-  bold and italics.
+  bold and italics. Enter in a list starts the next item (the next number, an empty box) and an
+  empty item ends the list; *Increase indent* and *Decrease indent* in the toolbar, or Tab and
+  Shift+Tab on a keyboard, move lines a level in or out.
 - Under each note, its **links, backlinks and flashcards**.
 - **Graph** (a ring layout grouped by tag, links in their type colours), **Insights** (counts, notes
   per month, top tags, links by type) and **Review** of due flashcards, cloze cards included.
@@ -55,7 +57,7 @@ The Gradle project lives in `android/`:
 |---|---|
 | Native screen and deep-link handling | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
 | Qt-free core facade the screen calls | `zettelapp/mobile.py` |
-| Editor colouring | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MarkdownSyntax.kt` |
+| Editor colouring, list continuation, indentation | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MarkdownSyntax.kt` |
 | Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
 | Android path handling | `zettelapp/platforms/android.py` |
 | Secrets fallback | `zettelapp/core/secrets.py` (the Android platform has no store) |

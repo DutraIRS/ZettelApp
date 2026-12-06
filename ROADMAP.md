@@ -96,8 +96,6 @@ the *Translations* item above.
 - [ ] **Search and sort by meaning**: the LSA index already runs on the device; add the *meaning*
   and *distance* sorts and LSA as the semantic search signal. Neural embeddings wait for Android
   builds of onnxruntime and tokenizers.
-- [ ] **A better editor**: Markdown colouring as you type (Compose foundation 1.8 styles in an
-  output transformation), the desktop's list continuation and indent keys.
 - [ ] **History and Activity**: each note's versions from the change journal, with the word diff
   and *Restore*, in the note's menu; the Activity page's history, and its sync conflicts once sync
   lands (MCP approvals stay desktop-only: the MCP server doesn't run on the phone).

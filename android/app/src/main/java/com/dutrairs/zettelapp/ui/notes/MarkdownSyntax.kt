@@ -2,8 +2,8 @@ package com.dutrairs.zettelapp.ui.notes
 
 /**
  * The Markdown the note editor colours, found the way the desktop's highlighter finds it
- * (zettelapp/ui/markdown_editor.py), so a note looks the same on both. Plain Kotlin on
- * strings: the unit tests run it on the JVM.
+ * (zettelapp/ui/markdown_editor.py), so a note looks the same on both, and the desktop's list
+ * continuation and indent keys. Plain Kotlin on strings: the unit tests run it on the JVM.
  *
  * Python's `\w` matches any Unicode letter or digit, Java's only ASCII ones, so the patterns
  * spell word characters out as `[\p{L}\p{N}_]`.
@@ -15,6 +15,21 @@ data class Mark(val kind: MarkKind, val start: Int, val end: Int)
 
 /** A bold or italic stretch of one line, its markers included. */
 data class Emphasis(val start: Int, val end: Int, val bold: Boolean)
+
+/** Replace the text from [start] to [end] with [text]. */
+data class TextEdit(val start: Int, val end: Int, val text: String)
+
+/** Edits to make (each against the text as it was) and where the selection goes after them. */
+data class EditResult(val edits: List<TextEdit>, val selectionStart: Int, val selectionEnd: Int)
+
+/** What Enter does in a list: the next item's marker, or the end of the list. */
+sealed interface ListEnter {
+    /** Start the new line with [marker] ("- ", "4. ", "- [ ] ", indented like the item). */
+    data class Next(val marker: String) : ListEnter
+
+    /** The item was empty: its marker goes, which ends the list. */
+    data object End : ListEnter
+}
 
 object MarkdownSyntax {
     // The desktop's patterns (core/textutil.py and ui/markdown_editor.py).
@@ -181,5 +196,68 @@ object MarkdownSyntax {
             if (run.canOpen && run.count > 0) openers += run
         }
         return spans
+    }
+
+    // --- lists and indentation -----------------------------------------------------------
+
+    private val LIST_ITEM = Regex("""^(\s*)([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?(.*)$""")
+
+    /**
+     * Enter pressed in a line: [before] is the line up to the new line break, [after] the rest
+     * of it. In a list item the next line gets the item's marker (the next number, an empty
+     * box); in an empty item the marker goes instead, which ends the list. Null outside lists.
+     */
+    fun listEnter(before: String, after: String): ListEnter? {
+        val m = LIST_ITEM.matchEntire(before + after) ?: return null
+        val (indent, marker, box, rest) = m.destructured
+        if (rest.isBlank()) return ListEnter.End
+        val next = if (marker[0].isDigit()) {
+            marker.dropLast(1).toLongOrNull()?.let { "${it + 1}${marker.last()}" } ?: marker
+        } else {
+            marker
+        }
+        return ListEnter.Next("$indent$next " + if (box.isNotEmpty()) "[ ] " else "")
+    }
+
+    /** The start of every line the selection touches (a selection ending at a line's start leaves that line out). */
+    private fun lineStarts(text: String, start: Int, end: Int): List<Int> {
+        val first = text.lastIndexOf('\n', (start - 1).coerceAtLeast(0)).let { if (start == 0) 0 else it + 1 }
+        val last = if (end > start && end > 0 && text[end - 1] == '\n') end - 1 else end
+        val starts = arrayListOf(first)
+        var at = text.indexOf('\n', first)
+        while (at in 0 until last) {
+            starts += at + 1
+            at = text.indexOf('\n', at + 1)
+        }
+        return starts
+    }
+
+    /** Indent every line the selection touches by one level (four spaces), as Tab does on the desktop. */
+    fun indent(text: String, start: Int, end: Int, unit: String = "    "): EditResult {
+        val starts = lineStarts(text, start, end)
+        val edits = starts.map { TextEdit(it, it, unit) }
+        fun moved(pos: Int, keepAtLineStart: Boolean): Int {
+            val before = starts.count { it < pos || (it == pos && !keepAtLineStart) }
+            return pos + before * unit.length
+        }
+        return if (start == end) {
+            val pos = moved(start, keepAtLineStart = false)
+            EditResult(edits, pos, pos)
+        } else {
+            EditResult(edits, moved(start, keepAtLineStart = true), moved(end, keepAtLineStart = true))
+        }
+    }
+
+    private val ONE_LEVEL = Regex("""^(?:\t| {1,4})""")
+
+    /** Take one level (a tab or up to four spaces) off every line the selection touches (Shift+Tab). */
+    fun outdent(text: String, start: Int, end: Int): EditResult {
+        val edits = ArrayList<TextEdit>()
+        for (lineStart in lineStarts(text, start, end)) {
+            val m = ONE_LEVEL.find(text.substring(lineStart, minOf(text.length, lineStart + 4))) ?: continue
+            edits += TextEdit(lineStart, lineStart + m.value.length, "")
+        }
+        fun moved(pos: Int): Int = pos - edits.sumOf { e -> (minOf(pos, e.end) - e.start).coerceAtLeast(0) }
+        return EditResult(edits, moved(start), moved(end))
     }
 }

@@ -274,6 +274,8 @@
  "Check for updates when ZettelApp starts": "Rechercher des mises à jour au démarrage de ZettelApp",
  "Checking…": "Vérification…",
  "Checklist": "Liste de tâches",
+ "Increase indent": "Augmenter le retrait",
+ "Decrease indent": "Diminuer le retrait",
  "Child of": "Enfant de",
  "Choose a colour": "Choisir une couleur",
  "Choose notes and a question style.": "Choisissez des notes et un style de question.",

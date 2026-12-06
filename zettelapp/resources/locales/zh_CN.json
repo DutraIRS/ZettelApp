@@ -253,6 +253,8 @@
  "Check for updates when ZettelApp starts": "ZettelApp 启动时检查更新",
  "Checking…": "正在检查…",
  "Checklist": "清单",
+ "Increase indent": "增加缩进",
+ "Decrease indent": "减少缩进",
  "Child of": "子级",
  "Choose a colour": "选择颜色",
  "Choose notes and a question style.": "选择笔记和提问方式。",

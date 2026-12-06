@@ -253,6 +253,8 @@
  "Check for updates when ZettelApp starts": "ZettelApp の起動時に更新を確認する",
  "Checking…": "確認中…",
  "Checklist": "チェックリスト",
+ "Increase indent": "インデントを増やす",
+ "Decrease indent": "インデントを減らす",
  "Child of": "子",
  "Choose a colour": "色を選択",
  "Choose notes and a question style.": "ノートと質問のスタイルを選択します。",

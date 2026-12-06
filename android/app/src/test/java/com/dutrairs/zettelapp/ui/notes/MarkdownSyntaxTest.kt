@@ -1,6 +1,7 @@
 package com.dutrairs.zettelapp.ui.notes
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MarkdownSyntaxTest {
@@ -81,5 +82,52 @@ class MarkdownSyntaxTest {
             ),
             kinds(text),
         )
+    }
+
+    @Test
+    fun enterContinuesAndEndsLists() {
+        assertEquals(ListEnter.Next("- "), MarkdownSyntax.listEnter("- milk", ""))
+        assertEquals(ListEnter.Next("  * "), MarkdownSyntax.listEnter("  * nested", ""))
+        assertEquals(ListEnter.Next("10. "), MarkdownSyntax.listEnter("9. nine", ""))
+        assertEquals(ListEnter.Next("3) "), MarkdownSyntax.listEnter("2) two", ""))
+        assertEquals(ListEnter.Next("- [ ] "), MarkdownSyntax.listEnter("- [x] done", ""))
+        assertEquals(ListEnter.Next("- "), MarkdownSyntax.listEnter("- spl", "it")) // Enter inside the item
+        assertEquals(ListEnter.End, MarkdownSyntax.listEnter("- ", ""))
+        assertEquals(ListEnter.End, MarkdownSyntax.listEnter("1. ", ""))
+        assertEquals(ListEnter.End, MarkdownSyntax.listEnter("- [ ] ", ""))
+        assertNull(MarkdownSyntax.listEnter("Just a line", ""))
+        assertNull(MarkdownSyntax.listEnter("-not a list", ""))
+    }
+
+    private fun applied(text: String, result: EditResult): String {
+        var out = text
+        for (e in result.edits.sortedByDescending { it.start }) out = out.substring(0, e.start) + e.text + out.substring(e.end)
+        return out
+    }
+
+    @Test
+    fun indentTakesEveryLineTheSelectionTouches() {
+        val text = "- a\n- b\n- c"
+        val caret = MarkdownSyntax.indent(text, 5, 5) // in "- b"
+        assertEquals("- a\n    - b\n- c", applied(text, caret))
+        assertEquals(9 to 9, caret.selectionStart to caret.selectionEnd)
+        val lines = MarkdownSyntax.indent(text, 1, 6) // from "- a" into "- b"
+        assertEquals("    - a\n    - b\n- c", applied(text, lines))
+        assertEquals(5 to 14, lines.selectionStart to lines.selectionEnd)
+        // Whole lines chosen up to the next line's start leave that line alone.
+        val whole = MarkdownSyntax.indent(text, 0, 4)
+        assertEquals("    - a\n- b\n- c", applied(text, whole))
+        assertEquals(0 to 8, whole.selectionStart to whole.selectionEnd)
+    }
+
+    @Test
+    fun outdentTakesOneLevelOff() {
+        val text = "      - a\n\t- b\n  - c\n- d"
+        val result = MarkdownSyntax.outdent(text, 3, text.length)
+        assertEquals("  - a\n- b\n- c\n- d", applied(text, result))
+        assertEquals(0 to text.length - 4 - 1 - 2, result.selectionStart to result.selectionEnd)
+        val caret = MarkdownSyntax.outdent("  - x", 5, 5)
+        assertEquals("- x", applied("  - x", caret))
+        assertEquals(3 to 3, caret.selectionStart to caret.selectionEnd)
     }
 }

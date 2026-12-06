@@ -258,6 +258,8 @@
  "Check for updates when ZettelApp starts": "البحث عن تحديثات عند بدء ZettelApp",
  "Checking…": "جارٍ الفحص…",
  "Checklist": "قائمة مهام",
+ "Increase indent": "زيادة المسافة البادئة",
+ "Decrease indent": "إنقاص المسافة البادئة",
  "Child of": "ابن لـ",
  "Choose a colour": "اختر لونًا",
  "Choose notes and a question style.": "اختر الملاحظات ونمط الأسئلة.",

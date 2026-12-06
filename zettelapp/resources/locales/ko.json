@@ -253,6 +253,8 @@
  "Check for updates when ZettelApp starts": "ZettelApp을 시작할 때 업데이트 확인",
  "Checking…": "확인 중…",
  "Checklist": "체크리스트",
+ "Increase indent": "들여쓰기",
+ "Decrease indent": "내어쓰기",
  "Child of": "하위",
  "Choose a colour": "색상 선택",
  "Choose notes and a question style.": "노트와 질문 방식을 선택하세요.",

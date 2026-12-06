@@ -8,6 +8,12 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Android: Markdown colouring as you type**: the note editor colours headings, list and
+  checklist marks, `[[links]]`, tags, flashcard lines and clozes, formulas, code, quotes, bold and
+  italics the way the desktop's editor does. Enter in a list starts the next item (the next number,
+  an empty box) and an empty item ends the list; *Increase indent* and *Decrease indent* in the
+  toolbar, or Tab and Shift+Tab on a keyboard, move lines a level in or out. Compose moves to 1.9,
+  whose text fields can style their text.
 - **Sync over Wi-Fi** (*Tools ▸ Sync over Wi-Fi…* and *Sync Now over Wi-Fi*): the devices on one
   local network move the sync logs to each other, no synced folder needed. The vault announces
   itself under a hash of its id (the network learns no names); devices pair once through a
