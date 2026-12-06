@@ -86,6 +86,5 @@ Larger refactors from the 24 November 2026 review, recorded here instead of bein
 step lands separately with the test suite green and no change in behaviour.
 
 - [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 12, today's worst. 13 functions are over 10; led by `markdown_editor._multi_key`,
-  `mathrender._glyph` and `vault.schema._migrate` (12). Split them, then lower the limit step by
-  step towards 10.
+  limit is 12, today's worst. 12 functions are over 10; led by `markdown_editor._multi_key` and
+  `mathrender._glyph` (12). Split them, then lower the limit step by step towards 10.

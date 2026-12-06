@@ -7585,7 +7585,7 @@
  "This vault was created by a newer version of ZettelApp.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/schema.py:165"
+   "zettelapp/core/vault/schema.py:160"
   ]
  },
  "This Zotero version has no local API. Update to Zotero 7 or later.": {

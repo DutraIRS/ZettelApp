@@ -155,27 +155,35 @@ class SchemaMixin(VaultBase):
         with self.transaction():
             version = self.get_meta("schema_version")
             if version is None:
-                self._set_meta("schema_version", str(SCHEMA_VERSION))
-                self._set_meta("vault_id", uuid.uuid4().hex)
-                self._set_meta("created", utc_now())
-                for pos, lt in enumerate(DEFAULT_LINK_TYPES):
-                    names = {"label": _(lt.label), "inverse_label": _(lt.inverse_label)}
-                    self._insert_link_type(replace(lt, **names), pos)
+                self._start_new_vault()
             elif int(version) > SCHEMA_VERSION:
                 raise VaultError(_("This vault was created by a newer version of ZettelApp."))
             elif int(version) < SCHEMA_VERSION:
-                if int(version) < 2:
-                    self._upgrade_to_v2()
-                if int(version) < 3:
-                    self._upgrade_to_v3()
-                if int(version) < 4:
-                    self._upgrade_to_v4()
-                # 5 only adds tag_relationships, which _SCHEMA has just created.
-                if int(version) < 6:
-                    self._upgrade_to_v6()
-                if int(version) < 7:
-                    self._upgrade_to_v7()
+                self._upgrade_from(int(version))
                 self._set_meta("schema_version", str(SCHEMA_VERSION))
+
+    def _start_new_vault(self) -> None:
+        """A new vault's version, identity and date, and the default link types."""
+        self._set_meta("schema_version", str(SCHEMA_VERSION))
+        self._set_meta("vault_id", uuid.uuid4().hex)
+        self._set_meta("created", utc_now())
+        for pos, lt in enumerate(DEFAULT_LINK_TYPES):
+            names = {"label": _(lt.label), "inverse_label": _(lt.inverse_label)}
+            self._insert_link_type(replace(lt, **names), pos)
+
+    def _upgrade_from(self, version: int) -> None:
+        """Each upgrade from *version* on, in order (inside the caller's transaction)."""
+        if version < 2:
+            self._upgrade_to_v2()
+        if version < 3:
+            self._upgrade_to_v3()
+        if version < 4:
+            self._upgrade_to_v4()
+        # 5 only adds tag_relationships, which _SCHEMA has just created.
+        if version < 6:
+            self._upgrade_to_v6()
+        if version < 7:
+            self._upgrade_to_v7()
 
     def _upgrade_to_v7(self) -> None:
         """Rebuild links without its PRIMARY KEY, so the same link may be allowed twice."""
