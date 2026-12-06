@@ -142,7 +142,8 @@ sync on the computer you worked on, let the folder catch up, then sync on the ne
 </ol>
 <p>In the synced folder, ZettelApp writes to a hidden <code>.zettelapp-sync</code> folder, one log per device and
 vault. Each device writes only its own log, so the sync service never has two devices editing the same
-file.</p>
+file. The pictures your notes show go in its <code>assets</code> folder, and each device copies in the ones it
+lacks; pictures are named after their content, so a copy never replaces a different picture.</p>
 <h3 id="sync-over-wi-fi">Sync over Wi-Fi</h3>
 <p><em>Tools ▸ Sync over Wi-Fi…</em> moves the same logs without any folder: the devices on one local network
 deliver them to each other. A vault whose Wi-Fi sync is on announces itself on the network under a
@@ -167,9 +168,9 @@ round sends it to the other devices.</p>
 <li><strong>Synced:</strong> each note's title, text, tags, source link, picture, mind map and alarm; new notes;
 notes moved to the Trash or restored from it. Links and flashcards written in a note's text come
 with it.</li>
-<li><strong>Not synced:</strong> the picture files themselves, in the vault's <code>assets</code> folder (copy them to the
-other devices' vaults; pictures are named after their content, so a copy never replaces a different
-picture); links added only in the <em>Links</em> panel and flashcards added only in the <em>Flashcards</em> tab;
+<li><strong>Pictures:</strong> through the synced folder, the pictures notes show travel with them. Over Wi-Fi they
+don't: copy them to the other devices' vaults' <code>assets</code> folders, or sync through a folder as well.</li>
+<li><strong>Not synced:</strong> links added only in the <em>Links</em> panel and flashcards added only in the <em>Flashcards</em> tab;
 emptying the Trash; link types, the tag ontology and review history; your options.</li>
 </ul>
 <p class="doc-footer">Found a mistake? <a href="https://github.com/DutraIRS/ZettelApp/blob/main/docs/export-import.md">Edit this page on GitHub</a>.</p></main></div><footer class="site-footer"><div class="wrap footer-row"><p><img src="../assets/favicon.png" alt="" width="20" height="20"> <span>ZettelApp · public domain (<a href="https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE">The Unlicense</a>)</span></p><ul class="nav"><li><a href="../">Home</a></li><li><a href="https://github.com/DutraIRS/ZettelApp/issues">Issues</a></li><li><a href="https://ko-fi.com/dutrairs" rel="noopener">Donate</a></li></ul></div><ul class="nav lang-row" aria-label="Languages"><li><a href="export-import.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/export-import.html" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/export-import.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/export-import.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/export-import.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/export-import.html" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/export-import.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/export-import.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/export-import.html" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/export-import.html" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/export-import.html" lang="ar" hreflang="ar">العربية</a></li></ul><p class="made-with">Proudly developed with <a href="https://github.com/DutraIRS/Rational-Web">RationalWeb</a></p></footer></div></body></html>
