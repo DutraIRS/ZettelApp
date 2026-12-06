@@ -86,5 +86,5 @@ Larger refactors from the 24 November 2026 review, recorded here instead of bein
 step lands separately with the test suite green and no change in behaviour.
 
 - [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 14, today's worst. 26 functions are over 10, led by `app.main` and
-  `tools/fetch_icons.main` (14 each). Split them, then lower the limit step by step towards 10.
+  limit is 14, today's worst. 25 functions are over 10, led by `app.main` (14). Split them,
+  then lower the limit step by step towards 10.
