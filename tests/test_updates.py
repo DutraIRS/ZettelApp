@@ -2,6 +2,7 @@
 
 import io
 import json
+import sys
 import urllib.error
 
 import pytest
@@ -81,7 +82,7 @@ def test_the_notice_offers_the_installer_only_to_installed_copies(tmp_path, monk
     from zettelapp.ui import update_notice
 
     monkeypatch.setattr(platforms, "_current", Windows())
-    monkeypatch.setattr(update_notice.sys, "executable", str(tmp_path / "ZettelApp.exe"))
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "ZettelApp.exe"))
     assert update_notice.download_url() == RELEASES_URL
     (tmp_path / "unins000.exe").touch()
     assert update_notice.download_url() == DOWNLOAD_URL
@@ -97,14 +98,14 @@ def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.delenv("SNAP", raising=False)
     assert update_notice.download_url("1.4.0") == RELEASES_URL  # run from source
-    monkeypatch.setattr(update_notice.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(linux, "DEB_INSTALL_DIR", tmp_path / "usr" / "lib" / "ZettelApp")
     monkeypatch.setattr(
-        update_notice.sys, "executable", str(tmp_path / "usr" / "lib" / "ZettelApp" / "zettelapp")
+        sys, "executable", str(tmp_path / "usr" / "lib" / "ZettelApp" / "zettelapp")
     )
     assert update_notice.download_url("1.4.0") == release + "ZettelApp-Linux-amd64.deb"
     assert update_notice.download_url("1.4.0-rc1").endswith("/v1.4.0-rc1/ZettelApp-Linux-amd64.deb")
-    monkeypatch.setattr(update_notice.sys, "executable", str(tmp_path / "My apps" / "zettelapp"))
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "My apps" / "zettelapp"))
     assert update_notice.download_url("1.4.0") == release + "ZettelApp-Linux-x86_64.tar.gz"
     monkeypatch.setenv("FLATPAK_ID", "io.github.dutrairs.zettelapp")  # the store updates it
     assert update_notice.download_url("1.4.0") == "appstream://io.github.dutrairs.zettelapp"
