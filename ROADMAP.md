@@ -18,8 +18,8 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
   - the Ollama changes of the English docs (ai-assistant, faq, index, privacy-and-security,
     tutorial) and landing page: the translations still offer Claude, OpenAI or Z.ai, and their
     FAQ sends Ollama users through the OpenAI option, which works but is no longer the easy way;
-  - the *Sync between devices* section of export-import, and its links from faq (two answers),
-    getting-started (two places), privacy-and-security and index.
+  - the *Sync between devices* section of export-import (with *Sync over Wi-Fi*), and its links
+    from faq (two answers), getting-started (two places), privacy-and-security and index.
 
   Then rebuild `website/` (`tools/build_site.py`) and commit it.
 
@@ -36,10 +36,6 @@ Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
   *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
   whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
   toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-- [x] ~~**Announcements**: what appears without taking focus is spoken (messages in the info bar,
-  toasts, the mind map's selected idea, the review card's answer), through
-  `QAccessibleAnnouncementEvent` (Qt 6.8+).~~ (all four are announced — polite, except errors,
-  which interrupt the reader; hearing it on the real platform stays with the Narrator item above)
 - [ ] **Keyboard**: no trap (Tab in the mind map adds an idea; a way out with Ctrl+Tab), a strong
   focus ring when moving by keyboard, in every theme; F6 / Shift+F6 to move between the note list,
   the note and the side panel, as in other Windows apps.
@@ -65,30 +61,6 @@ Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
     messages are announced and stay at least as long as Windows' *Dismiss notifications after*.
   - Not needed: a colour-blind palette. The categorical palette is already validated for
     colour-vision deficiencies in both themes.
-- [x] ~~**Docs**: an *Accessibility* section (screen readers, the keyboard, text size, contrast).~~
-  (docs/accessibility.md, and on the site's English docs; the translations follow the
-  *Translations* item)
-
-## Sync over Wi-Fi
-
-Devices on the same network sync directly, with no synced folder and no server. Sync through a
-synced folder shipped (*Tools ▸ Sync with a Synced Folder…*): each device appends its changes to
-its own log, stamped with a hybrid logical clock, and the greatest stamp per note wins, so every
-device converges on the same notes. Wi-Fi sync is a second way to move the same logs.
-
-- [x] ~~**Discovery**: an open vault announces itself on the local network over mDNS/DNS-SD, under
-  a hash of its vault id (the network learns no names), and finds the devices announcing the same
-  vault.~~
-- [x] ~~**Pairing**: once per pair of devices, a short code shown on one and typed on the other;
-  each then keeps the other's key, and only paired devices are answered.~~
-- [x] ~~**Exchange**: over an encrypted local connection, each side says how far it has read every
-  device's log (a version vector) and receives only the entries it lacks. The merge is the
-  folder sync's own, so both ways can be used together.~~
-- [x] ~~**When**: a round when the vault opens, shortly after each edit and from *Sync now*; the
-  status bar shows the devices in reach.~~
-
-  (all four shipped — *Tools ▸ Sync over Wi-Fi…* and *Sync Now over Wi-Fi*; TLS-PSK needs Python
-  3.13+ on the machine, and the section's translations follow the *Translations* item)
 
 ## Android
 
