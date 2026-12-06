@@ -40,6 +40,7 @@ then the underlined letter.
 | Full screen | F11 |
 | Hide or show the note list | Ctrl+Shift+L, or click the tab on its edge (drag the edge to resize) |
 | Hide or show the links panel | Ctrl+Shift+K, or click the tab on its edge |
+| Move between the page buttons, the note list, the note and the links panel | F6 (Shift+F6: the other way), back to where you were in each |
 | Fold the note text away to read, or bring it back | click the tab between the text and the preview |
 
 ## Files and app

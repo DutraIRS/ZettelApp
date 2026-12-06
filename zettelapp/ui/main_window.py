@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenuBar,
     QMessageBox,
+    QScrollArea,
     QStackedWidget,
     QSystemTrayIcon,
     QToolButton,
@@ -196,6 +197,16 @@ FIRST_SIZE = QSize(1440, 900)
 FRAME_ROOM = QSize(40, 60)  # left for the desktop's title bar and borders
 
 
+def _takes_tab(widget: QWidget) -> bool:
+    """Whether Tab could put the focus on *widget*: shown, enabled and taking keyboard focus."""
+    return (
+        widget.isVisible()
+        and widget.isEnabled()
+        and bool(widget.focusPolicy().value & Qt.FocusPolicy.TabFocus.value)
+        and widget.focusProxy() is None
+    )
+
+
 def first_window_size(available: QSize, minimum: QSize) -> QSize:
     """The window's size on its first start: the usual size, shrunk to fit the screen's free
     area (not every desktop pulls a window back on screen, Xfce doesn't), never below the
@@ -255,7 +266,7 @@ class MainWindow(QMainWindow):
         self.review = ReviewPage(self)
         self.ask = AskPage(self)
         self.activity = ActivityPage(self)
-        notes_page = QWidget()
+        notes_page = self.notes_page = QWidget()
         notes_layout = QVBoxLayout(notes_page)
         notes_layout.setContentsMargins(0, 0, 0, 0)
         notes_layout.addWidget(self.splitter)
@@ -290,6 +301,11 @@ class MainWindow(QMainWindow):
         self._frame: title_bar.WindowFrame | None = None
         self.wifi = WifiSync(self)
         self._build_menus()
+        for keys, step in (("F6", 1), ("Shift+F6", -1)):  # between the panes, as in Windows apps
+            action = QAction(self)
+            action.setShortcut(QKeySequence(keys))
+            action.triggered.connect(lambda _checked=False, s=step: self.cycle_panes(s))
+            self.addAction(action)
         self.status_vault = label("", "caption")
         self.status_counts = label("", "caption")
         self.activity_badge = link_button("", self.show_changes_to_approve)
@@ -630,6 +646,51 @@ class MainWindow(QMainWindow):
             action.setChecked(shown)
         sash.place()
         tab.refresh()
+
+    def panes(self) -> list[QWidget]:
+        """What F6 moves between, in the order they show: the page buttons, then the note list,
+        the note and the links panel on the Notes page, or the page itself on the others."""
+        page = self.pages.currentWidget()
+        inside = (self.list, self.editor, self.side) if page is self.notes_page else (page,)
+        return [pane for pane in (self.nav, *inside) if pane.isVisible()]
+
+    def cycle_panes(self, step: int) -> None:
+        """F6 (step 1) or Shift+F6 (-1): on to the next pane or back to the previous one, where
+        the focus last was in it. A folded pane is passed over."""
+        panes = self.panes()
+        focus = QApplication.focusWidget()
+        here = next(
+            (i for i, pane in enumerate(panes) if focus is pane or pane.isAncestorOf(focus)),
+            None,
+        )
+        if here is None:  # the focus is in none of them: F6 starts at the first, Shift+F6 the last
+            here = -1 if step > 0 else 0
+        for k in range(1, len(panes) + 1):
+            target = self._focus_in(panes[(here + step * k) % len(panes)])
+            if target is not None:
+                target.setFocus(Qt.FocusReason.ShortcutFocusReason)
+                return
+
+    def _focus_in(self, pane: QWidget) -> QWidget | None:
+        """Where the focus goes in *pane*: where it last was (Qt keeps that), else the current
+        page's button, the list of notes or the note's text, else the pane's first control."""
+        first_choice = {
+            self.nav: self.nav.group.checkedButton(),
+            self.list: self.list.view,
+            self.editor: self.editor.body,
+        }
+        for candidate in (pane.focusWidget(), first_choice.get(pane)):
+            if candidate is not None and pane.isAncestorOf(candidate) and _takes_tab(candidate):
+                return candidate
+        widget = pane
+        for _unused in range(5000):  # the focus chain is a ring through the whole window
+            widget = widget.nextInFocusChain()
+            if widget is None or widget is pane:
+                return None
+            holder = isinstance(widget, QScrollArea)  # only holds the controls that follow
+            if pane.isAncestorOf(widget) and _takes_tab(widget) and not holder:
+                return widget
+        return None
 
     def _toggle_full_screen(self) -> None:
         self.showNormal() if self.isFullScreen() else self.showFullScreen()

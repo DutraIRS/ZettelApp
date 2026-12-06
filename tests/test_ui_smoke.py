@@ -1217,3 +1217,34 @@ def test_the_status_bar_counts_follow_every_change(window):
     window.vault.create_note("B", "See [[A]].")
     pump(600)
     assert window.status_counts.text() == "2 notes  ·  1 link"
+
+
+def test_f6_moves_between_the_panes_and_back_to_where_the_focus_was(window):
+    """F6 and Shift+F6 go round the page buttons, the note list, the note and the links panel, as
+    in other Windows apps, coming back to where the focus was and passing a folded pane over."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    note = window.vault.create_note("A note", "text")
+    window.list.refresh()
+    window.open_note(note.id)
+    pump(50)
+    panes = {"rail": window.nav, "list": window.list, "note": window.editor, "links": window.side}
+
+    def press(shift: bool = False) -> str:
+        held = Qt.KeyboardModifier.ShiftModifier if shift else Qt.KeyboardModifier.NoModifier
+        QTest.keyClick(QApplication.focusWidget(), Qt.Key.Key_F6, held)
+        focus = QApplication.focusWidget()
+        return next(name for name, pane in panes.items() if pane.isAncestorOf(focus))
+
+    window.list.view.setFocus()
+    assert [press() for _ in range(4)] == ["note", "links", "rail", "list"]
+    assert QApplication.focusWidget() is window.list.view
+    assert [press(shift=True) for _ in range(2)] == ["rail", "links"]
+    window.editor.title.setFocus()
+    press()
+    press(shift=True)
+    assert QApplication.focusWidget() is window.editor.title  # back where it was in the note
+    window.toggle_panel("links", False)
+    assert press() == "rail"  # the folded links panel is passed over

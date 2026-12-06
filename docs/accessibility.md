@@ -23,6 +23,10 @@ Every action has a shortcut; the full list is in [Keyboard shortcuts](keyboard-s
 *Help ▸ Keyboard Shortcuts* shows the same list in the app. Every menu also has access keys: press
 **Alt**, then the underlined letter.
 
+**F6** moves between the parts of the window, as in other Windows apps: the page buttons, the note
+list, the note and the links panel (on the other pages, the buttons and the page). Each time it
+lands where you last were in that part; Shift+F6 goes the other way.
+
 In the note text, Tab indents and in the mind map it adds an idea, so **Ctrl+Tab** is the way on:
 it moves to the note's next tab (*Note*, *Mind map*, *Flashcards*), and Ctrl+Shift+Tab to the
 previous one. In the mind map, the arrow keys move between ideas and the **menu key** opens the

@@ -532,6 +532,10 @@ SHORTCUTS = [
             (N_("Full screen"), "F11"),
             (N_("Hide or show the note list"), "Ctrl+Shift+L"),
             (N_("Hide or show the links panel"), "Ctrl+Shift+K"),
+            (
+                N_("Move between the page buttons, the note list, the note and the links panel"),
+                "F6 / Shift+F6",
+            ),
         ],
     ),
     (
