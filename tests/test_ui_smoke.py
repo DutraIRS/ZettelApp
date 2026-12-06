@@ -1163,3 +1163,14 @@ def test_options_open_where_they_were_left(window):
     again = OptionsDialog(window)
     assert screen.contains(again.geometry().topLeft())  # restored, and kept on a screen
     again.reject()
+
+
+def test_the_status_bar_counts_follow_every_change(window):
+    """Notes and links made without the window's doing (an MCP client, a [[link]] typed in a
+    note's text) show in the status bar's counts once the burst of changes is over."""
+    pump()
+    assert window.status_counts.text() == "0 notes  ·  0 links"
+    window.vault.create_note("A", "")
+    window.vault.create_note("B", "See [[A]].")
+    pump(600)
+    assert window.status_counts.text() == "2 notes  ·  1 link"

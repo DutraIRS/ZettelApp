@@ -36,8 +36,6 @@ Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
   *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
   whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
   toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-- [ ] **The status bar's counts** go stale: removing a link from the side panel leaves
-  *N notes · N links* as it was.
 - [x] ~~**Announcements**: what appears without taking focus is spoken (messages in the info bar,
   toasts, the mind map's selected idea, the review card's answer), through
   `QAccessibleAnnouncementEvent` (Qt 6.8+).~~ (all four are announced — polite, except errors,

@@ -1412,6 +1412,13 @@ class Vault:
     def all_links(self) -> list[Link]:
         return self._links("", ())
 
+    def count_links(self) -> int:
+        """How many links all_links() lists: those between notes not in the Trash."""
+        return self.conn.execute(
+            "SELECT COUNT(*) FROM links l JOIN notes a ON a.id = l.src JOIN notes b ON b.id = l.dst "
+            "WHERE a.deleted = 0 AND b.deleted = 0"
+        ).fetchone()[0]
+
     def neighbors(self, note_id: str) -> set[str]:
         return {l.dst for l in self.links_from(note_id)} | {l.src for l in self.links_to(note_id)}
 

@@ -269,6 +269,9 @@ class MainWindow(QMainWindow):
         self.refresh_timer = QTimer(
             self, singleShot=True, interval=400, timeout=self._refresh_after_save
         )
+        # The status bar's counts follow every change, however it was made (a [[link]] typed,
+        # a suggestion accepted, a change from an MCP client), once a burst of them is over.
+        self.counts_timer = QTimer(self, singleShot=True, interval=300, timeout=self._update_counts)
         self.semantic = SemanticService(local_data_dir() / "Search", self)
         # Index once editing has paused, not on every autosave.
         self.semantic_timer = QTimer(
@@ -1074,7 +1077,7 @@ class MainWindow(QMainWindow):
 
     def _update_counts(self) -> None:
         if self.vault:
-            notes, links = self.vault.count_notes(), len(self.vault.all_links())
+            notes, links = self.vault.count_notes(), self.vault.count_links()
             self.status_counts.setText(
                 n_("{n} note", "{n} notes", notes).format(n=notes)
                 + "  ·  "
@@ -1530,6 +1533,8 @@ class MainWindow(QMainWindow):
     def _vault_changed(self, kind: str) -> None:
         if kind == "notes":
             self.semantic_timer.start()
+        if kind in ("notes", "links"):
+            self.counts_timer.start()
 
     def _sync_semantic_index(self) -> None:
         if (

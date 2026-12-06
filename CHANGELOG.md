@@ -126,6 +126,8 @@ All notable changes to ZettelApp are documented here. The format follows
   window's own icon, the About logo) are skipped rather than read as "image"; and the rows of Note
   History and *Activity ▸ Conflicts* are read on one line. The audit test now also catches a row
   named over two lines, markup in a description and a picture without a name.
+- **The status bar's counts follow every change** the vault makes, however it is made: removing
+  a link from the side panel, for one, left *N notes · N links* as it was.
 - **Strings that stayed in English**: the review grades (*Again / Hard / Good / Easy*), the export
   formats, the AI effort levels, *Other* in the charts, the count of replacements, *No tip* for a
   link type's arrow, and the key names in the Keyboard Shortcuts window (now *Strg*, *Umschalt*,
