@@ -370,32 +370,37 @@ class QuestCard(QFrame):
             for f in w.findChildren(QFrame, "Toast", Qt.FindChildOption.FindDirectChildrenOnly)
             if f is not self and f.isVisible()
         ]
-
-        def place(x: int) -> QRect:
-            rect = QRect(QPoint(x, bottom - size.height()), size)
-            for other in others:  # stack above another notice in the same corner
-                if rect.intersects(other):
-                    rect.moveBottom(other.top() - 8)
-            bar = w.menuWidget()  # the menu bar, or on Windows the title bar holding it
-            top = bar.height() + 8 if bar is not None and bar.isVisible() else 8
-            if rect.top() < top:
-                rect.moveTop(top)
-            return rect
-
-        trailing = place(right_edge - size.width() - MARGIN)
-        leading = place(left_edge + MARGIN)
+        trailing = _corner(w, right_edge - size.width() - MARGIN, bottom, size, others)
+        leading = _corner(w, left_edge + MARGIN, bottom, size, others)
         candidates = [trailing, leading]
         if w.layoutDirection() == Qt.LayoutDirection.RightToLeft:
             candidates.reverse()
         if self.avoid is not None:
-
-            def overlap(rect: QRect) -> int:
-                common = rect.intersected(self.avoid)
-                return common.width() * common.height() if not common.isEmpty() else 0
-
-            candidates.sort(key=overlap)  # stable: the preferred corner wins a tie
+            avoid = self.avoid
+            # stable: the preferred corner wins a tie
+            candidates.sort(key=lambda rect: _overlap(rect, avoid))
         self.move(candidates[0].topLeft())
         self.raise_()
+
+
+def _corner(w: QMainWindow, x: int, bottom: int, size: QSize, others: list[QRect]) -> QRect:
+    """Where a notice of *size* sits at *x* with its bottom at *bottom*: above the other notices
+    there, and below the menu bar."""
+    rect = QRect(QPoint(x, bottom - size.height()), size)
+    for other in others:  # stack above another notice in the same corner
+        if rect.intersects(other):
+            rect.moveBottom(other.top() - 8)
+    bar = w.menuWidget()  # the menu bar, or on Windows the title bar holding it
+    top = bar.height() + 8 if bar is not None and bar.isVisible() else 8
+    if rect.top() < top:
+        rect.moveTop(top)
+    return rect
+
+
+def _overlap(rect: QRect, avoid: QRect) -> int:
+    """The area *rect* covers of *avoid*."""
+    common = rect.intersected(avoid)
+    return common.width() * common.height() if not common.isEmpty() else 0
 
 
 class Spotlight(QWidget):

@@ -86,5 +86,5 @@ Larger refactors from the 24 November 2026 review, recorded here instead of bein
 step lands separately with the test suite green and no change in behaviour.
 
 - [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 11, today's worst. 2 functions are over 10; all at 11: `quest_card.reposition` and
-  `window.transfer.export_dialog`. Split them, then lower the limit step by step towards 10.
+  limit is 11, today's worst. 1 functions are over 10; all at 11: `window.transfer.export_dialog`.
+  Split them, then lower the limit step by step towards 10.
