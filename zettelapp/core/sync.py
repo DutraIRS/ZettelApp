@@ -144,6 +144,11 @@ def _log_name(vault_id: str, device: str) -> str:
     return f"{vault_id}-{device[:8]}{LOG_SUFFIX}"
 
 
+def own_log_name(vault, device: str | None = None) -> str:
+    """The name of this device's log for *vault*, the one file a round writes."""
+    return _log_name(vault.vault_id, device or _device_id(vault))
+
+
 def _own_log(folder: Path, vault_id: str, device: str) -> Path:
     return folder / SYNC_DIR / _log_name(vault_id, device)
 

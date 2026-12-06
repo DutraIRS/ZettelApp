@@ -39,6 +39,12 @@ All notable changes to ZettelApp are documented here. The format follows
   pictures notes show, in the folder's `.zettelapp-sync/assets`; each device copies in the ones it
   lacks, so they no longer have to be copied by hand. Pictures are named after their content, so a
   copy never replaces a different one.
+- **Android: sync with the desktop through a synced folder**: *Settings ▸ Sync* picks a folder
+  the devices keep synchronised (Syncthing, Nextcloud, Drive…), the one the desktop's *Sync with a
+  Synced Folder…* uses. Rounds run when the app starts, when you leave it and from *Sync now*, and
+  carry pictures too. The first time, the phone joins the desktop's vault and asks what becomes of
+  its own notes: merged in, or replaced after a backup; the starter notes nobody changed stay
+  behind, and a note whose id the desktop already uses gets a new one.
 - **Android: starter notes for touch**: a new vault on the phone starts with the same ten
   notes, worded for the app: tap a link, the links button, the menus, the mind map's buttons;
   the desktop's keys, side panel and adventure stay on the desktop.

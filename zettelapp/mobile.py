@@ -1185,6 +1185,56 @@ class Session:
             "images": result.assets,
         }
 
+    # --- sync through a folder ------------------------------------------------
+    # Python can't open the content:// folder the user picked, so the app copies the folder's
+    # logs into a staging folder (a log only ever grows: each side takes the longer copy),
+    # runs these on it, and copies back this device's log and the pictures each side lacks.
+
+    @api
+    def sync_check(self, folder: str) -> dict:
+        """What the staged logs say before a round: whether this vault already syncs there,
+        the other vaults that do (each with its devices and notes), and how many notes
+        joining one would have to merge or replace."""
+        from zettelapp.core.sync_join import folder_vaults, own_notes
+
+        vaults = folder_vaults(Path(folder))
+        mine = self.vault.vault_id
+        others = [{"id": key, **counts} for key, counts in vaults.items() if key != mine]
+        others.sort(key=lambda v: -v["notes"])
+        return {"joined": mine in vaults, "others": others, "own_notes": own_notes(self.vault)}
+
+    @api
+    def sync_join(self, folder: str, vault_id: str, replace: bool = False) -> dict:
+        """Become a device of the vault *vault_id* (core.sync_join): merging this vault's own
+        notes into it, or replacing them after a backup copy of the vault."""
+        from zettelapp.core.sync_join import join_vault
+        from zettelapp.paths import backups_dir
+
+        if not vault_id.isalnum():  # a vault id is hex; it names files in the folder
+            raise UnsafeInputError(_("That is not a vault in the synced folder."))
+        backup = ""
+        if replace:
+            backup = str(self.vault.backup(backups_dir() / "before-joining", keep=5))
+        return {**join_vault(self.vault, vault_id, Path(folder), replace), "backup": backup}
+
+    @api
+    def sync_round(self, folder: str) -> dict:
+        """One round on the staged logs; then the log to copy back, and the pictures the
+        notes show that this vault holds (*have*) and lacks (*need*), with the folder the
+        app puts the ones it brings in."""
+        from zettelapp.core.sync import own_log_name, picture_needs, sync_folder
+
+        self.vault.end_editing_session()
+        result = sync_folder(self.vault, Path(folder))
+        have, need = picture_needs(self.vault)
+        return {
+            **result,
+            "own_log": own_log_name(self.vault),
+            "have": have,
+            "need": need,
+            "assets": str(self.vault.assets_dir),
+        }
+
     @api
     def send_to_ankidroid(self) -> dict:
         """Every flashcard sent to AnkiDroid on this phone, into the deck the desktop sends to:

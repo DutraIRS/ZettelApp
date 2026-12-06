@@ -6,6 +6,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.SyncDisabled
+import androidx.compose.material.icons.outlined.DriveFolderUpload
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -105,6 +110,9 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         if (uri != null) vm.exportVault("anki", uri)
     }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val syncPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) vm.chooseSyncFolder(uri)
+    }
     val ankiPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) vm.sendToAnkiDroid() else vm.say(tr("ZettelApp needs AnkiDroid's permission to send it flashcards."))
     }
@@ -171,6 +179,33 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 supportingContent = { Text(vm.info?.vault ?: "") },
                 leadingContent = { Icon(Icons.Outlined.FolderOpen, null) },
             )
+
+            SectionLabel(tr("Sync"))
+            val synced = vm.syncFolder
+            if (synced == null) {
+                Action(
+                    Icons.Outlined.Sync,
+                    tr("Sync through a folder"),
+                    tr("Pick a folder your devices keep synchronised (Syncthing, Nextcloud, Drive…). On the computer, choose the same folder in Tools ▸ Sync with a Synced Folder."),
+                ) { syncPicker.launch(null) }
+            } else {
+                ListItem(
+                    headlineContent = { Text(vm.syncFolderName.ifBlank { tr("Synced folder") }) },
+                    supportingContent = { Text(vm.syncStatus.ifBlank { tr("Rounds run when the app starts, when you leave it and from Sync now.") }) },
+                    leadingContent = { Icon(Icons.Outlined.Sync, null) },
+                    trailingContent = {
+                        if (vm.syncing) {
+                            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                        } else {
+                            TextButton(onClick = { vm.syncNow(manual = true) }) { Text(tr("Sync now")) }
+                        }
+                    },
+                )
+                Action(Icons.Outlined.DriveFolderUpload, tr("Change folder…"), "") { syncPicker.launch(null) }
+                Action(Icons.Outlined.SyncDisabled, tr("Stop syncing"), tr("The notes stay on this phone, and the folder keeps what was sent.")) {
+                    vm.stopSyncing()
+                }
+            }
 
             SectionLabel(tr("Import and export"))
             Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports")) {

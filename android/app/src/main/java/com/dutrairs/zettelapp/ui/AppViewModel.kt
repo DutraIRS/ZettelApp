@@ -8,6 +8,19 @@ import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.core.Imported
 import com.dutrairs.zettelapp.core.Exported
 import com.dutrairs.zettelapp.core.AnkiSent
+import com.dutrairs.zettelapp.core.SyncCheck
+import com.dutrairs.zettelapp.core.SyncFolder
+import com.dutrairs.zettelapp.core.SyncJoined
+import com.dutrairs.zettelapp.core.SyncRound
+import com.dutrairs.zettelapp.core.SyncVault
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import android.provider.OpenableColumns
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldState
@@ -108,7 +121,12 @@ object Keys {
     const val WALLPAPER = "android/wallpaperColors"
     const val TEXT_SIZE = "android/readingTextSize"
     const val OPEN_IN = "android/openNotesIn" // reading | editing
+    const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
+    const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
 }
+
+/** A vault in the synced folder this one could join, and how many notes of its own the phone has. */
+data class SyncOffer(val vault: SyncVault, val ownNotes: Int)
 
 class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     var info by mutableStateOf<StartInfo?>(null)
@@ -196,7 +214,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         try {
             val prefs: Map<String, JsonElement> = Core.call(
                 "get_settings",
-                "keys" to listOf(Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN),
+                "keys" to listOf(
+                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN,
+                    Keys.SYNC_FOLDER, Keys.SYNC_DECLINED,
+                ),
             )
             themeMode = prefs[Keys.THEME].asStringOr("system")
             wallpaperColors = prefs[Keys.WALLPAPER].asBoolOr(true)
@@ -208,6 +229,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             Tr.load(getApplication(), started.language)
             info = started
             refreshAll()
+            restoreSyncFolder(prefs[Keys.SYNC_FOLDER].asStringOr(""), prefs[Keys.SYNC_DECLINED])
         } catch (e: CoreException) {
             startError = e.message
         } catch (e: Exception) {
@@ -374,6 +396,164 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         } finally {
             folder.deleteRecursively()
         }
+    }
+
+    // --- sync through a folder -------------------------------------------------
+
+    /** The folder the user keeps synchronised, or null; rounds run on start, on leaving and on demand. */
+    var syncFolder by mutableStateOf<Uri?>(null)
+        private set
+    var syncFolderName by mutableStateOf("")
+        private set
+
+    /** How the last round went, for Settings. */
+    var syncStatus by mutableStateOf("")
+        private set
+    var syncing by mutableStateOf(false)
+        private set
+
+    /** A vault in the folder this one could join: a dialog asks what becomes of the phone's notes. */
+    var syncOffer by mutableStateOf<SyncOffer?>(null)
+        private set
+    private var syncDeclined = setOf<String>()
+    private val syncLock = Mutex()
+
+    private suspend fun restoreSyncFolder(saved: String, declined: JsonElement?) {
+        if (saved.isBlank()) return
+        val tree = Uri.parse(saved)
+        syncDeclined = (declined as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }?.toSet().orEmpty()
+        syncFolder = tree
+        val folder = SyncFolder(getApplication(), tree)
+        syncFolderName = withContext(Dispatchers.IO) { folder.name() }
+        syncNow()
+    }
+
+    /** Sync through [tree] from now on (the user picked it), starting with a round. */
+    fun chooseSyncFolder(tree: Uri) = launchCore {
+        val context = getApplication<Application>()
+        syncFolder?.takeIf { it != tree }?.let { SyncFolder.forget(context, it) }
+        SyncFolder.remember(context, tree)
+        val folder = SyncFolder(context, tree)
+        syncFolderName = withContext(Dispatchers.IO) {
+            folder.clearStaging()
+            folder.name()
+        }
+        syncFolder = tree
+        syncStatus = ""
+        syncDeclined = emptySet()
+        Core.call<Ok>("put_setting", "key" to Keys.SYNC_FOLDER, "value" to tree.toString())
+        Core.call<Ok>("put_setting", "key" to Keys.SYNC_DECLINED, "value" to emptyList<String>())
+        syncNow(manual = true)
+    }
+
+    /** No more rounds: the notes stay here, and the folder keeps what was sent. */
+    fun stopSyncing() = launchCore {
+        val tree = syncFolder ?: return@launchCore
+        val context = getApplication<Application>()
+        SyncFolder.forget(context, tree)
+        withContext(Dispatchers.IO) { SyncFolder(context, tree).clearStaging() }
+        syncFolder = null
+        syncFolderName = ""
+        syncStatus = ""
+        Core.call<Ok>("put_setting", "key" to Keys.SYNC_FOLDER, "value" to "")
+    }
+
+    /**
+     * One round. [manual] (Sync now, a folder just picked) says how it went; the rounds on
+     * start say so only when notes came in; [leaving] (the app went to the background, its
+     * notes already saved) says nothing and never asks about joining.
+     */
+    fun syncNow(manual: Boolean = false, leaving: Boolean = false): Job = viewModelScope.launch {
+        val tree = syncFolder ?: return@launch
+        if (!syncLock.tryLock()) return@launch
+        syncing = true
+        try {
+            if (!leaving) flushAll()
+            val folder = SyncFolder(getApplication(), tree)
+            withContext(Dispatchers.IO) { folder.copyIn() }
+            val check: SyncCheck = Core.call("sync_check", "folder" to folder.staging.absolutePath)
+            val other = check.others.firstOrNull { it.id !in syncDeclined }
+            when {
+                other == null -> syncRound(folder, manual)
+                // Nothing of its own to lose (only the starter notes): it simply joins.
+                !check.joined && check.ownNotes == 0 -> {
+                    syncJoin(folder, other.id, replace = false)
+                    syncRound(folder, manual)
+                }
+                leaving -> if (check.joined) syncRound(folder, manual = false)
+                else -> {
+                    if (check.joined) syncRound(folder, manual)
+                    syncOffer = SyncOffer(other, check.ownNotes)
+                }
+            }
+        } catch (e: CoreException) {
+            syncFailed(e.message ?: "", leaving)
+        } catch (e: Exception) {
+            syncFailed(tr("ZettelApp can't reach the synced folder. Choose it again in Settings."), leaving)
+        } finally {
+            syncing = false
+            syncLock.unlock()
+        }
+    }
+
+    private fun syncFailed(message: String, leaving: Boolean) {
+        syncStatus = message
+        if (!leaving) say(message)
+    }
+
+    /** The answer to [syncOffer]: "merge", "replace" (after a backup) or "later". */
+    fun answerSyncOffer(choice: String) = viewModelScope.launch {
+        val offer = syncOffer ?: return@launch
+        syncOffer = null
+        val tree = syncFolder ?: return@launch
+        if (choice == "later") {
+            syncDeclined = syncDeclined + offer.vault.id
+            runCatching { Core.call<Ok>("put_setting", "key" to Keys.SYNC_DECLINED, "value" to syncDeclined.toList()) }
+            return@launch
+        }
+        syncLock.withLock {
+            syncing = true
+            try {
+                val folder = SyncFolder(getApplication(), tree)
+                flushAll()
+                syncJoin(folder, offer.vault.id, replace = choice == "replace")
+                syncRound(folder, manual = true)
+            } catch (e: CoreException) {
+                syncFailed(e.message ?: "", leaving = false)
+            } catch (e: Exception) {
+                syncFailed(tr("ZettelApp can't reach the synced folder. Choose it again in Settings."), leaving = false)
+            } finally {
+                syncing = false
+            }
+        }
+    }
+
+    private suspend fun syncJoin(folder: SyncFolder, vaultId: String, replace: Boolean) {
+        Core.call<SyncJoined>(
+            "sync_join", "folder" to folder.staging.absolutePath, "vault_id" to vaultId, "replace" to replace,
+        )
+        syncDeclined = emptySet()
+        runCatching { Core.call<Ok>("put_setting", "key" to Keys.SYNC_DECLINED, "value" to emptyList<String>()) }
+    }
+
+    private suspend fun syncRound(folder: SyncFolder, manual: Boolean) {
+        val done: SyncRound = Core.call("sync_round", "folder" to folder.staging.absolutePath)
+        val received = withContext(Dispatchers.IO) { folder.copyOut(done.ownLog, done.have, done.need, File(done.assets)) }
+        if (done.imported > 0 || received > 0) reloadOpenNotes()
+        var text = tr(
+            "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).",
+            "exported" to done.exported, "imported" to done.imported, "peers" to done.peers,
+        )
+        if (done.conflicts > 0) {
+            text += " " + trn(
+                "{n} replaced an edit made here: see Activity ▸ Conflicts.",
+                "{n} replaced edits made here: see Activity ▸ Conflicts.",
+                done.conflicts,
+            )
+        }
+        val time = LocalTime.now().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+        syncStatus = tr("Last synced at {time}", "time" to time) + " · " + text
+        if (manual || done.imported > 0 || done.conflicts > 0) say(text)
     }
 
     /** Every flashcard to AnkiDroid on this phone (its permission granted): new ones added, the rest updated. */

@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Looper
+import com.dutrairs.zettelapp.ui.settings.SyncOfferDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -166,6 +167,7 @@ private fun App(vm: AppViewModel) {
             Screens(vm, Screen(vm.stack.size, top), twoPane)
         }
     }
+    vm.syncOffer?.let { offer -> SyncOfferDialog(offer, vm::answerSyncOffer) }
 }
 
 @Composable

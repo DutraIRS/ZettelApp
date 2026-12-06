@@ -9,6 +9,7 @@ import pytest
 
 from zettelapp import androidintegration, mobile, settings
 from zettelapp.core.security import UnsafeInputError
+from zettelapp.core.storage import Vault
 from zettelapp.mobile import Session
 from zettelapp.platforms import android
 
@@ -622,3 +623,34 @@ def test_ask_failures_come_back_in_the_poll(s: Session, monkeypatch) -> None:
         s.set_ask_provider("nobody")
     options = s.set_ask_options(review=True, limit=99, privacy_acknowledged=True)
     assert options["review"] and options["limit"] == 50 and options["privacy_acknowledged"]
+
+
+def test_a_phone_joins_the_desktop_s_vault_through_staged_logs(s: Session, tmp_path) -> None:
+    from zettelapp.core.sync import sync_folder
+
+    desktop = Vault.open(tmp_path / "desktop")
+    desktop.create_note("From the desk", "written at the desk")
+    staging = tmp_path / "staging"
+    sync_folder(desktop, staging, device="desk0001")
+
+    s.create_note("From the phone", "written on the bus")
+    check = s.sync_check(str(staging))
+    assert check == {
+        "joined": False,
+        "others": [{"id": desktop.vault_id, "devices": 1, "notes": 1}],
+        "own_notes": 1,
+    }
+    with pytest.raises(UnsafeInputError):
+        s.sync_join(str(staging), "../elsewhere")
+    joined = s.sync_join(str(staging), desktop.vault_id, replace=True)
+    assert joined["removed"] == 1 and Path(joined["backup"]).is_file()
+
+    done = s.sync_round(str(staging))
+    assert done["imported"] == 1 and done["own_log"].startswith(desktop.vault_id)
+    own_log = staging / ".zettelapp-sync" / done["own_log"]
+    assert not own_log.exists()  # nothing of the phone's own to send yet
+    assert [n["title"] for n in s.list_notes()] == ["From the desk"]
+    assert s.sync_check(str(staging))["joined"] is True
+    s.create_note("Back on the phone", "")
+    assert s.sync_round(str(staging))["exported"] == 1 and own_log.is_file()
+    desktop.close()

@@ -55,13 +55,3 @@ the *Translations* item above.
   core's imports 0.6–2 s, opening the vault 0.3–1 s; the WebView's first page a few seconds more).
   Measure on an arm64 phone (`ZettelCore` in logcat logs each phase) and trim if it passes ~2 s:
   lazy imports in the core, a baseline profile for the Kotlin side.
-- [ ] **Sync with the desktop through a synced folder**: Python can't open `content://` files, so
-  the vault stays in the app's storage and syncs. The user picks a folder with the Storage Access
-  Framework (Syncthing, Nextcloud, Drive…); Kotlin copies `.zettelapp-sync/*.zsync` into a staging
-  folder, `core.sync.sync_folder` runs a round there and the device's own log is copied back. Rounds
-  on start, on leaving the app and from a *Sync now* button; pictures travel in the same folder.
-- [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
-  and kotlinx.serialization, every `.so` checked for 16 KB alignment, a pass on an arm64 phone, the
-  APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).
-  The website's Google Play button is ready but kept out of the site: once the listing is live,
-  set `GOOGLE_PLAY_LISTED` in `tools/website.py` and rebuild the site.

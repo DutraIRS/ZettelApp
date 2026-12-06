@@ -319,3 +319,28 @@ data class Created(val id: String)
 
 @Serializable
 data class AnkiSent(val added: Int = 0, val updated: Int = 0, val failed: Int = 0, val errors: List<String> = emptyList())
+
+@Serializable
+data class SyncVault(val id: String, val devices: Int = 0, val notes: Int = 0)
+
+@Serializable
+data class SyncCheck(
+    val joined: Boolean = false,
+    val others: List<SyncVault> = emptyList(),
+    @SerialName("own_notes") val ownNotes: Int = 0,
+)
+
+@Serializable
+data class SyncJoined(val removed: Int = 0, val renumbered: Int = 0, val backup: String = "")
+
+@Serializable
+data class SyncRound(
+    val exported: Int = 0,
+    val imported: Int = 0,
+    val conflicts: Int = 0,
+    val peers: Int = 0,
+    @SerialName("own_log") val ownLog: String = "",
+    val have: List<String> = emptyList(),
+    val need: List<String> = emptyList(),
+    val assets: String = "",
+)

@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
     /** The app may be killed in the background without warning: save every open note now. */
     override fun onStop() {
         vm.flushAll()
+        vm.syncNow(leaving = true) // what was written here reaches the synced folder
         super.onStop()
     }
 
