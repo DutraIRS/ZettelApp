@@ -20,7 +20,6 @@ MISSING_ON_ANDROID = ("PySide6", "rapidfuzz", "onnxruntime", "tokenizers", "anth
 DESKTOP_ONLY = {
     "zettelapp.app",
     "zettelapp.__main__",
-    "zettelapp.winintegration",
     "zettelapp.platforms.windows",
     "zettelapp.platforms.windows_credentials",
     "zettelapp.platforms.linux",

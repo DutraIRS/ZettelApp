@@ -112,10 +112,9 @@ def test_clicking_a_notification_calls_back_once():
 def test_the_click_passes_its_activation_token_on(monkeypatch):
     """GNOME and KWin bring a window forward only with the click's activation token, which
     the desktop sends just before ActionInvoked."""
-    from zettelapp.ui import notifications
     from zettelapp.ui.notifications import DesktopNotifier
 
-    monkeypatch.setattr(notifications.sys, "platform", "linux")
+    monkeypatch.setattr(platforms, "_current", Linux())
     monkeypatch.delenv("XDG_ACTIVATION_TOKEN", raising=False)
     seen = []
     notifier = DesktopNotifier(lambda key: seen.append(os.environ.get("XDG_ACTIVATION_TOKEN")))

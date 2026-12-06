@@ -34,7 +34,6 @@ from zettelapp import (
     SPONSOR_URL,
     platforms,
     settings,
-    winintegration,
 )
 from zettelapp.core.embeddings import model_installed
 from zettelapp.core.export import export as run_export
@@ -1672,7 +1671,7 @@ class MainWindow(QMainWindow):
         theme.apply_theme(
             QApplication.instance(), settings.get(settings.THEME), colours=settings.theme_colours()
         )
-        winintegration.set_window_frame_dark(int(self.winId()), theme.current().dark)
+        platforms.current().set_frame_dark(int(self.winId()), theme.current().dark)
         self.info.refresh_style()  # a message on screen keeps the old theme's colours otherwise
         self.editor.body.set_font_size(settings.get(settings.EDITOR_FONT_SIZE))
         self.editor.preview.set_font_size(settings.get(settings.EDITOR_FONT_SIZE))
@@ -1703,9 +1702,8 @@ class MainWindow(QMainWindow):
         self.activateWindow()
 
     def handle_message(self, message: dict) -> None:
-        from zettelapp.ui.notifications import use_activation_token
-
-        use_activation_token(message.get("activation_token"))  # lets Wayland raise the window
+        # lets Wayland raise the window
+        platforms.current().use_activation_token(message.get("activation_token"))
         self.bring_forward()
         note_id = message.get("open")
         if isinstance(note_id, str) and is_valid_note_id(note_id):
@@ -1732,7 +1730,7 @@ class MainWindow(QMainWindow):
         super().showEvent(event)
         if self._frame is not None:
             self._frame.restyle()  # the frame's snapping, shadow and animations, first time only
-        winintegration.set_window_frame_dark(int(self.winId()), theme.current().dark)
+        platforms.current().set_frame_dark(int(self.winId()), theme.current().dark)
 
     # --- updates --------------------------------------------------------------
 

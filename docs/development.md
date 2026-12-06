@@ -183,12 +183,11 @@ zettelapp/
   platforms/       what differs between systems, behind one interface (where files go,
                    showing one in the file manager, zettelapp:// links, alarm
                    notifications, the keyring, the desktop's fonts, accent colour and dark
-                   style): windows.py (and windows_credentials.py), linux.py (and
-                   linux_secrets.py), android.py
+                   style, the taskbar identity, window frames): windows.py (and
+                   windows_credentials.py), linux.py (and linux_secrets.py), android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
-  winintegration.py  taskbar identity, dark title bars
 tests/             pytest suite
 tools/             icon, screenshots, demo vault, website builder, translation tools
 packaging/         PyInstaller specs, version info, Inno Setup script, Windows and Linux build scripts,

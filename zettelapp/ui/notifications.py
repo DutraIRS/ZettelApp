@@ -13,15 +13,13 @@ back as the service's ActionInvoked signal, received through QtDBus.
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
-import sys
 from collections.abc import Callable
 
 from PySide6.QtCore import SLOT, QObject, QProcess, QTimer, Slot
 
-from zettelapp import DESKTOP_ID
+from zettelapp import DESKTOP_ID, platforms
 from zettelapp.platforms import Alarm
 
 SERVICE = "org.freedesktop.Notifications"
@@ -33,21 +31,6 @@ TIMEOUT_MS = 15000
 # action is also sent under its own key, which they show as a button.
 SHOWS_DEFAULT_AS_BUTTON = frozenset({"Xfce Notify Daemon"})
 OPEN_ACTIONS = ("default", "open")
-
-
-def use_activation_token(token: object) -> bool:
-    """Hand a Wayland activation token to Qt, which uses it once on the next activateWindow():
-    GNOME and KWin only bring a window forward that presents one. It comes from the launch
-    that asked for the window, or from the notification that was clicked."""
-    if not (
-        sys.platform.startswith("linux")
-        and isinstance(token, str)
-        and 0 < len(token) <= 512
-        and token.isprintable()
-    ):
-        return False
-    os.environ["XDG_ACTIVATION_TOKEN"] = token
-    return True
 
 
 def _text(value: str) -> str:
@@ -172,7 +155,7 @@ class DesktopNotifier(QObject):
         key = self._keys.pop(notification_id, None)
         token = self._tokens.pop(notification_id, None)
         if key is not None and action in OPEN_ACTIONS:
-            use_activation_token(token)
+            platforms.current().use_activation_token(token)
             self.on_click(key)
 
     @Slot("uint", "uint")

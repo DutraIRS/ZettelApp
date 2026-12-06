@@ -20,10 +20,10 @@ from PySide6.QtGui import QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from zettelapp import APP_NAME, DESKTOP_ID, ORG_NAME, __version__, i18n, settings, winintegration
+from zettelapp import APP_NAME, ORG_NAME, __version__, i18n, platforms, settings
 from zettelapp.core.security import parse_app_url
 from zettelapp.i18n import _
-from zettelapp.paths import ensure_dir, logs_dir, make_private_dirs, resource_path, runtime_dir
+from zettelapp.paths import ensure_dir, logs_dir, make_private_dirs, resource_path
 from zettelapp.ui import theme
 
 log = logging.getLogger("zettelapp")
@@ -53,9 +53,8 @@ def _server_name() -> str:
     socket goes in the user's private runtime folder rather than the shared /tmp, where another
     account could take the name first."""
     name = f"{APP_NAME}-{hashlib.sha256(getpass.getuser().encode('utf-8')).hexdigest()[:16]}"
-    runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if sys.platform.startswith("linux") and runtime and os.path.isdir(runtime):
-        folder = runtime_dir()
+    folder = platforms.current().single_instance_dir()
+    if folder is not None:
         try:
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
             return str(folder / name)
@@ -84,7 +83,7 @@ def _send_to_running_instance(message: dict) -> bool:
     socket.connectToServer(_server_name())
     if not socket.waitForConnected(400):
         return False
-    winintegration.allow_foreground_switch()
+    platforms.current().allow_foreground_switch()
     socket.write(QByteArray(json.dumps(message).encode("utf-8")))
     socket.flush()
     socket.waitForBytesWritten(1000)
@@ -238,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--remove-user-data" in argv:  # no window, no log file: the uninstaller is waiting
         return remove_user_data()
     vault_arg = _option(argv, "--vault")
-    winintegration.set_app_user_model_id()
+    platforms.current().set_app_id()
     configure_logging()
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
@@ -248,10 +247,6 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(ORG_NAME)
     app.setApplicationVersion(__version__)
-    if sys.platform.startswith("linux"):
-        # The Wayland app id and X11's _GTK_APPLICATION_ID: desktops find the window's desktop
-        # entry (name, icon, taskbar grouping) by it. WM_CLASS stays "ZettelApp".
-        app.setDesktopFileName(DESKTOP_ID)
     icon_file = resource_path("icon-256.png")
     if not icon_file.exists():  # the Windows build keeps the multi-resolution .ico
         icon_file = resource_path("icon.ico")

@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zettelapp import i18n, platforms, settings, winintegration
+from zettelapp import i18n, platforms, settings
 from zettelapp.core import apikeys, secrets
 from zettelapp.core.embeddings import (
     MODEL_BYTES,
@@ -135,8 +135,8 @@ def mcp_command(vault: Path | None, allow_writes: bool) -> tuple[str, list[str],
     args = ["--vault", str(vault)] if vault else []
     if allow_writes:
         args.append("--allow-writes")
-    if platforms.current().packaged():  # Microsoft Store build
-        return str(winintegration.mcp_alias()), args, {}
+    if (alias := platforms.current().mcp_alias()) is not None:  # Microsoft Store build
+        return str(alias), args, {}
     # Flatpak and Snap: the client runs on the host, where the sandbox's Python and paths
     # don't exist. Start the server through the sandbox instead; it then shares the app's
     # runtime folder, so it sees the app's MCP switch.
@@ -147,8 +147,8 @@ def mcp_command(vault: Path | None, allow_writes: bool) -> tuple[str, list[str],
     ):
         return "snap", ["run", f"{snap}.zettelapp-mcp", *args], {}
     if getattr(sys, "frozen", False):
-        suffix = ".exe" if sys.platform == "win32" else ""
-        return str(Path(sys.executable).with_name(f"zettelapp-mcp{suffix}")), args, {}
+        app = Path(sys.executable)  # the server sits beside it, named alike (.exe on Windows)
+        return str(app.with_name("zettelapp-mcp" + app.suffix)), args, {}
     root = str(Path(__file__).resolve().parents[2])
     return sys.executable, ["-m", "zettelapp.mcp_main", *args], {"PYTHONPATH": root}
 

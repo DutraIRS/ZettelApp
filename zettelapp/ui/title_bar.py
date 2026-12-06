@@ -11,7 +11,6 @@ caption and edges are (``WM_NCHITTEST``). Elsewhere the desktop draws its own ti
 from __future__ import annotations
 
 import ctypes
-import sys
 from ctypes import wintypes
 from typing import Any
 
@@ -66,8 +65,9 @@ _SM_CXSIZEFRAME, _SM_CXPADDEDBORDER = 32, 92
 
 
 def wanted() -> bool:
-    """Whether to draw the window's own title bar: on Windows' own platform, not offscreen."""
-    return sys.platform == "win32" and QGuiApplication.platformName() == "windows"
+    """Whether to draw the window's own title bar: on Windows' own platform, not offscreen
+    (Qt's "windows" platform exists only on Windows)."""
+    return QGuiApplication.platformName() == "windows"
 
 
 class MenuBar(QMenuBar):

@@ -156,6 +156,35 @@ class Platform:
         """The command the system runs for zettelapp:// links; None when none is registered."""
         return None
 
+    # --- the MCP server -------------------------------------------------------------------
+
+    def mcp_alias(self) -> Path | None:
+        """What MCP clients start the MCP server by when the app's own files can't be started
+        (a store package's execution alias); None to start them directly."""
+        return None
+
+    # --- the app's windows ----------------------------------------------------------------
+
+    def set_app_id(self) -> None:
+        """Name the app to the desktop before its first window: the taskbar groups its windows
+        under it and finds its name and icon by it."""
+
+    def set_frame_dark(self, win_id: int, dark: bool) -> None:
+        """Draw window *win_id*'s frame (title bar) dark or light, where the system draws it."""
+
+    def allow_foreground_switch(self) -> None:
+        """Let the running instance come to the front when this one hands it a message."""
+
+    def use_activation_token(self, token: object) -> bool:
+        """Hand over the token that lets a window come to the front (Wayland's), from the
+        launch that asked for it or the notification that was clicked; False if none applies."""
+        return False
+
+    def single_instance_dir(self) -> Path | None:
+        """A private folder for the socket that finds the running instance, which ends with the
+        session; None for the system's own namespace (Windows' named pipes)."""
+        return None
+
     # --- notifications --------------------------------------------------------------------
 
     def alarm_notifier(

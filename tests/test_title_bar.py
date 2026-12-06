@@ -68,10 +68,7 @@ def test_only_windows_own_platform_gets_the_row(monkeypatch):
     QApplication.instance() or QApplication(["test"])
     # tests run offscreen, so the main window keeps Qt's menu bar (and menuBar() stays safe)
     assert not title_bar.wanted()
-    monkeypatch.setattr(title_bar.sys, "platform", "linux")
     monkeypatch.setattr(title_bar.QGuiApplication, "platformName", lambda: "windows")
-    assert not title_bar.wanted()
-    monkeypatch.setattr(title_bar.sys, "platform", "win32")
     assert title_bar.wanted()
 
 

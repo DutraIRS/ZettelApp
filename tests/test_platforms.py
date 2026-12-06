@@ -6,6 +6,7 @@ test_android_integration.py. A test picks a platform by setting platforms._curre
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -128,3 +129,26 @@ def test_secrets_stay_in_memory_where_the_platform_has_no_store(monkeypatch):
     assert secrets.get_secret("llm/y") == "k"
     assert secrets.delete_all() == 1
     assert secrets.get_secret("llm/y") is None
+
+
+def test_only_linux_hands_over_activation_tokens(monkeypatch):
+    from zettelapp.platforms.linux import Linux
+
+    monkeypatch.setenv("XDG_ACTIVATION_TOKEN", "before")
+    assert not Platform().use_activation_token("t")
+    assert not Linux().use_activation_token("bad\ntoken")
+    assert not Linux().use_activation_token(None)
+    assert os.environ["XDG_ACTIVATION_TOKEN"] == "before"
+    assert Linux().use_activation_token("kwin-1")
+    assert os.environ["XDG_ACTIVATION_TOKEN"] == "kwin-1"
+
+
+def test_the_single_instance_socket_lives_in_linuxs_runtime_folder(monkeypatch, tmp_path):
+    from zettelapp.platforms.linux import Linux
+
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    assert Platform().single_instance_dir() is None
+    assert Linux().single_instance_dir() == tmp_path / "ZettelApp"
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "missing"))
+    assert Linux().single_instance_dir() is None

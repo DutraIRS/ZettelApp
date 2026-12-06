@@ -8,7 +8,9 @@
   Microsoft Store package's manifest registers them;
 - alarms are toasts, whose click opens the note through its zettelapp:// link;
 - API keys are generic credentials in Windows Credential Manager (windows_credentials.py);
-- the accent colour is the one chosen in Settings > Personalisation (the registry).
+- the accent colour is the one chosen in Settings > Personalisation (the registry);
+- the taskbar groups the app's windows by its AppUserModelID, and DWM draws their frames dark or
+  light to match the theme.
 """
 
 from __future__ import annotations
@@ -155,6 +157,53 @@ class Windows(Platform):
             return f"#{r:02x}{g:02x}{b:02x}"
         except (OSError, ValueError, TypeError):
             return None
+
+    # --- the MCP server -------------------------------------------------------------------
+
+    def mcp_alias(self) -> Path | None:
+        """Where the packaged app's execution alias for the MCP server lives: files inside
+        WindowsApps can't be started by their path, the alias can."""
+        if not self.packaged():
+            return None
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+        return base / "Microsoft" / "WindowsApps" / "zettelapp-mcp.exe"
+
+    # --- the app's windows ----------------------------------------------------------------
+
+    def set_app_id(self) -> None:
+        import ctypes
+
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
+        except (AttributeError, OSError):
+            pass
+
+    def set_frame_dark(self, win_id: int, dark: bool) -> None:
+        """Ask DWM to draw the title bar in dark or light mode (Windows 10 2004+)."""
+        import ctypes
+        from ctypes import wintypes
+
+        value = ctypes.c_int(1 if dark else 0)
+        for attribute in (20, 19):  # DWMWA_USE_IMMERSIVE_DARK_MODE (and its pre-20H1 id)
+            try:
+                if (
+                    ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                        wintypes.HWND(win_id), attribute, ctypes.byref(value), ctypes.sizeof(value)
+                    )
+                    == 0
+                ):
+                    return
+            except (AttributeError, OSError):
+                return
+
+    def allow_foreground_switch(self) -> None:
+        """Let the already-running instance bring itself to the front."""
+        import ctypes
+
+        try:
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY
+        except (AttributeError, OSError):
+            pass
 
 
 def is_packaged() -> bool:

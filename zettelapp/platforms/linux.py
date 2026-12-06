@@ -33,7 +33,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from zettelapp import APP_NAME, URL_SCHEME, platforms
+from zettelapp import APP_NAME, DESKTOP_ID, URL_SCHEME, platforms
 from zettelapp.platforms import AlarmNotifier, Platform, SecretStore
 
 DESKTOP_FILE_CONTENT = """[Desktop Entry]
@@ -161,6 +161,31 @@ class Linux(Platform):
         if not _has_desktop() or "gnome" not in _desktops():
             return None
         return _gnome_color_scheme()
+
+    # --- the app's windows ----------------------------------------------------------------
+
+    def set_app_id(self) -> None:
+        # The Wayland app id and X11's _GTK_APPLICATION_ID: desktops find the window's desktop
+        # entry (name, icon, taskbar grouping) by it. WM_CLASS stays "ZettelApp". Qt keeps it
+        # until the first window, so it can be set before the QApplication exists.
+        from PySide6.QtGui import QGuiApplication
+
+        QGuiApplication.setDesktopFileName(DESKTOP_ID)
+
+    def use_activation_token(self, token: object) -> bool:
+        """Hand a Wayland activation token to Qt, which uses it once on the next activateWindow():
+        GNOME and KWin only bring a window forward that presents one. It comes from the launch
+        that asked for the window, or from the notification that was clicked."""
+        if not (isinstance(token, str) and 0 < len(token) <= 512 and token.isprintable()):
+            return False
+        os.environ["XDG_ACTIVATION_TOKEN"] = token
+        return True
+
+    def single_instance_dir(self) -> Path | None:
+        # The user's private runtime folder rather than the shared /tmp, where another account
+        # could take the name first.
+        runtime = os.environ.get("XDG_RUNTIME_DIR")
+        return self.runtime_dir() if runtime and os.path.isdir(runtime) else None
 
 
 def _dolphin_select(target: Path) -> bool:
