@@ -152,10 +152,19 @@ def test_a_semantic_weight_of_zero_does_not_run_the_model(window):
 
 
 def test_tag_ontology_dialog_edits_relationships(window):
+    from PySide6.QtWidgets import QPushButton
+
     from zettelapp.ui.dialogs import TagOntologyDialog
 
     window.vault.create_note("Child", tags=["child"])
     dialog = TagOntologyDialog(window.vault, window)
+    tabs = dialog.panel.tabs
+    assert tabs.tabText(tabs.currentIndex()) == "Graph"  # it opens on the graph
+    buttons = dialog.panel.findChildren(QPushButton)
+    remove = next(b for b in buttons if b.text() == "Remove selected")
+    assert remove.isHidden()  # it acts on the list
+    tabs.setCurrentIndex(1)
+    assert not remove.isHidden()
     dialog.source.setEditText("parent")
     dialog.target.setEditText("child")
     dialog._add()

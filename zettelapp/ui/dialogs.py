@@ -148,13 +148,19 @@ class TagOntologyPanel(QWidget):
             )
         )
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.relationships, _("List"))
+        # The graph first: it shows the whole ontology at a glance; the list is for editing.
         self.tabs.addTab(graph_page, _("Graph"))
+        self.tabs.addTab(self.relationships, _("List"))
         layout.addWidget(self.tabs, 1)
         actions = QHBoxLayout()
         remove = QPushButton(_("Remove selected"))
         remove.clicked.connect(self._remove)
         actions.addWidget(remove)
+        # It removes what is selected in the list, so it shows with the list only.
+        remove.setVisible(False)
+        self.tabs.currentChanged.connect(
+            lambda index: remove.setVisible(self.tabs.widget(index) is self.relationships)
+        )
         actions.addStretch(1)
         layout.addLayout(actions)
         self._refresh()
