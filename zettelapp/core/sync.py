@@ -12,9 +12,11 @@ lose to a later one but never goes unsent. Each peer log is read from where the
 device last left off (the entries are append-only), so a round only walks what is new.
 
 What moves is the notes: text, title, source, picture reference, tags (with which
-of them were added by hand), mind map, alarm and deletion. What does not: the
-assets themselves (keep them in the same synced folder), the links table (links
-written in the text come back with the text), and the review history.
+of them were added by hand), mind map, alarm and deletion; and, when asked for,
+the pictures the notes show, in the folder's own assets folder (named by their
+content, so a copy never overwrites a different picture). What does not: other
+assets, the links table (links written in the text come back with the text), and
+the review history.
 
 A vault copied wholesale to a new device keeps its vault id (so the note ids and
 the log prefix still match), while the device id lives in the machine's settings —
@@ -24,6 +26,9 @@ so the two copies become two devices the moment they sync from different machine
 from __future__ import annotations
 
 import json
+import os
+import re
+import shutil
 import time
 import uuid
 from datetime import UTC, datetime
@@ -31,9 +36,12 @@ from pathlib import Path
 
 from zettelapp import settings
 from zettelapp.core.models import Note, utc_now
+from zettelapp.core.security import is_valid_asset_name
 
 SYNC_DIR = ".zettelapp-sync"
 LOG_SUFFIX = ".zsync"
+PICTURES_DIR = "assets"  # under SYNC_DIR: the pictures the notes show
+_PICTURE_REF_RE = re.compile(r"asset:([0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp))")
 STATE_DIR = "sync"  # meta keys live under this prefix
 MAX_BODY_BYTES = 6_000_000  # refuse to write a log line that can't travel well
 
@@ -216,11 +224,18 @@ def _meta_put(vault, key: str, value, state: str = STATE_DIR) -> None:
         vault._set_meta(f"{state}/{key}", json.dumps(value, ensure_ascii=False))
 
 
-def sync_folder(vault, folder: Path, device: str | None = None, state: str = STATE_DIR) -> dict:
+def sync_folder(
+    vault,
+    folder: Path,
+    device: str | None = None,
+    state: str = STATE_DIR,
+    pictures: bool = False,
+) -> dict:
     """One sync round with the logs in *folder*: export what changed here, import what
     changed elsewhere, apply the greatest stamp per note. Returns the round's counts.
     *device* overrides this machine's identity (tests, and peer-to-peer sync, which
-    keeps its own round's state under a different *state* prefix)."""
+    keeps its own round's state under a different *state* prefix); *pictures* also
+    carries the notes' pictures both ways through the folder."""
     vault_id = vault.vault_id
     device = device or _device_id(vault)
     stamps = _meta_get(vault, "stamps", {}, state)  # note id -> stamp list of the state we hold
@@ -238,12 +253,51 @@ def sync_folder(vault, folder: Path, device: str | None = None, state: str = STA
     _meta_put(vault, "stamps", stamps, state)
     _meta_put(vault, "exported", exported, state)
     _meta_put(vault, "cursors", cursors, state)
+    sent, received = carry_pictures(vault, folder) if pictures else (0, 0)
     return {
         "exported": len(ops),
         "imported": applied,
         "conflicts": conflicts,
         "peers": len(peer_logs(folder, vault_id, device)),
+        "pictures_sent": sent,
+        "pictures_received": received,
     }
+
+
+def picture_needs(vault) -> tuple[list[str], list[str]]:
+    """The pictures the notes show (in the text or as the title picture), split into those
+    this vault holds and those it lacks; notes in the Trash aside."""
+    names: set[str] = set()
+    for note in vault.all_notes():
+        names.update(_PICTURE_REF_RE.findall(note.body))
+        if note.image:
+            names.add(note.image)
+    names = {n for n in names if is_valid_asset_name(n)}
+    have = sorted(n for n in names if vault.asset_path(n) is not None)
+    return have, sorted(names - set(have))
+
+
+def _copy_whole(src: Path, dest: Path) -> None:
+    """Copy under a temporary name first, so nobody ever reads half a picture."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    shutil.copyfile(src, part)
+    os.replace(part, dest)
+
+
+def carry_pictures(vault, folder: Path) -> tuple[int, int]:
+    """Copy into the folder the pictures it lacks, and bring in those this vault lacks
+    that another device has put there. How many went each way."""
+    shared = folder / SYNC_DIR / PICTURES_DIR
+    there = {p.name for p in shared.glob("*") if is_valid_asset_name(p.name)}
+    have, need = picture_needs(vault)
+    sent = [name for name in have if name not in there]
+    for name in sent:
+        _copy_whole(vault.assets_dir / name, shared / name)
+    received = [name for name in need if name in there]
+    for name in received:
+        _copy_whole(shared / name, vault.assets_dir / name)
+    return len(sent), len(received)
 
 
 def _export_changes(vault, stamps: dict, exported: dict, device: str) -> list[dict]:

@@ -534,7 +534,7 @@ class MainWindow(
             return
         from zettelapp.core.sync import sync_folder
 
-        result = sync_folder(self.vault, Path(folder))
+        result = sync_folder(self.vault, Path(folder), pictures=True)
         self.vault_changed_elsewhere()
         message = _(
             "Synced: {exported} notes sent, {imported} notes brought in "

@@ -98,7 +98,8 @@ service carries them.
 
 In the synced folder, ZettelApp writes to a hidden `.zettelapp-sync` folder, one log per device and
 vault. Each device writes only its own log, so the sync service never has two devices editing the same
-file.
+file. The pictures your notes show go in its `assets` folder, and each device copies in the ones it
+lacks; pictures are named after their content, so a copy never replaces a different picture.
 
 ### Sync over Wi-Fi
 
@@ -130,7 +131,7 @@ round sends it to the other devices.
 - **Synced:** each note's title, text, tags, source link, picture, mind map and alarm; new notes;
   notes moved to the Trash or restored from it. Links and flashcards written in a note's text come
   with it.
-- **Not synced:** the picture files themselves, in the vault's `assets` folder (copy them to the
-  other devices' vaults; pictures are named after their content, so a copy never replaces a different
-  picture); links added only in the *Links* panel and flashcards added only in the *Flashcards* tab;
+- **Pictures:** through the synced folder, the pictures notes show travel with them. Over Wi-Fi they
+  don't: copy them to the other devices' vaults' `assets` folders, or sync through a folder as well.
+- **Not synced:** links added only in the *Links* panel and flashcards added only in the *Flashcards* tab;
   emptying the Trash; link types, the tag ontology and review history; your options.

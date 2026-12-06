@@ -35,6 +35,10 @@ All notable changes to ZettelApp are documented here. The format follows
   vault's cards to AnkiDroid on the same phone, in the deck and note types the desktop uses
   with AnkiConnect, pictures included, and updates the ones sent before instead of adding them
   again. AnkiDroid's permission is asked for the first time.
+- **Pictures travel through the synced folder**: *Sync with a Synced Folder…* now carries the
+  pictures notes show, in the folder's `.zettelapp-sync/assets`; each device copies in the ones it
+  lacks, so they no longer have to be copied by hand. Pictures are named after their content, so a
+  copy never replaces a different one.
 - **Android: starter notes for touch**: a new vault on the phone starts with the same ten
   notes, worded for the app: tap a link, the links button, the menus, the mind map's buttons;
   the desktop's keys, side panel and adventure stay on the desktop.

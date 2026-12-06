@@ -6,9 +6,10 @@ import time
 
 import pytest
 
+from tests.conftest import tiny_png
 from zettelapp.core.models import new_mindmap_node
 from zettelapp.core.storage import Vault
-from zettelapp.core.sync import Clock, Stamp, read_ops, sync_folder
+from zettelapp.core.sync import Clock, Stamp, picture_needs, read_ops, sync_folder
 
 
 @pytest.fixture
@@ -250,3 +251,27 @@ def test_a_renamed_note_keeps_the_links_written_to_it_elsewhere(twins, tmp_path)
     linker = next(n for n in b.all_notes() if n.title == "Linker")
     assert linker.body == "see [[Sprout]]"
     assert (linker.id, seed.id) in {(l.src, l.dst) for l in b.all_links()}
+
+
+def test_pictures_travel_through_the_folder_both_ways(twins, tmp_path):
+    a, b = twins
+    folder = tmp_path / "folder"
+    seen = a.add_image(tiny_png((200, 30, 30)))
+    note = a.create_note("With a picture", f"![](asset:{seen})")
+    note.image = seen
+    a.save_note(note, touch=False)
+    assert _round(a, folder, "devA")["pictures_sent"] == 0  # only when asked for
+    sync_folder(a, folder, device="devA", pictures=True)
+    assert (folder / ".zettelapp-sync" / "assets" / seen).is_file()
+
+    _round(b, folder, "devB")  # the note arrives without its picture…
+    assert picture_needs(b) == ([], [seen])
+    result = sync_folder(b, folder, device="devB", pictures=True)  # …which comes when asked
+    assert result["pictures_received"] == 1 and b.asset_path(seen) is not None
+
+    taken = b.add_image(tiny_png((30, 200, 30)))
+    b.create_note("From the other device", f"![](asset:{taken})")
+    assert sync_folder(b, folder, device="devB", pictures=True)["pictures_sent"] == 1
+    sync_folder(a, folder, device="devA", pictures=True)
+    assert a.asset_path(taken) is not None
+    assert not list((folder / ".zettelapp-sync" / "assets").glob("*.part"))
