@@ -348,7 +348,8 @@ def toast_script(xml: str, app_id: str) -> str:
         "$xml = New-Object Windows.Data.Xml.Dom.XmlDocument;"
         f"$xml.LoadXml({decoded(xml)});"
         "$toast = [Windows.UI.Notifications.ToastNotification]::new($xml);"
-        f"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier({decoded(app_id)})"
+        "[Windows.UI.Notifications.ToastNotificationManager]::"
+        f"CreateToastNotifier({decoded(app_id)})"
         ".Show($toast)"
     )
 

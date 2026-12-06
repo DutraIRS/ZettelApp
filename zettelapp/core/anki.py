@@ -93,7 +93,8 @@ def build_payloads(
             continue
         source = (
             f"<a "
-            f'href="{html.escape(app_url(note.id), quote=True)}">{html.escape(note.display_title)}</a>'
+            f'href="{html.escape(app_url(note.id), quote=True)}">'
+            f"{html.escape(note.display_title)}</a>"
         )
         front_html = renderer.render(card.front)
         if card.kind == "cloze":

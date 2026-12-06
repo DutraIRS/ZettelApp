@@ -391,29 +391,35 @@ SITE_CSS = """
 body { margin: 0; background: var(--bg); color: var(--text);
        font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
 a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
-header.top { padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--surface); }
+header.top { padding: 14px 24px; border-bottom: 1px solid var(--border);
+    background: var(--surface); }
 header.top a { font-weight: 600; color: var(--text); }
 main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
 h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 6px; }
 .meta { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; padding: 0; list-style: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; padding: 0;
+    list-style: none; }
 .chips a { background: var(--chip); padding: 2px 10px; border-radius: 999px; font-size: .85rem; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px 24px; }
 article img, .hero { max-width: 100%; border-radius: 8px; }
 .hero { display: block; max-height: 340px; margin: 6px 0 18px; }
 pre { background: rgba(127,127,127,.12); padding: 12px; border-radius: 8px; overflow-x: auto; }
 code { font-family: "Cascadia Code", Consolas, monospace; font-size: .9em; }
-blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--border); color: var(--muted); }
+blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--border);
+    color: var(--muted); }
 table { border-collapse: collapse; } td, th { border: 1px solid var(--border); padding: 4px 10px; }
 a.broken, a.new-note { color: var(--muted); pointer-events: none; }
 section { margin-top: 28px; } h2 { font-size: 1.15rem; margin: 0 0 10px; }
 .links { list-style: none; padding: 0; margin: 0; }
 .links li { padding: 6px 0; border-bottom: 1px solid var(--border); }
 .links .type { display: inline-block; min-width: 9em; color: var(--muted); font-size: .9rem; }
-details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px;
+details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    margin-bottom: 8px;
           background: var(--surface); }
 summary { cursor: pointer; font-weight: 600; }
-ul.mindmap, ul.mindmap ul { list-style: none; padding-left: 18px; border-left: 2px solid var(--border); }
+ul.mindmap, ul.mindmap ul { list-style: none; padding-left: 18px;
+    border-left: 2px solid var(--border); }
 ul.mindmap { padding-left: 0; border: none; }
 .graph { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border);
          border-radius: 10px; }
@@ -422,7 +428,8 @@ ul.mindmap { padding-left: 0; border: none; }
 .graph circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .graph text { fill: var(--muted); font-size: 11px; }
 .notes { list-style: none; padding: 0; display: grid; gap: 10px; }
-.notes li a { display: block; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border);
+.notes li a { display: block; padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--border);
               border-radius: 10px; color: var(--text); }
 .notes li a:hover { border-color: var(--accent); text-decoration: none; }
 .notes .snippet { color: var(--muted); font-size: .9rem; display: block; }
@@ -603,7 +610,8 @@ def _write_site(bundle: Bundle, vault: Vault, path: Path, title: str) -> None:
             for t, v in sorted(tag_index.items())
         )
         tag_sections = "".join(
-            f'<section id="tag-{html.escape(t, quote=True)}"><h2>#{html.escape(t)}</h2><ul class="links">'
+            f'<section id="tag-{html.escape(t, quote=True)}">'
+            f'<h2>#{html.escape(t)}</h2><ul class="links">'
             + "".join(
                 f'<li><a href="notes/{n.id}.html">{html.escape(n.display_title)}</a></li>'
                 for n in v
@@ -616,7 +624,8 @@ def _write_site(bundle: Bundle, vault: Vault, path: Path, title: str) -> None:
             f'<p class="meta">{len(bundle.notes)} notes · {len(bundle.links)} links · exported '
             f"{datetime.now():%d %b %Y}</p>{_svg_graph(bundle, types)}"
             + (f'<section><h2>Tags</h2><ul class="chips">{tags}</ul></section>' if tags else "")
-            + f'<section><h2>All notes</h2><ul class="notes">{items}</ul></section>{tag_sections}</main>'
+            + f'<section><h2>All notes</h2><ul class="notes">{items}</ul></section>'
+            f"{tag_sections}</main>"
         )
         zf.writestr("index.html", _page(title, body, ""))
 
@@ -629,7 +638,8 @@ def _note_page(
     parts = [
         f'<header class="top"><a href="../index.html">← {esc(site)}</a></header><main>',
         f"<h1>{esc(n.display_title)}</h1>",
-        f'<p class="meta">{esc(n.id)} · created {_fmt_date(n.created)} · edited {_fmt_date(n.modified)}</p>',
+        f'<p class="meta">{esc(n.id)} · created {_fmt_date(n.created)} · '
+        f"edited {_fmt_date(n.modified)}</p>",
     ]
     if n.tags:
         parts.append(
@@ -644,7 +654,8 @@ def _note_page(
         parts.append(f'<img class="hero" src="../assets/{n.image}" alt="">')
     if n.url and is_openable_url(n.url):
         parts.append(
-            f'<p>🔗 <a href="{esc(n.url, quote=True)}" rel="noopener noreferrer">{esc(n.url)}</a></p>'
+            f'<p>🔗 <a href="{esc(n.url, quote=True)}" rel="noopener noreferrer">'
+            f"{esc(n.url)}</a></p>"
         )
     parts.append(f'<article class="card">{renderer.render(n.body)}</article>')
     if n.mindmap:

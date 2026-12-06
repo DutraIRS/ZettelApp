@@ -357,7 +357,7 @@
  "A file in the archive is too large to import.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:243"
+   "zettelapp/core/security.py:244"
   ]
  },
  "A line break starts a new line": {
@@ -679,7 +679,7 @@
  "Add your Anthropic API key in Tools ▸ Options ▸ AI assistant first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:316"
+   "zettelapp/core/llm.py:319"
   ]
  },
  "Add your {label} API key in Options to ask questions about your notes. Open Options now?": {
@@ -691,7 +691,7 @@
  "Add your {label} API key in Tools ▸ Options ▸ AI assistant first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:452"
+   "zettelapp/core/llm.py:456"
   ]
  },
  "Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created.": {
@@ -880,8 +880,8 @@
  "Anki sent an unexpected response.": {
   "plural": null,
   "where": [
-   "zettelapp/core/anki.py:218",
-   "zettelapp/core/anki.py:216"
+   "zettelapp/core/anki.py:219",
+   "zettelapp/core/anki.py:217"
   ]
  },
  "Anki sync finished: {added} added, {updated} updated": {
@@ -931,19 +931,19 @@
  "Anthropic is having trouble right now (error {status_code}). Try again later.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:346"
+   "zettelapp/core/llm.py:349"
   ]
  },
  "Anthropic rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:330"
+   "zettelapp/core/llm.py:333"
   ]
  },
  "Anthropic returned an error: {scrub}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:352"
+   "zettelapp/core/llm.py:355"
   ]
  },
  "Any of these": {
@@ -1701,7 +1701,7 @@
  "Connected to {provider}. {n} model available.": {
   "plural": "Connected to {provider}. {n} models available.",
   "where": [
-   "zettelapp/core/llm.py:580"
+   "zettelapp/core/llm.py:584"
   ]
  },
  "Contains": {
@@ -1796,13 +1796,13 @@
  "Could not reach Anki. Make sure Anki is running with the AnkiConnect add-on installed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/anki.py:210"
+   "zettelapp/core/anki.py:211"
   ]
  },
  "Could not reach Anthropic. Check your internet connection.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:359"
+   "zettelapp/core/llm.py:362"
   ]
  },
  "Could not reach Zotero. Make sure Zotero 7 or later is running.": {
@@ -1814,7 +1814,7 @@
  "Could not reach {label}. Check your internet connection and the API address.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:513"
+   "zettelapp/core/llm.py:517"
   ]
  },
  "Could not read from the system keyring.": {
@@ -2330,7 +2330,7 @@
  "Drag to resize, double-click to hide or show": {
   "plural": null,
   "where": [
-   "zettelapp/ui/panel_sash.py:90"
+   "zettelapp/ui/panel_sash.py:91"
   ]
  },
  "Due for review": {
@@ -2444,7 +2444,7 @@
  "Empty or invalid path in archive.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:256"
+   "zettelapp/core/security.py:257"
   ]
  },
  "Empty the trash?": {
@@ -4760,7 +4760,7 @@
  "Note: {model} is not in the provider's model list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:586"
+   "zettelapp/core/llm.py:590"
   ]
  },
  "Notes": {
@@ -5228,7 +5228,7 @@
  "Path escapes its folder: {relative!r}": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:270"
+   "zettelapp/core/security.py:271"
   ]
  },
  "Permanently delete everything in the Trash": {
@@ -5450,13 +5450,13 @@
  "Rate limit or quota reached. Wait a moment and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:499"
+   "zettelapp/core/llm.py:503"
   ]
  },
  "Rate limit or usage limit reached. Wait a moment and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:342"
+   "zettelapp/core/llm.py:345"
   ]
  },
  "Read": {
@@ -6519,7 +6519,7 @@
  "Suspicious compression ratio in {filename!r}.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:247"
+   "zettelapp/core/security.py:248"
   ]
  },
  "SVG image (*.svg)": {
@@ -6834,8 +6834,8 @@
  "The answer was cut off at the length limit.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:389",
-   "zettelapp/core/llm.py:439"
+   "zettelapp/core/llm.py:393",
+   "zettelapp/core/llm.py:443"
   ]
  },
  "The API address is not a valid URL.": {
@@ -6853,13 +6853,13 @@
  "The archive contains too many files.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:237"
+   "zettelapp/core/security.py:238"
   ]
  },
  "The archive is too large to import.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:250"
+   "zettelapp/core/security.py:251"
   ]
  },
  "The Archive knows which notes belong together, and whispers them to those who listen.": {
@@ -7075,13 +7075,13 @@
  "The model declined to answer this question.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:387"
+   "zettelapp/core/llm.py:391"
   ]
  },
  "The model or API address was not found. Check Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:496"
+   "zettelapp/core/llm.py:500"
   ]
  },
  "The most influence": {
@@ -7123,37 +7123,37 @@
  "The provider declined to answer this question.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:437"
+   "zettelapp/core/llm.py:441"
   ]
  },
  "The provider returned an error: {scrub}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:424"
+   "zettelapp/core/llm.py:428"
   ]
  },
  "The provider sent an unexpected model list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:545"
+   "zettelapp/core/llm.py:549"
   ]
  },
  "The question is too long. Shorten it and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:568"
+   "zettelapp/core/llm.py:572"
   ]
  },
  "The request to Anthropic timed out. Try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:357"
+   "zettelapp/core/llm.py:360"
   ]
  },
  "The response was unexpectedly large and was stopped.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:409"
+   "zettelapp/core/llm.py:413"
   ]
  },
  "The Riddle Door": {
@@ -7189,7 +7189,7 @@
  "The selected model was not found. Choose another model in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:336"
+   "zettelapp/core/llm.py:339"
   ]
  },
  "The share of shortest paths between other notes that pass through each note": {
@@ -7323,8 +7323,8 @@
  "This API key is not allowed to use the selected model.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:333",
-   "zettelapp/core/llm.py:495"
+   "zettelapp/core/llm.py:336",
+   "zettelapp/core/llm.py:499"
   ]
  },
  "This archive contains neither a ZettelApp export nor Markdown files.": {
@@ -7574,7 +7574,7 @@
  "Type a question first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:566"
+   "zettelapp/core/llm.py:570"
   ]
  },
  "Type in several places at once": {
@@ -7674,8 +7674,8 @@
  "Unsafe path in archive: {name!r}": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:259",
-   "zettelapp/core/security.py:261"
+   "zettelapp/core/security.py:260",
+   "zettelapp/core/security.py:262"
   ]
  },
  "Unsupported file type: {name}": {
@@ -8500,19 +8500,19 @@
  "{provider} is having trouble right now (error {code}). Try again later.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:502"
+   "zettelapp/core/llm.py:506"
   ]
  },
  "{provider} rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:492"
+   "zettelapp/core/llm.py:496"
   ]
  },
  "{provider} returned an error ({code}): {detail}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:506"
+   "zettelapp/core/llm.py:510"
   ]
  },
  "{right} of {total} right": {

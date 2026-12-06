@@ -143,7 +143,8 @@ def _install_excepthook() -> None:
 
 
 def _self_test(argv: list[str]) -> int:
-    """Check that a packaged build is complete: import every module and build the window offscreen."""
+    """Check that a packaged build is complete: import every module and build the window
+    offscreen."""
     import zettelapp
 
     for module in pkgutil.walk_packages(zettelapp.__path__, "zettelapp."):
@@ -208,7 +209,8 @@ def _delete_vault(folder: Path) -> None:
 def remove_user_data() -> int:
     """Run by the uninstaller when the user ticks "Also delete my ZettelApp settings and data":
     removes settings, saved API keys, logs, cache, automatic backups, the semantic search
-    model and index, and the notes of every vault the app has used (its database and images; other files in those folders are kept)."""
+    model and index, and the notes of every vault the app has used (its database and images; other
+    files in those folders are kept)."""
     from zettelapp.core import secrets
     from zettelapp.paths import local_data_dir
 

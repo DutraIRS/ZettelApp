@@ -82,7 +82,8 @@ def is_safe_web_url(url: str) -> bool:
 
 ZOTERO_KEY_RE = re.compile(r"[A-Z0-9]{8}")
 _ZOTERO_URL_RE = re.compile(
-    r"^zotero://(?:select|open-pdf)/(?:library|groups/\d{1,12})/items/[A-Z0-9]{8}(?:\?page=\d{1,5})?$"
+    r"^zotero://(?:select|open-pdf)/(?:library|groups/\d{1,12})/items/"
+    r"[A-Z0-9]{8}(?:\?page=\d{1,5})?$"
 )
 
 

@@ -6,7 +6,8 @@ resize cursor and a highlighted hover. Dragging it resizes the panel; a double-c
 shows it. Halfway down, a tab pops out of the sash into the editor: a rounded rectangle in the
 accent colour, square where it grows out of the sash, with a chevron pointing where the panel
 will go (the grip dots are the sash's own, halfway down). A click (or Space when it has the
-keyboard focus) folds the panel away or brings it back; dragging the tab resizes like the sash. With the panel hidden the
+keyboard focus) folds the panel away or brings it back; dragging the tab resizes like the sash.
+With the panel hidden the
 sash and the tab stay at the editor's edge, to bring it back. Everything follows the layout
 direction, so in Arabic the note list folds to the right.
 """
