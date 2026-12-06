@@ -203,6 +203,13 @@ Atom = tuple[str, str, bool]  # kind, markup, whether scripts go under and over 
 _UNKNOWN = object()
 
 
+# Signs typed as themselves that have a role of their own: - is a minus, ' a prime, ! closes.
+_TYPED_SIGNS = {
+    "-": (BIN, "−"), "*": (BIN, "∗"), ":": (REL, ":"), ",": (PUNCT, ","), ";": (PUNCT, ";"),
+    "!": (CLOSE, "!"), "?": (CLOSE, "?"), "'": (ORD, "′"),
+}  # fmt: skip
+
+
 # The font each command sets its argument in.
 _FONT_KINDS = {
     "mathbf": "bf", "boldsymbol": "bf", "bm": "bf", "textbf": "bf", "mathbfit": "bf",
@@ -403,28 +410,19 @@ class _Parser:
 
     def _sign(self, ch: str, st: _Style) -> Atom:
         """Operators, relations, punctuation and brackets typed as themselves."""
-        if ch == "-":
-            return BIN, _mo("−"), False
-        if ch == "*":
-            return BIN, _mo("∗"), False
-        if ch == ":":
-            return REL, _mo(":"), False
-        if ch in ",;":
-            return PUNCT, _mo(ch), False
-        if ch in "!?":
-            return CLOSE, _mo(ch), False
-        if ch == "'":
-            return ORD, _mo("′"), False
+        if ch in _TYPED_SIGNS:
+            kind, char = _TYPED_SIGNS[ch]
+            return kind, _mo(char), False
         if ch == "~":  # a space that doesn't break, in LaTeX
             return SPACE, f'<mspace width="{_THICK}"/>', False
-        if ch in OPENERS:
-            return OPEN, _mo(ch), False
-        if ch in CLOSERS:
-            return CLOSE, _mo(ch), False
-        if ch in _RELATION_CHARS:
-            return REL, _mo(ch), False
-        if ch in _BINARY_CHARS:
-            return BIN, _mo(ch), False
+        for chars, kind in (
+            (OPENERS, OPEN),
+            (CLOSERS, CLOSE),
+            (_RELATION_CHARS, REL),
+            (_BINARY_CHARS, BIN),
+        ):
+            if ch in chars:
+                return kind, _mo(ch), False
         if ch in _BIG_CHARS:
             return self.command(_BIG_CHARS[ch], st)
         return ORD, _mo(ch), False
