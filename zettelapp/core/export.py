@@ -13,7 +13,6 @@ import json
 import math
 import os
 import re
-import sys
 import zipfile
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
@@ -22,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from zettelapp import __version__
+from zettelapp import __version__, platforms
 from zettelapp.core.anki import anki_renderer, build_payloads, write_apkg
 from zettelapp.core.graph import force_layout
 from zettelapp.core.models import (
@@ -761,9 +760,7 @@ _DOT_ARROWS = {
 }
 
 
-# Graphviz looks the font up where the diagram is drawn, and SVG viewers show a font they lack
-# in their default serif: without Segoe UI (Linux), fall back to the system's sans-serif.
-_DOT_FONT = "Segoe UI" if sys.platform == "win32" else "Segoe UI,sans-serif"
+_DOT_FONT = platforms.current().fonts().graph  # where the diagram is drawn: see Fonts.graph
 
 
 def _dot(bundle: Bundle, title: str) -> str:

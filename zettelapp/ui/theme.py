@@ -47,7 +47,8 @@ _DARK_STEP = {
 
 # The interface, italic and code fonts, best first (code: the preview's, and \texttt in
 # formulas). On Linux the desktop's own fonts go first (adopt_desktop_fonts).
-UI_FONTS, ITALIC_FONTS, CODE_FONTS = platforms.current().font_families()
+_FONTS = platforms.current().fonts()
+UI_FONTS, ITALIC_FONTS, CODE_FONTS = _FONTS.ui, _FONTS.italic, _FONTS.code
 _FALLBACK_FONTS = (tuple(UI_FONTS), tuple(CODE_FONTS))
 
 

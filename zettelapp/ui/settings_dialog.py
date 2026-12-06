@@ -154,16 +154,7 @@ def mcp_command(vault: Path | None, allow_writes: bool) -> tuple[str, list[str],
 
 
 def claude_desktop_config_path() -> Path:
-    if sys.platform == "win32":
-        base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-    elif os.environ.get("FLATPAK_ID"):  # XDG_CONFIG_HOME points inside ~/.var/app here
-        base = Path(os.environ.get("HOST_XDG_CONFIG_HOME") or (Path.home() / ".config"))
-    elif os.environ.get("SNAP"):  # HOME is the snap's own folder here
-        home = os.environ.get("SNAP_REAL_HOME") or str(Path.home())
-        base = Path(home) / ".config"
-    else:
-        base = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
-    return base / "Claude" / "claude_desktop_config.json"
+    return platforms.current().app_settings_root() / "Claude" / "claude_desktop_config.json"
 
 
 class _LinkSample(QWidget):

@@ -183,8 +183,9 @@ zettelapp/
   platforms/       what differs between systems, behind one interface (where files go,
                    showing one in the file manager, zettelapp:// links, alarm
                    notifications, the keyring, the desktop's fonts, accent colour and dark
-                   style, the taskbar identity, window frames): windows.py (and
-                   windows_credentials.py), linux.py (and linux_secrets.py), android.py
+                   style, the taskbar identity, window frames, where updates come from):
+                   windows.py (and windows_credentials.py), linux.py (and linux_secrets.py),
+                   android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)

@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import base64
 import re
-import sys
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QPointF, Qt
@@ -24,26 +23,13 @@ from PySide6.QtGui import (
     QPen,
 )
 
+from zettelapp import platforms
+
 MAX_LATEX = 2000
 MAX_DEPTH = 24
 SCALE = 2  # drawn at twice the size so it stays sharp on high-DPI screens
-FAMILIES = {
-    "win32": ["Cambria Math", "STIX Two Math", "Times New Roman", "Segoe UI Symbol", "Segoe UI"],
-}.get(
-    sys.platform,
-    # A serif with real italics for letters and digits, close to Cambria; then a maths font
-    # (fonts-stix, fonts-lmodern or fonts-noto-core) for all the symbols the serif lacks.
-    [
-        "Noto Serif",
-        "STIX Two Math",
-        "Latin Modern Math",
-        "Noto Sans Math",
-        "DejaVu Serif",
-        "Liberation Serif",
-        "DejaVu Sans",
-        "Symbola",
-    ],
-)
+FAMILIES = platforms.current().fonts().math
+_CODE_FAMILIES = platforms.current().fonts().math_code  # \texttt; None: the code fonts
 AXIS = 0.25  # height of the fraction bar and minus sign above the baseline, in em
 
 GREEK = {
@@ -119,11 +105,9 @@ def decode(text: str) -> str | None:
 
 
 def _code_families() -> list[str]:
-    if sys.platform == "win32":
-        return ["Consolas"]
     from zettelapp.ui import theme
 
-    return theme.CODE_FONTS
+    return _CODE_FAMILIES or theme.CODE_FONTS  # the desktop's, on Linux (adopt_desktop_fonts)
 
 
 @dataclass(frozen=True)

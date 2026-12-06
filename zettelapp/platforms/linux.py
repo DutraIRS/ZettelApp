@@ -33,8 +33,10 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from zettelapp import APP_NAME, DESKTOP_ID, URL_SCHEME, platforms
-from zettelapp.platforms import AlarmNotifier, Platform, SecretStore
+from zettelapp import APP_NAME, DESKTOP_ID, RELEASES_URL, REPO_URL, URL_SCHEME, platforms
+from zettelapp.platforms import MATH_FONTS, AlarmNotifier, Fonts, Platform, SecretStore
+
+DEB_INSTALL_DIR = Path("/usr/lib/ZettelApp")  # where the .deb puts the app (build-linux.sh)
 
 DESKTOP_FILE_CONTENT = """[Desktop Entry]
 Type=Application
@@ -124,7 +126,7 @@ class Linux(Platform):
 
     xdg_desktop = True
 
-    def font_families(self) -> tuple[list[str], list[str], list[str]]:
+    def fonts(self) -> Fonts:
         # The desktop's own UI font goes first (theme.adopt_desktop_fonts); these are the
         # fallbacks, and the whole list where no desktop reports a font (offscreen). Italics
         # use the same list, which adopt_desktop_fonts changes in place.
@@ -139,7 +141,14 @@ class Linux(Platform):
             "Arial",
             "Sans Serif",
         ]
-        return ui, ui, ["DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono"]
+        return Fonts(
+            ui=ui,
+            italic=ui,
+            code=["DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono"],
+            math=list(MATH_FONTS),
+            math_code=None,
+            graph="Segoe UI,sans-serif",
+        )
 
     def accent_color(self, dark: bool) -> str | None:
         """GNOME's only on GNOME, KDE's only on KDE, the settings portal's where it provides one.
@@ -186,6 +195,21 @@ class Linux(Platform):
         # could take the name first.
         runtime = os.environ.get("XDG_RUNTIME_DIR")
         return self.runtime_dir() if runtime and os.path.isdir(runtime) else None
+
+    # --- updates --------------------------------------------------------------------------
+
+    def download_url(self, version: str | None) -> str:
+        """*version*'s release .deb for the .deb install, its .tar.gz for the portable folder,
+        the software centre for Flatpak and Snap (they update from their store), and the release
+        page for a copy run from source."""
+        if os.environ.get("FLATPAK_ID") or os.environ.get("SNAP"):
+            return f"appstream://{DESKTOP_ID}"
+        if not getattr(sys, "frozen", False) or not version:
+            return RELEASES_URL
+        release = f"{REPO_URL}/releases/download/v{version}/"
+        if Path(sys.executable).resolve().parent == DEB_INSTALL_DIR:
+            return release + "ZettelApp-Linux-amd64.deb"
+        return release + "ZettelApp-Linux-x86_64.tar.gz"
 
 
 def _dolphin_select(target: Path) -> bool:

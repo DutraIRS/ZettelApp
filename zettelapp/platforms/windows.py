@@ -21,8 +21,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from zettelapp import APP_NAME, APP_USER_MODEL_ID, URL_SCHEME
-from zettelapp.platforms import Alarm, Platform, SecretStore
+from zettelapp import APP_NAME, APP_USER_MODEL_ID, DOWNLOAD_URL, RELEASES_URL, URL_SCHEME
+from zettelapp.platforms import Alarm, Fonts, Platform, SecretStore
 
 PROTOCOL_KEY = rf"Software\Classes\{URL_SCHEME}"
 # Lets Windows show toasts for an app without a Start menu shortcut (the portable copy).
@@ -133,13 +133,23 @@ class Windows(Platform):
 
     # --- the desktop's look ---------------------------------------------------------------
 
-    def font_families(self) -> tuple[list[str], list[str], list[str]]:
-        # Segoe UI Variable has no italic faces, and Qt draws its bold italic as a regular-weight
-        # slant, so **bold** inside *italics* would look plain. Segoe UI has real italic faces.
-        return (
-            ["Segoe UI Variable Text", "Segoe UI", "Arial"],
-            ["Segoe UI", "Arial"],
-            ["Cascadia Code", "Consolas"],
+    def fonts(self) -> Fonts:
+        return Fonts(
+            ui=["Segoe UI Variable Text", "Segoe UI", "Arial"],
+            # Segoe UI Variable has no italic faces, and Qt draws its bold italic as a
+            # regular-weight slant, so **bold** inside *italics* would look plain. Segoe UI has
+            # real italic faces.
+            italic=["Segoe UI", "Arial"],
+            code=["Cascadia Code", "Consolas"],
+            math=[
+                "Cambria Math",
+                "STIX Two Math",
+                "Times New Roman",
+                "Segoe UI Symbol",
+                "Segoe UI",
+            ],
+            math_code=["Consolas"],
+            graph="Segoe UI",
         )
 
     def accent_color(self, dark: bool) -> str | None:
@@ -204,6 +214,17 @@ class Windows(Platform):
             ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY
         except (AttributeError, OSError):
             pass
+
+    # --- other apps and updates -----------------------------------------------------------
+
+    def app_settings_root(self) -> Path:
+        return Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+
+    def download_url(self, version: str | None) -> str:
+        """The latest installer for an installed copy; a portable one, which has no uninstaller
+        beside it, gets the release page and its zip."""
+        installed = (Path(sys.executable).parent / "unins000.exe").exists()
+        return DOWNLOAD_URL if installed else RELEASES_URL
 
 
 def is_packaged() -> bool:

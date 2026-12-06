@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from zettelapp import APP_NAME
+from zettelapp import APP_NAME, RELEASES_URL
 
 # Qt platforms without a desktop (tests, screenshots, the self-test): no desktop settings to read.
 NO_DESKTOP = frozenset({"offscreen", "minimal", "minimalegl"})
@@ -39,6 +39,32 @@ class Alarm:
     dismiss: str  # the button that closes the notification
     caption: str  # the small line under the text, e.g. "ZettelApp · Alarm"
     icon: Path | None = None  # the app's icon
+
+
+# Formulas: a serif with real italics for letters and digits, close to Cambria; then a maths font
+# (fonts-stix, fonts-lmodern or fonts-noto-core) for all the symbols the serif lacks.
+MATH_FONTS = (
+    "Noto Serif",
+    "STIX Two Math",
+    "Latin Modern Math",
+    "Noto Sans Math",
+    "DejaVu Serif",
+    "Liberation Serif",
+    "DejaVu Sans",
+    "Symbola",
+)
+
+
+@dataclass(frozen=True)
+class Fonts:
+    """Font families for each kind of text, best first."""
+
+    ui: list[str]
+    italic: list[str]  # the interface's italics
+    code: list[str]
+    math: list[str]  # formulas
+    math_code: list[str] | None  # \texttt in formulas; None for the code fonts
+    graph: str  # Graphviz's fontname in the DOT export
 
 
 class AlarmNotifier(Protocol):
@@ -185,6 +211,23 @@ class Platform:
         session; None for the system's own namespace (Windows' named pipes)."""
         return None
 
+    # --- other apps and updates -----------------------------------------------------------
+
+    def app_settings_root(self) -> Path:
+        """Where desktop apps keep their per-user settings (Claude Desktop's among them): the
+        host's, even from inside a Flatpak or Snap sandbox."""
+        if os.environ.get("FLATPAK_ID"):  # XDG_CONFIG_HOME points inside ~/.var/app here
+            return Path(os.environ.get("HOST_XDG_CONFIG_HOME") or (Path.home() / ".config"))
+        if os.environ.get("SNAP"):  # HOME is the snap's own folder here
+            home = os.environ.get("SNAP_REAL_HOME") or str(Path.home())
+            return Path(home) / ".config"
+        return Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+
+    def download_url(self, version: str | None) -> str:
+        """Where to get *version* of the app (the latest when None) for this copy: an
+        installer, a package, the software centre or the release page."""
+        return RELEASES_URL
+
     # --- notifications --------------------------------------------------------------------
 
     def alarm_notifier(
@@ -208,9 +251,18 @@ class Platform:
     itself in XDG_CURRENT_DESKTOP, Qt's platform theme gives its fonts, and the XDG settings
     portal announces its accent colour and dark style (ui.theme listens)."""
 
-    def font_families(self) -> tuple[list[str], list[str], list[str]]:
-        """The interface, italic and code font families, best first."""
-        return ["Segoe UI", "Arial"], ["Segoe UI", "Arial"], ["Menlo", "Courier New"]
+    def fonts(self) -> Fonts:
+        """The font families for each kind of text."""
+        return Fonts(
+            ui=["Segoe UI", "Arial"],
+            italic=["Segoe UI", "Arial"],
+            code=["Menlo", "Courier New"],
+            math=list(MATH_FONTS),
+            math_code=None,
+            # Graphviz looks the font up where the diagram is drawn, and SVG viewers show a font
+            # they lack in their default serif: without Segoe UI, the system's sans-serif.
+            graph="Segoe UI,sans-serif",
+        )
 
     def accent_color(self, dark: bool) -> str | None:
         """The desktop's accent colour ("#rrggbb") for a light or *dark* theme; None where it

@@ -2,7 +2,6 @@
 
 import io
 import json
-import sys
 import urllib.error
 
 import pytest
@@ -76,28 +75,30 @@ def test_only_a_newer_version_is_an_update(monkeypatch):
     assert updates.available_update() is None
 
 
-@pytest.mark.skipif(sys.platform.startswith("linux"), reason="Linux offers its own packages")
 def test_the_notice_offers_the_installer_only_to_installed_copies(tmp_path, monkeypatch):
-    from zettelapp import DOWNLOAD_URL, RELEASES_URL
+    from zettelapp import DOWNLOAD_URL, RELEASES_URL, platforms
+    from zettelapp.platforms.windows import Windows
     from zettelapp.ui import update_notice
 
+    monkeypatch.setattr(platforms, "_current", Windows())
     monkeypatch.setattr(update_notice.sys, "executable", str(tmp_path / "ZettelApp.exe"))
     assert update_notice.download_url() == RELEASES_URL
     (tmp_path / "unins000.exe").touch()
     assert update_notice.download_url() == DOWNLOAD_URL
 
 
-@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux packages")
 def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
-    from zettelapp import RELEASES_URL
+    from zettelapp import RELEASES_URL, platforms
+    from zettelapp.platforms import linux
     from zettelapp.ui import update_notice
 
+    monkeypatch.setattr(platforms, "_current", linux.Linux())
     release = "https://github.com/DutraIRS/ZettelApp/releases/download/v1.4.0/"
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.delenv("SNAP", raising=False)
     assert update_notice.download_url("1.4.0") == RELEASES_URL  # run from source
     monkeypatch.setattr(update_notice.sys, "frozen", True, raising=False)
-    monkeypatch.setattr(update_notice, "DEB_INSTALL_DIR", tmp_path / "usr" / "lib" / "ZettelApp")
+    monkeypatch.setattr(linux, "DEB_INSTALL_DIR", tmp_path / "usr" / "lib" / "ZettelApp")
     monkeypatch.setattr(
         update_notice.sys, "executable", str(tmp_path / "usr" / "lib" / "ZettelApp" / "zettelapp")
     )

@@ -528,11 +528,13 @@ def test_tag_suggestions_ignore_accents(window):
 def test_flatpak_and_snap_builds_start_the_mcp_server_through_their_sandbox(monkeypatch):
     from pathlib import Path
 
+    from zettelapp import platforms
+    from zettelapp.platforms.linux import Linux
     from zettelapp.ui import settings_dialog
 
     for name in ("FLATPAK_ID", "SNAP", "SNAP_NAME", "SNAP_INSTANCE_NAME", "SNAP_REAL_HOME"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(settings_dialog.sys, "platform", "linux")
+    monkeypatch.setattr(platforms, "_current", Linux())
     vault = Path("/home/u/Documents/ZettelApp")
 
     monkeypatch.setenv("FLATPAK_ID", "io.github.dutrairs.zettelapp")
