@@ -1,3 +1,4 @@
+# ruff: noqa: F811  (the `window` fixture is imported, then used as a test argument)
 """The Wi-Fi sync controller and its dialog: attach and stop, the status bar,
 pairing end-to-end on loopback, and forgetting a paired device."""
 
@@ -10,7 +11,6 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6.QtWidgets")
 
 from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-
 from zettelapp import settings  # noqa: E402
 from zettelapp.core.wifi_sync import SyncServer, peer_key  # noqa: E402
 from zettelapp.ui.wifi_sync import (  # noqa: E402
@@ -114,9 +114,10 @@ def test_the_dialog_constructs_and_forgets(window):
     remember_peer("c-dev-1234", b"x" * 32)
     dialog = WifiSyncDialog(window, window.wifi)
     dialog.show()
-    assert dialog.code_label.text().replace(" ", "").isdigit() and len(
-        dialog.code_label.text().replace(" ", "")
-    ) == 9
+    assert (
+        dialog.code_label.text().replace(" ", "").isdigit()
+        and len(dialog.code_label.text().replace(" ", "")) == 9
+    )
     assert dialog.paired_list.count() == 1
     dialog.paired_list.setCurrentRow(0)
     dialog._forget()
