@@ -293,17 +293,7 @@ class _Parser:
         if sup is None and sub is None:
             return kind, base
         kind = ORD if kind == SPACE else kind
-        if under_over:  # in display style; operators with movable limits move them aside inline
-            if sub is not None and sup is not None:
-                return kind, f"<munderover>{base}{sub}{sup}</munderover>"
-            if sub is not None:
-                return kind, f"<munder>{base}{sub}</munder>"
-            return kind, f"<mover>{base}{sup}</mover>"
-        if sub is not None and sup is not None:
-            return kind, f"<msubsup>{base}{sub}{sup}</msubsup>"
-        if sub is not None:
-            return kind, f"<msub>{base}{sub}</msub>"
-        return kind, f"<msup>{base}{sup}</msup>"
+        return kind, _scripted(base, sub, sup, under_over)
 
     def argument(self, st: _Style) -> str:
         """One group `{...}` or one token, as the argument of a command or a script."""
@@ -653,6 +643,21 @@ def _table_row(name: str, aligns: list[str], cells: list[str]) -> str:
         attr = f' style="{style.lstrip(";")}"' if style else ""
         tds.append(f"<mtd{attr}>{cell}</mtd>")
     return "<mtr>" + "".join(tds) + "</mtr>"
+
+
+def _scripted(base: str, sub: str | None, sup: str | None, under_over: bool) -> str:
+    """*base* with its subscript, superscript or both: beside it, or under and over it."""
+    if under_over:  # in display style; operators with movable limits move them aside inline
+        if sub is not None and sup is not None:
+            return f"<munderover>{base}{sub}{sup}</munderover>"
+        if sub is not None:
+            return f"<munder>{base}{sub}</munder>"
+        return f"<mover>{base}{sup}</mover>"
+    if sub is not None and sup is not None:
+        return f"<msubsup>{base}{sub}{sup}</msubsup>"
+    if sub is not None:
+        return f"<msub>{base}{sub}</msub>"
+    return f"<msup>{base}{sup}</msup>"
 
 
 def to_mathml(latex: str, display: bool = False) -> str | None:
