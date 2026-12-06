@@ -14,6 +14,9 @@
 A file is shown in the file manager selected: with Dolphin on KDE Plasma when it is the default
 file manager, else through the org.freedesktop.FileManager1 D-Bus service, which another file
 manager may own (a plain folder opens otherwise).
+
+Alarms go to the desktop's notification service (org.freedesktop.Notifications, see
+zettelapp.ui.notifications), which every desktop has, unlike a tray (GNOME has none).
 """
 
 from __future__ import annotations
@@ -23,10 +26,11 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from zettelapp import APP_NAME, URL_SCHEME
-from zettelapp.platforms import Platform
+from zettelapp.platforms import AlarmNotifier, Platform
 
 DESKTOP_FILE_CONTENT = """[Desktop Entry]
 Type=Application
@@ -95,6 +99,15 @@ class Linux(Platform):
                     if line.startswith("Exec="):
                         return line.removeprefix("Exec=").strip()
         return None
+
+    # --- notifications --------------------------------------------------------------------
+
+    def alarm_notifier(
+        self, on_click: Callable[[str], None], parent: object | None = None
+    ) -> AlarmNotifier | None:
+        from zettelapp.ui.notifications import DesktopNotifier
+
+        return DesktopNotifier(on_click, parent)
 
 
 def _dolphin_select(target: Path) -> bool:

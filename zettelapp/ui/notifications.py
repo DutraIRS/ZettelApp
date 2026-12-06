@@ -1,6 +1,6 @@
 """Desktop notifications on Linux (org.freedesktop.Notifications).
 
-Windows shows alarms as a toast from the notification-area icon. Many Linux desktops have no
+Windows shows alarms as toasts (zettelapp.platforms.windows). Many Linux desktops have no
 tray (GNOME by default), so there the notification goes straight to the desktop's
 notification service, which every desktop provides; clicking it opens the note, as the
 toast does on Windows.
@@ -22,6 +22,7 @@ from collections.abc import Callable
 from PySide6.QtCore import SLOT, QObject, QProcess, QTimer, Slot
 
 from zettelapp import DESKTOP_ID
+from zettelapp.platforms import Alarm
 
 SERVICE = "org.freedesktop.Notifications"
 PATH = "/org/freedesktop/Notifications"
@@ -62,12 +63,11 @@ def _plain(body: str) -> str:
 
 
 class DesktopNotifier(QObject):
-    """Show notifications whose click calls back with a key (a note id)."""
+    """Show alarms whose click calls back with their note's id."""
 
-    def __init__(self, on_click: Callable[[str], None], icon: str = "", parent=None):
+    def __init__(self, on_click: Callable[[str], None], parent=None):
         super().__init__(parent)
         self.on_click = on_click
-        self.icon = icon
         self.gdbus = shutil.which("gdbus")
         self._keys: dict[int, str] = {}  # notification id -> key
         self._tokens: dict[int, str] = {}  # notification id -> activation token of its click
@@ -97,10 +97,8 @@ class DesktopNotifier(QObject):
     def available(self) -> bool:
         return self.gdbus is not None
 
-    def notify(
-        self, title: str, body: str, key: str, action: str, on_error: Callable[[], None]
-    ) -> bool:
-        """Ask the desktop to show a notification; False if it can't be asked at all.
+    def notify(self, alarm: Alarm, on_error: Callable[[], None]) -> bool:
+        """Ask the desktop to show *alarm*; False if it can't be asked at all.
         *on_error* runs later if the desktop has no notification service."""
         if self.gdbus is None:
             return False
@@ -119,10 +117,10 @@ class DesktopNotifier(QObject):
                 f"{SERVICE}.Notify",
                 _text("ZettelApp"),
                 "0",
-                _text(self.icon),
-                _text(title),
-                _text(_plain(body)),
-                "[" + ", ".join(_text(a) for a in self.actions(action)) + "]",
+                _text(str(alarm.icon) if alarm.icon else ""),
+                _text(alarm.title),
+                _text(_plain(alarm.body)),
+                "[" + ", ".join(_text(a) for a in self.actions(alarm.open)) + "]",
                 f"{{{_text('desktop-entry')}: <{_text(DESKTOP_ENTRY)}>}}",
                 str(TIMEOUT_MS),
             ]
@@ -134,7 +132,7 @@ class DesktopNotifier(QObject):
             output = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
             match = re.search(r"uint32 (\d+)", output)
             if code == 0 and match:
-                self._keys[int(match.group(1))] = key
+                self._keys[int(match.group(1))] = alarm.note_id
             else:
                 on_error()
             process.deleteLater()

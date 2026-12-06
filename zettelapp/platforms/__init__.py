@@ -17,9 +17,32 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from zettelapp import APP_NAME
+
+
+@dataclass(frozen=True, kw_only=True)
+class Alarm:
+    """An alarm's notification, its words in the interface language."""
+
+    note_id: str  # the note a click opens
+    title: str
+    body: str
+    open: str  # the button that opens the note
+    dismiss: str  # the button that closes the notification
+    caption: str  # the small line under the text, e.g. "ZettelApp · Alarm"
+    icon: Path | None = None  # the app's icon
+
+
+class AlarmNotifier(Protocol):
+    def notify(self, alarm: Alarm, on_error: Callable[[], None]) -> bool:
+        """Show *alarm*; False when it can't be shown at all, and the caller shows the tray
+        icon's balloon instead. *on_error* runs later if it turns out it couldn't be shown."""
+        ...
 
 
 class Platform:
@@ -107,6 +130,15 @@ class Platform:
 
     def links_command(self) -> str | None:
         """The command the system runs for zettelapp:// links; None when none is registered."""
+        return None
+
+    # --- notifications --------------------------------------------------------------------
+
+    def alarm_notifier(
+        self, on_click: Callable[[str], None], parent: object | None = None
+    ) -> AlarmNotifier | None:
+        """What shows alarms as the system's own notifications, whose click opens the note
+        (*on_click* gets its id); None where the tray icon's balloon is all there is."""
         return None
 
 

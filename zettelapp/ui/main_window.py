@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-import sys
 from datetime import date
 from pathlib import Path
 
@@ -750,38 +749,36 @@ class MainWindow(QMainWindow):
     def _notify_alarm(self, note) -> None:
         title = note.title or _("Untitled")
         self.info.show_message(_("Alarm: {title}").format(title=title))
-        body = strip_markdown(note.body)[:140] or _("Time for this note.")
-        # Linux desktops may have no tray (GNOME), but all have a notification service.
-        if sys.platform.startswith("linux") and self._desktop_notifier().notify(
-            title, body, note.id, _("Open note"), lambda: self._tray_message(note.id, title, body)
-        ):
-            return
-        self._tray_message(note.id, title, body)
-
-    def _tray_message(self, note_id: str, title: str, body: str) -> None:
-        text = winintegration.ToastText(
-            open=_("Open note"), dismiss=_("Dismiss"), caption=f"{APP_NAME} · {_('Alarm')}"
-        )
         icon = resource_path("icon-256.png")
-        if winintegration.show_toast(title, body, note_id, text, icon if icon.exists() else None):
-            return
+        alarm = platforms.Alarm(
+            note_id=note.id,
+            title=title,
+            body=strip_markdown(note.body)[:140] or _("Time for this note."),
+            open=_("Open note"),
+            dismiss=_("Dismiss"),
+            caption=f"{APP_NAME} · {_('Alarm')}",
+            icon=icon if icon.exists() else None,
+        )
+        notifier = self._alarm_notifier()
+        if notifier is None or not notifier.notify(alarm, lambda: self._tray_message(alarm)):
+            self._tray_message(alarm)
+
+    def _tray_message(self, alarm: platforms.Alarm) -> None:
+        """The tray icon's balloon, where the system's own notifications can't be shown."""
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
         if self._tray is None:
             self._tray = QSystemTrayIcon(self.windowIcon(), self)
             self._tray.messageClicked.connect(self._open_alarm_note)
             self._tray.show()
-        self._tray_note = note_id
-        self._tray.showMessage(title, body, QSystemTrayIcon.MessageIcon.Information, 15000)
+        self._tray_note = alarm.note_id
+        self._tray.showMessage(
+            alarm.title, alarm.body, QSystemTrayIcon.MessageIcon.Information, 15000
+        )
 
-    def _desktop_notifier(self):
+    def _alarm_notifier(self) -> platforms.AlarmNotifier | None:
         if self._notifier is None:
-            from zettelapp.ui.notifications import DesktopNotifier
-
-            icon = resource_path("icon-256.png")
-            self._notifier = DesktopNotifier(
-                self._open_alarm_note, str(icon) if icon.exists() else "", self
-            )
+            self._notifier = platforms.current().alarm_notifier(self._open_alarm_note, self)
         return self._notifier
 
     def _open_alarm_note(self, note_id: str | None = None) -> None:

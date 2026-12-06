@@ -164,12 +164,12 @@ and the tag ontology). Older vaults are upgraded automatically when opened.</p>
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
   platforms/       what differs between systems, behind one interface (where files go,
-                   showing one in the file manager, zettelapp:// links): windows.py,
-                   linux.py, android.py
+                   showing one in the file manager, zettelapp:// links, alarm
+                   notifications): windows.py, linux.py, android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
-  winintegration.py  taskbar identity, dark title bars, alarm toasts
+  winintegration.py  taskbar identity, dark title bars
 tests/             pytest suite
 tools/             icon, screenshots, demo vault, website builder, translation tools
 packaging/         PyInstaller specs, version info, Inno Setup script, Windows and Linux build scripts,
