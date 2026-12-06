@@ -176,6 +176,8 @@ private fun SortMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
         "created" to tr("Created"),
         "title" to tr("Title"),
         "links" to tr("Most linked"),
+        "meaning" to tr("Closest in meaning to the last note opened"),
+        "distance" to tr("Fewest links away from the last note opened"),
     )
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         Text(
@@ -185,6 +187,7 @@ private fun SortMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         labels.forEach { (key, label) ->
+            if (key == "meaning") HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(label) },
                 onClick = { onDismiss(); vm.changeSort(key) },
@@ -295,6 +298,11 @@ fun NoteCard(row: NoteRow, selected: Boolean, query: String = "", onClick: () ->
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (row.meaning) {
+                // Why a search shows a note without the words searched for.
+                Spacer(Modifier.height(4.dp))
+                Text(tr("≈ similar meaning"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

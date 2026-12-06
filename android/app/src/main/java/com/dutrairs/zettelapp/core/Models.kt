@@ -28,6 +28,8 @@ data class NoteRow(
     val links: Int = 0,
     val cards: Int = 0,
     val image: String = "",
+    /** A search found it by its meaning alone. */
+    val meaning: Boolean = false,
 )
 
 @Serializable

@@ -24,6 +24,10 @@ All notable changes to ZettelApp are documented here. The format follows
   *Undo this batch*, a copy as text and the sync conflicts to settle; on a tablet the
   versions and the diff sit side by side. Approving an AI agent's changes stays on the
   desktop, where the MCP server runs.
+- **Android: search and sort by meaning**: a search also finds notes close in meaning to it
+  (LSA, built on the device), and a note found that way alone says *≈ similar meaning*. The
+  list sorts by closeness in meaning to the note opened last, or by how few links away from
+  it, as the desktop sorts around the open note.
 - **Android: import and export**: Settings' *Import and export* saves the vault as a zip of
   Markdown files, or its flashcards as an Anki deck, wherever the system's *Save* dialog
   points (Downloads, Drive, another app), and *Import notes* opens ZettelApp archives,

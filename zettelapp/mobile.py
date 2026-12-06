@@ -29,7 +29,7 @@ from urllib.parse import quote
 from zettelapp import APP_NAME, __version__, i18n, settings
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError
-from zettelapp.core.storage import Vault, VaultError
+from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import snippet, snippet_around, strip_markdown
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
@@ -58,6 +58,7 @@ class Session:
         self._layouts: dict[tuple, dict[str, tuple[float, ...]]] = {}
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
+        self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
 
     # --- the vault ----------------------------------------------------------
 
@@ -153,6 +154,7 @@ class Session:
             "links": links.get(note.id, 0),
             "cards": cards.get(note.id, 0),
             "image": note.image,
+            "meaning": False,
         }
 
     def _counts(self) -> tuple[dict[str, int], dict[str, int]]:
@@ -170,11 +172,15 @@ class Session:
         match_all: bool = False,
         sort: str = "modified",
         trash: bool = False,
+        anchor: str | None = None,
     ) -> list[dict]:
         """The note list: every live note (or the trash), filtered by tags and a search.
 
         A search ranks by relevance (full text, typo-tolerant titles and tags, the tag
-        ontology), as the desktop's search box does; otherwise *sort* orders the list.
+        ontology, closeness in meaning), as the desktop's search box does; otherwise *sort*
+        orders the list. "meaning" and "distance" order it around *anchor*, the note opened
+        last: that note first, then the closest in meaning or the fewest links away, the
+        rest by last edit (all by last edit when there is no anchor).
         """
         vault = self.vault
         notes = [n for n in vault.all_notes(include_deleted=trash) if n.deleted == trash]
@@ -183,25 +189,67 @@ class Session:
             notes = [n for n in notes if n.id in allowed]
         links, cards = self._counts()
         if query.strip():
-            from zettelapp.core.search import hybrid_search
-
-            weights = settings.search_weights()
-            weights["semantic"] = 0.0  # the language model has no Android build yet
-            ranked = hybrid_search(vault, query, notes, weights, include_deleted=trash)
-            by_id = {n.id: n for n in notes}
-            return [
-                self._row(by_id[r.note_id], links, cards, query)
-                for r in ranked
-                if r.note_id in by_id
-            ]
-        keys: dict[str, Callable[[Note], Any]] = {
-            "created": lambda n: n.created,
-            "title": lambda n: n.display_title.casefold(),
-            "links": lambda n: links.get(n.id, 0),
-        }
-        key = keys.get(sort, lambda n: n.modified or n.created)
-        notes.sort(key=key, reverse=sort != "title")
+            return self._search_rows(query, notes, links, cards, trash)
+        closeness = self._closeness(sort, anchor) if anchor and not trash else {}
+        if closeness:
+            notes.sort(key=lambda n: n.modified or n.created, reverse=True)
+            notes.sort(key=lambda n: (n.id != anchor, -closeness.get(n.id, -2.0)))
+        else:
+            keys: dict[str, Callable[[Note], Any]] = {
+                "created": lambda n: n.created,
+                "title": lambda n: n.display_title.casefold(),
+                "links": lambda n: links.get(n.id, 0),
+            }
+            notes.sort(
+                key=keys.get(sort, lambda n: n.modified or n.created), reverse=sort != "title"
+            )
         return [self._row(n, links, cards) for n in notes]
+
+    def _search_rows(
+        self,
+        query: str,
+        notes: list[Note],
+        links: dict[str, int],
+        cards: dict[str, int],
+        trash: bool,
+    ) -> list[dict]:
+        """The notes a search finds, best first. Closeness in meaning comes from LSA, as there
+        is no language model on Android; a row found by it alone says so (*meaning*)."""
+        from zettelapp.core.search import hybrid_search
+
+        weights = settings.search_weights()
+        words = split_query(query)[0]
+        semantic = None
+        if words and not trash and weights.get("semantic", 0) > 0:
+            semantic = self._meaning_index().search(words)
+        ranked = hybrid_search(self.vault, query, notes, weights, semantic, include_deleted=trash)
+        by_id = {n.id: n for n in notes}
+        rows = []
+        for r in ranked:
+            if r.note_id in by_id:
+                row = self._row(by_id[r.note_id], links, cards, query)
+                row["meaning"] = set(r.signals) == {"semantic"}
+                rows.append(row)
+        return rows
+
+    def _closeness(self, sort: str, anchor: str) -> dict[str, float]:
+        """How close each note is to *anchor* for the sort: in meaning or in links."""
+        from zettelapp.core.proximity import link_closeness
+
+        if sort == "distance":
+            return link_closeness(anchor, self.vault.all_links())
+        if sort == "meaning":
+            return self._meaning_index().closeness(anchor)
+        return {}
+
+    def _meaning_index(self) -> Any:
+        """LSA embeddings of the live notes, built again once the vault has changed."""
+        from zettelapp.core.proximity import MeaningIndex
+
+        generation = self.vault.generation
+        if self._meaning is None or self._meaning[0] != generation:
+            self._meaning = (generation, MeaningIndex(self.vault.all_notes()))
+        return self._meaning[1]
 
     def _note(self, note_id: str) -> Note:
         note = self.vault.get_note(note_id)

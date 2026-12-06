@@ -139,6 +139,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var linkTypes by mutableStateOf<List<LinkType>>(emptyList())
         private set
 
+    /** The note opened last: the sorts by meaning and by links order the list around it. */
+    var anchor by mutableStateOf<String?>(null)
+        private set
+
     /** The note in the detail pane of a two-pane layout. */
     var selectedNote by mutableStateOf<String?>(null)
 
@@ -264,6 +268,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Open a note: in the detail pane when there is one, else as a screen of its own. */
     fun openNote(id: String, twoPane: Boolean) {
+        if (anchor != id) {
+            anchor = id
+            if (sort == "meaning" || sort == "distance") refreshNotes()
+        }
         if (twoPane) {
             val previous = selectedNote
             stack.removeAll { it is Route.Note }
@@ -410,6 +418,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     "tags" to tagFilter.toList(),
                     "match_all" to matchAllTags,
                     "sort" to sort,
+                    "anchor" to anchor,
                 )
                 notesLoaded = true
             } catch (e: CoreException) {

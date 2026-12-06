@@ -10,14 +10,26 @@ import numpy as np
 from zettelapp.core.cluster import embed_notes
 from zettelapp.core.graph import adjacency
 from zettelapp.core.models import Link, Note
+from zettelapp.core.textutil import tokenize
 
 
 class MeaningIndex:
     """LSA embeddings of a set of notes, built once and asked about any of them."""
 
+    # What a search keeps: the notes at least half as close as the best, and none closer than
+    # the floor. LSA's cosines run high in a small vault (few dimensions) and low in a big one,
+    # so the cut is relative; the floor keeps what is merely unrelated out.
+    SEARCH_SHARE = 0.5
+    SEARCH_FLOOR = 0.2
+    SEARCH_HITS = 30
+
     def __init__(self, notes: Sequence[Note]):
         self.position = {n.id: i for i, n in enumerate(notes)}
-        self.vectors = embed_notes(notes)[1] if len(notes) >= 2 else np.zeros((len(notes), 1))
+        self.index = None
+        if len(notes) >= 2:
+            self.index, self.vectors = embed_notes(notes)
+        else:
+            self.vectors = np.zeros((len(notes), 1))
         norms = np.linalg.norm(self.vectors, axis=1, keepdims=True)
         self.vectors = np.divide(
             self.vectors, norms, out=np.zeros_like(self.vectors), where=norms > 0
@@ -30,6 +42,18 @@ class MeaningIndex:
             return {}
         scores = self.vectors @ self.vectors[row]
         return {i: float(scores[p]) for i, p in self.position.items()}
+
+    def search(self, words: str) -> dict[str, float]:
+        """The notes closest in meaning to a search, for its semantic signal where there is no
+        language model (Android): words the notes never use find nothing."""
+        lsa = None
+        if self.index is not None:
+            lsa = self.index.lsa_all(self.index.vectorize(tokenize(words)))
+        if lsa is None or not lsa.size:
+            return {}
+        cutoff = max(self.SEARCH_FLOOR, float(lsa.max()) * self.SEARCH_SHARE)
+        hits = sorted(zip(lsa.tolist(), self.index.ids, strict=True), reverse=True)
+        return {i: s for s, i in hits[: self.SEARCH_HITS] if s >= cutoff}
 
 
 def link_closeness(note_id: str, links: Iterable[Link]) -> dict[str, float]:

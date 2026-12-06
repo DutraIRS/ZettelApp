@@ -68,9 +68,8 @@ the *Translations* item above.
 - [ ] ***Ask your notes***: the `anthropic` SDK has no Android wheel, so a small `urllib` client
   in `core.llm` for the Messages API and the OpenAI-compatible one (Ollama on the network); the key
   in the Android Keystore through `core.secrets`; the same privacy notice and context review.
-- [ ] **Search and sort by meaning**: the LSA index already runs on the device; add the *meaning*
-  and *distance* sorts and LSA as the semantic search signal. Neural embeddings wait for Android
-  builds of onnxruntime and tokenizers.
+- [ ] **Neural search by meaning**: search and the *meaning* sort use LSA on the device; the
+  desktop's neural embeddings wait for Android builds of onnxruntime and tokenizers.
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
   and kotlinx.serialization, every `.so` checked for 16 KB alignment, a pass on an arm64 phone, the
   APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).

@@ -114,6 +114,59 @@ def test_the_list_sorts_filters_by_tag_and_searches_with_typos(s: Session) -> No
     assert found[0]["id"] == b["id"] and "posteriors" in found[0]["snippet"]
 
 
+def _garden(s: Session) -> dict[str, str]:
+    """Notes on two subjects: plants (some never say "garden") and the sea."""
+    texts = {
+        "Roses": "Roses in the garden need sun, compost and water.",
+        "Tomatoes": "Tomatoes in the garden need sun, compost and water.",
+        "Herbs": "Basil and thyme need sun, compost and water.",
+        "Tides": "Tides follow the moon over the sea and the shore.",
+        "Waves": "Waves break on the shore when the sea is rough.",
+        "Boats": "Boats leave the shore when the sea is calm.",
+    }
+    return {title: s.create_note(title, body)["id"] for title, body in texts.items()}
+
+
+def test_the_list_sorts_around_the_note_opened_last(s: Session) -> None:
+    ids = _garden(s)
+    near = [r["id"] for r in s.list_notes(sort="meaning", anchor=ids["Roses"])]
+    assert near[0] == ids["Roses"]
+    assert set(near[1:3]) == {ids["Tomatoes"], ids["Herbs"]}  # the plants before the sea
+    s.add_link(ids["Tides"], ids["Waves"])
+    s.add_link(ids["Waves"], ids["Boats"])
+    far = [r["id"] for r in s.list_notes(sort="distance", anchor=ids["Tides"])]
+    assert far[:3] == [ids["Tides"], ids["Waves"], ids["Boats"]]
+    newest = [r["id"] for r in s.list_notes(sort="modified")]
+    assert [r["id"] for r in s.list_notes(sort="meaning")] == newest  # nothing opened yet
+    assert [r["id"] for r in s.list_notes(sort="distance", anchor="gone")] == newest
+
+
+def test_a_search_finds_notes_close_in_meaning(s: Session, monkeypatch) -> None:
+    from zettelapp.core.proximity import MeaningIndex
+
+    ids = _garden(s)
+    asked = []
+
+    def by_meaning(index, words):  # what LSA finds in a big vault (see test_proximity)
+        asked.append((words, len(index.position)))
+        return {ids["Roses"]: 0.9, ids["Herbs"]: 0.6}
+
+    monkeypatch.setattr(MeaningIndex, "search", by_meaning)
+    found = {r["id"]: r for r in s.list_notes(query="garden tag:flowers")}
+    assert asked == [("garden", 6)]  # the words, over every live note
+    assert found == {}  # no note is tagged #flowers
+    found = {r["id"]: r for r in s.list_notes(query="garden")}
+    assert set(found) == {ids["Roses"], ids["Tomatoes"], ids["Herbs"]}
+    assert not found[ids["Roses"]]["meaning"]  # it says "garden"
+    assert found[ids["Herbs"]]["meaning"]  # only its meaning brought it
+    s.trash_note(ids["Herbs"])
+    assert ids["Herbs"] not in {r["id"] for r in s.list_notes(query="garden")}
+    assert asked[-1] == ("garden", 5)  # the index was built again without it
+    asked.clear()
+    s.list_notes(query="garden", trash=True)
+    assert asked == []  # the trash is searched by its words alone
+
+
 def test_trash_restore_and_purge(s: Session) -> None:
     note = s.create_note("Gone soon")
     s.trash_note(note["id"])
