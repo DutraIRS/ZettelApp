@@ -2679,7 +2679,7 @@
  "Failed: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:819",
+   "zettelapp/mobile.py:821",
    "zettelapp/ui/options/ai.py:278",
    "zettelapp/ui/options/ai.py:300"
   ]
@@ -7695,9 +7695,9 @@
   "where": [
    "zettelapp/core/vault/notes.py:365",
    "zettelapp/mobile.py:317",
-   "zettelapp/mobile.py:328",
-   "zettelapp/mobile.py:385",
-   "zettelapp/mobile.py:491",
+   "zettelapp/mobile.py:329",
+   "zettelapp/mobile.py:387",
+   "zettelapp/mobile.py:493",
    "zettelapp/ui/activity_page.py:106",
    "zettelapp/ui/activity_page.py:109",
    "zettelapp/ui/activity_page.py:187",

@@ -230,6 +230,10 @@ hr { border: 0; border-top: 1px solid ${c.outlineVariant.css()}; margin: 1.5em 0
 table { border-collapse: collapse; display: block; overflow-x: auto; }
 th, td { border: 1px solid ${c.outlineVariant.css()}; padding: 6px 10px; text-align: start; }
 th { background: ${c.surfaceContainer.css()}; font-weight: 500; }
+math { font-family: "Noto Serif", serif; font-size: 1.05em; }
+math[display="block"] { margin: 0.4em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+math[display="block"] mo[largeop="true"] { font-size: 1.6em; }
+math[display="block"] + br { display: none; } /* the formula is a line of its own already */
 .missing-image { color: ${c.onSurfaceVariant.css()}; font-style: italic; }
 ul.mindmap { list-style: none; padding-inline-start: 0; margin-top: 1.5em; }
 ul.mindmap ul { list-style: none; padding-inline-start: 1.2em; border-inline-start: 2px solid ${c.outlineVariant.css()}; }

@@ -233,3 +233,11 @@ def test_titles_complete_links(s: Session) -> None:
     s.create_note("Gamma alpha")
     assert [t["title"] for t in s.titles("alph")] == ["Alpha", "Alphabet", "Gamma alpha"]
     assert "Alphabet" not in [t["title"] for t in s.titles("alph", exclude=beta["id"])]
+
+
+def test_formulas_render_as_mathml(s: Session) -> None:
+    html = s.render(text=r"Inline $x^2$ and $\nope$")["html"]
+    assert '<math dir="ltr"><semantics><msup><mi>x</mi><mn>2</mn></msup>' in html
+    assert r"<code>\nope</code>" in html  # what it cannot read stays the source
+    cards = s.render_markdown([r"$$\frac{1}{2}$$"])
+    assert '<math display="block" dir="ltr">' in cards[0]

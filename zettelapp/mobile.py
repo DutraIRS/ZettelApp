@@ -319,6 +319,7 @@ class Session:
     # --- rendering ----------------------------------------------------------
 
     def _renderer(self, reading: bool = False):
+        from zettelapp.core.mathml import to_mathml
         from zettelapp.core.render import NoteRenderer
 
         vault = self.vault
@@ -330,6 +331,7 @@ class Session:
             link_types=vault.link_type_map(),
             allow_new_note_links=not reading,
             task_links=not reading,
+            math_markup=to_mathml,  # the WebView lays MathML out itself, with no script
         )
         renderer.set_line_breaks(settings.get(settings.PREVIEW_LINE_BREAKS))
         return renderer

@@ -18,6 +18,8 @@ What works:
   bold and italics. Enter in a list starts the next item (the next number, an empty box) and an
   empty item ends the list; *Increase indent* and *Decrease indent* in the toolbar, or Tab and
   Shift+Tab on a keyboard, move lines a level in or out.
+- **Formulas** (`$…$` and `$$…$$`) show in the reading view as MathML, which the WebView lays out
+  itself with JavaScript still off. `zettelapp/core/mathml.py` reads the LaTeX the desktop draws.
 - Under each note, its **links, backlinks and flashcards**.
 - **Graph** (a ring layout grouped by tag, links in their type colours), **Insights** (counts, notes
   per month, top tags, links by type) and **Review** of due flashcards, cloze cards included.
@@ -58,6 +60,7 @@ The Gradle project lives in `android/`:
 | Native screen and deep-link handling | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
 | Qt-free core facade the screen calls | `zettelapp/mobile.py` |
 | Editor colouring, list continuation, indentation | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MarkdownSyntax.kt` |
+| Formulas as MathML | `zettelapp/core/mathml.py` (`tests/test_mathml.py`) |
 | Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
 | Android path handling | `zettelapp/platforms/android.py` |
 | Secrets fallback | `zettelapp/core/secrets.py` (the Android platform has no store) |

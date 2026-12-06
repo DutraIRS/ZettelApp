@@ -63,7 +63,8 @@ class NoteRenderer:
     files are only made clickable with *allow_file_links* (the app's own preview);
     exports and Anki cards show them as plain text. Checklist boxes only become clickable
     (*task_links*) in the app's preview, and LaTeX formulas become pictures only where
-    *math_href* turns a formula into an image address; elsewhere the formula stays as text.
+    *math_href* turns a formula into an image address, or *math_markup* writes it as markup
+    (MathML) for a page that lays it out itself; elsewhere the formula stays as text.
     """
 
     def __init__(
@@ -78,6 +79,7 @@ class NoteRenderer:
         allow_file_links: bool = False,
         task_links: bool = False,
         math_href: Callable[[str, bool], str | None] | None = None,
+        math_markup: Callable[[str, bool], str | None] | None = None,
     ):
         self.resolve = resolve
         self.keep_cloze = keep_cloze
@@ -90,6 +92,7 @@ class NoteRenderer:
         self.allow_file_links = allow_file_links
         self.task_links = task_links
         self.math_href = math_href
+        self.math_markup = math_markup
         self.md = MarkdownIt("commonmark", {"html": False, "breaks": True, "typographer": False})
         self.md.enable(["table", "strikethrough"])
         # Read the text the way the editor shows it: a line of --- is always a rule (not an
@@ -141,7 +144,8 @@ class NoteRenderer:
         latex = (m.group("display") if display else m.group("inline")).strip()
         if not latex:
             return m.group(0)
-        if self.math_href is None:  # shown as the source, which MathJax or LaTeX readers know
+        if self.math_href is None and self.math_markup is None:
+            # shown as the source, which MathJax or LaTeX readers know
             return "`" + m.group(0).replace("`", "'") + "`"
         scheme = MATH_DISPLAY_SCHEME if display else MATH_SCHEME
         # The alt text is never shown: it keeps the formula's line breaks, so every later
@@ -231,6 +235,9 @@ class NoteRenderer:
     def _render_math(self, src: str) -> str:
         display = src.startswith(MATH_DISPLAY_SCHEME)
         latex = unquote(src[len(MATH_DISPLAY_SCHEME if display else MATH_SCHEME) :])
+        markup = self.math_markup(latex, display) if self.math_markup else None
+        if markup is not None:
+            return markup
         url = self.math_href(latex, display) if self.math_href else None
         if url is None:
             return f"<code>{html.escape(latex)}</code>"
