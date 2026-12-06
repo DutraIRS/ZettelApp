@@ -616,6 +616,19 @@ def doc_body(doc: Doc):
 # --- the app ----------------------------------------------------------------------------------
 
 
+def _set_up_doc_page(page: Page, doc: Doc) -> None:
+    """A documentation page's title, description, language, direction and head."""
+    page.title = CHROME[doc.folder or "en"][12].format(t=doc.title)
+    page.description = doc.description
+    if doc.folder:
+        _name, page.lang, rtl, _prefixes = LANGS[doc.folder]
+        page.dir = "rtl" if rtl else None
+    else:
+        page.lang = "en"
+    page.head_start = head_start()
+    page.head_end = head_end("../../" if doc.folder else "../", landing=False)
+
+
 def make_app(docs: dict[tuple[str, str], Doc]) -> App:
     """Every page of the site: the landing pages and *docs*, keyed by (folder, stem)."""
     app = App(title="ZettelApp", theme=None, favicon=False)
@@ -645,24 +658,13 @@ def make_app(docs: dict[tuple[str, str], Doc]) -> App:
         def render(self):
             return landing_body(self.folder)
 
-    def setup(page: Page, doc: Doc) -> None:
-        page.title = CHROME[doc.folder or "en"][12].format(t=doc.title)
-        page.description = doc.description
-        if doc.folder:
-            _name, page.lang, rtl, _prefixes = LANGS[doc.folder]
-            page.dir = "rtl" if rtl else None
-        else:
-            page.lang = "en"
-        page.head_start = head_start()
-        page.head_end = head_end("../../" if doc.folder else "../", landing=False)
-
     @app.page("/docs/{stem}.html", paths=[{"stem": s} for (f, s) in docs if not f])
     class EnglishDoc(Page):
         stem: str
 
         def mount(self):
             self.doc = docs[("", self.stem)]
-            setup(self, self.doc)
+            _set_up_doc_page(self, self.doc)
 
         def render(self):
             return doc_body(self.doc)
@@ -677,7 +679,7 @@ def make_app(docs: dict[tuple[str, str], Doc]) -> App:
 
         def mount(self):
             self.doc = docs[(self.folder, self.stem)]
-            setup(self, self.doc)
+            _set_up_doc_page(self, self.doc)
 
         def render(self):
             return doc_body(self.doc)
