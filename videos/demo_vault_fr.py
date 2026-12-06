@@ -17,41 +17,50 @@ NOTES = [
     (
         "Répétition espacée",
         ["apprentissage", "mémoire"],
-        "Réviser le matériel à des **intervalles croissants** le transmet à la mémoire à long terme avec bien "
-        "moins d'effort que la pratique massive. Cela marche parce que chaque rappel arrive juste avant "
-        "l'oubli.\n\nsupports:: [[Courbe de l'oubli]]\n\nQ: Pourquoi espacer les révisions ?\nA: Chaque rappel "
+        "Réviser le matériel à des **intervalles croissants** le transmet à la mémoire à "
+        "long terme avec bien "
+        "moins d'effort que la pratique massive. Cela marche parce que chaque rappel "
+        "arrive juste avant "
+        "l'oubli.\n\nsupports:: [[Courbe de l'oubli]]\n\nQ: Pourquoi espacer les "
+        "révisions ?\nA: Chaque rappel "
         "efficace juste avant l'oubli renforce la mémoire plus qu'un rappel facile.",
     ),
     (
         "Courbe de l'oubli",
         ["mémoire", "psychologie"],
-        "Ebbinghaus a montré que la rétention décroît à peu près exponentiellement sans révisions. La courbe "
-        "s'aplatit après chaque révision réussie.\n\n{{c1::Hermann Ebbinghaus}} l'a mesurée avec des syllabes "
+        "Ebbinghaus a montré que la rétention décroît à peu près exponentiellement sans "
+        "révisions. La courbe "
+        "s'aplatit après chaque révision réussie.\n\n{{c1::Hermann Ebbinghaus}} l'a "
+        "mesurée avec des syllabes "
         "sans sens.",
     ),
     (
         "Rappel actif",
         ["apprentissage", "mémoire"],
-        "Se tester (pratique de rappel) produit des souvenirs plus forts que la relecture. Fermer le livre et "
+        "Se tester (pratique de rappel) produit des souvenirs plus forts que la "
+        "relecture. Fermer le livre et "
         "expliquer une idée est un test.\n\nextends:: [[Répétition espacée]]",
     ),
     (
         "Entrelacement",
         ["apprentissage"],
-        "Mélanger des problèmes de différents types pendant la pratique semble plus difficile mais améliore le "
+        "Mélanger des problèmes de différents types pendant la pratique semble plus "
+        "difficile mais améliore le "
         "transfert, car l'apprenant doit choisir une stratégie à chaque fois.\n\nsupports:: "
         "[[Difficultés désirables]]",
     ),
     (
         "Difficultés désirables",
         ["apprentissage", "psychologie"],
-        "Le terme de Bjork pour des conditions qui ralentissent le progrès apparent mais améliorent la rétention "
+        "Le terme de Bjork pour des conditions qui ralentissent le progrès apparent mais "
+        "améliorent la rétention "
         "à long terme : l'espacement, l'entrelacement, le test et la variation des conditions.",
     ),
     (
         "Illusion de compétence",
         ["apprentissage", "psychologie"],
-        "La relecture et le surlignage créent une fluidité que nous confondons avec la maîtrise. contradicts:: "
+        "La relecture et le surlignage créent une fluidité que nous confondons avec la "
+        "maîtrise. contradicts:: "
         "[[Relire ses notes]]",
     ),
     (
@@ -62,71 +71,83 @@ NOTES = [
     (
         "Interrogation élaborée",
         ["apprentissage"],
-        "Se demander *pourquoi* un fait est vrai le relie au savoir antérieur et améliore la rétention. "
+        "Se demander *pourquoi* un fait est vrai le relie au savoir antérieur et "
+        "améliore la rétention. "
         "example:: [[Technique Feynman]]",
     ),
     (
         "Technique Feynman",
         ["apprentissage", "écriture"],
-        "Expliquez l'idée en mots simples comme si vous enseigniez à un débutant ; les trous de l'explication "
+        "Expliquez l'idée en mots simples comme si vous enseigniez à un débutant ; les "
+        "trous de l'explication "
         "révèlent les trous de compréhension.",
     ),
     (
         "Notes atomiques",
         ["zettelkasten", "écriture"],
-        "Une idée par note. Les notes atomiques peuvent être liées et réutilisées dans beaucoup de contextes, et "
+        "Une idée par note. Les notes atomiques peuvent être liées et réutilisées dans "
+        "beaucoup de contextes, et "
         "c'est ce qui rend un Zettelkasten génératif.\n\npart_of:: [[Méthode Zettelkasten]]",
     ),
     (
         "Méthode Zettelkasten",
         ["zettelkasten"],
-        "Le fichier de Niklas Luhmann : un réseau de petites notes avec des identifiants uniques et des liens "
+        "Le fichier de Niklas Luhmann : un réseau de petites notes avec des identifiants "
+        "uniques et des liens "
         "explicites. La pensée se fait en suivant et en créant des liens.",
     ),
     (
         "Relier ses notes",
         ["zettelkasten", "écriture"],
-        "Un lien devrait dire *pourquoi* deux idées vont ensemble. Les liens typés (supports, contradicts, "
+        "Un lien devrait dire *pourquoi* deux idées vont ensemble. Les liens typés "
+        "(supports, contradicts, "
         "extends) le rendent explicite.\n\npart_of:: [[Méthode Zettelkasten]]",
     ),
     (
         "Notes de lecture",
         ["zettelkasten", "lecture"],
-        "De brèves notes, avec vos mots, sur une source, écrites pendant la lecture. Elles nourrissent les notes "
+        "De brèves notes, avec vos mots, sur une source, écrites pendant la lecture. "
+        "Elles nourrissent les notes "
         "permanentes.\n\npart_of:: [[Méthode Zettelkasten]]",
     ),
     (
         "Notes permanentes",
         ["zettelkasten", "écriture"],
-        "Des notes autonomes écrites pour votre futur vous, liées au réseau.\n\nextends:: [[Notes de lecture]]",
+        "Des notes autonomes écrites pour votre futur vous, liées au "
+        "réseau.\n\nextends:: [[Notes de lecture]]",
     ),
     (
         "Écrire c'est penser",
         ["écriture"],
-        "Écrire extériorise la pensée, ce qui permet de l'examiner et de l'améliorer. supports:: [[Technique Feynman]]",
+        "Écrire extériorise la pensée, ce qui permet de l'examiner et de l'améliorer. "
+        "supports:: [[Technique Feynman]]",
     ),
     (
         "Résumé progressif",
         ["écriture", "lecture"],
-        "Surlignez par couches : mettez en gras les passages clés, puis surlignez le meilleur d'entre eux, pour "
+        "Surlignez par couches : mettez en gras les passages clés, puis surlignez le "
+        "meilleur d'entre eux, pour "
         "que les notes restent balayables d'un œil.",
     ),
     (
         "Travail profond",
         ["productivité"],
-        "De longues plages de concentration sans distraction produisent plus de résultat utile que le temps "
+        "De longues plages de concentration sans distraction produisent plus de résultat "
+        "utile que le temps "
         "fragmenté.",
     ),
     (
         "Résidu d'attention",
         ["productivité", "psychologie"],
-        "Changer de tâche laisse une partie de l'attention sur la précédente, ce qui abaisse la performance. "
+        "Changer de tâche laisse une partie de l'attention sur la précédente, ce qui "
+        "abaisse la performance. "
         "supports:: [[Travail profond]]",
     ),
     (
         "Timeboxing",
         ["productivité"],
-        "Attribuez un bloc de temps fixe à chaque tâche ; la limite freine le perfectionnisme et protège la "
+        "Attribuez un bloc de temps fixe à chaque tâche ; la limite freine le "
+        "perfectionnisme et protège la "
         "concentration.",
     ),
     (
@@ -137,7 +158,8 @@ NOTES = [
     (
         "État de flux",
         ["productivité", "psychologie"],
-        "Immersion totale dans une tâche exigeante ajustée à votre niveau. related:: [[Travail profond]]",
+        "Immersion totale dans une tâche exigeante ajustée à votre niveau. related:: "
+        "[[Travail profond]]",
     ),
     (
         "Falsifiabilité",
@@ -147,7 +169,8 @@ NOTES = [
     (
         "Biais de confirmation",
         ["psychologie", "science"],
-        "Nous favorisons l'évidence qui confirme ce que nous croyons déjà. contradicts:: [[Falsifiabilité]]",
+        "Nous favorisons l'évidence qui confirme ce que nous croyons déjà. contradicts:: "
+        "[[Falsifiabilité]]",
     ),
     (
         "Rasoir d'Occam",
@@ -157,24 +180,28 @@ NOTES = [
     (
         "Raisonnement bayésien",
         ["science", "statistiques"],
-        "Mettez à jour vos croyances en proportion de l'évidence : postérieur ∝ vraisemblance × a priori. Les "
+        "Mettez à jour vos croyances en proportion de l'évidence : postérieur ∝ "
+        "vraisemblance × a priori. Les "
         "classifieurs Naive Bayes supposent des attributs indépendants sachant la classe.",
     ),
     (
         "Sophisme du taux de base",
         ["statistiques", "psychologie"],
-        "Ignorer la fréquence de quelque chose en jugeant des probabilités. extends:: [[Raisonnement bayésien]]",
+        "Ignorer la fréquence de quelque chose en jugeant des probabilités. extends:: "
+        "[[Raisonnement bayésien]]",
     ),
     (
         "Distance de Levenshtein",
         ["statistiques", "informatique"],
-        "Le nombre minimal d'insertions, de suppressions et de substitutions qui transforme une chaîne en une "
+        "Le nombre minimal d'insertions, de suppressions et de substitutions qui "
+        "transforme une chaîne en une "
         "autre.",
     ),
     (
         "Analyse sémantique latente",
         ["informatique", "statistiques"],
-        "SVD tronquée d'une matrice terme-document : les documents qui emploient des mots liés se retrouvent "
+        "SVD tronquée d'une matrice terme-document : les documents qui emploient des "
+        "mots liés se retrouvent "
         "proches.",
     ),
 ]
@@ -260,7 +287,8 @@ def build_demo_fr(vault: Vault) -> dict[str, str]:
             None,
             ids["Raisonnement bayésien"],
             "La règle de Bayes en mots",
-            "La probabilité a posteriori est proportionnelle à la vraisemblance fois la probabilité a priori.",
+            "La probabilité a posteriori est proportionnelle à la vraisemblance fois la "
+            "probabilité a priori.",
         )
     )
     return ids

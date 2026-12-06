@@ -67,7 +67,8 @@ def next_interval(days, ease=2.5):
 IMPORTED = {
     "Sleep and memory.md": "---\ntags: [memory, sleep]\n---\n# Sleep and memory\n\nSleep consolidates what "
     "was learned during the day. related:: [[Spaced repetition]]\n",
-    "Chunking.md": "# Chunking\n\nGrouping items into meaningful chunks lets working memory hold more. #memory\n",
+    "Chunking.md": "# Chunking\n\nGrouping items into meaningful chunks lets working memory hold more. "
+    "#memory\n",
     "Cognitive load.md": "# Cognitive load\n\nWorking memory is small: good explanations keep the load low. "
     "See [[Chunking]]. #learning\n",
 }
@@ -333,7 +334,8 @@ def seed(vault: Vault, ids: dict[str, str]) -> dict[str, str]:
             {
                 "id": nid,
                 "title": "Retrieval practice",
-                "body": "Pulling an idea out of memory strengthens it more than reading it again.\n\n"
+                "body": "Pulling an idea out of memory strengthens it more than reading it "
+                "again.\n\n"
                 "supports:: [[Active recall]]",
                 "tags": ["learning", "memory"],
             },

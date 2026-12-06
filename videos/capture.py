@@ -109,7 +109,8 @@ CONTENT = {
         "illusion": "Illusion of competence",
         "forgetting": "Forgetting curve",
         "answer": (
-            "Spacing and retrieval reinforce each other. **Spaced repetition** schedules reviews just before "
+            "Spacing and retrieval reinforce each other. **Spaced repetition** schedules "
+            "reviews just before "
             "forgetting [[{spaced}]], and each review is an act of **active recall** "
             "[[{recall}]], which strengthens memory more than rereading "
             "[[{illusion}]]. The forgetting curve flattens after each successful "
@@ -130,8 +131,10 @@ CONTENT = {
         "illusion": "Ilusión de competencia",
         "forgetting": "Curva del olvido",
         "answer": (
-            "El espaciado y la recuperación se refuerzan mutuamente. La **repetición espaciada** programa los "
-            "repasos justo antes del olvido [[{spaced}]], y cada repaso es un acto de **recuerdo activo** "
+            "El espaciado y la recuperación se refuerzan mutuamente. La **repetición "
+            "espaciada** programa los "
+            "repasos justo antes del olvido [[{spaced}]], y cada repaso es un acto de "
+            "**recuerdo activo** "
             "[[{recall}]], que fortalece la memoria más que la relectura "
             "[[{illusion}]]. La curva del olvido se aplana tras cada recuperación "
             "lograda [[{forgetting}]]."
@@ -151,8 +154,10 @@ CONTENT = {
         "illusion": "Ilusão de competência",
         "forgetting": "Curva do esquecimento",
         "answer": (
-            "O espaçamento e a recuperação se reforçam mutuamente. A **repetição espaçada** agenda as revisões "
-            "pouco antes do esquecimento [[{spaced}]], e cada revisão é um ato de **recuperação ativa** "
+            "O espaçamento e a recuperação se reforçam mutuamente. A **repetição "
+            "espaçada** agenda as revisões "
+            "pouco antes do esquecimento [[{spaced}]], e cada revisão é um ato de "
+            "**recuperação ativa** "
             "[[{recall}]], que fortalece a memória mais do que a releitura "
             "[[{illusion}]]. A curva do esquecimento se achata após cada recuperação "
             "bem-sucedida [[{forgetting}]]."
@@ -172,8 +177,10 @@ CONTENT = {
         "illusion": "Illusion de compétence",
         "forgetting": "Courbe de l'oubli",
         "answer": (
-            "L'espacement et le rappel se renforcent mutuellement. La **répétition espacée** planifie les "
-            "révisions juste avant l'oubli [[{spaced}]], et chaque révision est un acte de **rappel actif** "
+            "L'espacement et le rappel se renforcent mutuellement. La **répétition "
+            "espacée** planifie les "
+            "révisions juste avant l'oubli [[{spaced}]], et chaque révision est un acte "
+            "de **rappel actif** "
             "[[{recall}]], qui renforce la mémoire plus que la relecture "
             "[[{illusion}]]. La courbe de l'oubli s'aplatit après chaque rappel "
             "réussi [[{forgetting}]]."

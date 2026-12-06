@@ -81,7 +81,8 @@ BEATS = [
     ),
     Beat(
         "link",
-        "Give every link a meaning, like supports or contradicts, and ZettelApp completes the titles for you.",
+        "Give every link a meaning, like supports or contradicts, and ZettelApp "
+        "completes the titles for you.",
         play=[(0.0, 0.42, "write/body", "write/popup")],
         show=[(0.66, "write/linked", 0)],
         cam=[(0.0, "caret_line", 1.5), (0.68, "links", 1.5)],
@@ -205,16 +206,23 @@ SPANISH = {
     "subtitle": "Conecta tus ideas.",
     "voice": "em_santa",
     "say": {
-        "intro": "Conoce ZettelApp: la aplicación gratuita de notas que te ayuda a conectar tus ideas.",
-        "write": "Haz clic en Nueva, y escribe notas pequeñas y atómicas en Markdown, con una vista previa en vivo mientras escribes.",
-        "link": "Dale un significado a cada enlace, como apoya o contradice, y ZettelApp completa los títulos por ti.",
-        "suggest": "Hasta sugiere notas relacionadas, y aprende de cada enlace que aceptas o descartas.",
-        "graph": "Mira cómo tus ideas toman forma en un grafo de conocimiento, agrupadas por significado.",
+        "intro": "Conoce ZettelApp: la aplicación gratuita de notas que te ayuda a conectar tus "
+        "ideas.",
+        "write": "Haz clic en Nueva, y escribe notas pequeñas y atómicas en Markdown, con una "
+        "vista previa en vivo mientras escribes.",
+        "link": "Dale un significado a cada enlace, como apoya o contradice, y ZettelApp "
+        "completa los títulos por ti.",
+        "suggest": "Hasta sugiere notas relacionadas, y aprende de cada enlace que aceptas o "
+        "descartas.",
+        "graph": "Mira cómo tus ideas toman forma en un grafo de conocimiento, agrupadas por "
+        "significado.",
         "graph3d": "O explóralo en 3D.",
         "mindmap": "Dibuja mapas mentales dentro de tus notas.",
-        "review": "Convierte notas en tarjetas de estudio, repásalas con repetición espaciada, y sincronízalas con Anki.",
+        "review": "Convierte notas en tarjetas de estudio, repásalas con repetición espaciada, y "
+        "sincronízalas con Anki.",
         "ask": "Pregunta a tus notas, y recibe respuestas que citan tus fuentes.",
-        "private": "Claro u oscuro, encaja a la perfección. Funciona sin conexión, y mantiene tus notas privadas.",
+        "private": "Claro u oscuro, encaja a la perfección. Funciona sin conexión, y mantiene tus "
+        "notas privadas.",
         "outro": "ZettelApp es libre y de código abierto, para Windows y Linux. ¡Descárgalo hoy!",
     },
     "spots": {  # (beat, target) -> label; targets with no label stay empty
@@ -271,16 +279,23 @@ PORTUGUESE = {
     "subtitle": "Conecte suas ideias.",
     "voice": "pf_dora",
     "say": {
-        "intro": "Conheça o ZettelApp: o aplicativo gratuito de notas que ajuda você a conectar suas ideias.",
-        "write": "Clique em Nova, e escreva notas pequenas e atômicas em Markdown, com pré-visualização ao vivo enquanto escreve.",
-        "link": "Dê um significado a cada link, como apoia ou contradiz, e o ZettelApp completa os títulos para você.",
-        "suggest": "Ele até sugere notas relacionadas, e aprende com cada link que você aceita ou descarta.",
-        "graph": "Veja suas ideias tomarem forma em um grafo de conhecimento, agrupadas por significado.",
+        "intro": "Conheça o ZettelApp: o aplicativo gratuito de notas que ajuda você a conectar "
+        "suas ideias.",
+        "write": "Clique em Nova, e escreva notas pequenas e atômicas em Markdown, com "
+        "pré-visualização ao vivo enquanto escreve.",
+        "link": "Dê um significado a cada link, como apoia ou contradiz, e o ZettelApp completa "
+        "os títulos para você.",
+        "suggest": "Ele até sugere notas relacionadas, e aprende com cada link que você aceita ou "
+        "descarta.",
+        "graph": "Veja suas ideias tomarem forma em um grafo de conhecimento, agrupadas por "
+        "significado.",
         "graph3d": "Ou explore em 3D.",
         "mindmap": "Desenhe mapas mentais dentro das suas notas.",
-        "review": "Transforme notas em flashcards, revise com repetição espaçada, e sincronize com o Anki.",
+        "review": "Transforme notas em flashcards, revise com repetição espaçada, e sincronize com "
+        "o Anki.",
         "ask": "Pergunte às suas notas, e receba respostas que citam suas fontes.",
-        "private": "Claro ou escuro, combina com você. Funciona offline, e mantém suas notas privadas.",
+        "private": "Claro ou escuro, combina com você. Funciona offline, e mantém suas notas "
+        "privadas.",
         "outro": "O ZettelApp é livre e de código aberto, para Windows e Linux. Baixe hoje!",
     },
     "spots": {  # (beat, target) -> label; targets with no label stay empty
@@ -343,17 +358,25 @@ FRENCH = {
     "subtitle": "Connectez vos idées.",
     "voice": "ff_siwis",
     "say": {
-        "intro": "Voici ZettelApp : l'application gratuite de prise de notes qui vous aide à connecter vos idées.",
-        "write": "Cliquez sur Nouvelle, et écrivez des notes petites et atomiques en Markdown, avec un aperçu en direct pendant que vous tapez.",
-        "link": "Donnez un sens à chaque lien, comme soutient ou contredit, et ZettelApp complète les titres pour vous.",
-        "suggest": "Il suggère même des notes liées, et apprend de chaque lien que vous acceptez ou rejetez.",
-        "graph": "Regardez vos idées prendre forme dans un graphe de connaissances, groupées par sens.",
+        "intro": "Voici ZettelApp : l'application gratuite de prise de notes qui vous aide à "
+        "connecter vos idées.",
+        "write": "Cliquez sur Nouvelle, et écrivez des notes petites et atomiques en Markdown, "
+        "avec un aperçu en direct pendant que vous tapez.",
+        "link": "Donnez un sens à chaque lien, comme soutient ou contredit, et ZettelApp "
+        "complète les titres pour vous.",
+        "suggest": "Il suggère même des notes liées, et apprend de chaque lien que vous acceptez ou "
+        "rejetez.",
+        "graph": "Regardez vos idées prendre forme dans un graphe de connaissances, groupées par "
+        "sens.",
         "graph3d": "Ou explorez-le en 3D.",
         "mindmap": "Dessinez des cartes mentales dans vos notes.",
-        "review": "Transformez vos notes en cartes de révision, révisez avec la répétition espacée, et synchronisez avec Anki.",
+        "review": "Transformez vos notes en cartes de révision, révisez avec la répétition "
+        "espacée, et synchronisez avec Anki.",
         "ask": "Posez une question à vos notes, et recevez des réponses qui citent vos sources.",
-        "private": "Clair ou sombre, il s'intègre parfaitement. Il fonctionne hors ligne, et garde vos notes privées.",
-        "outro": "ZettelApp est libre et open source, pour Windows et Linux. Téléchargez-le dès aujourd'hui !",
+        "private": "Clair ou sombre, il s'intègre parfaitement. Il fonctionne hors ligne, et garde "
+        "vos notes privées.",
+        "outro": "ZettelApp est libre et open source, pour Windows et Linux. Téléchargez-le dès "
+        "aujourd'hui !",
     },
     "spots": {  # (beat, target) -> label; targets with no label stay empty
         ("write", "new_button"): "Nouvelle note",

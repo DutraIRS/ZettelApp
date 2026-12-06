@@ -308,7 +308,8 @@ BEATS = [
     ),
     Beat(
         "r_review",
-        "Review your cards with spaced repetition: each one comes back right before you'd forget it. "
+        "Review your cards with spaced repetition: each one comes back right before "
+        "you'd forget it. "
         "Grade each answer, and the schedule adapts to you.",
         show=[
             (0.0, "review/home", 0.3),
@@ -441,7 +442,8 @@ BEATS = [
     ),
     Beat(
         "d_import",
-        "Bring your notes in from Obsidian, Notion, Evernote, or any folder of Markdown files, links included.",
+        "Bring your notes in from Obsidian, Notion, Evernote, or any folder of Markdown "
+        "files, links included.",
         show=[(0.0, "export/imported", 0.35)],
         cam=[(0.0, None, 1)],
         spots=[(0.14, "info", "Imported, with its links")],
@@ -469,7 +471,8 @@ BEATS = [
     ),
     Beat(
         "d_private",
-        "No account, no ads, no tracking. It works offline, and nothing leaves your computer unless you ask.",
+        "No account, no ads, no tracking. It works offline, and nothing leaves your "
+        "computer unless you ask.",
         show=[(0.0, "theme/light", 0.5)],
         cam=[(0.0, None, 0.96)],
         chips=[(0.5, "No account"), (0.62, "Works offline"), (0.74, "Private by design")],
