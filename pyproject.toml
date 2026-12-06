@@ -86,7 +86,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (4 functions at 12); lowered as functions are split.
+# Today's worst (markdown_editor._multi_key, mathrender._glyph, vault.schema._migrate); lowered as functions are split.
 max-complexity = 12
 
 [tool.coverage.run]

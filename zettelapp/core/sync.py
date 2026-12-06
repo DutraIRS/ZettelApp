@@ -227,10 +227,27 @@ def sync_folder(vault, folder: Path, device: str | None = None, state: str = STA
     exported = _meta_get(vault, "exported", {}, state)  # note id -> state fingerprint sent out
     cursors = _meta_get(vault, "cursors", {}, state)  # peer file name -> bytes read
 
-    # --- export: one entry per note that changed here since the last round -------------
     # Export first: a change made here is stamped and in the log before any peer state is
     # weighed against it, so an edit made between rounds can lose to a newer one but is
     # never overwritten unsent.
+    ops = _export_changes(vault, stamps, exported, device)
+    append_ops(_own_log(folder, vault_id, device), ops)
+    best = _newest_peer_states(folder, vault_id, device, cursors)
+    applied, conflicts = _apply_peer_states(vault, best, stamps, exported, device)
+
+    _meta_put(vault, "stamps", stamps, state)
+    _meta_put(vault, "exported", exported, state)
+    _meta_put(vault, "cursors", cursors, state)
+    return {
+        "exported": len(ops),
+        "imported": applied,
+        "conflicts": conflicts,
+        "peers": len(peer_logs(folder, vault_id, device)),
+    }
+
+
+def _export_changes(vault, stamps: dict, exported: dict, device: str) -> list[dict]:
+    """One log entry per note that changed here since the last round, each stamped."""
     ops = []
     notes = vault.all_notes(include_deleted=True)
     for note in sorted(notes, key=lambda n: n.id):
@@ -247,9 +264,11 @@ def sync_folder(vault, folder: Path, device: str | None = None, state: str = STA
         # base: the state this one was edited from, so a peer can tell an edit that built on
         # its own (no conflict) from one made alongside it (a conflict, flagged for the user)
         ops.append({"stamp": stamp.as_list(), "base": held, "note": note_state})
-    append_ops(_own_log(folder, vault_id, device), ops)
+    return ops
 
-    # --- import: the greatest stamp per note across every peer's new entries -----------
+
+def _newest_peer_states(folder: Path, vault_id: str, device: str, cursors: dict) -> dict:
+    """The greatest stamp per note across every peer's new entries."""
     best: dict[str, dict] = {}
     for peer in peer_logs(folder, vault_id, device):
         entries, end = read_ops(peer, cursors.get(peer.name, 0))
@@ -266,7 +285,14 @@ def sync_folder(vault, folder: Path, device: str | None = None, state: str = STA
             known = best.get(note_id)
             if known is None or stamp.order() > Stamp.from_list(known["stamp"]).order():
                 best[note_id] = entry
+    return best
 
+
+def _apply_peer_states(
+    vault, best: dict, stamps: dict, exported: dict, device: str
+) -> tuple[int, int]:
+    """Apply each peer state newer than what we hold; how many were applied, and how many of
+    them were conflicts."""
     applied = conflicts = 0
     with vault.acting("sync"):  # the journal keeps what each applied state replaced
         for note_id, entry in best.items():
@@ -288,16 +314,7 @@ def sync_folder(vault, folder: Path, device: str | None = None, state: str = STA
                 exported[note_id] = key
                 applied += 1
                 conflicts += conflict
-
-    _meta_put(vault, "stamps", stamps, state)
-    _meta_put(vault, "exported", exported, state)
-    _meta_put(vault, "cursors", cursors, state)
-    return {
-        "exported": len(ops),
-        "imported": applied,
-        "conflicts": conflicts,
-        "peers": len(peer_logs(folder, vault_id, device)),
-    }
+    return applied, conflicts
 
 
 def _device_id(vault) -> str:
