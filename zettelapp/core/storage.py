@@ -53,6 +53,7 @@ from zettelapp.core.textutil import (
     normalize_tag,
     slugify_type,
 )
+from zettelapp.core.vault.alarms import AlarmsMixin, _clean_alarm
 from zettelapp.core.vault.base import VaultError
 from zettelapp.core.vault.files import FilesMixin
 from zettelapp.core.vault.schema import SCHEMA_VERSION, SchemaMixin
@@ -97,19 +98,6 @@ def split_query(query: str) -> tuple[str, list[str]]:
 def _like_escape(text: str) -> str:
     """*text* inside a LIKE pattern with ESCAPE '\\': its \\, % and _ match only themselves."""
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-
-
-def _clean_alarm(value: str | None) -> str:
-    """An alarm as a timezone-aware UTC ISO string, or "" when it isn't a valid time."""
-    if not value:
-        return ""
-    try:
-        when = datetime.fromisoformat(str(value))
-    except ValueError:
-        return ""
-    if when.tzinfo is None:
-        when = when.astimezone()  # naive times are the machine's local time
-    return when.astimezone(UTC).isoformat(timespec="seconds")
 
 
 def _pair(a: str, b: str) -> tuple[str, str]:
@@ -196,7 +184,7 @@ def link_key(src: str, dst: str, link_type: str) -> str:
     return f"{src}>{dst}:{link_type}"
 
 
-class Vault(SchemaMixin, FilesMixin):
+class Vault(SchemaMixin, AlarmsMixin, FilesMixin):
     DB_NAME = "zettel.db"
     ASSETS_DIR = "assets"
 
@@ -579,28 +567,6 @@ class Vault(SchemaMixin, FilesMixin):
             deleted=bool(row["deleted"]),
             alarm=row["alarm"],
         )
-
-    def due_alarms(self, now: str | None = None) -> list[Note]:
-        """Live notes whose alarm time has come and that haven't been announced yet."""
-        rows = self.conn.execute(
-            "SELECT id, alarm FROM notes WHERE deleted = 0 AND alarm != '' AND alarm_fired = 0 "
-            "ORDER BY alarm"
-        ).fetchall()
-        limit = _clean_alarm(now) or utc_now()
-        # Stored alarms are all UTC in one ISO format (see _clean_alarm), so they compare as
-        # text; one edited by hand into another format is cleaned (or skipped), never a crash.
-        due = [r["id"] for r in rows if "" < _clean_alarm(r["alarm"]) <= limit]
-        return [n for note_id in due if (n := self.get_note(note_id))]
-
-    def mark_alarm_fired(self, note_id: str) -> None:
-        with self.transaction():
-            self.conn.execute("UPDATE notes SET alarm_fired = 1 WHERE id = ?", (note_id,))
-
-    def pending_alarm_count(self) -> int:
-        row = self.conn.execute(
-            "SELECT COUNT(*) AS n FROM notes WHERE deleted = 0 AND alarm != '' AND alarm_fired = 0"
-        ).fetchone()
-        return int(row["n"])
 
     def manual_tags(self, note_id: str) -> list[str]:
         """The note's tags that were added by hand rather than written as #tags in its text."""
