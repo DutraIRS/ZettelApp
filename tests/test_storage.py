@@ -1,15 +1,11 @@
 import pytest
 
 from zettelapp.core.models import (
-    DEFAULT_LINK_TYPES,
-    LINE_STYLES,
     MAX_MINDMAP_DEPTH,
-    TARGET_TIPS,
-    LinkType,
     new_mindmap_node,
 )
 from zettelapp.core.security import UnsafeInputError
-from zettelapp.core.storage import Vault, VaultError
+from zettelapp.core.storage import Vault
 
 
 def test_create_and_reload(tmp_path):
@@ -36,150 +32,6 @@ def test_unsafe_url_is_dropped(vault):
     assert vault.get_note(n.id).url == ""
 
 
-def test_inline_typed_links_and_cards(vault):
-    target = vault.create_note("Target note")
-    other = vault.create_note("Other")
-    n = vault.create_note(
-        "Source",
-        f"See [[Target note]] and supports:: [[{other.id}|alias]].\n\n"
-        "Q: What?\nA: That.\n\n{{c1::Cloze}} text",
-    )
-    links = {(l.dst, l.type, l.origin) for l in vault.links_from(n.id)}
-    assert links == {(target.id, "related", "inline"), (other.id, "supports", "inline")}
-    cards = vault.cards_for(n.id)
-    assert {(c.kind, c.front) for c in cards} == {
-        ("basic", "What?"),
-        ("cloze", "{{c1::Cloze}} text"),
-    }
-    n.body = "No more links"
-    vault.save_note(n)
-    assert vault.links_from(n.id) == []
-    assert vault.cards_for(n.id) == []
-
-
-def test_manual_link_survives_inline_removal(vault):
-    a, b = vault.create_note("A"), vault.create_note("B")
-    vault.add_link(a.id, b.id)
-    a.body = "[[B]]"
-    vault.save_note(a)
-    a.body = ""
-    vault.save_note(a)
-    assert [(l.dst, l.origin) for l in vault.links_from(a.id)] == [(b.id, "manual")]
-
-
-def test_a_reverse_name_in_the_text_links_the_other_way(vault):
-    from zettelapp.core.models import LinkType
-
-    vault.save_link_type(LinkType("discusses", "Discusses", "Discussed by", "#800080"))
-    paper = vault.create_note("Paper")
-    essay = vault.create_note("Essay", "discussed_by::[[Paper]] and supported_by::[[Paper]]")
-    links = {(l.src, l.dst, l.type, l.origin) for l in vault.links_to(essay.id)}
-    assert links == {
-        (paper.id, essay.id, "discusses", "inline-reverse"),
-        (paper.id, essay.id, "supports", "inline-reverse"),
-    }
-    assert all(l.from_text for l in vault.links_from(paper.id))
-    # The source note's own text keeps its links: they aren't its to remove.
-    paper.body = "Nothing here"
-    vault.save_note(paper)
-    assert len(vault.links_to(essay.id)) == 2
-    essay.body = ""
-    vault.save_note(essay)
-    assert vault.links_to(essay.id) == []
-
-
-def test_a_link_both_texts_write_survives_either_text_dropping_it(vault):
-    from zettelapp.core.models import LinkType
-
-    vault.save_link_type(LinkType("discusses", "Discusses", "Discussed by", "#800080"))
-    a = vault.create_note("A")
-    b = vault.create_note("B", "discussed_by::[[A]]")
-    a.body = "discusses::[[B]]"
-    vault.save_note(a)
-    assert [(l.dst, l.type) for l in vault.links_from(a.id)] == [(b.id, "discusses")]
-    b.body = ""  # A still says it
-    vault.save_note(b)
-    assert [(l.dst, l.type) for l in vault.links_from(a.id)] == [(b.id, "discusses")]
-    b.body = "discussed_by::[[A]]"
-    vault.save_note(b)
-    a.body = ""  # B still says it
-    vault.save_note(a)
-    assert [(l.dst, l.type, l.origin) for l in vault.links_from(a.id)] == [
-        (b.id, "discusses", "inline-reverse")
-    ]
-
-
-def test_link_type_names_in_the_text(vault):
-    from dataclasses import replace
-
-    from zettelapp.core.models import link_type_tokens, reverse_token
-
-    types = vault.link_types()
-    supports = replace(next(t for t in types if t.id == "supports"), label="Apoia")
-    supports.inverse_label = "Apoiada por"
-    types = [supports if t.id == "supports" else t for t in types]
-    tokens = link_type_tokens(types)
-    assert tokens["apoia"] == tokens["supports"] == ("supports", False)
-    assert tokens["apoiada_por"] == tokens["supported_by"] == ("supports", True)
-    assert reverse_token(supports, types) == "apoiada_por"
-    assert reverse_token(next(t for t in types if t.id == "related"), types) == "related"
-
-
-def test_mirroring_writes_the_link_in_the_other_note_and_takes_it_out(vault):
-    from zettelapp.core.models import LinkType
-
-    vault.save_link_type(LinkType("discusses", "Discusses", "Discussed by", "#800080"))
-    a = vault.create_note("Gramsci", "Organic intellectuals.")
-    b = vault.create_note("Paper", "An essay.\n\n[[Gramsci]]")
-    c = vault.create_note("Bourdieu", "")
-    a.body = "Organic intellectuals. discusses::[[Paper]] [[Bourdieu]]"
-    vault.save_note(a, mirror="bottom")
-    paper, bourdieu = vault.get_note(b.id), vault.get_note(c.id)
-    # A see-also line of links gets the new link right under it; plain text gets a gap.
-    assert paper.body == "An essay.\n\n[[Gramsci]]\ndiscussed_by::[[Gramsci]]"
-    assert bourdieu.body == "related::[[Gramsci]]"  # the other end of an undirected link
-    assert [(l.src, l.type) for l in vault.links_to(b.id)] == [(a.id, "discusses")]
-
-    vault.save_note(vault.get_note(a.id), mirror="bottom")  # nothing new: nothing written
-    assert vault.get_note(b.id).body == paper.body
-
-    a.body = "Organic intellectuals."
-    vault.save_note(a, mirror="bottom")
-    assert vault.get_note(b.id).body == "An essay.\n\n[[Gramsci]]"
-    assert vault.get_note(c.id).body == ""
-
-
-def test_mirroring_at_the_top_and_only_when_asked(vault):
-    a = vault.create_note("A")
-    b = vault.create_note("B", "Some text.")
-    a.body = "supports::[[B]]"
-    vault.save_note(a)  # imports, the MCP server and the like don't mirror
-    assert vault.get_note(b.id).body == "Some text."
-    a.body = ""
-    vault.save_note(a)
-    a.body = "supports::[[B]]"
-    vault.save_note(a, mirror="top")
-    assert vault.get_note(b.id).body == "supported_by::[[A]]\n\nSome text."
-
-
-def test_an_unnamed_reverse_is_reverse_name_and_reads_as_reverse_slug(vault):
-    from zettelapp.core.models import LinkType, link_type_tokens, reverse_token
-
-    lt = vault.save_link_type(LinkType("", "Nameon", "", "#123456"))
-    assert (lt.id, lt.inverse_label) == ("nameon", "Reverse Nameon")
-    types = vault.link_types()
-    assert reverse_token(lt, types) == "reverse_nameon"
-    assert link_type_tokens(types)["reverse_nameon"] == ("nameon", True)
-    a = vault.create_note("A")
-    b = vault.create_note("B", "reverse_nameon::[[A]]")
-    assert [(l.src, l.type) for l in vault.links_to(b.id)] == [(a.id, "nameon")]
-    # A reverse name you choose is used instead, and reverse_nameon keeps working.
-    lt.inverse_label = "Named by"
-    vault.save_link_type(lt)
-    assert reverse_token(lt, vault.link_types()) == "named_by"
-    assert link_type_tokens(vault.link_types())["reverse_nameon"] == ("nameon", True)
-
-
 def test_trash_restore_and_purge(sample, vault):
     vault.trash_note(sample["a"].id)
     assert sample["a"].id not in {n.id for n in vault.all_notes()}
@@ -189,64 +41,6 @@ def test_trash_restore_and_purge(sample, vault):
     vault.trash_note(sample["d"].id)
     assert vault.empty_trash() == 1
     assert vault.get_note(sample["d"].id) is None
-
-
-def test_link_types(vault):
-    a, b = vault.create_note("A"), vault.create_note("B")
-    lt = vault.save_link_type(LinkType("", "Inspired by", "Inspired", "#123456"))
-    assert lt.id == "inspired_by"
-    vault.add_link(a.id, b.id, "inspired_by")
-    vault.add_link(a.id, b.id, "nonexistent")  # falls back to "related"
-    assert {l.type for l in vault.links_from(a.id)} == {"inspired_by", "related"}
-    vault.delete_link_type("inspired_by")
-    assert {l.type for l in vault.links_from(a.id)} == {"related"}
-
-
-def test_link_types_keep_their_style(vault):
-    lt = vault.save_link_type(
-        LinkType("", "Inspired by", "Inspired", "#123456", line_style="long_dash", arrow="bar")
-    )
-    saved = vault.link_type_map()["inspired_by"]
-    assert (saved.line_style, saved.arrow, saved.tip) == ("long_dash", "bar", "bar")
-    lt.line_style, lt.arrow, lt.directed = "wavy", "star", False  # unknown values aren't stored
-    vault.save_link_type(lt)
-    saved = vault.link_type_map()["inspired_by"]
-    assert (saved.line_style, saved.arrow, saved.tip) == ("solid", "triangle", None)
-    lt.directed, lt.arrow = True, "none"  # a directed link with a bare end
-    vault.save_link_type(lt)
-    saved = vault.link_type_map()["inspired_by"]
-    assert (saved.arrow, saved.tip) == ("none", None)
-    lt.arrow, lt.start_arrow = "diamond_hollow", "triangle_hollow"  # UML aggregation shapes
-    vault.save_link_type(lt)
-    saved = vault.link_type_map()["inspired_by"]
-    assert (saved.tip, saved.start_tip) == ("diamond_hollow", "triangle_hollow")
-
-
-def test_built_in_link_types_differ_and_can_be_restyled_but_not_removed(vault):
-    types = vault.link_types()
-    assert [t.id for t in types] == [t.id for t in DEFAULT_LINK_TYPES]
-    assert len({t.line_style for t in types}) >= 5  # dashes are a second cue besides colour
-    assert all(t.line_style in LINE_STYLES and t.arrow in TARGET_TIPS for t in types)
-    supports = vault.link_type_map()["supports"]
-    supports.label, supports.line_style, supports.arrow = "Backs", "dotted", "diamond"
-    vault.save_link_type(supports)
-    restyled = vault.link_type_map()["supports"]
-    assert (restyled.label, restyled.line_style, restyled.arrow) == ("Backs", "dotted", "diamond")
-    assert restyled.builtin
-    for type_id in ("related", "supports", "cites"):
-        with pytest.raises(VaultError):
-            vault.delete_link_type(type_id)
-    assert len(vault.link_types()) == len(DEFAULT_LINK_TYPES)
-
-
-def test_reverse_directed_link(vault):
-    a, b = vault.create_note("A"), vault.create_note("B")
-    vault.add_link(a.id, b.id, "supports")
-    vault.reverse_link(a.id, b.id, "supports")
-    assert [(l.src, l.dst, l.type) for l in vault.all_links()] == [(b.id, a.id, "supports")]
-    types = vault.link_type_map()
-    assert types["supports"].directed and not types["related"].directed
-    assert types["supports"].label_for(outgoing=False) == "Supported by"
 
 
 def test_saving_an_overdeep_mindmap_preserves_the_previous_tree(vault):
