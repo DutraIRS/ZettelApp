@@ -63,6 +63,7 @@ from zettelapp.ui.side_panel import SidePanel
 from zettelapp.ui.widgets import (
     InfoBar,
     Splitter,
+    StatusBar,
     label,
     link_button,
     read_as,
@@ -166,6 +167,7 @@ class MainWindow(
         self._data_version: int | None = None
         self.setWindowTitle(APP_NAME)
         self.setMinimumSize(QSize(980, 640))
+        self.setStatusBar(StatusBar(self))  # announced, and as long as the system's own
         self.suggestions = SuggestionService(self)
         self.suggestions.ready.connect(self._suggestions_ready)
         self.suggestions.failed.connect(lambda msg: log.warning("Suggestions failed: %s", msg))

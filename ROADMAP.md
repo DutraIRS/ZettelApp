@@ -39,14 +39,6 @@ Automation) and Orca (AT-SPI), so one fix serves both.
   *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
   whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
   toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-- [ ] **The rest of the *Accessibility* page in Options**: it has *Interface size*, *High
-  contrast colours* (following a system contrast theme in its own colours) and *Tab moves to the
-  next control*. Still to do:
-  - Behaviours, not options: motion follows the system (`motionPreference()`: the adventure's
-    outline stops pulsing; the 3D spin and the diffusion run only when asked for anyway). Status
-    messages are announced and stay at least as long as Windows' *Dismiss notifications after*.
-  - Not needed: a colour-blind palette. The categorical palette is already validated for
-    colour-vision deficiencies in both themes.
 
 ## Android
 

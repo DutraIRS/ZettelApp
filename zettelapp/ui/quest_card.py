@@ -435,6 +435,8 @@ class Spotlight(QWidget):
         self.hide()
 
     def pulsing(self) -> bool:
+        if theme.system_prefers_reduced_motion():  # the outline alone shows the way
+            return False
         return self.clock.isValid() and self.clock.elapsed() < self.PULSE_MS * self.PULSES
 
     def tick(self) -> None:

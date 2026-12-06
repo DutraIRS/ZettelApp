@@ -8,6 +8,11 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Status messages are announced and wait for slow readers**: the status bar's messages go
+  to the screen reader like the info bar's, and every message that goes away by itself
+  stays at least as long as Windows' *Dismiss notifications after*. With the system asking
+  for less motion (Windows' *Animation effects* off), the adventure's outline stays still
+  instead of pulsing.
 - **Android: formulas in a math font**: the reading view draws formulas with Noto Sans
   Math (SIL OFL, 480 KB, served from the APK to the WebView and nothing else), whose
   OpenType MATH table makes brackets, braces, roots and big operators stretch to fit what

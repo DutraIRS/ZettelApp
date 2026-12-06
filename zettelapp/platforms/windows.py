@@ -191,6 +191,17 @@ class Windows(Platform):
 
         return {role: colour(index) for role, index in SYSTEM_COLOURS.items()}
 
+    def message_seconds(self) -> float:
+        import ctypes
+
+        seconds = ctypes.c_uint(0)
+        SPI_GETMESSAGEDURATION = 0x2016  # Settings ▸ Accessibility ▸ Visual effects
+        if not ctypes.windll.user32.SystemParametersInfoW(
+            SPI_GETMESSAGEDURATION, 0, ctypes.byref(seconds), 0
+        ):
+            return 0.0
+        return float(seconds.value)
+
     def text_scale(self) -> float:
         import winreg
 

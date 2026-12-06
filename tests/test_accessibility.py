@@ -14,6 +14,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6.QtWidgets")
 
 from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
+from zettelapp.platforms import Platform  # noqa: E402
 
 _PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
@@ -459,3 +460,55 @@ def test_tab_can_move_on_from_the_note_text_and_the_mind_map(window):
     body.setFocus()
     QTest.keyClick(body, Qt.Key.Key_Tab)
     assert body.hasFocus()  # Tab is the editor's own again
+
+
+class _SlowReader(Platform):
+    """A system whose notifications stay half a minute (Windows' Dismiss notifications after)."""
+
+    def message_seconds(self) -> float:
+        return 30.0
+
+
+def test_messages_stay_as_long_as_the_systems_notifications(monkeypatch):
+    from zettelapp import platforms
+    from zettelapp.ui.widgets import readable_ms
+
+    monkeypatch.setattr(platforms, "current", _SlowReader)
+    assert readable_ms(5000) == 30000
+    assert readable_ms(60000) == 60000  # a longer message keeps its own time
+    assert readable_ms(0) == 0  # one that stays until replaced still does
+    monkeypatch.setattr(platforms, "current", Platform)
+    assert readable_ms(5000) == 5000
+
+
+def test_status_messages_are_announced_and_kept_up(window, announcements, monkeypatch):
+    from PySide6.QtWidgets import QStatusBar
+
+    from zettelapp import platforms
+    from zettelapp.ui.widgets import StatusBar
+
+    shown = []
+
+    def record(_bar, text, ms=0):
+        shown.append((text, ms))
+
+    monkeypatch.setattr(QStatusBar, "showMessage", record)
+    monkeypatch.setattr(platforms, "current", _SlowReader)
+    assert isinstance(window.statusBar(), StatusBar)
+    window.statusBar().showMessage("Linked.", 4000)
+    assert shown == [("Linked.", 30000)]
+    assert announcements[-1].message() == "Linked."
+
+
+def test_the_adventure_outline_does_not_pulse_when_the_system_asks_for_less_motion(
+    window, monkeypatch
+):
+    from zettelapp.ui import theme
+    from zettelapp.ui.quest_card import Spotlight
+
+    spotlight = Spotlight(window)
+    spotlight.point_at(lambda: None)
+    assert spotlight.pulsing()
+    monkeypatch.setattr(theme, "system_prefers_reduced_motion", lambda: True)
+    assert not spotlight.pulsing()  # the outline stays, still
+    spotlight.stop()

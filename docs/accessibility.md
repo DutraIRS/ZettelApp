@@ -13,9 +13,12 @@ icon-only buttons (their description is in the tooltip, which the reader also re
 in the order they show on screen, and a choice of several is read as what it is — the page rail as
 tabs, the view and 2D/3D buttons as radio buttons — not as a row of identical check boxes.
 
-What appears without taking your focus is announced: messages in the info bar, the update notice and
-the teaching tips in the corner of the window, the mind-map idea you pick, and a review answer when
-you reveal it. Errors interrupt the reader; everything else waits for it to fall silent.
+What appears without taking your focus is announced: messages in the status bar and the info bar,
+the update notice and the teaching tips in the corner of the window, the mind-map idea you pick,
+and a review answer when you reveal it. Errors interrupt the reader; everything else waits for it
+to fall silent. Messages that go away by themselves stay at least as long as Windows keeps its own
+notifications (*Settings ▸ Accessibility ▸ Visual effects ▸ Dismiss notifications after*), so
+raising that gives you longer to read them.
 
 ## The keyboard
 
@@ -61,3 +64,7 @@ Three more settings are in *Options ▸ General*:
 The categorical palette used for clusters and tag groups was checked against the common
 colour-vision deficiencies, in both themes, and every group is named in the graph's legend, so
 colour is never the only thing that tells groups apart.
+
+With Windows' *Animation effects* off (or *Reduce animation* on other desktops), the outline
+that points the way in the adventure stays still instead of pulsing. Nothing else moves unless
+you ask: the 3D graph spins and the diffusion plays only from their own buttons.

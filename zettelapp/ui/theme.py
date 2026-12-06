@@ -258,6 +258,17 @@ def system_prefers_contrast() -> bool:
         return False
 
 
+def system_prefers_reduced_motion() -> bool:
+    """The desktop asks for less motion: Windows' *Animation effects* off, GNOME's
+    *Reduce animation*, macOS's *Reduce motion*."""
+    try:
+        hints = QGuiApplication.styleHints()  # held: a temporary is deleted under its child
+        accessibility = hints.accessibility()
+        return accessibility.motionPreference() == Qt.MotionPreference.ReducedMotion
+    except AttributeError:  # pragma: no cover - Qt < 6.10
+        return False
+
+
 MODES = ("system", "light", "dark", "black", "contrast")
 """The app themes: follow the system, light, dark, black for OLED screens, or a
 high-contrast one for low vision."""

@@ -281,6 +281,12 @@ class Platform:
         to give, and the app's own High contrast theme applies."""
         return None
 
+    def message_seconds(self) -> float:
+        """How long the desktop keeps its notifications up, for people who need longer to read
+        them (Windows' *Dismiss notifications after*); 0 where it has no such setting. Messages
+        that go away by themselves stay at least this long."""
+        return 0.0
+
     def prefers_dark(self) -> bool | None:
         """The desktop's light/dark setting where Qt's platform theme can't be trusted with it;
         None to go by Qt's."""

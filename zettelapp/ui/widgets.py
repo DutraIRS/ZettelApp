@@ -47,6 +47,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QSplitter,
+    QStatusBar,
     QStyle,
     QStyleOptionComboBox,
     QStylePainter,
@@ -56,6 +57,7 @@ from PySide6.QtWidgets import (
     QWidgetItem,
 )
 
+from zettelapp import platforms
 from zettelapp.core.textutil import fold, normalize_tag
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
@@ -552,6 +554,26 @@ def decorative(widget: QWidget) -> QWidget:
     return widget
 
 
+def readable_ms(timeout_ms: int) -> int:
+    """How long a message that goes away by itself stays: *timeout_ms*, or the system's own
+    notification time if that is longer (Windows' *Dismiss notifications after*, raised by
+    people who read slowly). 0 stays 0: the message stays until replaced."""
+    if not timeout_ms:
+        return 0
+    return max(timeout_ms, round(platforms.current().message_seconds() * 1000))
+
+
+class StatusBar(QStatusBar):
+    """The window's status bar. Its messages are spoken by the screen reader (they appear
+    without taking focus, so otherwise they are only seen) and stay at least as long as the
+    system's own notifications."""
+
+    def showMessage(self, text: str, timeout: int = 0) -> None:  # noqa: N802 - Qt API
+        super().showMessage(text, readable_ms(timeout))
+        if text:
+            announce(self, text)
+
+
 def announce(widget: QWidget, text: str, assertive: bool = False) -> None:
     """Have the screen reader speak *text* while the focus stays put: what appears without
     taking focus (an info bar, a toast, a picked idea, a revealed answer) is otherwise only
@@ -728,7 +750,7 @@ class InfoBar(QFrame):
         self.show()
         self._timer.stop()
         if timeout_ms:
-            self._timer.start(timeout_ms)
+            self._timer.start(readable_ms(timeout_ms))
 
     def refresh_style(self) -> None:
         """Colour the strip from the current theme (again after a theme switch)."""
