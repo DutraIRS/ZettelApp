@@ -198,6 +198,11 @@ def _join(items: list[tuple[str, str]], level: int, first: str | None = None) ->
 Atom = tuple[str, str, bool]  # kind, markup, whether scripts go under and over it
 
 
+# What a step of _Parser.command answers for a command it doesn't handle (None is an answer:
+# a command that draws nothing).
+_UNKNOWN = object()
+
+
 class _Parser:
     def __init__(self, source: str):
         self.tokens = [(m.group(1) or m.group(2), m.group(1) is not None) for m in
@@ -367,21 +372,29 @@ class _Parser:
         if ch in "}&^_":
             raise MathError("Unexpected " + ch)
         if ch.isdigit():
-            digits = ch
-            while merge:
-                nxt, is_cmd = self.peek()
-                follows = self.tokens[self.pos + 1] if self.pos + 1 < len(self.tokens) else None
-                if nxt is not None and not is_cmd and nxt.isdigit():
-                    digits += nxt
-                elif nxt == "." and not is_cmd and follows and follows[0].isdigit():
-                    digits += "."
-                else:
-                    break
-                self.pos += 1
-            mapped = "".join(ALPHABETS.get(st.kind, {}).get(c, c) for c in digits)
-            return ORD, f"<mn>{_esc(mapped)}</mn>", False
+            return ORD, self._number(ch, st, merge), False
         if ch.isalpha():
             return ORD, self.letter(ch, st), False
+        return self._sign(ch, st)
+
+    def _number(self, ch: str, st: _Style, merge: bool) -> str:
+        """A number: its digits and decimal point, read on (unless *merge* is off)."""
+        digits = ch
+        while merge:
+            nxt, is_cmd = self.peek()
+            follows = self.tokens[self.pos + 1] if self.pos + 1 < len(self.tokens) else None
+            if nxt is not None and not is_cmd and nxt.isdigit():
+                digits += nxt
+            elif nxt == "." and not is_cmd and follows and follows[0].isdigit():
+                digits += "."
+            else:
+                break
+            self.pos += 1
+        mapped = "".join(ALPHABETS.get(st.kind, {}).get(c, c) for c in digits)
+        return f"<mn>{_esc(mapped)}</mn>"
+
+    def _sign(self, ch: str, st: _Style) -> Atom:
+        """Operators, relations, punctuation and brackets typed as themselves."""
         if ch == "-":
             return BIN, _mo("−"), False
         if ch == "*":
@@ -417,26 +430,22 @@ class _Parser:
         return f'<mi mathvariant="normal">{_esc(ch)}</mi>'
 
     def command(self, name: str, st: _Style) -> Atom | None:
+        for step in (self._symbol, self._structure, self._other):
+            found = step(name, st)
+            if found is not _UNKNOWN:
+                return found
+        raise MathError(f"Unknown command \\{name}")
+
+    def _symbol(self, name: str, st: _Style):
+        """Letters, operators, relations, big operators, functions and spaces from the tables."""
         if name in GREEK:
-            char = GREEK[name]
-            if st.kind == "bf":
-                return ORD, f"<mi>{ALPHABETS['bf'].get(char, char)}</mi>", False
-            if name[0].isupper() or st.kind != "it":
-                return ORD, f'<mi mathvariant="normal">{char}</mi>', False
-            return ORD, f"<mi>{char}</mi>", False
+            return self._greek(name, st)
         if name in BINARY:
             return BIN, _mo(BINARY[name]), False
         if name in RELATION:
             return REL, _mo(RELATION[name]), False
         if name in ORDINARY:
-            char = ORDINARY[name]
-            if char in OPENERS:
-                return OPEN, _mo(char), False
-            if char in CLOSERS:
-                return CLOSE, _mo(char), False
-            if char in "|‖":
-                return ORD, _mo(char), False
-            return ORD, f'<mi mathvariant="normal">{_esc(char)}</mi>', False
+            return self._ordinary(ORDINARY[name])
         if name in BIG:
             integral = name in INTEGRALS  # an integral keeps its limits beside it
             movable = "false" if integral else "true"
@@ -449,6 +458,27 @@ class _Parser:
         if name in SPACES:
             width = SPACES[name]
             return (SPACE, f'<mspace width="{width}em"/>', False) if width > 0 else None
+        return _UNKNOWN
+
+    def _greek(self, name: str, st: _Style) -> Atom:
+        char = GREEK[name]
+        if st.kind == "bf":
+            return ORD, f"<mi>{ALPHABETS['bf'].get(char, char)}</mi>", False
+        if name[0].isupper() or st.kind != "it":
+            return ORD, f'<mi mathvariant="normal">{char}</mi>', False
+        return ORD, f"<mi>{char}</mi>", False
+
+    def _ordinary(self, char: str) -> Atom:
+        if char in OPENERS:
+            return OPEN, _mo(char), False
+        if char in CLOSERS:
+            return CLOSE, _mo(char), False
+        if char in "|‖":
+            return ORD, _mo(char), False
+        return ORD, f'<mi mathvariant="normal">{_esc(char)}</mi>', False
+
+    def _structure(self, name: str, st: _Style):
+        """Fractions, roots, fonts, text, accents and braces: commands that take arguments."""
         if name == "\\":
             raise MathError("Line breaks only work in matrices and aligned equations")
         if name in ("frac", "dfrac", "tfrac", "cfrac"):
@@ -490,6 +520,10 @@ class _Parser:
             if name == "overbrace":
                 return ORD, f"<mover>{body}{_mo('⏞', True)}</mover>", True
             return ORD, f"<munder>{body}{_mo('⏟', True)}</munder>", True
+        return _UNKNOWN
+
+    def _other(self, name: str, st: _Style):
+        """Delimiters, environments and the commands that change nothing."""
         if name == "left":
             return INNER, self.left_right(st), False
         if name.rstrip("lr") in BIG_SIZES:
@@ -509,7 +543,7 @@ class _Parser:
             return None
         if name in ("lt", "gt"):
             return REL, _mo("<" if name == "lt" else ">"), False
-        raise MathError(f"Unknown command \\{name}")
+        return _UNKNOWN
 
     def fraction(self, name: str, st: _Style) -> str:
         # In display style the parts keep the full size; inside text they shrink.
