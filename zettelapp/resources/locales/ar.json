@@ -1462,5 +1462,31 @@
   "أُنشئت {n} ملاحظات من الخريطة الذهنية.",
   "أُنشئت {n} ملاحظات من الخريطة الذهنية."
  ],
- "To notes: create a note for every idea without one, linked to its parent": "إلى ملاحظات: إنشاء ملاحظة لكل فكرة بلا ملاحظة، مرتبطة بملاحظتها الأم"
+ "To notes: create a note for every idea without one, linked to its parent": "إلى ملاحظات: إنشاء ملاحظة لكل فكرة بلا ملاحظة، مرتبطة بملاحظتها الأم",
+ "1 device in reach over Wi-Fi": [
+  "لا أجهزة في نطاق Wi-Fi",
+  "جهاز واحد في نطاق Wi-Fi",
+  "جهازان في نطاق Wi-Fi",
+  "{count} أجهزة في نطاق Wi-Fi",
+  "{count} جهازًا في نطاق Wi-Fi",
+  "{count} جهاز في نطاق Wi-Fi"
+ ],
+ "123456789": "123456789",
+ "Devices in reach": "الأجهزة في النطاق",
+ "Forget": "نسيان",
+ "New code": "رمز جديد",
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": "افتح هذا الحوار على الجهازين، على الشبكة نفسها. اعرض الرمز على أحدهما واكتبه على الآخر، فيترابط الجهازان مرة واحدة.",
+ "Pair": "ترابط",
+ "Pair with a device": "الترابط مع جهاز",
+ "Paired devices": "الأجهزة المرتبطة",
+ "Sync &Now over Wi-Fi": "المزامنة &الآن عبر Wi-Fi",
+ "Sync over &Wi-Fi…": "المزامنة عبر &Wi-Fi…",
+ "Sync over Wi-Fi": "المزامنة عبر Wi-Fi",
+ "Sync with paired devices over the local network": "المزامنة مع الأجهزة المرتبطة في الشبكة المحلية",
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": "تمت المزامنة عبر Wi-Fi: صُدّرت {exported} ملاحظات وأُدخل {imported} ({peers} أجهزة في النطاق).",
+ "That device is no longer in reach.": "ذلك الجهاز لم يعد في النطاق.",
+ "The devices in reach are not paired yet.": "الأجهزة في النطاق لم تترابط بعد.",
+ "The other device's code": "رمز الجهاز الآخر",
+ "This device's code": "رمز هذا الجهاز",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "مزامنة Wi-Fi تحتاج Python 3.13 أو أحدث على هذه الآلة."
 }

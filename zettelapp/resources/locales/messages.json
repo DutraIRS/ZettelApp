@@ -2,223 +2,223 @@
  "&About {app}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:550"
+   "zettelapp/ui/main_window.py:563"
   ]
  },
  "&Alarm…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:494"
+   "zettelapp/ui/main_window.py:499"
   ]
  },
  "&Back Up Vault Now": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:403"
+   "zettelapp/ui/main_window.py:408"
   ]
  },
  "&Black (OLED)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:474"
+   "zettelapp/ui/main_window.py:479"
   ]
  },
  "&Copy": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:418"
+   "zettelapp/ui/main_window.py:423"
   ]
  },
  "&Dark": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:473"
+   "zettelapp/ui/main_window.py:478"
   ]
  },
  "&Documentation": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:511"
+   "zettelapp/ui/main_window.py:524"
   ]
  },
  "&Duplicate Note": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:441"
+   "zettelapp/ui/main_window.py:446"
   ]
  },
  "&Edit": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:412"
+   "zettelapp/ui/main_window.py:417"
   ]
  },
  "&Export…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:401"
+   "zettelapp/ui/main_window.py:406"
   ]
  },
  "&File": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:377"
+   "zettelapp/ui/main_window.py:382"
   ]
  },
  "&Find Notes": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:432"
+   "zettelapp/ui/main_window.py:437"
   ]
  },
  "&Flashcard…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:489"
+   "zettelapp/ui/main_window.py:494"
   ]
  },
  "&Full Screen": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:456"
+   "zettelapp/ui/main_window.py:461"
   ]
  },
  "&Help": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:510"
+   "zettelapp/ui/main_window.py:523"
   ]
  },
  "&Image…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:486"
+   "zettelapp/ui/main_window.py:491"
   ]
  },
  "&Import…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:385"
+   "zettelapp/ui/main_window.py:390"
   ]
  },
  "&Insert": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:482"
+   "zettelapp/ui/main_window.py:487"
   ]
  },
  "&Keyboard Shortcuts": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:518"
+   "zettelapp/ui/main_window.py:531"
   ]
  },
  "&Light": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:472"
+   "zettelapp/ui/main_window.py:477"
   ]
  },
  "&Link to Note…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:483"
+   "zettelapp/ui/main_window.py:488"
   ]
  },
  "&Mind Map": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:488"
+   "zettelapp/ui/main_window.py:493"
   ]
  },
  "&Move Note to Trash": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:443"
+   "zettelapp/ui/main_window.py:448"
   ]
  },
  "&New Note": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:378"
+   "zettelapp/ui/main_window.py:383"
   ]
  },
  "&Open Vault…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:380"
+   "zettelapp/ui/main_window.py:385"
   ]
  },
  "&Options…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:508"
+   "zettelapp/ui/main_window.py:521"
   ]
  },
  "&Paste": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:419"
+   "zettelapp/ui/main_window.py:424"
   ]
  },
  "&Quiz on This Note's Neighbourhood": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:500"
+   "zettelapp/ui/main_window.py:505"
   ]
  },
  "&Redo": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:415"
+   "zettelapp/ui/main_window.py:420"
   ]
  },
  "&Sync with Anki": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:502"
+   "zettelapp/ui/main_window.py:507"
   ]
  },
  "&Tag Ontology…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:506"
+   "zettelapp/ui/main_window.py:519"
   ]
  },
  "&Theme": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:468"
+   "zettelapp/ui/main_window.py:473"
   ]
  },
  "&Tools": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:496"
+   "zettelapp/ui/main_window.py:501"
   ]
  },
  "&Undo": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:414"
+   "zettelapp/ui/main_window.py:419"
   ]
  },
  "&View": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:445"
+   "zettelapp/ui/main_window.py:450"
   ]
  },
  "&Web Link…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:484"
+   "zettelapp/ui/main_window.py:489"
   ]
  },
  "&Zotero Reference…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:487"
+   "zettelapp/ui/main_window.py:492"
   ]
  },
  "(from a [[link]] in the text)": {
@@ -315,6 +315,18 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:506"
+  ]
+ },
+ "1 device in reach over Wi-Fi": {
+  "plural": "{count} devices in reach over Wi-Fi",
+  "where": [
+   "zettelapp/ui/wifi_sync.py:275"
+  ]
+ },
+ "123456789": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:344"
   ]
  },
  "2D view": {
@@ -510,7 +522,7 @@
    "zettelapp/ui/activity_page.py:76",
    "zettelapp/ui/activity_page.py:257",
    "zettelapp/ui/dialogs.py:531",
-   "zettelapp/ui/main_window.py:101"
+   "zettelapp/ui/main_window.py:102"
   ]
  },
  "Adaptive ranking": {
@@ -594,7 +606,7 @@
  "Add link": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1243",
+   "zettelapp/ui/main_window.py:1258",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:118"
   ]
  },
@@ -740,7 +752,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:712",
-   "zettelapp/ui/main_window.py:685",
+   "zettelapp/ui/main_window.py:698",
    "zettelapp/ui/note_list.py:76"
   ]
  },
@@ -753,7 +765,7 @@
  "Alarm: {title}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:674"
+   "zettelapp/ui/main_window.py:687"
   ]
  },
  "Alignment": {
@@ -996,13 +1008,13 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:181",
-   "zettelapp/ui/main_window.py:100"
+   "zettelapp/ui/main_window.py:101"
   ]
  },
  "Ask &About This Note…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:501"
+   "zettelapp/ui/main_window.py:506"
   ]
  },
  "Ask a question about your notes, e.g. “How does spaced repetition relate to active recall?”  (Ctrl+Enter to ask)": {
@@ -1082,13 +1094,13 @@
  "Backup": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:875"
+   "zettelapp/ui/main_window.py:890"
   ]
  },
  "Backup saved": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:877"
+   "zettelapp/ui/main_window.py:892"
   ]
  },
  "Backups": {
@@ -1316,7 +1328,7 @@
  "Chec&klist": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:490"
+   "zettelapp/ui/main_window.py:495"
   ]
  },
  "Check": {
@@ -1334,7 +1346,7 @@
  "Check for &Updates": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:529"
+   "zettelapp/ui/main_window.py:542"
   ]
  },
  "Check for updates when ZettelApp starts": {
@@ -1383,13 +1395,13 @@
  "Choose or create an empty folder for the new vault": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:798"
+   "zettelapp/ui/main_window.py:813"
   ]
  },
  "Choose the folder your devices keep synchronised": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:810"
+   "zettelapp/ui/main_window.py:825"
   ]
  },
  "Choose which link types the graph shows": {
@@ -1504,6 +1516,7 @@
    "zettelapp/ui/quest.py:660",
    "zettelapp/ui/title_bar.py:170",
    "zettelapp/ui/update_notice.py:93",
+   "zettelapp/ui/wifi_sync.py:299",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:185",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:250",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:119"
@@ -1775,8 +1788,8 @@
   "plural": null,
   "where": [
    "zettelapp/mobile.py:91",
-   "zettelapp/ui/main_window.py:722",
-   "zettelapp/ui/main_window.py:726"
+   "zettelapp/ui/main_window.py:735",
+   "zettelapp/ui/main_window.py:739"
   ]
  },
  "Could not reach Anki. Make sure Anki is running with the AnkiConnect add-on installed.": {
@@ -1843,7 +1856,7 @@
  "Could not switch MCP on.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1717"
+   "zettelapp/ui/main_window.py:1732"
   ]
  },
  "Could not talk to the system keyring.": {
@@ -1885,7 +1898,7 @@
  "Create vault": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:786"
+   "zettelapp/ui/main_window.py:801"
   ]
  },
  "Create “{title}”?": {
@@ -1947,7 +1960,7 @@
  "Cu&t": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:417"
+   "zettelapp/ui/main_window.py:422"
   ]
  },
  "Current note and linked notes": {
@@ -1965,7 +1978,7 @@
  "D&onate (Ko-fi)…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:539"
+   "zettelapp/ui/main_window.py:552"
   ]
  },
  "Dark": {
@@ -2075,7 +2088,7 @@
  "Delete permanently": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1165"
+   "zettelapp/ui/main_window.py:1180"
   ]
  },
  "Delete permanently…": {
@@ -2160,6 +2173,12 @@
    "zettelapp/app.py:138"
   ]
  },
+ "Devices in reach": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:335"
+  ]
+ },
  "Diffusion": {
   "plural": null,
   "where": [
@@ -2194,7 +2213,7 @@
  "Dismiss": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:685",
+   "zettelapp/ui/main_window.py:698",
    "zettelapp/ui/widgets.py:641",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:242"
   ]
@@ -2208,7 +2227,7 @@
  "Dismissed. The model will learn from this choice.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1320"
+   "zettelapp/ui/main_window.py:1335"
   ]
  },
  "Don't change the linked note": {
@@ -2232,7 +2251,7 @@
  "Donate": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:125"
+   "zettelapp/ui/main_window.py:126"
   ]
  },
  "Donate on Ko-fi": {
@@ -2336,7 +2355,7 @@
  "E&xit": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:410"
+   "zettelapp/ui/main_window.py:415"
   ]
  },
  "Each note takes the colour of its most common tag.": {
@@ -2424,7 +2443,7 @@
  "Empty Trash": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1206",
+   "zettelapp/ui/main_window.py:1221",
    "zettelapp/ui/note_list.py:379"
   ]
  },
@@ -2560,7 +2579,7 @@
  "Export failed": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1427"
+   "zettelapp/ui/main_window.py:1442"
   ]
  },
  "Export mind map": {
@@ -2586,20 +2605,20 @@
  "Export with linked notes…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1338",
+   "zettelapp/ui/main_window.py:1353",
    "zettelapp/ui/note_list.py:705"
   ]
  },
  "Exported {items}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1422"
+   "zettelapp/ui/main_window.py:1437"
   ]
  },
  "Exporting…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1404"
+   "zettelapp/ui/main_window.py:1419"
   ]
  },
  "Export…": {
@@ -2635,7 +2654,7 @@
  "F&ormula…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:493"
+   "zettelapp/ui/main_window.py:498"
   ]
  },
  "F2 renames an idea": {
@@ -2667,7 +2686,7 @@
  "File not found: {path}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:978"
+   "zettelapp/ui/main_window.py:993"
   ]
  },
  "Files": {
@@ -2697,7 +2716,7 @@
  "Find and R&eplace in Note": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:433"
+   "zettelapp/ui/main_window.py:438"
   ]
  },
  "Find in graph": {
@@ -2809,6 +2828,12 @@
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:84",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:90"
+  ]
+ },
+ "Forget": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:358"
   ]
  },
  "Forget dismissed suggestions": {
@@ -2982,7 +3007,7 @@
    "zettelapp/ui/dialogs.py:152",
    "zettelapp/ui/dialogs.py:527",
    "zettelapp/ui/graph_page.py:192",
-   "zettelapp/ui/main_window.py:97",
+   "zettelapp/ui/main_window.py:98",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:113",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:95"
   ]
@@ -3066,13 +3091,13 @@
  "Hide the links panel (Ctrl+Shift+K), or drag to resize it": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:593"
+   "zettelapp/ui/main_window.py:606"
   ]
  },
  "Hide the note list (Ctrl+Shift+L), or drag to resize it": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:589"
+   "zettelapp/ui/main_window.py:602"
   ]
  },
  "Hide the text and read the note, or drag to resize it": {
@@ -3221,43 +3246,43 @@
  "Import": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1433"
+   "zettelapp/ui/main_window.py:1448"
   ]
  },
  "Import a folder of Markdown files": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1445"
+   "zettelapp/ui/main_window.py:1460"
   ]
  },
  "Import a folder of Markdown files, such as an Obsidian vault or a Notion export": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:393"
+   "zettelapp/ui/main_window.py:398"
   ]
  },
  "Import a ZettelApp archive, JSON, Markdown files or an Evernote export": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:385"
+   "zettelapp/ui/main_window.py:390"
   ]
  },
  "Import failed": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1459"
+   "zettelapp/ui/main_window.py:1474"
   ]
  },
  "Import finished": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1484"
+   "zettelapp/ui/main_window.py:1499"
   ]
  },
  "Import Markdown &Folder…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:393"
+   "zettelapp/ui/main_window.py:398"
   ]
  },
  "Import of {name}": {
@@ -3269,7 +3294,7 @@
  "Imported {items}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1473"
+   "zettelapp/ui/main_window.py:1488"
   ]
  },
  "Imports": {
@@ -3312,7 +3337,7 @@
  "Indexing notes for semantic search: {done} of {total}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1539"
+   "zettelapp/ui/main_window.py:1554"
   ]
  },
  "Ink spreads across your note and forms words that aren't yours: “Follow the silver threads. — Z.”": {
@@ -3389,7 +3414,7 @@
   "where": [
    "zettelapp/ui/dialogs.py:528",
    "zettelapp/ui/insights.py:326",
-   "zettelapp/ui/main_window.py:98",
+   "zettelapp/ui/main_window.py:99",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:70",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:97"
   ]
@@ -3577,7 +3602,7 @@
  "Let AI agents use ZettelApp through MCP": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1687"
+   "zettelapp/ui/main_window.py:1702"
   ]
  },
  "Let the title state the idea, like the title of this note. When a note grows a second idea, split it: press **Ctrl+N** for a new note, move the text there and link the two.": {
@@ -3620,7 +3645,7 @@
  "Lin&ks Panel": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:460"
+   "zettelapp/ui/main_window.py:465"
   ]
  },
  "Line": {
@@ -3699,7 +3724,7 @@
  "Link idea to note": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1275"
+   "zettelapp/ui/main_window.py:1290"
   ]
  },
  "Link not inserted": {
@@ -3736,7 +3761,7 @@
  "Link to a Fil&e…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:485"
+   "zettelapp/ui/main_window.py:490"
   ]
  },
  "Link to a file": {
@@ -3759,7 +3784,7 @@
   "where": [
    "zettelapp/ui/dialogs.py:276",
    "zettelapp/ui/dialogs.py:510",
-   "zettelapp/ui/main_window.py:1227"
+   "zettelapp/ui/main_window.py:1242"
   ]
  },
  "Link to note (Ctrl+K)": {
@@ -3855,7 +3880,7 @@
  "Linked. The model will learn from this choice.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1312"
+   "zettelapp/ui/main_window.py:1327"
   ]
  },
  "Links": {
@@ -3917,7 +3942,7 @@
  "Literature note created from Zotero.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1364"
+   "zettelapp/ui/main_window.py:1379"
   ]
  },
  "Local": {
@@ -4014,38 +4039,38 @@
  "MCP is off: AI agents can no longer reach your notes.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1735"
+   "zettelapp/ui/main_window.py:1750"
   ]
  },
  "MCP is on: AI agents connected to ZettelApp can read and add to your notes until you switch it off or close ZettelApp.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1722"
+   "zettelapp/ui/main_window.py:1737"
   ]
  },
  "MCP is on: AI agents connected to ZettelApp can read your notes until you switch it off or close ZettelApp.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1727"
+   "zettelapp/ui/main_window.py:1742"
   ]
  },
  "MCP lets AI agents such as Claude Desktop or Claude Code search and read your notes.\nIt works only while ZettelApp is open and this switch is on. The switch is off\nwhenever ZettelApp starts, and the agent's connection stops when you switch it\noff or close ZettelApp. Set it up in Tools ▸ Options ▸ MCP server.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1697"
+   "zettelapp/ui/main_window.py:1712"
   ]
  },
  "MCP off": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1689",
-   "zettelapp/ui/main_window.py:1719"
+   "zettelapp/ui/main_window.py:1704",
+   "zettelapp/ui/main_window.py:1734"
   ]
  },
  "MCP on": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1719"
+   "zettelapp/ui/main_window.py:1734"
   ]
  },
  "MCP server": {
@@ -4125,7 +4150,7 @@
   "where": [
    "zettelapp/ui/editor.py:197",
    "zettelapp/ui/editor.py:198",
-   "zettelapp/ui/main_window.py:376",
+   "zettelapp/ui/main_window.py:381",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:160",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:125"
   ]
@@ -4294,7 +4319,13 @@
  "New &Vault…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:379"
+   "zettelapp/ui/main_window.py:384"
+  ]
+ },
+ "New code": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:329"
   ]
  },
  "New flashcard": {
@@ -4469,7 +4500,7 @@
  "No notes are tagged #{tag} yet.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1027"
+   "zettelapp/ui/main_window.py:1042"
   ]
  },
  "No notes found": {
@@ -4517,7 +4548,7 @@
  "No strong matches yet. Suggestions improve as your vault grows.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1302"
+   "zettelapp/ui/main_window.py:1317"
   ]
  },
  "No suggestions for this note right now. They improve as you write and link more notes.": {
@@ -4626,13 +4657,13 @@
  "Note &History…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:442"
+   "zettelapp/ui/main_window.py:447"
   ]
  },
  "Note &List": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:459"
+   "zettelapp/ui/main_window.py:464"
   ]
  },
  "Note A": {
@@ -4668,7 +4699,7 @@
  "Note restored.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1138"
+   "zettelapp/ui/main_window.py:1153"
   ]
  },
  "Note text": {
@@ -4693,7 +4724,7 @@
    "zettelapp/ui/insights.py:554",
    "zettelapp/ui/insights.py:514",
    "zettelapp/ui/insights.py:334",
-   "zettelapp/ui/main_window.py:96",
+   "zettelapp/ui/main_window.py:97",
    "zettelapp/ui/note_list.py:288",
    "zettelapp/ui/note_list.py:361",
    "zettelapp/ui/note_list.py:473",
@@ -4937,7 +4968,7 @@
  "Open &Recent": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:383"
+   "zettelapp/ui/main_window.py:388"
   ]
  },
  "Open a note to see its local graph": {
@@ -4991,9 +5022,9 @@
  "Open note": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1327",
-   "zettelapp/ui/main_window.py:678",
-   "zettelapp/ui/main_window.py:685",
+   "zettelapp/ui/main_window.py:1342",
+   "zettelapp/ui/main_window.py:691",
+   "zettelapp/ui/main_window.py:698",
    "zettelapp/ui/side_panel.py:244"
   ]
  },
@@ -5022,11 +5053,17 @@
    "zettelapp/ui/editor.py:242"
   ]
  },
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:313"
+  ]
+ },
  "Open vault": {
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:540",
-   "zettelapp/ui/main_window.py:779"
+   "zettelapp/ui/main_window.py:794"
   ]
  },
  "Option pages": {
@@ -5039,14 +5076,14 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:542",
-   "zettelapp/ui/main_window.py:130",
+   "zettelapp/ui/main_window.py:131",
    "zettelapp/ui/settings_dialog.py:286"
   ]
  },
  "Options (Ctrl+,)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:131"
+   "zettelapp/ui/main_window.py:132"
   ]
  },
  "Organize tags with parent, synonym, and related-concept relationships.": {
@@ -5097,6 +5134,24 @@
    "zettelapp/ui/graph_page.py:251"
   ]
  },
+ "Pair": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:347"
+  ]
+ },
+ "Pair with a device": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:309"
+  ]
+ },
+ "Paired devices": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:354"
+  ]
+ },
  "Parent of": {
   "plural": null,
   "where": [
@@ -5137,14 +5192,14 @@
  "Permanently delete {n} note? This can't be undone.": {
   "plural": "Permanently delete {n} notes? This can't be undone.",
   "where": [
-   "zettelapp/ui/main_window.py:1156",
-   "zettelapp/ui/main_window.py:1207"
+   "zettelapp/ui/main_window.py:1171",
+   "zettelapp/ui/main_window.py:1222"
   ]
  },
  "Permanently delete “{title}”? This can't be undone.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1152"
+   "zettelapp/ui/main_window.py:1167"
   ]
  },
  "Pick the right answer among four.": {
@@ -5317,7 +5372,7 @@
  "Quiz on this neighbourhood": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1333"
+   "zettelapp/ui/main_window.py:1348"
   ]
  },
  "Quiz on this note's neighbourhood": {
@@ -5650,7 +5705,7 @@
  "Report an &Issue": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:536"
+   "zettelapp/ui/main_window.py:549"
   ]
  },
  "Reset learned preferences": {
@@ -5701,7 +5756,7 @@
  "Restored an earlier version.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1098"
+   "zettelapp/ui/main_window.py:1113"
   ]
  },
  "Restored from the trash": {
@@ -5751,7 +5806,7 @@
   "where": [
    "zettelapp/ui/dialogs.py:558",
    "zettelapp/ui/dialogs.py:529",
-   "zettelapp/ui/main_window.py:99",
+   "zettelapp/ui/main_window.py:100",
    "zettelapp/ui/review_page.py:65",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/ReviewScreen.kt:64",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:96"
@@ -5901,7 +5956,7 @@
  "Select &All": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:420"
+   "zettelapp/ui/main_window.py:425"
   ]
  },
  "Select a note in the graph to start a diffusion from.": {
@@ -5939,7 +5994,7 @@
  "Semantic search failed: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1563"
+   "zettelapp/ui/main_window.py:1578"
   ]
  },
  "Semantic similarity (LSA)": {
@@ -6074,7 +6129,7 @@
  "Show in folder": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1495"
+   "zettelapp/ui/main_window.py:1510"
   ]
  },
  "Show in graph": {
@@ -6093,19 +6148,19 @@
  "Show local graph": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1329"
+   "zettelapp/ui/main_window.py:1344"
   ]
  },
  "Show the links panel (Ctrl+Shift+K)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:594"
+   "zettelapp/ui/main_window.py:607"
   ]
  },
  "Show the note list (Ctrl+Shift+L)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:590"
+   "zettelapp/ui/main_window.py:603"
   ]
  },
  "Show the note open in the editor and the notes a few links away. To centre on another note, right-click it and choose Show local graph.": {
@@ -6147,7 +6202,7 @@
  "Show Vault in File &Manager": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:404"
+   "zettelapp/ui/main_window.py:409"
   ]
  },
  "Silhouette score {score} (higher is better, max 1).": {
@@ -6209,7 +6264,7 @@
  "Some items were skipped:": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1485"
+   "zettelapp/ui/main_window.py:1500"
   ]
  },
  "Something went wrong. Your notes are saved automatically, so nothing should be lost.": {
@@ -6311,7 +6366,7 @@
  "Start &Review": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:497"
+   "zettelapp/ui/main_window.py:502"
   ]
  },
  "Start quiz": {
@@ -6404,7 +6459,7 @@
  "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1435"
+   "zettelapp/ui/main_window.py:1450"
   ]
  },
  "Supports": {
@@ -6431,6 +6486,24 @@
    "zettelapp/ui/editor.py:329"
   ]
  },
+ "Sync &Now over Wi-Fi": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/main_window.py:518"
+  ]
+ },
+ "Sync over &Wi-Fi…": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/main_window.py:511"
+  ]
+ },
+ "Sync over Wi-Fi": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:293"
+  ]
+ },
  "Sync the flashcards in the chosen scope to Anki through the AnkiConnect add-on (code 2055492159), or export a deck file. Each card links back to its note with a zettelapp:// link, and syncing again updates cards instead of duplicating them.": {
   "plural": null,
   "where": [
@@ -6446,13 +6519,25 @@
  "Sync with a Synced &Folder…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:505"
+   "zettelapp/ui/main_window.py:510"
+  ]
+ },
+ "Sync with paired devices over the local network": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:304"
+  ]
+ },
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:252"
   ]
  },
  "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:818"
+   "zettelapp/ui/main_window.py:833"
   ]
  },
  "Syncing {len} cards to Anki…": {
@@ -6652,6 +6737,12 @@
    "zettelapp/core/storage.py:2162"
   ]
  },
+ "That device is no longer in reach.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:194"
+  ]
+ },
  "That is the end of the tour. Happy writing!": {
   "plural": null,
   "where": [
@@ -6664,7 +6755,7 @@
    "zettelapp/core/storage.py:943",
    "zettelapp/core/storage.py:1960",
    "zettelapp/mobile.py:207",
-   "zettelapp/ui/main_window.py:1002",
+   "zettelapp/ui/main_window.py:1017",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:187"
   ]
  },
@@ -6745,6 +6836,12 @@
   "plural": null,
   "where": [
    "zettelapp/core/storage.py:1250"
+  ]
+ },
+ "The devices in reach are not paired yet.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:233"
   ]
  },
  "The door swings open onto a spiral stair. At the top shines the Tower of Insight.": {
@@ -6858,7 +6955,7 @@
  "The language model is ready.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1559"
+   "zettelapp/ui/main_window.py:1574"
   ]
  },
  "the largest holds {share} of notes": {
@@ -6949,6 +7046,12 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:148"
+  ]
+ },
+ "The other device's code": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:342"
   ]
  },
  "The other types are {types}. The side panel on the right lists each link with its type, and the note at the other end shows it under **Backlinks**, read the other way round.": {
@@ -7189,6 +7292,12 @@
    "zettelapp/ui/editor.py:956"
   ]
  },
+ "This device's code": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:320"
+  ]
+ },
  "This export was made by a newer version of ZettelApp.": {
   "plural": null,
   "where": [
@@ -7276,7 +7385,7 @@
  "Time for this note.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:675"
+   "zettelapp/ui/main_window.py:688"
   ]
  },
  "Tip at the start": {
@@ -7355,7 +7464,7 @@
  "Toggle &Preview": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:455"
+   "zettelapp/ui/main_window.py:460"
   ]
  },
  "Toggle edit / preview": {
@@ -7461,7 +7570,7 @@
  "Undo": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1125",
+   "zettelapp/ui/main_window.py:1140",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:269"
   ]
  },
@@ -7549,8 +7658,8 @@
    "zettelapp/ui/ask_page.py:77",
    "zettelapp/ui/ask_page.py:415",
    "zettelapp/ui/editor.py:212",
-   "zettelapp/ui/main_window.py:673",
-   "zettelapp/ui/main_window.py:958",
+   "zettelapp/ui/main_window.py:686",
+   "zettelapp/ui/main_window.py:973",
    "zettelapp/ui/settings_dialog.py:218",
    "zettelapp/ui/settings_dialog.py:892",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:195",
@@ -7566,7 +7675,7 @@
  "Use &System Setting": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:471"
+   "zettelapp/ui/main_window.py:476"
   ]
  },
  "Use an http(s), mailto or zotero:// item link as the source link.": {
@@ -7750,6 +7859,13 @@
    "zettelapp/ui/activity_page.py:273"
   ]
  },
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:135",
+   "zettelapp/ui/wifi_sync.py:298"
+  ]
+ },
  "With no time of day, the alarm goes off at {time}.": {
   "plural": null,
   "where": [
@@ -7778,7 +7894,7 @@
  "Write a little more to get suggestions.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1300"
+   "zettelapp/ui/main_window.py:1315"
   ]
  },
  "Write a question on a line that starts with {q} and the answer on the next line, starting with {a}, like this:": {
@@ -7923,7 +8039,7 @@
  "ZettelApp &Website": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:522"
+   "zettelapp/ui/main_window.py:535"
   ]
  },
  "ZettelApp archive": {
@@ -7947,13 +8063,13 @@
  "ZettelApp is free. Donate on Ko-fi to support it": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:127"
+   "zettelapp/ui/main_window.py:128"
   ]
  },
  "ZettelApp is free; donations help the roadmap happen sooner": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:539"
+   "zettelapp/ui/main_window.py:552"
   ]
  },
  "ZettelApp only connects to AnkiConnect on this computer (127.0.0.1).": {
@@ -8080,7 +8196,7 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:787"
+   "zettelapp/ui/main_window.py:802"
   ]
  },
  "{i} of {n}": {
@@ -8098,7 +8214,7 @@
  "{name} is no longer in that folder.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:975"
+   "zettelapp/ui/main_window.py:990"
   ]
  },
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": {
@@ -8129,7 +8245,7 @@
  "{n} change to approve": {
   "plural": "{n} changes to approve",
   "where": [
-   "zettelapp/ui/main_window.py:919"
+   "zettelapp/ui/main_window.py:934"
   ]
  },
  "{n} cluster by average-linkage hierarchical clustering of LSA embeddings.": {
@@ -8159,8 +8275,8 @@
  "{n} flashcard": {
   "plural": "{n} flashcards",
   "where": [
-   "zettelapp/ui/main_window.py:1470",
-   "zettelapp/ui/main_window.py:1420",
+   "zettelapp/ui/main_window.py:1485",
+   "zettelapp/ui/main_window.py:1435",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:305",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:246"
   ]
@@ -8180,7 +8296,7 @@
  "{n} image": {
   "plural": "{n} images",
   "where": [
-   "zettelapp/ui/main_window.py:1471"
+   "zettelapp/ui/main_window.py:1486"
   ]
  },
  "{n} in Trash": {
@@ -8206,9 +8322,9 @@
   "where": [
    "zettelapp/ui/graph_page.py:1013",
    "zettelapp/ui/insights.py:89",
-   "zettelapp/ui/main_window.py:1469",
-   "zettelapp/ui/main_window.py:1416",
-   "zettelapp/ui/main_window.py:1066",
+   "zettelapp/ui/main_window.py:1484",
+   "zettelapp/ui/main_window.py:1431",
+   "zettelapp/ui/main_window.py:1081",
    "zettelapp/ui/note_list.py:72",
    "zettelapp/ui/note_list.py:194",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:116",
@@ -8248,9 +8364,9 @@
    "zettelapp/ui/ask_page.py:163",
    "zettelapp/ui/graph_page.py:1012",
    "zettelapp/ui/insights.py:87",
-   "zettelapp/ui/main_window.py:1468",
-   "zettelapp/ui/main_window.py:1415",
-   "zettelapp/ui/main_window.py:1064",
+   "zettelapp/ui/main_window.py:1483",
+   "zettelapp/ui/main_window.py:1430",
+   "zettelapp/ui/main_window.py:1079",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:116",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:115"
   ]
@@ -8264,7 +8380,7 @@
  "{n} note duplicated.": {
   "plural": "{n} notes duplicated.",
   "where": [
-   "zettelapp/ui/main_window.py:1196"
+   "zettelapp/ui/main_window.py:1211"
   ]
  },
  "{n} note in this group": {
@@ -8276,13 +8392,13 @@
  "{n} note moved to the Trash.": {
   "plural": "{n} notes moved to the Trash.",
   "where": [
-   "zettelapp/ui/main_window.py:1121"
+   "zettelapp/ui/main_window.py:1136"
   ]
  },
  "{n} note restored.": {
   "plural": "{n} notes restored.",
   "where": [
-   "zettelapp/ui/main_window.py:1140"
+   "zettelapp/ui/main_window.py:1155"
   ]
  },
  "{n} note will be deleted for good. This can't be undone.": {
@@ -8312,7 +8428,7 @@
  "{n} replaced an edit made here: see Activity ▸ Conflicts.": {
   "plural": "{n} replaced edits made here: see Activity ▸ Conflicts.",
   "where": [
-   "zettelapp/ui/main_window.py:823"
+   "zettelapp/ui/main_window.py:838"
   ]
  },
  "{n} step": {
@@ -8324,7 +8440,7 @@
  "{n} unchanged note was skipped.": {
   "plural": "{n} unchanged notes were skipped.",
   "where": [
-   "zettelapp/ui/main_window.py:1475"
+   "zettelapp/ui/main_window.py:1490"
   ]
  },
  "{percent}% likely": {
@@ -8403,7 +8519,7 @@
   "plural": null,
   "where": [
    "zettelapp/mobile.py:265",
-   "zettelapp/ui/main_window.py:1186"
+   "zettelapp/ui/main_window.py:1201"
   ]
  },
  "“Name that note” needs at least two notes with a title and some text.": {
@@ -8433,7 +8549,7 @@
  "“{title}” moved to the Trash.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/main_window.py:1119"
+   "zettelapp/ui/main_window.py:1134"
   ]
  },
  "“{title}” will be deleted for good. This can't be undone.": {

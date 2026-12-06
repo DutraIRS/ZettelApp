@@ -1306,5 +1306,27 @@
   "{n} nota creata dalla mappa mentale.",
   "{n} note create dalla mappa mentale."
  ],
- "To notes: create a note for every idea without one, linked to its parent": "In note: crea una nota per ogni idea senza nota, collegata alla nota padre"
+ "To notes: create a note for every idea without one, linked to its parent": "In note: crea una nota per ogni idea senza nota, collegata alla nota padre",
+ "1 device in reach over Wi-Fi": [
+  "1 dispositivo nel raggio Wi-Fi",
+  "{count} dispositivi nel raggio Wi-Fi"
+ ],
+ "123456789": "123456789",
+ "Devices in reach": "Dispositivi nel raggio",
+ "Forget": "Dimentica",
+ "New code": "Nuovo codice",
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": "Apri questa finestra su entrambi i dispositivi, sulla stessa rete. Mostra il codice su uno, digita lo sull'altro, e i due dispositivi si abbinano una volta.",
+ "Pair": "Abbina",
+ "Pair with a device": "Abbina con un dispositivo",
+ "Paired devices": "Dispositivi abbinati",
+ "Sync &Now over Wi-Fi": "Sincronizza &ora via Wi-Fi",
+ "Sync over &Wi-Fi…": "Sincronizza via &Wi-Fi…",
+ "Sync over Wi-Fi": "Sincronizza via Wi-Fi",
+ "Sync with paired devices over the local network": "Sincronizza con i dispositivi abbinati nella rete locale",
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": "Sincronizzato via Wi-Fi: {exported} note esportate, {imported} note importate ({peers} dispositivi nel raggio).",
+ "That device is no longer in reach.": "Quel dispositivo non è più nel raggio.",
+ "The devices in reach are not paired yet.": "I dispositivi nel raggio non sono ancora abbinati.",
+ "The other device's code": "Codice dell'altro dispositivo",
+ "This device's code": "Codice di questo dispositivo",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "La sincronizzazione Wi-Fi richiede Python 3.13 o più recente su questa macchina."
 }

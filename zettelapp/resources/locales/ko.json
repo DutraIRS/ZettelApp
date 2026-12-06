@@ -1267,5 +1267,26 @@
  "{n} note created from the mind map.": [
   "마인드맵에서 노트 {n}개를 만들었습니다."
  ],
- "To notes: create a note for every idea without one, linked to its parent": "노트로 만들기: 노트 없는 아이디어마다 노트를 만들고 부모 노트와 연결합니다"
+ "To notes: create a note for every idea without one, linked to its parent": "노트로 만들기: 노트 없는 아이디어마다 노트를 만들고 부모 노트와 연결합니다",
+ "1 device in reach over Wi-Fi": [
+  "Wi-Fi 범위 안의 기기 {count}대"
+ ],
+ "123456789": "123456789",
+ "Devices in reach": "범위 안의 기기",
+ "Forget": "잊기",
+ "New code": "새 코드",
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": "같은 네트워크에서 양쪽 기기로 이 대화상자를 여세요. 한쪽에서 코드를 보여 주고 다른 쪽에서 입력하면 두 기기가 한 번 페어가 됩니다.",
+ "Pair": "페어",
+ "Pair with a device": "기기와 페어 맺기",
+ "Paired devices": "페어된 기기",
+ "Sync &Now over Wi-Fi": "지금 Wi-Fi로 동기화(&N)",
+ "Sync over &Wi-Fi…": "Wi-Fi로 동기화(&W)…",
+ "Sync over Wi-Fi": "Wi-Fi로 동기화",
+ "Sync with paired devices over the local network": "로컬 네트워크의 페어된 기기와 동기화",
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": "Wi-Fi로 동기화했습니다: 노트 {exported}개 내보냄, {imported}개 가져옴(범위 안의 기기 {peers}대).",
+ "That device is no longer in reach.": "그 기기는 더 이상 범위 안에 없습니다.",
+ "The devices in reach are not paired yet.": "범위 안의 기기가 아직 페어되지 않았습니다.",
+ "The other device's code": "다른 기기의 코드",
+ "This device's code": "이 기기의 코드",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "이 머신의 Wi-Fi 동기화에는 Python 3.13 이상이 필요합니다."
 }

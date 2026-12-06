@@ -76,6 +76,7 @@ from zettelapp.ui.insights import InsightsPage
 from zettelapp.ui.note_list import NoteListPanel
 from zettelapp.ui.quest import Quest
 from zettelapp.ui.review_page import ReviewPage
+from zettelapp.ui.wifi_sync import WifiSync, WifiSyncDialog
 from zettelapp.ui.settings_dialog import OptionsDialog
 from zettelapp.ui.side_panel import SidePanel
 from zettelapp.ui.update_notice import UpdateNotice
@@ -284,6 +285,7 @@ class MainWindow(QMainWindow):
         self.quest = Quest(self)
         self.title_bar: title_bar.TitleBar | None = None  # Windows: the window's own top row
         self._frame: title_bar.WindowFrame | None = None
+        self.wifi = WifiSync(self)
         self._build_menus()
         self.status_vault = label("", "caption")
         self.status_counts = label("", "caption")
@@ -293,6 +295,8 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self._build_mcp_switch())
         self.statusBar().addPermanentWidget(self.status_counts)
         self.statusBar().addPermanentWidget(self.status_vault)
+        self.status_wifi = label("", "caption")
+        self.statusBar().addPermanentWidget(self.status_wifi)
         self._restore_window()
         self.show_page(0)
 
@@ -318,6 +322,7 @@ class MainWindow(QMainWindow):
         self.list.duplicateRequested.connect(self.duplicate_notes)
         self.list.emptyTrashRequested.connect(self.empty_trash)
         self.editor.saved.connect(lambda _id: self.refresh_timer.start())
+        self.editor.saved.connect(lambda _id: self.wifi.note_saved())
         self.editor.contentChanged.connect(self.suggest_timer.start)
         self.editor.openNote.connect(self.open_note)
         self.editor.newNoteRequested.connect(self.new_note)
@@ -503,6 +508,14 @@ class MainWindow(QMainWindow):
             t, "&Sync with Anki", lambda: (self.show_page(3), self.review.sync_anki()), None, "sync"
         )
         self._action(t, "Sync with a Synced &Folder…", self.sync_folder_dialog, None, "sync")
+        self._action(
+            t,
+            "Sync over &Wi-Fi…",
+            lambda: run_dialog(WifiSyncDialog(self, self.wifi)),
+            None,
+            "sync",
+        )
+        self._action(t, "Sync &Now over Wi-Fi", self.wifi.round, None, "sync")
         self._action(t, "&Tag Ontology…", self.open_tag_ontology, None, "tag")
         t.addSeparator()
         self._action(t, "&Options…", lambda: self.open_options(), "Ctrl+,", "settings")
@@ -730,6 +743,7 @@ class MainWindow(QMainWindow):
         vault.listeners.append(self._vault_changed)
         self.semantic_timer.start()
         self.quest.attach(vault)
+        self.wifi.attach(vault)
         self._data_version = self._read_data_version()
         self._maybe_backup()
         try:
@@ -761,6 +775,7 @@ class MainWindow(QMainWindow):
     def close_vault(self) -> None:
         if self.vault is None:
             return
+        self.wifi.detach()
         self.editor.flush()
         self.editor.load(None)
         self.semantic_timer.stop()
@@ -1737,6 +1752,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self.mcp_toggle.setChecked(False)  # agents lose access the moment the app closes
+        self.wifi.shutdown()
         self.editor.flush()
         store = settings.store()
         store.setValue("window/geometry", self.saveGeometry())

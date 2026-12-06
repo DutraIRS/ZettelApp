@@ -1326,5 +1326,27 @@
   "{n} Notiz aus der Mindmap erstellt.",
   "{n} Notizen aus der Mindmap erstellt."
  ],
- "To notes: create a note for every idea without one, linked to its parent": "Zu Notizen: für jede Idee ohne Notiz eine Notiz erstellen, mit der jeweils übergeordneten verknüpft"
+ "To notes: create a note for every idea without one, linked to its parent": "Zu Notizen: für jede Idee ohne Notiz eine Notiz erstellen, mit der jeweils übergeordneten verknüpft",
+ "1 device in reach over Wi-Fi": [
+  "1 Gerät im WLAN in Reichweite",
+  "{count} Geräte im WLAN in Reichweite"
+ ],
+ "123456789": "123456789",
+ "Devices in reach": "Geräte in Reichweite",
+ "Forget": "Vergessen",
+ "New code": "Neuer Code",
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": "Öffnen Sie diesen Dialog auf beiden Geräten im selben Netzwerk. Zeigen Sie auf einem den Code, tippen Sie ihn auf dem anderen ein, und die beiden Geräte werden einmal gekoppelt.",
+ "Pair": "Koppeln",
+ "Pair with a device": "Mit einem Gerät koppeln",
+ "Paired devices": "Gekoppelte Geräte",
+ "Sync &Now over Wi-Fi": "&Jetzt über WLAN synchronisieren",
+ "Sync over &Wi-Fi…": "Über &WLAN synchronisieren…",
+ "Sync over Wi-Fi": "Über WLAN synchronisieren",
+ "Sync with paired devices over the local network": "Mit gekoppelten Geräten im lokalen Netzwerk synchronisieren",
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": "Über WLAN synchronisiert: {exported} Notizen exportiert, {imported} Notizen übernommen ({peers} Geräte in Reichweite).",
+ "That device is no longer in reach.": "Dieses Gerät ist nicht mehr in Reichweite.",
+ "The devices in reach are not paired yet.": "Die Geräte in Reichweite sind noch nicht gekoppelt.",
+ "The other device's code": "Code des anderen Geräts",
+ "This device's code": "Code dieses Geräts",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "Die Wi-Fi-Synchronisierung braucht Python 3.13 oder neuer auf diesem Rechner."
 }

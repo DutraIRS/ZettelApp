@@ -1267,5 +1267,26 @@
  "{n} note created from the mind map.": [
   "已从思维导图创建 {n} 条笔记。"
  ],
- "To notes: create a note for every idea without one, linked to its parent": "转为笔记：为每个没有笔记的想法创建笔记，并链接到其父笔记"
+ "To notes: create a note for every idea without one, linked to its parent": "转为笔记：为每个没有笔记的想法创建笔记，并链接到其父笔记",
+ "1 device in reach over Wi-Fi": [
+  "Wi-Fi 范围内有 {count} 台设备"
+ ],
+ "123456789": "123456789",
+ "Devices in reach": "范围内的设备",
+ "Forget": "忘记",
+ "New code": "新代码",
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": "在同一网络的两台设备上打开此对话框。在一边显示代码,在另一边输入,两台设备即完成一次配对。",
+ "Pair": "配对",
+ "Pair with a device": "与设备配对",
+ "Paired devices": "已配对的设备",
+ "Sync &Now over Wi-Fi": "立即通过 Wi-Fi 同步(&N)",
+ "Sync over &Wi-Fi…": "通过 Wi-Fi 同步(&W)…",
+ "Sync over Wi-Fi": "通过 Wi-Fi 同步",
+ "Sync with paired devices over the local network": "与本地网络中已配对的设备同步",
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": "已通过 Wi-Fi 同步:导出 {exported} 条笔记,导入 {imported} 条(范围内设备 {peers} 台)。",
+ "That device is no longer in reach.": "该设备已不在范围内。",
+ "The devices in reach are not paired yet.": "范围内的设备尚未配对。",
+ "The other device's code": "另一台设备的代码",
+ "This device's code": "本设备的代码",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "此机器的 Wi-Fi 同步需要 Python 3.13 或更新版本。"
 }

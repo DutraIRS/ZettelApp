@@ -302,12 +302,13 @@ class SyncServer:
     this class a snapshot, so no settings store is read from the server thread.
     """
 
-    def __init__(self, mirror: Path, vault_id: str, device: str, key_for):
+    def __init__(self, mirror: Path, vault_id: str, device: str, key_for, on_pair=None):
         self.mirror = mirror
         self.ref = vault_ref(vault_id)
         self.device = device
         self.own_log = _log_name(vault_id, device)
         self._key_for = key_for
+        self._on_pair = on_pair  # a pairing handshake finished: the UI records the peer
         self._stop = threading.Event()
         self._socket: socket.socket | None = None
         self.port = 0
@@ -365,7 +366,15 @@ class SyncServer:
                 if first.get("pair") == "hello":  # a pairing attempt through the shown code
                     if first.get("protocol") != PROTOCOL:
                         raise WifiSyncError("the peer speaks another protocol version")
+                    peer = str(first.get("device", ""))[:128]
+                    if not peer or peer == self.device:
+                        raise WifiSyncError("the pairing device gave no device id")
                     _json_line(wf, {"pair": "ok", "device": self.device})
+                    if self._on_pair is not None:
+                        try:
+                            self._on_pair(peer)
+                        except Exception:  # noqa: BLE001 - the UI records it; never crash here
+                            pass
                     return
                 _run_exchange(
                     rf,

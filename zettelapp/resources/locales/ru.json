@@ -1345,5 +1345,28 @@
   "Создано заметок из ментальной карты: {n}.",
   "Создано заметок из ментальной карты: {n}."
  ],
- "To notes: create a note for every idea without one, linked to its parent": "В заметки: создать заметку для каждой идеи без заметки и связать её с родительской"
+ "To notes: create a note for every idea without one, linked to its parent": "В заметки: создать заметку для каждой идеи без заметки и связать её с родительской",
+ "1 device in reach over Wi-Fi": [
+  "1 устройство в зоне действия по Wi-Fi",
+  "{count} устройства в зоне действия по Wi-Fi",
+  "{count} устройств в зоне действия по Wi-Fi"
+ ],
+ "123456789": "123456789",
+ "Devices in reach": "Устройства в зоне действия",
+ "Forget": "Забыть",
+ "New code": "Новый код",
+ "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": "Откройте этот диалог на обоих устройствах в одной сети. Покажите код на одном, введите его на другом — и устройства свяжутся один раз.",
+ "Pair": "Связать",
+ "Pair with a device": "Связать с устройством",
+ "Paired devices": "Связанные устройства",
+ "Sync &Now over Wi-Fi": "Синхронизировать &сейчас по Wi-Fi",
+ "Sync over &Wi-Fi…": "Синхронизировать по &Wi-Fi…",
+ "Sync over Wi-Fi": "Синхронизировать по Wi-Fi",
+ "Sync with paired devices over the local network": "Синхронизироваться со связанными устройствами по локальной сети",
+ "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": "Синхронизировано по Wi-Fi: {exported} заметок отправлено, {imported} получено ({peers} устройств в зоне действия).",
+ "That device is no longer in reach.": "Это устройство больше не в зоне действия.",
+ "The devices in reach are not paired yet.": "Устройства в зоне действия ещё не связаны.",
+ "The other device's code": "Код другого устройства",
+ "This device's code": "Код этого устройства",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "Синхронизации по Wi-Fi нужен Python 3.13 или новее на этой машине."
 }
