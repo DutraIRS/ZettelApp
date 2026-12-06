@@ -20,6 +20,27 @@ from zettelapp.ui.widgets import run_dialog
 from zettelapp.ui.workers import run_task
 
 
+def _preset_export_dialog(dialog: ExportDialog, fmt: str | None, fixed_notes: bool) -> None:
+    """Pick *fmt* in the export dialog, and lock its scope when the notes are already chosen."""
+    if fmt:
+        for button in dialog.group.buttons():
+            if button.property("fmt") == fmt:
+                button.setChecked(True)
+    if fixed_notes:
+        dialog.scope.setEnabled(False)
+
+
+def _export_summary(result) -> str:
+    """The notice after an export: “Exported 3 notes, 2 links, 1 flashcard”."""
+    items = [
+        n_("{n} note", "{n} notes", result.notes).format(n=result.notes),
+        n_("{n} link", "{n} links", result.links).format(n=result.links),
+    ]
+    if result.cards:
+        items.append(n_("{n} flashcard", "{n} flashcards", result.cards).format(n=result.cards))
+    return _("Exported {items}").format(items=", ".join(items))
+
+
 class TransferMixin:
     """The export scope, export and import. A part of MainWindow."""
 
@@ -46,12 +67,7 @@ class TransferMixin:
             self,
             initial_scope=scope if self.current_note_id() or scope != "subgraph" else "all",
         )
-        if fmt:
-            for button in dialog.group.buttons():
-                if button.property("fmt") == fmt:
-                    button.setChecked(True)
-        if preset:
-            dialog.scope.setEnabled(False)
+        _preset_export_dialog(dialog, fmt, bool(preset))
         if not run_dialog(dialog):
             return
         dest = dialog.destination()
@@ -69,15 +85,7 @@ class TransferMixin:
                 reader.close()
 
         def done(result) -> None:
-            items = [
-                n_("{n} note", "{n} notes", result.notes).format(n=result.notes),
-                n_("{n} link", "{n} links", result.links).format(n=result.links),
-            ]
-            if result.cards:
-                items.append(
-                    n_("{n} flashcard", "{n} flashcards", result.cards).format(n=result.cards)
-                )
-            self.notify_file(result.path, _("Exported {items}").format(items=", ".join(items)))
+            self.notify_file(result.path, _export_summary(result))
 
         run_task(
             work,

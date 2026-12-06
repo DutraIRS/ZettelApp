@@ -79,12 +79,3 @@ the *Translations* item above.
   APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).
   The website's Google Play button is ready but kept out of the site: once the listing is live,
   set `GOOGLE_PLAY_LISTED` in `tools/website.py` and rebuild the site.
-
-## Code structure
-
-Larger refactors from the 24 November 2026 review, recorded here instead of being rushed. Each
-step lands separately with the test suite green and no change in behaviour.
-
-- [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 11, today's worst. 1 functions are over 10; all at 11: `window.transfer.export_dialog`.
-  Split them, then lower the limit step by step towards 10.

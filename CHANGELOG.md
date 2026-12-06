@@ -141,6 +141,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Changed
 
+- **For contributors: no function is more complex than 10** (ruff's C901, checked in CI). The
+  functions that were over it are split into named steps, each shown to behave as before.
 - **The tag ontology opens on its graph**: the whole ontology at a glance, with the List tab
   beside it for removing relationships (*Remove selected* shows with the list only).
 - **The Snap Store's badge** on the website's Download section (in each language Snapcraft offers)

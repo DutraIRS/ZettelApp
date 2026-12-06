@@ -2636,7 +2636,7 @@
  "Export failed": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:85"
+   "zettelapp/ui/window/transfer.py:93"
   ]
  },
  "Export mind map": {
@@ -2669,13 +2669,13 @@
  "Exported {items}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:80"
+   "zettelapp/ui/window/transfer.py:41"
   ]
  },
  "Exporting…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:62"
+   "zettelapp/ui/window/transfer.py:78"
   ]
  },
  "Export…": {
@@ -3314,13 +3314,13 @@
  "Import": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:91"
+   "zettelapp/ui/window/transfer.py:99"
   ]
  },
  "Import a folder of Markdown files": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:104"
+   "zettelapp/ui/window/transfer.py:112"
   ]
  },
  "Import a folder of Markdown files, such as an Obsidian vault or a Notion export": {
@@ -3338,13 +3338,13 @@
  "Import failed": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:118"
+   "zettelapp/ui/window/transfer.py:126"
   ]
  },
  "Import finished": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:143"
+   "zettelapp/ui/window/transfer.py:151"
   ]
  },
  "Import Markdown &Folder…": {
@@ -3363,7 +3363,7 @@
  "Imported {items}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:132"
+   "zettelapp/ui/window/transfer.py:140"
   ]
  },
  "Imports": {
@@ -6323,7 +6323,7 @@
  "Show in folder": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:154"
+   "zettelapp/ui/window/transfer.py:162"
   ]
  },
  "Show in graph": {
@@ -6458,7 +6458,7 @@
  "Some items were skipped:": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:144"
+   "zettelapp/ui/window/transfer.py:152"
   ]
  },
  "Something went wrong. Your notes are saved automatically, so nothing should be lost.": {
@@ -6659,7 +6659,7 @@
  "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/window/transfer.py:93"
+   "zettelapp/ui/window/transfer.py:101"
   ]
  },
  "Supports": {
@@ -8529,8 +8529,8 @@
  "{n} flashcard": {
   "plural": "{n} flashcards",
   "where": [
-   "zettelapp/ui/window/transfer.py:129",
-   "zettelapp/ui/window/transfer.py:78",
+   "zettelapp/ui/window/transfer.py:40",
+   "zettelapp/ui/window/transfer.py:137",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:307",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:260"
   ]
@@ -8550,7 +8550,7 @@
  "{n} image": {
   "plural": "{n} images",
   "where": [
-   "zettelapp/ui/window/transfer.py:130"
+   "zettelapp/ui/window/transfer.py:138"
   ]
  },
  "{n} in Trash": {
@@ -8579,8 +8579,8 @@
    "zettelapp/ui/main_window.py:787",
    "zettelapp/ui/note_list.py:72",
    "zettelapp/ui/note_list.py:194",
-   "zettelapp/ui/window/transfer.py:128",
-   "zettelapp/ui/window/transfer.py:74",
+   "zettelapp/ui/window/transfer.py:37",
+   "zettelapp/ui/window/transfer.py:136",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:116",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:188",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:306",
@@ -8619,8 +8619,8 @@
    "zettelapp/ui/graph_page.py:1036",
    "zettelapp/ui/insights.py:87",
    "zettelapp/ui/main_window.py:785",
-   "zettelapp/ui/window/transfer.py:127",
-   "zettelapp/ui/window/transfer.py:73",
+   "zettelapp/ui/window/transfer.py:36",
+   "zettelapp/ui/window/transfer.py:135",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:116",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:116"
   ]
@@ -8695,7 +8695,7 @@
  "{n} unchanged note was skipped.": {
   "plural": "{n} unchanged notes were skipped.",
   "where": [
-   "zettelapp/ui/window/transfer.py:134"
+   "zettelapp/ui/window/transfer.py:142"
   ]
  },
  "{percent}% likely": {
