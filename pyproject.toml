@@ -86,8 +86,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (the MathML parser's environment); lowered as functions are split.
-max-complexity = 16
+# Today's worst (mathml's _structure, app.main, ...); lowered as functions are split.
+max-complexity = 14
 
 [tool.coverage.run]
 branch = true

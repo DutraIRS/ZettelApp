@@ -578,6 +578,19 @@ class _Parser:
         if name not in MATRICES:
             raise MathError(f"Unknown environment {name}")
         left, right = MATRICES[name]
+        aligns = self._column_aligns(name)
+        display = st.display and name in DISPLAYED
+        rows = self._environment_rows(name, replace(st, display=display))
+        if len(rows) > 1 and rows[-1] == [EMPTY]:
+            rows.pop()  # a trailing \\
+        lines = [_table_row(name, aligns, cells) for cells in rows]
+        table = f'<mtable displaystyle="{str(display).lower()}">' + "".join(lines) + "</mtable>"
+        if left or right:
+            return INNER, f"<mrow>{_fence(left)}{table}{_fence(right)}</mrow>", False
+        return ORD, table, False
+
+    def _column_aligns(self, name: str) -> list[str]:
+        """How the environment's columns are aligned: an array's from its spec, if it has one."""
         aligns = ["c"]
         if name == "array":
             self.skip_space()
@@ -587,8 +600,10 @@ class _Parser:
             aligns = ["l"]
         elif name in PAIRED:
             aligns = ["r", "l"]
-        display = st.display and name in DISPLAYED
-        cell_style = replace(st, display=display)
+        return aligns
+
+    def _environment_rows(self, name: str, cell_style: _Style) -> list[list[str]]:
+        """The cells of each row, up to and including the end of the environment."""
         rows: list[list[str]] = [[]]
         while True:
             column = len(rows[-1])
@@ -605,27 +620,23 @@ class _Parser:
                 self.next()
                 if self.raw_group() != name:
                     raise MathError("Mismatched \\end")
-                break
+                return rows
             else:
                 raise MathError("Missing \\end{" + name + "}")
-        if len(rows) > 1 and rows[-1] == [EMPTY]:
-            rows.pop()  # a trailing \\
-        lines = []
-        for cells in rows:
-            tds = []
-            for c, cell in enumerate(cells):
-                last = len(aligns) - 1  # an array's columns past its spec take the last one
-                align = aligns[min(c, last)] if name == "array" else aligns[c % len(aligns)]
-                style = {"l": "text-align:left", "r": "text-align:right", "c": ""}[align]
-                if name in PAIRED:  # the two halves of a pair meet at the = sign
-                    style += ";padding-right:0" if align == "r" else ";padding-left:0"
-                attr = f' style="{style.lstrip(";")}"' if style else ""
-                tds.append(f"<mtd{attr}>{cell}</mtd>")
-            lines.append("<mtr>" + "".join(tds) + "</mtr>")
-        table = f'<mtable displaystyle="{str(display).lower()}">' + "".join(lines) + "</mtable>"
-        if left or right:
-            return INNER, f"<mrow>{_fence(left)}{table}{_fence(right)}</mrow>", False
-        return ORD, table, False
+
+
+def _table_row(name: str, aligns: list[str], cells: list[str]) -> str:
+    """One row of an environment's table, each cell aligned as its column is."""
+    tds = []
+    for c, cell in enumerate(cells):
+        last = len(aligns) - 1  # an array's columns past its spec take the last one
+        align = aligns[min(c, last)] if name == "array" else aligns[c % len(aligns)]
+        style = {"l": "text-align:left", "r": "text-align:right", "c": ""}[align]
+        if name in PAIRED:  # the two halves of a pair meet at the = sign
+            style += ";padding-right:0" if align == "r" else ";padding-left:0"
+        attr = f' style="{style.lstrip(";")}"' if style else ""
+        tds.append(f"<mtd{attr}>{cell}</mtd>")
+    return "<mtr>" + "".join(tds) + "</mtr>"
 
 
 def to_mathml(latex: str, display: bool = False) -> str | None:
