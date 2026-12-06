@@ -236,9 +236,20 @@ def _import_data(
 ) -> ImportResult:
     result = result or ImportResult()
     asset_map = asset_map or {}
+    _import_link_types(vault, data.get("link_types") or [])
+    id_map, pending = _create_imported_notes(vault, data.get("notes") or [], result)
+    for note, raw in pending:
+        _fill_imported_note(vault, note, raw, id_map, asset_map)
+        result.notes += 1
+    _import_links(vault, data.get("links") or [], id_map, result)
+    _import_cards(vault, data.get("flashcards") or [], id_map, asset_map, result)
+    _import_tag_relationships(vault, data.get("tag_relationships") or [], result)
+    return result
 
+
+def _import_link_types(vault: Vault, raw_types: list) -> None:
     existing_types = vault.link_type_map()
-    for raw in data.get("link_types") or []:
+    for raw in raw_types:
         if not isinstance(raw, dict) or not isinstance(raw.get("id"), str):
             continue
         existing = existing_types.get(raw["id"])
@@ -262,10 +273,17 @@ def _import_data(
         )
         existing_types[imported.id] = imported
 
-    raw_notes = [n for n in (data.get("notes") or []) if isinstance(n, dict)]
+
+def _create_imported_notes(
+    vault: Vault, raw_notes: list, result: ImportResult
+) -> tuple[dict[str, str], list[tuple[Note, dict]]]:
+    """Create a note, title only, for each imported one that isn't already here word for word.
+    Returns the archive's ids mapped to the vault's, and the new notes with what fills them."""
     id_map: dict[str, str] = {}
     pending: list[tuple[Note, dict]] = []
     for raw in raw_notes:
+        if not isinstance(raw, dict):
+            continue
         old_id = raw.get("id")
         title, body = _clipped(raw.get("title"), MAX_TITLE), _clipped(raw.get("body"), MAX_BODY)
         if is_valid_note_id(old_id):
@@ -283,39 +301,46 @@ def _import_data(
         if is_valid_note_id(old_id):
             id_map[old_id] = note.id
         pending.append((note, raw))
+    return id_map, pending
 
-    def remap_body(body: str) -> str:
-        body = _ASSET_REF_RE.sub(lambda m: "asset:" + asset_map.get(m.group(1), m.group(1)), body)
 
-        def relink(m: re.Match) -> str:
-            target = m.group("target").strip()
-            if target in id_map and id_map[target] != target:
-                return m.group(0).replace(target, id_map[target], 1)
-            return m.group(0)
+def _remap_body(body: str, id_map: dict[str, str], asset_map: dict[str, str]) -> str:
+    """*body* with its pictures and links pointing at the vault's names for them."""
+    body = _ASSET_REF_RE.sub(lambda m: "asset:" + asset_map.get(m.group(1), m.group(1)), body)
 
-        return WIKILINK_RE.sub(relink, body)
+    def relink(m: re.Match) -> str:
+        target = m.group("target").strip()
+        if target in id_map and id_map[target] != target:
+            return m.group(0).replace(target, id_map[target], 1)
+        return m.group(0)
 
-    for note, raw in pending:
-        note.body = remap_body(_clipped(raw.get("body"), MAX_BODY))
-        note.url = _clipped(raw.get("url"), 2048)
-        image = raw.get("image")
-        note.image = asset_map.get(image, image) if isinstance(image, str) else ""
-        raw_tags = raw.get("tags")
-        note.tags = (
-            [tag for tag in raw_tags if isinstance(tag, str)][:200]
-            if isinstance(raw_tags, list)
-            else []
-        )
-        note.mindmap = sanitize_mindmap(raw.get("mindmap")) if raw.get("mindmap") else None
-        note.alarm = _clipped(raw.get("alarm"), 40)
-        vault.save_note(note, touch=False)
-        if note.alarm and note.alarm <= utc_now():
-            # An alarm whose time has passed comes in as already announced: importing someone
-            # else's archive shouldn't make a notification pop up straight away.
-            vault.mark_alarm_fired(note.id)
-        result.notes += 1
+    return WIKILINK_RE.sub(relink, body)
 
-    for raw in data.get("links") or []:
+
+def _fill_imported_note(
+    vault: Vault, note: Note, raw: dict, id_map: dict[str, str], asset_map: dict[str, str]
+) -> None:
+    note.body = _remap_body(_clipped(raw.get("body"), MAX_BODY), id_map, asset_map)
+    note.url = _clipped(raw.get("url"), 2048)
+    image = raw.get("image")
+    note.image = asset_map.get(image, image) if isinstance(image, str) else ""
+    raw_tags = raw.get("tags")
+    note.tags = (
+        [tag for tag in raw_tags if isinstance(tag, str)][:200]
+        if isinstance(raw_tags, list)
+        else []
+    )
+    note.mindmap = sanitize_mindmap(raw.get("mindmap")) if raw.get("mindmap") else None
+    note.alarm = _clipped(raw.get("alarm"), 40)
+    vault.save_note(note, touch=False)
+    if note.alarm and note.alarm <= utc_now():
+        # An alarm whose time has passed comes in as already announced: importing someone
+        # else's archive shouldn't make a notification pop up straight away.
+        vault.mark_alarm_fired(note.id)
+
+
+def _import_links(vault: Vault, raw_links: list, id_map: dict[str, str], result: ImportResult):
+    for raw in raw_links:
         if not isinstance(raw, dict) or raw.get("origin") in TEXT_ORIGINS:
             continue  # inline links are re-created from the note text
         raw_src, raw_dst = raw.get("src"), raw.get("dst")
@@ -328,7 +353,15 @@ def _import_data(
         ):
             result.links += 1
 
-    for raw in data.get("flashcards") or []:
+
+def _import_cards(
+    vault: Vault,
+    raw_cards: list,
+    id_map: dict[str, str],
+    asset_map: dict[str, str],
+    result: ImportResult,
+) -> None:
+    for raw in raw_cards:
         if not isinstance(raw, dict) or raw.get("source") == "inline":
             continue
         raw_note_id = raw.get("note_id")
@@ -339,14 +372,16 @@ def _import_data(
                 Flashcard(
                     None,
                     note_id,
-                    remap_body(front),
-                    remap_body(_clipped(raw.get("back"), 20_000)),
+                    _remap_body(front, id_map, asset_map),
+                    _remap_body(_clipped(raw.get("back"), 20_000), id_map, asset_map),
                     "cloze" if raw.get("kind") == "cloze" else "basic",
                 )
             )
             result.cards += 1
 
-    for raw in data.get("tag_relationships") or []:
+
+def _import_tag_relationships(vault: Vault, raw_relationships: list, result: ImportResult):
+    for raw in raw_relationships:
         if not isinstance(raw, dict):
             continue
         source, target = _clipped(raw.get("source"), 60), _clipped(raw.get("target"), 60)
@@ -358,7 +393,6 @@ def _import_data(
                     source=source, target=target, error=exc
                 )
             )
-    return result
 
 
 # --- Markdown folders -------------------------------------------------------------

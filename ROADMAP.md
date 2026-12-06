@@ -86,6 +86,6 @@ Larger refactors from the 24 November 2026 review, recorded here instead of bein
 step lands separately with the test suite green and no change in behaviour.
 
 - [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 21, today's worst. 31 functions are over 10, led by `importer._import_data` (21),
-  `textutil.emphasis_spans` (17) and the MathML parser's `environment` (16). Split them, then
-  lower the limit step by step towards 10.
+  limit is 17, today's worst. 30 functions are over 10, led by `textutil.emphasis_spans` (17),
+  the MathML parser's `environment` (16) and `_structure` (14). Split them, then lower the limit
+  step by step towards 10.

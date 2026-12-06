@@ -86,8 +86,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (importer._import_data); lowered as functions are split.
-max-complexity = 21
+# Today's worst (textutil.emphasis_spans); lowered as functions are split.
+max-complexity = 17
 
 [tool.coverage.run]
 branch = true

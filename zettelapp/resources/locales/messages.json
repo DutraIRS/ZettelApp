@@ -345,7 +345,7 @@
  "[encrypted text]": {
   "plural": null,
   "where": [
-   "zettelapp/core/enex.py:131"
+   "zettelapp/core/enex.py:174"
   ]
  },
  "A file in the archive ended unexpectedly.": {
@@ -6421,8 +6421,8 @@
   "plural": null,
   "where": [
    "zettelapp/core/importer.py:164",
-   "zettelapp/core/importer.py:516",
-   "zettelapp/core/importer.py:619"
+   "zettelapp/core/importer.py:550",
+   "zettelapp/core/importer.py:653"
   ]
  },
  "Skipped oversized image {name}": {
@@ -6434,13 +6434,13 @@
  "Skipped the tag relationship {source} → {target}: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:357"
+   "zettelapp/core/importer.py:392"
   ]
  },
  "Skipped {name}: file too large": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:446"
+   "zettelapp/core/importer.py:480"
   ]
  },
  "Solid": {
@@ -7129,7 +7129,7 @@
  "The folder contains too many Markdown files.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:378"
+   "zettelapp/core/importer.py:412"
   ]
  },
  "The graph and Insights": {
@@ -8474,7 +8474,7 @@
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": {
   "plural": "{n} attachments that aren't pictures were not imported; their names stay in the text.",
   "where": [
-   "zettelapp/core/importer.py:642"
+   "zettelapp/core/importer.py:676"
   ]
  },
  "{n} card": {
