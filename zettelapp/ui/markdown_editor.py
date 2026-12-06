@@ -452,16 +452,7 @@ class MarkdownEditor(QPlainTextEdit):
         )
         main.beginEditBlock()  # one undo for the edit at every caret
         for cursor in cursors:
-            if key in self._MOVES:
-                cursor.movePosition(self._MOVES[key], keep)
-            elif key == Qt.Key.Key_Backspace:
-                cursor.deletePreviousChar()
-            elif key == Qt.Key.Key_Delete:
-                cursor.deleteChar()
-            elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                cursor.insertText("\n")
-            else:
-                cursor.insertText(text)
+            self._caret_key(cursor, key, text, keep)
         main.endEditBlock()
         self.setTextCursor(main)
         seen = {main.position()}
@@ -473,6 +464,19 @@ class MarkdownEditor(QPlainTextEdit):
         self._show_extra_cursors()
         self.ensureCursorVisible()
         return True
+
+    def _caret_key(self, cursor: QTextCursor, key, text: str, keep) -> None:
+        """One caret's part of a key press: move, delete or type."""
+        if key in self._MOVES:
+            cursor.movePosition(self._MOVES[key], keep)
+        elif key == Qt.Key.Key_Backspace:
+            cursor.deletePreviousChar()
+        elif key == Qt.Key.Key_Delete:
+            cursor.deleteChar()
+        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            cursor.insertText("\n")
+        else:
+            cursor.insertText(text)
 
     def paintEvent(self, event) -> None:  # noqa: N802
         super().paintEvent(event)

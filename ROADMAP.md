@@ -86,5 +86,6 @@ Larger refactors from the 24 November 2026 review, recorded here instead of bein
 step lands separately with the test suite green and no change in behaviour.
 
 - [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 12, today's worst. 12 functions are over 10; led by `markdown_editor._multi_key` (12).
-  Split them, then lower the limit step by step towards 10.
+  limit is 11, today's worst. 11 functions are over 10; 11 are at 11, among them `ask_page.ask`,
+  `export._markdown_for` and `graph.force_layout`. Split them, then lower the limit step by step
+  towards 10.

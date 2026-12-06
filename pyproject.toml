@@ -86,8 +86,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (markdown_editor._multi_key); lowered as functions are split.
-max-complexity = 12
+# Today's worst (11 functions at 11); lowered as functions are split.
+max-complexity = 11
 
 [tool.coverage.run]
 branch = true
