@@ -75,6 +75,8 @@ val bundlePython by tasks.registering(Sync::class) {
         "zettelapp/__main__.py",
         "zettelapp/winintegration.py",
         "zettelapp/linuxintegration.py",
+        "zettelapp/platforms/windows.py",
+        "zettelapp/platforms/linux.py",
         "zettelapp/mcp_main.py",
         "zettelapp/mcp_server.py",
         "zettelapp/mcp_switch.py",

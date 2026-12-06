@@ -18,30 +18,47 @@ _linux = pytest.mark.skipif(sys.platform != "linux", reason="Linux-specific beha
 # --- XDG base directories ---------------------------------------------------------------
 
 
-@_linux
-def test_data_and_cache_follow_the_xdg_base_directories(tmp_path, monkeypatch):
+@pytest.fixture()
+def linux(monkeypatch):
+    """The Linux platform, chosen whatever the system running the tests: its paths come from
+    the environment and xdg-user-dir, which the tests set."""
+    from zettelapp import platforms
+    from zettelapp.platforms.linux import Linux
+
+    monkeypatch.setattr(platforms, "_current", Linux())
+
+
+@pytest.fixture()
+def own_documents(linux, monkeypatch):
+    """The desktop's own Documents folder, not the one the tests point every vault at."""
+    monkeypatch.delenv("ZETTELAPP_DOCUMENTS_DIR", raising=False)
+
+
+def test_data_and_cache_follow_the_xdg_base_directories(linux, tmp_path, monkeypatch):
     from zettelapp import paths
 
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     assert paths.local_data_dir() == tmp_path / "data" / "ZettelApp"
     assert paths.cache_dir() == tmp_path / "cache" / "ZettelApp"
     assert paths.logs_dir() == tmp_path / "data" / "ZettelApp" / "Logs"
     assert paths.backups_dir() == tmp_path / "data" / "ZettelApp" / "Backups"
+    assert paths.config_dir() == tmp_path / "config" / "ZettelApp"
 
 
-@_linux
-def test_xdg_defaults_apply_when_the_environment_is_unset(monkeypatch):
+def test_xdg_defaults_apply_when_the_environment_is_unset(linux, monkeypatch):
     from zettelapp import paths
 
     monkeypatch.setenv("XDG_DATA_HOME", "")
     monkeypatch.setenv("XDG_CACHE_HOME", "")
+    monkeypatch.setenv("XDG_CONFIG_HOME", "")
     assert paths.local_data_dir() == Path.home() / ".local" / "share" / "ZettelApp"
     assert paths.cache_dir() == Path.home() / ".cache" / "ZettelApp"
+    assert paths.config_dir() == Path.home() / ".config" / "ZettelApp"
 
 
-@_linux
-def test_sockets_and_locks_live_in_the_private_runtime_folder(tmp_path, monkeypatch):
+def test_sockets_and_locks_live_in_the_private_runtime_folder(linux, tmp_path, monkeypatch):
     from zettelapp import paths
 
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
@@ -54,8 +71,9 @@ def test_sockets_and_locks_live_in_the_private_runtime_folder(tmp_path, monkeypa
     assert paths.runtime_dir() == paths.local_data_dir()
 
 
-@_linux
-def test_documents_dir_prefers_the_desktops_redirected_folder(monkeypatch):
+def test_documents_dir_prefers_the_desktops_redirected_folder(own_documents, monkeypatch):
+    import subprocess
+
     from zettelapp import paths
 
     calls = []
@@ -64,24 +82,25 @@ def test_documents_dir_prefers_the_desktops_redirected_folder(monkeypatch):
         calls.append(argv)
         return type("Result", (), {"stdout": "/srv/onedrive/Documents\n"})()
 
-    monkeypatch.setattr(paths.subprocess, "run", fake_run)
+    monkeypatch.setattr(subprocess, "run", fake_run)
     assert paths.documents_dir() == Path("/srv/onedrive/Documents")
     assert calls == [["xdg-user-dir", "DOCUMENTS"]]  # DOCUMENT (singular) always answers ~
 
 
-@_linux
-def test_documents_dir_falls_back_to_home_documents(monkeypatch):
+def test_documents_dir_falls_back_to_home_documents(own_documents, monkeypatch):
+    import subprocess
+
     from zettelapp import paths
 
     def no_tool(argv, **_):
         raise FileNotFoundError
 
-    monkeypatch.setattr(paths.subprocess, "run", no_tool)
+    monkeypatch.setattr(subprocess, "run", no_tool)
     assert paths.documents_dir() == Path.home() / "Documents"
 
     # a plain answer equals the fallback: treat it as "not redirected"
     monkeypatch.setattr(
-        paths.subprocess,
+        subprocess,
         "run",
         lambda argv, **_: type("Result", (), {"stdout": str(Path.home() / "Documents") + "\n"})(),
     )
@@ -89,15 +108,22 @@ def test_documents_dir_falls_back_to_home_documents(monkeypatch):
 
     # unset, xdg-user-dir answers the home folder itself: notes must not land straight in ~
     monkeypatch.setattr(
-        paths.subprocess,
+        subprocess,
         "run",
         lambda argv, **_: type("Result", (), {"stdout": str(Path.home()) + "\n"})(),
     )
     assert paths.documents_dir() == Path.home() / "Documents"
 
 
+def test_the_tests_documents_folder_wins_over_the_desktops(linux, tmp_path, monkeypatch):
+    from zettelapp import paths
+
+    monkeypatch.setenv("ZETTELAPP_DOCUMENTS_DIR", str(tmp_path))
+    assert paths.default_vault_dir() == tmp_path / "ZettelApp"
+
+
 @_linux
-def test_documents_dir_asks_the_real_xdg_user_dir(tmp_path, monkeypatch):
+def test_documents_dir_asks_the_real_xdg_user_dir(own_documents, tmp_path, monkeypatch):
     """A Portuguese desktop: user-dirs.dirs names ~/Documentos."""
     import shutil
 

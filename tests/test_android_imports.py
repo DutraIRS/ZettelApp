@@ -22,6 +22,8 @@ DESKTOP_ONLY = {
     "zettelapp.__main__",
     "zettelapp.winintegration",
     "zettelapp.linuxintegration",
+    "zettelapp.platforms.windows",
+    "zettelapp.platforms.linux",
     "zettelapp.mcp_main",
     "zettelapp.mcp_server",
     "zettelapp.mcp_switch",

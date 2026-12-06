@@ -52,6 +52,6 @@ The Gradle project lives in `android/`:
 | Native screen and deep-link handling | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
 | Qt-free core facade the screen calls | `zettelapp/mobile.py` |
 | Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
-| Android path handling | `zettelapp/paths.py` (`IS_ANDROID`) |
+| Android path handling | `zettelapp/platforms/android.py` |
 | Secrets fallback | `zettelapp/core/secrets.py` (`IS_ANDROID`) |
 | Facade tests | `tests/test_mobile.py`, `tests/test_android_integration.py` |

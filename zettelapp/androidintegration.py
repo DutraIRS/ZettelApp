@@ -40,10 +40,10 @@ def set_activity(activity: object | None) -> None:
 
 def bootstrap(base_dir: str, cache_dir: str, activity: object | None = None) -> None:
     """One call from the Android shell once Python is up: dirs + activity."""
-    from zettelapp import paths
+    from zettelapp.platforms import android
 
     set_activity(activity)
-    paths.set_android_dirs(base_dir, cache_dir)
+    android.set_dirs(base_dir, cache_dir)
 
 
 def launch_command() -> str:

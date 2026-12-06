@@ -180,6 +180,8 @@ zettelapp/
   ui/              PySide6 widgets: main window, editor, graph views, pages, dialogs, theme
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
+  platforms/       what differs between systems, behind one interface (where files go):
+                   windows.py, linux.py, android.py; paths.py asks it
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)

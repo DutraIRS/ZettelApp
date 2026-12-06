@@ -1,0 +1,129 @@
+"""What differs between the systems the app runs on, behind one interface.
+
+`current()` is the platform the app runs on, chosen at its first call: `Windows`, `Linux` or
+`Android`, each in its own module here, or the plain `Platform` on any other system. The rest of
+the app asks it instead of testing `sys.platform`, so a new port is one more module here; a test
+picks a platform by setting `_current` (monkeypatch).
+
+`Platform` is what a system gets unless its module says otherwise: the freedesktop conventions
+(the XDG base directories), which Linux follows and an unknown Unix comes closest to.
+
+No module here imports Qt when it loads: the core, the MCP server and the Android app use this
+package too.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from zettelapp import APP_NAME
+
+
+class Platform:
+    """The services that differ between systems, as an unknown Unix provides them."""
+
+    # --- where files go -------------------------------------------------------------------
+
+    def documents_dir(self) -> Path:
+        """The user's Documents folder, which holds the default vault."""
+        # Tests point it elsewhere, as they do the settings (ZETTELAPP_SETTINGS_FILE).
+        override = os.environ.get("ZETTELAPP_DOCUMENTS_DIR")
+        return Path(override) if override else self.system_documents_dir()
+
+    def system_documents_dir(self) -> Path:
+        """The desktop's Documents folder: ~/Documents, or the localised or redirected folder
+        xdg-user-dir names."""
+        return _xdg_documents() or Path.home() / "Documents"
+
+    def local_data_dir(self) -> Path:
+        """Machine-local data (logs, backups, the semantic search model):
+        $XDG_DATA_HOME/ZettelApp, by default ~/.local/share/ZettelApp."""
+        base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+        return Path(base) / APP_NAME
+
+    def cache_dir(self) -> Path:
+        """Files the app can rebuild (theme indicator images): $XDG_CACHE_HOME/ZettelApp, by
+        default ~/.cache/ZettelApp."""
+        base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+        return Path(base) / APP_NAME
+
+    def runtime_dir(self) -> Path:
+        """The private per-user folder for sockets and locks, $XDG_RUNTIME_DIR/ZettelApp (the
+        kernel empties it when the user's last session on this machine ends). Flatpak shares
+        only $XDG_RUNTIME_DIR/app/<app id> between the app's instances, so that part is used
+        there. Without a runtime folder (rare), local_data_dir()."""
+        base = os.environ.get("XDG_RUNTIME_DIR")
+        if not base or not os.path.isdir(base):
+            return self.local_data_dir()
+        flatpak_id = os.environ.get("FLATPAK_ID")
+        root = Path(base) / "app" / flatpak_id if flatpak_id else Path(base)
+        return root / APP_NAME
+
+    def config_dir(self) -> Path | None:
+        """Where QSettings keeps ZettelApp.conf ($XDG_CONFIG_HOME/ZettelApp, by default
+        ~/.config/ZettelApp); None where preferences live elsewhere."""
+        base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+        return Path(base) / APP_NAME
+
+    def make_private_dirs(self) -> None:
+        """Make settings, logs, backups, the search index and the cache readable by this user
+        only (0700 folders), whatever the umask. Notes stay in the Documents folder with the
+        user's own permissions."""
+        for folder in (self.config_dir(), self.local_data_dir(), self.cache_dir()):
+            if folder is None:
+                continue
+            try:
+                folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+                folder.chmod(0o700)  # also folders an earlier version created with the umask
+            except OSError:
+                pass  # a read-only or foreign location: the app still runs
+
+
+def _xdg_documents() -> Path | None:
+    """The desktop's Documents folder (localised or redirected), via xdg-user-dir."""
+    try:
+        result = subprocess.run(  # noqa: S603 - fixed argument list
+            ["xdg-user-dir", "DOCUMENTS"],  # noqa: S607 - always on PATH on Linux desktops
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    path = result.stdout.strip()
+    # Unset (or misspelt), xdg-user-dir answers the home folder itself: treat that, and the
+    # default ~/Documents, as "no answer", so the caller builds the default.
+    if not path or path in (str(Path.home()), str(Path.home() / "Documents")):
+        return None
+    return Path(path)
+
+
+_current: Platform | None = None
+
+
+def current() -> Platform:
+    """The platform the app runs on."""
+    global _current
+    if _current is None:
+        _current = _detect()
+    return _current
+
+
+def _detect() -> Platform:
+    if sys.platform == "android" or hasattr(sys, "getandroidapilevel"):
+        from zettelapp.platforms.android import Android
+
+        return Android()
+    if sys.platform == "win32":
+        from zettelapp.platforms.windows import Windows
+
+        return Windows()
+    if sys.platform.startswith("linux"):
+        from zettelapp.platforms.linux import Linux
+
+        return Linux()
+    return Platform()

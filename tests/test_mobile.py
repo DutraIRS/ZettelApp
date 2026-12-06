@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from zettelapp import androidintegration, mobile, paths, settings
+from zettelapp import androidintegration, mobile, settings
 from zettelapp.mobile import Session
+from zettelapp.platforms import android
 
 
 @pytest.fixture()
@@ -32,7 +33,7 @@ def test_bootstrap_registers_dirs_and_activity(
     def fake_set_dirs(base, cache):
         seen["base"], seen["cache"] = base, cache
 
-    monkeypatch.setattr(paths, "set_android_dirs", fake_set_dirs)
+    monkeypatch.setattr(android, "set_dirs", fake_set_dirs)
     androidintegration.bootstrap(str(tmp_path / "f"), str(tmp_path / "c"), activity="act")
     assert seen == {"base": str(tmp_path / "f"), "cache": str(tmp_path / "c")}
     assert androidintegration._activity == "act"
