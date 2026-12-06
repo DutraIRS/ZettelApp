@@ -76,7 +76,6 @@ from zettelapp.ui.insights import InsightsPage
 from zettelapp.ui.note_list import NoteListPanel
 from zettelapp.ui.quest import Quest
 from zettelapp.ui.review_page import ReviewPage
-from zettelapp.ui.wifi_sync import WifiSync, WifiSyncDialog
 from zettelapp.ui.settings_dialog import OptionsDialog
 from zettelapp.ui.side_panel import SidePanel
 from zettelapp.ui.update_notice import UpdateNotice
@@ -89,6 +88,7 @@ from zettelapp.ui.widgets import (
     read_as,
     run_dialog,
 )
+from zettelapp.ui.wifi_sync import WifiSync, WifiSyncDialog
 from zettelapp.ui.workers import SemanticService, SuggestionService, run_task
 
 log = logging.getLogger(__name__)
