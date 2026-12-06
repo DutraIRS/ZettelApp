@@ -114,13 +114,6 @@ the *Translations* item above.
 Larger refactors from the 24 November 2026 review, recorded here instead of being rushed. Each
 step lands separately with the test suite green and no change in behaviour.
 
-- [ ] **One platform interface**: a `platform/` package with a `Platform` protocol (reveal in the
-  file manager, register links, notifications, credential store, paths, theme and accent), which
-  `windows.py` and `linux.py` implement and one of which is chosen at start-up. It replaces 62
-  `sys.platform` / `IS_WINDOWS` checks across 16 files, `winintegration.py` stops being the Linux
-  entry point too, and a macOS port would only add a module. Plan: introduce the protocol with
-  today's code behind it, then move one concern at a time (paths, then reveal, notifications,
-  links, keyring).
 - [ ] **Split `Vault`** (`core/storage.py`: 2,244 lines, 122 methods) by concern, keeping `Vault`
   as a thin facade so callers don't change: schema and migrations, notes and trash, tags and the
   tag ontology, links and link types, search, alarms, review data, the change journal, images and
