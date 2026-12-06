@@ -51,6 +51,7 @@ sealed interface Route {
     data object Tags : Route
     data object About : Route
     data class Quiz(val mode: String, val noteIds: List<String>? = null, val dueOnly: Boolean = true) : Route
+    data class MindMap(val id: String) : Route
 
     companion object {
         /** A route as text, for the saved state; null for one not worth bringing back (a quiz). */
@@ -62,10 +63,12 @@ sealed interface Route {
             Tags -> "tags"
             About -> "about"
             is Quiz -> null
+            is MindMap -> "mindmap:${route.id}"
         }
 
         fun decode(text: String): Route? = when {
             text.startsWith("note:") -> Note(text.removePrefix("note:"))
+            text.startsWith("mindmap:") -> MindMap(text.removePrefix("mindmap:"))
             text == "settings" -> Settings
             text == "trash" -> Trash
             text == "linkTypes" -> LinkTypes
@@ -369,6 +372,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val doc: NoteDoc = Core.call("duplicate_note", "note_id" to id)
         refreshAll()
         openNote(doc.id, twoPane)
+    }
+
+    /** A note's mind map was saved: its reading view shows the new one. */
+    fun mindMapSaved(id: String) {
+        editors[id]?.refreshDerived()
+        noteSaved()
     }
 
     internal fun noteSaved() {

@@ -241,3 +241,38 @@ def test_formulas_render_as_mathml(s: Session) -> None:
     assert r"<code>\nope</code>" in html  # what it cannot read stays the source
     cards = s.render_markdown([r"$$\frac{1}{2}$$"])
     assert '<math display="block" dir="ltr">' in cards[0]
+
+
+def test_mindmap_is_edited_and_turned_into_notes(s: Session) -> None:
+    note = s.create_note(title="Plan")
+    empty = s.mindmap(note["id"])
+    assert empty["root"] is None and empty["max_nodes"] > 0 and empty["max_depth"] > 0
+    root = {"id": "r1", "text": "Plan", "children": [{"id": "c1", "text": "Idea", "children": []}]}
+    saved = s.save_mindmap(note["id"], root)["root"]
+    assert saved["children"][0]["text"] == "Idea"
+    assert s.read_note(note["id"])["has_mindmap"] is True
+    made = s.mindmap_to_notes(note["id"])
+    assert len(made["created"]) == 2  # the central idea and its branch
+    assert made["root"]["children"][0]["note"] == made["created"][1]
+    assert s.mindmap_to_notes(note["id"])["created"] == []  # nothing new the second time
+    assert s.save_mindmap(note["id"], None)["root"] is None
+    assert s.read_note(note["id"])["has_mindmap"] is False
+    with pytest.raises(mobile.VaultError):
+        s.mindmap_to_notes(note["id"])
+
+
+def test_a_mindmap_past_the_limits_is_refused(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
+    monkeypatch.setattr(mobile, "_session", Session(tmp_path / "v"))
+    try:
+        note = call("create_note", title="Deep")["ok"]
+        root: dict = {"id": "n0", "text": "0", "children": []}
+        node = root
+        for depth in range(1, 60):
+            child = {"id": f"n{depth}", "text": str(depth), "children": []}
+            node["children"].append(child)
+            node = child
+        refused = call("save_mindmap", note_id=note["id"], root=root)
+        assert "deeper" in refused["error"] and "bug" not in refused
+    finally:
+        mobile.close()

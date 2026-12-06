@@ -190,3 +190,25 @@ data class ImageAdded(val name: String, val markdown: String)
 
 @Serializable
 data class Ok(val ok: Boolean = true)
+
+/** One idea of a note's mind map; [note] is the note it is linked to, if any. */
+@Serializable
+data class MindNode(
+    val id: String,
+    val text: String = "",
+    val children: List<MindNode> = emptyList(),
+    val note: String? = null,
+)
+
+@Serializable
+data class MindMapInfo(
+    val root: MindNode? = null,
+    @SerialName("max_nodes") val maxNodes: Int = 2000,
+    @SerialName("max_depth") val maxDepth: Int = 40,
+)
+
+@Serializable
+data class MindMapSaved(val root: MindNode? = null)
+
+@Serializable
+data class MindMapNotes(val created: List<String> = emptyList(), val root: MindNode? = null)

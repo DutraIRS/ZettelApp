@@ -75,6 +75,7 @@ import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.LocalSnackbar
 import com.dutrairs.zettelapp.ui.graph.GraphScreen
 import com.dutrairs.zettelapp.ui.insights.InsightsScreen
+import com.dutrairs.zettelapp.ui.notes.MindMapScreen
 import com.dutrairs.zettelapp.ui.notes.NoteListScreen
 import com.dutrairs.zettelapp.ui.notes.NoteScreen
 import com.dutrairs.zettelapp.ui.notes.warmUpWebView
@@ -211,6 +212,7 @@ private fun RouteScreen(vm: AppViewModel, route: Route, twoPane: Boolean) {
         Route.Tags -> TagsScreen(vm, back)
         Route.About -> AboutScreen(vm, back)
         is Route.Quiz -> QuizScreen(vm, route, onClose = back)
+        is Route.MindMap -> MindMapScreen(vm, route.id, twoPane, onBack = back)
     }
 }
 

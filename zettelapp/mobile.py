@@ -353,6 +353,44 @@ class Session:
             "justify": settings.get(settings.PREVIEW_ALIGN) == "justify",
         }
 
+    # --- mind maps ------------------------------------------------------------
+
+    @api
+    def mindmap(self, note_id: str) -> dict:
+        """A note's mind map (None when it has none) and the limits on its size."""
+        from zettelapp.core.models import MAX_MINDMAP_DEPTH, MAX_MINDMAP_NODES
+
+        note = self._note(note_id)
+        return {
+            "root": note.mindmap,
+            "max_nodes": MAX_MINDMAP_NODES,
+            "max_depth": MAX_MINDMAP_DEPTH,
+        }
+
+    @api
+    def save_mindmap(self, note_id: str, root: dict | None) -> dict:
+        """Replace a note's mind map (None removes it); the map as stored comes back."""
+        from zettelapp.core.models import sanitize_mindmap
+
+        note = self._note(note_id)
+        clean = sanitize_mindmap(root, strict=True) if root else None
+        if clean != note.mindmap:
+            note.mindmap = clean
+            self.vault.save_note(note)
+        return {"root": note.mindmap}
+
+    @api
+    def mindmap_to_notes(self, note_id: str) -> dict:
+        """A note for every idea of the mind map without one, linked to its parent's note."""
+        note = self._note(note_id)
+        if not note.mindmap:
+            raise VaultError(_("This note has no mind map. Add ideas first."))
+        created, root = self.vault.notes_from_mindmap(note.mindmap)
+        if created:
+            note.mindmap = root  # the new notes' ids are on the ideas now
+            self.vault.save_note(note)
+        return {"created": [n.id for n in created], "root": note.mindmap}
+
     @api
     def render_markdown(self, texts: list[str]) -> list[str]:
         """Several snippets of Markdown (flashcards, answers) as HTML, in one call."""

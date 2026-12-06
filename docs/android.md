@@ -18,6 +18,10 @@ What works:
   bold and italics. Enter in a list starts the next item (the next number, an empty box) and an
   empty item ends the list; *Increase indent* and *Decrease indent* in the toolbar, or Tab and
   Shift+Tab on a keyboard, move lines a level in or out.
+- **Mind maps**: *Mind map* in a note's menu edits its map as an outline — add ideas and sibling
+  ideas, rename, delete, indent, move, link an idea to a note, undo and redo, and *Turn ideas into
+  notes* as the desktop's *To notes* does. On a keyboard the desktop map's keys work: Tab adds a
+  child, Enter a sibling, F2 renames, Delete removes, the arrows move between ideas.
 - **Formulas** (`$…$` and `$$…$$`) show in the reading view as MathML, which the WebView lays out
   itself with JavaScript still off. `zettelapp/core/mathml.py` reads the LaTeX the desktop draws.
 - Under each note, its **links, backlinks and flashcards**.
@@ -60,6 +64,7 @@ The Gradle project lives in `android/`:
 | Native screen and deep-link handling | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
 | Qt-free core facade the screen calls | `zettelapp/mobile.py` |
 | Editor colouring, list continuation, indentation | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MarkdownSyntax.kt` |
+| Mind map editing | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindTree.kt`, `MindMapScreen.kt` |
 | Formulas as MathML | `zettelapp/core/mathml.py` (`tests/test_mathml.py`) |
 | Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
 | Android path handling | `zettelapp/platforms/android.py` |

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -128,6 +129,12 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 text = { Text(tr("Show in the graph")) },
                                 leadingIcon = { Icon(Icons.Outlined.Hub, null) },
                                 onClick = { menu = false; editor.flush(); vm.graphCenter = editor.id; vm.selectTab(Tab.GRAPH) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Mind map")) },
+                                leadingIcon = { Icon(Icons.Outlined.AccountTree, null) },
+                                enabled = doc != null && !doc.deleted,
+                                onClick = { menu = false; editor.flush(); vm.push(Route.MindMap(editor.id)) },
                             )
                             DropdownMenuItem(
                                 text = { Text(tr("Quiz me on this note")) },

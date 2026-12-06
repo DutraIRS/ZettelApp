@@ -99,8 +99,6 @@ the *Translations* item above.
 - [ ] **History and Activity**: each note's versions from the change journal, with the word diff
   and *Restore*, in the note's menu; the Activity page's history, and its sync conflicts once sync
   lands (MCP approvals stay desktop-only: the MCP server doesn't run on the phone).
-- [ ] **Mind maps and math**: edit a note's mind map (shown, read-only, today); math in the
-  reading view, rendered without letting notes run JavaScript.
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
   and kotlinx.serialization, every `.so` checked for 16 KB alignment, a pass on an arm64 phone, the
   APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).

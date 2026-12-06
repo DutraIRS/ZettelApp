@@ -8,6 +8,11 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Android: mind maps and formulas**: *Mind map* in a note's menu edits its map as an outline —
+  add ideas and sibling ideas, rename, delete, indent, move, link an idea to a note, undo and redo,
+  and *Turn ideas into notes* — with the desktop map's keys on a keyboard. Formulas (`$…$` and
+  `$$…$$`) show in the reading view as MathML, which the WebView lays out itself with JavaScript
+  still off; `core.mathml` reads the LaTeX the desktop draws.
 - **Android: Markdown colouring as you type**: the note editor colours headings, list and
   checklist marks, `[[links]]`, tags, flashcard lines and clozes, formulas, code, quotes, bold and
   italics the way the desktop's editor does. Enter in a list starts the next item (the next number,
