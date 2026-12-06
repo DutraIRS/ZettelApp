@@ -112,7 +112,7 @@ the *Translations* item above.
 Larger refactors from the 24 November 2026 review, recorded here instead of being rushed. Each
 step lands separately with the test suite green and no change in behaviour.
 
-- [ ] **Stricter lint**: bugbear (B) is on. Next, line length (E501: 294 lines over 100 columns,
-  mostly long strings to rewrap) and complexity (C901: 33 functions over 10, led by the Evernote
-  reader's tag handlers and `importer._import_data`; first at a limit today's code passes, then
-  lowered as they are split).
+- [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
+  limit is 27, today's worst. 37 functions are over 10, led by the Evernote reader's tag handlers
+  (27, 19), the demo-video `main` (23) and `importer._import_data` (21). Split them, then lower the
+  limit step by step towards 10.
