@@ -16,6 +16,11 @@ class VaultError(RuntimeError):
     pass
 
 
+def _like_escape(text: str) -> str:
+    """*text* inside a LIKE pattern with ESCAPE '\\': its \\, % and _ match only themselves."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 class VaultBase:
     """The base of every part: the state Vault.__init__ sets up, declared for type checkers."""
 

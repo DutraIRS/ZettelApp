@@ -54,9 +54,10 @@ from zettelapp.core.textutil import (
     slugify_type,
 )
 from zettelapp.core.vault.alarms import AlarmsMixin, _clean_alarm
-from zettelapp.core.vault.base import VaultError
+from zettelapp.core.vault.base import VaultError, _like_escape
 from zettelapp.core.vault.files import FilesMixin
 from zettelapp.core.vault.schema import SCHEMA_VERSION, SchemaMixin
+from zettelapp.core.vault.search import SearchMixin, split_query
 from zettelapp.i18n import _
 
 # What other modules import from here. Some of it is defined in the parts Vault inherits
@@ -82,22 +83,6 @@ MAX_BODY = 5_000_000
 HISTORY_ALL_DAYS = 30  # every version is kept this long
 HISTORY_DAILY_DAYS = 365  # then the first of each day, and after this the first of each week
 SESSION_MINUTES = 10  # saves of one note closer than this fold into one editing session
-
-
-# The full-text index treats a run of these characters as one word, so a word inside a run
-# can't be found through it.
-_UNSPACED_SCRIPT_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
-
-
-def split_query(query: str) -> tuple[str, list[str]]:
-    """A search query's words and its `tag:name` filters."""
-    tags = [normalize_tag(t) for t in re.findall(r"(?:^|\s)tag:(\S+)", query)]
-    return " ".join(re.sub(r"(?:^|\s)tag:\S+", " ", query).split()), tags
-
-
-def _like_escape(text: str) -> str:
-    """*text* inside a LIKE pattern with ESCAPE '\\': its \\, % and _ match only themselves."""
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _pair(a: str, b: str) -> tuple[str, str]:
@@ -184,7 +169,7 @@ def link_key(src: str, dst: str, link_type: str) -> str:
     return f"{src}>{dst}:{link_type}"
 
 
-class Vault(SchemaMixin, AlarmsMixin, FilesMixin):
+class Vault(SchemaMixin, SearchMixin, AlarmsMixin, FilesMixin):
     DB_NAME = "zettel.db"
     ASSETS_DIR = "assets"
 
@@ -726,68 +711,6 @@ class Vault(SchemaMixin, AlarmsMixin, FilesMixin):
         for note_id in ids:
             self.purge_note(note_id)
         return len(ids)
-
-    # --- search -----------------------------------------------------------
-
-    def search(
-        self,
-        query: str,
-        include_deleted: bool = False,
-        include_related_tags: bool = False,
-    ) -> list[str]:
-        """Ids of notes matching *query*; supports `tag:name` filters."""
-        text, tag_filters = split_query(query)
-        tokens = re.findall(r"\w+", text)
-        deleted_clause = "" if include_deleted else " AND n.deleted = 0"
-        if not tokens:
-            ids = [
-                r["id"]
-                for r in self.conn.execute(
-                    "SELECT id FROM notes n WHERE 1 = 1"
-                    + deleted_clause
-                    + " ORDER BY modified DESC"
-                )
-            ]
-        elif self.has_fts and not _UNSPACED_SCRIPT_RE.search(text):
-            match = " ".join(f'"{t}"*' for t in tokens)
-            ids = [
-                r["note_id"]
-                for r in self.conn.execute(
-                    "SELECT f.note_id FROM notes_fts f JOIN notes n ON n.id = f.note_id "
-                    "WHERE notes_fts MATCH ?"
-                    + deleted_clause
-                    + " ORDER BY bm25(notes_fts, 0.0, 6.0, 1.0, 3.0)",
-                    (match,),
-                )
-            ]
-        else:
-            sql = "SELECT id FROM notes n WHERE 1 = 1" + deleted_clause
-            params: list[str] = []
-            for t in tokens:
-                like = "%" + _like_escape(t) + "%"
-                sql += (
-                    " AND (n.title LIKE ? ESCAPE '\\' OR n.body LIKE ? ESCAPE '\\' OR EXISTS "
-                    "(SELECT 1 FROM tags t WHERE t.note_id = n.id AND t.tag LIKE ? ESCAPE '\\'))"
-                )
-                params += [like, like, like]
-            ids = [r["id"] for r in self.conn.execute(sql + " ORDER BY modified DESC", params)]
-        if tag_filters:
-            tagged = self.notes_with_tags(tag_filters, include_related=include_related_tags)
-            ids = [i for i in ids if i in tagged]
-        return ids
-
-    def rebuild_search_index(self) -> None:
-        """Recreate the full-text index from the notes."""
-        if not self.has_fts:
-            return
-        with self.transaction():
-            self.conn.execute("DELETE FROM notes_fts")
-            self.conn.execute(
-                "INSERT INTO notes_fts (note_id, title, body, tags) "
-                "SELECT n.id, n.title, n.body, "
-                "COALESCE((SELECT group_concat(tag, ' ') FROM tags WHERE note_id = n.id), '') "
-                "FROM notes n"
-            )
 
     # --- tags -------------------------------------------------------------
 
