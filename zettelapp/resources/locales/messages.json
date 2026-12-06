@@ -387,14 +387,14 @@
  "A mind map cannot be deeper than {n} levels.": {
   "plural": null,
   "where": [
-   "zettelapp/core/models.py:379",
+   "zettelapp/core/models.py:368",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:196"
   ]
  },
  "A mind map cannot contain more than {n} nodes.": {
   "plural": null,
   "where": [
-   "zettelapp/core/models.py:382",
+   "zettelapp/core/models.py:370",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:192"
   ]
  },
@@ -407,13 +407,13 @@
  "A mind map node must be an object.": {
   "plural": null,
   "where": [
-   "zettelapp/core/models.py:376"
+   "zettelapp/core/models.py:366"
   ]
  },
  "A mind map node's children must be a list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/models.py:392"
+   "zettelapp/core/models.py:398"
   ]
  },
  "A name to recognise this key by:": {

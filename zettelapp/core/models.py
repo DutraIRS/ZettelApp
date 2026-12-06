@@ -360,6 +360,17 @@ def new_mindmap_node(text: str = "", note: str | None = None) -> dict[str, Any]:
     return node
 
 
+def _mindmap_problem(node: Any, depth: int, count: int) -> str | None:
+    """Why *node* can't go in a mind map at *depth*, after *count* nodes; None if it can."""
+    if not isinstance(node, dict):
+        return _("A mind map node must be an object.")
+    if depth > MAX_MINDMAP_DEPTH:
+        return _("A mind map cannot be deeper than {n} levels.").format(n=MAX_MINDMAP_DEPTH)
+    if count >= MAX_MINDMAP_NODES:
+        return _("A mind map cannot contain more than {n} nodes.").format(n=MAX_MINDMAP_NODES)
+    return None
+
+
 def sanitize_mindmap(data: Any, *, strict: bool = False) -> dict[str, Any] | None:
     """Return a clean copy of a mind map tree, or None if it is unusable."""
     from zettelapp.core.security import UnsafeInputError, is_valid_note_id
@@ -372,14 +383,9 @@ def sanitize_mindmap(data: Any, *, strict: bool = False) -> dict[str, Any] | Non
 
     def clean(node: Any, depth: int) -> dict[str, Any] | None:
         nonlocal count
-        if not isinstance(node, dict):
-            invalid(_("A mind map node must be an object."))
-            return None
-        if depth > MAX_MINDMAP_DEPTH:
-            invalid(_("A mind map cannot be deeper than {n} levels.").format(n=MAX_MINDMAP_DEPTH))
-            return None
-        if count >= MAX_MINDMAP_NODES:
-            invalid(_("A mind map cannot contain more than {n} nodes.").format(n=MAX_MINDMAP_NODES))
+        problem = _mindmap_problem(node, depth, count)
+        if problem:
+            invalid(problem)
             return None
         count += 1
         out = new_mindmap_node(str(node.get("text", ""))[:500])
