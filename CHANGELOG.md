@@ -35,6 +35,9 @@ All notable changes to ZettelApp are documented here. The format follows
   vault's cards to AnkiDroid on the same phone, in the deck and note types the desktop uses
   with AnkiConnect, pictures included, and updates the ones sent before instead of adding them
   again. AnkiDroid's permission is asked for the first time.
+- **Android: starter notes for touch**: a new vault on the phone starts with the same ten
+  notes, worded for the app: tap a link, the links button, the menus, the mind map's buttons;
+  the desktop's keys, side panel and adventure stay on the desktop.
 - **Plain http to a model on the local network**: an AI endpoint may now use `http://` on a
   private address (192.168.x.x, 10.x.x.x, fd00::/8…) or a `.local` name, not only `localhost`,
   so Ollama can run on another computer at home; anywhere else it must be `https://`. Provider

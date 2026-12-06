@@ -55,9 +55,6 @@ the *Translations* item above.
   core's imports 0.6–2 s, opening the vault 0.3–1 s; the WebView's first page a few seconds more).
   Measure on an arm64 phone (`ZettelCore` in logcat logs each phase) and trim if it passes ~2 s:
   lazy imports in the core, a baseline profile for the Kotlin side.
-- [ ] **Starter notes for touch**: the starter notes say *hold Ctrl and click*, *Ctrl+N*, *the side
-  panel on the right*, *Help ▸ …*. Give `core.starter` a platform and Android variants of the notes
-  whose text differs (tap a link, the links button, the menu), in every language.
 - [ ] **Sync with the desktop through a synced folder**: Python can't open `content://` files, so
   the vault stays in the app's storage and syncs. The user picks a folder with the Storage Access
   Framework (Syncthing, Nextcloud, Drive…); Kotlin copies `.zettelapp-sync/*.zsync` into a staging
