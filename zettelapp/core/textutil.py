@@ -228,12 +228,22 @@ def emphasis_spans(line: str) -> list[tuple[int, int, bool]]:
     formulas, [[links]] and link addresses are left alone."""
     if "*" not in line and "_" not in line:
         return []
+    return _paired_spans(_marker_runs(line, _blocked(line)))
+
+
+def _blocked(line: str) -> bytearray:
+    """1 at each character inside code, a formula, a [[link]] or a link address."""
     blocked = bytearray(len(line))
     covered = [*code_spans(line)]
     for pattern in (MATH_RE, WIKILINK_RE, _LINK_ADDRESS_RE):
         covered += [m.span() for m in pattern.finditer(line)]
     for start, end in covered:
         blocked[start:end] = b"\x01" * (end - start)
+    return blocked
+
+
+def _marker_runs(line: str, blocked: bytearray) -> list[_Markers]:
+    """Each run of * or _ that can open or close emphasis, in order."""
     runs: list[_Markers] = []
     i, n = 0, len(line)
     while i < n:
@@ -246,24 +256,34 @@ def emphasis_spans(line: str) -> list[tuple[int, int, bool]]:
             j = i
             while j < n and line[j] == ch and not blocked[j]:
                 j += 1
-            before = line[i - 1] if i else " "
-            after = line[j] if j < n else " "
-            left = not after.isspace() and (
-                not _punctuation(after) or before.isspace() or _punctuation(before)
-            )
-            right = not before.isspace() and (
-                not _punctuation(before) or after.isspace() or _punctuation(after)
-            )
-            if ch == "*":
-                can_open, can_close = left, right
-            else:  # _ inside a word is just an underscore
-                can_open = left and (not right or _punctuation(before))
-                can_close = right and (not left or _punctuation(after))
+            can_open, can_close = _flanking(line, i, j)
             if can_open or can_close:
                 runs.append(_Markers(ch, i, j - i, j - i, can_open, can_close))
             i = j
         else:
             i += 1
+    return runs
+
+
+def _flanking(line: str, i: int, j: int) -> tuple[bool, bool]:
+    """Whether the run of markers line[i:j] can open and close emphasis, by what is around it."""
+    ch = line[i]
+    before = line[i - 1] if i else " "
+    after = line[j] if j < len(line) else " "
+    left = not after.isspace() and (
+        not _punctuation(after) or before.isspace() or _punctuation(before)
+    )
+    right = not before.isspace() and (
+        not _punctuation(before) or after.isspace() or _punctuation(after)
+    )
+    if ch == "*":
+        return left, right
+    # _ inside a word is just an underscore
+    return left and (not right or _punctuation(before)), right and (not left or _punctuation(after))
+
+
+def _paired_spans(runs: list[_Markers]) -> list[tuple[int, int, bool]]:
+    """Pair the runs' markers, innermost first, into (start, end, bold) spans."""
     spans: list[tuple[int, int, bool]] = []
     openers: list[_Markers] = []
     for run in runs:
