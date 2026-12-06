@@ -369,7 +369,7 @@
  "A link type needs a name.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:982"
+   "zettelapp/core/storage.py:979"
   ]
  },
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": {
@@ -429,7 +429,7 @@
  "A note this link needs no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1839"
+   "zettelapp/core/storage.py:1801"
   ]
  },
  "A plain link only says that two notes are related. Say *why* by writing a link type and two colons in front of the link:": {
@@ -1204,7 +1204,7 @@
  "Built-in link types can be renamed and restyled but not removed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1020",
+   "zettelapp/core/storage.py:1017",
    "zettelapp/ui/settings_dialog.py:862",
    "zettelapp/ui/settings_dialog.py:938"
   ]
@@ -2494,7 +2494,7 @@
  "Enter two different tags.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:918"
+   "zettelapp/core/storage.py:915"
   ]
  },
  "Entire collection": {
@@ -3246,8 +3246,8 @@
  "Images larger than 25 MB are not supported.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1355",
-   "zettelapp/core/storage.py:1376"
+   "zettelapp/core/vault/files.py:32",
+   "zettelapp/core/vault/files.py:53"
   ]
  },
  "Import": {
@@ -3429,7 +3429,7 @@
  "Invalid note id: “{id}”": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:341"
+   "zettelapp/core/storage.py:338"
   ]
  },
  "Invalid secret name.": {
@@ -4619,7 +4619,7 @@
  "No vault found in {folder}": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:231"
+   "zettelapp/core/storage.py:228"
   ]
  },
  "None": {
@@ -4956,7 +4956,7 @@
  "Only a proposed note can be edited.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1801"
+   "zettelapp/core/storage.py:1763"
   ]
  },
  "Only files on this computer's drives can be linked.": {
@@ -6764,13 +6764,13 @@
  "That change is no longer waiting for approval.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1794"
+   "zettelapp/core/storage.py:1756"
   ]
  },
  "That conflict was already settled.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1934"
+   "zettelapp/core/storage.py:1896"
   ]
  },
  "That device is no longer in reach.": {
@@ -6788,8 +6788,8 @@
  "That note no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:708",
-   "zettelapp/core/storage.py:1732",
+   "zettelapp/core/storage.py:705",
+   "zettelapp/core/storage.py:1694",
    "zettelapp/mobile.py:207",
    "zettelapp/ui/main_window.py:1079",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:187"
@@ -6798,7 +6798,7 @@
  "That parent relationship would create a cycle.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:920"
+   "zettelapp/core/storage.py:917"
   ]
  },
  "That time has passed, so the notification will appear straight away.": {
@@ -6810,7 +6810,7 @@
  "That version of the note is no longer in its history.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1724"
+   "zettelapp/core/storage.py:1686"
   ]
  },
  "The adventure is paused. Resume it any time from Help ▸ {title}.": {
@@ -6871,7 +6871,7 @@
  "The default link type cannot be removed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1015"
+   "zettelapp/core/storage.py:1012"
   ]
  },
  "The devices in reach are not paired yet.": {
@@ -7649,7 +7649,7 @@
  "Unknown tag relationship type.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:910"
+   "zettelapp/core/storage.py:907"
   ]
  },
  "Unlinked notes": {
@@ -7675,13 +7675,13 @@
  "Unsupported image format. Use PNG, JPEG, GIF, WebP or BMP.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1358"
+   "zettelapp/core/vault/files.py:35"
   ]
  },
  "Untitled": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:684",
+   "zettelapp/core/storage.py:681",
    "zettelapp/mobile.py:317",
    "zettelapp/mobile.py:328",
    "zettelapp/mobile.py:385",

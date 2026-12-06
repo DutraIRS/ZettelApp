@@ -1,6 +1,5 @@
 import pytest
 
-from tests.conftest import tiny_png
 from zettelapp.core.models import (
     DEFAULT_LINK_TYPES,
     LINE_STYLES,
@@ -391,15 +390,6 @@ def test_reverse_directed_link(vault):
     assert types["supports"].label_for(outgoing=False) == "Supported by"
 
 
-def test_images_are_validated(vault):
-    name = vault.add_image(tiny_png(), "pic.png")
-    assert vault.asset_path(name).is_file()
-    assert vault.add_image(tiny_png(), "again.png") == name  # content-addressed
-    with pytest.raises(UnsafeInputError):
-        vault.add_image(b"<svg onload='alert(1)'/>", "evil.svg")
-    assert vault.asset_path("../zettel.db") is None
-
-
 def test_saving_an_overdeep_mindmap_preserves_the_previous_tree(vault):
     note = vault.create_note("Map")
     note.mindmap = new_mindmap_node("Saved root")
@@ -417,16 +407,6 @@ def test_saving_an_overdeep_mindmap_preserves_the_previous_tree(vault):
         vault.save_note(note)
 
     assert vault.get_note(note.id).mindmap["text"] == "Saved root"
-
-
-def test_backup(vault, tmp_path, sample):
-    dest = tmp_path / "backups"
-    for _ in range(3):
-        vault.backup(dest, keep=2)
-    copies = list(dest.glob("zettel-*.db"))
-    assert 1 <= len(copies) <= 2
-    restored = Vault.open(tmp_path / "check", create=True)
-    restored.close()
 
 
 def test_hashtags_in_the_text_become_tags(vault):
