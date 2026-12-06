@@ -108,6 +108,33 @@ class NoteEditor(QWidget):
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
+        self._build_empty()
+
+        self.content = QWidget()
+        layout = QVBoxLayout(self.content)
+        layout.setContentsMargins(28, 14, 28, 10)
+        layout.setSpacing(6)
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self.empty)
+        self.stack.addWidget(self.content)
+        outer.addWidget(self.stack)
+
+        self._build_toolbar(layout)
+        self._build_header(layout)
+        self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
+        self._build_note_tab()
+        self._build_mindmap_tab()
+        self._build_cards_tab()
+        layout.addWidget(self.tabs, 1)
+
+        self._split_to_write = ""  # the new note Split view was chosen for, to write it
+        self._build_text_fold()
+        self._build_more_menu()
+        self.set_view_mode(settings.get(settings.EDITOR_VIEW_MODE), remember=False)
+
+    def _build_empty(self) -> None:
+        """What shows when no note is open."""
         self.empty = QWidget()
         empty_layout = QVBoxLayout(self.empty)
         empty_layout.addStretch(1)
@@ -132,16 +159,7 @@ class NoteEditor(QWidget):
         empty_layout.addLayout(button_row)
         empty_layout.addStretch(2)
 
-        self.content = QWidget()
-        layout = QVBoxLayout(self.content)
-        layout.setContentsMargins(28, 14, 28, 10)
-        layout.setSpacing(6)
-        self.stack = QStackedWidget()
-        self.stack.addWidget(self.empty)
-        self.stack.addWidget(self.content)
-        outer.addWidget(self.stack)
-
-        # Toolbar --------------------------------------------------------
+    def _build_toolbar(self, layout: QVBoxLayout) -> None:
         # The tools wrap onto another line in a narrow window instead of setting the whole
         # window's minimum width; the view modes stay at the end of the first line.
         tools = QWidget()
@@ -204,7 +222,8 @@ class NoteEditor(QWidget):
         bar.addWidget(more, 0, top)
         layout.addLayout(bar)
 
-        # Title, metadata and picture ------------------------------------
+    def _build_header(self, layout: QVBoxLayout) -> None:
+        """Title, metadata and picture, then the tags and the source link."""
         head = QHBoxLayout()
         titles = QVBoxLayout()
         titles.setSpacing(2)
@@ -245,9 +264,8 @@ class NoteEditor(QWidget):
         url_row.addWidget(self.open_url)
         layout.addLayout(url_row)
 
-        # Tabs -------------------------------------------------------------
-        self.tabs = QTabWidget()
-        self.tabs.setDocumentMode(True)
+    def _build_note_tab(self) -> None:
+        """The note text, its find bar and the preview, side by side."""
         self.body = MarkdownEditor(self._store_image)
         self.body.resolve_note = self._resolve
         self.body.linkActivated.connect(self._follow_link)
@@ -288,6 +306,7 @@ class NoteEditor(QWidget):
         self.split.setChildrenCollapsible(False)
         self.tabs.addTab(self.split, icons.icon("notes"), _("Note"))
 
+    def _build_mindmap_tab(self) -> None:
         mind = QWidget()
         mind_layout = QVBoxLayout(mind)
         mind_layout.setContentsMargins(0, 6, 0, 0)
@@ -342,6 +361,7 @@ class NoteEditor(QWidget):
         mind_layout.addWidget(label(f"{keys} {way_out}", "caption", wrap=True))
         self.tabs.addTab(mind, icons.icon("mindmap"), _("Mind map"))
 
+    def _build_cards_tab(self) -> None:
         cards = QWidget()
         cards_layout = QVBoxLayout(cards)
         cards_layout.setContentsMargins(0, 8, 0, 0)
@@ -369,12 +389,6 @@ class NoteEditor(QWidget):
             )
         )
         self.tabs.addTab(cards, icons.icon("cards"), _("Flashcards"))
-        layout.addWidget(self.tabs, 1)
-
-        self._split_to_write = ""  # the new note Split view was chosen for, to write it
-        self._build_text_fold()
-        self._build_more_menu()
-        self.set_view_mode(settings.get(settings.EDITOR_VIEW_MODE), remember=False)
 
     # --- loading and saving -------------------------------------------------
 
