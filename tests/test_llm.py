@@ -357,6 +357,105 @@ def test_anthropic_refusal_and_errors(fake_anthropic):
         list(stream_answer(LLMSettings(), "k", "q", [NOTE]))
 
 
+def _sse(*events: dict) -> io.BytesIO:
+    lines = [f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events]
+    return io.BytesIO("".join(lines).encode("utf-8"))
+
+
+def _text(text: str) -> dict:
+    return {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {"type": "text_delta", "text": text},
+    }
+
+
+def _stop(reason: str) -> dict:
+    return {"type": "message_delta", "delta": {"stop_reason": reason}, "usage": {}}
+
+
+@pytest.fixture
+def no_sdk(monkeypatch):
+    """As on Android, where the Anthropic SDK has no build: Claude goes over plain HTTP."""
+    monkeypatch.setitem(sys.modules, "anthropic", None)
+
+
+def test_claude_over_plain_http_without_the_sdk(no_sdk, monkeypatch):
+    seen = []
+
+    def fake_urlopen(request, timeout):
+        seen.append(request)
+        return _sse(
+            {"type": "message_start", "message": {"id": "msg_1"}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "text"}},
+            {"type": "ping"},
+            _text("An"),
+            _text("swer"),
+            _stop("end_turn"),
+            {"type": "message_stop"},
+        )
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    answer = "".join(stream_answer(LLMSettings(), "sk-ant-test", "What is it?", [NOTE]))
+    assert answer == "Answer"
+    request = seen[-1]
+    body = json.loads(request.data)
+    assert request.full_url == "https://api.anthropic.com/v1/messages"
+    assert request.get_header("X-api-key") == "sk-ant-test"
+    assert request.get_header("Anthropic-version") == "2026-10-21"
+    assert request.get_header("Anthropic-beta") == "server-side-fallback-2026-07-01"
+    assert body["model"] == "claude-opus-5-5" and body["stream"] is True
+    assert body["fallbacks"] == "default" and "betas" not in body  # the beta is a header
+    assert body["output_config"] == {"effort": "medium"}
+    assert [m["role"] for m in body["messages"]] == ["user"] and body["system"]
+
+    "".join(stream_answer(LLMSettings(model="claude-haiku-5-5"), "k", "q", [NOTE]))
+    assert seen[-1].get_header("Anthropic-beta") is None
+    assert "fallbacks" not in json.loads(seen[-1].data)
+
+
+def test_claude_over_http_stops_errors_and_keys(no_sdk, monkeypatch):
+    replies = []
+    monkeypatch.setattr(llm, "_urlopen", lambda request, timeout: replies.pop(0))
+    replies.append(_sse(_text("No"), _stop("refusal")))
+    with pytest.raises(LLMError, match="declined"):
+        list(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+    replies.append(_sse(_text("Long"), _stop("max_tokens")))
+    assert "cut off" in "".join(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+    replies.append(_sse({"type": "error", "error": {"type": "overloaded_error", "message": "x"}}))
+    with pytest.raises(LLMError, match="trouble"):
+        list(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+    with pytest.raises(LLMError, match="API key"):
+        list(stream_answer(LLMSettings(), None, "q", [NOTE]))
+
+    def rejected(request, timeout):
+        raise urllib.error.HTTPError(
+            request.full_url, 401, "err", {}, io.BytesIO(b'{"error":{"message":"bad k-secret"}}')
+        )
+
+    monkeypatch.setattr(llm, "_urlopen", rejected)
+    with pytest.raises(LLMError, match="rejected the API key") as err:
+        list(stream_answer(LLMSettings(), "k-secret", "q", [NOTE]))
+    assert "k-secret" not in str(err.value)
+
+
+def test_claude_models_over_http_follow_the_pages(no_sdk, monkeypatch):
+    pages = {
+        "": {"data": [{"id": "claude-opus-5-5"}], "has_more": True, "last_id": "claude-opus-5-5"},
+        "claude-opus-5-5": {"data": [{"id": "claude-haiku-5-5"}], "has_more": False},
+    }
+    asked = []
+
+    def fake_urlopen(request, timeout):
+        after = request.full_url.partition("after_id=")[2]
+        asked.append(request.full_url)
+        return io.BytesIO(json.dumps(pages[after]).encode())
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    assert llm.list_models(LLMSettings(), "k") == ["claude-haiku-5-5", "claude-opus-5-5"]
+    assert asked[0] == "https://api.anthropic.com/v1/models?limit=1000"
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows Credential Manager only")
 def test_credential_manager_roundtrip():
     name = f"test-{uuid.uuid4().hex[:12]}"

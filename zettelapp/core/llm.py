@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from zettelapp.core.models import Note
 from zettelapp.core.similarity import SemanticIndex
@@ -114,6 +114,8 @@ PROVIDERS: dict[str, ProviderInfo] = {
     ),
 }
 
+# The beta that turns on Anthropic's server-side refusal fallback, and the models that take it.
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
 # Models that accept Anthropic's server-side refusal fallback ("fallbacks": "default").
 _FALLBACK_MODELS = frozenset(
     {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1"}
@@ -309,6 +311,24 @@ def _scrub(message: str, api_key: str | None) -> str:
     return message
 
 
+def _claude_request(settings: LLMSettings, system: str, user: str) -> dict:
+    """The Messages API request for a question, as the SDK takes it (*betas* included)."""
+    model = settings.effective_model()
+    request = {
+        "model": model,
+        "max_tokens": 64000,
+        "system": system,
+        "messages": [{"role": "user", "content": user}],
+        "output_config": {"effort": settings.effective_effort()},
+    }
+    if model in _FALLBACK_MODELS and not settings.base_url:
+        # On a policy decline, the API re-runs the request on Anthropic's recommended
+        # fallback model.
+        request["betas"] = [FALLBACK_BETA]
+        request["fallbacks"] = "default"
+    return request
+
+
 class AnthropicAdapter:
     """Claude through the official Anthropic SDK."""
 
@@ -368,19 +388,7 @@ class AnthropicAdapter:
         import anthropic
 
         client = self._client(settings, api_key)
-        model = settings.effective_model()
-        request = {
-            "model": model,
-            "max_tokens": 64000,
-            "system": system,
-            "messages": [{"role": "user", "content": user}],
-            "output_config": {"effort": settings.effective_effort()},
-        }
-        if model in _FALLBACK_MODELS and not settings.base_url:
-            # On a policy decline, the API re-runs the request on Anthropic's recommended
-            # fallback model.
-            request["betas"] = ["server-side-fallback-2026-07-01"]
-            request["fallbacks"] = "default"
+        request = _claude_request(settings, system, user)
         try:
             with client.beta.messages.stream(**request) as stream:
                 yield from stream.text_stream
@@ -567,7 +575,127 @@ class OpenAICompatibleAdapter:
         return sorted({str(m["id"]) for m in items if isinstance(m, dict) and m.get("id")})
 
 
-_ADAPTERS = {ANTHROPIC: AnthropicAdapter, OPENAI_COMPATIBLE: OpenAICompatibleAdapter}
+def parse_claude_sse(lines: Iterable[bytes]) -> Iterator[str]:
+    """Text deltas from a Messages API event stream, then what its stop reason calls for."""
+    total = 0
+    stop = None
+    for raw in lines:
+        total += len(raw)
+        if total > MAX_STREAM_BYTES:
+            raise LLMError(_("The response was unexpectedly large and was stopped."))
+        event = _sse_event(raw)
+        kind = event.get("type") if isinstance(event, dict) else None
+        if kind == "content_block_delta":
+            yield _claude_text(event)
+        elif kind == "message_delta":
+            stop = (event.get("delta") or {}).get("stop_reason") or stop
+        elif kind == "error":
+            raise _claude_stream_error(event)
+        elif kind == "message_stop":
+            break
+    if stop == "refusal":
+        raise LLMError(_("The model declined to answer this question."))
+    if stop == "max_tokens":
+        yield "\n\n*(" + _("The answer was cut off at the length limit.") + ")*"
+
+
+def _claude_text(event: dict) -> str:
+    """The text a content-block delta adds ("" for any other kind of delta)."""
+    delta = event.get("delta")
+    if isinstance(delta, dict) and delta.get("type") == "text_delta":
+        text = delta.get("text")
+        return text if isinstance(text, str) else ""
+    return ""
+
+
+def _claude_stream_error(event: dict) -> LLMError:
+    """An error that arrives inside the stream, after the request was accepted."""
+    error = event.get("error") if isinstance(event.get("error"), dict) else {}
+    if error.get("type") == "overloaded_error":
+        return LLMError(
+            _(
+                "Anthropic is having trouble right now (error {status_code}). Try again later."
+            ).format(status_code=529)
+        )
+    return LLMError(
+        _("Anthropic returned an error: {scrub}").format(
+            scrub=_scrub(str(error.get("message", "")), None)
+        )
+    )
+
+
+class AnthropicHTTPAdapter(OpenAICompatibleAdapter):
+    """Claude through the Messages API over plain HTTP, where the Anthropic SDK can't be
+    installed (it has no Android build): the SDK adapter's request, and HTTP errors worded
+    as for the other providers."""
+
+    API_VERSION = "2026-10-21"
+
+    def _request(
+        self, settings: LLMSettings, api_key: str | None, path: str, body: dict | None = None
+    ) -> urllib.request.Request:
+        if not api_key:
+            raise LLMError(_("Add your Anthropic API key in Tools ▸ Options ▸ AI assistant first."))
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "x-api-key": api_key,
+            "anthropic-version": self.API_VERSION,
+        }
+        body = dict(body) if body is not None else None
+        betas = body.pop("betas", None) if body else None
+        if betas:
+            headers["anthropic-beta"] = ",".join(betas)
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        return urllib.request.Request(
+            settings.effective_base_url().rstrip("/") + path,
+            data=data,
+            headers=headers,
+            method="POST" if data is not None else "GET",
+        )
+
+    def stream(
+        self, settings: LLMSettings, api_key: str | None, system: str, user: str
+    ) -> Iterator[str]:
+        body = _claude_request(settings, system, user)
+        body["stream"] = True
+        request = self._request(settings, api_key, "/v1/messages", body)
+        with self._open(settings, api_key, request, timeout=600) as response:
+            yield from parse_claude_sse(response)
+
+    def list_models(
+        self, settings: LLMSettings, api_key: str | None, timeout: float = 20
+    ) -> list[str]:
+        models: set[str] = set()
+        after = ""
+        for _page in range(20):  # a thousand models a page: more than there will be
+            query = "?limit=1000" + (f"&after_id={quote(after)}" if after else "")
+            request = self._request(settings, api_key, "/v1/models" + query)
+            with self._open(settings, api_key, request, timeout=timeout) as response:
+                try:
+                    payload = json.loads(response.read(MAX_STREAM_BYTES).decode("utf-8"))
+                except ValueError:
+                    raise LLMError(_("The provider sent an unexpected model list.")) from None
+            if not isinstance(payload, dict):
+                break
+            items = payload.get("data") or []
+            models.update(str(m["id"]) for m in items if isinstance(m, dict) and m.get("id"))
+            after = str(payload.get("last_id") or "")
+            if not payload.get("has_more") or not after:
+                break
+        return sorted(models)
+
+
+def _anthropic_adapter():
+    """The SDK where it is installed (the desktop); plain HTTP where it can't be (Android)."""
+    try:
+        import anthropic  # noqa: F401
+    except ImportError:
+        return AnthropicHTTPAdapter()
+    return AnthropicAdapter()
+
+
+_ADAPTERS = {ANTHROPIC: _anthropic_adapter, OPENAI_COMPATIBLE: OpenAICompatibleAdapter}
 
 
 def _adapter(settings: LLMSettings):

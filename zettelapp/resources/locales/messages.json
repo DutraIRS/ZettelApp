@@ -696,7 +696,8 @@
  "Add your Anthropic API key in Tools ▸ Options ▸ AI assistant first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:319"
+   "zettelapp/core/llm.py:339",
+   "zettelapp/core/llm.py:638"
   ]
  },
  "Add your {label} API key in Options to ask questions about your notes. Open Options now?": {
@@ -708,7 +709,7 @@
  "Add your {label} API key in Tools ▸ Options ▸ AI assistant first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:472"
+   "zettelapp/core/llm.py:480"
   ]
  },
  "Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created.": {
@@ -957,19 +958,21 @@
  "Anthropic is having trouble right now (error {status_code}). Try again later.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:349"
+   "zettelapp/core/llm.py:616",
+   "zettelapp/core/llm.py:369"
   ]
  },
  "Anthropic rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:333"
+   "zettelapp/core/llm.py:353"
   ]
  },
  "Anthropic returned an error: {scrub}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:355"
+   "zettelapp/core/llm.py:621",
+   "zettelapp/core/llm.py:375"
   ]
  },
  "Any of these": {
@@ -1738,7 +1741,7 @@
  "Connected to {provider}. {n} model available.": {
   "plural": "Connected to {provider}. {n} models available.",
   "where": [
-   "zettelapp/core/llm.py:600"
+   "zettelapp/core/llm.py:728"
   ]
  },
  "Contains": {
@@ -1845,7 +1848,7 @@
  "Could not reach Anthropic. Check your internet connection.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:362"
+   "zettelapp/core/llm.py:382"
   ]
  },
  "Could not reach Zotero. Make sure Zotero 7 or later is running.": {
@@ -1857,7 +1860,7 @@
  "Could not reach {label}. Check your internet connection and the API address.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:533"
+   "zettelapp/core/llm.py:541"
   ]
  },
  "Could not read from the system keyring.": {
@@ -4918,7 +4921,7 @@
  "Note: {model} is not in the provider's model list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:606"
+   "zettelapp/core/llm.py:734"
   ]
  },
  "Notes": {
@@ -5614,13 +5617,13 @@
  "Rate limit or quota reached. Wait a moment and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:519"
+   "zettelapp/core/llm.py:527"
   ]
  },
  "Rate limit or usage limit reached. Wait a moment and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:345"
+   "zettelapp/core/llm.py:365"
   ]
  },
  "Read": {
@@ -7036,20 +7039,21 @@
  "The answer was cut off at the length limit.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:393",
-   "zettelapp/core/llm.py:459"
+   "zettelapp/core/llm.py:599",
+   "zettelapp/core/llm.py:401",
+   "zettelapp/core/llm.py:467"
   ]
  },
  "The API address is not a valid URL.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:134"
+   "zettelapp/core/llm.py:136"
   ]
  },
  "The API address must use https:// (plain http:// is allowed only for localhost).": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:138"
+   "zettelapp/core/llm.py:140"
   ]
  },
  "The archive contains too many files.": {
@@ -7296,13 +7300,14 @@
  "The model declined to answer this question.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:391"
+   "zettelapp/core/llm.py:597",
+   "zettelapp/core/llm.py:399"
   ]
  },
  "The model or API address was not found. Check Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:516"
+   "zettelapp/core/llm.py:524"
   ]
  },
  "The most influence": {
@@ -7344,37 +7349,39 @@
  "The provider declined to answer this question.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:457"
+   "zettelapp/core/llm.py:465"
   ]
  },
  "The provider returned an error: {scrub}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:421"
+   "zettelapp/core/llm.py:429"
   ]
  },
  "The provider sent an unexpected model list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:565"
+   "zettelapp/core/llm.py:573",
+   "zettelapp/core/llm.py:678"
   ]
  },
  "The question is too long. Shorten it and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:588"
+   "zettelapp/core/llm.py:716"
   ]
  },
  "The request to Anthropic timed out. Try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:360"
+   "zettelapp/core/llm.py:380"
   ]
  },
  "The response was unexpectedly large and was stopped.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:413"
+   "zettelapp/core/llm.py:421",
+   "zettelapp/core/llm.py:585"
   ]
  },
  "The Riddle Door": {
@@ -7416,7 +7423,7 @@
  "The selected model was not found. Choose another model in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:339"
+   "zettelapp/core/llm.py:359"
   ]
  },
  "The share of shortest paths between other notes that pass through each note": {
@@ -7551,8 +7558,8 @@
  "This API key is not allowed to use the selected model.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:336",
-   "zettelapp/core/llm.py:515"
+   "zettelapp/core/llm.py:356",
+   "zettelapp/core/llm.py:523"
   ]
  },
  "This archive contains neither a ZettelApp export nor Markdown files.": {
@@ -7811,7 +7818,7 @@
  "Type a question first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:586"
+   "zettelapp/core/llm.py:714"
   ]
  },
  "Type in several places at once": {
@@ -7897,7 +7904,7 @@
  "Unknown AI provider: {provider!r}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:153"
+   "zettelapp/core/llm.py:155"
   ]
  },
  "Unknown author": {
@@ -8774,19 +8781,19 @@
  "{provider} is having trouble right now (error {code}). Try again later.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:522"
+   "zettelapp/core/llm.py:530"
   ]
  },
  "{provider} rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:512"
+   "zettelapp/core/llm.py:520"
   ]
  },
  "{provider} returned an error ({code}): {detail}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:526"
+   "zettelapp/core/llm.py:534"
   ]
  },
  "{right} of {total} right": {
