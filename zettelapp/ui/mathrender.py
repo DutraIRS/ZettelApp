@@ -505,6 +505,16 @@ NAMED_CHARACTERS = {
 }
 
 
+# Characters typed as themselves: what each draws and how it is spaced.
+_TYPED_SIGNS = {
+    "-": ("−", "bin"), "+": ("+", "bin"), "*": ("∗", "bin"),
+    "=": ("=", "rel"), "<": ("<", "rel"), ">": (">", "rel"), ":": (":", "rel"),
+    ",": (",", "punct"), ";": (";", "punct"), "!": ("!", "ord"), "'": ("′", "ord"),
+    "(": ("(", "ord"), "[": ("[", "ord"), "|": ("|", "ord"), ")": (")", "ord"),
+    "]": ("]", "ord"), "/": ("/", "ord"),
+}  # fmt: skip
+
+
 class Parser:
     def __init__(self, source: str, style: Style):
         self.tokens = [(m.group(1) or m.group(2), m.group(1) is not None) for m in
@@ -659,22 +669,9 @@ class Parser:
             return box, "ord"
         if ch in "}&^_":
             raise MathError("Unexpected " + ch)
-        if ch == "-":
-            return Text("−", st, "rm"), "bin"
-        if ch in "+*":
-            return Text("∗" if ch == "*" else "+", st, "rm"), "bin"
-        if ch in "=<>":
-            return Text(ch, st, "rm"), "rel"
-        if ch == ":":
-            return Text(":", st, "rm"), "rel"
-        if ch in ",;":
-            return Text(ch, st, "rm"), "punct"
-        if ch == "!":
-            return Text("!", st, "rm"), "ord"
-        if ch == "'":
-            return Text("′", st, "rm"), "ord"
-        if ch in "([|)]/":
-            return Text(ch, st, "rm"), "ord"
+        if ch in _TYPED_SIGNS:
+            text, kind = _TYPED_SIGNS[ch]
+            return Text(text, st, "rm"), kind
         if ch.isalpha():
             return self.letter(ch, st), "ord"
         return Text(ch, st, "rm"), "ord"
@@ -805,6 +802,23 @@ class Parser:
             self.skip_space()
             if self.at("{"):
                 self.raw_group()
+        rows = self._environment_rows(name, cell_style)
+        if rows and len(rows[-1]) == 1 and not rows[-1][0].w:
+            rows.pop()  # a trailing \\
+        if name == "cases":
+            aligns = ["l", "l"]
+        elif name in ("aligned", "align", "align*", "split"):
+            aligns = ["r", "l"]
+        else:
+            aligns = ["c"]
+        tight = name in ("aligned", "align", "align*", "split")
+        grid = Grid(rows, aligns, st.size, gap=0.0 if tight else 1.0)
+        if left or right:
+            return Delimited(left, grid, right, st.size)
+        return grid
+
+    def _environment_rows(self, name: str, cell_style: Style) -> list[list[Box]]:
+        """The cells of each row, up to and including the end of the environment."""
         rows: list[list[Box]] = [[]]
         while True:
             cell = self.row(cell_style, stop=("&", "\\\\", "\\end"))
@@ -819,22 +833,9 @@ class Parser:
                 self.next()
                 if self.raw_group() != name:
                     raise MathError("Mismatched \\end")
-                break
+                return rows
             else:
                 raise MathError("Missing \\end{" + name + "}")
-        if rows and len(rows[-1]) == 1 and not rows[-1][0].w:
-            rows.pop()  # a trailing \\
-        if name == "cases":
-            aligns = ["l", "l"]
-        elif name in ("aligned", "align", "align*", "split"):
-            aligns = ["r", "l"]
-        else:
-            aligns = ["c"]
-        tight = name in ("aligned", "align", "align*", "split")
-        grid = Grid(rows, aligns, st.size, gap=0.0 if tight else 1.0)
-        if left or right:
-            return Delimited(left, grid, right, st.size)
-        return grid
 
 
 class Raised(Box):
