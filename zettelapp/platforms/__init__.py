@@ -24,6 +24,9 @@ from typing import Protocol
 
 from zettelapp import APP_NAME
 
+# Qt platforms without a desktop (tests, screenshots, the self-test): no desktop settings to read.
+NO_DESKTOP = frozenset({"offscreen", "minimal", "minimalegl"})
+
 
 @dataclass(frozen=True, kw_only=True)
 class Alarm:
@@ -167,6 +170,27 @@ class Platform:
     def secret_store(self) -> SecretStore | None:
         """The system's store for API keys; None where there is none, and they live in memory
         for the session (core.secrets)."""
+        return None
+
+    # --- the desktop's look ---------------------------------------------------------------
+
+    xdg_desktop = False
+    """Whether the desktop follows the freedesktop.org specifications beyond files: it names
+    itself in XDG_CURRENT_DESKTOP, Qt's platform theme gives its fonts, and the XDG settings
+    portal announces its accent colour and dark style (ui.theme listens)."""
+
+    def font_families(self) -> tuple[list[str], list[str], list[str]]:
+        """The interface, italic and code font families, best first."""
+        return ["Segoe UI", "Arial"], ["Segoe UI", "Arial"], ["Menlo", "Courier New"]
+
+    def accent_color(self, dark: bool) -> str | None:
+        """The desktop's accent colour ("#rrggbb") for a light or *dark* theme; None where it
+        has none or it can't be read, and the app's default accent applies."""
+        return None
+
+    def prefers_dark(self) -> bool | None:
+        """The desktop's light/dark setting where Qt's platform theme can't be trusted with it;
+        None to go by Qt's."""
         return None
 
 

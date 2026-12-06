@@ -7,7 +7,8 @@
 - zettelapp:// links are registered for the user under HKCU (no admin rights), unless the
   Microsoft Store package's manifest registers them;
 - alarms are toasts, whose click opens the note through its zettelapp:// link;
-- API keys are generic credentials in Windows Credential Manager (windows_credentials.py).
+- API keys are generic credentials in Windows Credential Manager (windows_credentials.py);
+- the accent colour is the one chosen in Settings > Personalisation (the registry).
 """
 
 from __future__ import annotations
@@ -127,6 +128,33 @@ class Windows(Platform):
         from zettelapp.platforms.windows_credentials import CredentialManager
 
         return CredentialManager()
+
+    # --- the desktop's look ---------------------------------------------------------------
+
+    def font_families(self) -> tuple[list[str], list[str], list[str]]:
+        # Segoe UI Variable has no italic faces, and Qt draws its bold italic as a regular-weight
+        # slant, so **bold** inside *italics* would look plain. Segoe UI has real italic faces.
+        return (
+            ["Segoe UI Variable Text", "Segoe UI", "Arial"],
+            ["Segoe UI", "Arial"],
+            ["Cascadia Code", "Consolas"],
+        )
+
+    def accent_color(self, dark: bool) -> str | None:
+        import winreg
+
+        try:
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent",
+            ) as key:
+                data, _ = winreg.QueryValueEx(key, "AccentPalette")
+            # Eight RGBA entries from lightest to darkest; Windows uses entry 1 on
+            # dark backgrounds and entry 4 on light ones.
+            r, g, b = data[4 * (1 if dark else 4) : 4 * (1 if dark else 4) + 3]
+            return f"#{r:02x}{g:02x}{b:02x}"
+        except (OSError, ValueError, TypeError):
+            return None
 
 
 def is_packaged() -> bool:

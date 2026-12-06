@@ -18,6 +18,9 @@ manager may own (a plain folder opens otherwise).
 Alarms go to the desktop's notification service (org.freedesktop.Notifications, see
 zettelapp.ui.notifications), which every desktop has, unlike a tray (GNOME has none). API keys go
 to the Secret Service through libsecret (linux_secrets.py).
+
+The desktop's own fonts, accent colour (GNOME's, KDE's or the settings portal's) and, on GNOME,
+its dark style are read here; zettelapp.ui.theme listens to the portal for changes.
 """
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from zettelapp import APP_NAME, URL_SCHEME
+from zettelapp import APP_NAME, URL_SCHEME, platforms
 from zettelapp.platforms import AlarmNotifier, Platform, SecretStore
 
 DESKTOP_FILE_CONTENT = """[Desktop Entry]
@@ -116,6 +119,48 @@ class Linux(Platform):
         from zettelapp.platforms.linux_secrets import SecretService
 
         return SecretService()
+
+    # --- the desktop's look ---------------------------------------------------------------
+
+    xdg_desktop = True
+
+    def font_families(self) -> tuple[list[str], list[str], list[str]]:
+        # The desktop's own UI font goes first (theme.adopt_desktop_fonts); these are the
+        # fallbacks, and the whole list where no desktop reports a font (offscreen). Italics
+        # use the same list, which adopt_desktop_fonts changes in place.
+        ui = [
+            "Adwaita Sans",
+            "Cantarell",
+            "Ubuntu",
+            "Noto Sans",
+            "DejaVu Sans",
+            "Inter",
+            "Liberation Sans",
+            "Arial",
+            "Sans Serif",
+        ]
+        return ui, ui, ["DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono"]
+
+    def accent_color(self, dark: bool) -> str | None:
+        """GNOME's only on GNOME, KDE's only on KDE, the settings portal's where it provides one.
+        None elsewhere (Xfce has no accent setting) and without a desktop, so the Windows
+        default accent applies."""
+        if not _has_desktop():
+            return None
+        desktops = _desktops()
+        if "gnome" in desktops:
+            color = _portal_accent() or _gnome_accent()
+        elif "kde" in desktops:
+            color = _kde_accent() or _portal_accent()
+        else:
+            color = _portal_accent()
+        return _accent_shade(color, dark) if color else None
+
+    def prefers_dark(self) -> bool | None:
+        """On GNOME, its dark style setting (see _gnome_color_scheme); None elsewhere."""
+        if not _has_desktop() or "gnome" not in _desktops():
+            return None
+        return _gnome_color_scheme()
 
 
 def _dolphin_select(target: Path) -> bool:
@@ -234,3 +279,187 @@ def _update_desktop_database(directory: Path) -> None:
         )
     except (OSError, subprocess.TimeoutExpired):
         pass  # optional; desktops re-scan their application folders anyway
+
+
+# --- the desktop's look -----------------------------------------------------------------------
+
+
+def _has_desktop() -> bool:
+    """Whether the app runs on a desktop whose settings can be read (not offscreen)."""
+    from PySide6.QtGui import QGuiApplication
+
+    return (
+        QGuiApplication.instance() is not None
+        and QGuiApplication.platformName() not in platforms.NO_DESKTOP
+    )
+
+
+def _desktops() -> set[str]:
+    """The desktops XDG_CURRENT_DESKTOP names, casefolded ("ubuntu:GNOME" names two)."""
+    return {d.strip().casefold() for d in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")}
+
+
+_GNOME_ACCENTS = {
+    # libadwaita's named accent colours (GNOME 47+), as libadwaita itself defines them.
+    "default": "#3584e4",
+    "blue": "#3584e4",
+    "teal": "#2190a4",
+    "green": "#3a944a",
+    "yellow": "#c88800",
+    "orange": "#ed5b00",
+    "red": "#e62d42",
+    "pink": "#d56199",
+    "purple": "#9141ac",
+    "slate": "#6f8396",
+}
+# OKLab lightness of the Windows default accents (#005fb8 on light, #60cdff on dark): a desktop
+# accent is darkened to at most the first on light backgrounds and lightened to at least the
+# second on dark ones, as Windows picks a darker or lighter shade of its accent for each mode.
+_ACCENT_LIGHTNESS = (0.49, 0.80)
+
+
+def run_quietly(argv: list[str]) -> str | None:
+    """Output of a small desktop tool (gsettings, gdbus), or None if it is missing or fails."""
+    import subprocess
+
+    try:
+        result = subprocess.run(  # noqa: S603 - fixed argument lists
+            argv, capture_output=True, text=True, timeout=2, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def _portal_accent() -> str | None:
+    """org.freedesktop.appearance accent-color from the XDG settings portal, which desktops
+    with an accent setting provide (GNOME 47+, KDE Plasma 6…); also inside Flatpak and Snap."""
+    import re
+
+    from PySide6.QtGui import QColor
+
+    out = run_quietly(
+        [
+            "gdbus",
+            "call",
+            "--session",
+            "--timeout=1",
+            "--dest=org.freedesktop.portal.Desktop",
+            "--object-path=/org/freedesktop/portal/desktop",
+            "--method=org.freedesktop.portal.Settings.ReadOne",
+            "org.freedesktop.appearance",
+            "accent-color",
+        ]
+    )
+    number = r"\s*(-?[\d.]+(?:[eE][-+]?\d+)?)\s*"
+    match = re.search(rf"\({number},{number},{number}\)", out or "")
+    if not match:
+        return None
+    rgb = [float(v) for v in match.groups()]
+    if not all(0.0 <= v <= 1.0 for v in rgb):  # out of range means "no accent colour set"
+        return None
+    return QColor.fromRgbF(*rgb).name()
+
+
+def _gnome_accent() -> str | None:
+    """GNOME's accent-color setting (GNOME 47+), by name."""
+    out = run_quietly(["gsettings", "get", "org.gnome.desktop.interface", "accent-color"])
+    return _GNOME_ACCENTS.get((out or "").strip().strip("'\"").lower())
+
+
+def _kde_accent() -> str | None:
+    """KDE Plasma's accent colour: the chosen one, else its colour scheme's selection colour."""
+    import configparser
+    import os
+
+    from PySide6.QtGui import QColor
+
+    config = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    kde = configparser.ConfigParser(interpolation=None, strict=True)
+    try:
+        kde.read(Path(config) / "kdeglobals", encoding="utf-8")
+    except configparser.Error:
+        pass  # a line configparser can't read; the rest has been read
+    except (OSError, UnicodeDecodeError):
+        return None
+    for section, key in (("General", "AccentColor"), ("Colors:Selection", "BackgroundNormal")):
+        value = kde.get(section, key, fallback="").strip()
+        parts = value.split(",")
+        if len(parts) in (3, 4) and all(p.strip().isdigit() for p in parts):
+            r, g, b = (min(int(p), 255) for p in parts[:3])  # "61,174,233"
+            return QColor(r, g, b).name()
+        if value.startswith("#") and QColor(value).isValid():
+            return QColor(value).name()
+    return None
+
+
+def _gnome_color_scheme() -> bool | None:
+    """GNOME's dark style setting: True dark, False light ("default" is GNOME's light style),
+    None when neither the settings portal nor gsettings answers. Asked only on GNOME, whose Qt
+    platform theme guesses from the GTK theme at start (light for Adwaita, whatever the style)
+    and catches up only when the setting changes."""
+    import re
+
+    out = run_quietly(
+        [
+            "gdbus",
+            "call",
+            "--session",
+            "--timeout=1",
+            "--dest=org.freedesktop.portal.Desktop",
+            "--object-path=/org/freedesktop/portal/desktop",
+            "--method=org.freedesktop.portal.Settings.ReadOne",
+            "org.freedesktop.appearance",
+            "color-scheme",
+        ]
+    )
+    match = re.search(r"uint32 (\d+)", out or "")
+    if match:
+        return int(match.group(1)) == 1  # GNOME's "default" (0) is its light style
+    out = run_quietly(["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"])
+    value = (out or "").strip().strip("'\"")
+    return value == "prefer-dark" if value else None
+
+
+def _accent_shade(color: str, dark: bool) -> str:
+    """*color* with its OKLab lightness limited for the light or dark theme; hue and chroma kept
+    (chroma reduced only as far as needed to stay displayable)."""
+    from PySide6.QtGui import QColor
+
+    def linear(c: float) -> float:
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    def encoded(c: float) -> float:
+        c = min(max(c, 0.0), 1.0)
+        return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+    def to_rgb(lightness: float, a: float, b: float) -> tuple[float, float, float]:
+        l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+        m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+        s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3
+        return (
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+        )
+
+    q = QColor(color)
+    red, green, blue = (linear(c) for c in (q.redF(), q.greenF(), q.blueF()))
+    l = (0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue) ** (1 / 3)
+    m = (0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue) ** (1 / 3)
+    s = (0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue) ** (1 / 3)
+    lightness = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
+    a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+    b = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    if dark:
+        lightness = max(lightness, _ACCENT_LIGHTNESS[1])
+    else:
+        lightness = min(lightness, _ACCENT_LIGHTNESS[0])
+    low, high = 0.0, 1.0  # the largest share of the chroma that stays inside sRGB
+    for _step in range(20):
+        mid = (low + high) / 2
+        if all(-1e-4 <= c <= 1 + 1e-4 for c in to_rgb(lightness, a * mid, b * mid)):
+            low = mid
+        else:
+            high = mid
+    return QColor.fromRgbF(*(encoded(c) for c in to_rgb(lightness, a * low, b * low))).name()

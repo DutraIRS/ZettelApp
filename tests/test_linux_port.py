@@ -261,10 +261,11 @@ def desktop(monkeypatch, tmp_path):
     the portal (gdbus) and gsettings answer nothing unless told to."""
     from PySide6.QtWidgets import QApplication
 
-    from zettelapp.ui import theme
+    from zettelapp import platforms
+    from zettelapp.platforms import linux
 
     QApplication.instance() or QApplication(["test"])
-    monkeypatch.setattr(theme, "_NO_DESKTOP", set())
+    monkeypatch.setattr(platforms, "NO_DESKTOP", frozenset())
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     answers: dict[str, str] = {}
     asked: list[str] = []
@@ -273,7 +274,7 @@ def desktop(monkeypatch, tmp_path):
         asked.append(argv[0])
         return answers.get(argv[0])
 
-    monkeypatch.setattr(theme, "_run_quietly", run)
+    monkeypatch.setattr(linux, "run_quietly", run)
     return type("Desktop", (), {"answers": answers, "asked": asked, "config": tmp_path})
 
 
@@ -338,11 +339,11 @@ def test_kde_accent_comes_from_kdeglobals(desktop, monkeypatch):
     ],
 )
 def test_portal_accent_reply_is_parsed(desktop, reply, expected):
-    from zettelapp.ui import theme
+    from zettelapp.platforms import linux
 
     if reply is not None:
         desktop.answers["gdbus"] = reply
-    assert theme._portal_accent() == expected
+    assert linux._portal_accent() == expected
 
 
 @_linux
@@ -352,12 +353,12 @@ def test_portal_accent_reply_is_parsed(desktop, reply, expected):
 def test_desktop_accents_are_shaded_for_contrast_like_windows(name):
     """White text on the light theme's accent and black text on the dark theme's, as with
     the Windows accents (#005fb8 and #60cdff)."""
-    from zettelapp.ui import theme
+    from zettelapp.platforms import linux
 
-    color = theme._GNOME_ACCENTS[name]
-    assert _contrast(theme._accent_shade(color, dark=False), "#ffffff") >= 4.5
-    assert _contrast(theme._accent_shade(color, dark=True), "#000000") >= 7.0
-    assert _contrast(theme._accent_shade(color, dark=True), "#202020") >= 4.5
+    color = linux._GNOME_ACCENTS[name]
+    assert _contrast(linux._accent_shade(color, dark=False), "#ffffff") >= 4.5
+    assert _contrast(linux._accent_shade(color, dark=True), "#000000") >= 7.0
+    assert _contrast(linux._accent_shade(color, dark=True), "#202020") >= 4.5
 
 
 @_linux
@@ -365,12 +366,13 @@ def test_no_accent_lookup_without_a_desktop(monkeypatch):
     """Offscreen (tests, screenshots, the self-test) there is no desktop to ask."""
     from PySide6.QtWidgets import QApplication
 
-    from zettelapp.ui import theme
+    from zettelapp.platforms import linux
 
     QApplication.instance() or QApplication(["test"])
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
-    monkeypatch.setattr(theme, "_run_quietly", lambda argv: pytest.fail(f"asked {argv[0]}"))
-    assert theme._linux_accent(False) is None
+    monkeypatch.setattr(linux, "run_quietly", lambda argv: pytest.fail(f"asked {argv[0]}"))
+    assert linux.Linux().accent_color(False) is None
+    assert linux.Linux().prefers_dark() is None
 
 
 @_linux
@@ -650,9 +652,11 @@ def test_a_new_desktop_accent_is_noticed_but_not_the_apps_own_re_theme(monkeypat
     ],
 )
 def test_kde_gets_its_file_dialogs_through_the_portal(monkeypatch, desktop, chosen, during):
+    from zettelapp import platforms
+    from zettelapp.platforms.linux import Linux
     from zettelapp.ui import theme
 
-    monkeypatch.setattr(theme.sys, "platform", "linux")
+    monkeypatch.setattr(platforms, "_current", Linux())
     environ = {"XDG_CURRENT_DESKTOP": desktop}
     if chosen:
         environ["QT_QPA_PLATFORMTHEME"] = chosen
