@@ -191,6 +191,20 @@ data class ImageAdded(val name: String, val markdown: String)
 @Serializable
 data class Ok(val ok: Boolean = true)
 
+@Serializable
+data class Exported(val notes: Int = 0, val links: Int = 0, val cards: Int = 0, val images: Int = 0)
+
+@Serializable
+data class Imported(
+    val notes: Int = 0,
+    val links: Int = 0,
+    val cards: Int = 0,
+    val images: Int = 0,
+    val skipped: Int = 0,
+    val warnings: List<String> = emptyList(),
+    val opened: String? = null,
+)
+
 /** One idea of a note's mind map; [note] is the note it is linked to, if any. */
 @Serializable
 data class MindNode(

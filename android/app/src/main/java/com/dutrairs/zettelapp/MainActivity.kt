@@ -2,6 +2,7 @@ package com.dutrairs.zettelapp
 
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -10,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.Root
@@ -52,8 +54,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent?) {
-        val uri = intent?.data ?: return
-        if (intent.action == Intent.ACTION_VIEW) vm.handleDeepLink(uri, twoPane = resources.configuration.screenWidthDp >= 840)
+        intent ?: return
+        val twoPane = resources.configuration.screenWidthDp >= 840
+        when (intent.action) {
+            Intent.ACTION_VIEW -> {
+                val uri = intent.data ?: return
+                // A Markdown file opened from another app comes in as a new note; zettelapp://
+                // links open the note they name.
+                if (uri.scheme == "content") vm.importFile(uri, twoPane, open = true) else vm.handleDeepLink(uri, twoPane)
+            }
+            Intent.ACTION_SEND -> {
+                val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
+                vm.importFile(uri, twoPane, open = true)
+            }
+        }
     }
 
     /** The app may be killed in the background without warning: save every open note now. */

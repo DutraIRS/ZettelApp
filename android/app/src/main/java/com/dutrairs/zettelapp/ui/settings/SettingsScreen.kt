@@ -1,6 +1,11 @@
 package com.dutrairs.zettelapp.ui.settings
 
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Style
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -88,6 +93,17 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         ThemeMode.CONTRAST to tr("High contrast"),
     )
     val languageNames = linkedMapOf("system" to tr("Follow the system")) + Tr.languages
+    // The system's pickers: Python never sees a content:// address, the view model copies.
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importFile(uri, twoPane = false)
+    }
+    val markdownExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) vm.exportVault("markdown", uri)
+    }
+    val ankiExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) vm.exportVault("anki", uri)
+    }
+    fun exportName() = "${vm.info?.vaultName?.ifBlank { null } ?: "ZettelApp"} ${java.time.LocalDate.now()}"
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         contentWindowInsets = WindowInsets(0),
@@ -150,6 +166,17 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 supportingContent = { Text(vm.info?.vault ?: "") },
                 leadingContent = { Icon(Icons.Outlined.FolderOpen, null) },
             )
+
+            SectionLabel(tr("Import and export"))
+            Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports")) {
+                importer.launch(IMPORT_TYPES)
+            }
+            Action(Icons.Outlined.Description, tr("Export as Markdown files"), tr("One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.")) {
+                markdownExporter.launch("${exportName()}.zip")
+            }
+            Action(Icons.Outlined.Style, tr("Export as Anki deck"), tr("The flashcards of the exported notes, ready to import into Anki.")) {
+                ankiExporter.launch("${exportName()}.apkg")
+            }
         }
     }
     when (choosing) {
@@ -182,6 +209,22 @@ fun Choice(icon: ImageVector, title: String, value: String, onClick: () -> Unit)
         modifier = Modifier.clickable(onClick = onClick),
     )
 }
+
+@Composable
+fun Action(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(detail) },
+        leadingContent = { Icon(icon, null) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** What Import notes offers: archives and zips, JSON, Markdown and Evernote exports. */
+private val IMPORT_TYPES = arrayOf(
+    "application/zip", "application/x-zip-compressed", "application/json", "text/markdown", "text/x-markdown",
+    "text/plain", "application/xml", "text/xml", "application/enex+xml", "application/octet-stream",
+)
 
 @Composable
 fun Toggle(icon: ImageVector, title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {

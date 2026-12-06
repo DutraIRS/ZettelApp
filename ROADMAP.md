@@ -63,9 +63,6 @@ the *Translations* item above.
   Framework (Syncthing, Nextcloud, Drive…); Kotlin copies `.zettelapp-sync/*.zsync` into a staging
   folder, `core.sync.sync_folder` runs a round there and the device's own log is copied back. Rounds
   on start, on leaving the app and from a *Sync now* button; pictures travel in the same folder.
-- [ ] **Import and export**: the vault as a Markdown zip and flashcards as `.apkg` (genanki is
-  bundled) through *Save to…*, Markdown files and zips in through *Open…*, `.md` files opened from
-  other apps as new notes.
 - [ ] **Flashcards to AnkiDroid** through its content provider (permission asked when used), as
   the desktop sends them to AnkiConnect.
 - [ ] ***Ask your notes***: the `anthropic` SDK has no Android wheel, so a small `urllib` client

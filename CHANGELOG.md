@@ -24,6 +24,12 @@ All notable changes to ZettelApp are documented here. The format follows
   *Undo this batch*, a copy as text and the sync conflicts to settle; on a tablet the
   versions and the diff sit side by side. Approving an AI agent's changes stays on the
   desktop, where the MCP server runs.
+- **Android: import and export**: Settings' *Import and export* saves the vault as a zip of
+  Markdown files, or its flashcards as an Anki deck, wherever the system's *Save* dialog
+  points (Downloads, Drive, another app), and *Import notes* opens ZettelApp archives,
+  Markdown files and zips of them, and Evernote exports from anywhere the system's picker
+  reaches. A Markdown file opened or shared from another app comes in as a new note and
+  opens. The history names each import after its file, as on the desktop.
 - **High contrast follows the system**: with *App theme* on *Use system setting*, turning on
   a contrast theme (Windows' *Aquatic*, *Desert*, *Dusk*, *Night sky*, or another system's
   high contrast) switches ZettelApp to high contrast, and back when it is turned off. On

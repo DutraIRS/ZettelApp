@@ -314,3 +314,84 @@ def test_activity_lists_changes_and_undoes_a_batch(s: Session) -> None:
     assert all(r["undone"] for r in after if r["batch"] == batch)
     assert s.batch_size(batch)["count"] == 0
     assert s.activity()["conflicts"] == 0 and s.conflicts() == []
+
+
+def test_the_vault_exports_as_markdown_and_comes_back_in_another(s: Session, tmp_path) -> None:
+    from tests.conftest import tiny_png
+
+    picture = tmp_path / "photo.png"
+    picture.write_bytes(tiny_png())
+    added = s.add_image(str(picture))
+    s.create_note("First", "See [[Second]] " + added["markdown"])
+    s.create_note("Second", "Q: Why?\nA: Because.")
+    gone = s.create_note("Gone", "in the trash")
+    s.trash_note(gone["id"])
+    out = tmp_path / "cache" / "export.zip"
+    out.parent.mkdir()
+    counts = s.export_vault("markdown", str(out))
+    assert counts == {"notes": 2, "links": 1, "cards": 1, "images": 1}
+    staged = tmp_path / "import" / "My notes.zip"  # the app stages it under its own name
+    staged.parent.mkdir()
+    staged.write_bytes(out.read_bytes())
+    other = Session(tmp_path / "other")
+    try:
+        result = other.import_file(str(staged))
+        assert result["notes"] == 2 and result["images"] == 1 and result["opened"] is None
+        titles = {row["title"] for row in other.list_notes()}
+        assert titles == {"First", "Second"}
+        linked = other.list_notes(query="First")[0]
+        assert other.note_details(linked["id"])["links"]  # the link came back from the text
+        imports = other.vault.changes(actor="import", limit=10)
+        assert imports and {c.via for c in imports} == {"My notes.zip"}
+    finally:
+        other.close()
+
+
+def test_a_markdown_file_opened_from_another_app_becomes_a_note(s: Session, tmp_path) -> None:
+    staged = tmp_path / "Shopping list.md"
+    staged.write_text("# Shopping list\n\n- bread\n- #errands", encoding="utf-8")
+    result = s.import_file(str(staged))
+    assert result["notes"] == 1
+    note = s.read_note(result["opened"])
+    assert note["title"] == "Shopping list" and "errands" in note["tags"]
+
+
+def test_import_and_export_outlive_an_emptied_cache(s: Session, tmp_path, monkeypatch) -> None:
+    import tempfile
+
+    gone = tmp_path / "cache" / "chaquopy" / "tmp"  # where Chaquopy points TMPDIR
+    monkeypatch.setenv("TMPDIR", str(gone))
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    s.create_note("Cards", "Q: One?\nA: Uno.")
+    zipped = tmp_path / "notes.zip"
+    s.export_vault("markdown", str(zipped))
+    s.export_vault("anki", str(tmp_path / "cards.apkg"))
+    assert s.import_file(str(zipped))["notes"] == 1  # unpacked under TMPDIR, made again
+    assert gone.is_dir()
+
+
+def test_flashcards_export_as_an_anki_package(s: Session, tmp_path) -> None:
+    import zipfile
+
+    s.create_note("Cards", "Q: One?\nA: Uno.\n\nThe {{c1::cloze}} too.")
+    out = tmp_path / "cards.apkg"
+    counts = s.export_vault("anki", str(out))
+    assert counts["cards"] == 2
+    with zipfile.ZipFile(out) as package:
+        assert any(name.startswith("collection.anki2") for name in package.namelist())
+
+
+def test_import_and_export_failures_come_back_as_messages(
+    s: Session, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(mobile, "_session", s)
+    broken = tmp_path / "broken.zip"
+    broken.write_bytes(b"not a zip at all")
+    answer = json.loads(mobile.call("import_file", json.dumps({"path": str(broken)})))
+    assert "error" in answer and not answer.get("bug")
+    odd = tmp_path / "notes.docx"
+    odd.write_bytes(b"x")
+    answer = json.loads(mobile.call("import_file", json.dumps({"path": str(odd)})))
+    assert "error" in answer and not answer.get("bug")
+    answer = json.loads(mobile.call("export_vault", json.dumps({"fmt": "html", "path": "x"})))
+    assert answer.get("bug")  # the app only asks for markdown or anki

@@ -2,6 +2,12 @@ package com.dutrairs.zettelapp.ui
 
 import android.app.Application
 import android.net.Uri
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.dutrairs.zettelapp.core.trn
+import com.dutrairs.zettelapp.core.Imported
+import com.dutrairs.zettelapp.core.Exported
+import android.provider.OpenableColumns
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
@@ -295,6 +301,85 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val id = uri.pathSegments.firstOrNull() ?: return
             openNote(id, twoPane)
         }
+    }
+
+    // --- import and export ---------------------------------------------------
+
+    /** Export the vault as [fmt] ("markdown" or "anki") to the document the user created. */
+    fun exportVault(fmt: String, target: Uri) = launchCore {
+        val context = getApplication<Application>()
+        val staged = File(context.cacheDir, "export/vault.${if (fmt == "anki") "apkg" else "zip"}")
+        staged.parentFile?.mkdirs()
+        try {
+            val done: Exported = Core.call("export_vault", "fmt" to fmt, "path" to staged.absolutePath)
+            withContext(Dispatchers.IO) {
+                context.contentResolver.openOutputStream(target, "wt")?.use { out ->
+                    staged.inputStream().use { it.copyTo(out) }
+                } ?: throw CoreException(tr("The file could not be saved."))
+            }
+            val items = mutableListOf(
+                trn("{n} note", "{n} notes", done.notes),
+                trn("{n} link", "{n} links", done.links),
+            )
+            if (done.cards > 0) items += trn("{n} flashcard", "{n} flashcards", done.cards)
+            say(tr("Exported {items}", "items" to items.joinToString(", ")))
+        } finally {
+            staged.delete()
+        }
+    }
+
+    /**
+     * Import the document at [source]: a ZettelApp archive or JSON export, Markdown files or a
+     * zip of them, an Evernote export. It is copied into the cache under its own name first
+     * (Python can't read content:// addresses; the history names the import after the file).
+     * With [open], a single new note opens, as when a Markdown file comes from another app.
+     */
+    fun importFile(source: Uri, twoPane: Boolean, open: Boolean = false) = launchCore {
+        val context = getApplication<Application>()
+        val folder = File(context.cacheDir, "import").apply { deleteRecursively(); mkdirs() }
+        val staged = File(folder, displayName(source))
+        try {
+            withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(source)?.use { input ->
+                    staged.outputStream().use { input.copyTo(it) }
+                } ?: throw CoreException(tr("The file could not be read."))
+            }
+            val done: Imported = Core.call("import_file", "path" to staged.absolutePath)
+            refreshAll()
+            say(importSummary(done))
+            val opened = done.opened
+            if (open && opened != null) openNote(opened, twoPane)
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    /** The name the document gives itself, made safe as a file name in the cache. */
+    private fun displayName(source: Uri): String {
+        val context = getApplication<Application>()
+        val name = runCatching {
+            context.contentResolver.query(source, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+        }.getOrNull() ?: source.lastPathSegment?.substringAfterLast('/') ?: "import"
+        return name.replace(Regex("""[\\/:*?"<>|\x00-\x1f]"""), "_").take(120).ifBlank { "import" }
+    }
+
+    private fun importSummary(done: Imported): String {
+        val items = listOf(
+            trn("{n} note", "{n} notes", done.notes),
+            trn("{n} link", "{n} links", done.links),
+            trn("{n} flashcard", "{n} flashcards", done.cards),
+            trn("{n} image", "{n} images", done.images),
+        )
+        var text = tr("Imported {items}.", "items" to items.joinToString(", "))
+        if (done.skipped > 0) {
+            text += " " + trn("{n} unchanged note was skipped.", "{n} unchanged notes were skipped.", done.skipped)
+        }
+        if (done.warnings.isNotEmpty()) {
+            text += "\n" + tr("Some items were skipped:") + " " + done.warnings.take(3).joinToString("; ")
+        }
+        return text
     }
 
     // --- the note list -------------------------------------------------------

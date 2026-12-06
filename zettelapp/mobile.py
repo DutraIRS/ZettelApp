@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sqlite3
+import zipfile
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -930,6 +932,68 @@ class Session:
         """Keep the synced edit, or put the one made here back."""
         self.vault.resolve_conflict(change_id, keep_mine)
         return {"ok": True}
+
+    # --- import and export ----------------------------------------------------
+
+    @staticmethod
+    def _temp_dir_ready() -> None:
+        """Make sure the temporary directory exists: it lies in the app's cache, which Android
+        may empty whenever storage runs low, while the app runs too. Importing a zip and
+        writing an Anki package both go through it."""
+        if tmp := os.environ.get("TMPDIR"):  # set by Chaquopy
+            os.makedirs(tmp, exist_ok=True)
+
+    @api
+    def export_vault(self, fmt: str, path: str) -> dict:
+        """Every note outside the trash written to *path* (in the app's cache; the app then
+        copies it where the person chose): "markdown", a zip of Markdown files and pictures,
+        or "anki", the flashcards as an Anki package."""
+        from zettelapp.core.export import export
+
+        if fmt not in ("markdown", "anki"):
+            raise ValueError(f"Unknown export format: {fmt}")
+        self._temp_dir_ready()
+        vault = self.vault
+        result = export(
+            vault,
+            fmt,
+            [n.id for n in vault.all_notes()],
+            path,
+            title=vault.name,
+            deck_name=settings.get(settings.ANKI_DECK),
+        )
+        return {
+            "notes": result.notes,
+            "links": result.links,
+            "cards": result.cards,
+            "images": result.assets,
+        }
+
+    @api
+    def import_file(self, path: str) -> dict:
+        """Import a file the app copied out of its content URI, under its own name (the history
+        names the import after it): a ZettelApp archive or JSON export, a Markdown file or a
+        zip of them, or an Evernote export. *opened* is the new note when there is just one, as
+        when a Markdown file is opened from another app."""
+        from zettelapp.core.importer import import_path
+
+        self._temp_dir_ready()
+        vault = self.vault
+        before = {n.id for n in vault.all_notes()}
+        try:
+            result = import_path(vault, Path(path))
+        except (ValueError, OSError, zipfile.BadZipFile) as exc:  # as the desktop reports them
+            raise UnsafeInputError(str(exc)) from exc
+        new = [n.id for n in vault.all_notes() if n.id not in before]
+        return {
+            "notes": result.notes,
+            "links": result.links,
+            "cards": result.cards,
+            "images": result.images,
+            "skipped": result.skipped,
+            "warnings": result.warnings,
+            "opened": new[0] if len(new) == 1 else None,
+        }
 
 
 def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float, float]]:
