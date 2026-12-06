@@ -128,6 +128,10 @@ All notable changes to ZettelApp are documented here. The format follows
   named over two lines, markup in a description and a picture without a name.
 - **The status bar's counts follow every change** the vault makes, however it is made: removing
   a link from the side panel, for one, left *N notes · N links* as it was.
+- **The mind map has a way out by keyboard**: Tab adds an idea there, and so did Ctrl+Tab, which
+  now leaves the map for the note's next tab, as it does from the note's text. The menu key opens
+  the selected idea's menu (*Link to note…*, *Open linked note*), which only a right-click reached:
+  it opened the empty canvas's menu.
 - **Strings that stayed in English**: the review grades (*Again / Hard / Good / Easy*), the export
   formats, the AI effort levels, *Other* in the charts, the count of replacements, *No tip* for a
   link type's arrow, and the key names in the Keyboard Shortcuts window (now *Strg*, *Umschalt*,

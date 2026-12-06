@@ -334,16 +334,12 @@ class NoteEditor(QWidget):
         mind_bar.addWidget(export)
         mind_layout.addLayout(mind_bar)
         mind_layout.addWidget(self.mindmap, 1)
-        mind_layout.addWidget(
-            label(
-                _(
-                    "Tab adds a child, Enter a sibling, F2 renames, Del removes. "
-                    "Right-click an idea to link it to a note."
-                ),
-                "caption",
-                wrap=True,
-            )
+        keys = _(
+            "Tab adds a child, Enter a sibling, F2 renames, Del removes. "
+            "Right-click an idea to link it to a note."
         )
+        way_out = _("Ctrl+Tab leaves the map; the menu key opens the selected idea's menu.")
+        mind_layout.addWidget(label(f"{keys} {way_out}", "caption", wrap=True))
         self.tabs.addTab(mind, icons.icon("mindmap"), _("Mind map"))
 
         cards = QWidget()

@@ -61,6 +61,8 @@ then the underlined letter.
 | Rename | F2 or double-click |
 | Delete | Del |
 | Move selection | Arrow keys |
+| Leave the map for the note's next tab | Ctrl+Tab (Ctrl+Shift+Tab: the previous one) |
+| Menu of the selected idea (link it to a note…) | Menu key, or right-click |
 | Zoom / pan | Mouse wheel / drag |
 
 ## Review and quizzes

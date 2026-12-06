@@ -208,6 +208,7 @@
  "App theme": "应用主题",
  "Archivists mark their notes so they can gather them later.": "档案管理员会给笔记做标记,以便日后收集。",
  "Arrow keys": "方向键",
+ "Menu key": "菜单键",
  "Arrow tip": "箭头",
  "Ask": "提问",
  "Ask &About This Note…": "询问此笔记(&A)…",
@@ -584,6 +585,8 @@
  "Move note to Trash": "将笔记移到回收站",
  "Move selected notes to Trash (in the note list)": "将所选笔记移到回收站（在笔记列表中）",
  "Move selection": "移动所选内容",
+ "Leave the map for the note's next tab": "离开导图,转到笔记的下一个标签页",
+ "Menu of the selected idea": "所选想法的菜单",
  "Move to Trash": "移到回收站",
  "Move {n} note to Trash": [
   "将 {n} 条笔记移到回收站"
@@ -844,6 +847,7 @@
  "Tab": "Tab",
  "Tab adds a child idea": "Tab 添加子想法",
  "Tab adds a child, Enter a sibling, F2 renames, Del removes. Right-click an idea to link it to a note.": "Tab 添加子项,Enter 添加同级,F2 重命名,Del 删除。右键点击想法可将其链接到笔记。",
+ "Ctrl+Tab leaves the map; the menu key opens the selected idea's menu.": "Ctrl+Tab 离开导图,菜单键打开所选想法的菜单。",
  "Tag": "标签",
  "Tag and ontology weight": "标签与本体权重",
  "Tag ontology": "标签本体",

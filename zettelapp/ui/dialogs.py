@@ -552,6 +552,8 @@ SHORTCUTS = [
             (N_("Rename"), "F2"),
             (N_("Delete"), N_("Del")),
             (N_("Move selection"), N_("Arrow keys")),
+            (N_("Leave the map for the note's next tab"), "Ctrl+Tab"),
+            (N_("Menu of the selected idea"), N_("Menu key")),
         ],
     ),
     (

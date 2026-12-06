@@ -23,6 +23,11 @@ Every action has a shortcut; the full list is in [Keyboard shortcuts](keyboard-s
 *Help ▸ Keyboard Shortcuts* shows the same list in the app. Every menu also has access keys: press
 **Alt**, then the underlined letter.
 
+In the note text, Tab indents and in the mind map it adds an idea, so **Ctrl+Tab** is the way on:
+it moves to the note's next tab (*Note*, *Mind map*, *Flashcards*), and Ctrl+Shift+Tab to the
+previous one. In the mind map, the arrow keys move between ideas and the **menu key** opens the
+selected idea's menu, where you link it to a note.
+
 ## Low vision
 
 Three settings in *Options ▸ General*:

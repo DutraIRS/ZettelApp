@@ -208,6 +208,7 @@
  "App theme": "アプリのテーマ",
  "Archivists mark their notes so they can gather them later.": "アーキビストは、後で集められるようにノートに印を付けます。",
  "Arrow keys": "方向キー",
+ "Menu key": "メニューキー",
  "Arrow tip": "矢印の先端",
  "Ask": "質問",
  "Ask &About This Note…": "このノートについて質問(&A)…",
@@ -584,6 +585,8 @@
  "Move note to Trash": "ノートをごみ箱に移動",
  "Move selected notes to Trash (in the note list)": "選択したノートをごみ箱に移動 (ノート一覧で)",
  "Move selection": "選択項目を移動",
+ "Leave the map for the note's next tab": "マップを出てノートの次のタブへ移動",
+ "Menu of the selected idea": "選択したアイデアのメニュー",
  "Move to Trash": "ごみ箱に移動",
  "Move {n} note to Trash": [
   "{n} 件のノートをごみ箱に移動"
@@ -844,6 +847,7 @@
  "Tab": "Tab",
  "Tab adds a child idea": "Tab で子アイデアを追加",
  "Tab adds a child, Enter a sibling, F2 renames, Del removes. Right-click an idea to link it to a note.": "Tab で子、Enter で兄弟を追加、F2 で名前変更、Del で削除します。アイデアを右クリックするとノートにリンクできます。",
+ "Ctrl+Tab leaves the map; the menu key opens the selected idea's menu.": "Ctrl+Tab でマップから出ます。メニューキーで選択したアイデアのメニューを開きます。",
  "Tag": "タグ",
  "Tag and ontology weight": "タグとオントロジーの重み",
  "Tag ontology": "タグオントロジー",

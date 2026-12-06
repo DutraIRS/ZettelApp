@@ -1150,6 +1150,49 @@ def test_mindmap_starts_with_nothing_selected_and_a_click_on_the_canvas_clears_i
     view.close()
 
 
+def test_the_mind_map_has_a_way_out_and_its_menu_by_keyboard(window):
+    """Tab adds an idea in the map, so Ctrl+Tab leaves it for the note's next tab (it added an
+    idea too); the menu key opens the selected idea's menu, Link to note… and all, which only a
+    right-click reached."""
+    from PySide6.QtCore import QPoint, Qt, QTimer
+    from PySide6.QtGui import QContextMenuEvent
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    note = window.vault.create_note("Mapped", "text")
+    window.list.refresh()
+    window.open_note(note.id)
+    tabs, view = window.editor.tabs, window.editor.mindmap
+    tabs.setCurrentIndex(1)
+    view.ensure_root("Mapped")
+    view.setFocus()
+    pump(50)
+    QTest.keyClick(view, Qt.Key.Key_Tab, Qt.KeyboardModifier.ControlModifier)
+    assert tabs.currentIndex() == 2 and not view.hasFocus()
+    assert view._count() == 1  # no idea added on the way out
+    tabs.setCurrentIndex(1)
+    view.setFocus()
+    back = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+    QTest.keyClick(view, Qt.Key.Key_Backtab, back)
+    assert tabs.currentIndex() == 0
+
+    tabs.setCurrentIndex(1)
+    view.setFocus()
+    view.select(view.root["id"])
+    shown = []
+
+    def read_and_close() -> None:
+        menu = QApplication.activePopupWidget()
+        shown.extend(action.text() for action in menu.actions())
+        menu.close()
+
+    QTimer.singleShot(0, read_and_close)
+    corner = QPoint(0, 0)  # where the menu key puts the event: no idea there
+    key = QContextMenuEvent(QContextMenuEvent.Reason.Keyboard, corner, view.mapToGlobal(corner))
+    QApplication.sendEvent(view, key)
+    assert "Link to note…" in shown
+
+
 def test_options_open_where_they_were_left(window):
     from zettelapp import settings
     from zettelapp.ui.settings_dialog import OptionsDialog
