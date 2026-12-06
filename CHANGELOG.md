@@ -8,6 +8,10 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Options ▸ Accessibility ▸ Tab moves to the next control**: Tab and Shift+Tab then
+  leave the note text and the mind map like any other control, instead of indenting
+  and adding an idea (off by default). **Insert** now adds an idea to the mind map
+  too, so the map keeps a key for it.
 - **Options ▸ Accessibility ▸ Interface size**: 100–200 %, or *Use system setting*,
   which follows Windows' *Text size* (Qt doesn't). It scales everything together
   (text, icons, click targets) through Qt's scale factor, set before the app starts,

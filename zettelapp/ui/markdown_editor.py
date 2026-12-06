@@ -29,6 +29,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QCompleter, QPlainTextEdit, QTextEdit, QToolTip
 
+from zettelapp import settings
 from zettelapp.core.security import file_url, local_file_path
 from zettelapp.core.textutil import (
     HASHTAG_RE,
@@ -244,7 +245,8 @@ class MarkdownEditor(QPlainTextEdit):
         self.setPlaceholderText(
             _("Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.")
         )
-        self.setTabChangesFocus(False)
+        # Tab indents, unless Options ▸ Accessibility says it moves on (settings_changed).
+        self.setTabChangesFocus(settings.get(settings.TAB_MOVES_FOCUS))
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
         self.setViewportMargins(0, 0, 0, 0)
         self.document().setDocumentMargin(4)

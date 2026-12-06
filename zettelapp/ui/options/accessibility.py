@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QComboBox, QFormLayout, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QVBoxLayout
 
 from zettelapp import platforms, settings
 from zettelapp.i18n import _
@@ -29,6 +29,15 @@ class AccessibilityPage:
         self._interface_size_before = self.interface_size.currentData()
         form.addRow(_("Interface size"), self.interface_size)
         lay.addLayout(form)
+        self.tab_moves = QCheckBox(_("Tab moves to the next control"))
+        self.tab_moves.setToolTip(
+            _(
+                "Also in the note text and the mind map, where Tab otherwise indents and "
+                "adds an idea. Insert still adds an idea to the map."
+            )
+        )
+        self.tab_moves.setChecked(settings.get(settings.TAB_MOVES_FOCUS))
+        lay.addWidget(self.tab_moves)
         lay.addWidget(
             label(
                 _(
@@ -42,6 +51,7 @@ class AccessibilityPage:
 
     def _apply_accessibility(self) -> bool:
         """Store the page's choices; True if one of them needs a restart."""
+        settings.put(settings.TAB_MOVES_FOCUS, self.tab_moves.isChecked())
         size = self.interface_size.currentData()
         if size == self._interface_size_before:
             return False

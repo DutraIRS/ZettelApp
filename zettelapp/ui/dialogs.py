@@ -560,7 +560,7 @@ SHORTCUTS = [
     (
         N_("Mind map"),
         [
-            (N_("Add child"), N_("Tab")),
+            (N_("Add child"), N_("Tab or Insert")),
             (N_("Add sibling"), N_("Enter")),
             (N_("Rename"), "F2"),
             (N_("Delete"), N_("Del")),

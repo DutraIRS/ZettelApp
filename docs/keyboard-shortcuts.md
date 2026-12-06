@@ -57,7 +57,7 @@ then the underlined letter.
 
 | Action | Shortcut |
 |---|---|
-| Add child | Tab |
+| Add child | Tab or Insert |
 | Add sibling | Enter |
 | Rename | F2 or double-click |
 | Delete | Del |

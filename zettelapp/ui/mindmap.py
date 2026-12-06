@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QMenu,
 )
 
+from zettelapp import settings
 from zettelapp.core.models import (
     MAX_MINDMAP_DEPTH,
     MAX_MINDMAP_NODES,
@@ -356,7 +357,7 @@ class MindMapView(QGraphicsView):
         ctrl = event.modifiers() & Qt.KeyboardModifier.ControlModifier
         if key in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab) and ctrl:
             event.ignore()  # the note's tabs take it: the way out, since Tab adds an idea
-        elif key == Qt.Key.Key_Tab:
+        elif key in (Qt.Key.Key_Tab, Qt.Key.Key_Insert):
             self.add_child()
         elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self.add_sibling()
@@ -371,8 +372,12 @@ class MindMapView(QGraphicsView):
         else:
             super().keyPressEvent(event)
 
-    def focusNextPrevChild(self, forward: bool) -> bool:  # noqa: N802 - keep Tab for "add child"
-        return False  # Shift+Tab still leaves: the key goes on to the parent, which moves the focus
+    def focusNextPrevChild(self, forward: bool) -> bool:  # noqa: N802 - Qt API
+        if settings.get(settings.TAB_MOVES_FOCUS):  # Options ▸ Accessibility; Insert adds
+            return super().focusNextPrevChild(forward)
+        # Keep Tab for "add child". Shift+Tab still leaves: the key goes on to the parent,
+        # which moves the focus.
+        return False
 
     def _navigate(self, key) -> None:
         if self.selected_id is None:  # the first arrow picks the central idea

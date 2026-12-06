@@ -1121,6 +1121,7 @@ class MainWindow(
         platforms.current().set_frame_dark(int(self.winId()), theme.current().dark)
         self.info.refresh_style()  # a message on screen keeps the old theme's colours otherwise
         self.editor.body.set_font_size(settings.get(settings.EDITOR_FONT_SIZE))
+        self.editor.body.setTabChangesFocus(settings.get(settings.TAB_MOVES_FOCUS))
         self.editor.preview.set_font_size(settings.get(settings.EDITOR_FONT_SIZE))
         self.editor.refresh_style()
         self._configure_suggestions()

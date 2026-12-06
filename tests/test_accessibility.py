@@ -417,3 +417,45 @@ def test_a_suggested_note_opens_from_the_keyboard(window):
     assert link.text(QAccessible.Text.Name) == "Gamma"
     assert QAccessibleActionInterface.pressAction() in link.actionInterface().actionNames()
     shown.deleteLater()
+
+
+def test_tab_can_move_on_from_the_note_text_and_the_mind_map(window):
+    """Options ▸ Accessibility ▸ Tab moves to the next control: Tab then leaves the note text and
+    the mind map like any other control, and Insert adds an idea to the map."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from zettelapp import settings
+
+    note = window.vault.create_note("Mapped", "text")
+    window.list.refresh()
+    window.open_note(note.id)
+    body, tabs, view = window.editor.body, window.editor.tabs, window.editor.mindmap
+    settings.put(settings.TAB_MOVES_FOCUS, True)
+    window.settings_changed()
+    body.setFocus()
+    pump(20)
+    QTest.keyClick(body, Qt.Key.Key_Tab)
+    pump(20)
+    assert not body.hasFocus() and body.toPlainText() == "text"
+
+    tabs.setCurrentIndex(1)
+    view.ensure_root("Mapped")
+    view.select(view.root["id"])
+    view.setFocus()
+    pump(20)
+    QTest.keyClick(view, Qt.Key.Key_Insert)
+    assert view._count() == 2
+    view.setFocus()  # leaving the new idea's name box keeps the name
+    pump(20)
+    assert view._editor is None
+    QTest.keyClick(view, Qt.Key.Key_Tab)
+    pump(20)
+    assert not view.hasFocus() and view._count() == 2
+
+    settings.put(settings.TAB_MOVES_FOCUS, False)
+    window.settings_changed()
+    tabs.setCurrentIndex(0)
+    body.setFocus()
+    QTest.keyClick(body, Qt.Key.Key_Tab)
+    assert body.hasFocus()  # Tab is the editor's own again

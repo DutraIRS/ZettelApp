@@ -36,6 +36,10 @@ it moves to the note's next tab (*Note*, *Mind map*, *Flashcards*), and Ctrl+Shi
 previous one. In the mind map, the arrow keys move between ideas and the **menu key** opens the
 selected idea's menu, where you link it to a note.
 
+If you'd rather Tab always moved on, turn on **Tab moves to the next control** in
+*Options ▸ Accessibility*: Tab and Shift+Tab then leave the note text and the mind map like
+any other control. **Insert** adds an idea to the map either way.
+
 ## Low vision
 
 **Interface size**, in *Options ▸ Accessibility*, makes text, icons and buttons larger
