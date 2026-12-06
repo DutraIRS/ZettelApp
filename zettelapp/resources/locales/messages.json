@@ -6263,8 +6263,8 @@
   "plural": null,
   "where": [
    "zettelapp/core/importer.py:164",
-   "zettelapp/core/importer.py:489",
-   "zettelapp/core/importer.py:578"
+   "zettelapp/core/importer.py:516",
+   "zettelapp/core/importer.py:619"
   ]
  },
  "Skipped oversized image {name}": {
@@ -6282,7 +6282,7 @@
  "Skipped {name}: file too large": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:419"
+   "zettelapp/core/importer.py:446"
   ]
  },
  "Solid": {
@@ -8256,7 +8256,7 @@
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": {
   "plural": "{n} attachments that aren't pictures were not imported; their names stay in the text.",
   "where": [
-   "zettelapp/core/importer.py:601"
+   "zettelapp/core/importer.py:642"
   ]
  },
  "{n} card": {

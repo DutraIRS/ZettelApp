@@ -401,140 +401,181 @@ def _parse_front_matter(text: str) -> tuple[dict, str]:
     return (meta if isinstance(meta, dict) else {}), text[m.end() :]
 
 
+_IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
+
+
 def _import_markdown_files(
     vault: Vault, root: Path, files: list[Path], result: ImportResult
 ) -> None:
-    images_by_name: dict[str, Path] = {}
-    for p in root.rglob("*"):
-        if (
-            p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
-            and p.is_file()
-            and _inside(root, p)
-        ):
-            images_by_name.setdefault(p.name.lower(), p)
+    _MarkdownImport(vault, root, result).run(files)
 
-    parsed = []
-    for path in files:
-        if path.stat().st_size > MAX_MARKDOWN_BYTES:
-            result.warn(_("Skipped {name}: file too large").format(name=path.name))
-            continue
-        text = path.read_text(encoding="utf-8-sig", errors="replace")  # BOMs from Windows editors
-        meta, body = _parse_front_matter(text)
-        title = meta.get("title") if isinstance(meta.get("title"), str) else None
-        if not title:
-            heading = _HEADING_RE.search(body)
-            title = heading.group(1).strip() if heading else _NOTION_ID_RE.sub("", path.stem)
-        parsed.append((path, meta, body, title[:MAX_TITLE]))
 
-    # Map file stems (how Obsidian links) and titles to the new notes.
-    created: dict[str, Note] = {}
-    for path, meta, _body, title in parsed:
-        wanted = meta.get("id") if isinstance(meta.get("id"), str) else None
-        note_id = (
-            wanted if is_valid_note_id(wanted) and not vault.note_exists(wanted, True) else None
-        )
-        when = datetime.fromtimestamp(path.stat().st_mtime)
-        if note_id is None:
-            note_id = vault.new_note_id(when)
-        created[str(path)] = vault.create_note(
-            title=title,
-            note_id=note_id,
-            created=_timestamp(meta.get("created"))
-            or when.astimezone().isoformat(timespec="seconds"),
-        )
-    # How other files may name each note: its file name (with or without Notion's ID) and the
-    # aliases in its front matter. Where two files share a name, a bare link goes to the one
-    # nearest the root, as in Obsidian; a link by path ([[Folder/Note]]) names either exactly.
-    stems: dict[str, Note] = {}
-    paths: dict[str, Note] = {}
-    for path, meta, _body, _title in sorted(parsed, key=lambda p: (len(p[0].parts), str(p[0]))):
-        paths[fold(path.relative_to(root).with_suffix("").as_posix())] = created[str(path)]
-        note = created[str(path)]
-        aliases = meta.get("aliases") or meta.get("alias") or []
-        aliases = [aliases] if isinstance(aliases, str) else aliases
-        for name in (path.stem, _NOTION_ID_RE.sub("", path.stem), *aliases):
-            if isinstance(name, str) and name.strip():
-                stems.setdefault(fold(name.strip()), note)
+class _MarkdownImport:
+    """Markdown files from one folder (Obsidian, Notion, Logseq...) into notes, in steps: read
+    each file, create its note, learn the names other files may link it by, then rewrite the
+    links and images of each body and save it."""
 
-    # A title two notes share (two imported files, or one already in the vault) would link to
-    # either: such links name the note by its id, with the title as the text shown.
-    title_count: dict[str, int] = {}
-    for existing in vault.all_notes():
-        title_count[fold(existing.title)] = title_count.get(fold(existing.title), 0) + 1
+    def __init__(self, vault: Vault, root: Path, result: ImportResult):
+        self.vault = vault
+        self.root = root
+        self.result = result
+        self.images_by_name: dict[str, Path] = {}
+        self.created: dict[str, Note] = {}  # file path -> its note
+        self.stems: dict[str, Note] = {}  # file names and aliases -> note
+        self.paths: dict[str, Note] = {}  # paths from the root, without .md -> note
+        self.title_count: dict[str, int] = {}
 
-    def wikilink(linked: Note, alias: str | None) -> str:
-        if title_count.get(fold(linked.title), 0) > 1 or not linked.title:
+    def run(self, files: list[Path]) -> None:
+        self._index_images()
+        parsed = self._read(files)
+        self._create_notes(parsed)
+        self._index_names(parsed)
+        self._count_titles()
+        for path, meta, body, _title in parsed:
+            self._fill(self.created[str(path)], path, meta, body)
+
+    def _index_images(self) -> None:
+        for p in self.root.rglob("*"):
+            if p.suffix.lower() in _IMAGE_SUFFIXES and p.is_file() and _inside(self.root, p):
+                self.images_by_name.setdefault(p.name.lower(), p)
+
+    def _read(self, files: list[Path]) -> list[tuple[Path, dict, str, str]]:
+        parsed = []
+        for path in files:
+            if path.stat().st_size > MAX_MARKDOWN_BYTES:
+                self.result.warn(_("Skipped {name}: file too large").format(name=path.name))
+                continue
+            text = path.read_text(
+                encoding="utf-8-sig", errors="replace"
+            )  # BOMs from Windows editors
+            meta, body = _parse_front_matter(text)
+            title = meta.get("title") if isinstance(meta.get("title"), str) else None
+            if not title:
+                heading = _HEADING_RE.search(body)
+                title = heading.group(1).strip() if heading else _NOTION_ID_RE.sub("", path.stem)
+            parsed.append((path, meta, body, title[:MAX_TITLE]))
+        return parsed
+
+    def _create_notes(self, parsed) -> None:
+        """Map file stems (how Obsidian links) and titles to the new notes."""
+        for path, meta, _body, title in parsed:
+            wanted = meta.get("id") if isinstance(meta.get("id"), str) else None
+            note_id = (
+                wanted
+                if is_valid_note_id(wanted) and not self.vault.note_exists(wanted, True)
+                else None
+            )
+            when = datetime.fromtimestamp(path.stat().st_mtime)
+            if note_id is None:
+                note_id = self.vault.new_note_id(when)
+            self.created[str(path)] = self.vault.create_note(
+                title=title,
+                note_id=note_id,
+                created=_timestamp(meta.get("created"))
+                or when.astimezone().isoformat(timespec="seconds"),
+            )
+
+    def _index_names(self, parsed) -> None:
+        """How other files may name each note: its file name (with or without Notion's ID) and
+        the aliases in its front matter. Where two files share a name, a bare link goes to the one
+        nearest the root, as in Obsidian; a link by path ([[Folder/Note]]) names either exactly."""
+        for path, meta, _body, _title in sorted(parsed, key=lambda p: (len(p[0].parts), str(p[0]))):
+            note = self.created[str(path)]
+            self.paths[fold(path.relative_to(self.root).with_suffix("").as_posix())] = note
+            aliases = meta.get("aliases") or meta.get("alias") or []
+            aliases = [aliases] if isinstance(aliases, str) else aliases
+            for name in (path.stem, _NOTION_ID_RE.sub("", path.stem), *aliases):
+                if isinstance(name, str) and name.strip():
+                    self.stems.setdefault(fold(name.strip()), note)
+
+    def _count_titles(self) -> None:
+        """A title two notes share (two imported files, or one already in the vault) would link
+        to either: such links name the note by its id, with the title as the text shown."""
+        for existing in self.vault.all_notes():
+            self.title_count[fold(existing.title)] = (
+                self.title_count.get(fold(existing.title), 0) + 1
+            )
+
+    def _wikilink(self, linked: Note, alias: str | None) -> str:
+        if self.title_count.get(fold(linked.title), 0) > 1 or not linked.title:
             return f"[[{linked.id}|{alias or linked.title or linked.id}]]"
         return f"[[{linked.title}{'|' + alias if alias else ''}]]"
 
-    def image_ref(source: Path, target: str) -> str | None:
+    def _image_ref(self, source: Path, target: str) -> str | None:
         target = target.split("#")[0].split("?")[0]
         if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
             return None  # remote or other-scheme images are not imported
-        candidates = []
-        try:
-            candidates.append(resolve_inside(root, str((source.parent / target).relative_to(root))))
-        except (UnsafeInputError, ValueError):
-            pass
-        found = images_by_name.get(Path(target).name.lower())
-        if found:
-            candidates.append(found)
-        for c in candidates:
+        for c in self._image_candidates(source, target):
             if c.is_file():
                 try:
-                    name = vault.add_image_file(c)
-                    result.images += 1
+                    name = self.vault.add_image_file(c)
+                    self.result.images += 1
                     return name
                 except (UnsafeInputError, OSError) as exc:
-                    result.warn(_("Skipped image {name}: {error}").format(name=c.name, error=exc))
+                    self.result.warn(
+                        _("Skipped image {name}: {error}").format(name=c.name, error=exc)
+                    )
                     return None
         return None
 
-    for path, meta, body, _title in parsed:
-        note = created[str(path)]
-
-        def relink(m: re.Match) -> str:
-            # [[Note^block]] links to a block of the note: ZettelApp links to the note.
-            target = m.group("target").split("^")[0].strip()
-            if target.lower().endswith(".md"):
-                target = target[:-3]
-            name = target.rsplit("/", 1)[-1].strip()
-            linked = (paths.get(fold(target.strip("/"))) if "/" in target else None) or stems.get(
-                fold(name)
+    def _image_candidates(self, source: Path, target: str) -> list[Path]:
+        candidates = []
+        try:
+            candidates.append(
+                resolve_inside(self.root, str((source.parent / target).relative_to(self.root)))
             )
-            if linked is None:
-                return m.group(0)
-            prefix = f"{m.group('type')}:: " if m.group("type") else ""
-            alias = m.group("alias") or (name if fold(name) != fold(linked.title) else None)
-            return prefix + wikilink(linked, alias)
+        except (UnsafeInputError, ValueError):
+            pass
+        found = self.images_by_name.get(Path(target).name.lower())
+        if found:
+            candidates.append(found)
+        return candidates
 
-        def embed(m: re.Match, path: Path = path) -> str:
-            name = image_ref(path, m.group(1))
-            return f"![]({'asset:' + name})" if name else m.group(0)
+    def _relink(self, m: re.Match) -> str:
+        # [[Note^block]] links to a block of the note: ZettelApp links to the note.
+        target = m.group("target").split("^")[0].strip()
+        if target.lower().endswith(".md"):
+            target = target[:-3]
+        name = target.rsplit("/", 1)[-1].strip()
+        linked = (self.paths.get(fold(target.strip("/"))) if "/" in target else None) or (
+            self.stems.get(fold(name))
+        )
+        if linked is None:
+            return m.group(0)
+        prefix = f"{m.group('type')}:: " if m.group("type") else ""
+        alias = m.group("alias") or (name if fold(name) != fold(linked.title) else None)
+        return prefix + self._wikilink(linked, alias)
 
-        def md_image(m: re.Match, path: Path = path) -> str:
-            name = image_ref(path, m.group(2))
-            return f"![{m.group(1)}](asset:{name})" if name else m.group(0)
+    def _embed(self, path: Path, m: re.Match) -> str:
+        name = self._image_ref(path, m.group(1))
+        return f"![]({'asset:' + name})" if name else m.group(0)
 
-        def md_link(m: re.Match, path: Path = path) -> str:
-            target = Path(unquote(m.group(2)))
-            try:
-                linked = created.get(str((path.parent / target).resolve()))
-            except (OSError, ValueError):
-                linked = None
-            linked = linked or stems.get(fold(target.stem))
-            if linked is None:
-                return m.group(0)
-            text = m.group(1).strip()
-            alias = text if text and fold(text) != fold(linked.title) else None
-            return wikilink(linked, alias)
+    def _md_image(self, path: Path, m: re.Match) -> str:
+        name = self._image_ref(path, m.group(2))
+        return f"![{m.group(1)}](asset:{name})" if name else m.group(0)
 
-        body = _EMBED_RE.sub(embed, body)
-        body = _MD_IMAGE_RE.sub(md_image, body)
+    def _md_link(self, path: Path, m: re.Match) -> str:
+        target = Path(unquote(m.group(2)))
+        try:
+            linked = self.created.get(str((path.parent / target).resolve()))
+        except (OSError, ValueError):
+            linked = None
+        linked = linked or self.stems.get(fold(target.stem))
+        if linked is None:
+            return m.group(0)
+        text = m.group(1).strip()
+        alias = text if text and fold(text) != fold(linked.title) else None
+        return self._wikilink(linked, alias)
+
+    def _rewrite(self, path: Path, body: str) -> str:
+        body = _EMBED_RE.sub(lambda m: self._embed(path, m), body)
+        body = _MD_IMAGE_RE.sub(lambda m: self._md_image(path, m), body)
         body = _NOTE_EMBED_RE.sub("", body)
-        body = _MD_LINK_RE.sub(md_link, body)
-        body = WIKILINK_RE.sub(relink, body)
+        body = _MD_LINK_RE.sub(lambda m: self._md_link(path, m), body)
+        return WIKILINK_RE.sub(self._relink, body)
 
+    def _fill(self, note: Note, path: Path, meta: dict, body: str) -> None:
+        body = self._rewrite(path, body)
         tags = meta.get("tags") or []
         if isinstance(tags, str):
             tags = re.split(r"[,\s]+", tags)
@@ -545,13 +586,13 @@ def _import_markdown_files(
         note.url = url if isinstance(url, str) else ""
         image = meta.get("image")
         if isinstance(image, str):
-            note.image = image_ref(path, image) or ""
+            note.image = self._image_ref(path, image) or ""
         note.mindmap = (
             sanitize_mindmap(meta.get("mindmap")) if isinstance(meta.get("mindmap"), dict) else None
         )
-        vault.save_note(note, touch=False)
-        result.notes += 1
-        result.links += len(vault.links_from(note.id))
+        self.vault.save_note(note, touch=False)
+        self.result.notes += 1
+        self.result.links += len(self.vault.links_from(note.id))
 
 
 # --- Evernote -----------------------------------------------------------------------
