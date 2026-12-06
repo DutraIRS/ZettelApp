@@ -24,6 +24,12 @@ All notable changes to ZettelApp are documented here. The format follows
   interrupt the reader; everything else waits its turn.
 - **An *Accessibility* docs page** (docs/accessibility.md, and on the site's English docs): screen
   readers, the keyboard, and the *Options ▸ General* settings for text size, spacing and contrast.
+- **A focus ring when moving by keyboard**: once Tab, Ctrl+Tab, F6 or an access key moves the
+  focus, a ring shows where it is, in every window and theme (the theme's text colour with a line
+  of the background inside it, Windows' two-tone focus visual, so one of the two always stands
+  out). It follows the focus until the next click, so the mouse never brings it up; menus and
+  lists that drop down show their own highlight. Before, only the text fields showed the focus,
+  with a thin accent line.
 - **F6 moves between the panes**, as in other Windows apps: the page buttons, the note list, the
   note and the links panel (on the other pages, the buttons and the page), landing where the focus
   last was in each and passing a folded pane over; Shift+F6 goes the other way.

@@ -266,8 +266,10 @@ def main(argv: list[str] | None = None) -> int:
     i18n.install(app, settings.get(settings.UI_LANGUAGE))
     theme.apply_theme(app, settings.get(settings.THEME), colours=settings.theme_colours())
 
+    from zettelapp.ui import focus_ring
     from zettelapp.ui.main_window import MainWindow
 
+    focus_ring.install(app)
     window = MainWindow()
     server = _listen(window)
     window.show()

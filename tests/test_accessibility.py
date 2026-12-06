@@ -348,3 +348,47 @@ def test_the_review_answer_is_announced(window, announcements):
     page.position = 0
     page._reveal()
     assert announcements[-1].message() == "Because it converges."
+
+
+def test_a_ring_shows_where_the_keyboard_moved_the_focus_until_a_click(window):
+    """Tab or F6 turns the focus ring on, around the control the focus is on, and it follows
+    the focus; a click takes it away, so the mouse never brings it up. Screen readers skip it."""
+    from PySide6.QtCore import QPoint, QRect, Qt
+    from PySide6.QtGui import QAccessible
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    from zettelapp.ui import focus_ring
+
+    app = QApplication.instance()
+    rings = focus_ring.install(app)
+    try:
+        note = window.vault.create_note("A note", "text")
+        window.list.refresh()
+        window.open_note(note.id)
+        pump(50)
+
+        def ring_around() -> QRect | None:
+            ring = window.findChild(focus_ring.FocusRing, "FocusRing")
+            return ring.geometry() if ring is not None and ring.isVisible() else None
+
+        def around(widget) -> QRect:
+            box = QRect(widget.mapTo(window, QPoint(0, 0)), widget.size())
+            m = focus_ring.MARGIN
+            return box.adjusted(-m, -m, m, m) & window.rect()
+
+        QTest.mouseClick(window.editor.title, Qt.MouseButton.LeftButton)
+        assert window.editor.title.hasFocus() and ring_around() is None  # not by the mouse
+        QTest.keyClick(window.editor.title, Qt.Key.Key_Tab)
+        pump(10)
+        assert ring_around() == around(QApplication.focusWidget())
+        QTest.keyClick(QApplication.focusWidget(), Qt.Key.Key_F6)
+        pump(10)
+        assert ring_around() == around(QApplication.focusWidget())  # it follows the focus
+        ring = window.findChild(focus_ring.FocusRing, "FocusRing")
+        assert QAccessible.queryAccessibleInterface(ring).state().invisible
+        QTest.mouseClick(window.list.view.viewport(), Qt.MouseButton.LeftButton)
+        assert ring_around() is None
+    finally:
+        app.removeEventFilter(rings)
+        rings.deleteLater()

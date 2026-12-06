@@ -23,6 +23,10 @@ Every action has a shortcut; the full list is in [Keyboard shortcuts](keyboard-s
 *Help ▸ Keyboard Shortcuts* shows the same list in the app. Every menu also has access keys: press
 **Alt**, then the underlined letter.
 
+Once you move with the keyboard (Tab, F6, an access key), a **ring** shows where the focus is: in
+the theme's text colour with a line of the background inside, so it stands out in every theme,
+High contrast included. It follows the focus until you click, so the mouse never brings it up.
+
 **F6** moves between the parts of the window, as in other Windows apps: the page buttons, the note
 list, the note and the links panel (on the other pages, the buttons and the page). Each time it
 lands where you last were in that part; Shift+F6 goes the other way.
