@@ -187,3 +187,6 @@ cython_debug/
 
 # Claude Code (local settings, worktrees)
 .claude/
+
+# The promo-video pipeline lives outside the repository
+/videos/
