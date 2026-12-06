@@ -497,26 +497,7 @@ class MarkdownEditor(QPlainTextEdit):
         ):
             event.ignore()
             return
-        if event.matches(QKeySequence.StandardKey.Bold):
-            self.toggle_emphasis("**")
-            return
-        if event.matches(QKeySequence.StandardKey.Italic):
-            self.toggle_emphasis("*")
-            return
-        if event.text() in ("*", "_") and self.textCursor().hasSelection():
-            self.toggle_emphasis(event.text())  # Shift+8 and Shift+_ wrap the selection
-            return
-        if event.key() == Qt.Key.Key_Tab and self.textCursor().hasSelection():
-            self.prefix_lines("    ")  # Tab indents the selected lines one level
-            return
-        if event.key() == Qt.Key.Key_Backtab:
-            self.outdent_lines()
-            return
-        if (
-            event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
-            and event.modifiers() == Qt.KeyboardModifier.AltModifier
-        ):
-            self.move_lines(event.key() == Qt.Key.Key_Up)
+        if self._editing_key(event):
             return
         if (
             event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
@@ -533,6 +514,27 @@ class MarkdownEditor(QPlainTextEdit):
         if event.key() == Qt.Key.Key_Control:
             self._update_link_cursor(Qt.KeyboardModifier.ControlModifier)
         super().keyPressEvent(event)
+
+    def _editing_key(self, event) -> bool:
+        """Bold, italics, indenting and moving lines; True if *event* was one of them."""
+        if event.matches(QKeySequence.StandardKey.Bold):
+            self.toggle_emphasis("**")
+        elif event.matches(QKeySequence.StandardKey.Italic):
+            self.toggle_emphasis("*")
+        elif event.text() in ("*", "_") and self.textCursor().hasSelection():
+            self.toggle_emphasis(event.text())  # Shift+8 and Shift+_ wrap the selection
+        elif event.key() == Qt.Key.Key_Tab and self.textCursor().hasSelection():
+            self.prefix_lines("    ")  # Tab indents the selected lines one level
+        elif event.key() == Qt.Key.Key_Backtab:
+            self.outdent_lines()
+        elif (
+            event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
+            and event.modifiers() == Qt.KeyboardModifier.AltModifier
+        ):
+            self.move_lines(event.key() == Qt.Key.Key_Up)
+        else:
+            return False
+        return True
 
     def keyReleaseEvent(self, event) -> None:  # noqa: N802
         if event.key() == Qt.Key.Key_Control:
