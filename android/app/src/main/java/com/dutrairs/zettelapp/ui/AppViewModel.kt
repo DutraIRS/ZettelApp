@@ -52,6 +52,8 @@ sealed interface Route {
     data object About : Route
     data class Quiz(val mode: String, val noteIds: List<String>? = null, val dueOnly: Boolean = true) : Route
     data class MindMap(val id: String) : Route
+    data class History(val id: String) : Route
+    data object Activity : Route
 
     companion object {
         /** A route as text, for the saved state; null for one not worth bringing back (a quiz). */
@@ -64,11 +66,15 @@ sealed interface Route {
             About -> "about"
             is Quiz -> null
             is MindMap -> "mindmap:${route.id}"
+            is History -> "history:${route.id}"
+            Activity -> "activity"
         }
 
         fun decode(text: String): Route? = when {
             text.startsWith("note:") -> Note(text.removePrefix("note:"))
             text.startsWith("mindmap:") -> MindMap(text.removePrefix("mindmap:"))
+            text.startsWith("history:") -> History(text.removePrefix("history:"))
+            text == "activity" -> Activity
             text == "settings" -> Settings
             text == "trash" -> Trash
             text == "linkTypes" -> LinkTypes
@@ -380,6 +386,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         noteSaved()
     }
 
+    /** Notes changed underneath the open ones (a version restored, a batch undone): show them anew. */
+    fun reloadOpenNotes() {
+        editors.values.forEach { it.reload() }
+        refreshAll()
+    }
+
     internal fun noteSaved() {
         generation++
         refreshNotes()
@@ -486,6 +498,22 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
                 refreshDerived()
             }
         }
+    }
+
+    /** Read the note again, as the core has it now, dropping nothing unsaved (saved first). */
+    fun reload() = vm.launchCore {
+        saving?.join()
+        if (dirty) save()
+        saving?.join()
+        val fresh: NoteDoc = try {
+            Core.call("read_note", "note_id" to id)
+        } catch (e: CoreException) {
+            missing = true
+            return@launchCore
+        }
+        setFrom(fresh)
+        dirty = false
+        refreshDerived()
     }
 
     fun refreshDerived() {

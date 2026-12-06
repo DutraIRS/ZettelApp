@@ -212,3 +212,51 @@ data class MindMapSaved(val root: MindNode? = null)
 
 @Serializable
 data class MindMapNotes(val created: List<String> = emptyList(), val root: MindNode? = null)
+
+/** One version of a note in its history, newest first. */
+@Serializable
+data class NoteVersion(
+    val id: Long,
+    val at: String,
+    val who: String,
+    val what: String,
+    val current: Boolean = false,
+    val restorable: Boolean = false,
+)
+
+/** What one change did: a summary, and the text as runs of "=" kept, "-" removed, "+" added. */
+@Serializable
+data class VersionDetail(
+    val title: String = "",
+    val summary: List<String> = emptyList(),
+    val runs: List<List<String>> = emptyList(),
+)
+
+@Serializable
+data class ActivityRow(
+    val id: Long,
+    val at: String,
+    val who: String,
+    val what: String,
+    val undone: Boolean = false,
+    val conflict: Boolean = false,
+    val batch: String = "",
+    @SerialName("can_undo") val canUndo: Boolean = false,
+    val note: String = "",
+)
+
+@Serializable
+data class ActivityLog(val rows: List<ActivityRow> = emptyList(), val conflicts: Int = 0)
+
+/** A synced edit that replaced one made here; [runs] go from yours to theirs. */
+@Serializable
+data class SyncConflict(
+    val id: Long,
+    val at: String,
+    val note: String,
+    val title: String,
+    val runs: List<List<String>> = emptyList(),
+)
+
+@Serializable
+data class Count(val count: Int = 0)

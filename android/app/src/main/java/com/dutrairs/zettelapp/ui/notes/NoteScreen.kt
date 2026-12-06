@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MenuBook
@@ -135,6 +136,12 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 leadingIcon = { Icon(Icons.Outlined.AccountTree, null) },
                                 enabled = doc != null && !doc.deleted,
                                 onClick = { menu = false; editor.flush(); vm.push(Route.MindMap(editor.id)) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("History")) },
+                                leadingIcon = { Icon(Icons.Outlined.History, null) },
+                                enabled = doc != null,
+                                onClick = { menu = false; editor.flush(); vm.push(Route.History(editor.id)) },
                             )
                             DropdownMenuItem(
                                 text = { Text(tr("Quiz me on this note")) },

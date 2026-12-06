@@ -24,6 +24,12 @@ What works:
   child, Enter a sibling, F2 renames, Delete removes, the arrows move between ideas.
 - **Formulas** (`$…$` and `$$…$$`) show in the reading view as MathML, which the WebView lays out
   itself with JavaScript still off. `zettelapp/core/mathml.py` reads the LaTeX the desktop draws.
+- **History**: *History* in a note's menu lists its versions from the change journal, each
+  compared word by word with the one before (removed words read `[-…-]`, added ones `{+…+}`), and
+  *Restore this version* puts one back. **Activity** (in the notes list's menu) is the vault's
+  history, by everyone or by you, other devices or imports, with *Undo this batch*, a copy as
+  text, and the sync conflicts to settle. Approving an AI agent's changes stays on the desktop,
+  where the MCP server runs.
 - Under each note, its **links, backlinks and flashcards**.
 - **Graph** (a ring layout grouped by tag, links in their type colours), **Insights** (counts, notes
   per month, top tags, links by type) and **Review** of due flashcards, cloze cards included.
@@ -65,6 +71,7 @@ The Gradle project lives in `android/`:
 | Qt-free core facade the screen calls | `zettelapp/mobile.py` |
 | Editor colouring, list continuation, indentation | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MarkdownSyntax.kt` |
 | Mind map editing | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindTree.kt`, `MindMapScreen.kt` |
+| History and Activity | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt` |
 | Formulas as MathML | `zettelapp/core/mathml.py` (`tests/test_mathml.py`) |
 | Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
 | Android path handling | `zettelapp/platforms/android.py` |

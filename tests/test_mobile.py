@@ -276,3 +276,41 @@ def test_a_mindmap_past_the_limits_is_refused(monkeypatch, tmp_path) -> None:
         assert "deeper" in refused["error"] and "bug" not in refused
     finally:
         mobile.close()
+
+
+def test_a_note_history_compares_versions_and_restores_one(s: Session) -> None:
+    note = s.create_note(title="Fox", body="The quick fox")
+    s.open_note(note["id"])  # a new edit in the journal, as opening the note does
+    s.save_note(note["id"], title="Fox", body="The slow fox", tags=["animal"])
+    versions = s.note_history(note["id"])
+    assert [v["what"] for v in versions] == ["Note edited", "Note created"]
+    assert versions[0]["current"] and not versions[0]["restorable"]
+    assert versions[1]["restorable"] and versions[1]["who"] == "You"
+    edit = s.note_version(note["id"], versions[0]["id"])
+    assert ["-", "quick"] in edit["runs"] and ["+", "slow"] in edit["runs"]
+    assert "Tags added: animal" in edit["summary"]
+    created = s.note_version(note["id"], versions[1]["id"])
+    assert created["title"] == "Fox" and created["runs"] == [["=", "The quick fox"]]
+    restored = s.restore_version(note["id"], versions[1]["id"])
+    assert restored["body"] == "The quick fox"
+    assert len(s.note_history(note["id"])) == 3  # the restore is a version of its own
+    with pytest.raises(mobile.VaultError):
+        s.note_version(note["id"], 999_999)
+
+
+def test_activity_lists_changes_and_undoes_a_batch(s: Session) -> None:
+    a = s.create_note(title="Alpha")
+    b = s.create_note(title="Beta")
+    s.add_link(a["id"], b["id"])
+    rows = s.activity()["rows"]
+    assert rows[0]["what"] == "Linked «Alpha» → «Beta» (Related to)"
+    assert rows[-1]["what"] == "Created «Alpha»" and rows[-1]["note"] == a["id"]
+    assert s.activity(actor="sync")["rows"] == []
+    batch = rows[0]["batch"]
+    count = s.batch_size(batch)["count"]
+    assert count >= 1 and rows[0]["can_undo"]
+    assert s.undo_batch(batch)["count"] == count
+    after = s.activity()["rows"]
+    assert all(r["undone"] for r in after if r["batch"] == batch)
+    assert s.batch_size(batch)["count"] == 0
+    assert s.activity()["conflicts"] == 0 and s.conflicts() == []

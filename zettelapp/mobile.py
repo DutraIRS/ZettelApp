@@ -25,11 +25,11 @@ from typing import Any
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
-from zettelapp.core.models import Flashcard, LinkType, Note
+from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.core.textutil import snippet, snippet_around, strip_markdown
-from zettelapp.i18n import _
+from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
 
 log = logging.getLogger(__name__)
@@ -770,6 +770,167 @@ class Session:
             "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
         }
 
+    # --- history and activity (docs/change-journal.md) --------------------------
+
+    @api
+    def note_history(self, note_id: str) -> list[dict]:
+        """A note's versions, newest first, as Edit ▸ Note History… lists them."""
+        versions = self.vault.note_versions(note_id)
+        current = versions[0][1] if versions else {}
+        return [
+            {
+                "id": change.id,
+                "at": change.at,
+                "who": _who(change),
+                "what": _(_VERSION_ACTIONS.get(change.action, change.action)),
+                "current": index == 0,
+                # Restoring a version the note already matches would do nothing.
+                "restorable": index > 0
+                and any(state.get(k) != current.get(k) for k in _RESTORED_FIELDS),
+            }
+            for index, (change, state) in enumerate(versions)
+        ]
+
+    @api
+    def note_version(self, note_id: str, change_id: int) -> dict:
+        """What one change did to a note: a summary of its fields, and its text as runs of
+        ("=", kept), ("-", removed) and ("+", added) words, compared with the version before."""
+        from zettelapp.core.history import field_changes, word_diff
+
+        versions = self.vault.note_versions(note_id)
+        index = next((i for i, (c, _s) in enumerate(versions) if c.id == change_id), None)
+        if index is None:
+            raise VaultError(_("That version of the note is no longer in its history."))
+        change, state = versions[index]
+        earlier = versions[index + 1][1] if index + 1 < len(versions) else None
+        if change.action == "note.create":
+            earlier = None  # a creation is compared with nothing
+        summary = []
+        fields = field_changes(earlier, state)
+        if fields.title and earlier is not None:
+            old, new = fields.title
+            summary.append(_("Title: {old} → {new}").format(old=old or "—", new=new or "—"))
+        if fields.tags_added:
+            summary.append(_("Tags added: {tags}").format(tags=", ".join(fields.tags_added)))
+        if fields.tags_removed and earlier is not None:
+            summary.append(_("Tags removed: {tags}").format(tags=", ".join(fields.tags_removed)))
+        if fields.other and earlier is not None:
+            summary.append(_("The source link, picture or mind map changed too."))
+        old_body, new_body = (earlier or {}).get("body", ""), state.get("body", "")
+        if earlier is not None and old_body == new_body:
+            summary.append(_("Text unchanged."))
+        if earlier is None or old_body == new_body:  # a new note is shown as written
+            runs = [("=", new_body)] if new_body else []
+        else:
+            runs = word_diff(old_body, new_body)
+        return {
+            "title": state.get("title", "") if change.action == "note.create" else "",
+            "summary": summary,
+            "runs": [list(run) for run in runs],
+        }
+
+    @api
+    def restore_version(self, note_id: str, change_id: int) -> dict:
+        """Put a note back as a change left it; the text it replaces stays in the history."""
+        self.vault.restore_version(note_id, change_id)
+        return self.read_note(note_id)
+
+    @api
+    def activity(self, actor: str | None = None, limit: int = 1000) -> dict:
+        """The vault's history, newest first (the Activity page), narrowed to one actor, and
+        how many sync conflicts wait to be looked at."""
+        vault = self.vault
+        rows = vault.changes(status=("applied", "reverted"), actor=actor, limit=limit)
+        titles = vault.titles(include_trashed=True)
+        types = vault.link_type_map()
+        # A batch can be undone while any of its changes still stands.
+        standing = {c.batch for c in rows if c.status == "applied"}
+        live = vault.titles()
+        out = []
+        for change in rows:
+            note_id = change.target.split(">")[0]
+            out.append(
+                {
+                    "id": change.id,
+                    "at": change.at,
+                    "who": _who(change),
+                    "what": self._describe(change, titles, types),
+                    "undone": change.status == "reverted",
+                    "conflict": bool(change.flag),
+                    "batch": change.batch,
+                    "can_undo": change.batch in standing,
+                    "note": note_id if note_id in live else "",
+                }
+            )
+        return {"rows": out, "conflicts": len(vault.conflicts())}
+
+    def _describe(self, change, titles: dict[str, str], types: dict[str, LinkType]) -> str:
+        """What a change did, in a sentence (as the desktop's Activity page says it)."""
+
+        def title(note_id: str) -> str:
+            if note_id in titles:
+                return titles[note_id] or _("Untitled")
+            pending = self.vault.pending_note(note_id)
+            if pending is not None:
+                return (pending.after or {}).get("title") or _("Untitled")
+            return note_id
+
+        if change.action.startswith("link."):
+            link = change.after or change.before or {}
+            kind = types.get(link.get("type", ""))
+            return _(_DONE[change.action]).format(
+                src=title(link.get("src", "")),
+                dst=title(link.get("dst", "")),
+                type=kind.label if kind else link.get("type", ""),
+            )
+        if change.target in titles:
+            name = title(change.target)
+        else:  # deleted for good: the change's own snapshot still has the name
+            name = (change.after or change.before or {}).get("title") or change.target
+        return _(_DONE.get(change.action, change.action)).format(title=name)
+
+    @api
+    def batch_size(self, batch: str) -> dict:
+        """How many changes of a batch still stand, to say so before undoing it."""
+        return {"count": len(self.vault.changes(status="applied", batch=batch, limit=100_000))}
+
+    @api
+    def undo_batch(self, batch: str) -> dict:
+        """Undo every change made together with one: an import, a sync round, a session."""
+        return {"count": self.vault.revert_batch(batch)}
+
+    @api
+    def conflicts(self) -> list[dict]:
+        """Synced edits that replaced one made here, each compared from yours to theirs."""
+        from zettelapp.core.history import word_diff
+
+        vault = self.vault
+        titles = vault.titles(include_trashed=True)
+        out = []
+        for change in vault.conflicts():
+            theirs = next(
+                (s for c, s in vault.note_versions(change.target) if c.id == change.id), {}
+            )
+            mine = change.before or {}
+            out.append(
+                {
+                    "id": change.id,
+                    "at": change.at,
+                    "note": change.target,
+                    "title": titles.get(change.target) or _("Untitled"),
+                    "runs": [
+                        list(r) for r in word_diff(mine.get("body", ""), theirs.get("body", ""))
+                    ],
+                }
+            )
+        return out
+
+    @api
+    def resolve_conflict(self, change_id: int, keep_mine: bool) -> dict:
+        """Keep the synced edit, or put the one made here back."""
+        self.vault.resolve_conflict(change_id, keep_mine)
+        return {"ok": True}
+
 
 def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float, float]]:
     """A layout scaled into the box 0..1 on both axes, keeping its proportions and centred."""
@@ -782,6 +943,40 @@ def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float,
     return {
         node: (0.5 + (p[0] - cx) / span, 0.5 + (p[1] - cy) / span) for node, p in positions.items()
     }
+
+
+# The history's words, as the desktop's history dialog and Activity page say them.
+_RESTORED_FIELDS = ("title", "body", "url", "image", "mindmap", "tags", "manual")
+_VERSION_ACTIONS = {
+    "note.create": N_("Note created"),
+    "note.edit": N_("Note edited"),
+    "note.trash": N_("Moved to the trash"),
+    "note.restore": N_("Restored from the trash"),
+}
+_DONE = {
+    "note.create": N_("Created «{title}»"),
+    "note.edit": N_("Edited «{title}»"),
+    "note.trash": N_("Moved «{title}» to the trash"),
+    "note.restore": N_("Restored «{title}» from the trash"),
+    "note.purge": N_("Deleted a note for good"),
+    "link.add": N_("Linked «{src}» → «{dst}» ({type})"),
+    "link.remove": N_("Removed the link «{src}» → «{dst}» ({type})"),
+    "link.retype": N_("Made the link «{src}» → «{dst}» a {type} link"),
+    "link.reverse": N_("Reversed the link «{src}» → «{dst}» ({type})"),
+}
+
+
+def _who(change: Change) -> str:
+    """Who made a change, as the history says it."""
+    if change.actor == "user":
+        return _("You")
+    if change.actor == "mcp":
+        return change.via or _("AI agent")
+    if change.actor == "sync":
+        return _("Another device")
+    if change.actor == "import":
+        return _("Import of {name}").format(name=change.via) if change.via else change.actor
+    return change.actor
 
 
 def _card_dict(card: Flashcard) -> dict:

@@ -8,6 +8,13 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Android: History and Activity**: *History* in a note's menu lists its versions from the
+  change journal, each compared word by word with the one before, and *Restore this
+  version* puts one back (the open editor reloads). *Activity*, in the notes list's menu,
+  is the vault's history, by everyone or by you, AI agents, other devices or imports, with
+  *Undo this batch*, a copy as text and the sync conflicts to settle; on a tablet the
+  versions and the diff sit side by side. Approving an AI agent's changes stays on the
+  desktop, where the MCP server runs.
 - **High contrast follows the system**: with *App theme* on *Use system setting*, turning on
   a contrast theme (Windows' *Aquatic*, *Desert*, *Dusk*, *Night sky*, or another system's
   high contrast) switches ZettelApp to high contrast, and back when it is turned off. On
