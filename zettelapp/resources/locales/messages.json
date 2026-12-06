@@ -429,7 +429,7 @@
  "A note this link needs no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:979"
+   "zettelapp/core/vault/journal.py:395"
   ]
  },
  "A plain link only says that two notes are related. Say *why* by writing a link type and two colons in front of the link:": {
@@ -3429,7 +3429,7 @@
  "Invalid note id: “{id}”": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:265"
+   "zettelapp/core/storage.py:224"
   ]
  },
  "Invalid secret name.": {
@@ -4619,7 +4619,7 @@
  "No vault found in {folder}": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:155"
+   "zettelapp/core/storage.py:114"
   ]
  },
  "None": {
@@ -4956,7 +4956,7 @@
  "Only a proposed note can be edited.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:941"
+   "zettelapp/core/vault/journal.py:357"
   ]
  },
  "Only files on this computer's drives can be linked.": {
@@ -6764,13 +6764,13 @@
  "That change is no longer waiting for approval.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:934"
+   "zettelapp/core/vault/journal.py:350"
   ]
  },
  "That conflict was already settled.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1074"
+   "zettelapp/core/vault/journal.py:489"
   ]
  },
  "That device is no longer in reach.": {
@@ -6788,8 +6788,8 @@
  "That note no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:600",
-   "zettelapp/core/storage.py:872",
+   "zettelapp/core/storage.py:559",
+   "zettelapp/core/vault/journal.py:288",
    "zettelapp/mobile.py:207",
    "zettelapp/ui/main_window.py:1078",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:187"
@@ -6810,7 +6810,7 @@
  "That version of the note is no longer in its history.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:864"
+   "zettelapp/core/vault/journal.py:280"
   ]
  },
  "The adventure is paused. Resume it any time from Help ▸ {title}.": {
@@ -7681,7 +7681,7 @@
  "Untitled": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:576",
+   "zettelapp/core/storage.py:535",
    "zettelapp/mobile.py:317",
    "zettelapp/mobile.py:328",
    "zettelapp/mobile.py:385",
