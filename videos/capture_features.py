@@ -65,11 +65,14 @@ def next_interval(days, ease=2.5):
 #study"""
 
 IMPORTED = {
-    "Sleep and memory.md": "---\ntags: [memory, sleep]\n---\n# Sleep and memory\n\nSleep consolidates what "
+    "Sleep and memory.md": "---\ntags: [memory, sleep]\n---\n# Sleep and memory\n\nSleep "
+    "consolidates what "
     "was learned during the day. related:: [[Spaced repetition]]\n",
-    "Chunking.md": "# Chunking\n\nGrouping items into meaningful chunks lets working memory hold more. "
+    "Chunking.md": "# Chunking\n\nGrouping items into meaningful chunks lets working memory "
+    "hold more. "
     "#memory\n",
-    "Cognitive load.md": "# Cognitive load\n\nWorking memory is small: good explanations keep the load low. "
+    "Cognitive load.md": "# Cognitive load\n\nWorking memory is small: good explanations keep "
+    "the load low. "
     "See [[Chunking]]. #learning\n",
 }
 

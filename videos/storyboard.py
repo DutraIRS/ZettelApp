@@ -13,7 +13,8 @@ rectangles capture.py records on every frame.
 
   show:    [(t, "shot/mark", fade_seconds)]          cut (or cross-fade) to a still frame
   play:    [(t0, t1, "shot/from", "shot/to")]         play the captured frames between two marks
-  cam:     [(t, target or None, zoom)]                ease the camera to a widget (None = whole window)
+  cam:     [(t, target or None, zoom)]                ease the camera to a widget (None = whole
+  window)
   spots:   [(t, target or None, "label")]             spotlight a widget with a label (None clears)
   cursor:  [(t, target, click)]                       move the pointer there, arriving at t
   chips:   [(t, "text")]                              small badges that pop in over the window
@@ -364,7 +365,8 @@ FRENCH = {
         "avec un aperçu en direct pendant que vous tapez.",
         "link": "Donnez un sens à chaque lien, comme soutient ou contredit, et ZettelApp "
         "complète les titres pour vous.",
-        "suggest": "Il suggère même des notes liées, et apprend de chaque lien que vous acceptez ou "
+        "suggest": "Il suggère même des notes liées, et apprend de chaque lien que vous "
+        "acceptez ou "
         "rejetez.",
         "graph": "Regardez vos idées prendre forme dans un graphe de connaissances, groupées par "
         "sens.",

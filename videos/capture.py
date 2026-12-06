@@ -67,7 +67,16 @@ os.environ["LOCALAPPDATA"] = str(TMP / "local")
 os.environ["XDG_DATA_HOME"] = str(TMP / "local")
 os.environ["XDG_CACHE_HOME"] = str(TMP / "cache")
 
-from PySide6.QtCore import QEventLoop, QLocale, QPoint, QRect, QRectF, Qt, QThreadPool, QTimer  # noqa: E402
+from PySide6.QtCore import (  # noqa: E402
+    QEventLoop,
+    QLocale,
+    QPoint,
+    QRect,
+    QRectF,
+    Qt,
+    QThreadPool,
+    QTimer,
+)
 from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402

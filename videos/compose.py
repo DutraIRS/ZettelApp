@@ -32,7 +32,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import music  # noqa: E402
-from pick import name, sb, shots_dir, voice_dir  # noqa: E402  (ZETTELAPP_VIDEO picks the storyboard)
+
+# ZETTELAPP_VIDEO picks the storyboard
+from pick import name, sb, shots_dir, voice_dir  # noqa: E402
 
 BUILD, OUT = HERE / "build", HERE / "out"
 SHOTS, VOICE = shots_dir(), voice_dir()

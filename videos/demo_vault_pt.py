@@ -1,4 +1,5 @@
-"""The demo vault of the Portuguese video: the same Kasten as tools/demo_vault.py, in Brazilian Portuguese.
+"""The demo vault of the Portuguese video: the same Kasten as tools/demo_vault.py, in Brazilian
+Portuguese.
 
 Used by capture.py when ZETTELAPP_VIDEO_LOCALE=pt. The link-type tokens (supports::,
 related::…) stay as the type ids: the app accepts them in every language, and its own
