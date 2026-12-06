@@ -118,9 +118,6 @@ step lands separately with the test suite green and no change in behaviour.
   as a thin facade so callers don't change: schema and migrations, notes and trash, tags and the
   tag ontology, links and link types, search, alarms, review data, the change journal, images and
   backups. Each part gets its own test file.
-- [ ] **Slim `MainWindow` and `OptionsDialog`** (1,749 and 1,607 lines): each Options page in its
-  own class in `ui/options/`, and the main window's menus, tray, alarms and import/export in small
-  controllers.
 - [ ] **Long functions**: the editor's set-up, `graph_page.py`, `graph3d.paintEvent`,
   `importer._import_markdown_files` and `mathrender.command`, split into named steps; 31
   functions are over ruff's complexity limit of 10.
