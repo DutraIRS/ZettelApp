@@ -285,12 +285,17 @@ data class AskProvider(
     @SerialName("default_model") val defaultModel: String = "",
     val models: List<String> = emptyList(),
     @SerialName("key_url") val keyUrl: String = "",
+    /** False for a local model (Ollama), which takes an address instead. */
+    @SerialName("requires_key") val requiresKey: Boolean = true,
+    @SerialName("base_url") val baseUrl: String = "",
 )
 
 @Serializable
 data class AskSetup(
     val provider: String,
     val model: String = "",
+    /** The chosen provider's address when not its own ("" for the default). */
+    @SerialName("base_url") val baseUrl: String = "",
     val providers: List<AskProvider> = emptyList(),
     @SerialName("keys_persist") val keysPersist: Boolean = false,
     @SerialName("privacy_acknowledged") val privacyAcknowledged: Boolean = false,

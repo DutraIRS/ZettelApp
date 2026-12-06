@@ -168,7 +168,7 @@ private fun QuestionCard(ask: AskSession, setup: AskSetup) {
                 listOfNotNull(
                     provider?.label,
                     setup.model.ifBlank { null },
-                    if (provider?.hasKey == true) null else tr("no API key"),
+                    if (provider == null || !provider.requiresKey || provider.hasKey) null else tr("no API key"),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -306,12 +306,22 @@ private fun PrivacyDialog(setup: AskSetup, ask: AskSession) {
         title = { Text(tr("Before you ask")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val provider = setup.current
                 Text(
-                    tr(
-                        "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.",
-                        "limit" to setup.limit,
-                        "provider" to (setup.current?.label ?: ""),
-                    ),
+                    if (provider?.requiresKey == false) {
+                        tr(
+                            "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.",
+                            "limit" to setup.limit,
+                            "provider" to provider.label,
+                            "address" to setup.baseUrl.ifBlank { provider.baseUrl },
+                        )
+                    } else {
+                        tr(
+                            "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.",
+                            "limit" to setup.limit,
+                            "provider" to (provider?.label ?: ""),
+                        )
+                    },
                 )
                 CheckRow(tr("Don't show this again"), forGood) { forGood = it }
             }
@@ -361,7 +371,7 @@ private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Uni
     }
 }
 
-/** Which provider and model to ask, and the provider's API key. */
+/** Which provider and model to ask, and the provider's API key, or a local model's address. */
 @Composable
 private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
     val context = LocalContext.current
@@ -371,6 +381,8 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
         mutableStateOf(if (chosen == setup.provider) setup.model else provider?.defaultModel ?: "")
     }
     var key by remember(chosen) { mutableStateOf("") }
+    var address by remember(chosen) { mutableStateOf(if (chosen == setup.provider) setup.baseUrl else "") }
+    val local = provider?.requiresKey == false
     var models by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { ask.pending = null },
@@ -386,7 +398,7 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
                     ) {
                         RadioButton(selected = p.id == chosen, onClick = null)
                         Text(p.label, Modifier.padding(start = 12.dp).weight(1f))
-                        if (!p.hasKey) {
+                        if (p.requiresKey && !p.hasKey) {
                             Text(tr("no API key"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -410,7 +422,24 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
                         }
                     }
                 }
-                OutlinedTextField(
+                if (local) {
+                    OutlinedTextField(
+                        value = address,
+                        onValueChange = { address = it },
+                        label = { Text(tr("Address")) },
+                        placeholder = { Text(provider?.baseUrl ?: "") },
+                        supportingText = {
+                            Text(
+                                tr(
+                                    "The computer running Ollama on your network, e.g. http://192.168.1.20:11434/v1. Ollama must listen on the network there (OLLAMA_HOST=0.0.0.0).",
+                                ),
+                            )
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else OutlinedTextField(
                     value = key,
                     onValueChange = { key = it },
                     label = { Text(tr("API key")) },
@@ -425,7 +454,7 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!setup.keysPersist) {
+                if (!local && !setup.keysPersist) {
                     Text(
                         tr("No system keyring was found, so keys are kept only until ZettelApp closes."),
                         style = MaterialTheme.typography.bodySmall,
@@ -433,20 +462,20 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
                     )
                 }
                 Row {
-                    provider?.keyUrl?.takeIf { it.isNotEmpty() }?.let { url ->
+                    provider?.keyUrl?.takeIf { it.isNotEmpty() && !local }?.let { url ->
                         TextButton(onClick = {
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                         }) { Text(tr("Get a key")) }
                     }
                     if (provider?.hasKey == true) {
-                        TextButton(onClick = { ask.configure(chosen, model, ""); ask.pending = null }) { Text(tr("Forget")) }
+                        TextButton(onClick = { ask.configure(chosen, model, address.trim(), ""); ask.pending = null }) { Text(tr("Forget")) }
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                ask.configure(chosen, model, key.trim().ifEmpty { null })
+                ask.configure(chosen, model, address.trim(), key.trim().ifEmpty { null })
                 ask.pending = null
             }) { Text(tr("Save")) }
         },

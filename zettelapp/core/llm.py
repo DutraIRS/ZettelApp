@@ -12,6 +12,7 @@ PROVIDERS. A new protocol needs an adapter class registered in _ADAPTERS.
 from __future__ import annotations
 
 import html
+import ipaddress
 import json
 import re
 import urllib.error
@@ -20,6 +21,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from urllib.parse import quote, urlsplit
 
+from zettelapp.androidintegration import IS_ANDROID
 from zettelapp.core.models import Note
 from zettelapp.core.similarity import SemanticIndex
 from zettelapp.core.textutil import tokenize
@@ -123,8 +125,29 @@ _FALLBACK_MODELS = frozenset(
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
+def is_local_host(host: str | None) -> bool:
+    """Whether *host* is this device or one on its own network: a loopback or private address
+    (192.168.x.x, 10.x.x.x, fc00::/7…) or an mDNS name (*.local), where a local model runs."""
+    host = (host or "").lower().rstrip(".")
+    if host in _LOCAL_HOSTS or host.endswith(".local"):
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_private or address.is_link_local
+
+
+def settings_place() -> str:
+    """Where the AI provider and its key are set: the desktop's dialog, or Ask's own on Android."""
+    if IS_ANDROID:
+        return _("Change… in Ask")
+    return _("Tools ▸ Options ▸ AI assistant")
+
+
 def validate_base_url(url: str) -> str:
-    """HTTPS endpoints anywhere; plain HTTP only for models on this computer."""
+    """HTTPS endpoints anywhere; plain HTTP only for models on this device or its network (a
+    computer at home running Ollama), where nothing crosses the internet unencrypted."""
     url = (url or "").strip().rstrip("/")
     try:
         parts = urlsplit(url)
@@ -134,10 +157,13 @@ def validate_base_url(url: str) -> str:
         parts = None
     if not parts or not host or parts.username or parts.password or parts.query or parts.fragment:
         raise LLMError(_("The API address is not a valid URL."))
-    if parts.scheme == "https" or (parts.scheme == "http" and host in _LOCAL_HOSTS):
+    if parts.scheme == "https" or (parts.scheme == "http" and is_local_host(host)):
         return url
     raise LLMError(
-        _("The API address must use https:// (plain http:// is allowed only for localhost).")
+        _(
+            "The API address must use https:// (plain http:// is allowed only for this device "
+            "and the local network)."
+        )
     )
 
 
@@ -336,7 +362,11 @@ class AnthropicAdapter:
         import anthropic
 
         if not api_key:
-            raise LLMError(_("Add your Anthropic API key in Tools ▸ Options ▸ AI assistant first."))
+            raise LLMError(
+                _("Add your {label} API key in {place} first.").format(
+                    label="Anthropic", place=settings_place()
+                )
+            )
         base = settings.effective_base_url()
         return anthropic.Anthropic(
             api_key=api_key,
@@ -350,7 +380,9 @@ class AnthropicAdapter:
 
         if isinstance(exc, anthropic.AuthenticationError):
             return LLMError(
-                _("Anthropic rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.")
+                _("{provider} rejected the API key. Check it in {place}.").format(
+                    provider="Anthropic", place=settings_place()
+                )
             )
         if isinstance(exc, anthropic.PermissionDeniedError):
             return LLMError(_("This API key is not allowed to use the selected model."))
@@ -474,11 +506,11 @@ class OpenAICompatibleAdapter:
         self, settings: LLMSettings, api_key: str | None, path: str, body: dict | None = None
     ) -> urllib.request.Request:
         info = settings.info
-        local = urlsplit(settings.effective_base_url()).hostname in _LOCAL_HOSTS
+        local = is_local_host(urlsplit(settings.effective_base_url()).hostname)
         if info.requires_key and not api_key and not local:
             raise LLMError(
-                _("Add your {label} API key in Tools ▸ Options ▸ AI assistant first.").format(
-                    label=info.label
+                _("Add your {label} API key in {place} first.").format(
+                    label=info.label, place=settings_place()
                 )
             )
         headers = {
@@ -517,12 +549,12 @@ class OpenAICompatibleAdapter:
             except (ValueError, OSError):
                 pass
             messages = {
-                401: _(
-                    "{provider} rejected the API key. Check it in Tools ▸ Options ▸ AI assistant."
-                ).format(provider=label),
+                401: _("{provider} rejected the API key. Check it in {place}.").format(
+                    provider=label, place=settings_place()
+                ),
                 403: _("This API key is not allowed to use the selected model."),
-                404: _(
-                    "The model or API address was not found. Check Tools ▸ Options ▸ AI assistant."
+                404: _("The model or API address was not found. Check {place}.").format(
+                    place=settings_place()
                 ),
                 429: _("Rate limit or quota reached. Wait a moment and try again."),
             }
@@ -635,7 +667,11 @@ class AnthropicHTTPAdapter(OpenAICompatibleAdapter):
         self, settings: LLMSettings, api_key: str | None, path: str, body: dict | None = None
     ) -> urllib.request.Request:
         if not api_key:
-            raise LLMError(_("Add your Anthropic API key in Tools ▸ Options ▸ AI assistant first."))
+            raise LLMError(
+                _("Add your {label} API key in {place} first.").format(
+                    label="Anthropic", place=settings_place()
+                )
+            )
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",

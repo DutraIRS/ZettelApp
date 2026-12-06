@@ -994,14 +994,15 @@ class Session:
         return LLMSettings(
             provider=provider if provider in PROVIDERS else "anthropic",
             model=settings.get(settings.LLM_MODEL, "") or "",
+            base_url=settings.get(settings.LLM_BASE_URL, "") or "",
             effort=settings.get(settings.LLM_EFFORT),
         )
 
     @api
     def ask_setup(self) -> dict:
-        """What Ask shows: the providers a phone can reach (those on the internet, with a key)
-        and whether a key is saved for each, the one chosen and its model, whether keys
-        persist (the Keystore), and the choices kept from last time."""
+        """What Ask shows: the providers, whether each needs a key and has one saved (a local
+        model needs an address instead), the one chosen with its model and address, whether
+        keys persist (the Keystore), and the choices kept from last time."""
         from zettelapp.core import apikeys, secrets
         from zettelapp.core.llm import PROVIDERS
 
@@ -1014,13 +1015,15 @@ class Session:
                 "default_model": p.default_model,
                 "models": list(p.suggested_models),
                 "key_url": p.key_url,
+                "requires_key": p.requires_key,
+                "base_url": p.base_url,
             }
             for p in PROVIDERS.values()
-            if p.requires_key  # a local model's localhost would be the phone itself
         ]
         return {
             "provider": cfg.info.id,
             "model": cfg.effective_model(),
+            "base_url": cfg.base_url,
             "providers": providers,
             "keys_persist": secrets.secrets_available(),
             "privacy_acknowledged": bool(settings.get(settings.LLM_PRIVACY_ACK)),
@@ -1029,16 +1032,19 @@ class Session:
         }
 
     @api
-    def set_ask_provider(self, provider: str, model: str = "") -> dict:
-        """Ask *provider* from now on, with *model* (its default when empty)."""
-        from zettelapp.core.llm import PROVIDERS
+    def set_ask_provider(self, provider: str, model: str = "", base_url: str = "") -> dict:
+        """Ask *provider* from now on, with *model* (its default when empty) at *base_url*
+        (its own when empty): https anywhere, plain http only on this device's network."""
+        from zettelapp.core.llm import PROVIDERS, validate_base_url
 
         info = PROVIDERS.get(provider)
-        if info is None or not info.requires_key:
+        if info is None:
             raise UnsafeInputError(_("Unknown AI provider: {provider!r}").format(provider=provider))
         model = model.strip()
+        base_url = validate_base_url(base_url) if base_url.strip() else ""
         settings.put(settings.LLM_PROVIDER, provider)
         settings.put(settings.LLM_MODEL, "" if model == info.default_model else model)
+        settings.put(settings.LLM_BASE_URL, "" if base_url == info.base_url else base_url)
         return self.ask_setup()
 
     @api

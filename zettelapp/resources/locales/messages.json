@@ -363,7 +363,7 @@
  "A key is saved. Type a new one to replace it.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:419"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:448"
   ]
  },
  "A line break starts a new line": {
@@ -699,29 +699,30 @@
    "zettelapp/ui/options/mcp.py:114"
   ]
  },
- "Add your Anthropic API key in Tools ▸ Options ▸ AI assistant first.": {
-  "plural": null,
-  "where": [
-   "zettelapp/core/llm.py:339",
-   "zettelapp/core/llm.py:638"
-  ]
- },
  "Add your {label} API key in Options to ask questions about your notes. Open Options now?": {
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:340"
   ]
  },
- "Add your {label} API key in Tools ▸ Options ▸ AI assistant first.": {
+ "Add your {label} API key in {place} first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:480"
+   "zettelapp/core/llm.py:366",
+   "zettelapp/core/llm.py:512",
+   "zettelapp/core/llm.py:671"
   ]
  },
  "Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created.": {
   "plural": null,
   "where": [
    "zettelapp/ui/options/link_types.py:242"
+  ]
+ },
+ "Address": {
+  "plural": null,
+  "where": [
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:429"
   ]
  },
  "Address (http, https or mailto):": {
@@ -752,7 +753,7 @@
  "AI agent": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1248",
+   "zettelapp/mobile.py:1254",
    "zettelapp/ui/history_dialog.py:44"
   ]
  },
@@ -930,7 +931,7 @@
  "Another device": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1250",
+   "zettelapp/mobile.py:1256",
    "zettelapp/ui/history_dialog.py:46"
   ]
  },
@@ -953,7 +954,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:399",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:163"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:167"
   ]
  },
  "Answer copied.": {
@@ -966,21 +967,15 @@
  "Anthropic is having trouble right now (error {status_code}). Try again later.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:616",
-   "zettelapp/core/llm.py:369"
-  ]
- },
- "Anthropic rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.": {
-  "plural": null,
-  "where": [
-   "zettelapp/core/llm.py:353"
+   "zettelapp/core/llm.py:648",
+   "zettelapp/core/llm.py:401"
   ]
  },
  "Anthropic returned an error: {scrub}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:621",
-   "zettelapp/core/llm.py:375"
+   "zettelapp/core/llm.py:653",
+   "zettelapp/core/llm.py:407"
   ]
  },
  "Any of these": {
@@ -996,19 +991,19 @@
    "zettelapp/ui/options/ai.py:77",
    "zettelapp/ui/options/ai.py:228",
    "zettelapp/ui/options/ai.py:265",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:416"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:445"
   ]
  },
  "API key removed.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:73"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:76"
   ]
  },
  "API key saved.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:73"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:76"
   ]
  },
  "App theme": {
@@ -1113,7 +1108,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:316",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:133"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:137"
   ]
  },
  "Auto k": {
@@ -1308,9 +1303,9 @@
  "Cancel": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:320",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:348",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:453",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:330",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:358",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:482",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/components/Common.kt:95",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:327",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:362",
@@ -1393,6 +1388,12 @@
   "where": [
    "zettelapp/ui/ask_page.py:125",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:179"
+  ]
+ },
+ "Change… in Ask": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/llm.py:144"
   ]
  },
  "Chapter {n} of {total}": {
@@ -1751,7 +1752,7 @@
    "zettelapp/ui/ask_page.py:333",
    "zettelapp/ui/ask_page.py:339",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:136",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:377"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:389"
   ]
  },
  "Connect an AI provider to ask questions about your notes (Ask page). Keys are stored in the system keyring, never in plain files. You can save several keys per provider and pick the one to use. Only your question and the most relevant notes are sent.": {
@@ -1787,7 +1788,7 @@
  "Connected to {provider}. {n} model available.": {
   "plural": "Connected to {provider}. {n} models available.",
   "where": [
-   "zettelapp/core/llm.py:728"
+   "zettelapp/core/llm.py:764"
   ]
  },
  "Contains": {
@@ -1876,7 +1877,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:404",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:165"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:169"
   ]
  },
  "Could not open vault": {
@@ -1896,7 +1897,7 @@
  "Could not reach Anthropic. Check your internet connection.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:382"
+   "zettelapp/core/llm.py:414"
   ]
  },
  "Could not reach Zotero. Make sure Zotero 7 or later is running.": {
@@ -1908,7 +1909,7 @@
  "Could not reach {label}. Check your internet connection and the API address.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:541"
+   "zettelapp/core/llm.py:573"
   ]
  },
  "Could not read from the system keyring.": {
@@ -2019,7 +2020,7 @@
  "Created «{title}»": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1231",
+   "zettelapp/mobile.py:1237",
    "zettelapp/ui/activity_page.py:55"
   ]
  },
@@ -2247,7 +2248,7 @@
  "Deleted a note for good": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1235",
+   "zettelapp/mobile.py:1241",
    "zettelapp/ui/activity_page.py:59"
   ]
  },
@@ -2358,7 +2359,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:373",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:316"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:326"
   ]
  },
  "Donate": {
@@ -2526,7 +2527,7 @@
  "Edited «{title}»": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1232",
+   "zettelapp/mobile.py:1238",
    "zettelapp/ui/activity_page.py:56"
   ]
  },
@@ -2794,8 +2795,8 @@
  "Failed: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1359",
-   "zettelapp/mobile.py:1339",
+   "zettelapp/mobile.py:1365",
+   "zettelapp/mobile.py:1345",
    "zettelapp/ui/options/ai.py:278",
    "zettelapp/ui/options/ai.py:300"
   ]
@@ -2969,7 +2970,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/wifi_sync.py:358",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:442"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:471"
   ]
  },
  "Forget dismissed suggestions": {
@@ -3104,7 +3105,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/ai.py:75",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:439"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:468"
   ]
  },
  "Give a note a tag.": {
@@ -3448,7 +3449,7 @@
  "Import of {name}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1252",
+   "zettelapp/mobile.py:1258",
    "zettelapp/ui/history_dialog.py:48"
   ]
  },
@@ -4068,7 +4069,7 @@
  "Linked «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1236",
+   "zettelapp/mobile.py:1242",
    "zettelapp/ui/activity_page.py:60"
   ]
  },
@@ -4173,7 +4174,7 @@
  "Made the link «{src}» → «{dst}» a {type} link": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1238",
+   "zettelapp/mobile.py:1244",
    "zettelapp/ui/activity_page.py:62"
   ]
  },
@@ -4353,8 +4354,8 @@
   "where": [
    "zettelapp/ui/options/ai.py:82",
    "zettelapp/ui/options/ai.py:86",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:399",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:403"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:411",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:415"
   ]
  },
  "Model details…": {
@@ -4460,7 +4461,7 @@
  "Moved to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1227",
+   "zettelapp/mobile.py:1233",
    "zettelapp/ui/history_dialog.py:34",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:480"
   ]
@@ -4468,7 +4469,7 @@
  "Moved «{title}» to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1233",
+   "zettelapp/mobile.py:1239",
    "zettelapp/ui/activity_page.py:57"
   ]
  },
@@ -4661,7 +4662,7 @@
   "where": [
    "zettelapp/ui/ask_page.py:238",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:171",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:390"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:402"
   ]
  },
  "No app on this device can open that link.": {
@@ -4821,7 +4822,7 @@
   "where": [
    "zettelapp/ui/ask_page.py:253",
    "zettelapp/ui/options/ai.py:36",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:430"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:459"
   ]
  },
  "No tags yet": {
@@ -4941,14 +4942,14 @@
  "Note created": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1225",
+   "zettelapp/mobile.py:1231",
    "zettelapp/ui/history_dialog.py:32"
   ]
  },
  "Note edited": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1226",
+   "zettelapp/mobile.py:1232",
    "zettelapp/ui/history_dialog.py:33"
   ]
  },
@@ -4979,7 +4980,7 @@
  "Note: {model} is not in the provider's model list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:734"
+   "zettelapp/core/llm.py:770"
   ]
  },
  "Notes": {
@@ -5146,7 +5147,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:58",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:319"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:329"
   ]
  },
  "On its own line, centred": {
@@ -5603,7 +5604,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/ai.py:64",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:380"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:392"
   ]
  },
  "Pseudo-observations behind the prior belief. Higher = trust the prior longer.": {
@@ -5684,13 +5685,13 @@
  "Rate limit or quota reached. Wait a moment and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:527"
+   "zettelapp/core/llm.py:559"
   ]
  },
  "Rate limit or usage limit reached. Wait a moment and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:365"
+   "zettelapp/core/llm.py:397"
   ]
  },
  "Read": {
@@ -5932,7 +5933,7 @@
  "Removed the link «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1237",
+   "zettelapp/mobile.py:1243",
    "zettelapp/ui/activity_page.py:61"
   ]
  },
@@ -6062,14 +6063,14 @@
  "Restored from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1228",
+   "zettelapp/mobile.py:1234",
    "zettelapp/ui/history_dialog.py:35"
   ]
  },
  "Restored «{title}» from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1234",
+   "zettelapp/mobile.py:1240",
    "zettelapp/ui/activity_page.py:58"
   ]
  },
@@ -6100,7 +6101,7 @@
  "Reversed the link «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1239",
+   "zettelapp/mobile.py:1245",
    "zettelapp/ui/activity_page.py:63"
   ]
  },
@@ -6127,7 +6128,7 @@
    "zettelapp/ui/ask_page.py:62",
    "zettelapp/ui/ask_page.py:167",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:210",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:329"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:339"
   ]
  },
  "Right-click links an idea to a note": {
@@ -6145,7 +6146,7 @@
  "Save": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:451",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:480",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:288"
   ]
  },
@@ -6177,7 +6178,7 @@
  "Saved as a note.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:182"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:186"
   ]
  },
  "Say how notes relate: a link with a type reads as a sentence.": {
@@ -6327,7 +6328,7 @@
   "where": [
    "zettelapp/ui/ask_page.py:84",
    "zettelapp/ui/ask_page.py:145",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:346"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:356"
   ]
  },
  "Session complete": {
@@ -6633,7 +6634,7 @@
  "Sources": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1142",
+   "zettelapp/mobile.py:1148",
    "zettelapp/ui/ask_page.py:435",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:248"
   ]
@@ -6724,7 +6725,7 @@
   "where": [
    "zettelapp/ui/ask_page.py:409",
    "zettelapp/ui/ask_page.py:420",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:164"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:168"
   ]
  },
  "strong": {
@@ -7121,21 +7122,21 @@
  "The answer was cut off at the length limit.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:599",
-   "zettelapp/core/llm.py:401",
-   "zettelapp/core/llm.py:467"
+   "zettelapp/core/llm.py:631",
+   "zettelapp/core/llm.py:433",
+   "zettelapp/core/llm.py:499"
   ]
  },
  "The API address is not a valid URL.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:136"
+   "zettelapp/core/llm.py:159"
   ]
  },
- "The API address must use https:// (plain http:// is allowed only for localhost).": {
+ "The API address must use https:// (plain http:// is allowed only for this device and the local network).": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:140"
+   "zettelapp/core/llm.py:163"
   ]
  },
  "The archive contains too many files.": {
@@ -7166,6 +7167,12 @@
   "plural": null,
   "where": [
    "zettelapp/ui/quest.py:176"
+  ]
+ },
+ "The computer running Ollama on your network, e.g. http://192.168.1.20:11434/v1. Ollama must listen on the network there (OLLAMA_HOST=0.0.0.0).": {
+  "plural": null,
+  "where": [
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:433"
   ]
  },
  "The default link type cannot be removed.": {
@@ -7382,14 +7389,14 @@
  "The model declined to answer this question.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:597",
-   "zettelapp/core/llm.py:399"
+   "zettelapp/core/llm.py:629",
+   "zettelapp/core/llm.py:431"
   ]
  },
- "The model or API address was not found. Check Tools ▸ Options ▸ AI assistant.": {
+ "The model or API address was not found. Check {place}.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:524"
+   "zettelapp/core/llm.py:556"
   ]
  },
  "The most influence": {
@@ -7431,39 +7438,39 @@
  "The provider declined to answer this question.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:465"
+   "zettelapp/core/llm.py:497"
   ]
  },
  "The provider returned an error: {scrub}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:429"
+   "zettelapp/core/llm.py:461"
   ]
  },
  "The provider sent an unexpected model list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:573",
-   "zettelapp/core/llm.py:678"
+   "zettelapp/core/llm.py:605",
+   "zettelapp/core/llm.py:714"
   ]
  },
  "The question is too long. Shorten it and try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:716"
+   "zettelapp/core/llm.py:752"
   ]
  },
  "The request to Anthropic timed out. Try again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:380"
+   "zettelapp/core/llm.py:412"
   ]
  },
  "The response was unexpectedly large and was stopped.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:421",
-   "zettelapp/core/llm.py:585"
+   "zettelapp/core/llm.py:453",
+   "zettelapp/core/llm.py:617"
   ]
  },
  "The Riddle Door": {
@@ -7505,7 +7512,7 @@
  "The selected model was not found. Choose another model in Tools ▸ Options ▸ AI assistant.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:359"
+   "zettelapp/core/llm.py:391"
   ]
  },
  "The share of shortest paths between other notes that pass through each note": {
@@ -7628,14 +7635,14 @@
  "There is no answer to save yet.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1136"
+   "zettelapp/mobile.py:1142"
   ]
  },
  "These notes will be sent to {provider} with your question. Untick any to leave out.": {
   "plural": null,
   "where": [
    "zettelapp/ui/ask_page.py:67",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:333"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:343"
   ]
  },
  "thinking": {
@@ -7653,8 +7660,8 @@
  "This API key is not allowed to use the selected model.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:356",
-   "zettelapp/core/llm.py:523"
+   "zettelapp/core/llm.py:388",
+   "zettelapp/core/llm.py:555"
   ]
  },
  "This archive contains neither a ZettelApp export nor Markdown files.": {
@@ -7859,6 +7866,12 @@
    "zettelapp/ui/insights.py:544"
   ]
  },
+ "Tools ▸ Options ▸ AI assistant": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/llm.py:145"
+  ]
+ },
  "Top tags": {
   "plural": null,
   "where": [
@@ -7913,7 +7926,7 @@
  "Type a question first.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:714"
+   "zettelapp/core/llm.py:750"
   ]
  },
  "Type in several places at once": {
@@ -7999,8 +8012,8 @@
  "Unknown AI provider: {provider!r}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:155",
-   "zettelapp/mobile.py:1038"
+   "zettelapp/core/llm.py:181",
+   "zettelapp/mobile.py:1042"
   ]
  },
  "Unknown author": {
@@ -8051,9 +8064,9 @@
    "zettelapp/mobile.py:584",
    "zettelapp/mobile.py:925",
    "zettelapp/mobile.py:928",
-   "zettelapp/mobile.py:1090",
+   "zettelapp/mobile.py:1096",
    "zettelapp/mobile.py:973",
-   "zettelapp/mobile.py:1139",
+   "zettelapp/mobile.py:1145",
    "zettelapp/ui/activity_page.py:106",
    "zettelapp/ui/activity_page.py:109",
    "zettelapp/ui/activity_page.py:187",
@@ -8384,7 +8397,7 @@
  "You": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1246",
+   "zettelapp/mobile.py:1252",
    "zettelapp/ui/activity_page.py:67",
    "zettelapp/ui/history_dialog.py:42"
   ]
@@ -8431,6 +8444,12 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:272"
   ]
  },
+ "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.": {
+  "plural": null,
+  "where": [
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:312"
+  ]
+ },
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this computer.": {
   "plural": null,
   "where": [
@@ -8440,7 +8459,7 @@
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:310"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:319"
   ]
  },
  "Your question and the notes in the chosen scope will be sent to {provider} using your API key. Nothing else leaves this computer.": {
@@ -8886,19 +8905,20 @@
  "{provider} is having trouble right now (error {code}). Try again later.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:530"
+   "zettelapp/core/llm.py:562"
   ]
  },
- "{provider} rejected the API key. Check it in Tools ▸ Options ▸ AI assistant.": {
+ "{provider} rejected the API key. Check it in {place}.": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:520"
+   "zettelapp/core/llm.py:383",
+   "zettelapp/core/llm.py:552"
   ]
  },
  "{provider} returned an error ({code}): {detail}": {
   "plural": null,
   "where": [
-   "zettelapp/core/llm.py:534"
+   "zettelapp/core/llm.py:566"
   ]
  },
  "{right} of {total} right": {

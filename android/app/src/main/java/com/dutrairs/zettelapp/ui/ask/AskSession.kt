@@ -65,9 +65,12 @@ class AskSession(private val vm: AppViewModel) {
 
     fun load() = vm.launchCore { setup = Core.call("ask_setup") }
 
-    /** Ask [provider] with [model] from now on; [key], when given, replaces its saved key ("" forgets it). */
-    fun configure(provider: String, model: String, key: String?) = vm.launchCore {
-        setup = Core.call("set_ask_provider", "provider" to provider, "model" to model)
+    /**
+     * Ask [provider] with [model] at [baseUrl] ("" for its own) from now on; [key], when given,
+     * replaces its saved key ("" forgets it).
+     */
+    fun configure(provider: String, model: String, baseUrl: String, key: String?) = vm.launchCore {
+        setup = Core.call("set_ask_provider", "provider" to provider, "model" to model, "base_url" to baseUrl)
         if (key != null) {
             setup = Core.call("set_api_key", "provider" to provider, "key" to key)
             vm.say(if (key.isBlank()) tr("API key removed.") else tr("API key saved."))
@@ -86,7 +89,8 @@ class AskSession(private val vm: AppViewModel) {
         val text = question.trim()
         val current = setup ?: return
         if (text.isEmpty() || running) return
-        if (current.current?.hasKey != true) {
+        val provider = current.current
+        if (provider == null || (provider.requiresKey && !provider.hasKey)) {
             pending = Pending.Settings
             return
         }

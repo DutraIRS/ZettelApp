@@ -25,12 +25,16 @@ All notable changes to ZettelApp are documented here. The format follows
   versions and the diff sit side by side. Approving an AI agent's changes stays on the
   desktop, where the MCP server runs.
 - **Android: Ask your notes**: in the notes list's menu, or *Ask about this note…* in a
-  note's, a question goes to Anthropic, OpenAI or Z.ai with the notes that bear on it, and the
-  answer streams in, its sources a tap away; *Copy* it, or *Save as note* (tagged
-  `#ai-answer`, its sources cited). The same privacy notice and optional review of the notes
-  as on the desktop come first. Claude is reached over plain HTTP where the Anthropic SDK
+  note's, a question goes to Anthropic, OpenAI or Z.ai, or to Ollama on a computer of the
+  same network, with the notes that bear on it, and the answer streams in, its sources a tap
+  away; *Copy* it, or *Save as note* (tagged `#ai-answer`, its sources cited). The same
+  privacy notice and optional review of the notes as on the desktop come first. Claude is reached over plain HTTP where the Anthropic SDK
   can't be installed, and API keys are kept encrypted with a key in the Android Keystore,
   left out of backups.
+- **Plain http to a model on the local network**: an AI endpoint may now use `http://` on a
+  private address (192.168.x.x, 10.x.x.x, fd00::/8…) or a `.local` name, not only `localhost`,
+  so Ollama can run on another computer at home; anywhere else it must be `https://`. Provider
+  errors point to where the key is set on each platform.
 - **Android: search and sort by meaning**: a search also finds notes close in meaning to it
   (LSA, built on the device), and a note found that way alone says *≈ similar meaning*. The
   list sorts by closeness in meaning to the note opened last, or by how few links away from

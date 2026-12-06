@@ -486,7 +486,6 @@ def test_ask_sends_the_chosen_notes_and_streams_the_answer(s: Session, monkeypat
     s.create_note("Tides", "The moon pulls the sea.")
     setup = s.set_ask_provider("openai", "gpt-6-luna")
     assert setup["provider"] == "openai" and setup["model"] == "gpt-6-luna"
-    assert "ollama" not in {p["id"] for p in setup["providers"]}
     setup = s.set_api_key("openai", "sk-test")
     assert next(p for p in setup["providers"] if p["id"] == "openai")["has_key"]
 
@@ -500,6 +499,31 @@ def test_ask_sends_the_chosen_notes_and_streams_the_answer(s: Session, monkeypat
     assert "Bayes updates beliefs with evidence." in user and "moon" not in user
     saved = s.read_note(s.ask_save(started["job"])["id"])
     assert saved["tags"] == ["ai-answer"] and f"cites:: [[{bayes['id']}|Bayes]]" in saved["body"]
+
+
+def test_ask_reaches_a_local_model_on_the_network(s: Session, monkeypatch) -> None:
+    """Ollama on a computer at home: plain http to a private address, and no key."""
+    import io
+
+    from zettelapp.core import llm
+
+    asked = []
+
+    def fake_urlopen(request, timeout):
+        asked.append((request.full_url, request.get_header("Authorization")))
+        return io.BytesIO(b'data: {"choices":[{"delta":{"content":"Hi."}}]}\n\ndata: [DONE]\n')
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    setup = s.set_ask_provider("ollama", "qwen3", "http://192.168.1.20:11434/v1")
+    ollama = next(p for p in setup["providers"] if p["id"] == "ollama")
+    assert not ollama["requires_key"] and setup["base_url"] == "http://192.168.1.20:11434/v1"
+    done = _answered(s, s.ask_start("Hello?", [])["job"])
+    assert done["state"] == "done" and done["text"] == "Hi."
+    assert asked == [("http://192.168.1.20:11434/v1/chat/completions", "Bearer zettelapp-local")]
+    for outside in ("http://ollama.example.com/v1", "http://8.8.8.8:11434/v1"):
+        with pytest.raises(llm.LLMError):  # the question would cross the internet unencrypted
+            s.set_ask_provider("ollama", "", outside)
+    assert s.set_ask_provider("anthropic")["base_url"] == ""  # the address went with Ollama
 
 
 def test_ask_failures_come_back_in_the_poll(s: Session, monkeypatch) -> None:
@@ -520,6 +544,6 @@ def test_ask_failures_come_back_in_the_poll(s: Session, monkeypatch) -> None:
     assert missing["state"] == "failed" and "API key" in missing["error"]
     assert s.ask_poll("gone")["state"] == "stopped"
     with pytest.raises(UnsafeInputError):
-        s.set_ask_provider("ollama")
+        s.set_ask_provider("nobody")
     options = s.set_ask_options(review=True, limit=99, privacy_acknowledged=True)
     assert options["review"] and options["limit"] == 50 and options["privacy_acknowledged"]

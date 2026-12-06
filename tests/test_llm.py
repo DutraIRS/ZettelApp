@@ -51,6 +51,8 @@ def test_registry():
     "url",
     [
         "http://example.com/v1",
+        "http://8.8.8.8:11434/v1",
+        "http://ollama.example.com/v1",
         "ftp://example.com",
         "https://user:pw@example.com/v1",
         "https://example.com/v1?key=1",
@@ -71,10 +73,24 @@ def test_base_url_rejected(url):
         "http://localhost:11434/v1",
         "http://127.0.0.1:1234/v1",
         "http://[::1]:8080/v1",
+        "http://192.168.1.20:11434/v1",
+        "http://10.0.2.2:11434/v1",
+        "http://[fd12:3456::1]:11434/v1",
+        "http://desktop.local:11434/v1",
     ],
 )
 def test_base_url_accepted(url):
     assert validate_base_url(url + "/") == url
+
+
+def test_errors_say_where_the_key_is_set(monkeypatch):
+    """The desktop's options dialog, or on a phone the provider settings in Ask itself."""
+    adapter = llm.OpenAICompatibleAdapter()
+    with pytest.raises(LLMError, match="Tools ▸ Options ▸ AI assistant"):
+        adapter._request(LLMSettings(provider="openai"), None, "/chat/completions")
+    monkeypatch.setattr(llm, "IS_ANDROID", True)
+    with pytest.raises(LLMError, match="Change… in Ask"):
+        adapter._request(LLMSettings(provider="openai"), None, "/chat/completions")
 
 
 def test_retrieval_prefers_relevant_notes(vault, sample):
