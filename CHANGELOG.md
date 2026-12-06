@@ -8,6 +8,10 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Android: formulas in a math font**: the reading view draws formulas with Noto Sans
+  Math (SIL OFL, 480 KB, served from the APK to the WebView and nothing else), whose
+  OpenType MATH table makes brackets, braces, roots and big operators stretch to fit what
+  they hold; the device's fonts have none, so they stayed one size before.
 - **Android: History and Activity**: *History* in a note's menu lists its versions from the
   change journal, each compared word by word with the one before, and *Restore this
   version* puts one back (the open editor reloads). *Activity*, in the notes list's menu,

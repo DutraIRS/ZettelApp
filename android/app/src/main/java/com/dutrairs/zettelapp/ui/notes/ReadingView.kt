@@ -81,6 +81,7 @@ fun ReadingView(
         factory = { context ->
             val loader = WebViewAssetLoader.Builder()
                 .addPathHandler("/vault-assets/") { path -> vaultAsset(assetsDir, path) }
+                .addPathHandler("/fonts/") { path -> mathFont(context, path) }
                 .build()
             WebView(context).apply {
                 setBackgroundColor(AndroidColor.TRANSPARENT)
@@ -95,7 +96,8 @@ fun ReadingView(
                 }
                 webViewClient = object : WebViewClient() {
                     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                        // The page itself, from loadDataWithBaseURL; anything else must be a vault picture.
+                        // The page itself, from loadDataWithBaseURL; anything else must be a vault picture
+                        // or the math font.
                         if (request.isForMainFrame && request.url.scheme == "data") return null
                         return loader.shouldInterceptRequest(request.url)
                             ?: WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), null)
@@ -143,6 +145,18 @@ fun warmUpWebView(context: android.content.Context) {
 
 /** What a reading view is showing, kept on the WebView itself. */
 private class Shown(var page: String? = null, var title: String? = null, var restoreY: Int? = null)
+
+/**
+ * Noto Sans Math (SIL OFL 1.1, assets/fonts/NotoSansMath-OFL.txt), the one file served from the
+ * APK's assets: the device's fonts have no OpenType MATH table, without which the WebView can't
+ * stretch brackets, roots and big operators to fit what they hold.
+ */
+private fun mathFont(context: android.content.Context, path: String): WebResourceResponse? {
+    if (path != MATH_FONT) return null
+    return WebResourceResponse("font/otf", null, context.assets.open("fonts/$MATH_FONT"))
+}
+
+private const val MATH_FONT = "NotoSansMath-Regular.otf"
 
 private fun vaultAsset(assetsDir: String, path: String): WebResourceResponse? {
     val name = android.net.Uri.decode(path)
@@ -195,6 +209,7 @@ private fun page(
     return """<!DOCTYPE html><html dir="$dir"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+@font-face { font-family: "Noto Sans Math"; src: url("/fonts/$MATH_FONT"); }
 :root { color-scheme: light dark; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0 auto; max-width: 36em; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: sans-serif;
@@ -230,9 +245,8 @@ hr { border: 0; border-top: 1px solid ${c.outlineVariant.css()}; margin: 1.5em 0
 table { border-collapse: collapse; display: block; overflow-x: auto; }
 th, td { border: 1px solid ${c.outlineVariant.css()}; padding: 6px 10px; text-align: start; }
 th { background: ${c.surfaceContainer.css()}; font-weight: 500; }
-math { font-family: "Noto Serif", serif; font-size: 1.05em; }
+math { font-family: "Noto Sans Math", math; font-size: 1.05em; }
 math[display="block"] { margin: 0.4em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
-math[display="block"] mo[largeop="true"] { font-size: 1.6em; }
 math[display="block"] + br { display: none; } /* the formula is a line of its own already */
 .missing-image { color: ${c.onSurfaceVariant.css()}; font-style: italic; }
 ul.mindmap { list-style: none; padding-inline-start: 0; margin-top: 1.5em; }

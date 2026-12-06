@@ -23,7 +23,8 @@ What works:
   notes* as the desktop's *To notes* does. On a keyboard the desktop map's keys work: Tab adds a
   child, Enter a sibling, F2 renames, Delete removes, the arrows move between ideas.
 - **Formulas** (`$…$` and `$$…$$`) show in the reading view as MathML, which the WebView lays out
-  itself with JavaScript still off. `zettelapp/core/mathml.py` reads the LaTeX the desktop draws.
+  itself with JavaScript still off. `zettelapp/core/mathml.py` reads the LaTeX the desktop draws,
+  and the bundled Noto Sans Math (SIL OFL) lets brackets, roots and big operators stretch.
 - **History**: *History* in a note's menu lists its versions from the change journal, each
   compared word by word with the one before (removed words read `[-…-]`, added ones `{+…+}`), and
   *Restore this version* puts one back. **Activity** (in the notes list's menu) is the vault's
