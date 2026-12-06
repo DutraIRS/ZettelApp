@@ -3,6 +3,12 @@
 
     <!-- Only "Ask your notes" goes online, and only after the user agrees to it. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Flashcards sent to AnkiDroid, asked for when the person first sends them. -->
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
+
+    <queries>
+        <package android:name="com.ichi2.anki" />
+    </queries>
 
     <application
         android:name=".ZettelApplication"
@@ -50,6 +56,17 @@
                 <data android:mimeType="text/x-markdown" />
             </intent-filter>
         </activity>
+
+        <!-- Lends AnkiDroid the pictures of the cards sent to it (res/xml/file_paths.xml). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

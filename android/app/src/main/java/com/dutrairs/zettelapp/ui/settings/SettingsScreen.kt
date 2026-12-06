@@ -59,6 +59,7 @@ import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.asBoolOr
 import com.dutrairs.zettelapp.core.asStringOr
+import com.dutrairs.zettelapp.core.AnkiDroid
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.Keys
@@ -102,6 +103,10 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
     val ankiExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) vm.exportVault("anki", uri)
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ankiPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) vm.sendToAnkiDroid() else vm.say(tr("ZettelApp needs AnkiDroid's permission to send it flashcards."))
     }
     fun exportName() = "${vm.info?.vaultName?.ifBlank { null } ?: "ZettelApp"} ${java.time.LocalDate.now()}"
     Scaffold(
@@ -176,6 +181,13 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
             Action(Icons.Outlined.Style, tr("Export as Anki deck"), tr("The flashcards of the exported notes, ready to import into Anki.")) {
                 ankiExporter.launch("${exportName()}.apkg")
+            }
+            Action(Icons.Outlined.Style, tr("Send flashcards to AnkiDroid"), tr("Adds the new cards to AnkiDroid on this phone and updates the ones sent before.")) {
+                when {
+                    !AnkiDroid.installed(context) -> vm.say(tr("AnkiDroid is not installed on this phone."))
+                    AnkiDroid.permitted(context) -> vm.sendToAnkiDroid()
+                    else -> ankiPermission.launch(AnkiDroid.PERMISSION)
+                }
             }
         }
     }

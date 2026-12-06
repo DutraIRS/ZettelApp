@@ -63,8 +63,6 @@ the *Translations* item above.
   Framework (Syncthing, Nextcloud, Drive…); Kotlin copies `.zettelapp-sync/*.zsync` into a staging
   folder, `core.sync.sync_folder` runs a round there and the device's own log is copied back. Rounds
   on start, on leaving the app and from a *Sync now* button; pictures travel in the same folder.
-- [ ] **Flashcards to AnkiDroid** through its content provider (permission asked when used), as
-  the desktop sends them to AnkiConnect.
 - [ ] **Neural search by meaning**: search and the *meaning* sort use LSA on the device; the
   desktop's neural embeddings wait for Android builds of onnxruntime and tokenizers.
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy

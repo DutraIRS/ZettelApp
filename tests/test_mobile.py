@@ -440,6 +440,81 @@ def test_flashcards_export_as_an_anki_package(s: Session, tmp_path) -> None:
         assert any(name.startswith("collection.anki2") for name in package.namelist())
 
 
+SEP = chr(0x1F)  # how Anki joins a note's fields
+
+
+class FakeAnkiDroid:
+    """What core/AnkiDroid.kt offers, over a dict of notes, as AnkiDroid's provider keeps them."""
+
+    def __init__(self) -> None:
+        self.notes: dict[int, dict] = {}
+        self.models: dict[str, tuple[int, str, bool]] = {}
+        self.media_names: dict[str, str] = {}
+
+    def deck(self, name: str) -> int:
+        return 7
+
+    def model(self, name, fields, css, card, qfmt, afmt, cloze) -> int:
+        made = self.models.setdefault(name, (100 + len(self.models), fields, cloze))
+        return made[0]
+
+    def find(self, query: str) -> int:
+        key = query.strip('"').removeprefix("CardKey:")
+        return next((i for i, n in self.notes.items() if n["flds"].split(SEP)[4] == key), -1)
+
+    def exists(self, note_id: int) -> bool:
+        return note_id in self.notes
+
+    def add(self, model: int, deck: int, flds: str, tags: str) -> int:
+        note_id = max(self.notes, default=1000) + 1
+        self.notes[note_id] = {"mid": model, "deck": deck, "flds": flds, "tags": tags}
+        return note_id
+
+    def update(self, note_id: int, flds: str, tags: str) -> bool:
+        if note_id not in self.notes:
+            return False
+        self.notes[note_id].update(flds=flds, tags=tags)
+        return True
+
+    def media(self, path: str, name: str) -> str:
+        assert Path(path).is_file()
+        return self.media_names.setdefault(name, "zettel_" + name)
+
+
+def test_flashcards_go_to_ankidroid_and_update_there(s: Session, tmp_path, monkeypatch) -> None:
+    import base64
+    import sys
+    import types
+
+    fake = FakeAnkiDroid()
+    bridge = types.ModuleType("java")
+    bridge.jclass = lambda name: fake if name.endswith(".core.AnkiDroid") else None
+    monkeypatch.setitem(sys.modules, "java", bridge)
+    with pytest.raises(mobile.VaultError):
+        s.send_to_ankidroid()  # nothing to send yet
+
+    png = tmp_path / "dot.png"
+    png.write_bytes(
+        base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAAWgmWQ0AAAAASUVORK5CYII="
+        )
+    )
+    picture = s.add_image(str(png))["markdown"]
+    note = s.create_note("Cards", f"Q: One?\nA: Uno. {picture}\n\nThe {{{{c1::cloze}}}} too.")
+    s.save_note(note["id"], "Cards", s.read_note(note["id"])["body"], ["languages"], "")
+    assert s.send_to_ankidroid() == {"added": 2, "updated": 0, "failed": 0, "errors": []}
+    basic, cloze = sorted(fake.notes.values(), key=lambda n: n["mid"])
+    assert fake.models["ZettelApp Cloze"][2] and not fake.models["ZettelApp Basic"][2]
+    front, back, source, zettel_id, _key = basic["flds"].split(SEP)
+    assert "One?" in front and zettel_id == note["id"] and "zettelapp://note/" in source
+    assert 'src="zettel_' in back  # the picture under the name AnkiDroid gave it
+    assert basic["tags"] == "zettelapp languages" and "{{c1::cloze}}" in cloze["flds"]
+
+    fake.notes.pop(min(fake.notes))  # deleted in AnkiDroid: found again by its key, or added
+    assert s.send_to_ankidroid() == {"added": 1, "updated": 1, "failed": 0, "errors": []}
+    assert len(fake.notes) == 2
+
+
 def test_import_and_export_failures_come_back_as_messages(
     s: Session, tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

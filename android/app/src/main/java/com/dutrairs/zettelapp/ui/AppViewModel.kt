@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.core.Imported
 import com.dutrairs.zettelapp.core.Exported
+import com.dutrairs.zettelapp.core.AnkiSent
 import android.provider.OpenableColumns
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldState
@@ -373,6 +374,19 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         } finally {
             folder.deleteRecursively()
         }
+    }
+
+    /** Every flashcard to AnkiDroid on this phone (its permission granted): new ones added, the rest updated. */
+    fun sendToAnkiDroid() = launchCore {
+        say(tr("Sending flashcards to AnkiDroid…"))
+        val done: AnkiSent = Core.call("send_to_ankidroid")
+        var text = tr("Anki sync finished: {added} added, {updated} updated", "added" to done.added, "updated" to done.updated)
+        if (done.failed > 0) {
+            text += tr(", {failed} failed", "failed" to done.failed) + ".\n" + done.errors.take(3).joinToString("\n")
+        } else {
+            text += "."
+        }
+        say(text)
     }
 
     /** The name the document gives itself, made safe as a file name in the cache. */

@@ -1186,6 +1186,35 @@ class Session:
         }
 
     @api
+    def send_to_ankidroid(self) -> dict:
+        """Every flashcard sent to AnkiDroid on this phone, into the deck the desktop sends to:
+        new cards added, the ones sent before updated (each remembers its AnkiDroid note), as
+        the desktop syncs with AnkiConnect. The app has asked for AnkiDroid's permission."""
+        from java import jclass  # type: ignore[import-not-found]
+
+        from zettelapp.core.anki import AnkiDroidSync, anki_renderer, build_payloads
+
+        vault = self.vault
+        cards = vault.cards_for_notes()
+        if not cards:
+            raise VaultError(_("There are no flashcards to send."))
+        notes = {n.id: n for n in vault.all_notes()}
+        renderer = anki_renderer(
+            vault.resolve_title, lambda i: notes[i].display_title if i in notes else i
+        )
+        payloads = build_payloads(cards, notes, vault.vault_id, renderer)
+        bridge = jclass("com.dutrairs.zettelapp.core.AnkiDroid")
+        report = AnkiDroidSync(bridge).sync(
+            payloads, settings.get(settings.ANKI_DECK), vault.asset_path, vault.set_anki_note_id
+        )
+        return {
+            "added": report.added,
+            "updated": report.updated,
+            "failed": report.failed,
+            "errors": report.errors[:5],
+        }
+
+    @api
     def import_file(self, path: str) -> dict:
         """Import a file the app copied out of its content URI, under its own name (the history
         names the import after it): a ZettelApp archive or JSON export, a Markdown file or a

@@ -31,6 +31,10 @@ All notable changes to ZettelApp are documented here. The format follows
   privacy notice and optional review of the notes as on the desktop come first. Claude is reached over plain HTTP where the Anthropic SDK
   can't be installed, and API keys are kept encrypted with a key in the Android Keystore,
   left out of backups.
+- **Android: flashcards to AnkiDroid**: *Send flashcards to AnkiDroid* in Settings adds the
+  vault's cards to AnkiDroid on the same phone, in the deck and note types the desktop uses
+  with AnkiConnect, pictures included, and updates the ones sent before instead of adding them
+  again. AnkiDroid's permission is asked for the first time.
 - **Plain http to a model on the local network**: an AI endpoint may now use `http://` on a
   private address (192.168.x.x, 10.x.x.x, fd00::/8…) or a `.local` name, not only `localhost`,
   so Ollama can run on another computer at home; anywhere else it must be `https://`. Provider

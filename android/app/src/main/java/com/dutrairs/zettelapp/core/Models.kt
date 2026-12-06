@@ -316,3 +316,6 @@ data class AskProgress(val text: String = "", val state: String = "stopped", val
 
 @Serializable
 data class Created(val id: String)
+
+@Serializable
+data class AnkiSent(val added: Int = 0, val updated: Int = 0, val failed: Int = 0, val errors: List<String> = emptyList())

@@ -1,6 +1,7 @@
 package com.dutrairs.zettelapp
 
 import android.app.Application
+import com.dutrairs.zettelapp.core.AnkiDroid
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.Secrets
 
@@ -9,6 +10,7 @@ class ZettelApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         Secrets.init(this)
+        AnkiDroid.init(this)
         Core.warmUp(this)
     }
 }
