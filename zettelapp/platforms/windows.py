@@ -168,6 +168,19 @@ class Windows(Platform):
         except (OSError, ValueError, TypeError):
             return None
 
+    def text_scale(self) -> float:
+        import winreg
+
+        # Settings ▸ Accessibility ▸ Text size, 100–225 %. Qt doesn't apply it itself.
+        try:
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Accessibility"
+            ) as key:
+                percent, _ = winreg.QueryValueEx(key, "TextScaleFactor")
+            return min(max(int(percent), 100), 225) / 100
+        except (OSError, ValueError, TypeError):
+            return 1.0
+
     # --- the MCP server -------------------------------------------------------------------
 
     def mcp_alias(self) -> Path | None:

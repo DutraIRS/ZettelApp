@@ -8,6 +8,11 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Options ▸ Accessibility ▸ Interface size**: 100–200 %, or *Use system setting*,
+  which follows Windows' *Text size* (Qt doesn't). It scales everything together
+  (text, icons, click targets) through Qt's scale factor, set before the app starts,
+  so nothing clips; a `QT_SCALE_FACTOR` set by hand still wins. Resizing and moving
+  the frameless window by its edges and title bar were checked at 150 %.
 - **Android: mind maps and formulas**: *Mind map* in a note's menu edits its map as an outline —
   add ideas and sibling ideas, rename, delete, indent, move, link an idea to a note, undo and redo,
   and *Turn ideas into notes* — with the desktop map's keys on a keyboard. Formulas (`$…$` and

@@ -39,16 +39,8 @@ Automation) and Orca (AT-SPI), so one fix serves both.
   *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
   whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
   toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-- [ ] **An *Accessibility* page in Options**. Today what helps is spread over *General* (the High
-  contrast theme, the editor's text size, line and paragraph spacing). The page gathers what low
-  vision and the keyboard need, each following the system until it is set:
-  - *Interface size*: *Use system setting*, 100–200 %. It scales everything (text, icons, click
-    targets) with Qt's scale factor (`QT_SCALE_FACTOR`, set in `app.main()` before the
-    `QApplication`, as Anki's *User interface size* does), so nothing clips. Scaling only the
-    text would: the stylesheet and the painted widgets give their sizes in points, and the page
-    rail is 76 px wide. The system setting is Windows' *Text size*
-    (`HKCU\Software\Microsoft\Accessibility` `TextScaleFactor`, 100–225). Applies at the next
-    start, like the language. Check the frameless window's hit testing at 150 %.
+- [ ] **The rest of the *Accessibility* page in Options**: it has *Interface size*. Still to
+  add, each following the system until it is set:
   - *High contrast colours*: a switch tied to *App theme ▸ High contrast*. With the theme on *Use
     system setting*, the app follows the system's contrast preference
     (`QStyleHints.accessibility().contrastPreference()`, Qt 6.10+). Under a Windows contrast

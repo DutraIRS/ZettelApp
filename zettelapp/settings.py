@@ -30,6 +30,7 @@ THEME = "ui/theme"  # system | light | dark | black
 THEME_COLOUR = "ui/colour/"  # + a name from THEME_COLOURS: "#rrggbb", or "" for the theme's
 THEME_COLOURS = ("primary", "secondary", "highlight", "text")
 UI_LANGUAGE = "ui/language"  # system, a code from i18n.LANGUAGES, or the installer's choice
+UI_SCALE = "ui/scale"  # 0 follows the system's text size, else a percentage
 EDITOR_FONT_SIZE = "editor/fontSize"
 AUTOSAVE_MS = "editor/autosaveMs"
 SUGGEST_ENABLED = "suggest/enabled"
@@ -106,6 +107,7 @@ DEFAULTS: dict[str, Any] = {
     EDITOR_VIEW_MODE: 1,
     THEME: "system",
     UI_LANGUAGE: "system",
+    UI_SCALE: 0,
     EDITOR_FONT_SIZE: 11,
     AUTOSAVE_MS: 800,
     SUGGEST_ENABLED: True,

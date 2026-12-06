@@ -269,6 +269,12 @@ class Platform:
         has none or it can't be read, and the app's default accent applies."""
         return None
 
+    def text_scale(self) -> float:
+        """The desktop's own text size setting as a factor (1.0 for normal), which the
+        interface size follows until the user sets one; 1.0 where there is none or Qt
+        already applies it."""
+        return 1.0
+
     def prefers_dark(self) -> bool | None:
         """The desktop's light/dark setting where Qt's platform theme can't be trusted with it;
         None to go by Qt's."""

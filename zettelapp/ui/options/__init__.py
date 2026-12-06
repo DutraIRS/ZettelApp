@@ -5,6 +5,7 @@ from zettelapp.i18n import N_
 # Page names are also their keys (open_options("AI assistant")); they are translated where shown.
 PAGES = [
     N_("General"),
+    N_("Accessibility"),
     N_("Search"),
     N_("Link suggestions"),
     N_("Link types"),
@@ -18,6 +19,7 @@ PAGES = [
 ]
 PAGE_ICONS = {
     "General": "settings",
+    "Accessibility": "view",
     "Search": "search",
     "Link suggestions": "lightbulb",
     "Link types": "relationship",

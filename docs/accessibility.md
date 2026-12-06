@@ -38,7 +38,12 @@ selected idea's menu, where you link it to a note.
 
 ## Low vision
 
-Three settings in *Options ▸ General*:
+**Interface size**, in *Options ▸ Accessibility*, makes text, icons and buttons larger
+together, from 100 to 200 %, so nothing is cut off. It applies when ZettelApp starts
+again. On *Use system setting* it follows Windows' *Settings ▸ Accessibility ▸ Text
+size*.
+
+Three more settings are in *Options ▸ General*:
 
 - **App theme ▸ High contrast**: strong, plain colours for text, borders and the accent, in the dark
   family. The other themes (Light, Dark, Black OLED) can also take custom colours.

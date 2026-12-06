@@ -233,6 +233,26 @@ def _option(argv: list[str], name: str) -> str | None:
     return None
 
 
+def interface_scale() -> float:
+    """The factor the whole interface is drawn at: Options ▸ Accessibility ▸ Interface
+    size, or the system's text size while that is on *Use system setting*."""
+    percent = settings.get(settings.UI_SCALE)
+    if percent:
+        return min(max(percent, 100), 200) / 100
+    return platforms.current().text_scale()
+
+
+def apply_interface_scale() -> None:
+    """Scale text, icons and click targets alike through Qt's scale factor, which must be
+    set before the QApplication exists. Scaling only the text would clip it: the
+    stylesheet and the painted widgets give their sizes in points and pixels."""
+    if "QT_SCALE_FACTOR" in os.environ:  # set by hand: it wins
+        return
+    scale = interface_scale()
+    if scale != 1.0:
+        os.environ["QT_SCALE_FACTOR"] = f"{scale:g}"
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     if "--self-test" in argv:
@@ -242,6 +262,7 @@ def main(argv: list[str] | None = None) -> int:
     vault_arg = _option(argv, "--vault")
     platforms.current().set_app_id()
     configure_logging()
+    apply_interface_scale()
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )

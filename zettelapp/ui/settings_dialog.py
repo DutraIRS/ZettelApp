@@ -21,6 +21,7 @@ from zettelapp.core.llm import LLMError
 from zettelapp.i18n import _
 from zettelapp.ui import icons
 from zettelapp.ui.options import PAGE_ICONS, PAGES
+from zettelapp.ui.options.accessibility import AccessibilityPage
 from zettelapp.ui.options.ai import AiPage
 from zettelapp.ui.options.anki import AnkiPage
 from zettelapp.ui.options.backups import BackupsPage
@@ -44,6 +45,7 @@ NAV_ROW_HEIGHT = 34
 
 class OptionsDialog(
     GeneralPage,
+    AccessibilityPage,
     SearchPage,
     SuggestionsPage,
     LinkTypesPage,
@@ -70,6 +72,7 @@ class OptionsDialog(
         self.pages = QStackedWidget()
         builders = [
             self._general,
+            self._accessibility,
             self._search,
             self._suggestions,
             self._link_types,
@@ -129,14 +132,15 @@ class OptionsDialog(
         settings.put(settings.SEARCH_SEMANTIC_THREADS, self.semantic_threads.value())
         settings.put(settings.SEARCH_SEMANTIC_INDEXING, self.semantic_indexing.isChecked())
         settings.put(settings.SEARCH_ADAPTIVE_ENABLED, self.adaptive_on.isChecked())
+        restart = []
         if self.language.currentData() != self._language_before:
             settings.put(settings.UI_LANGUAGE, self.language.currentData())
             self._language_before = self.language.currentData()
-            QMessageBox.information(
-                self,
-                _("Language"),
-                _("Restart ZettelApp to apply the new language."),
-            )
+            restart.append(_("Restart ZettelApp to apply the new language."))
+        if self._apply_accessibility():
+            restart.append(_("Restart ZettelApp to apply the new interface size."))
+        if restart:
+            QMessageBox.information(self, _("Options"), "\n\n".join(restart))
         settings.put(settings.EDITOR_FONT_SIZE, self.font_size.value())
         settings.put(settings.PREVIEW_LINE_BREAKS, self.line_breaks.currentData())
         settings.put(settings.PREVIEW_ALIGN, self.text_align.currentData())

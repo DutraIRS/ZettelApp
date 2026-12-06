@@ -513,6 +513,12 @@
    "zettelapp/ui/dialogs.py:454"
   ]
  },
+ "Accessibility": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/__init__.py:8"
+  ]
+ },
  "Action": {
   "plural": null,
   "where": [
@@ -755,7 +761,7 @@
  "AI assistant": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:12"
+   "zettelapp/ui/options/__init__.py:13"
   ]
  },
  "Alarm": {
@@ -866,7 +872,7 @@
  "Anki": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:14",
+   "zettelapp/ui/options/__init__.py:15",
    "zettelapp/ui/review_page.py:104",
    "zettelapp/ui/review_page.py:474",
    "zettelapp/ui/review_page.py:484",
@@ -1117,7 +1123,7 @@
  "Backups": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:17"
+   "zettelapp/ui/options/__init__.py:18"
   ]
  },
  "Backups are stored in {folder}. Images are content-addressed and are never deleted automatically.": {
@@ -2183,7 +2189,7 @@
  "Desktop integration": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:16"
+   "zettelapp/ui/options/__init__.py:17"
   ]
  },
  "Details": {
@@ -2489,7 +2495,7 @@
  "Endpoint": {
   "plural": null,
   "where": [
-   "zettelapp/ui/settings_dialog.py:173"
+   "zettelapp/ui/settings_dialog.py:177"
   ]
  },
  "Endpoint (optional)": {
@@ -3453,6 +3459,12 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:98"
   ]
  },
+ "Interface size": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/accessibility.py:30"
+  ]
+ },
  "Invalid note id: “{id}”": {
   "plural": null,
   "where": [
@@ -3597,7 +3609,6 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/general.py:98",
-   "zettelapp/ui/settings_dialog.py:137",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:110",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:160"
   ]
@@ -3789,7 +3800,7 @@
   "plural": null,
   "where": [
    "zettelapp/core/starter.py:36",
-   "zettelapp/ui/options/__init__.py:9"
+   "zettelapp/ui/options/__init__.py:10"
   ]
  },
  "Link them to grow your network": {
@@ -3869,7 +3880,7 @@
    "zettelapp/ui/graph_page.py:375",
    "zettelapp/ui/graph_page.py:364",
    "zettelapp/ui/graph_page.py:535",
-   "zettelapp/ui/options/__init__.py:10",
+   "zettelapp/ui/options/__init__.py:11",
    "zettelapp/ui/options/link_types.py:136",
    "zettelapp/ui/options/link_types.py:410",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:211",
@@ -4029,6 +4040,12 @@
    "zettelapp/ui/quest.py:253"
   ]
  },
+ "Makes text, icons and buttons larger together, so nothing is cut off": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/accessibility.py:25"
+  ]
+ },
  "Manage tag ontology…": {
   "plural": null,
   "where": [
@@ -4118,7 +4135,7 @@
  "MCP server": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:13"
+   "zettelapp/ui/options/__init__.py:14"
   ]
  },
  "Medium": {
@@ -5160,7 +5177,7 @@
  "Option pages": {
   "plural": null,
   "where": [
-   "zettelapp/ui/settings_dialog.py:67"
+   "zettelapp/ui/settings_dialog.py:69"
   ]
  },
  "Options": {
@@ -5168,7 +5185,8 @@
   "where": [
    "zettelapp/ui/dialogs.py:555",
    "zettelapp/ui/main_window.py:109",
-   "zettelapp/ui/settings_dialog.py:62"
+   "zettelapp/ui/settings_dialog.py:64",
+   "zettelapp/ui/settings_dialog.py:143"
   ]
  },
  "Options (Ctrl+,)": {
@@ -5814,10 +5832,16 @@
    "zettelapp/ui/quest.py:717"
   ]
  },
+ "Restart ZettelApp to apply the new interface size.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/settings_dialog.py:141"
+  ]
+ },
  "Restart ZettelApp to apply the new language.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/settings_dialog.py:138"
+   "zettelapp/ui/settings_dialog.py:139"
   ]
  },
  "Restore": {
@@ -5976,7 +6000,7 @@
  "Search": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:8",
+   "zettelapp/ui/options/__init__.py:9",
    "zettelapp/ui/options/search.py:136"
   ]
  },
@@ -6699,7 +6723,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:246",
-   "zettelapp/ui/options/__init__.py:11"
+   "zettelapp/ui/options/__init__.py:12"
   ]
  },
  "Tag ontology graph": {
@@ -7038,6 +7062,12 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:908"
+  ]
+ },
+ "The interface size applies when ZettelApp starts again. The editor's text size and the spacing of the Reading view are on the General page.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/accessibility.py:34"
   ]
  },
  "The language model is installed. With the index it takes {size} MB.": {
@@ -7810,6 +7840,12 @@
    "zettelapp/ui/options/general.py:75"
   ]
  },
+ "Use system setting ({percent} %)": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/accessibility.py:21"
+  ]
+ },
  "Use the theme's colour": {
   "plural": null,
   "where": [
@@ -8255,7 +8291,7 @@
  "Zotero": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/__init__.py:15"
+   "zettelapp/ui/options/__init__.py:16"
   ]
  },
  "Zotero answered with an error ({code}).": {
