@@ -86,6 +86,6 @@ Larger refactors from the 24 November 2026 review, recorded here instead of bein
 step lands separately with the test suite green and no change in behaviour.
 
 - [ ] **Lower the complexity limit**: bugbear, line length and complexity (C901) are checked; the
-  limit is 13, today's worst. 24 functions are over 10; eight are at 13, among them the
-  editor's `toggle_emphasis`, `link_at` and `keyPressEvent`, `anki.sync` and `llm.parse_sse`.
-  Split them, then lower the limit step by step towards 10.
+  limit is 13, today's worst. 23 functions are over 10; 7 are at 13, among them `anki.sync`,
+  `markdown_editor.keyPressEvent` and `markdown_editor.link_at`. Split them, then lower the limit
+  step by step towards 10.

@@ -411,17 +411,10 @@ def parse_sse(lines: Iterable[bytes]) -> Iterator[str]:
         total += len(raw)
         if total > MAX_STREAM_BYTES:
             raise LLMError(_("The response was unexpectedly large and was stopped."))
-        line = raw.decode("utf-8", errors="replace").strip()
-        if not line.startswith("data:"):
-            continue  # blank keep-alives, comments (":") and event names
-        data = line[5:].strip()
-        if data == "[DONE]":
+        event = _sse_event(raw)
+        if event is _SSE_DONE:
             return
-        try:
-            event = json.loads(data)
-        except ValueError:
-            continue
-        if not isinstance(event, dict):
+        if event is None:
             continue
         if isinstance(event.get("error"), dict):
             raise LLMError(
@@ -429,18 +422,41 @@ def parse_sse(lines: Iterable[bytes]) -> Iterator[str]:
                     scrub=_scrub(event["error"].get("message", ""), None)
                 )
             )
-        for choice in (event.get("choices") or [])[:1]:
-            if not isinstance(choice, dict):
-                continue
-            delta = choice.get("delta") or {}
-            content = delta.get("content") if isinstance(delta, dict) else None
-            if isinstance(content, str) and content:
-                yield content
-            reason = choice.get("finish_reason")
-            if reason == "content_filter":
-                raise LLMError(_("The provider declined to answer this question."))
-            if reason == "length":
-                yield "\n\n*(" + _("The answer was cut off at the length limit.") + ")*"
+        yield from _choice_text(event)
+
+
+_SSE_DONE = object()  # what _sse_event gives for the stream's [DONE]
+
+
+def _sse_event(raw: bytes):
+    """The JSON object an event line carries; None for any other line, _SSE_DONE at the end."""
+    line = raw.decode("utf-8", errors="replace").strip()
+    if not line.startswith("data:"):
+        return None  # blank keep-alives, comments (":") and event names
+    data = line[5:].strip()
+    if data == "[DONE]":
+        return _SSE_DONE
+    try:
+        event = json.loads(data)
+    except ValueError:
+        return None
+    return event if isinstance(event, dict) else None
+
+
+def _choice_text(event: dict) -> Iterator[str]:
+    """The text the event's first choice adds, and a note if the answer was cut off."""
+    for choice in (event.get("choices") or [])[:1]:
+        if not isinstance(choice, dict):
+            continue
+        delta = choice.get("delta") or {}
+        content = delta.get("content") if isinstance(delta, dict) else None
+        if isinstance(content, str) and content:
+            yield content
+        reason = choice.get("finish_reason")
+        if reason == "content_filter":
+            raise LLMError(_("The provider declined to answer this question."))
+        if reason == "length":
+            yield "\n\n*(" + _("The answer was cut off at the length limit.") + ")*"
 
 
 class OpenAICompatibleAdapter:
