@@ -72,6 +72,41 @@ def test_secrets_android_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     assert secrets.get_secret("test/key") is None
 
 
+def test_secrets_android_keystore(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Under Chaquopy, secrets go to the app's Secrets object (the Keystore) and persist."""
+    import sys
+    import types
+
+    held: dict[str, str] = {}
+
+    class FakeSecrets:  # what core/Secrets.kt offers, held in a dict
+        available = staticmethod(lambda: True)
+        set = staticmethod(held.__setitem__)
+        get = staticmethod(held.get)
+        delete = staticmethod(lambda name: held.pop(name, None))
+
+        @staticmethod
+        def deleteAll(prefix: str) -> int:  # noqa: N802 - the Kotlin name
+            doomed = [k for k in held if k.startswith(prefix)]
+            for k in doomed:
+                del held[k]
+            return len(doomed)
+
+    bridge = types.ModuleType("java")
+    bridge.jclass = lambda name: FakeSecrets if name.endswith(".core.Secrets") else None
+    monkeypatch.setitem(sys.modules, "java", bridge)
+    monkeypatch.setattr(platforms, "_current", Android())
+
+    assert secrets.secrets_available()
+    secrets.set_secret("llm/anthropic", "sk-ant-test")
+    assert held == {"ZettelApp/llm/anthropic": "sk-ant-test"}
+    assert secrets.get_secret("llm/anthropic") == "sk-ant-test"
+    with pytest.raises(ValueError):
+        secrets.set_secret("llm/anthropic", "x" * 5000)
+    secrets.set_secret("llm/openai", "sk-test")
+    assert secrets.delete_all() == 2 and held == {}
+
+
 def test_security_app_url_parsing() -> None:
     url = security.app_url("20261028120000")
     assert url == "zettelapp://note/20261028120000"

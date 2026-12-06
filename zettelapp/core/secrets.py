@@ -3,13 +3,13 @@
 The platform says which store that is (Platform.secret_store): Windows keeps secrets as generic
 credentials named "ZettelApp/<name>" in Windows Credential Manager, for the current user on
 this computer (they do not roam); Linux keeps them in the freedesktop Secret Service (GNOME
-Keyring, KWallet and others implement it) through libsecret. This module checks names and
-values and adds the "ZettelApp/" prefix.
+Keyring, KWallet and others implement it) through libsecret; Android encrypts them with a key
+the Android Keystore holds. This module checks names and values and adds the "ZettelApp/"
+prefix.
 
 Nothing is written to the registry, settings or vault by this module, and
-secret values are never logged. When no secret store is available (including
-Android, which has no shared secret service yet), secrets live in memory for
-the current session only.
+secret values are never logged. When no secret store is available, secrets live
+in memory for the current session only.
 """
 
 from __future__ import annotations

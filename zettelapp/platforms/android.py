@@ -3,7 +3,8 @@
 - notes live in the app's private storage too (see Android.documents_dir);
 - logs, backups and preferences live under the app's private data directory, which the
   Android shell hands over at start-up (Chaquopy: the files directory);
-- the small UI cache lives under the app's private cache directory.
+- the small UI cache lives under the app's private cache directory;
+- API keys are encrypted with a key kept in the Android Keystore (core/Secrets.kt).
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import os
 from pathlib import Path
 
 from zettelapp import APP_NAME, URL_SCHEME
-from zettelapp.platforms import Platform
+from zettelapp.platforms import Platform, SecretStore
 
 # The Android shell registers its private directories at start-up (Python inside Chaquopy
 # cannot discover them on its own); they override the environment's.
@@ -36,6 +37,40 @@ def _base() -> Path:
         if value:
             return Path(value)
     return Path.home()
+
+
+class KeystoreSecrets:
+    """API keys through the app's Secrets object (Kotlin), which encrypts each one with a key
+    the Android Keystore holds: the values persist, and only this app can read them."""
+
+    MAX_CHARS = 4096
+
+    def _secrets(self):
+        from java import jclass  # type: ignore[import-not-found]  # Chaquopy's bridge
+
+        return jclass("com.dutrairs.zettelapp.core.Secrets")
+
+    def available(self) -> bool:
+        try:
+            return bool(self._secrets().available())
+        except Exception:  # not under Chaquopy, or the class isn't there
+            return False
+
+    def too_long(self, value: str) -> bool:
+        return len(value) > self.MAX_CHARS
+
+    def set(self, target: str, value: str) -> None:
+        self._secrets().set(target, value)
+
+    def get(self, target: str) -> str | None:
+        value = self._secrets().get(target)
+        return None if value is None else str(value)
+
+    def delete(self, target: str) -> None:
+        self._secrets().delete(target)
+
+    def delete_all(self, prefix: str) -> int:
+        return int(self._secrets().deleteAll(prefix))
 
 
 class Android(Platform):
@@ -79,3 +114,8 @@ class Android(Platform):
 
     def links_command(self) -> str | None:
         return f"{URL_SCHEME}://note/%s"
+
+    # --- secrets --------------------------------------------------------------------------
+
+    def secret_store(self) -> SecretStore | None:
+        return KeystoreSecrets()
