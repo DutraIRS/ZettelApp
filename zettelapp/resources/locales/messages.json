@@ -2324,7 +2324,7 @@
  "Drag to orbit · Ctrl+drag a note to move it · wheel to zoom · double-click a note to open it": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph3d.py:316"
+   "zettelapp/ui/graph3d.py:336"
   ]
  },
  "Drag to resize, double-click to hide or show": {

@@ -149,41 +149,51 @@ class Graph3DView(QWidget):
         screen, scale, depth = self._project()
         self._screen = screen
         self._scale = scale
-
         if self.show_groups:
-            label_font = theme.ui_font(9, theme.QFont.Weight.DemiBold)
-            label_metrics = QFontMetricsF(label_font)
-            taken: list[QRectF] = []  # group names already placed, so none covers another
-            for group, _idx, _depth, region in self._group_regions(screen, depth):
-                diffusing = self.data.heat is not None  # then the groups step back
-                fill = QColor(self.data.group_color(group))
-                fill.setAlphaF(0.06 if diffusing else 0.18)
-                stroke = QColor(self.data.group_color(group))
-                stroke.setAlphaF(0.2 if diffusing else 0.55)
-                painter.setPen(QPen(stroke, 1.4))
-                painter.setBrush(fill)
-                painter.drawPath(region)
-                top = region.boundingRect()
-                label = self.data.group_label(group)
-                width = label_metrics.horizontalAdvance(label)
-                box = QRectF(
-                    top.center().x() - width / 2,
-                    top.top() - 8 - label_metrics.ascent(),
-                    width,
-                    label_metrics.height(),
-                )
-                for _try in range(6):  # step up past names already there
-                    clash = next((r for r in taken if r.intersects(box)), None)
-                    if clash is None:
-                        break
-                    box.moveBottom(clash.top() - 2)
-                taken.append(box)
-                painter.setFont(label_font)
-                painter.setPen(t.q("text_secondary"))
-                painter.drawText(QPointF(box.left(), box.top() + label_metrics.ascent()), label)
-
+            self._paint_groups(painter, t, screen, depth)
         focus = self.hovered or self.selected
         neighbors = self._neighbors.get(focus, set()) if focus else set()
+        self._paint_links(painter, screen, depth, focus)
+        candidates = self._paint_nodes(painter, t, screen, depth, focus, neighbors)
+        self._paint_labels(painter, t, candidates)
+        self._paint_edge_labels(painter, screen, focus)
+        self._paint_hint(painter, t)
+
+    def _paint_groups(self, painter: QPainter, t, screen, depth) -> None:
+        """Each group's region with its name, names stepped up past one another."""
+        label_font = theme.ui_font(9, theme.QFont.Weight.DemiBold)
+        label_metrics = QFontMetricsF(label_font)
+        taken: list[QRectF] = []  # group names already placed, so none covers another
+        for group, _idx, _depth, region in self._group_regions(screen, depth):
+            diffusing = self.data.heat is not None  # then the groups step back
+            fill = QColor(self.data.group_color(group))
+            fill.setAlphaF(0.06 if diffusing else 0.18)
+            stroke = QColor(self.data.group_color(group))
+            stroke.setAlphaF(0.2 if diffusing else 0.55)
+            painter.setPen(QPen(stroke, 1.4))
+            painter.setBrush(fill)
+            painter.drawPath(region)
+            top = region.boundingRect()
+            label = self.data.group_label(group)
+            width = label_metrics.horizontalAdvance(label)
+            box = QRectF(
+                top.center().x() - width / 2,
+                top.top() - 8 - label_metrics.ascent(),
+                width,
+                label_metrics.height(),
+            )
+            for _try in range(6):  # step up past names already there
+                clash = next((r for r in taken if r.intersects(box)), None)
+                if clash is None:
+                    break
+                box.moveBottom(clash.top() - 2)
+            taken.append(box)
+            painter.setFont(label_font)
+            painter.setPen(t.q("text_secondary"))
+            painter.drawText(QPointF(box.left(), box.top() + label_metrics.ascent()), label)
+
+    def _paint_links(self, painter: QPainter, screen, depth, focus) -> None:
+        """The links, farthest first."""
         edges = []
         for i, link in enumerate(self.data.links):
             a, b = self._index.get(link.src), self._index.get(link.dst)
@@ -222,12 +232,12 @@ class Graph3DView(QWidget):
             if shape.start is not None:
                 draw_tip(painter, shape.start, color, width, shape.start_filled)
 
+    def _paint_nodes(self, painter: QPainter, t, screen, depth, focus, neighbors) -> list:
+        """The notes, farthest first; returns those that may get a label."""
         order = np.argsort(depth)
         by_degree = sorted(self.data.ids, key=lambda i: -self.data.degree.get(i, 0))
         labelled = set(by_degree[:25]) if len(self.data.ids) > 60 else set(self.data.ids)
-        font = theme.ui_font(8.5)
-        metrics = QFontMetricsF(font)
-        painter.setFont(font)
+        painter.setFont(theme.ui_font(8.5))
         candidates: list[tuple[bool, float, str, QPointF, float]] = []
         for i in order:
             node = self.data.ids[i]
@@ -268,6 +278,11 @@ class Graph3DView(QWidget):
                 or (self.show_labels and node in labelled and d > 0.45)
             ):
                 candidates.append((node == focus, d, node, p, r))
+        return candidates
+
+    def _paint_labels(self, painter: QPainter, t, candidates) -> None:
+        font = theme.ui_font(8.5)
+        metrics = QFontMetricsF(font)
         # Labels are drawn after every node, nearest first, so no node covers a label and
         # a label that would overlap one already placed is skipped.
         placed: list[QRectF] = []
@@ -301,6 +316,9 @@ class Graph3DView(QWidget):
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(fill)
             painter.drawPath(path)
+
+    def _paint_edge_labels(self, painter: QPainter, screen, focus) -> None:
+        """The focused note's link names, beside its links."""
         if focus is not None and focus in self._index:
             label_font = theme.ui_font(8)
             here = QPointF(*screen[self._index[focus]])
@@ -308,7 +326,9 @@ class Graph3DView(QWidget):
                 if other in self._index:
                     there = QPointF(*screen[self._index[other]])
                     draw_edge_label(painter, label_point(here, there), text, label_font)
-        painter.setFont(font)
+
+    def _paint_hint(self, painter: QPainter, t) -> None:
+        painter.setFont(theme.ui_font(8.5))
         painter.setPen(t.q("text_muted"))
         painter.drawText(
             QRectF(10, self.height() - 24, self.width() - 20, 18),
