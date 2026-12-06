@@ -702,7 +702,7 @@
  "Add your {label} API key in Options to ask questions about your notes. Open Options now?": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:288"
+   "zettelapp/ui/ask_page.py:340"
   ]
  },
  "Add your {label} API key in Tools ▸ Options ▸ AI assistant first.": {
@@ -945,13 +945,13 @@
  "Answer complete.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:386"
+   "zettelapp/ui/ask_page.py:399"
   ]
  },
  "Answer copied.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:411"
+   "zettelapp/ui/ask_page.py:424"
   ]
  },
  "Anthropic is having trouble right now (error {status_code}). Try again later.": {
@@ -1072,7 +1072,7 @@
  "Asking {label} ({len} notes sent)…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:357"
+   "zettelapp/ui/ask_page.py:316"
   ]
  },
  "Auto k": {
@@ -1153,7 +1153,7 @@
  "Before you ask": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:311"
+   "zettelapp/ui/ask_page.py:368"
   ]
  },
  "Begin the adventure": {
@@ -1695,8 +1695,8 @@
  "Connect an AI provider": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:281",
-   "zettelapp/ui/ask_page.py:287"
+   "zettelapp/ui/ask_page.py:333",
+   "zettelapp/ui/ask_page.py:339"
   ]
  },
  "Connect an AI provider to ask questions about your notes (Ask page). Keys are stored in the system keyring, never in plain files. You can save several keys per provider and pick the one to use. Only your question and the most relevant notes are sent.": {
@@ -1819,7 +1819,7 @@
  "Could not get an answer.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:391"
+   "zettelapp/ui/ask_page.py:404"
   ]
  },
  "Could not open vault": {
@@ -2300,7 +2300,7 @@
  "Don't show this again": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:316"
+   "zettelapp/ui/ask_page.py:373"
   ]
  },
  "Donate": {
@@ -6512,7 +6512,7 @@
  "Sources": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:422"
+   "zettelapp/ui/ask_page.py:435"
   ]
  },
  "Sources sent": {
@@ -6598,8 +6598,8 @@
  "Stopped.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:396",
-   "zettelapp/ui/ask_page.py:407"
+   "zettelapp/ui/ask_page.py:409",
+   "zettelapp/ui/ask_page.py:420"
   ]
  },
  "strong": {
@@ -7901,7 +7901,7 @@
    "zettelapp/ui/activity_page.py:187",
    "zettelapp/ui/activity_page.py:239",
    "zettelapp/ui/ask_page.py:77",
-   "zettelapp/ui/ask_page.py:419",
+   "zettelapp/ui/ask_page.py:432",
    "zettelapp/ui/editor.py:232",
    "zettelapp/ui/main_window.py:679",
    "zettelapp/ui/options/link_types.py:98",
@@ -8275,13 +8275,13 @@
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this computer.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:299"
+   "zettelapp/ui/ask_page.py:356"
   ]
  },
  "Your question and the notes in the chosen scope will be sent to {provider} using your API key. Nothing else leaves this computer.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/ask_page.py:304"
+   "zettelapp/ui/ask_page.py:361"
   ]
  },
  "Your thread hums with meaning.": {

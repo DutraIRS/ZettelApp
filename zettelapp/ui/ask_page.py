@@ -275,50 +275,9 @@ class AskPage(QWidget):
             return
         cfg = current_llm_settings()
         info = cfg.info
-        try:
-            key = apikeys.active_secret(info.id)
-        except OSError as exc:  # the keyring answered with an error (locked, refused, timed out)
-            QMessageBox.warning(self, _("Connect an AI provider"), str(exc))
+        ready, key = self._api_key(info)
+        if not ready or not self._privacy_acknowledged(info):
             return
-        if info.requires_key and not key:
-            if (
-                QMessageBox.question(
-                    self,
-                    _("Connect an AI provider"),
-                    _(
-                        "Add your {label} API key in Options to ask questions about your "
-                        "notes. Open Options now?"
-                    ).format(label=info.label),
-                )
-                == QMessageBox.StandardButton.Yes
-            ):
-                self.configureRequested.emit()
-            return
-        if not settings.get(settings.LLM_PRIVACY_ACK):
-            sent = (
-                _(
-                    "Your question and the most relevant notes (up to {limit}) will be sent to "
-                    "{provider} using your API key. Nothing else leaves this computer."
-                )
-                if self.send_mode.currentData() == "relevant"
-                else _(
-                    "Your question and the notes in the chosen scope will be sent to {provider} "
-                    "using your API key. Nothing else leaves this computer."
-                )
-            )
-            box = QMessageBox(
-                QMessageBox.Icon.Information,
-                _("Before you ask"),
-                sent.format(limit=self.limit.value(), provider=info.label),
-                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel,
-                self,
-            )
-            dont = QCheckBox(_("Don't show this again"))
-            box.setCheckBox(dont)
-            if box.exec() != QMessageBox.StandardButton.Ok:
-                return
-            if dont.isChecked():
-                settings.put(settings.LLM_PRIVACY_ACK, True)
         settings.put(settings.LLM_CONTEXT_NOTES, self.limit.value())
         settings.put(settings.LLM_CONTEXT_MODE, self.send_mode.currentData())
         settings.put(settings.LLM_REVIEW_CONTEXT, self.review.isChecked())
@@ -364,6 +323,60 @@ class AskPage(QWidget):
         thread.finished.connect(self._cleanup)
         self.stream_thread = thread
         thread.start()
+
+    def _api_key(self, info) -> tuple[bool, str | None]:
+        """The provider's API key (None if it needs none), and False when there is none to ask
+        with: the keyring failed, or the key is missing (offering to open Options)."""
+        try:
+            key = apikeys.active_secret(info.id)
+        except OSError as exc:  # the keyring answered with an error (locked, refused, timed out)
+            QMessageBox.warning(self, _("Connect an AI provider"), str(exc))
+            return False, None
+        if info.requires_key and not key:
+            if (
+                QMessageBox.question(
+                    self,
+                    _("Connect an AI provider"),
+                    _(
+                        "Add your {label} API key in Options to ask questions about your "
+                        "notes. Open Options now?"
+                    ).format(label=info.label),
+                )
+                == QMessageBox.StandardButton.Yes
+            ):
+                self.configureRequested.emit()
+            return False, None
+        return True, key
+
+    def _privacy_acknowledged(self, info) -> bool:
+        """Whether the person agrees to what will be sent: once and for all, or this time."""
+        if settings.get(settings.LLM_PRIVACY_ACK):
+            return True
+        sent = (
+            _(
+                "Your question and the most relevant notes (up to {limit}) will be sent to "
+                "{provider} using your API key. Nothing else leaves this computer."
+            )
+            if self.send_mode.currentData() == "relevant"
+            else _(
+                "Your question and the notes in the chosen scope will be sent to {provider} "
+                "using your API key. Nothing else leaves this computer."
+            )
+        )
+        box = QMessageBox(
+            QMessageBox.Icon.Information,
+            _("Before you ask"),
+            sent.format(limit=self.limit.value(), provider=info.label),
+            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel,
+            self,
+        )
+        dont = QCheckBox(_("Don't show this again"))
+        box.setCheckBox(dont)
+        if box.exec() != QMessageBox.StandardButton.Ok:
+            return False
+        if dont.isChecked():
+            settings.put(settings.LLM_PRIVACY_ACK, True)
+        return True
 
     def show_sources(self, notes: list) -> None:
         self.sources = notes
