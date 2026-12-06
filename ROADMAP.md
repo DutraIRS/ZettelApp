@@ -19,7 +19,9 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
     tutorial) and landing page: the translations still offer Claude, OpenAI or Z.ai, and their
     FAQ sends Ollama users through the OpenAI option, which works but is no longer the easy way;
   - the *Sync between devices* section of export-import (with *Sync over Wi-Fi*), and its links
-    from faq (two answers), getting-started (two places), privacy-and-security and index.
+    from faq (two answers), getting-started (two places), privacy-and-security and index;
+  - the *Accessibility* page (English only so far), and the rows keyboard-shortcuts gained: F6,
+    and Ctrl+Tab and the menu key in the mind map.
 
   Then rebuild `website/` (`tools/build_site.py`) and commit it.
 
@@ -27,18 +29,16 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
 
 Blind and low-vision people should be able to use all of ZettelApp. An audit of every page and
 dialog (offscreen, through Qt's accessibility interfaces) found what a screen reader couldn't
-name, what the keyboard can't reach and what low vision can't see. Names, reading order and roles
-are fixed, and a high-contrast theme shipped (see the changelog). Qt hands the same interfaces to
-Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
+name, what the keyboard can't reach and what low vision can't see. Names, reading order, roles and
+the keyboard (a focus ring, F6 between the panes, a way out of the mind map) are fixed, and a
+high-contrast theme shipped (see the changelog). Qt hands the same interfaces to Narrator (UI
+Automation) and Orca (AT-SPI), so one fix serves both.
 
 - [ ] **Narrator by ear**: the UI Automation tree is right on Windows itself (roles, names, the
   note rows' details), and Qt passes each control's tooltip or accessible description as its
   *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
   whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
   toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-- [ ] **Keyboard**: no trap (Tab in the mind map adds an idea; a way out with Ctrl+Tab), a strong
-  focus ring when moving by keyboard, in every theme; F6 / Shift+F6 to move between the note list,
-  the note and the side panel, as in other Windows apps.
 - [ ] **An *Accessibility* page in Options**. Today what helps is spread over *General* (the High
   contrast theme, the editor's text size, line and paragraph spacing). The page gathers what low
   vision and the keyboard need, each following the system until it is set:
