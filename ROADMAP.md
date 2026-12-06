@@ -112,9 +112,7 @@ the *Translations* item above.
 Larger refactors from the 24 November 2026 review, recorded here instead of being rushed. Each
 step lands separately with the test suite green and no change in behaviour.
 
-- [ ] **Long functions**: the editor's set-up, `graph_page.py`, `graph3d.paintEvent`,
-  `importer._import_markdown_files` and `mathrender.command`, split into named steps; 31
-  functions are over ruff's complexity limit of 10.
-- [ ] **Stricter lint**: bugbear (B) is on. Next, line length (E501: 171 lines over 100 columns,
-  mostly long strings to rewrap) and complexity (C901, first at a limit today's code passes, then
-  lowered as the functions above are split).
+- [ ] **Stricter lint**: bugbear (B) is on. Next, line length (E501: 294 lines over 100 columns,
+  mostly long strings to rewrap) and complexity (C901: 33 functions over 10, led by the Evernote
+  reader's tag handlers and `importer._import_data`; first at a limit today's code passes, then
+  lowered as they are split).
