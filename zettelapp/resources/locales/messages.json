@@ -369,7 +369,7 @@
  "A link type needs a name.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:745"
+   "zettelapp/core/storage.py:740"
   ]
  },
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": {
@@ -429,7 +429,7 @@
  "A note this link needs no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1567"
+   "zettelapp/core/storage.py:1428"
   ]
  },
  "A plain link only says that two notes are related. Say *why* by writing a link type and two colons in front of the link:": {
@@ -1204,7 +1204,7 @@
  "Built-in link types can be renamed and restyled but not removed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:783",
+   "zettelapp/core/storage.py:778",
    "zettelapp/ui/settings_dialog.py:853",
    "zettelapp/ui/settings_dialog.py:929"
   ]
@@ -3429,7 +3429,7 @@
  "Invalid note id: “{id}”": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:309"
+   "zettelapp/core/storage.py:304"
   ]
  },
  "Invalid secret name.": {
@@ -4619,7 +4619,7 @@
  "No vault found in {folder}": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:199"
+   "zettelapp/core/storage.py:194"
   ]
  },
  "None": {
@@ -4956,7 +4956,7 @@
  "Only a proposed note can be edited.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1529"
+   "zettelapp/core/storage.py:1390"
   ]
  },
  "Only files on this computer's drives can be linked.": {
@@ -6764,13 +6764,13 @@
  "That change is no longer waiting for approval.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1522"
+   "zettelapp/core/storage.py:1383"
   ]
  },
  "That conflict was already settled.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1662"
+   "zettelapp/core/storage.py:1523"
   ]
  },
  "That device is no longer in reach.": {
@@ -6788,8 +6788,8 @@
  "That note no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:644",
-   "zettelapp/core/storage.py:1460",
+   "zettelapp/core/storage.py:639",
+   "zettelapp/core/storage.py:1321",
    "zettelapp/mobile.py:207",
    "zettelapp/ui/main_window.py:1078",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:187"
@@ -6810,7 +6810,7 @@
  "That version of the note is no longer in its history.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:1452"
+   "zettelapp/core/storage.py:1313"
   ]
  },
  "The adventure is paused. Resume it any time from Help ▸ {title}.": {
@@ -6871,7 +6871,7 @@
  "The default link type cannot be removed.": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:778"
+   "zettelapp/core/storage.py:773"
   ]
  },
  "The devices in reach are not paired yet.": {
@@ -7681,7 +7681,7 @@
  "Untitled": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:620",
+   "zettelapp/core/storage.py:615",
    "zettelapp/mobile.py:317",
    "zettelapp/mobile.py:328",
    "zettelapp/mobile.py:385",
