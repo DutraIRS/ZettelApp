@@ -14,6 +14,8 @@ translated first, so [[links]] use the titles the reader will see; syntax (Q:/A:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 
 from zettelapp.androidintegration import IS_ANDROID
@@ -63,6 +65,9 @@ TAGS: dict[str, list[str]] = {
 }
 EXAMPLE_TAG = N_("idea")  # written as a #tag in the text of "Tags gather notes"
 QUEST_TITLE = N_("The Lost Prince of the Archive")  # the adventure in zettelapp.ui.quest
+# Meta key: the starter notes' ids and fingerprints, so joining a vault on another device
+# (core.sync_join) can leave behind the ones nobody has changed.
+STARTER_META = "starter_notes"
 
 _UNLINKABLE = re.compile(r"[\[\]|#\n]")
 
@@ -436,6 +441,12 @@ MINDMAP_IDEAS_TOUCH = (
 )
 
 
+def fingerprint(note) -> str:
+    """What a note says (title, text, tags, source, picture, mind map), as a short hash."""
+    said = [note.title, note.body, sorted(note.tags), note.url, note.image, note.mindmap]
+    return hashlib.sha256(json.dumps(said, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
 def _mindmap(title: str, touch: bool) -> dict:
     root = new_mindmap_node(title)
     for text in MINDMAP_IDEAS_TOUCH if touch else MINDMAP_IDEAS:
@@ -469,4 +480,6 @@ def create_starter_notes(vault: Vault, touch: bool | None = None) -> dict[str, s
             if key == "mindmaps":
                 note.mindmap = _mindmap(note.title, touch)
             vault.save_note(note, touch=False)
+        written = {note.id: fingerprint(vault.get_note(note.id)) for note in notes.values()}
+        vault._set_meta(STARTER_META, json.dumps(written))
     return {key: note.id for key, note in notes.items()}
