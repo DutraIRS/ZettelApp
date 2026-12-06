@@ -135,7 +135,7 @@ def mcp_command(vault: Path | None, allow_writes: bool) -> tuple[str, list[str],
     args = ["--vault", str(vault)] if vault else []
     if allow_writes:
         args.append("--allow-writes")
-    if winintegration.is_packaged():  # Microsoft Store build
+    if platforms.current().packaged():  # Microsoft Store build
         return str(winintegration.mcp_alias()), args, {}
     # Flatpak and Snap: the client runs on the host, where the sandbox's Python and paths
     # don't exist. Start the server through the sandbox instead; it then shares the app's
@@ -1446,26 +1446,26 @@ class OptionsDialog(QDialog):
         row = QHBoxLayout()
         register = QPushButton(_("Register links"))
         register.clicked.connect(
-            lambda: (winintegration.register_url_protocol(), self._update_protocol())
+            lambda: (platforms.current().register_links(), self._update_protocol())
         )
         unregister = QPushButton(_("Remove registration"))
         unregister.clicked.connect(
-            lambda: (winintegration.unregister_url_protocol(), self._update_protocol())
+            lambda: (platforms.current().unregister_links(), self._update_protocol())
         )
         row.addWidget(register)
         row.addWidget(unregister)
         row.addStretch(1)
         lay.addLayout(row)
-        if winintegration.is_packaged():  # the package's manifest registers them
+        if platforms.current().packaged():  # the package's manifest registers them
             register.setEnabled(False)
             unregister.setEnabled(False)
         self._update_protocol()
 
     def _update_protocol(self) -> None:
-        if winintegration.is_packaged():
+        if platforms.current().packaged():
             self.protocol_status.setText(_("Registered by the ZettelApp package."))
             return
-        command = winintegration.registered_command()
+        command = platforms.current().links_command()
         self.protocol_status.setText(
             _("Registered: {command}").format(command=command) if command else _("Not registered.")
         )

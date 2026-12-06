@@ -91,6 +91,24 @@ class Platform:
 
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
+    # --- zettelapp:// links ---------------------------------------------------------------
+
+    def packaged(self) -> bool:
+        """Whether a store package installed the app (the Microsoft Store's): it registers
+        zettelapp:// links itself, and the store keeps the app up to date."""
+        return False
+
+    def register_links(self) -> None:
+        """Make zettelapp:// links (on Anki cards, say) open the app, for this user. Each
+        registration accepts only zettelapp://note/<id> (see core.security)."""
+
+    def unregister_links(self) -> None:
+        """Take back what register_links() did."""
+
+    def links_command(self) -> str | None:
+        """The command the system runs for zettelapp:// links; None when none is registered."""
+        return None
+
 
 def _xdg_documents() -> Path | None:
     """The desktop's Documents folder (localised or redirected), via xdg-user-dir."""

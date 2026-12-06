@@ -426,14 +426,14 @@ def test_url_handler_command_quotes_paths_with_spaces(monkeypatch):
     """The portable app unpacked in "My Apps": the Exec key must name the real program."""
     import re
 
-    from zettelapp import linuxintegration
+    from zettelapp.platforms import linux
 
-    monkeypatch.setattr(linuxintegration.sys, "frozen", True, raising=False)
-    monkeypatch.setattr(linuxintegration.sys, "executable", "/home/me/My Apps/ZettelApp/zettelapp")
-    assert linuxintegration.launch_command() == '"/home/me/My Apps/ZettelApp/zettelapp"'
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", "/home/me/My Apps/ZettelApp/zettelapp")
+    assert linux.launch_command() == '"/home/me/My Apps/ZettelApp/zettelapp"'
     tricky = '/opt/a"b$c%d\\e/zettelapp'
-    monkeypatch.setattr(linuxintegration.sys, "executable", tricky)
-    value = linuxintegration.launch_command()
+    monkeypatch.setattr(sys, "executable", tricky)
+    value = linux.launch_command()
     # Undo the desktop entry's two levels of escaping as a desktop would: the string's
     # backslashes, then the quoted argument's (\\ " ` $), and %%.
     string = value.replace("\\\\", "\\")

@@ -1,7 +1,6 @@
 """Android platform integration (no-ops or safe fallbacks elsewhere).
 
 - Android environment detection (`IS_ANDROID`);
-- the per-user `zettelapp://` URL scheme handling for Android Intents;
 - AnkiDroid (`com.ichi2.anki`) integration helper;
 - Zotero mobile link (`zotero://`) URI launcher.
 
@@ -14,8 +13,6 @@ from __future__ import annotations
 
 import os
 import sys
-
-from zettelapp import URL_SCHEME
 
 IS_ANDROID = (
     sys.platform == "android"
@@ -42,28 +39,6 @@ def bootstrap(base_dir: str, cache_dir: str, activity: object | None = None) -> 
 
     set_activity(activity)
     android.set_dirs(base_dir, cache_dir)
-
-
-def launch_command() -> str:
-    """Command/action string for zettelapp:// protocol on Android."""
-    return f"{URL_SCHEME}://note/%s"
-
-
-def register_url_protocol() -> None:
-    """On Android, zettelapp:// protocol registration is handled in AndroidManifest.xml."""
-    pass
-
-
-def unregister_url_protocol() -> None:
-    """On Android, zettelapp:// protocol registration is handled in AndroidManifest.xml."""
-    pass
-
-
-def registered_command() -> str | None:
-    """The protocol scheme string registered on Android."""
-    if not IS_ANDROID:
-        return None
-    return launch_command()
 
 
 def _java_bridge() -> tuple[object, object, object] | None:

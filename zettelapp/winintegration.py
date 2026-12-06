@@ -1,11 +1,9 @@
-"""Shell integration (Windows-specific here, Linux in linuxintegration.py).
+"""Windows shell integration (no-ops elsewhere).
 
 - AppUserModelID so the Windows taskbar groups windows and shows the app icon;
 - dark/light window frames that match the app theme;
-- the per-user zettelapp:// URL protocol, which lets links on Anki cards
-  open the matching note. On Windows registration lives under HKCU (no admin
-  rights); on Linux it is a user-local desktop file (see linuxintegration).
-  The registration only accepts zettelapp://note/<id> (see core.security).
+- alarm toasts, which open their note through its zettelapp:// link (registered by
+  zettelapp.platforms.windows).
 """
 
 from __future__ import annotations
@@ -16,13 +14,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from zettelapp import APP_NAME, APP_USER_MODEL_ID, URL_SCHEME, linuxintegration
+from zettelapp import APP_NAME, APP_USER_MODEL_ID, URL_SCHEME
+from zettelapp.platforms import windows
 
 IS_WINDOWS = sys.platform == "win32"
-IS_LINUX = linuxintegration.IS_LINUX
-_PROTOCOL_KEY = rf"Software\Classes\{URL_SCHEME}"
-# Lets Windows show toasts for an app without a Start menu shortcut (the portable copy).
-_APP_ID_KEY = rf"Software\Classes\AppUserModelId\{APP_USER_MODEL_ID}"
 
 
 def set_app_user_model_id() -> None:
@@ -33,24 +28,6 @@ def set_app_user_model_id() -> None:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
         except (AttributeError, OSError):
             pass
-
-
-def is_packaged() -> bool:
-    """True when running from an MSIX package (the Microsoft Store build): Windows then
-    registers zettelapp:// links from the package's manifest, and the Store updates the app."""
-    if not IS_WINDOWS:
-        return False
-    import ctypes
-    from ctypes import wintypes
-
-    length = wintypes.UINT(0)
-    try:
-        # ERROR_INSUFFICIENT_BUFFER (122) means there is a package name to fetch;
-        # APPMODEL_ERROR_NO_PACKAGE (15700) means an ordinary process.
-        result = ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(length), None)
-    except (AttributeError, OSError):
-        return False
-    return result == 122
 
 
 def _package_family_name() -> str | None:
@@ -71,8 +48,8 @@ def _toast_app_id() -> str | None:
 
     The package has its own; the installed app's comes from its Start menu shortcut (an
     unpackaged app needs one, or Windows drops its toasts); the portable copy registers it with
-    the zettelapp:// links (register_url_protocol)."""
-    if is_packaged():
+    the zettelapp:// links (Windows.register_links)."""
+    if windows.is_packaged():
         family = _package_family_name()
         return f"{family}!{APP_NAME}" if family else None
     for base in (os.environ.get("APPDATA"), os.environ.get("PROGRAMDATA")):
@@ -84,7 +61,7 @@ def _toast_app_id() -> str | None:
     import winreg
 
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _APP_ID_KEY):
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, windows.APP_ID_KEY):
             return APP_USER_MODEL_ID
     except OSError:
         return None
@@ -92,7 +69,7 @@ def _toast_app_id() -> str | None:
 
 def _links_open_the_app() -> bool:
     """Whether zettelapp:// links are handled, by the package or a registration."""
-    if is_packaged():
+    if windows.is_packaged():
         return True
     import winreg
 
@@ -242,70 +219,3 @@ def allow_foreground_switch() -> None:
             ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY
         except (AttributeError, OSError):
             pass
-
-
-def launch_command() -> str:
-    """Command line Windows should run for zettelapp:// links."""
-    if getattr(sys, "frozen", False):
-        return f'"{sys.executable}" "%1"'
-    pythonw = Path(sys.executable).with_name("pythonw.exe")
-    exe = pythonw if pythonw.exists() else Path(sys.executable)
-    return f'"{exe}" -m zettelapp "%1"'
-
-
-def register_url_protocol() -> None:
-    if IS_WINDOWS:
-        import winreg
-
-        command = launch_command()
-        icon_source = sys.executable if getattr(sys, "frozen", False) else command.split('"')[1]
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _PROTOCOL_KEY) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f"URL:{APP_NAME} note link")
-            winreg.SetValueEx(key, "URL Protocol", 0, winreg.REG_SZ, "")
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _PROTOCOL_KEY + r"\DefaultIcon") as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{icon_source}",0')
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER, _PROTOCOL_KEY + r"\shell\open\command"
-        ) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, command)
-        # The app's name and icon for its alarm toasts, which open notes through these links.
-        from zettelapp.paths import resource_path
-
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _APP_ID_KEY) as key:
-            winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, APP_NAME)
-            icon = resource_path("icon-256.png")
-            if icon.exists():
-                winreg.SetValueEx(key, "IconUri", 0, winreg.REG_SZ, str(icon))
-    else:
-        linuxintegration.register_url_protocol()
-
-
-def unregister_url_protocol() -> None:
-    if IS_WINDOWS:
-        import winreg
-
-        for sub in (r"\shell\open\command", r"\shell\open", r"\shell", r"\DefaultIcon", ""):
-            try:
-                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, _PROTOCOL_KEY + sub)
-            except OSError:
-                pass
-        try:
-            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, _APP_ID_KEY)
-        except OSError:
-            pass
-    else:
-        linuxintegration.unregister_url_protocol()
-
-
-def registered_command() -> str | None:
-    if IS_WINDOWS:
-        import winreg
-
-        try:
-            with winreg.OpenKey(
-                winreg.HKEY_CURRENT_USER, _PROTOCOL_KEY + r"\shell\open\command"
-            ) as key:
-                return winreg.QueryValueEx(key, "")[0]
-        except OSError:
-            return None
-    return linuxintegration.registered_command()

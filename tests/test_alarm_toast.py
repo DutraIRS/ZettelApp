@@ -142,18 +142,20 @@ def test_the_alarm_uses_the_toast_before_the_balloon(monkeypatch, tmp_path):
 def test_registering_links_also_lets_the_portable_copy_show_toasts(monkeypatch):
     import winreg
 
-    monkeypatch.setattr(winintegration, "_PROTOCOL_KEY", r"Software\Classes\zettelapp-test-proto")
-    monkeypatch.setattr(winintegration, "_APP_ID_KEY", r"Software\Classes\AppUserModelId\ZA.Test")
-    monkeypatch.setattr(winintegration, "is_packaged", lambda: False)
+    from zettelapp.platforms import windows
+
+    monkeypatch.setattr(windows, "PROTOCOL_KEY", r"Software\Classes\zettelapp-test-proto")
+    monkeypatch.setattr(windows, "APP_ID_KEY", r"Software\Classes\AppUserModelId\ZA.Test")
+    monkeypatch.setattr(windows, "is_packaged", lambda: False)
     monkeypatch.setenv("APPDATA", "C:\nowhere")  # no Start menu shortcut
     monkeypatch.setenv("PROGRAMDATA", "C:\nowhere")
     assert winintegration._toast_app_id() is None
-    winintegration.register_url_protocol()
+    windows.Windows().register_links()
     try:
         assert winintegration._toast_app_id() == "ZettelApp.Desktop"
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, winintegration._APP_ID_KEY) as key:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, windows.APP_ID_KEY) as key:
             assert winreg.QueryValueEx(key, "DisplayName")[0] == "ZettelApp"
             assert winreg.QueryValueEx(key, "IconUri")[0].endswith("icon-256.png")
     finally:
-        winintegration.unregister_url_protocol()
+        windows.Windows().unregister_links()
     assert winintegration._toast_app_id() is None

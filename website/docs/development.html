@@ -86,7 +86,7 @@ it on upload. Its identity is the one Partner Center reserved for the app (<em>P
 Product identity</em>): <code>DutraIRS.ZettelApp</code>, publisher <code>CN=53099347-7B2E-461F-AD4A-B9F301A1269D</code>, the
 script's defaults (Store ID 9PB0HCDXF63D). The release workflow keeps each version's <code>.msix</code> as a
 workflow artifact (<code>microsoft-store-package</code>) to upload to Partner Center.</p>
-<p>Inside the package, the app detects it (<code>winintegration.is_packaged()</code>): it doesn't check for updates
+<p>Inside the package, the app detects it (<code>platforms.current().packaged()</code>): it doesn't check for updates
 (the Store updates it), Options doesn't offer to register <code>zettelapp://</code> links (the manifest does), and
 the Claude Desktop setup points at the <code>zettelapp-mcp.exe</code> alias, since files inside <code>WindowsApps</code>
 can't be started by their path.</p>
@@ -164,12 +164,12 @@ and the tag ontology). Older vaults are upgraded automatically when opened.</p>
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
   platforms/       what differs between systems, behind one interface (where files go,
-                   showing one in the file manager): windows.py, linux.py, android.py
+                   showing one in the file manager, zettelapp:// links): windows.py,
+                   linux.py, android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
-  winintegration.py  taskbar identity, dark title bars, zettelapp:// protocol (dispatches to
-                     linuxintegration.py on Linux: user-local desktop entry)
+  winintegration.py  taskbar identity, dark title bars, alarm toasts
 tests/             pytest suite
 tools/             icon, screenshots, demo vault, website builder, translation tools
 packaging/         PyInstaller specs, version info, Inno Setup script, Windows and Linux build scripts,

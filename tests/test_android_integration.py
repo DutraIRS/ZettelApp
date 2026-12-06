@@ -18,18 +18,11 @@ def test_android_integration_constants() -> None:
     assert androidintegration.ANKIDROID_AUTHORITY == "com.ichi2.anki.flashcards"
 
 
-def test_android_integration_url_protocol() -> None:
-    command = androidintegration.launch_command()
-    assert "zettelapp://note/" in command
-
-    # Registration methods should execute without error
-    androidintegration.register_url_protocol()
-    androidintegration.unregister_url_protocol()
-
-    if androidintegration.IS_ANDROID:
-        assert androidintegration.registered_command() == command
-    else:
-        assert androidintegration.registered_command() is None
+def test_android_links_come_from_the_manifest() -> None:
+    android = Android()
+    android.register_links()  # nothing to do: AndroidManifest.xml registers them
+    android.unregister_links()
+    assert android.links_command() == "zettelapp://note/%s"
 
 
 def test_android_integration_helpers(tmp_path: Path) -> None:

@@ -87,7 +87,7 @@ Product identity*): `DutraIRS.ZettelApp`, publisher `CN=53099347-7B2E-461F-AD4A-
 script's defaults (Store ID 9PB0HCDXF63D). The release workflow keeps each version's `.msix` as a
 workflow artifact (`microsoft-store-package`) to upload to Partner Center.
 
-Inside the package, the app detects it (`winintegration.is_packaged()`): it doesn't check for updates
+Inside the package, the app detects it (`platforms.current().packaged()`): it doesn't check for updates
 (the Store updates it), Options doesn't offer to register `zettelapp://` links (the manifest does), and
 the Claude Desktop setup points at the `zettelapp-mcp.exe` alias, since files inside `WindowsApps`
 can't be started by their path.
@@ -181,12 +181,12 @@ zettelapp/
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
   platforms/       what differs between systems, behind one interface (where files go,
-                   showing one in the file manager): windows.py, linux.py, android.py
+                   showing one in the file manager, zettelapp:// links): windows.py,
+                   linux.py, android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
-  winintegration.py  taskbar identity, dark title bars, zettelapp:// protocol (dispatches to
-                     linuxintegration.py on Linux: user-local desktop entry)
+  winintegration.py  taskbar identity, dark title bars, alarm toasts
 tests/             pytest suite
 tools/             icon, screenshots, demo vault, website builder, translation tools
 packaging/         PyInstaller specs, version info, Inno Setup script, Windows and Linux build scripts,

@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from zettelapp import APP_NAME
+from zettelapp import APP_NAME, URL_SCHEME
 from zettelapp.platforms import Platform
 
 # The Android shell registers its private directories at start-up (Python inside Chaquopy
@@ -68,3 +68,14 @@ class Android(Platform):
     def reveal(self, path: str | Path) -> None:
         """Nothing: no screen of the phone app shows a file in another app, and Android 7+
         refuses to hand one over by its file:// path (that takes a FileProvider)."""
+
+    # --- zettelapp:// links ---------------------------------------------------------------
+
+    def register_links(self) -> None:
+        pass  # AndroidManifest.xml registers them, as the app installs
+
+    def unregister_links(self) -> None:
+        pass  # they go with the app
+
+    def links_command(self) -> str | None:
+        return f"{URL_SCHEME}://note/%s"

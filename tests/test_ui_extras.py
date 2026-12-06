@@ -422,11 +422,11 @@ def test_the_main_window_passes_theme_changes_on(window):
 
 
 def test_the_store_package_uses_its_mcp_alias_and_skips_the_update_check(window, monkeypatch):
-    from zettelapp import settings, winintegration
+    from zettelapp import platforms, settings
     from zettelapp.ui import main_window, settings_dialog
 
-    assert winintegration.is_packaged() is False  # tests never run from a package
-    monkeypatch.setattr(winintegration, "is_packaged", lambda: True)
+    assert platforms.current().packaged() is False  # tests never run from a package
+    monkeypatch.setattr(platforms.current(), "packaged", lambda: True)
     command, args, env = settings_dialog.mcp_command(None, False)
     assert command.endswith(r"WindowsApps\zettelapp-mcp.exe") or command.endswith(
         "WindowsApps/zettelapp-mcp.exe"
