@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -133,6 +134,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
                 singleLine = false,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp),
+                outputTransformation = rememberMarkdownColouring(),
             )
             Spacer(Modifier.height(96.dp))
         }
@@ -167,11 +169,13 @@ private fun PlainField(
     style: TextStyle,
     singleLine: Boolean,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    outputTransformation: OutputTransformation? = null,
 ) {
     val color = MaterialTheme.colorScheme.onSurface
     BasicTextField(
         state = state,
         modifier = modifier,
+        outputTransformation = outputTransformation,
         textStyle = style.copy(color = color),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.Default,

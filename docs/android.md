@@ -13,6 +13,9 @@ What works:
 - **Notes list** with search over titles and a tag filter, **editing** and **creating** notes
   (title, text, tags), saved the same way the desktop app saves them (atomic writes, link resync,
   `#tags` and typed `[[links]]` in the text), a simple preview, and moving notes to the trash.
+- **The editor** colours the Markdown as you type, the way the desktop's editor does: headings,
+  list and checklist marks, `[[links]]`, tags, flashcard lines and clozes, formulas, code, quotes,
+  bold and italics.
 - Under each note, its **links, backlinks and flashcards**.
 - **Graph** (a ring layout grouped by tag, links in their type colours), **Insights** (counts, notes
   per month, top tags, links by type) and **Review** of due flashcards, cloze cards included.
@@ -41,6 +44,7 @@ The Gradle project lives in `android/`:
   Chaquopy and pip-installs the pure-Python dependencies of the core (`markdown-it-py`,
   `PyYAML`, `genanki`). The heavy desktop wheels (PySide6, numpy, rapidfuzz, onnxruntime,
   tokenizers) are desktop-only and are not shipped on the phone.
+- `gradle testDebugUnitTest` runs the Kotlin unit tests (`android/app/src/test/`) on the JVM.
 - `adb install android/app/build/outputs/apk/debug/app-debug.apk` puts it on a device or
   emulator; `adb shell am start -a android.intent.action.VIEW -d "zettelapp://note/<id>"` tests
   a deep link.
@@ -51,7 +55,8 @@ The Gradle project lives in `android/`:
 |---|---|
 | Native screen and deep-link handling | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
 | Qt-free core facade the screen calls | `zettelapp/mobile.py` |
+| Editor colouring | `android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MarkdownSyntax.kt` |
 | Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
 | Android path handling | `zettelapp/platforms/android.py` |
-| Secrets fallback | `zettelapp/core/secrets.py` (`IS_ANDROID`) |
+| Secrets fallback | `zettelapp/core/secrets.py` (the Android platform has no store) |
 | Facade tests | `tests/test_mobile.py`, `tests/test_android_integration.py` |
