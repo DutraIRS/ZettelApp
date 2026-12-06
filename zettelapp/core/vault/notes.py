@@ -226,7 +226,8 @@ class NotesMixin(VaultBase):
         for title in titles:
             pattern = "%[[" + _like_escape(title) + "%"
             rows = self.conn.execute(
-                "SELECT id, body FROM notes WHERE deleted = 0 AND id != ? AND body LIKE ? ESCAPE '\\'",
+                "SELECT id, body FROM notes WHERE deleted = 0 AND id != ? AND body LIKE "
+                "? ESCAPE '\\'",
                 (skip, pattern),
             ).fetchall()
             for r in rows:

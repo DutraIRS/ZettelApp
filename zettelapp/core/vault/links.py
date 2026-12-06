@@ -62,7 +62,8 @@ class LinksMixin(VaultBase):
 
     def _insert_link_type(self, lt: LinkType, position: int) -> None:
         self.conn.execute(
-            "INSERT OR REPLACE INTO link_types (id, label, inverse_label, color, directed, builtin, "
+            "INSERT OR REPLACE INTO link_types (id, label, inverse_label, color, "
+            "directed, builtin, "
             "position, line_style, arrow, start_arrow) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 lt.id,
@@ -157,7 +158,8 @@ class LinksMixin(VaultBase):
                 "INSERT INTO links (src, dst, type, origin, created) "
                 "SELECT src, dst, 'related', origin, created FROM links l "
                 "WHERE l.type = ? AND NOT EXISTS ("
-                "  SELECT 1 FROM links r WHERE r.src = l.src AND r.dst = l.dst AND r.type = 'related'"
+                "  SELECT 1 FROM links r WHERE r.src = l.src AND r.dst = l.dst AND "
+                "r.type = 'related'"
                 ")",
                 (type_id,),
             )
@@ -246,7 +248,8 @@ class LinksMixin(VaultBase):
                 )
             else:
                 self.conn.execute(
-                    "UPDATE links SET type = ?, origin = 'manual' WHERE src = ? AND dst = ? AND type = ?",
+                    "UPDATE links SET type = ?, origin = 'manual' WHERE src = ? AND dst "
+                    "= ? AND type = ?",
                     (new_type, src, dst, old_type),
                 )
         self._changed("links")
@@ -274,7 +277,8 @@ class LinksMixin(VaultBase):
             ).fetchone()
             if exists is None:
                 self.conn.execute(
-                    "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, 'manual', ?)",
+                    "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, "
+                    "?, 'manual', ?)",
                     (dst, src, link_type, utc_now()),
                 )
         self._changed("links")
@@ -301,7 +305,8 @@ class LinksMixin(VaultBase):
     def count_links(self) -> int:
         """How many links all_links() lists: those between notes not in the Trash."""
         return self.conn.execute(
-            "SELECT COUNT(*) FROM links l JOIN notes a ON a.id = l.src JOIN notes b ON b.id = l.dst "
+            "SELECT COUNT(*) FROM links l JOIN notes a ON a.id = l.src JOIN notes b ON "
+            "b.id = l.dst "
             "WHERE a.deleted = 0 AND b.deleted = 0"
         ).fetchone()[0]
 
@@ -376,7 +381,8 @@ class LinksMixin(VaultBase):
             ).fetchone()
             if row is None:
                 self.conn.execute(
-                    "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, ?, 'inline', ?)",
+                    "INSERT INTO links (src, dst, type, origin, created) VALUES (?, ?, "
+                    "?, 'inline', ?)",
                     (note.id, dst, link_type, now),
                 )
         for src, link_type in want_in - have_in:

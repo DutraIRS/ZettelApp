@@ -34,7 +34,8 @@ class McpSwitchMixin:
         row.addWidget(self.mcp_label)
         box.setToolTip(
             _(
-                "MCP lets AI agents such as Claude Desktop or Claude Code search and read your notes.\n"
+                "MCP lets AI agents such as Claude Desktop or Claude Code search and "
+                "read your notes.\n"
                 "It works only while ZettelApp is open and this switch is on. The switch is off\n"
                 "whenever ZettelApp starts, and the agent's connection stops when you switch it\n"
                 "off or close ZettelApp. Set it up in Tools ▸ Options ▸ MCP server."

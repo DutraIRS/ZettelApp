@@ -69,7 +69,8 @@ class ZoteroDialog(QDialog):
         row.addWidget(
             label(
                 _(
-                    "Needs Zotero 7+ running, with Settings ▸ Advanced ▸ “Allow other applications on this "
+                    "Needs Zotero 7+ running, with Settings ▸ Advanced ▸ “Allow other "
+                    "applications on this "
                     "computer to communicate with Zotero” turned on."
                 ),
                 "caption",

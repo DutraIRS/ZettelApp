@@ -239,12 +239,15 @@ class AskPage(QWidget):
         )
         if secrets.secrets_available():
             privacy = _(
-                "Only your question and the notes listed above are sent to {label}. The model gets no tools and cannot change your notes. Your API key is kept in the system keyring."
+                "Only your question and the notes listed above are sent to {label}. The "
+                "model gets no tools and cannot change your notes. Your API key is kept "
+                "in the system keyring."
             )
         else:  # Linux without a Secret Service: keys live in memory only
             privacy = (
                 _(
-                    "Only your question and the notes listed above are sent to {label}. The model gets no tools and cannot change your notes."
+                    "Only your question and the notes listed above are sent to {label}. "
+                    "The model gets no tools and cannot change your notes."
                 )
                 + " "
                 + _("No system keyring was found, so keys are kept only until ZettelApp closes.")
@@ -283,7 +286,8 @@ class AskPage(QWidget):
                     self,
                     _("Connect an AI provider"),
                     _(
-                        "Add your {label} API key in Options to ask questions about your notes. Open Options now?"
+                        "Add your {label} API key in Options to ask questions about your "
+                        "notes. Open Options now?"
                     ).format(label=info.label),
                 )
                 == QMessageBox.StandardButton.Yes

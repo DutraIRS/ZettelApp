@@ -37,7 +37,8 @@ class ReviewMixin(VaultBase):
 
     def cards_for_notes(self, note_ids: Iterable[str] | None = None) -> list[Flashcard]:
         rows = self.conn.execute(
-            "SELECT c.* FROM flashcards c JOIN notes n ON n.id = c.note_id WHERE n.deleted = 0 ORDER BY c.note_id, c.id"
+            "SELECT c.* FROM flashcards c JOIN notes n ON n.id = c.note_id WHERE "
+            "n.deleted = 0 ORDER BY c.note_id, c.id"
         )
         wanted = None if note_ids is None else set(note_ids)
         return [self._row_to_card(r) for r in rows if wanted is None or r["note_id"] in wanted]
@@ -55,7 +56,8 @@ class ReviewMixin(VaultBase):
         with self.transaction():
             if card.id is None:
                 cur = self.conn.execute(
-                    "INSERT INTO flashcards (note_id, front, back, kind, source) VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO flashcards (note_id, front, back, kind, source) VALUES "
+                    "(?, ?, ?, ?, ?)",
                     (card.note_id, card.front, card.back, card.kind, card.source),
                 )
                 card.id = cur.lastrowid
@@ -83,7 +85,8 @@ class ReviewMixin(VaultBase):
         existing = {
             (r["kind"], r["front"]): (r["id"], r["back"])
             for r in self.conn.execute(
-                "SELECT id, kind, front, back FROM flashcards WHERE note_id = ? AND source = 'inline'",
+                "SELECT id, kind, front, back FROM flashcards WHERE note_id = ? AND "
+                "source = 'inline'",
                 (note.id,),
             )
         }
@@ -97,7 +100,8 @@ class ReviewMixin(VaultBase):
         for (kind, front), back in found.items():
             if (kind, front) not in existing:
                 self.conn.execute(
-                    "INSERT INTO flashcards (note_id, front, back, kind, source) VALUES (?, ?, ?, ?, 'inline')",
+                    "INSERT INTO flashcards (note_id, front, back, kind, source) VALUES "
+                    "(?, ?, ?, ?, 'inline')",
                     (note.id, front, back, kind),
                 )
 
@@ -112,7 +116,8 @@ class ReviewMixin(VaultBase):
     def save_review(self, state: ReviewState) -> None:
         with self.transaction():
             self.conn.execute(
-                "INSERT OR REPLACE INTO reviews (card_id, ease, interval, reps, lapses, due) VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO reviews (card_id, ease, interval, reps, lapses, "
+                "due) VALUES (?, ?, ?, ?, ?, ?)",
                 (state.card_id, state.ease, state.interval, state.reps, state.lapses, state.due),
             )
         self._changed("reviews")
@@ -137,7 +142,8 @@ class ReviewMixin(VaultBase):
         a, b = _pair(a, b)
         with self.transaction():
             self.conn.execute(
-                "INSERT OR REPLACE INTO suggestion_feedback (a, b, label, created) VALUES (?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO suggestion_feedback (a, b, label, created) "
+                "VALUES (?, ?, ?, ?)",
                 (a, b, int(bool(label)), utc_now()),
             )
         self._changed("feedback")

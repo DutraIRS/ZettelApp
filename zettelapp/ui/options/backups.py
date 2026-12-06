@@ -34,7 +34,8 @@ class BackupsPage:
         lay.addWidget(
             label(
                 _(
-                    "Backups are stored in {folder}. Images are content-addressed and are never deleted automatically."
+                    "Backups are stored in {folder}. Images are content-addressed and "
+                    "are never deleted automatically."
                 ).format(folder=backups_dir()),
                 "caption",
                 wrap=True,
@@ -57,7 +58,8 @@ class BackupsPage:
                 _(
                     "Every change to your notes is kept in the vault: every version for 30 days, "
                     "then the first of each day, and past a year the first of each week. Deleting "
-                    "a note for good, from the trash, deletes its history too. Edit ▸ Note History… "
+                    "a note for good, from the trash, deletes its history too. Edit ▸ "
+                    "Note History… "
                     "shows a note's versions."
                 ),
                 "caption",

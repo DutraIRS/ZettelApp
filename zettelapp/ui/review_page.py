@@ -109,8 +109,10 @@ class ReviewPage(QWidget):
         anki.body.addWidget(
             label(
                 _(
-                    "Sync the flashcards in the chosen scope to Anki through the AnkiConnect add-on (code 2055492159), or "
-                    "export a deck file. Each card links back to its note with a zettelapp:// link, and syncing again "
+                    "Sync the flashcards in the chosen scope to Anki through the "
+                    "AnkiConnect add-on (code 2055492159), or "
+                    "export a deck file. Each card links back to its note with a "
+                    "zettelapp:// link, and syncing again "
                     "updates cards instead of duplicating them."
                 ),
                 "caption",
@@ -146,7 +148,8 @@ class ReviewPage(QWidget):
             n_("of {n} flashcard", "of {n} flashcards", total).format(n=total)
             if total
             else _(
-                "No flashcards yet. Add some from a note's Flashcards tab, or write Q:/A: in a note."
+                "No flashcards yet. Add some from a note's Flashcards tab, or write "
+                "Q:/A: in a note."
             )
         )
         self.scope.set_tags(vault.all_tags())
@@ -388,11 +391,13 @@ class ReviewPage(QWidget):
         for i, b in enumerate(self.choice_buttons):
             if i == q.correct:
                 b.setStyleSheet(
-                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px solid {t.success}; }}"
+                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px "
+                    f"solid {t.success}; }}"
                 )
             elif i == index:
                 b.setStyleSheet(
-                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px solid {t.danger}; }}"
+                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px "
+                    f"solid {t.danger}; }}"
                 )
         self.feedback.setText(
             _("✓ Correct") if correct else _("✗ Not quite. The correct answer is highlighted.")

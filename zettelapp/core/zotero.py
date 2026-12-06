@@ -188,7 +188,8 @@ class ZoteroClient:
             if exc.code == 403:
                 raise ZoteroError(
                     _(
-                        "Zotero refused the request. In Zotero, open Settings ▸ Advanced and turn on "
+                        "Zotero refused the request. In Zotero, open Settings ▸ Advanced "
+                        "and turn on "
                         "“Allow other applications on this computer to communicate with Zotero”."
                     )
                 ) from exc

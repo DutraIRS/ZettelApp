@@ -43,8 +43,11 @@ class AiPage:
         lay.addWidget(
             label(
                 _(
-                    "Connect an AI provider to ask questions about your notes (Ask page). Keys are stored "
-                    "in the system keyring, never in plain files. You can save several keys per provider and pick the one to use. Only your question and the "
+                    "Connect an AI provider to ask questions about your notes (Ask "
+                    "page). Keys are stored "
+                    "in the system keyring, never in plain files. You can save several "
+                    "keys per provider and pick the one to use. Only your question and "
+                    "the "
                     "most relevant notes are sent."
                 ),
                 "caption",
@@ -125,7 +128,8 @@ class AiPage:
             hint = _memory_only_keys()
         elif len(keys) > 1:
             hint = _(
-                "The selected key is the one used for questions. Keys are kept in the system keyring."
+                "The selected key is the one used for questions. Keys are kept in the "
+                "system keyring."
             )
         else:
             hint = ""

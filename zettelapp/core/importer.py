@@ -641,7 +641,8 @@ def import_enex(vault: Vault, path: Path) -> ImportResult:
         result.warn(
             n_(
                 "{n} attachment that isn't a picture was not imported; its name stays in the text.",
-                "{n} attachments that aren't pictures were not imported; their names stay in the text.",
+                "{n} attachments that aren't pictures were not imported; their names "
+                "stay in the text.",
                 attachments,
             ).format(n=attachments)
         )

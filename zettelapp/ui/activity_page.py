@@ -442,7 +442,8 @@ class ActivityPage(QWidget):
         self.undo_button = QPushButton(_("Undo This Batch…"))
         self.undo_button.setToolTip(
             _(
-                "Undo every change made together with this one: an agent's session, an import, a sync round"
+                "Undo every change made together with this one: an agent's session, an "
+                "import, a sync round"
             )
         )
         self.undo_button.clicked.connect(self._undo_batch)

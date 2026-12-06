@@ -334,7 +334,8 @@ class AnthropicAdapter:
         if isinstance(exc, anthropic.NotFoundError):
             return LLMError(
                 _(
-                    "The selected model was not found. Choose another model in Tools ▸ Options ▸ AI assistant."
+                    "The selected model was not found. Choose another model in Tools ▸ "
+                    "Options ▸ AI assistant."
                 )
             )
         if isinstance(exc, anthropic.RateLimitError):
@@ -343,7 +344,8 @@ class AnthropicAdapter:
             if exc.status_code >= 500:
                 return LLMError(
                     _(
-                        "Anthropic is having trouble right now (error {status_code}). Try again later."
+                        "Anthropic is having trouble right now (error {status_code}). "
+                        "Try again later."
                     ).format(status_code=exc.status_code)
                 )
             return LLMError(

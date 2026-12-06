@@ -91,7 +91,10 @@ def build_payloads(
         note = notes.get(card.note_id)
         if note is None:
             continue
-        source = f'<a href="{html.escape(app_url(note.id), quote=True)}">{html.escape(note.display_title)}</a>'
+        source = (
+            f"<a "
+            f'href="{html.escape(app_url(note.id), quote=True)}">{html.escape(note.display_title)}</a>'
+        )
         front_html = renderer.render(card.front)
         if card.kind == "cloze":
             model = CLOZE_MODEL_NAME
@@ -205,7 +208,8 @@ class AnkiConnect:
         except (urllib.error.URLError, OSError) as exc:
             raise AnkiConnectError(
                 _(
-                    "Could not reach Anki. Make sure Anki is running with the AnkiConnect add-on installed."
+                    "Could not reach Anki. Make sure Anki is running with the "
+                    "AnkiConnect add-on installed."
                 )
             ) from exc
         except ValueError as exc:

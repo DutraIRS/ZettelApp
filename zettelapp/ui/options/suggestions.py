@@ -96,7 +96,8 @@ class SuggestionsPage:
                 self,
                 _("Forget dismissed suggestions"),
                 _(
-                    "Dismissed suggestions will be suggested again and stop counting as negative examples. Continue?"
+                    "Dismissed suggestions will be suggested again and stop counting as "
+                    "negative examples. Continue?"
                 ),
             )
             == QMessageBox.StandardButton.Yes

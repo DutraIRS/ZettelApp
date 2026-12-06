@@ -128,7 +128,8 @@ def _install_excepthook() -> None:
             QMessageBox.Icon.Critical,
             APP_NAME,
             _(
-                "Something went wrong. Your notes are saved automatically, so nothing should be lost."
+                "Something went wrong. Your notes are saved automatically, so nothing "
+                "should be lost."
             )
             + f"\n\n{exc_type.__name__}: {exc}",
         )

@@ -176,7 +176,8 @@ CHAPTERS: list[Chapter] = [
         N_("The Archivist's Journal"),
         (
             N_(
-                "“Rule one of the Archive,” says Quill: “what isn't written down is lost to the Fog.”"
+                "“Rule one of the Archive,” says Quill: “what isn't written down is lost "
+                "to the Fog.”"
             ),
             N_("“Start a journal of your search.”"),
         ),
@@ -186,7 +187,8 @@ CHAPTERS: list[Chapter] = [
         ),
         (
             N_(
-                "Ink spreads across your note and forms words that aren't yours: “Follow the silver threads. — Z.”"
+                "Ink spreads across your note and forms words that aren't yours: “Follow "
+                "the silver threads. — Z.”"
             ),
         ),
         _titled_notes,
@@ -203,11 +205,13 @@ CHAPTERS: list[Chapter] = [
         ),
         N_("Link a note to another one: in its text, type [[ and pick a title, such as {example}."),
         N_(
-            "Type two square brackets, a few letters of a title, then press Enter. Ctrl+K picks a note from a list."
+            "Type two square brackets, a few letters of a title, then press Enter. "
+            "Ctrl+K picks a note from a list."
         ),
         (
             N_(
-                "The thread pulls tight. You follow it into the stacks, where every shelf bears a mark."
+                "The thread pulls tight. You follow it into the stacks, where every "
+                "shelf bears a mark."
             ),
             N_("One mark is scratched in silver: a #."),
         ),
@@ -225,7 +229,8 @@ CHAPTERS: list[Chapter] = [
         ),
         N_("Give a note a tag."),
         N_(
-            "Click Add tag under the title, type a word and press Enter. Or write a word with # in front of it in the text."
+            "Click Add tag under the title, type a word and press Enter. Or write a word "
+            "with # in front of it in the text."
         ),
         (
             N_("Your mark glows, and the shelf slides aside."),
@@ -247,7 +252,8 @@ CHAPTERS: list[Chapter] = [
         ),
         N_("Make a typed link: write a link type and two colons before a link, like {example}."),
         N_(
-            "The types are supports, contradicts, extends, example, part_of and cites. Add link… in the side panel lets you choose one too."
+            "The types are supports, contradicts, extends, example, part_of and cites. "
+            "Add link… in the side panel lets you choose one too."
         ),
         (
             N_("Your thread hums with meaning."),
@@ -263,15 +269,18 @@ CHAPTERS: list[Chapter] = [
         N_("The Whispering Shelves"),
         (
             N_(
-                "The Archive knows which notes belong together, and whispers them to those who listen."
+                "The Archive knows which notes belong together, and whispers them to "
+                "those who listen."
             ),
             N_("It learns from every answer you give."),
         ),
         N_(
-            "Under Suggested links on the right, click Link to accept a suggestion, or ✕ to dismiss one."
+            "Under Suggested links on the right, click Link to accept a suggestion, or ✕ "
+            "to dismiss one."
         ),
         N_(
-            "Suggestions need a note with a few sentences. If none appear, open another note or write a little more."
+            "Suggestions need a note with a few sentences. If none appear, open another "
+            "note or write a little more."
         ),
         (N_("The whispers fade, all but one: “Climb to the Map Room and see the Archive whole.”"),),
         _feedback,
@@ -290,7 +299,8 @@ CHAPTERS: list[Chapter] = [
         N_("Click Graph in the bar on the left, or press Ctrl+2."),
         (
             N_(
-                "Near your notes, a tiny drawing flickers on the map: a branching tree in Zetto's hand."
+                "Near your notes, a tiny drawing flickers on the map: a branching tree "
+                "in Zetto's hand."
             ),
             N_("It's his plan!"),
         ),
@@ -304,17 +314,20 @@ CHAPTERS: list[Chapter] = [
         N_("Zetto's Branching Plan"),
         (
             N_(
-                "Zetto sketched his plans as mind maps: one idea in the middle, branches all around."
+                "Zetto sketched his plans as mind maps: one idea in the middle, branches "
+                "all around."
             ),
             N_("Add a branch of your own."),
         ),
         N_("Open a note's Mind map tab and add an idea."),
         N_(
-            "Click Mind map above the note text, then Add idea. In the map, Tab adds a child idea and Enter a sibling."
+            "Click Mind map above the note text, then Add idea. In the map, Tab adds a "
+            "child idea and Enter a sibling."
         ),
         (
             N_(
-                "Your new branch points east, to the gallery where Zetto pinned his evidence to the walls."
+                "Your new branch points east, to the gallery where Zetto pinned his "
+                "evidence to the walls."
             ),
         ),
         _mindmap_sizes,
@@ -331,7 +344,8 @@ CHAPTERS: list[Chapter] = [
         ),
         N_("Add a picture to a note, or link a file."),
         N_(
-            "Copy an image and press Ctrl+V in the text, or use Insert image or Link to a file on the toolbar above the note."
+            "Copy an image and press Ctrl+V in the text, or use Insert image or Link to "
+            "a file on the toolbar above the note."
         ),
         (
             N_("Behind your evidence, a stone door appears, carved with a riddle."),
@@ -350,10 +364,12 @@ CHAPTERS: list[Chapter] = [
             N_("Flashcards turn it back: every answer you recall makes a memory stronger."),
         ),
         N_(
-            "Review a flashcard: open Review, click Start review, show the answer and grade yourself."
+            "Review a flashcard: open Review, click Start review, show the answer and "
+            "grade yourself."
         ),
         N_(
-            "Space shows the answer, and keys 1 to 4 grade it. Nothing due? Write a Q: line and an A: line in a note first."
+            "Space shows the answer, and keys 1 to 4 grade it. Nothing due? Write a Q: "
+            "line and an A: line in a note first."
         ),
         (N_("The door swings open onto a spiral stair. At the top shines the Tower of Insight."),),
         _reviews,
@@ -380,22 +396,27 @@ CHAPTER_KEYS = [c.key for c in CHAPTERS]
 
 PROLOGUE = (
     N_(
-        "The Fog of Forgetting has crept into the Great Archive. Whatever isn't written down and linked fades into grey."
+        "The Fog of Forgetting has crept into the Great Archive. Whatever isn't written "
+        "down and linked fades into grey."
     ),
     N_("Prince Zetto, keeper of the Archive, went in after it and hasn't come back."),
     N_(
-        "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue hides in a corner of this app. Will you help?”"
+        "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue "
+        "hides in a corner of this app. Will you help?”"
     ),
 )
 FINALE = (
     N_(
-        "Counted, linked and remembered, your Archive leaves the Fog nowhere to hide. It thins and fades, and Prince Zetto steps out of the mist."
+        "Counted, linked and remembered, your Archive leaves the Fog nowhere to hide. It "
+        "thins and fades, and Prince Zetto steps out of the mist."
     ),
     N_(
-        "“You found me by following links,” he smiles. “Write one idea per note, link it with a reason, and the Fog will never return.”"
+        "“You found me by following links,” he smiles. “Write one idea per note, link it "
+        "with a reason, and the Fog will never return.”"
     ),
     N_(
-        "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice, and MCP lets AI agents read them."
+        "Beyond the Archive's walls, Ask answers questions from your notes with an AI of "
+        "your choice, and MCP lets AI agents read them."
     ),
 )
 

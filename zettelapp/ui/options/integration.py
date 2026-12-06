@@ -16,9 +16,11 @@ class IntegrationPage:
         lay.addWidget(
             label(
                 _(
-                    "Register zettelapp:// links so that links on Anki cards (and elsewhere) open the "
+                    "Register zettelapp:// links so that links on Anki cards (and "
+                    "elsewhere) open the "
                     "matching note. Your installer or package does this for you; use this for the "
-                    "portable version or when running from source. Only “open note” links are accepted."
+                    "portable version or when running from source. Only “open note” "
+                    "links are accepted."
                 ),
                 "caption",
                 wrap=True,

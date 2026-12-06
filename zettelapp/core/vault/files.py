@@ -42,7 +42,8 @@ class FilesMixin(VaultBase):
                 os.replace(tmp, path)
                 self._rollback_paths.add(path)
             self.conn.execute(
-                "INSERT OR IGNORE INTO assets (name, original_name, size, created) VALUES (?, ?, ?, ?)",
+                "INSERT OR IGNORE INTO assets (name, original_name, size, created) "
+                "VALUES (?, ?, ?, ?)",
                 (name, Path(original_name).name[:200], len(data), utc_now()),
             )
         return name

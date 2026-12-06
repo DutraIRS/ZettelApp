@@ -68,12 +68,18 @@ class McpPage:
         lay.addWidget(
             label(
                 _(
-                    "ZettelApp includes a Model Context Protocol (MCP) server, so assistants such as "
-                    "Claude Desktop or Claude Code can search and read your vault. It works only while "
-                    "ZettelApp is open and the MCP switch in the status bar is on. The switch is off "
-                    "whenever ZettelApp starts, and the server stops as soon as you switch it off or "
-                    "close ZettelApp. Turn the switch on before you start your MCP client, or reconnect "
-                    "ZettelApp in the client afterwards. The server talks over standard input/output "
+                    "ZettelApp includes a Model Context Protocol (MCP) server, so "
+                    "assistants such as "
+                    "Claude Desktop or Claude Code can search and read your vault. It "
+                    "works only while "
+                    "ZettelApp is open and the MCP switch in the status bar is on. The "
+                    "switch is off "
+                    "whenever ZettelApp starts, and the server stops as soon as you "
+                    "switch it off or "
+                    "close ZettelApp. Turn the switch on before you start your MCP "
+                    "client, or reconnect "
+                    "ZettelApp in the client afterwards. The server talks over standard "
+                    "input/output "
                     "(no network port) and is read-only unless you allow changes below."
                 ),
                 "caption",
@@ -145,7 +151,8 @@ class McpPage:
                 self,
                 _("Add to Claude Desktop"),
                 _(
-                    "Add the ZettelApp MCP server to\n{path}?\n\nA backup of the current file is saved next to it. Restart Claude Desktop afterwards."
+                    "Add the ZettelApp MCP server to\n{path}?\n\nA backup of the current "
+                    "file is saved next to it. Restart Claude Desktop afterwards."
                 ).format(path=path),
             )
             != QMessageBox.StandardButton.Yes

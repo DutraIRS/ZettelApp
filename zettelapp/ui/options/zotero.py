@@ -18,10 +18,14 @@ class ZoteroPage:
         lay.addWidget(
             label(
                 _(
-                    "Cite Zotero items in notes (Insert ▸ Zotero Reference) and create literature notes linked to them. "
-                    "ZettelApp reads your library through Zotero's local API, which never leaves this computer and is "
-                    "read-only. Turn it on in Zotero 7 or later: Settings ▸ Advanced ▸ “Allow other applications on this "
-                    "computer to communicate with Zotero”. Clicking a zotero:// link opens the item or PDF in Zotero."
+                    "Cite Zotero items in notes (Insert ▸ Zotero Reference) and create "
+                    "literature notes linked to them. "
+                    "ZettelApp reads your library through Zotero's local API, which "
+                    "never leaves this computer and is "
+                    "read-only. Turn it on in Zotero 7 or later: Settings ▸ Advanced ▸ "
+                    "“Allow other applications on this "
+                    "computer to communicate with Zotero”. Clicking a zotero:// link "
+                    "opens the item or PDF in Zotero."
                 ),
                 "caption",
                 wrap=True,

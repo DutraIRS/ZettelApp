@@ -100,7 +100,8 @@ class _SuggestionRow(QWidget):
             terms = "; ".join(f"{name} {'+' if v >= 0 else '−'}{abs(v):.2f}" for name, v in shown)
             return f"{_('Why this suggestion?')} {estimate}. {evidence} {terms}"
         rows = "".join(
-            f"<tr><td>{html.escape(name)}</td><td align='right'>{'+' if v >= 0 else '−'}{abs(v):.2f}</td></tr>"
+            f"<tr><td>{html.escape(name)}</td><td "
+            f"align='right'>{'+' if v >= 0 else '−'}{abs(v):.2f}</td></tr>"
             for name, v in shown
         )
         return (

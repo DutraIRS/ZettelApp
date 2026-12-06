@@ -91,7 +91,8 @@ class TransferMixin:
             _("Import"),
             str(documents_dir()),
             _(
-                "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;"
+                "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or "
+                "Markdown (*.zip);;"
                 "JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)"
             ),
         )

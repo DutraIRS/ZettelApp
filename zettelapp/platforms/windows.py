@@ -306,7 +306,8 @@ def toast_xml(alarm: Alarm) -> str:
     url = f"{URL_SCHEME}://note/{alarm.note_id}"
 
     logo = (
-        f'<image placement="appLogoOverride" hint-crop="none" src={quoteattr(alarm.icon.as_uri())}/>'
+        f'<image placement="appLogoOverride" hint-crop="none" '
+        f"src={quoteattr(alarm.icon.as_uri())}/>"
         if alarm.icon is not None
         else ""
     )
@@ -317,7 +318,8 @@ def toast_xml(alarm: Alarm) -> str:
         f'<text placement="attribution">{escape(alarm.caption)}</text>{logo}'
         "</binding></visual>"
         "<actions>"
-        f'<action content={quoteattr(alarm.open)} activationType="protocol" arguments={quoteattr(url)}/>'
+        f'<action content={quoteattr(alarm.open)} activationType="protocol" '
+        f"arguments={quoteattr(url)}/>"
         f'<action content={quoteattr(alarm.dismiss)} activationType="system" arguments="dismiss"/>'
         "</actions>"
         '<audio src="ms-winsoundevent:Notification.Reminder"/>'
@@ -341,7 +343,8 @@ def toast_script(xml: str, app_id: str) -> str:
         "$ErrorActionPreference = 'Stop';"
         "[void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications,"
         " ContentType = WindowsRuntime];"
-        "[void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType = WindowsRuntime];"
+        "[void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType = "
+        "WindowsRuntime];"
         "$xml = New-Object Windows.Data.Xml.Dom.XmlDocument;"
         f"$xml.LoadXml({decoded(xml)});"
         "$toast = [Windows.UI.Notifications.ToastNotification]::new($xml);"
