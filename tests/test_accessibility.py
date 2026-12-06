@@ -58,34 +58,38 @@ def _unnamed(root) -> list[str]:
     )
     parts_of = (QComboBox, QAbstractSpinBox, QCalendarWidget, QMenu, QAbstractItemView)
 
-    def inside(widget, kinds) -> bool:
-        parent = widget.parentWidget()
-        while parent is not None:
-            if isinstance(parent, kinds):
-                return True
-            parent = parent.parentWidget()
-        return False
-
-    def where(widget) -> str:
-        names = []
-        while widget is not None and len(names) < 4:
-            names.append(widget.objectName() or type(widget).__name__)
-            widget = widget.parentWidget()
-        return "/".join(reversed(names))
-
     found = []
     for widget in [root, *root.findChildren(QWidget)]:
         if not isinstance(widget, controls) or isinstance(widget, (QScrollBar, QHeaderView)):
             continue
-        if widget.isHidden() or inside(widget, parts_of):
+        if widget.isHidden() or _inside(widget, parts_of):
             continue  # hidden on purpose, or a part of a control that has the name
         if isinstance(widget, QAbstractButton) and not widget.text() and widget.icon().isNull():
             continue  # an empty button shows nothing: its text comes before it is shown
         name = QAccessible.queryAccessibleInterface(widget).text(QAccessible.Text.Name).strip()
         glyphs = all(0xE000 <= ord(c) <= 0xF8FF for c in name)  # an icon font's private area
         if not name or glyphs:
-            found.append(f"{type(widget).__name__} ({where(widget)})")
+            found.append(f"{type(widget).__name__} ({_where(widget)})")
     return found + _read_out_of_order(root) + _misread(root) + _badly_read(root)
+
+
+def _inside(widget, kinds) -> bool:
+    """True if one of *widget*'s ancestors is one of *kinds*."""
+    parent = widget.parentWidget()
+    while parent is not None:
+        if isinstance(parent, kinds):
+            return True
+        parent = parent.parentWidget()
+    return False
+
+
+def _where(widget) -> str:
+    """Where *widget* is, as up to four names from its ancestor to itself."""
+    names = []
+    while widget is not None and len(names) < 4:
+        names.append(widget.objectName() or type(widget).__name__)
+        widget = widget.parentWidget()
+    return "/".join(reversed(names))
 
 
 def _badly_read(root) -> list[str]:
