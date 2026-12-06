@@ -86,8 +86,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (the Evernote reader's start-tag handler); lowered as functions are split.
-max-complexity = 27
+# Today's worst (importer._import_data); lowered as functions are split.
+max-complexity = 21
 
 [tool.coverage.run]
 branch = true

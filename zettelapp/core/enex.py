@@ -98,6 +98,11 @@ def read_enex(path: Path) -> Iterator[EnexNote]:
         ) from exc
 
 
+# Inline marks, the same Markdown on both sides of the text.
+_MARKS = {"b": "**", "strong": "**", "i": "*", "em": "*", "s": "~~", "strike": "~~", "del": "~~"}
+_HEADING = re.compile(r"h[1-6]")
+
+
 class _MarkdownWriter(HTMLParser):
     """ENML to Markdown: the structure people write in notes, not every detail of layout."""
 
@@ -125,110 +130,136 @@ class _MarkdownWriter(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs) -> None:
         a = dict(attrs)
-        if tag in ("en-crypt", "script", "style"):
-            self.skip += 1
-            if tag == "en-crypt":
-                self.out.append(_("[encrypted text]"))
-            return
-        if self.skip:
+        if self._skipping(tag, opening=True):
             return
         # Evernote 10 wraps each list item's text in a <div> (or <p>): it is not a new line.
         item_start = self.item >= 0 and not "".join(self.out[self.item :]).strip()
-        if tag == "div":
-            code = "--en-codeblock:true" in (a.get("style") or "").replace(" ", "")
-            self.divs.append(code)
-            if code:
-                self._newline(blank=True)
-                self.out.append("```\n")
-                self.pre += 1
-                return
-        if item_start and tag in ("div", "p", "br"):
-            pass
-        elif tag in ("p", "blockquote", "table", "ul", "ol", "pre") or re.fullmatch(r"h[1-6]", tag):
-            self._newline(blank=not self.lists)
-        elif tag in ("div", "br", "tr"):
-            self._newline()
-        if re.fullmatch(r"h[1-6]", tag):
+        if tag == "div" and self._open_div(a):
+            return
+        self._break_before(tag, item_start)
+        if tag in _MARKS:
+            self.out.append(_MARKS[tag])
+        elif _HEADING.fullmatch(tag):
             self.out.append("#" * int(tag[1]) + " ")
-        elif tag in ("b", "strong"):
-            self.out.append("**")
-        elif tag in ("i", "em"):
-            self.out.append("*")
-        elif tag in ("s", "strike", "del"):
-            self.out.append("~~")
-        elif tag == "code" and not self.pre:
-            self.out.append("`")
+        elif not self._open_code(tag):
+            self._open_block(tag, a, item_start)
+
+    def _open_code(self, tag: str) -> bool:
+        """Open inline code, a <pre>, a quote or a rule; True if *tag* was one of them."""
+        if tag == "code":
+            if not self.pre:
+                self.out.append("`")
         elif tag == "pre":
             self.pre += 1
             self.out.append("```\n")
         elif tag == "blockquote":
             self.out.append("> ")
-        elif tag in ("ul", "ol"):
-            self.lists.append([tag, 1])
-        elif tag == "li":
-            self._newline()
-            kind = self.lists[-1] if self.lists else ["ul", 1]
-            indent = "  " * max(0, len(self.lists) - 1)
-            if kind[0] == "ol":
-                self.out.append(f"{indent}{kind[1]}. ")
-                kind[1] += 1
-            else:
-                self.out.append(f"{indent}- ")
-            self.item = len(self.out)
-        elif tag == "table":
-            self.tables.append([])
-        elif tag == "tr" and self.tables:
-            self.tables[-1].append([])
-        elif tag in ("td", "th") and self.tables:
-            self.cell = len(self.out)
         elif tag == "hr":
             self._newline(blank=True)
             self.out.append("---")
             self._newline(blank=True)
+        else:
+            return False
+        return True
+
+    def _skipping(self, tag: str, opening: bool) -> bool:
+        """Count <en-crypt>, <script> and <style> in and out; True while inside one (or at it),
+        where nothing is written but the placeholder for encrypted text."""
+        if tag in ("en-crypt", "script", "style"):
+            if not opening:
+                self.skip = max(0, self.skip - 1)
+                return True
+            self.skip += 1
+            if tag == "en-crypt":
+                self.out.append(_("[encrypted text]"))
+            return True
+        return bool(self.skip)
+
+    def _open_div(self, a: dict) -> bool:
+        """Note an opening <div>; True if it starts a code block, whose fence it writes."""
+        code = "--en-codeblock:true" in (a.get("style") or "").replace(" ", "")
+        self.divs.append(code)
+        if code:
+            self._newline(blank=True)
+            self.out.append("```\n")
+            self.pre += 1
+        return code
+
+    def _break_before(self, tag: str, item_start: bool) -> None:
+        """The line break, or blank line, that a block element starts with."""
+        if item_start and tag in ("div", "p", "br"):
+            return
+        if tag in ("p", "blockquote", "table", "ul", "ol", "pre") or _HEADING.fullmatch(tag):
+            self._newline(blank=not self.lists)
+        elif tag in ("div", "br", "tr"):
+            self._newline()
+
+    def _open_block(self, tag: str, a: dict, item_start: bool) -> None:
+        """What the other opening tags write, or start collecting."""
+        if tag in ("ul", "ol"):
+            self.lists.append([tag, 1])
+        elif tag == "li":
+            self._open_item()
+        elif tag in ("table", "tr", "td", "th"):
+            self._open_table_part(tag)
         elif tag == "a":
             href = a.get("href") or ""
             self.links.append((href if is_openable_url(href) else None, len(self.out)))
             self.out.append("[")
         elif tag == "en-todo":
-            box = "- [x] " if a.get("checked") == "true" else "- [ ] "
-            if item_start:  # a checklist item: the box takes the bullet's place
-                marker = self.out[self.item - 1]
-                self.out[self.item - 1] = marker[: len(marker) - len(marker.lstrip())] + box
-            else:
-                self._newline()
-                self.out.append(box)
+            self._checkbox(a, item_start)
         elif tag == "en-media":
             self.out.append(self.media(a.get("hash", ""), a.get("type", "")))
 
+    def _open_item(self) -> None:
+        """A list item's bullet or number, indented by how deep the list is."""
+        self._newline()
+        kind = self.lists[-1] if self.lists else ["ul", 1]
+        indent = "  " * max(0, len(self.lists) - 1)
+        if kind[0] == "ol":
+            self.out.append(f"{indent}{kind[1]}. ")
+            kind[1] += 1
+        else:
+            self.out.append(f"{indent}- ")
+        self.item = len(self.out)
+
+    def _open_table_part(self, tag: str) -> None:
+        """Start collecting a table, a row or a cell (rows and cells only inside a table)."""
+        if tag == "table":
+            self.tables.append([])
+        elif tag == "tr" and self.tables:
+            self.tables[-1].append([])
+        elif tag in ("td", "th") and self.tables:
+            self.cell = len(self.out)
+
+    def _checkbox(self, a: dict, item_start: bool) -> None:
+        box = "- [x] " if a.get("checked") == "true" else "- [ ] "
+        if item_start:  # a checklist item: the box takes the bullet's place
+            marker = self.out[self.item - 1]
+            self.out[self.item - 1] = marker[: len(marker) - len(marker.lstrip())] + box
+        else:
+            self._newline()
+            self.out.append(box)
+
     def handle_endtag(self, tag: str) -> None:
-        if tag in ("en-crypt", "script", "style"):
-            self.skip = max(0, self.skip - 1)
+        if self._skipping(tag, opening=False):
             return
-        if self.skip:
-            return
-        if tag in ("b", "strong"):
-            self.out.append("**")
-        elif tag in ("i", "em"):
-            self.out.append("*")
-        elif tag in ("s", "strike", "del"):
-            self.out.append("~~")
+        if tag in _MARKS:
+            self.out.append(_MARKS[tag])
         elif tag == "code" and not self.pre:
             self.out.append("`")
         elif tag == "pre":
-            self.pre = max(0, self.pre - 1)
-            self._newline()
-            self.out.append("```")
-            self._newline(blank=True)
+            self._close_fence()
         elif tag == "a" and self.links:
-            href, start = self.links.pop()
-            text = "".join(self.out[start + 1 :]).strip()
-            if href and text:
-                self.out.append(f"]({href})")
-            elif text:  # an address ZettelApp won't open: keep the text alone
-                self.out[start] = ""
-            else:  # no text: show the address itself, if it is safe
-                self.out[start] = href or ""
-        elif tag in ("ul", "ol"):
+            self._close_link()
+        elif tag in ("p", "blockquote") or _HEADING.fullmatch(tag):
+            self._newline(blank=not self.lists)  # inside a list, the next item follows
+        else:
+            self._close_block(tag)
+
+    def _close_block(self, tag: str) -> None:
+        """The end of a list, an item, a <div>, a cell or a table."""
+        if tag in ("ul", "ol"):
             if self.lists:
                 self.lists.pop()
             self._newline(blank=not self.lists)
@@ -237,19 +268,34 @@ class _MarkdownWriter(HTMLParser):
             self.item = -1
         elif tag == "div" and self.divs:
             if self.divs.pop():  # the end of a code block
-                self.pre = max(0, self.pre - 1)
-                self._newline()
-                self.out.append("```")
-                self._newline(blank=True)
+                self._close_fence()
         elif tag in ("td", "th") and self.tables and self.tables[-1] and self.cell >= 0:
-            text = re.sub(r"\s+", " ", "".join(self.out[self.cell :])).strip()
-            del self.out[self.cell :]
-            self.tables[-1][-1].append(text.replace("|", "\\|"))
-            self.cell = -1
+            self._close_cell()
         elif tag == "table" and self.tables:
             self._table(self.tables.pop())
-        elif tag in ("p", "blockquote") or re.fullmatch(r"h[1-6]", tag):
-            self._newline(blank=not self.lists)  # inside a list, the next item follows
+
+    def _close_fence(self) -> None:
+        """The end of a <pre> or a code block."""
+        self.pre = max(0, self.pre - 1)
+        self._newline()
+        self.out.append("```")
+        self._newline(blank=True)
+
+    def _close_link(self) -> None:
+        href, start = self.links.pop()
+        text = "".join(self.out[start + 1 :]).strip()
+        if href and text:
+            self.out.append(f"]({href})")
+        elif text:  # an address ZettelApp won't open: keep the text alone
+            self.out[start] = ""
+        else:  # no text: show the address itself, if it is safe
+            self.out[start] = href or ""
+
+    def _close_cell(self) -> None:
+        text = re.sub(r"\s+", " ", "".join(self.out[self.cell :])).strip()
+        del self.out[self.cell :]
+        self.tables[-1][-1].append(text.replace("|", "\\|"))
+        self.cell = -1
 
     def _table(self, rows: list[list[str]]) -> None:
         """A Markdown table: the first row as its header, every row as wide as the widest."""
