@@ -423,7 +423,17 @@ def _delimiter_path(
         path.moveTo(near, top)
         path.lineTo(far, mid)
         path.lineTo(near, bot)
-    elif ch == "‖":
+    else:
+        _straight_strokes(path, ch, x, w, top, bot)
+    return path
+
+
+def _straight_strokes(
+    path: QPainterPath, ch: str, x: float, w: float, top: float, bot: float
+) -> None:
+    """The strokes of ‖, / and the backslash, and the single bar of | (and anything else)."""
+    left, right = x + w * 0.18, x + w * 0.82
+    if ch == "‖":
         for dx in (w * 0.3, w * 0.7):
             path.moveTo(x + dx, top)
             path.lineTo(x + dx, bot)
@@ -436,7 +446,6 @@ def _delimiter_path(
     else:  # | and anything else
         path.moveTo(x + w / 2, top)
         path.lineTo(x + w / 2, bot)
-    return path
 
 
 def _brace_path(x: float, w: float, top: float, bot: float, opening: bool) -> QPainterPath:
