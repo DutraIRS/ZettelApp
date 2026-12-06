@@ -331,6 +331,21 @@ def _markdown_for(
     body = ASSET_REF_RE.sub(lambda m: "assets/" + m.group(1), body)
 
     outgoing = [l for l in bundle.links if l.src == note.id]
+    parts = [_front_matter(note, outgoing, stems), body.rstrip() + "\n"]
+
+    manual = [l for l in outgoing if not l.from_text]
+    if manual:
+        lines = [f"- {l.type}:: [[{stems[l.dst]}]]" for l in manual]
+        parts.append("\n## Links\n\n" + "\n".join(lines) + "\n")
+    cards = [c for c in bundle.cards if c.note_id == note.id and c.source == "manual"]
+    if cards:
+        blocks = [c.front if c.kind == "cloze" else f"Q: {c.front}\nA: {c.back}" for c in cards]
+        parts.append("\n## Flashcards\n\n" + "\n\n".join(blocks) + "\n")
+    return "".join(parts)
+
+
+def _front_matter(note: Note, outgoing: list, stems: dict[str, str]) -> str:
+    """The note's details and outgoing links as the YAML block that opens its Markdown file."""
     grouped: dict[str, list[str]] = defaultdict(list)
     for l in outgoing:
         grouped[l.type].append(f"[[{stems[l.dst]}]]")
@@ -347,17 +362,7 @@ def _markdown_for(
         meta["mindmap"] = note.mindmap
     # JSON values are valid YAML, which keeps the front matter unambiguous.
     front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
-    parts = [f"---\n{front}\n---\n", body.rstrip() + "\n"]
-
-    manual = [l for l in outgoing if not l.from_text]
-    if manual:
-        lines = [f"- {l.type}:: [[{stems[l.dst]}]]" for l in manual]
-        parts.append("\n## Links\n\n" + "\n".join(lines) + "\n")
-    cards = [c for c in bundle.cards if c.note_id == note.id and c.source == "manual"]
-    if cards:
-        blocks = [c.front if c.kind == "cloze" else f"Q: {c.front}\nA: {c.back}" for c in cards]
-        parts.append("\n## Flashcards\n\n" + "\n\n".join(blocks) + "\n")
-    return "".join(parts)
+    return f"---\n{front}\n---\n"
 
 
 def _write_markdown(bundle: Bundle, vault: Vault, path: Path) -> None:
