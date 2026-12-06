@@ -166,12 +166,13 @@ NOT_JOURNALED = {
     "new_note_id": None,
 }
 READERS = {
-    "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts",
-    "cards_for", "cards_for_notes", "change", "changes", "conflicts", "count_links", "count_notes", "due_alarms", "due_cards",
-    "feedback", "get_meta", "get_note", "link_type_map", "link_types", "links_from", "links_to",
-    "manual_tags", "neighbors", "note_exists", "note_versions", "notes_by_ids", "notes_by_tag", "notes_with_tags",
-    "pending_alarm_count", "pending_changes", "pending_count", "pending_note", "resolve_title", "review_state", "search", "tag_filter_counts",
-    "tag_graph", "tag_relationships", "titles",
+    "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts", "cards_for",
+    "cards_for_notes", "change", "changes", "conflicts", "count_links", "count_notes", "due_alarms",
+    "due_cards", "feedback", "get_meta", "get_note", "link_type_map", "link_types", "links_from",
+    "links_to", "manual_tags", "neighbors", "note_exists", "note_versions", "notes_by_ids",
+    "notes_by_tag", "notes_with_tags", "pending_alarm_count", "pending_changes", "pending_count",
+    "pending_note", "resolve_title", "review_state", "search", "tag_filter_counts", "tag_graph",
+    "tag_relationships", "titles",
 }  # fmt: skip
 
 

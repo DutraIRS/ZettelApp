@@ -1,4 +1,5 @@
-"""Draw the ZettelApp icon and write the .ico/.png/.svg files used by the app, installer and website.
+"""Draw the ZettelApp icon and write the .ico/.png/.svg files used by the app, installer and
+website.
 
 The SVG describes the same shapes, gradients and colours that draw() paints, so it scales to any
 size: rendered by Qt at 512 px it is pixel-identical to icon-512.png (tests/test_app_icon.py).

@@ -25,8 +25,8 @@ KOFI = "https://ko-fi.com/dutrairs"
 RATIONAL_WEB = "https://github.com/DutraIRS/Rational-Web"
 # The landing pages carry a Google Play button (between <!-- google-play --> comments) that
 # download.js shows to Android visitors. It stays out of the site until the app is listed:
-# set this to True and rebuild when https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
-# is live.
+# set this to True and rebuild when this page is live:
+# https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
 GOOGLE_PLAY_LISTED = False
 
 

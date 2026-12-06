@@ -87,7 +87,8 @@ def test_brackets():
     assert body(r"\left. x \right|") == f"<mrow><mi>x</mi>{fence('|')}</mrow>"
     assert 'minsize="1.2em"' in body(r"\big( x \big)")
     assert body(r"\binom{n}{k}") == (
-        f'<mrow>{fence("(")}<mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac>{fence(")")}</mrow>'
+        f'<mrow>{fence("(")}<mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac>'
+        f"{fence(')')}</mrow>"
     )
 
 

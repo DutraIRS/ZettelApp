@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 VERSION = "1.1.345"
-INTEGRITY = "sha512-Mz5e5BFKtvRN5Yiwrs5JqZRKgd8Rt8S3YiCAuwOWudmm7NA14Y8Ijr8QzMrE6gtNdoUP6/om7ue0lBQJLL57Mw=="
+INTEGRITY = "sha512-Mz5e5BFKtvRN5Yiwrs5JqZRKgd8Rt8S3YiCAuwOWudmm7NA14Y8Ijr8QzMrE6gtNdoUP6/om7ue0lBQJLL57Mw=="  # noqa: E501
 COMMIT = "73ec879377b1f412f33aca4a128aa967e6c238f0"  # the release's gitHead on npm
 TARBALL = f"https://registry.npmjs.org/@fluentui/svg-icons/-/svg-icons-{VERSION}.tgz"
 REPO = f"https://raw.githubusercontent.com/microsoft/fluentui-system-icons/{COMMIT}/"

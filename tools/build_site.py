@@ -87,7 +87,8 @@ def postprocess(body: str, lang: str = "") -> str:
     body = re.sub(
         r'(href|src)="([^"]*)"',
         lambda m: (
-            f'{m.group(1)}="{html.escape(rewrite_href(html.unescape(m.group(2)), lang), quote=True)}"'
+            f'{m.group(1)}="'
+            f'{html.escape(rewrite_href(html.unescape(m.group(2)), lang), quote=True)}"'
         ),
         body,
     )

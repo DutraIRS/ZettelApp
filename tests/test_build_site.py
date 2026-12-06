@@ -25,7 +25,8 @@ def test_language_links_switch_the_same_page_and_fall_back_for_untranslated_page
     assert links[""] == "faq.html"
     assert links["fr"] == "../fr/docs/faq.html"
 
-    # mcp-reference.md has no translation: non-English links fall back to that language's docs index.
+    # mcp-reference.md has no translation: non-English links fall back to that language's
+    # docs index.
     links = dict(
         (folder, href)
         for folder, _n, _c, href in website.language_links("", "docs", "mcp-reference")
