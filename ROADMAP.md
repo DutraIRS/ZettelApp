@@ -39,14 +39,9 @@ Automation) and Orca (AT-SPI), so one fix serves both.
   *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
   whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
   toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-- [ ] **The rest of the *Accessibility* page in Options**: it has *Interface size* and *Tab
-  moves to the next control*. Still to
-  add, each following the system until it is set:
-  - *High contrast colours*: a switch tied to *App theme ▸ High contrast*. With the theme on *Use
-    system setting*, the app follows the system's contrast preference
-    (`QStyleHints.accessibility().contrastPreference()`, Qt 6.10+). Under a Windows contrast
-    theme it takes that theme's own colours (`GetSysColor`), so *Desert* stays light and *Night
-    sky* dark; the built-in High contrast is dark only.
+- [ ] **The rest of the *Accessibility* page in Options**: it has *Interface size*, *High
+  contrast colours* (following a system contrast theme in its own colours) and *Tab moves to the
+  next control*. Still to do:
   - Behaviours, not options: motion follows the system (`motionPreference()`: the adventure's
     outline stops pulsing; the 3D spin and the diffusion run only when asked for anyway). Status
     messages are announced and stay at least as long as Windows' *Dismiss notifications after*.

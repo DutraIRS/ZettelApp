@@ -29,6 +29,20 @@ class AccessibilityPage:
         self._interface_size_before = self.interface_size.currentData()
         form.addRow(_("Interface size"), self.interface_size)
         lay.addLayout(form)
+        self.high_contrast = QCheckBox(_("High contrast colours"))
+        self.high_contrast.setToolTip(
+            _(
+                "The same as App theme ▸ High contrast on the General page. On Use system "
+                "setting, ZettelApp follows the system's contrast theme, in its colours."
+            )
+        )
+        self.high_contrast.setChecked(self.theme.currentData() == "contrast")
+        self._theme_before_contrast = "system"
+        self.high_contrast.toggled.connect(self._high_contrast_toggled)
+        self.theme.currentIndexChanged.connect(
+            lambda: self.high_contrast.setChecked(self.theme.currentData() == "contrast")
+        )
+        lay.addWidget(self.high_contrast)
         self.tab_moves = QCheckBox(_("Tab moves to the next control"))
         self.tab_moves.setToolTip(
             _(
@@ -48,6 +62,15 @@ class AccessibilityPage:
                 wrap=True,
             )
         )
+
+    def _high_contrast_toggled(self, on: bool) -> None:
+        """Set App theme to High contrast, or back to the theme it had before."""
+        current = self.theme.currentData()
+        if on and current != "contrast":
+            self._theme_before_contrast = current
+            self.theme.setCurrentIndex(self.theme.findData("contrast"))
+        elif not on and current == "contrast":
+            self.theme.setCurrentIndex(self.theme.findData(self._theme_before_contrast))
 
     def _apply_accessibility(self) -> bool:
         """Store the page's choices; True if one of them needs a restart."""

@@ -313,6 +313,11 @@ def main(argv: list[str] | None = None) -> int:
         app.styleHints().colorSchemeChanged.connect(lambda *_args: theme_switch.start())
     except AttributeError:  # pragma: no cover - Qt < 6.5
         pass
+    try:  # turning a contrast theme on or off
+        hints = app.styleHints()  # held: a temporary is deleted under its child
+        hints.accessibility().contrastPreferenceChanged.connect(lambda *_args: theme_switch.start())
+    except AttributeError:  # pragma: no cover - Qt < 6.10
+        pass
     theme.watch_gnome_dark_style(theme_switch.start, window)
 
     def follow_desktop_accent() -> None:

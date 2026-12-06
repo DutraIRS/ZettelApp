@@ -28,6 +28,16 @@ PROTOCOL_KEY = rf"Software\Classes\{URL_SCHEME}"
 # Lets Windows show toasts for an app without a Start menu shortcut (the portable copy).
 APP_ID_KEY = rf"Software\Classes\AppUserModelId\{APP_USER_MODEL_ID}"
 
+# GetSysColor indexes of the colours a contrast theme sets, by the role ZettelApp gives them.
+SYSTEM_COLOURS = {
+    "window": 5,  # COLOR_WINDOW
+    "text": 8,  # COLOR_WINDOWTEXT
+    "highlight": 13,  # COLOR_HIGHLIGHT
+    "on_highlight": 14,  # COLOR_HIGHLIGHTTEXT
+    "muted": 17,  # COLOR_GRAYTEXT
+    "link": 26,  # COLOR_HOTLIGHT
+}
+
 
 class Windows(Platform):
     """Windows 10 and 11."""
@@ -167,6 +177,19 @@ class Windows(Platform):
             return f"#{r:02x}{g:02x}{b:02x}"
         except (OSError, ValueError, TypeError):
             return None
+
+    def contrast_colours(self) -> dict[str, str] | None:
+        # The contrast theme's colours (Aquatic, Desert, Dusk, Night sky or the user's own)
+        # are the system colours while it is on.
+        import ctypes
+
+        user32 = ctypes.windll.user32
+
+        def colour(index: int) -> str:
+            bgr = user32.GetSysColor(index)
+            return f"#{bgr & 0xFF:02x}{(bgr >> 8) & 0xFF:02x}{(bgr >> 16) & 0xFF:02x}"
+
+        return {role: colour(index) for role, index in SYSTEM_COLOURS.items()}
 
     def text_scale(self) -> float:
         import winreg

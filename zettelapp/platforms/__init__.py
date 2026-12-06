@@ -275,6 +275,12 @@ class Platform:
         already applies it."""
         return 1.0
 
+    def contrast_colours(self) -> dict[str, str] | None:
+        """The colours of the system's contrast theme while one is on ("#rrggbb" by role:
+        window, text, muted, highlight, on_highlight, link); None where the system has none
+        to give, and the app's own High contrast theme applies."""
+        return None
+
     def prefers_dark(self) -> bool | None:
         """The desktop's light/dark setting where Qt's platform theme can't be trusted with it;
         None to go by Qt's."""

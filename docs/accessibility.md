@@ -50,7 +50,10 @@ size*.
 Three more settings are in *Options ▸ General*:
 
 - **App theme ▸ High contrast**: strong, plain colours for text, borders and the accent, in the dark
-  family. The other themes (Light, Dark, Black OLED) can also take custom colours.
+  family. The other themes (Light, Dark, Black OLED) can also take custom colours. *High contrast
+  colours* in *Options ▸ Accessibility* is the same switch. With the theme on *Use system
+  setting*, ZettelApp follows a Windows contrast theme in that theme's own colours, so *Desert*
+  stays light and *Night sky* dark, and switches with it.
 - **Editor text size**: 9–20 pt for the editor, the preview and the reading view.
 - **Line spacing** and **Space between paragraphs**: percentages that loosen the reading view's
   text without changing the text size.

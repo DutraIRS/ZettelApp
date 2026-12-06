@@ -246,6 +246,18 @@ def system_prefers_dark() -> bool:
         return False
 
 
+def system_prefers_contrast() -> bool:
+    """The desktop asks for high contrast: a Windows contrast theme, GNOME's High Contrast,
+    macOS's Increase contrast."""
+    try:
+        hints = QGuiApplication.styleHints()  # held: a temporary is deleted under its child
+        accessibility = hints.accessibility()
+        preference = accessibility.contrastPreference()
+        return preference == Qt.ContrastPreference.HighContrast
+    except AttributeError:  # pragma: no cover - Qt < 6.10
+        return False
+
+
 MODES = ("system", "light", "dark", "black", "contrast")
 """The app themes: follow the system, light, dark, black for OLED screens, or a
 high-contrast one for low vision."""
@@ -348,8 +360,45 @@ def _high_contrast(t: Theme) -> Theme:
     )
 
 
+def _system_contrast() -> Theme:
+    """High contrast while the system asks for it: the system's contrast theme in its own
+    colours where it gives them (Desert stays light, Night sky dark), else the app's own
+    High contrast."""
+    system = platforms.current().contrast_colours()
+    if not system:
+        return customised(_high_contrast(_dark_theme()), {})
+    window, text, muted = system["window"], system["text"], system["muted"]
+    dark = QColor(window).lightness() < 128
+    t = _with_accent(_dark_theme() if dark else _light_theme(), system["highlight"])
+    shade = "ffffff" if dark else "000000"
+    return replace(
+        t,
+        window=window,
+        surface=window,
+        surface_alt=window,
+        sidebar=window,
+        hover=f"#2a{shade}",
+        pressed=f"#1f{shade}",
+        border=text,
+        border_strong=text,
+        grid=muted,
+        axis=text,
+        text=text,
+        text_secondary=text,
+        text_muted=text,
+        on_accent=system["on_highlight"],
+        link=system["link"],
+        highlight=system["highlight"],
+        on_highlight=system["on_highlight"],
+    )
+
+
 def build_theme(mode: str = "system", colours: Mapping[str, str] | None = None) -> Theme:
-    """The theme for *mode* (one of MODES), with the user's chosen colours over it."""
+    """The theme for *mode* (one of MODES), with the user's chosen colours over it. On
+    *system* while the system asks for high contrast, its contrast theme wins over the
+    chosen colours: those colours are the user's choice too, made for every app."""
+    if mode == "system" and system_prefers_contrast():
+        return _system_contrast()
     dark = system_prefers_dark() if mode == "system" else mode in ("dark", "black", "contrast")
     base = _dark_theme() if dark else _light_theme()
     if mode == "black":

@@ -848,7 +848,7 @@
  "Also in the note text and the mind map, where Tab otherwise indents and adds an idea. Insert still adds an idea to the map.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/accessibility.py:34"
+   "zettelapp/ui/options/accessibility.py:48"
   ]
  },
  "Also set a time of day": {
@@ -3156,6 +3156,12 @@
   "where": [
    "zettelapp/ui/options/general.py:79",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:88"
+  ]
+ },
+ "High contrast colours": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/accessibility.py:32"
   ]
  },
  "Highlight colour": {
@@ -6700,7 +6706,7 @@
  "Tab moves to the next control": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/accessibility.py:32"
+   "zettelapp/ui/options/accessibility.py:46"
   ]
  },
  "Tab or Insert": {
@@ -7079,7 +7085,7 @@
  "The interface size applies when ZettelApp starts again. The editor's text size and the spacing of the Reading view are on the General page.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/options/accessibility.py:43"
+   "zettelapp/ui/options/accessibility.py:57"
   ]
  },
  "The language model is installed. With the index it takes {size} MB.": {
@@ -7254,6 +7260,12 @@
   "plural": null,
   "where": [
    "zettelapp/ui/quest.py:361"
+  ]
+ },
+ "The same as App theme ▸ High contrast on the General page. On Use system setting, ZettelApp follows the system's contrast theme, in its colours.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/options/accessibility.py:34"
   ]
  },
  "The secret is empty.": {

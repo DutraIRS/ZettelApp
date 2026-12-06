@@ -8,6 +8,13 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **High contrast follows the system**: with *App theme* on *Use system setting*, turning on
+  a contrast theme (Windows' *Aquatic*, *Desert*, *Dusk*, *Night sky*, or another system's
+  high contrast) switches ZettelApp to high contrast, and back when it is turned off. On
+  Windows it takes the contrast theme's own colours (`GetSysColor`), light or dark, over
+  any custom colours; elsewhere the built-in High contrast. *Options ▸ Accessibility ▸
+  High contrast colours* is a switch for *App theme ▸ High contrast*, and turning it off
+  returns to the theme before.
 - **Options ▸ Accessibility ▸ Tab moves to the next control**: Tab and Shift+Tab then
   leave the note text and the mind map like any other control, instead of indenting
   and adding an idea (off by default). **Insert** now adds an idea to the mind map
