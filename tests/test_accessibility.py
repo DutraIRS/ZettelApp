@@ -110,7 +110,8 @@ def _badly_read(root) -> list[str]:
         if iface.role() == QAccessible.Role.Graphic and not name.strip():
             owner = iface.object()
             found.append(
-                f"a picture without a name ({type(owner).__name__} in {type(owner.parent()).__name__})"
+                f"a picture without a name ({type(owner).__name__} in "
+                f"{type(owner.parent()).__name__})"
             )
         for i in range(iface.childCount()):
             walk(iface.child(i), depth + 1)

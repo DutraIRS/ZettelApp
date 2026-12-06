@@ -145,7 +145,8 @@ def main(argv: list[str]) -> int:
         found = problems(language, catalog, messages)
         print(
             f"{language}: {len(catalog) - len(found['stale'])}/{len(messages)} translated, "
-            f"{len(found['missing'])} missing, {len(found['stale'])} stale, {len(found['broken'])} broken"
+            f"{len(found['missing'])} missing, {len(found['stale'])} stale, "
+            f"{len(found['broken'])} broken"
         )
         for issue in found["broken"][:10]:
             print("   broken:", issue)
