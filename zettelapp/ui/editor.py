@@ -49,6 +49,7 @@ from zettelapp.ui.widgets import (
     Splitter,
     TagEditor,
     accent_button,
+    decorative,
     dialog_start,
     label,
     read_as,
@@ -110,7 +111,7 @@ class NoteEditor(QWidget):
         self.empty = QWidget()
         empty_layout = QVBoxLayout(self.empty)
         empty_layout.addStretch(1)
-        icon = QLabel()
+        icon = decorative(QLabel())
         icon.setPixmap(icons.icon("notes", theme.current().text_muted, 48).pixmap(48, 48))
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty_layout.addWidget(icon)
@@ -222,6 +223,7 @@ class NoteEditor(QWidget):
         self.picture.setFixedSize(QSize(120, 80))
         self.picture.setScaledContents(False)
         self.picture.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.picture.setAccessibleName(_("Note picture"))
         self.picture.setToolTip(_("Note picture (shown in the graph). Right-click to remove."))
         self.picture.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.picture.customContextMenuRequested.connect(self._picture_menu)

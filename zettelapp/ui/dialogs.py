@@ -47,7 +47,7 @@ from zettelapp.ui import icons, theme
 from zettelapp.ui.graph2d import Graph2DView
 from zettelapp.ui.graph_common import GraphData
 from zettelapp.ui.link_style import LIST_ICON, type_icon
-from zettelapp.ui.widgets import ScopePicker, SearchBox, label
+from zettelapp.ui.widgets import ScopePicker, SearchBox, decorative, label
 
 
 def _buttons(dialog: QDialog, ok_text: str | None = None) -> QDialogButtonBox:
@@ -456,7 +456,7 @@ class AboutDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
         head = QHBoxLayout()
-        logo = QLabel()
+        logo = decorative(QLabel())
         logo_path = resource_path("icon-256.png")
         if logo_path.exists():
             from PySide6.QtGui import QPixmap

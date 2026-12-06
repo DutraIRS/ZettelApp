@@ -25,7 +25,14 @@ from PySide6.QtWidgets import (
 from zettelapp import DESKTOP_ID, DOWNLOAD_URL, RELEASES_URL, REPO_URL, settings
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
-from zettelapp.ui.widgets import accent_button, announce, label, link_button, tool_button
+from zettelapp.ui.widgets import (
+    accent_button,
+    announce,
+    decorative,
+    label,
+    link_button,
+    tool_button,
+)
 
 MARGIN = 16
 
@@ -71,7 +78,7 @@ class UpdateNotice(QFrame):
         row = QHBoxLayout(self)
         row.setContentsMargins(14, 12, 6, 12)
         row.setSpacing(12)
-        glyph = QLabel()
+        glyph = decorative(QLabel())
         glyph.setPixmap(icons.icon("sync", theme.current().accent, 20).pixmap(20, 20))
         row.addWidget(glyph, 0, Qt.AlignmentFlag.AlignTop)
         text = QVBoxLayout()

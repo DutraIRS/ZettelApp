@@ -24,7 +24,14 @@ from zettelapp.core.suggest import Suggestion
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 from zettelapp.ui.link_style import LIST_ICON, MENU_ICON, type_icon
-from zettelapp.ui.widgets import ElidedLabel, label, link_button, tool_button
+from zettelapp.ui.widgets import (
+    ElidedLabel,
+    decorative,
+    label,
+    link_button,
+    read_on_one_line,
+    tool_button,
+)
 
 
 class _SuggestionRow(QWidget):
@@ -81,15 +88,22 @@ class _SuggestionRow(QWidget):
             )
         )
         self.setToolTip(self._explain())
+        self.setAccessibleName(s.title)
+        self.setAccessibleDescription(self._explain(spoken=True))
 
-    def _explain(self) -> str:
-        rows = "".join(
-            f"<tr><td>{html.escape(_(name))}</td><td align='right'>{'+' if v >= 0 else '−'}{abs(v):.2f}</td></tr>"
-            for name, v in self.s.contributions
-            if abs(v) >= 0.01
-        )
+    def _explain(self, spoken: bool = False) -> str:
+        """Why the note is suggested: a table in the tooltip, or plain text for a screen
+        reader, which would read the tooltip's markup out."""
+        shown = [(_(name), v) for name, v in self.s.contributions if abs(v) >= 0.01]
         estimate = _("Naive Bayes estimate: {p}").format(p=f"{self.s.probability:.0%}")
         evidence = _("Evidence (log-likelihood ratio per feature):")
+        if spoken:
+            terms = "; ".join(f"{name} {'+' if v >= 0 else '−'}{abs(v):.2f}" for name, v in shown)
+            return f"{_('Why this suggestion?')} {estimate}. {evidence} {terms}"
+        rows = "".join(
+            f"<tr><td>{html.escape(name)}</td><td align='right'>{'+' if v >= 0 else '−'}{abs(v):.2f}</td></tr>"
+            for name, v in shown
+        )
         return (
             f"<b>{html.escape(_('Why this suggestion?'))}</b><br>{html.escape(estimate)}<br>"
             f"<span>{html.escape(evidence)}</span><table>{rows}</table>"
@@ -127,7 +141,7 @@ class SidePanel(QWidget):
         layout.setSpacing(8)
 
         head = QHBoxLayout()
-        bulb = label()
+        bulb = decorative(label())
         bulb.setPixmap(icons.icon("lightbulb", theme.current().accent).pixmap(18, 18))
         head.addWidget(bulb)
         head.addWidget(label(_("Suggested links"), "section"), 1)
@@ -216,6 +230,12 @@ class SidePanel(QWidget):
                 lt = types.get(link.type, (0, None))[1]
                 verb = lt.label_for(out) if lt else link.type
                 item = QListWidgetItem(f"{title or 'Untitled'}\n{verb}")
+                read_on_one_line(item)
+                if link.from_text:
+                    item.setData(
+                        Qt.ItemDataRole.AccessibleDescriptionRole,
+                        _("(from a [[link]] in the text)"),
+                    )
                 if lt:
                     item.setIcon(type_icon(lt))
                 other = link.dst if out else link.src

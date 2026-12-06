@@ -15,9 +15,15 @@ pytest.importorskip("PySide6.QtWidgets")
 
 from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
 
+_PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360f80f0000010101005a4d6e0d0000000049454e44ae426082"
+)  # one pixel
+
 
 def _unnamed(root) -> list[str]:
-    """The controls under *root* a screen reader can't name, as "Class (parent/…)"."""
+    """The controls under *root* a screen reader can't name, as "Class (parent/…)", and what
+    it would read badly."""
     from PySide6.QtGui import QAccessible
     from PySide6.QtWidgets import (
         QAbstractButton,
@@ -78,7 +84,39 @@ def _unnamed(root) -> list[str]:
         glyphs = all(0xE000 <= ord(c) <= 0xF8FF for c in name)  # an icon font's private area
         if not name or glyphs:
             found.append(f"{type(widget).__name__} ({where(widget)})")
-    return found + _read_out_of_order(root) + _misread(root)
+    return found + _read_out_of_order(root) + _misread(root) + _badly_read(root)
+
+
+def _badly_read(root) -> list[str]:
+    """What a screen reader reads badly under *root*: a row named over two lines (it says them
+    as one run-on name), a description with markup (a rich-text tooltip, read tag by tag),
+    and a picture without a name that it doesn't skip (announced as just "image")."""
+    import re
+
+    from PySide6.QtGui import QAccessible
+
+    items = (QAccessible.Role.ListItem, QAccessible.Role.TreeItem, QAccessible.Role.Cell)
+    markup = re.compile(r"<(b|br|i|p|span|div|table|tr|td|a)\b", re.IGNORECASE)
+    found = []
+
+    def walk(iface, depth: int) -> None:
+        if iface is None or not iface.isValid() or depth > 40 or iface.state().invisible:
+            return  # what a screen reader skips, it skips with everything inside
+        name = iface.text(QAccessible.Text.Name)
+        if iface.role() in items and "\n" in name:
+            found.append(f"a row named over two lines: {name!r}")
+        if markup.search(iface.text(QAccessible.Text.Description)):
+            found.append(f"markup in the description of {iface.role().name} {name!r}")
+        if iface.role() == QAccessible.Role.Graphic and not name.strip():
+            owner = iface.object()
+            found.append(
+                f"a picture without a name ({type(owner).__name__} in {type(owner.parent()).__name__})"
+            )
+        for i in range(iface.childCount()):
+            walk(iface.child(i), depth + 1)
+
+    walk(QAccessible.queryAccessibleInterface(root), 0)
+    return found
 
 
 def _misread(root) -> list[str]:
@@ -149,6 +187,40 @@ def test_a_note_row_is_named_by_its_title(window):
     assert "Reviews at growing intervals." in details
     assert "#memory" in details
     assert ".." not in details
+
+
+def test_the_side_panel_reads_well(window):
+    """A link row's two lines (the note, the link type) are one name, and a suggestion says why
+    in plain words; the note's picture is named, and the panel's light bulb is skipped."""
+    from PySide6.QtGui import QAccessible
+
+    from zettelapp.core.suggest import Suggestion
+    from zettelapp.i18n import _
+    from zettelapp.ui.side_panel import _SuggestionRow
+
+    window.vault.create_note("Beta", "")
+    alpha = window.vault.create_note("Alpha", "See [[Beta]].")
+    picture = window.vault.add_image(_PNG, "dot.png")
+    alpha.image = picture
+    window.vault.save_note(alpha)
+    window.open_note(alpha.id)
+    pump()
+    row = QAccessible.queryAccessibleInterface(window.side.outgoing).child(0)
+    assert row.text(QAccessible.Text.Name).startswith("Beta, ")
+    assert row.text(QAccessible.Text.Description) == _("(from a [[link]] in the text)")
+    assert not _badly_read(window)  # the picture is named, the bulb skipped
+
+    s = Suggestion(
+        "x", "Gamma", 0.66, [("Shared tags (Jaccard)", 1.11), ("Title (Levenshtein)", -0.12)]
+    )
+    shown = _SuggestionRow(s, window.side)  # kept: Qt deletes a widget its wrapper drops
+    suggestion = QAccessible.queryAccessibleInterface(shown)
+    assert suggestion.text(QAccessible.Text.Name) == "Gamma"
+    said = suggestion.text(QAccessible.Text.Description)
+    assert "Shared tags (Jaccard) +1.11" in said and "Title (Levenshtein) −0.12" in said
+    assert "<" not in said
+    assert "<table>" in shown.toolTip()  # the eyes keep the table
+    shown.deleteLater()
 
 
 def test_every_dialog_names_its_controls(window):

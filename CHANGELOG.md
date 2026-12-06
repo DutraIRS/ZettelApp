@@ -118,6 +118,14 @@ All notable changes to ZettelApp are documented here. The format follows
   as radio buttons, not check boxes. A note in the list is named by its title, with the rest of
   its row after it, rather than by its title and the start of its text. A test walks every page
   and dialog for all of it.
+- **What Narrator gets, checked on Windows itself** (its UI Automation tree, read natively): a link
+  in the side panel is read on one line, *Linking notes, Supports*, adding *from a [[link]] in the
+  text* when the text made it; a suggested link is named by its note and says why in plain words
+  (its tooltip's table used to be read out tag by tag); the note's picture has a name; decorative
+  icons (the light bulb, the icons of the info bar, the update notice and the adventure's task, the
+  window's own icon, the About logo) are skipped rather than read as "image"; and the rows of Note
+  History and *Activity ▸ Conflicts* are read on one line. The audit test now also catches a row
+  named over two lines, markup in a description and a picture without a name.
 - **Strings that stayed in English**: the review grades (*Again / Hard / Good / Easy*), the export
   formats, the AI effort levels, *Other* in the charts, the count of replacements, *No tip* for a
   link type's arrow, and the key names in the Keyboard Shortcuts window (now *Strg*, *Umschalt*,

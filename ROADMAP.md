@@ -31,13 +31,13 @@ name, what the keyboard can't reach and what low vision can't see. Names, readin
 are fixed, and a high-contrast theme shipped (see the changelog). Qt hands the same interfaces to
 Narrator (UI Automation) and Orca (AT-SPI), so one fix serves both.
 
-- [ ] **Narrator on the real platform**: dump the UI Automation tree again to confirm the roles
-  (the page rail as tabs; the view, scope and 2D/3D buttons as radio buttons) and the note rows'
-  names (the last run wrote no dump). Find out whether Qt passes a description to UI Automation
-  (no element showed a HelpText, not even buttons with a tooltip), or whether the note rows'
-  details need another way. Also to fix: the side panel's link rows put the link type on a second
-  line of their name; the note's title picture is an image with no name; the status bar's counts
-  go stale.
+- [ ] **Narrator by ear**: the UI Automation tree is right on Windows itself (roles, names, the
+  note rows' details), and Qt passes each control's tooltip or accessible description as its
+  *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
+  whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
+  toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
+- [ ] **The status bar's counts** go stale: removing a link from the side panel leaves
+  *N notes · N links* as it was.
 - [x] ~~**Announcements**: what appears without taking focus is spoken (messages in the info bar,
   toasts, the mind map's selected idea, the review card's answer), through
   `QAccessibleAnnouncementEvent` (Qt 6.8+).~~ (all four are announced — polite, except errors,

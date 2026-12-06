@@ -39,7 +39,14 @@ from zettelapp.core.storage import VaultError
 from zettelapp.core.textutil import normalize_tag
 from zettelapp.i18n import N_, _, n_
 from zettelapp.ui.history_dialog import diff_html, when, who
-from zettelapp.ui.widgets import Splitter, accent_button, label, run_dialog, tool_button
+from zettelapp.ui.widgets import (
+    Splitter,
+    accent_button,
+    label,
+    read_on_one_line,
+    run_dialog,
+    tool_button,
+)
 
 ID_ROLE = Qt.ItemDataRole.UserRole
 
@@ -369,7 +376,8 @@ class ActivityPage(QWidget):
         self.conflict_rows = self.vault.conflicts() if self.vault else []
         titles = self._titles()
         for change in self.conflict_rows:
-            item = QListWidgetItem(f"{when(change.at)}\n{self._title(change.target, titles)}")
+            title = self._title(change.target, titles)
+            item = read_on_one_line(QListWidgetItem(f"{when(change.at)}\n{title}"))
             self.conflict_list.addItem(item)
         empty = not self.conflict_rows
         self.conflicts_empty.setVisible(empty)

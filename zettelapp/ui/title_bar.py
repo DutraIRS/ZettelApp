@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from zettelapp.i18n import _
 from zettelapp.ui import icons
+from zettelapp.ui.widgets import decorative
 
 HEIGHT = 32
 """The row's height in pixels, as Windows' own caption."""
@@ -116,7 +117,7 @@ class TitleBar(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(10, 0, 0, 0)
         row.setSpacing(4)
-        self._icon = QLabel()
+        self._icon = decorative(QLabel())
         self._icon.setPixmap(window.windowIcon().pixmap(16, 16))
         self._title = QLabel(window.windowTitle())
         self._title.setObjectName("TitleText")

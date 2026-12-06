@@ -43,6 +43,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLayout,
     QLineEdit,
+    QListWidgetItem,
     QPushButton,
     QSpinBox,
     QSplitter,
@@ -458,6 +459,8 @@ def count_unit(spin: QSpinBox, form: Callable[[int], str]) -> None:
 
 ROLE_PROPERTY = "accessibleRole"
 """The widget property read_as() keeps the role in."""
+DECORATIVE_PROPERTY = "accessibleDecorative"
+"""The widget property decorative() marks a picture with."""
 
 
 class _ReadAs(QAccessibleWidget):
@@ -497,8 +500,22 @@ class _ReadAs(QAccessibleWidget):
             super().doAction(name)
 
 
+class _Decorative(QAccessibleWidget):
+    """A picture that only decorates, as screen readers get it: invisible, which Narrator and
+    Orca skip (Qt leaves invisible elements out of the tree it gives UI Automation)."""
+
+    def state(self) -> QAccessible.State:
+        state = super().state()
+        state.invisible = True
+        return state
+
+
 def _read_as_factory(_class_name: str, obj: QObject) -> QAccessibleInterface | None:
-    role = obj.property(ROLE_PROPERTY) if obj is not None and obj.isWidgetType() else None
+    if obj is None or not obj.isWidgetType():
+        return None
+    if obj.property(DECORATIVE_PROPERTY):
+        return _Decorative(obj, QAccessible.Role.Graphic)
+    role = obj.property(ROLE_PROPERTY)
     return _ReadAs(obj, QAccessible.Role(role)) if role else None
 
 
@@ -514,6 +531,23 @@ def read_as(widget: QWidget, role: QAccessible.Role) -> None:
     one of several pages."""
     _install_read_as()
     widget.setProperty(ROLE_PROPERTY, role.value)
+
+
+def read_on_one_line(item: QListWidgetItem) -> QListWidgetItem:
+    """Have a screen reader read a row shown on two lines as one name, the lines in the order
+    they show with a comma between them: it reads a line break as nothing, so the end of one
+    line would run into the start of the next."""
+    item.setData(Qt.ItemDataRole.AccessibleTextRole, ", ".join(item.text().splitlines()))
+    return item
+
+
+def decorative(widget: QWidget) -> QWidget:
+    """Leave *widget*, an icon beside text that already says what it means, out of what screen
+    readers read, as the web's ``alt=""`` does: a picture without a name is otherwise announced
+    as just "image". Call it before the widget is first shown."""
+    _install_read_as()
+    widget.setProperty(DECORATIVE_PROPERTY, True)
+    return widget
 
 
 def announce(widget: QWidget, text: str, assertive: bool = False) -> None:
@@ -634,7 +668,7 @@ class InfoBar(QFrame):
         self.setVisible(False)
         row = QHBoxLayout(self)
         row.setContentsMargins(12, 6, 6, 6)
-        self.icon = QLabel()
+        self.icon = decorative(QLabel())
         self.text = QLabel()
         self.text.setWordWrap(True)
         self.action = link_button("")

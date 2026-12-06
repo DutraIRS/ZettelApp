@@ -47,7 +47,14 @@ from PySide6.QtWidgets import (
 from zettelapp import i18n
 from zettelapp.paths import resource_path
 from zettelapp.ui import icons, theme
-from zettelapp.ui.widgets import accent_button, announce, label, link_button, tool_button
+from zettelapp.ui.widgets import (
+    accent_button,
+    announce,
+    decorative,
+    label,
+    link_button,
+    tool_button,
+)
 
 CARD_WIDTH = 384
 HERO_HEIGHT = 128  # illustrations are 3:1 (1200 x 400 px)
@@ -262,7 +269,7 @@ class QuestCard(QFrame):
         task_row = QHBoxLayout(self.task_box)
         task_row.setContentsMargins(10, 8, 10, 8)
         task_row.setSpacing(8)
-        self.task_icon = QLabel()
+        self.task_icon = decorative(QLabel())
         task_row.addWidget(self.task_icon, 0, Qt.AlignmentFlag.AlignTop)
         self.task = label("", None, wrap=True)
         task_row.addWidget(self.task, 1)

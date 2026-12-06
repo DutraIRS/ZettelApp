@@ -24,7 +24,7 @@ from zettelapp.core.models import Change
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.i18n import N_, _
 from zettelapp.ui import theme
-from zettelapp.ui.widgets import Splitter, label
+from zettelapp.ui.widgets import Splitter, label, read_on_one_line
 
 RESTORED_FIELDS = ("title", "body", "url", "image", "mindmap", "tags", "manual")
 
@@ -107,7 +107,7 @@ class NoteHistoryDialog(QDialog):
             if index == 0:
                 first += f" · {_('Current version')}"
             line = f"{first}\n{who(change)} · {what}"
-            item = QListWidgetItem(line)
+            item = read_on_one_line(QListWidgetItem(line))
             item.setData(Qt.ItemDataRole.UserRole, index)
             self.list.addItem(item)
         self.view = QTextBrowser()
