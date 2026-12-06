@@ -17,11 +17,12 @@ Tout reste sur votre ordinateur, sauf si vous demandez une fonctionnalité qui n
 - [Graphe et Insights](graph-and-insights.md) : graphes 2D et 3D, regroupement, clusters et graphiques
 - [Révision, quiz et Anki](review-and-anki.md) : répétition espacée, modes quiz, synchronisation Anki et paquets
 - [Zotero](zotero.md) : citer des références et rédiger des notes de lecture
-- [Interroger vos notes (IA)](ai-assistant.md) : réponses de Claude, OpenAI ou Z.ai fondées sur vos notes
+- [Interroger vos notes (IA)](ai-assistant.md) : réponses de Claude, OpenAI, Z.ai ou d’un modèle local avec Ollama, fondées sur vos notes
 - [Serveur MCP](mcp-server.md) : permettre à Claude Desktop, Claude Code et aux autres clients MCP de lire votre coffre
 - [Référence de l’API MCP](mcp-reference.md) : protocole, outils et erreurs, pour les personnes qui créent des clients MCP
-- [Exporter et importer](export-import.md) : toute la collection ou un sous-graphe, dans sept formats
+- [Exporter et importer](export-import.md) : toute la collection ou un sous-graphe, dans sept formats, et synchronisation entre appareils
 - [Raccourcis clavier](keyboard-shortcuts.md)
+- [Accessibilité](accessibility.md) : lecteurs d’écran, clavier, taille du texte et contraste
 - [Confidentialité et sécurité](privacy-and-security.md) : données qui quittent votre ordinateur, emplacement des données et protections de ZettelApp
 - [Développement](development.md) : compiler depuis les sources, lancer les tests et préparer une version
 - [FAQ](faq.md)

@@ -48,7 +48,7 @@ Les versions ne sont pas encore signées ; Microsoft Defender SmartScreen peut d
 
 ## Votre premier coffre
 
-Un **coffre** est un dossier contenant vos notes : un fichier de base de données (`zettel.db`) et un dossier `assets` pour les images. Au premier démarrage, ZettelApp en crée un dans **Documents\ZettelApp** (Windows) ou **~/Documents/ZettelApp** (Linux), avec onze notes de démarrage reliées entre elles. La note *Bienvenue dans ZettelApp* présente les liens, tags, images, cartes mentales, cartes mémoire et le reste de l’application. Une aventure facultative d’une dizaine de minutes propose la même visite sous forme d’actions concrètes. Les nouveaux coffres créés avec *Fichier ▸ Nouveau coffre…* ou *Fichier ▸ Ouvrir un coffre…* reçoivent les mêmes notes de démarrage ; vous pouvez donc travailler ailleurs, par exemple dans un dossier OneDrive. *Fichier ▸ Ouvrir un coffre récent* répertorie les coffres récemment utilisés.
+Un **coffre** est un dossier contenant vos notes : un fichier de base de données (`zettel.db`) et un dossier `assets` pour les images. Au premier démarrage, ZettelApp en crée un dans **Documents\ZettelApp** (Windows) ou **~/Documents/ZettelApp** (Linux), avec onze notes de démarrage reliées entre elles. La note *Bienvenue dans ZettelApp* présente les liens, tags, images, cartes mentales, cartes mémoire et le reste de l’application. Une aventure facultative d’une dizaine de minutes propose la même visite sous forme d’actions concrètes. Les nouveaux coffres créés avec *Fichier ▸ Nouveau coffre…* ou *Fichier ▸ Ouvrir un coffre…* reçoivent les mêmes notes de démarrage ; vous pouvez donc travailler ailleurs, par exemple dans un dossier OneDrive. *Fichier ▸ Ouvrir un coffre récent* répertorie les coffres récemment utilisés. Pour utiliser les mêmes notes sur plusieurs ordinateurs, consultez [Synchroniser entre appareils](export-import.md#synchroniser-entre-appareils).
 
 Les notes sont enregistrées automatiquement pendant la saisie. Il n’y a pas de bouton Enregistrer.
 
@@ -66,7 +66,7 @@ La **barre de navigation** à gauche permet de passer d’une page à l’autre 
 - **Insights** : statistiques et graphiques sur votre coffre.
 - **Révision** : révisions espacées, quiz et Anki.
 - **Demander** : posez des questions sur vos notes avec le fournisseur d’IA de votre choix (facultatif).
-- **Activité** : ce qui a changé dans votre coffre et qui l’a changé (vous, un assistant IA, un autre appareil, un import), avec *Annuler ce lot…*. Les modifications proposées par un assistant attendent ici votre approbation, tout comme les modifications que la synchronisation a remplacées (voir le [serveur MCP](mcp-server.md)).
+- **Activité** : ce qui a changé dans votre coffre et qui l’a changé (vous, un assistant IA, un autre appareil, un import), avec *Annuler ce lot…*. Les modifications proposées par un assistant attendent ici votre approbation, tout comme les modifications que la synchronisation a remplacées (voir le [serveur MCP](mcp-server.md) et [Synchroniser entre appareils](export-import.md#synchroniser-entre-appareils)).
 
 **Options** (en bas de la barre ou dans *Outils ▸ Options…*, Ctrl+,) regroupe les préférences : thème, taille du texte de l’éditeur, suggestions de liens, types de liens, IA, serveur MCP, Anki, Zotero, intégration au bureau et sauvegardes.
 

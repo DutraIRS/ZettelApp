@@ -7,7 +7,7 @@
 | Quand… | ZettelApp contacte… | Données envoyées |
 |---|---|---|
 | Environ 4 secondes après le démarrage (désactivable) | `https://dutrairs.github.io/ZettelApp/version.json` | Une requête HTTPS pour ce fichier, avec l’en-tête `User-Agent: ZettelApp/<version>`. Rien d’autre : ni notes, ni paramètres, ni identifiants. Les échecs sont silencieux. Consultez [Mises à jour](getting-started.md#mises-a-jour). |
-| Vous posez une question dans la page **Demander** | Le fournisseur d’IA configuré (Anthropic, OpenAI, Z.ai ou votre propre adresse) | Votre question et les notes sous *Sources envoyées* |
+| Vous posez une question dans la page **Demander** | Le fournisseur d’IA configuré (Anthropic, OpenAI, Z.ai ou votre propre adresse) ; avec Ollama sur cet ordinateur, rien ne le quitte | Votre question et les notes sous *Sources envoyées* |
 | Vous testez la connexion à l’IA ou actualisez la liste des modèles | Le même fournisseur | Votre clé d’API, pour l’authentification |
 | Vous cliquez sur **Télécharger le modèle** dans *Outils ▸ Options ▸ Recherche* et confirmez (ou avez coché *Configurer la recherche sémantique* dans l’installateur : alors au premier démarrage) | `huggingface.co`, qui peut rediriger vers ses serveurs de téléchargement | Une requête HTTPS par fichier du modèle de recherche sémantique, avec l’en-tête `User-Agent: ZettelApp/<version>`. Rien sur vos notes. Chaque fichier est vérifié par rapport à un SHA-256 fixe avant d’être utilisé. Voir [Notes et liens](notes-and-links.md#recherche-semantique). |
 | Vous cliquez sur **Synchroniser avec Anki** | AnkiConnect sur **cet ordinateur** (`127.0.0.1`) | Les cartes mémoire de la portée choisie |
@@ -33,7 +33,7 @@ Les connexions locales à Anki et Zotero n’utilisent jamais de proxy et ne peu
 
 Sous Linux, les mêmes éléments vivent dans les dossiers XDG : les notes par défaut dans **Documents/ZettelApp**, les préférences dans `~/.config/ZettelApp/ZettelApp.conf`, et les journaux, sauvegardes et le modèle de recherche dans `~/.local/share/ZettelApp`, avec le petit cache de l’interface dans `~/.cache/ZettelApp`.
 
-Le coffre est un dossier ordinaire : vous pouvez le copier, le sauvegarder ou le placer dans OneDrive. ZettelApp écrit dans la base de données avec une synchronisation complète, adaptée aux dossiers synchronisés. Évitez d’ouvrir le même coffre simultanément sur deux ordinateurs.
+Le coffre est un dossier ordinaire : vous pouvez le copier, le sauvegarder ou le placer dans OneDrive. ZettelApp écrit dans la base de données avec une synchronisation complète, adaptée aux dossiers synchronisés. Évitez d’ouvrir le même coffre simultanément sur deux ordinateurs. Pour utiliser les mêmes notes sur plusieurs ordinateurs, [synchronisez-les plutôt via un dossier synchronisé](export-import.md#synchroniser-entre-appareils) : ZettelApp y écrit les modifications de chaque appareil sous forme de fichiers ordinaires, avec le texte des notes non chiffré comme dans le coffre lui-même, et votre service de synchronisation les transporte. Rien ne passe par un serveur de ZettelApp.
 
 ## Sauvegardes et annulation
 

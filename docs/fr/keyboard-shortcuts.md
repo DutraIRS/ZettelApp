@@ -39,6 +39,7 @@
 | Plein écran | F11 |
 | Masquer ou afficher la liste des notes | Ctrl+Shift+L, ou cliquer sur l’onglet de son bord (faire glisser le bord pour redimensionner) |
 | Masquer ou afficher le panneau des liens | Ctrl+Shift+K, ou cliquer sur l’onglet de son bord |
+| Passer des boutons de page à la liste des notes, à la note et au panneau des liens | F6 (Shift+F6 : dans l’autre sens), en revenant là où vous étiez dans chacun |
 | Masquer le texte de la note pour lire, ou le réafficher | cliquer sur l’onglet entre le texte et l’aperçu |
 
 ## Fichiers et application
@@ -55,11 +56,13 @@
 
 | Action | Raccourci |
 |---|---|
-| Ajouter une idée enfant | Tab |
+| Ajouter une idée enfant | Tab ou Inser |
 | Ajouter une idée sœur | Entrée |
 | Renommer | F2 ou double-clic |
 | Supprimer | Suppr |
 | Déplacer la sélection | Touches fléchées |
+| Quitter la carte pour l’onglet suivant de la note | Ctrl+Tab (Ctrl+Shift+Tab : le précédent) |
+| Menu de l’idée sélectionnée (la relier à une note…) | Touche Menu, ou clic droit |
 | Zoom / panoramique | Molette / glisser |
 
 ## Révision et quiz

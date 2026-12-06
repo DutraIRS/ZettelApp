@@ -140,8 +140,8 @@ doit être activée dans *Paramètres ▸ Avancé* :
 
 ## 13. Interroger vos notes (facultatif)
 
-1. Dans *Outils ▸ Options ▸ Assistant IA*, choisissez un fournisseur (Anthropic, OpenAI ou Z.ai), collez votre clé d’API et cliquez sur
-   **Tester la connexion**.
+1. Dans *Outils ▸ Options ▸ Assistant IA*, choisissez un fournisseur (Anthropic, OpenAI ou Z.ai) et collez votre clé
+   d’API, ou choisissez **Ollama (local)** pour un modèle sur votre ordinateur. Cliquez sur **Tester la connexion**.
 2. Ouvrez **Demander** (**Ctrl+5**) et posez la question : *Comment l’espacement et la récupération en mémoire agissent-ils ensemble ?*
 
 **Vous devriez voir** une réponse citant vos notes sous forme de liens, ainsi que la liste exacte des **sources envoyées**. Seules ces

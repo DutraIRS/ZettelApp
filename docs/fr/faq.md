@@ -22,7 +22,7 @@ Il permet aux assistants d’IA tels que Claude Desktop ou Claude Code d’utili
 
 ### Puis-je utiliser un modèle sur mon ordinateur ?
 
-Oui. Dans *Outils ▸ Options ▸ Assistant IA*, choisissez **OpenAI** et définissez **Point d’accès** sur votre serveur local, par exemple `http://localhost:11434/v1` (Ollama) ou `http://localhost:1234/v1` (LM Studio). Aucune clé d’API n’est nécessaire pour `localhost`. Consultez [Utiliser votre propre LLM](ai-assistant.md#utiliser-votre-propre-llm).
+Oui. Installez [Ollama](https://ollama.com) et un modèle, puis dans *Outils ▸ Options ▸ Assistant IA* choisissez **Ollama (local)** : aucune clé d’API n’est nécessaire, et la liste des modèles affiche ceux que vous avez installés. Pour un autre serveur local, comme LM Studio, choisissez **OpenAI** et définissez **Point d’accès** sur son adresse, par exemple `http://localhost:1234/v1`. Consultez [Utiliser votre propre LLM](ai-assistant.md#utiliser-votre-propre-llm).
 
 ### Où sont mes notes ?
 
@@ -30,11 +30,11 @@ Dans votre dossier de coffre, par défaut **Documents\ZettelApp** : une base de 
 
 ### Puis-je utiliser OneDrive, Dropbox ou Google Drive ?
 
-Oui. Placez le coffre dans un dossier synchronisé (*Fichier ▸ Nouveau coffre…*). Fermez ZettelApp sur un ordinateur avant d’ouvrir le même coffre sur un autre, car deux ordinateurs qui écrivent simultanément risquent de créer des conflits.
+Oui. Pour utiliser les mêmes notes sur plusieurs ordinateurs, donnez à chacun sa propre copie du coffre et synchronisez-les via le dossier synchronisé avec *Outils ▸ Synchroniser avec un dossier synchronisé…* : consultez [Synchroniser entre appareils](export-import.md#synchroniser-entre-appareils). Vous pouvez aussi placer le coffre lui-même dans un dossier synchronisé (*Fichier ▸ Nouveau coffre…*), à condition de fermer ZettelApp sur un ordinateur avant d’ouvrir le coffre sur un autre : deux ordinateurs qui écrivent simultanément dans la même base de données risquent de créer des conflits.
 
 ### Comment transférer mes données sur un autre ordinateur ?
 
-Copiez le dossier du coffre, ou utilisez *Fichier ▸ Exporter…* ▸ **Archive ZettelApp**, puis importez l’archive sur l’autre ordinateur.
+Copiez le dossier du coffre, ou utilisez *Fichier ▸ Exporter…* ▸ **Archive ZettelApp**, puis importez l’archive sur l’autre ordinateur. Pour continuer à travailler sur les deux, copiez le dossier et [synchronisez-les](export-import.md#synchroniser-entre-appareils) : une archive importée devient un coffre distinct.
 
 ### Puis-je utiliser mon coffre Obsidian ?
 
