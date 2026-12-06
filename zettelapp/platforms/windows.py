@@ -6,7 +6,8 @@
 - preferences are stored by QSettings in the registry (HKCU\\Software);
 - zettelapp:// links are registered for the user under HKCU (no admin rights), unless the
   Microsoft Store package's manifest registers them;
-- alarms are toasts, whose click opens the note through its zettelapp:// link.
+- alarms are toasts, whose click opens the note through its zettelapp:// link;
+- API keys are generic credentials in Windows Credential Manager (windows_credentials.py).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from zettelapp import APP_NAME, APP_USER_MODEL_ID, URL_SCHEME
-from zettelapp.platforms import Alarm, Platform
+from zettelapp.platforms import Alarm, Platform, SecretStore
 
 PROTOCOL_KEY = rf"Software\Classes\{URL_SCHEME}"
 # Lets Windows show toasts for an app without a Start menu shortcut (the portable copy).
@@ -119,6 +120,13 @@ class Windows(Platform):
         self, on_click: Callable[[str], None], parent: object | None = None
     ) -> Toasts:
         return Toasts()
+
+    # --- secrets --------------------------------------------------------------------------
+
+    def secret_store(self) -> SecretStore:
+        from zettelapp.platforms.windows_credentials import CredentialManager
+
+        return CredentialManager()
 
 
 def is_packaged() -> bool:

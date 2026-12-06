@@ -16,7 +16,8 @@ file manager, else through the org.freedesktop.FileManager1 D-Bus service, which
 manager may own (a plain folder opens otherwise).
 
 Alarms go to the desktop's notification service (org.freedesktop.Notifications, see
-zettelapp.ui.notifications), which every desktop has, unlike a tray (GNOME has none).
+zettelapp.ui.notifications), which every desktop has, unlike a tray (GNOME has none). API keys go
+to the Secret Service through libsecret (linux_secrets.py).
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from zettelapp import APP_NAME, URL_SCHEME
-from zettelapp.platforms import AlarmNotifier, Platform
+from zettelapp.platforms import AlarmNotifier, Platform, SecretStore
 
 DESKTOP_FILE_CONTENT = """[Desktop Entry]
 Type=Application
@@ -108,6 +109,13 @@ class Linux(Platform):
         from zettelapp.ui.notifications import DesktopNotifier
 
         return DesktopNotifier(on_click, parent)
+
+    # --- secrets --------------------------------------------------------------------------
+
+    def secret_store(self) -> SecretStore:
+        from zettelapp.platforms.linux_secrets import SecretService
+
+        return SecretService()
 
 
 def _dolphin_select(target: Path) -> bool:

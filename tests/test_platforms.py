@@ -73,3 +73,58 @@ def test_windows_finds_the_documents_known_folder(monkeypatch) -> None:
     known = _known_folder_documents()  # through SHGetKnownFolderPath, wherever it was moved
     assert known is not None and known.is_absolute()
     assert paths.documents_dir() == known
+
+
+class _Store:
+    """A secret store in a dict, with a short length limit."""
+
+    def __init__(self) -> None:
+        self.items: dict[str, str] = {}
+
+    def available(self) -> bool:
+        return True
+
+    def too_long(self, value: str) -> bool:
+        return len(value) > 3
+
+    def set(self, target: str, value: str) -> None:
+        self.items[target] = value
+
+    def get(self, target: str) -> str | None:
+        return self.items.get(target)
+
+    def delete(self, target: str) -> None:
+        self.items.pop(target, None)
+
+    def delete_all(self, prefix: str) -> int:
+        doomed = [target for target in self.items if target.startswith(prefix)]
+        for target in doomed:
+            del self.items[target]
+        return len(doomed)
+
+
+def test_secrets_go_to_the_platforms_store(monkeypatch):
+    from zettelapp.core import secrets
+
+    store = _Store()
+    monkeypatch.setattr(platforms, "_current", platforms.Platform())
+    monkeypatch.setattr(platforms.current(), "secret_store", lambda: store)
+    assert secrets.secrets_available()
+    secrets.set_secret("llm/x", "abc")
+    assert store.items == {"ZettelApp/llm/x": "abc"}
+    assert secrets.get_secret("llm/x") == "abc"
+    with pytest.raises(ValueError):
+        secrets.set_secret("llm/x", "abcd")  # the store's own limit
+    assert secrets.delete_all() == 1 and store.items == {}
+
+
+def test_secrets_stay_in_memory_where_the_platform_has_no_store(monkeypatch):
+    from zettelapp.core import secrets
+
+    monkeypatch.setattr(platforms, "_current", platforms.Platform())
+    assert platforms.current().secret_store() is None
+    assert not secrets.secrets_available()
+    secrets.set_secret("llm/y", "k")
+    assert secrets.get_secret("llm/y") == "k"
+    assert secrets.delete_all() == 1
+    assert secrets.get_secret("llm/y") is None

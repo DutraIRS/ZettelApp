@@ -202,14 +202,15 @@ def test_every_libsecret_call_declares_its_argument_types():
     the schema lay above 4 GB (allocated by a thread, or by a PIE Python)."""
     import re
 
-    from zettelapp.core import secrets
+    from zettelapp.platforms import linux_secrets
 
-    if secrets._lib is None:
+    if linux_secrets._lib is None:
         pytest.skip("libsecret is not installed")
-    called = set(re.findall(r"_lib\.(\w+)\(", Path(secrets.__file__).read_text(encoding="utf-8")))
+    source = Path(linux_secrets.__file__).read_text(encoding="utf-8")
+    called = set(re.findall(r"_lib\.(\w+)\(", source))
     assert "secret_password_clear_sync" in called
     for name in sorted(called):
-        assert getattr(secrets._lib, name).argtypes is not None, name
+        assert getattr(linux_secrets._lib, name).argtypes is not None, name
 
 
 @_linux

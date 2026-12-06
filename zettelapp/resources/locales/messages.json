@@ -1820,38 +1820,38 @@
  "Could not read from the system keyring.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:344",
-   "zettelapp/core/secrets.py:421"
+   "zettelapp/platforms/linux_secrets.py:216",
+   "zettelapp/platforms/linux_secrets.py:257"
   ]
  },
  "Could not read from Windows Credential Manager.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:319"
+   "zettelapp/platforms/windows_credentials.py:97"
   ]
  },
  "Could not remove from the system keyring.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:377"
+   "zettelapp/platforms/linux_secrets.py:238"
   ]
  },
  "Could not remove from Windows Credential Manager.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:361"
+   "zettelapp/platforms/windows_credentials.py:112"
   ]
  },
  "Could not save to the system keyring.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:306"
+   "zettelapp/platforms/linux_secrets.py:198"
   ]
  },
  "Could not save to Windows Credential Manager.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:284"
+   "zettelapp/platforms/windows_credentials.py:86"
   ]
  },
  "Could not switch MCP on.": {
@@ -1863,7 +1863,7 @@
  "Could not talk to the system keyring.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:210"
+   "zettelapp/platforms/linux_secrets.py:140"
   ]
  },
  "Could not update the configuration: {error}": {
@@ -3435,7 +3435,7 @@
  "Invalid secret name.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:249"
+   "zettelapp/core/secrets.py:41"
   ]
  },
  "It learns from every answer you give.": {
@@ -7153,14 +7153,13 @@
  "The secret is empty.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:256"
+   "zettelapp/core/secrets.py:48"
   ]
  },
  "The secret is too long.": {
   "plural": null,
   "where": [
-   "zettelapp/core/secrets.py:260",
-   "zettelapp/core/secrets.py:262"
+   "zettelapp/core/secrets.py:51"
   ]
  },
  "The selected change": {

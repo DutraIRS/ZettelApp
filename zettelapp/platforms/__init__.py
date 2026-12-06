@@ -45,6 +45,27 @@ class AlarmNotifier(Protocol):
         ...
 
 
+class SecretStore(Protocol):
+    """A system's store for API keys. Each secret's name arrives checked and prefixed
+    ("ZettelApp/<name>", see core.secrets)."""
+
+    def available(self) -> bool:
+        """Whether secrets persist there securely (a keyring answers, say)."""
+        ...
+
+    def too_long(self, value: str) -> bool: ...
+
+    def set(self, target: str, value: str) -> None: ...
+
+    def get(self, target: str) -> str | None: ...
+
+    def delete(self, target: str) -> None: ...
+
+    def delete_all(self, prefix: str) -> int:
+        """Remove every secret whose name starts with *prefix*; how many there were."""
+        ...
+
+
 class Platform:
     """The services that differ between systems, as an unknown Unix provides them."""
 
@@ -139,6 +160,13 @@ class Platform:
     ) -> AlarmNotifier | None:
         """What shows alarms as the system's own notifications, whose click opens the note
         (*on_click* gets its id); None where the tray icon's balloon is all there is."""
+        return None
+
+    # --- secrets --------------------------------------------------------------------------
+
+    def secret_store(self) -> SecretStore | None:
+        """The system's store for API keys; None where there is none, and they live in memory
+        for the session (core.secrets)."""
         return None
 
 

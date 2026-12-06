@@ -61,9 +61,7 @@ def test_paths_android_overrides(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 
 
 def test_secrets_android_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(secrets, "IS_ANDROID", True)
-    monkeypatch.setattr(secrets, "IS_WINDOWS", False)
-    monkeypatch.setattr(secrets, "IS_LINUX", False)
+    monkeypatch.setattr(platforms, "_current", Android())
 
     # secrets_available should be False, storing in memory securely
     assert not secrets.secrets_available()

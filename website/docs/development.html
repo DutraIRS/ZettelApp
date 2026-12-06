@@ -158,14 +158,15 @@ and the tag ontology). Older vaults are upgraded automatically when opened.</p>
     quiz.py        SM-2 scheduling and quiz generation
     zotero.py      Zotero local API client
     llm.py         AI providers (registry + adapters) and retrieval
-    secrets.py     keyrings: Windows Credential Manager, the Linux Secret Service (libsecret)
+    secrets.py     API keys in the system's keyring (see platforms/), else in memory
     security.py    validation of URLs, file names, images, archives
   ui/              PySide6 widgets: main window, editor, graph views, pages, dialogs, theme
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
   platforms/       what differs between systems, behind one interface (where files go,
                    showing one in the file manager, zettelapp:// links, alarm
-                   notifications): windows.py, linux.py, android.py
+                   notifications, the keyring): windows.py (and windows_credentials.py),
+                   linux.py (and linux_secrets.py), android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
