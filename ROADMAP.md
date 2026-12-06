@@ -25,21 +25,6 @@ getting in touch on [GitHub](https://github.com/DutraIRS/ZettelApp).
 
   Then rebuild `website/` (`tools/build_site.py`) and commit it.
 
-## Accessibility: Narrator, Orca, low vision
-
-Blind and low-vision people should be able to use all of ZettelApp. An audit of every page and
-dialog (offscreen, through Qt's accessibility interfaces) found what a screen reader couldn't
-name, what the keyboard can't reach and what low vision can't see. Names, reading order, roles and
-the keyboard (a focus ring, F6 between the panes, a way out of the mind map) are fixed, and a
-high-contrast theme shipped (see the changelog). Qt hands the same interfaces to Narrator (UI
-Automation) and Orca (AT-SPI), so one fix serves both.
-
-- [ ] **Narrator by ear**: the UI Automation tree is right on Windows itself (roles, names, the
-  note rows' details), and Qt passes each control's tooltip or accessible description as its
-  *FullDescription* (*HelpText* is Qt's What's This, unused). Left for a person with Narrator on:
-  whether it reads a description that repeats the name twice (*Heading, button, Heading*: most
-  toolbar buttons have a tooltip equal to their name), and how it reads the note rows' details.
-
 ## Android
 
 **In progress** (`android/`): a native Kotlin/Compose app runs ZettelApp's Python core on the
