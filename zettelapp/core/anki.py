@@ -268,46 +268,12 @@ class AnkiConnect:
         report = SyncReport()
         self.invoke("createDeck", deck=deck_name)
         self.ensure_models()
-        known = [p.card.anki_note_id for p in payloads if p.card.anki_note_id]
-        alive = set()
-        if known:
-            for info in self.invoke("notesInfo", notes=known):
-                if isinstance(info, dict) and info.get("noteId"):
-                    alive.add(int(info["noteId"]))
+        alive = self._alive_notes([p.card.anki_note_id for p in payloads if p.card.anki_note_id])
         stored_media: set[str] = set()
         for n, p in enumerate(payloads, 1):
             try:
-                for name in p.media:
-                    path = asset_path(name)
-                    if path is not None and name not in stored_media:
-                        self.invoke(
-                            "storeMediaFile",
-                            filename=name,
-                            data=base64.b64encode(path.read_bytes()).decode("ascii"),
-                        )
-                        stored_media.add(name)
-                anki_id = p.card.anki_note_id
-                if anki_id is None or anki_id not in alive:
-                    found = self.invoke("findNotes", query=f"CardKey:{p.fields['CardKey']}")
-                    anki_id = int(found[0]) if found else None
-                if anki_id is not None:
-                    self.invoke("updateNoteFields", note={"id": anki_id, "fields": p.fields})
-                    self.invoke("addTags", notes=[anki_id], tags=" ".join(p.tags))
-                    report.updated += 1
-                else:
-                    anki_id = int(
-                        self.invoke(
-                            "addNote",
-                            note={
-                                "deckName": deck_name,
-                                "modelName": p.model,
-                                "fields": p.fields,
-                                "tags": p.tags,
-                                "options": {"allowDuplicate": False, "duplicateScope": "deck"},
-                            },
-                        )
-                    )
-                    report.added += 1
+                self._store_media(p.media, asset_path, stored_media)
+                anki_id = self._push_note(p, deck_name, alive, report)
                 if anki_id != p.card.anki_note_id:
                     assert p.card.id is not None  # payloads come from stored cards
                     remember_id(p.card.id, anki_id)
@@ -318,3 +284,52 @@ class AnkiConnect:
             if progress:
                 progress(n, len(payloads))
         return report
+
+    def _alive_notes(self, known: list[int]) -> set[int]:
+        """Which of the Anki notes the cards remember are still in Anki."""
+        alive = set()
+        if known:
+            for info in self.invoke("notesInfo", notes=known):
+                if isinstance(info, dict) and info.get("noteId"):
+                    alive.add(int(info["noteId"]))
+        return alive
+
+    def _store_media(
+        self, media: list[str], asset_path: Callable[[str], Path | None], stored: set[str]
+    ) -> None:
+        """Send Anki the pictures a card shows, each once per sync."""
+        for name in media:
+            path = asset_path(name)
+            if path is not None and name not in stored:
+                self.invoke(
+                    "storeMediaFile",
+                    filename=name,
+                    data=base64.b64encode(path.read_bytes()).decode("ascii"),
+                )
+                stored.add(name)
+
+    def _push_note(self, p: CardPayload, deck_name: str, alive: set[int], report: SyncReport):
+        """Update the card's Anki note, found by id or by its key, or add one; its id."""
+        anki_id = p.card.anki_note_id
+        if anki_id is None or anki_id not in alive:
+            found = self.invoke("findNotes", query=f"CardKey:{p.fields['CardKey']}")
+            anki_id = int(found[0]) if found else None
+        if anki_id is not None:
+            self.invoke("updateNoteFields", note={"id": anki_id, "fields": p.fields})
+            self.invoke("addTags", notes=[anki_id], tags=" ".join(p.tags))
+            report.updated += 1
+        else:
+            anki_id = int(
+                self.invoke(
+                    "addNote",
+                    note={
+                        "deckName": deck_name,
+                        "modelName": p.model,
+                        "fields": p.fields,
+                        "tags": p.tags,
+                        "options": {"allowDuplicate": False, "duplicateScope": "deck"},
+                    },
+                )
+            )
+            report.added += 1
+        return anki_id
