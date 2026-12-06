@@ -100,6 +100,24 @@ In the synced folder, ZettelApp writes to a hidden `.zettelapp-sync` folder, one
 vault. Each device writes only its own log, so the sync service never has two devices editing the same
 file.
 
+### Sync over Wi-Fi
+
+*Tools ▸ Sync over Wi-Fi…* moves the same logs without any folder: the devices on one local network
+deliver them to each other. A vault whose Wi-Fi sync is on announces itself on the network under a
+hash of its vault id (the network learns no names) and finds the devices announcing the same hash.
+
+Pairing happens once for each pair of devices: with the dialog open on both, one shows a nine-digit
+code and the other types it. The code never travels; it stretches into a key both devices keep, and
+from then on they talk only over an encrypted connection that requires that key — an unpaired device
+is answered with nothing. *Forget* ends a pairing.
+
+A round runs when the vault opens, again shortly after each edit, and from *Tools ▸ Sync Now over
+Wi-Fi*: each side says how far it has read the other's logs and receives only what it lacks, then the
+same merge as the synced folder's applies it. Devices relay: a note can reach the third device
+through the second. The same *When a note changed on two devices* rule decides the winner, and the
+same things travel and don't. Both ways at once are fine: if the vault folder itself sits in a synced
+folder, the folder sync and the Wi-Fi sync move the same logs.
+
 ### When a note changed on two devices
 
 The later edit of a note wins, on every device. If the edit that lost was made on this computer, it

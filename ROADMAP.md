@@ -78,16 +78,19 @@ synced folder shipped (*Tools ▸ Sync with a Synced Folder…*): each device ap
 its own log, stamped with a hybrid logical clock, and the greatest stamp per note wins, so every
 device converges on the same notes. Wi-Fi sync is a second way to move the same logs.
 
-- [ ] **Discovery**: an open vault announces itself on the local network over mDNS/DNS-SD, under
+- [x] ~~**Discovery**: an open vault announces itself on the local network over mDNS/DNS-SD, under
   a hash of its vault id (the network learns no names), and finds the devices announcing the same
-  vault.
-- [ ] **Pairing**: once per pair of devices, a short code shown on one and typed on the other;
-  each then keeps the other's key, and only paired devices are answered.
-- [ ] **Exchange**: over an encrypted local connection, each side says how far it has read every
+  vault.~~
+- [x] ~~**Pairing**: once per pair of devices, a short code shown on one and typed on the other;
+  each then keeps the other's key, and only paired devices are answered.~~
+- [x] ~~**Exchange**: over an encrypted local connection, each side says how far it has read every
   device's log (a version vector) and receives only the entries it lacks. The merge is the
-  folder sync's own, so both ways can be used together.
-- [ ] **When**: a round when the vault opens, shortly after each edit and from *Sync now*; the
-  status bar shows the devices in reach.
+  folder sync's own, so both ways can be used together.~~
+- [x] ~~**When**: a round when the vault opens, shortly after each edit and from *Sync now*; the
+  status bar shows the devices in reach.~~
+
+  (all four shipped — *Tools ▸ Sync over Wi-Fi…* and *Sync Now over Wi-Fi*; TLS-PSK needs Python
+  3.13+ on the machine, and the section's translations follow the *Translations* item)
 
 ## Android
 

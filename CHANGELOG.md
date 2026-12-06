@@ -8,6 +8,16 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Added
 
+- **Sync over Wi-Fi** (*Tools ▸ Sync over Wi-Fi…* and *Sync Now over Wi-Fi*): the devices on one
+  local network move the sync logs to each other, no synced folder needed. The vault announces
+  itself under a hash of its id (the network learns no names); devices pair once through a
+  nine-digit code shown on one and typed on the other — the code never travels, it becomes the key
+  both keep, and only paired devices are answered over the encrypted connection. A round runs when
+  the vault opens, shortly after each edit and from *Sync now*: each side says how far it has read
+  every log and receives only what it lacks, then the folder sync's own merge applies. Devices
+  relay, so a note reaches the third device through the second, and both ways (folder and Wi-Fi)
+  work together. TLS-PSK needs Python 3.13+; the 20 new strings are translated in all ten
+  languages.
 - **What appears without taking focus is announced**: messages in the info bar, the update notice
   and the teaching tips, the mind-map idea you pick, and the review answer when it is revealed go
   through `QAccessibleAnnouncementEvent` (Qt 6.8+), so the screen reader speaks them. Errors

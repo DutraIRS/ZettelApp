@@ -143,6 +143,20 @@ sync on the computer you worked on, let the folder catch up, then sync on the ne
 <p>In the synced folder, ZettelApp writes to a hidden <code>.zettelapp-sync</code> folder, one log per device and
 vault. Each device writes only its own log, so the sync service never has two devices editing the same
 file.</p>
+<h3 id="sync-over-wi-fi">Sync over Wi-Fi</h3>
+<p><em>Tools ▸ Sync over Wi-Fi…</em> moves the same logs without any folder: the devices on one local network
+deliver them to each other. A vault whose Wi-Fi sync is on announces itself on the network under a
+hash of its vault id (the network learns no names) and finds the devices announcing the same hash.</p>
+<p>Pairing happens once for each pair of devices: with the dialog open on both, one shows a nine-digit
+code and the other types it. The code never travels; it stretches into a key both devices keep, and
+from then on they talk only over an encrypted connection that requires that key — an unpaired device
+is answered with nothing. <em>Forget</em> ends a pairing.</p>
+<p>A round runs when the vault opens, again shortly after each edit, and from <em>Tools ▸ Sync Now over
+Wi-Fi</em>: each side says how far it has read the other's logs and receives only what it lacks, then the
+same merge as the synced folder's applies it. Devices relay: a note can reach the third device
+through the second. The same <em>When a note changed on two devices</em> rule decides the winner, and the
+same things travel and don't. Both ways at once are fine: if the vault folder itself sits in a synced
+folder, the folder sync and the Wi-Fi sync move the same logs.</p>
 <h3 id="when-a-note-changed-on-two-devices">When a note changed on two devices</h3>
 <p>The later edit of a note wins, on every device. If the edit that lost was made on this computer, it
 isn't thrown away: it waits on the <strong>Activity</strong> page (Ctrl+6), under <em>Conflicts</em>, with a comparison
