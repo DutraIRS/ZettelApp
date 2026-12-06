@@ -339,7 +339,7 @@ def test_a_new_vault_never_uses_the_previous_ones_semantic_scores(window, tmp_pa
 
 def test_notes_changing_schedule_indexing_only_when_semantic_search_is_on(window, monkeypatch):
     from zettelapp import settings
-    from zettelapp.ui import main_window
+    from zettelapp.ui.window import semantic as semantic_part
 
     synced = []
     monkeypatch.setattr(window.semantic, "sync", synced.append)
@@ -348,7 +348,7 @@ def test_notes_changing_schedule_indexing_only_when_semantic_search_is_on(window
     window._sync_semantic_index()
     assert synced == []  # off by default: nothing runs, nothing loads
 
-    monkeypatch.setattr(main_window, "model_installed", lambda _root: True)
+    monkeypatch.setattr(semantic_part, "model_installed", lambda _root: True)
     settings.put(settings.SEARCH_SEMANTIC_ENABLED, True)
     window._sync_semantic_index()
     assert synced == [window.vault.folder]
@@ -779,7 +779,7 @@ def test_update_notice_is_quiet_and_shown_once_per_version(window, monkeypatch):
     window.update_notice._silence()  # "Don't check for updates"
     assert settings.get(settings.UPDATE_CHECK) is False
     calls = []
-    monkeypatch.setattr("zettelapp.ui.main_window.run_task", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr("zettelapp.ui.window.updates.run_task", lambda *a, **k: calls.append(a))
     window.check_for_updates()
     assert calls == []  # silenced for good
 
@@ -826,7 +826,7 @@ def test_the_installer_option_downloads_the_model_then_turns_semantic_search_on(
     window, monkeypatch
 ):
     from zettelapp import settings
-    from zettelapp.ui import main_window
+    from zettelapp.ui.window import semantic as semantic_part
 
     started = []
     monkeypatch.setattr(window.semantic, "download", lambda: started.append(True))
@@ -840,7 +840,7 @@ def test_the_installer_option_downloads_the_model_then_turns_semantic_search_on(
     window._semantic_downloaded("network down")
     assert settings.get(settings.SEARCH_SEMANTIC_SET_UP)  # tried again next time
 
-    monkeypatch.setattr(main_window, "model_installed", lambda _root: True)
+    monkeypatch.setattr(semantic_part, "model_installed", lambda _root: True)
     window._semantic_downloaded("")
     assert settings.get(settings.SEARCH_SEMANTIC_ENABLED)
     assert not settings.get(settings.SEARCH_SEMANTIC_SET_UP)

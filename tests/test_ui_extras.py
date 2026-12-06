@@ -378,7 +378,7 @@ def test_file_dialogs_open_the_last_folder_or_documents_never_the_working_folder
 def test_every_menu_item_has_its_own_access_key(window):
     from PySide6.QtGui import QAction
 
-    from zettelapp.ui.main_window import _access_key, unique_access_keys
+    from zettelapp.ui.window.menus import _access_key, unique_access_keys
 
     actions = [QAction(t) for t in ("&Save", "&Search", "Cu&t", "&Trash", "Save &&&Quit")]
     unique_access_keys(actions)
@@ -424,7 +424,8 @@ def test_the_main_window_passes_theme_changes_on(window):
 def test_the_store_package_uses_its_mcp_alias_and_skips_the_update_check(window, monkeypatch):
     from zettelapp import platforms, settings
     from zettelapp.platforms.windows import Windows
-    from zettelapp.ui import main_window, settings_dialog
+    from zettelapp.ui import settings_dialog
+    from zettelapp.ui.window import updates
 
     assert platforms.current().packaged() is False  # tests never run from a package
     assert platforms.current().mcp_alias() is None
@@ -435,7 +436,7 @@ def test_the_store_package_uses_its_mcp_alias_and_skips_the_update_check(window,
         "WindowsApps/zettelapp-mcp.exe"
     )
     asked = []
-    monkeypatch.setattr(main_window, "run_task", lambda *a, **k: asked.append(a))
+    monkeypatch.setattr(updates, "run_task", lambda *a, **k: asked.append(a))
     settings.put(settings.UPDATE_CHECK, True)
     window.check_for_updates()
     assert asked == []  # the Store updates it

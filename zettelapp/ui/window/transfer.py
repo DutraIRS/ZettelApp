@@ -1,0 +1,155 @@
+"""The export scope, export and import."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+
+from zettelapp import platforms, settings
+from zettelapp.core.export import export as run_export
+from zettelapp.core.graph import subgraph
+from zettelapp.core.importer import import_path
+from zettelapp.core.security import UnsafeInputError
+from zettelapp.core.storage import Vault
+from zettelapp.i18n import _, n_
+from zettelapp.paths import documents_dir
+from zettelapp.ui.dialogs import ExportDialog
+from zettelapp.ui.widgets import run_dialog
+from zettelapp.ui.workers import run_task
+
+
+class TransferMixin:
+    """The export scope, export and import. A part of MainWindow."""
+
+    def resolve_scope(self, mode: str, depth: int, tag: str | None) -> set[str]:
+        if self.vault is None:
+            return set()
+        if mode == "subgraph" and self.current_note_id():
+            return subgraph([self.current_note_id()], self.vault.all_links(), depth)
+        if mode == "tag" and tag:
+            return self.vault.notes_with_tags([tag])
+        return {n.id for n in self.vault.all_notes()}
+
+    def export_dialog(
+        self, scope: str = "all", fmt: str | None = None, preset: set[str] | None = None
+    ) -> None:
+        if self.vault is None:
+            return
+        self.editor.flush()
+        resolve = (lambda *_unused: set(preset)) if preset else self.resolve_scope
+        dialog = ExportDialog(
+            self.vault,
+            self.current_note_id(),
+            resolve,
+            self,
+            initial_scope=scope if self.current_note_id() or scope != "subgraph" else "all",
+        )
+        if fmt:
+            for button in dialog.group.buttons():
+                if button.property("fmt") == fmt:
+                    button.setChecked(True)
+        if preset:
+            dialog.scope.setEnabled(False)
+        if not run_dialog(dialog):
+            return
+        dest = dialog.destination()
+        if dest is None:
+            return
+        ids, kind, folder = dialog.note_ids(), dialog.fmt(), self.vault.folder
+        deck = settings.get(settings.ANKI_DECK)
+        self.statusBar().showMessage(_("Exporting…"))
+
+        def work():
+            reader = Vault.open(folder, readonly=True)  # own connection for this thread
+            try:
+                return run_export(reader, kind, ids, dest, deck_name=deck)
+            finally:
+                reader.close()
+
+        def done(result) -> None:
+            items = [
+                n_("{n} note", "{n} notes", result.notes).format(n=result.notes),
+                n_("{n} link", "{n} links", result.links).format(n=result.links),
+            ]
+            if result.cards:
+                items.append(
+                    n_("{n} flashcard", "{n} flashcards", result.cards).format(n=result.cards)
+                )
+            self.notify_file(result.path, _("Exported {items}").format(items=", ".join(items)))
+
+        run_task(
+            work,
+            on_done=done,
+            on_error=lambda msg: QMessageBox.warning(self, _("Export failed"), msg),
+        )
+
+    def import_dialog(self) -> None:
+        path, _unused = QFileDialog.getOpenFileName(
+            self,
+            _("Import"),
+            str(documents_dir()),
+            _(
+                "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;"
+                "JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)"
+            ),
+        )
+        if path:
+            self._import(path)
+
+    def import_folder_dialog(self) -> None:
+        folder = QFileDialog.getExistingDirectory(
+            self, _("Import a folder of Markdown files"), str(documents_dir())
+        )
+        if folder:
+            self._import(folder)
+
+    def _import(self, path: str) -> None:
+        if self.vault is None:
+            return
+        self.editor.flush()
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            result = import_path(self.vault, path)
+        except (UnsafeInputError, ValueError, OSError) as exc:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, _("Import failed"), str(exc))
+            return
+        QApplication.restoreOverrideCursor()
+        self.list.refresh()
+        self.list.refresh_tags()
+        self._update_counts()
+        self.suggestions.invalidate()
+        self.graph.invalidate()
+        items = [
+            n_("{n} note", "{n} notes", result.notes).format(n=result.notes),
+            n_("{n} link", "{n} links", result.links).format(n=result.links),
+            n_("{n} flashcard", "{n} flashcards", result.cards).format(n=result.cards),
+            n_("{n} image", "{n} images", result.images).format(n=result.images),
+        ]
+        text = _("Imported {items}.").format(items=", ".join(items))
+        if result.skipped:
+            text += " " + n_(
+                "{n} unchanged note was skipped.",
+                "{n} unchanged notes were skipped.",
+                result.skipped,
+            ).format(n=result.skipped)
+        if result.warnings:
+            skipped = "\n• ".join(result.warnings[:15])
+            QMessageBox.information(
+                self,
+                _("Import finished"),
+                f"{text}\n\n" + _("Some items were skipped:") + f"\n• {skipped}",
+            )
+        else:
+            self.info.show_message(text, "success")
+
+    def notify_file(self, path, text: str) -> None:
+        self.statusBar().clearMessage()
+        self.info.show_message(
+            f"{text}: {Path(path).name}",
+            "success",
+            _("Show in folder"),
+            lambda: platforms.current().reveal(path),
+        )

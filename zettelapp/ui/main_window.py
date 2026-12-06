@@ -7,19 +7,17 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QEvent, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QAccessible, QAction, QActionGroup, QDesktopServices, QKeySequence
+from PySide6.QtCore import QByteArray, QEvent, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QAccessible, QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
     QFileDialog,
     QHBoxLayout,
     QMainWindow,
-    QMenuBar,
     QMessageBox,
     QScrollArea,
     QStackedWidget,
-    QSystemTrayIcon,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -27,20 +25,11 @@ from PySide6.QtWidgets import (
 
 from zettelapp import (
     APP_NAME,
-    DOCS_URL,
-    HOMEPAGE_URL,
-    ISSUES_URL,
-    RELEASES_URL,
-    SPONSOR_URL,
     platforms,
     settings,
 )
-from zettelapp.core.embeddings import model_installed
-from zettelapp.core.export import export as run_export
 from zettelapp.core.graph import subgraph
-from zettelapp.core.importer import import_path
 from zettelapp.core.security import (
-    UnsafeInputError,
     is_valid_note_id,
     local_file_path,
     safe_filename,
@@ -49,25 +38,18 @@ from zettelapp.core.starter import HUB as STARTER_HUB
 from zettelapp.core.starter import create_starter_notes
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.core.suggest import FEATURES, NoteData
-from zettelapp.core.textutil import strip_markdown
-from zettelapp.core.updates import available_update
-from zettelapp.i18n import N_, _, n_
-from zettelapp.mcp_switch import McpSwitch
+from zettelapp.i18n import _, n_
 from zettelapp.paths import (
     backups_dir,
     default_vault_dir,
     documents_dir,
     local_data_dir,
-    resource_path,
 )
 from zettelapp.ui import icons, theme, title_bar
 from zettelapp.ui.activity_page import ActivityPage
 from zettelapp.ui.ask_page import AskPage
 from zettelapp.ui.dialogs import (
-    AboutDialog,
-    ExportDialog,
     LinkPickerDialog,
-    ShortcutsDialog,
     TagOntologyDialog,
 )
 from zettelapp.ui.editor import NoteEditor
@@ -78,29 +60,25 @@ from zettelapp.ui.quest import Quest
 from zettelapp.ui.review_page import ReviewPage
 from zettelapp.ui.settings_dialog import OptionsDialog
 from zettelapp.ui.side_panel import SidePanel
-from zettelapp.ui.update_notice import UpdateNotice
 from zettelapp.ui.widgets import (
     InfoBar,
     Splitter,
-    ToggleSwitch,
     label,
     link_button,
     read_as,
     run_dialog,
 )
-from zettelapp.ui.wifi_sync import WifiSync, WifiSyncDialog
-from zettelapp.ui.workers import SemanticService, SuggestionService, run_task
+from zettelapp.ui.wifi_sync import WifiSync
+from zettelapp.ui.window import NAV
+from zettelapp.ui.window.alarms import AlarmsMixin
+from zettelapp.ui.window.mcp import McpSwitchMixin
+from zettelapp.ui.window.menus import MenusMixin
+from zettelapp.ui.window.semantic import SemanticMixin
+from zettelapp.ui.window.transfer import TransferMixin
+from zettelapp.ui.window.updates import UpdatesMixin
+from zettelapp.ui.workers import SemanticService, SuggestionService
 
 log = logging.getLogger(__name__)
-
-NAV = [
-    ("notes", N_("Notes")),
-    ("graph", N_("Graph")),
-    ("insights", N_("Insights")),
-    ("review", N_("Review")),
-    ("chat", N_("Ask")),
-    ("history", N_("Activity")),
-]
 
 
 class NavRail(QWidget):
@@ -150,48 +128,6 @@ class NavRail(QWidget):
         self.buttons[index].setChecked(True)
 
 
-def _access_key(text: str) -> tuple[int, str] | None:
-    """Where the access key (the letter after the first single &) is in *text*, and it."""
-    i = 0
-    while i < len(text) - 1:
-        if text[i] == "&":
-            if text[i + 1] == "&":
-                i += 2
-                continue
-            return i, text[i + 1].lower()
-        i += 1
-    return None
-
-
-def unique_access_keys(actions) -> None:
-    """Give each item of a menu its own access key: a letter used twice (in a translation, or
-    in a name put together in code) only cycles between the items on Windows, so the later
-    item takes the first letter of its text that no other item uses."""
-    used: set[str] = set()
-    for action in actions:
-        text = action.text()
-        found = _access_key(text)
-        if found is None:
-            continue
-        at, key = found
-        if key not in used:
-            used.add(key)
-            continue
-        plain = text[:at] + text[at + 1 :]
-        spot = next(
-            (
-                i
-                for i, ch in enumerate(plain)
-                if ch.isalnum() and ch.lower() not in used and plain[i - 1 : i] != "&"
-            ),
-            None,
-        )
-        if spot is None:
-            continue  # every letter is taken: leave it (pressing it cycles)
-        action.setText(plain[:spot] + "&" + plain[spot:])
-        used.add(plain[spot].lower())
-
-
 FIRST_SIZE = QSize(1440, 900)
 FRAME_ROOM = QSize(40, 60)  # left for the desktop's title bar and borders
 
@@ -213,7 +149,15 @@ def first_window_size(available: QSize, minimum: QSize) -> QSize:
     return FIRST_SIZE.boundedTo(available - FRAME_ROOM).expandedTo(minimum)
 
 
-class MainWindow(QMainWindow):
+class MainWindow(
+    MenusMixin,
+    AlarmsMixin,
+    TransferMixin,
+    SemanticMixin,
+    UpdatesMixin,
+    McpSwitchMixin,
+    QMainWindow,
+):
     desktopThemeChanged = Signal()  # the system's theme changed, its accent colour perhaps
 
     def __init__(self):
@@ -365,249 +309,6 @@ class MainWindow(QMainWindow):
         self.ask.configureRequested.connect(lambda: self.open_options("AI assistant"))
         self.ask.status.connect(lambda m: self.statusBar().showMessage(m, 8000))
 
-    def _action(
-        self, menu, text: str, slot, shortcut=None, glyph: str | None = None, tip: str = ""
-    ) -> QAction:
-        action = QAction(_(text), self)
-        if glyph:
-            action.setIcon(icons.icon(glyph))
-        if shortcut is not None:
-            action.setShortcut(QKeySequence(shortcut))
-        if tip:
-            action.setStatusTip(_(tip))
-        action.triggered.connect(slot)
-        menu.addAction(action)
-        return action
-
-    def _menu_bar(self) -> QMenuBar:
-        """The bar the menus go in: in the window's own title bar on Windows, else Qt's.
-
-        Once the title bar holds the menus, menuBar() must not be called: Qt would put a new,
-        empty menu bar in its place (use menuWidget())."""
-        if not title_bar.wanted():
-            return self.menuBar()
-        bar = title_bar.MenuBar()
-        self.title_bar = title_bar.TitleBar(self, bar)
-        self._frame = title_bar.WindowFrame(self, self.title_bar)
-        self.setMenuWidget(self.title_bar)
-        return bar
-
-    def _build_menus(self) -> None:
-        bar = self._menu_bar()
-        more = bar.findChild(QToolButton, "qt_menubar_ext_button")
-        if more is not None:  # the » that holds the menus a narrow window has no room for
-            more.setAccessibleName(_("More"))
-        f = bar.addMenu(_("&File"))
-        self._action(f, "&New Note", self.new_note, QKeySequence.StandardKey.New, "add")
-        self._action(f, "New &Vault…", self.new_vault_dialog, None, "folder")
-        self._action(
-            f, "&Open Vault…", self.open_vault_dialog, QKeySequence.StandardKey.Open, "open"
-        )
-        self.recent_menu = f.addMenu(_("Open &Recent"))
-        f.addSeparator()
-        self._action(
-            f,
-            "&Import…",
-            self.import_dialog,
-            None,
-            "import",
-            "Import a ZettelApp archive, JSON, Markdown files or an Evernote export",
-        )
-        self._action(
-            f,
-            "Import Markdown &Folder…",
-            self.import_folder_dialog,
-            None,
-            None,
-            "Import a folder of Markdown files, such as an Obsidian vault or a Notion export",
-        )
-        self._action(f, "&Export…", lambda: self.export_dialog("all"), "Ctrl+Shift+E", "export")
-        f.addSeparator()
-        self._action(f, "&Back Up Vault Now", self.backup_now, None, "save")
-        self._action(
-            f,
-            "Show Vault in File &Manager",
-            lambda: self.vault and platforms.current().reveal(self.vault.folder),
-        )
-        f.addSeparator()
-        self._action(f, "E&xit", self.close, "Alt+F4")
-
-        e = bar.addMenu(_("&Edit"))
-        for text, method, key in (
-            (N_("&Undo"), "undo", QKeySequence.StandardKey.Undo),
-            (N_("&Redo"), "redo", "Ctrl+Y"),
-            (None, None, None),
-            (N_("Cu&t"), "cut", QKeySequence.StandardKey.Cut),
-            (N_("&Copy"), "copy", QKeySequence.StandardKey.Copy),
-            (N_("&Paste"), "paste", QKeySequence.StandardKey.Paste),
-            (N_("Select &All"), "selectAll", QKeySequence.StandardKey.SelectAll),
-        ):
-            if text is None:
-                e.addSeparator()
-                continue
-            action = self._action(
-                e, text, lambda _unused=False, m=method: self._edit_command(m), key
-            )
-            action.setShortcutContext(
-                Qt.ShortcutContext.WidgetShortcut
-            )  # let editors handle the keys
-        e.addSeparator()
-        self._action(e, "&Find Notes", self._focus_search, QKeySequence.StandardKey.Find, "search")
-        self._action(
-            e,
-            "Find and R&eplace in Note",
-            lambda: self.editor.show_find(replace=True) if self.current_note_id() else None,
-            "Ctrl+H",
-            "sync",
-        )
-        e.addSeparator()
-        self._action(e, "&Duplicate Note", self.duplicate_current, "Ctrl+D", "copy")
-        self._action(e, "Note &History…", self.show_note_history, None, "history")
-        self._action(e, "&Move Note to Trash", self.trash_current, "Ctrl+Delete", "delete")
-
-        v = bar.addMenu(_("&View"))
-        for i, (glyph, text) in enumerate(NAV):
-            self._action(
-                v,
-                f"&{_(text)}",
-                lambda _unused=False, n=i: self.choose_page(n),
-                f"Ctrl+{i + 1}",
-                glyph,
-            )
-        v.addSeparator()
-        self._action(v, "Toggle &Preview", self.editor.cycle_view_mode, "Ctrl+E", "view")
-        self._action(v, "&Full Screen", self._toggle_full_screen, "F11", "fit")
-        self.fold_actions = {}
-        for key, text, shortcut in (
-            ("list", N_("Note &List"), "Ctrl+Shift+L"),
-            ("links", N_("Lin&ks Panel"), "Ctrl+Shift+K"),
-        ):
-            action = self._action(
-                v, text, lambda checked, k=key: self.toggle_panel(k, checked), shortcut
-            )
-            action.setCheckable(True)
-            action.setChecked(self.folds[key][0].shown())
-            self.fold_actions[key] = action
-        theme_menu = v.addMenu(_("&Theme"))
-        group = QActionGroup(self)
-        for text, key in (
-            (N_("Use &System Setting"), "system"),
-            (N_("&Light"), "light"),
-            (N_("&Dark"), "dark"),
-            (N_("&Black (OLED)"), "black"),
-        ):
-            action = QAction(_(text), self, checkable=True)
-            action.setChecked(settings.get(settings.THEME) == key)
-            action.triggered.connect(lambda _unused=False, k=key: self._set_theme(k))
-            group.addAction(action)
-            theme_menu.addAction(action)
-
-        i = bar.addMenu(_("&Insert"))
-        self._action(i, "&Link to Note…", self.link_note_inline, "Ctrl+K", "relationship")
-        self._action(i, "&Web Link…", self.editor.insert_web_link, None, "globe")
-        self._action(i, "Link to a Fil&e…", self.editor.insert_file_link, None, "folder")
-        self._action(i, "&Image…", self.editor.insert_image, "Ctrl+Shift+I", "image")
-        self._action(i, "&Zotero Reference…", self.zotero_reference, None, "library")
-        self._action(i, "&Mind Map", self.editor.show_mindmap, None, "mindmap")
-        self._action(i, "&Flashcard…", self.editor.add_card, "Ctrl+Shift+F", "cards")
-        self._action(
-            i, "Chec&klist", lambda: self.editor.body.prefix_lines("- [ ] "), None, "checklist"
-        )
-        self._action(i, "F&ormula…", self.editor.insert_formula, None, "formula")
-        self._action(i, "&Alarm…", self.editor.set_alarm, None, "alarm")
-
-        t = bar.addMenu(_("&Tools"))
-        self._action(
-            t, "Start &Review", lambda: (self.show_page(3), self.review.start_due()), None, "review"
-        )
-        self._action(t, "&Quiz on This Note's Neighbourhood", self.quiz_current, None)
-        self._action(t, "Ask &About This Note…", self.ask_about_current, None, "chat")
-        self._action(
-            t, "&Sync with Anki", lambda: (self.show_page(3), self.review.sync_anki()), None, "sync"
-        )
-        self._action(t, "Sync with a Synced &Folder…", self.sync_folder_dialog, None, "sync")
-        self._action(
-            t,
-            "Sync over &Wi-Fi…",
-            lambda: run_dialog(WifiSyncDialog(self, self.wifi)),
-            None,
-            "sync",
-        )
-        self._action(t, "Sync &Now over Wi-Fi", self.wifi.round, None, "sync")
-        self._action(t, "&Tag Ontology…", self.open_tag_ontology, None, "tag")
-        t.addSeparator()
-        self._action(t, "&Options…", lambda: self.open_options(), "Ctrl+,", "settings")
-
-        h = bar.addMenu(_("&Help"))
-        self._action(
-            h,
-            "&Documentation",
-            lambda: QDesktopServices.openUrl(QUrl(DOCS_URL)),
-            QKeySequence.StandardKey.HelpContents,
-            "help",
-        )
-        self._action(h, "&Keyboard Shortcuts", lambda: run_dialog(ShortcutsDialog(self)), None)
-        h.addSeparator()
-        self.quest.add_menu_actions(h)
-        h.addSeparator()
-        self._action(
-            h,
-            "ZettelApp &Website",
-            lambda: QDesktopServices.openUrl(QUrl(HOMEPAGE_URL)),
-            None,
-            "globe",
-        )
-        self._action(
-            h,
-            "Check for &Updates",
-            lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL)),
-            None,
-            "sync",
-        )
-        self._action(
-            h, "Report an &Issue", lambda: QDesktopServices.openUrl(QUrl(ISSUES_URL)), None
-        )
-        self._action(
-            h,
-            "D&onate (Ko-fi)…",
-            self.donate,
-            None,
-            "heart",
-            "ZettelApp is free; donations help the roadmap happen sooner",
-        )
-        h.addSeparator()
-        self._action(
-            h,
-            _("&About {app}").format(app=APP_NAME),
-            lambda: run_dialog(AboutDialog(self)),
-            None,
-            "info",
-        )
-        menus = [a.menu() for a in bar.actions() if a.menu() is not None]
-        unique_access_keys(bar.actions())
-        while menus:
-            menu = menus.pop()
-            unique_access_keys(menu.actions())
-            menus += [a.menu() for a in menu.actions() if a.menu() is not None]
-
-    def donate(self) -> None:
-        QDesktopServices.openUrl(QUrl(SPONSOR_URL))
-
-    def _edit_command(self, method: str) -> None:
-        widget = QApplication.focusWidget()
-        if widget is not None and hasattr(widget, method):
-            getattr(widget, method)()
-
-    def _focus_search(self) -> None:
-        # In the note text, Ctrl+F finds in the note; again (from the find bar), in all notes.
-        if self.editor.finding() and not self.editor.find_bar.find.hasFocus():
-            self.editor.show_find()
-            return
-        self.show_page(0)
-        self.toggle_panel("list", True)  # the search box is on the note list
-        self.list.search.setFocus()
-        self.list.search.selectAll()
-
     # --- folding the note list and the links panel ---------------------------
 
     def _build_folds(self, page: QWidget) -> None:
@@ -727,64 +428,6 @@ class MainWindow(QMainWindow):
         self.editor.flush()
         self.show_page(4)
         self.ask.focus_with_scope("subgraph" if self.current_note_id() else "all")
-
-    # --- alarms ---------------------------------------------------------------
-
-    def alarms_changed(self) -> None:
-        self.list.refresh()
-        self.check_alarms()
-
-    def check_alarms(self) -> None:
-        """Pop up a notification for every alarm note whose time has come."""
-        if self.vault is None:
-            return
-        due = self.vault.due_alarms()
-        for note in due:
-            self.vault.mark_alarm_fired(note.id)
-            self._notify_alarm(note)
-        if due:
-            self.list.refresh()
-
-    def _notify_alarm(self, note) -> None:
-        title = note.title or _("Untitled")
-        self.info.show_message(_("Alarm: {title}").format(title=title))
-        icon = resource_path("icon-256.png")
-        alarm = platforms.Alarm(
-            note_id=note.id,
-            title=title,
-            body=strip_markdown(note.body)[:140] or _("Time for this note."),
-            open=_("Open note"),
-            dismiss=_("Dismiss"),
-            caption=f"{APP_NAME} · {_('Alarm')}",
-            icon=icon if icon.exists() else None,
-        )
-        notifier = self._alarm_notifier()
-        if notifier is None or not notifier.notify(alarm, lambda: self._tray_message(alarm)):
-            self._tray_message(alarm)
-
-    def _tray_message(self, alarm: platforms.Alarm) -> None:
-        """The tray icon's balloon, where the system's own notifications can't be shown."""
-        if not QSystemTrayIcon.isSystemTrayAvailable():
-            return
-        if self._tray is None:
-            self._tray = QSystemTrayIcon(self.windowIcon(), self)
-            self._tray.messageClicked.connect(self._open_alarm_note)
-            self._tray.show()
-        self._tray_note = alarm.note_id
-        self._tray.showMessage(
-            alarm.title, alarm.body, QSystemTrayIcon.MessageIcon.Information, 15000
-        )
-
-    def _alarm_notifier(self) -> platforms.AlarmNotifier | None:
-        if self._notifier is None:
-            self._notifier = platforms.current().alarm_notifier(self._open_alarm_note, self)
-        return self._notifier
-
-    def _open_alarm_note(self, note_id: str | None = None) -> None:
-        note_id = note_id or self._tray_note
-        if note_id and self.vault is not None:
-            self.bring_forward()
-            self.open_note(note_id)
 
     # --- vault lifecycle ---------------------------------------------------
 
@@ -1439,206 +1082,10 @@ class MainWindow(QMainWindow):
         self.open_note(note.id)
         self.statusBar().showMessage(_("Literature note created from Zotero."), 5000)
 
-    # --- scope, export and import -----------------------------------------------
-
-    def resolve_scope(self, mode: str, depth: int, tag: str | None) -> set[str]:
-        if self.vault is None:
-            return set()
-        if mode == "subgraph" and self.current_note_id():
-            return subgraph([self.current_note_id()], self.vault.all_links(), depth)
-        if mode == "tag" and tag:
-            return self.vault.notes_with_tags([tag])
-        return {n.id for n in self.vault.all_notes()}
-
-    def export_dialog(
-        self, scope: str = "all", fmt: str | None = None, preset: set[str] | None = None
-    ) -> None:
-        if self.vault is None:
-            return
-        self.editor.flush()
-        resolve = (lambda *_unused: set(preset)) if preset else self.resolve_scope
-        dialog = ExportDialog(
-            self.vault,
-            self.current_note_id(),
-            resolve,
-            self,
-            initial_scope=scope if self.current_note_id() or scope != "subgraph" else "all",
-        )
-        if fmt:
-            for button in dialog.group.buttons():
-                if button.property("fmt") == fmt:
-                    button.setChecked(True)
-        if preset:
-            dialog.scope.setEnabled(False)
-        if not run_dialog(dialog):
-            return
-        dest = dialog.destination()
-        if dest is None:
-            return
-        ids, kind, folder = dialog.note_ids(), dialog.fmt(), self.vault.folder
-        deck = settings.get(settings.ANKI_DECK)
-        self.statusBar().showMessage(_("Exporting…"))
-
-        def work():
-            reader = Vault.open(folder, readonly=True)  # own connection for this thread
-            try:
-                return run_export(reader, kind, ids, dest, deck_name=deck)
-            finally:
-                reader.close()
-
-        def done(result) -> None:
-            items = [
-                n_("{n} note", "{n} notes", result.notes).format(n=result.notes),
-                n_("{n} link", "{n} links", result.links).format(n=result.links),
-            ]
-            if result.cards:
-                items.append(
-                    n_("{n} flashcard", "{n} flashcards", result.cards).format(n=result.cards)
-                )
-            self.notify_file(result.path, _("Exported {items}").format(items=", ".join(items)))
-
-        run_task(
-            work,
-            on_done=done,
-            on_error=lambda msg: QMessageBox.warning(self, _("Export failed"), msg),
-        )
-
-    def import_dialog(self) -> None:
-        path, _unused = QFileDialog.getOpenFileName(
-            self,
-            _("Import"),
-            str(documents_dir()),
-            _(
-                "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;"
-                "JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)"
-            ),
-        )
-        if path:
-            self._import(path)
-
-    def import_folder_dialog(self) -> None:
-        folder = QFileDialog.getExistingDirectory(
-            self, _("Import a folder of Markdown files"), str(documents_dir())
-        )
-        if folder:
-            self._import(folder)
-
-    def _import(self, path: str) -> None:
-        if self.vault is None:
-            return
-        self.editor.flush()
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            result = import_path(self.vault, path)
-        except (UnsafeInputError, ValueError, OSError) as exc:
-            QApplication.restoreOverrideCursor()
-            QMessageBox.warning(self, _("Import failed"), str(exc))
-            return
-        QApplication.restoreOverrideCursor()
-        self.list.refresh()
-        self.list.refresh_tags()
-        self._update_counts()
-        self.suggestions.invalidate()
-        self.graph.invalidate()
-        items = [
-            n_("{n} note", "{n} notes", result.notes).format(n=result.notes),
-            n_("{n} link", "{n} links", result.links).format(n=result.links),
-            n_("{n} flashcard", "{n} flashcards", result.cards).format(n=result.cards),
-            n_("{n} image", "{n} images", result.images).format(n=result.images),
-        ]
-        text = _("Imported {items}.").format(items=", ".join(items))
-        if result.skipped:
-            text += " " + n_(
-                "{n} unchanged note was skipped.",
-                "{n} unchanged notes were skipped.",
-                result.skipped,
-            ).format(n=result.skipped)
-        if result.warnings:
-            skipped = "\n• ".join(result.warnings[:15])
-            QMessageBox.information(
-                self,
-                _("Import finished"),
-                f"{text}\n\n" + _("Some items were skipped:") + f"\n• {skipped}",
-            )
-        else:
-            self.info.show_message(text, "success")
-
-    def notify_file(self, path, text: str) -> None:
-        self.statusBar().clearMessage()
-        self.info.show_message(
-            f"{text}: {Path(path).name}",
-            "success",
-            _("Show in folder"),
-            lambda: platforms.current().reveal(path),
-        )
-
     # --- settings -------------------------------------------------------------
 
     def autosave_ms(self) -> int:
         return settings.get(settings.AUTOSAVE_MS)
-
-    # --- semantic search --------------------------------------------------------
-
-    def _semantic_active(self) -> bool:
-        return settings.get(settings.SEARCH_SEMANTIC_ENABLED) and model_installed(
-            self.semantic.root
-        )
-
-    def _semantic_search(self, words: str) -> None:
-        if self.vault is not None and self._semantic_active():
-            self.semantic.search(self.vault.vault_id, words)
-
-    def _vault_changed(self, kind: str) -> None:
-        if kind == "notes":
-            self.semantic_timer.start()
-        if kind in ("notes", "links"):
-            self.counts_timer.start()
-
-    def _sync_semantic_index(self) -> None:
-        if (
-            self.vault is not None
-            and self._semantic_active()
-            and settings.get(settings.SEARCH_SEMANTIC_INDEXING)
-        ):
-            self.semantic.sync(self.vault.folder)
-
-    def _configure_semantic(self) -> None:
-        threads = settings.get(settings.SEARCH_SEMANTIC_THREADS)
-        if not self._semantic_active() or threads != self.semantic.threads:
-            self.semantic.cancel_sync()
-            self.semantic.release()
-        self.semantic.threads = threads
-        self.list.forget_semantic_scores()
-        self.semantic_timer.start()
-
-    def _semantic_indexing(self, done: int, total: int) -> None:
-        if total >= 10:  # a single edited note is no news
-            self.statusBar().showMessage(
-                _("Indexing notes for semantic search: {done} of {total}").format(
-                    done=done, total=total
-                ),
-                3000,
-            )
-
-    def set_up_semantic_search(self) -> None:
-        """Finish what the installer's "Set up semantic search" option asked for."""
-        if not settings.get(settings.SEARCH_SEMANTIC_SET_UP):
-            return
-        if model_installed(self.semantic.root):
-            settings.put(settings.SEARCH_SEMANTIC_SET_UP, False)
-            settings.put(settings.SEARCH_SEMANTIC_ENABLED, True)
-            self._configure_semantic()
-        elif not self.semantic.is_downloading:
-            self.semantic.download()
-
-    def _semantic_downloaded(self, error: str) -> None:
-        if not error and settings.get(settings.SEARCH_SEMANTIC_SET_UP):
-            self.set_up_semantic_search()  # a failed download is tried again at the next start
-        self.statusBar().showMessage(error or _("The language model is ready."), 6000)
-        self.semantic_timer.start()
-
-    def _semantic_failed(self, error: str) -> None:
-        self.statusBar().showMessage(_("Semantic search failed: {error}").format(error=error), 8000)
 
     def _configure_suggestions(self) -> None:
         enabled = settings.get_list(settings.SUGGEST_FEATURES) or [f.key for f in FEATURES]
@@ -1731,86 +1178,6 @@ class MainWindow(QMainWindow):
         if self._frame is not None:
             self._frame.restyle()  # the frame's snapping, shadow and animations, first time only
         platforms.current().set_frame_dark(int(self.winId()), theme.current().dark)
-
-    # --- updates --------------------------------------------------------------
-
-    def check_for_updates(self) -> None:
-        """Quietly ask the website for the latest version; failures never show anything.
-        The Microsoft Store build doesn't ask: the Store updates it."""
-        if settings.get(settings.UPDATE_CHECK) and not platforms.current().packaged():
-            run_task(
-                available_update, on_done=self._show_update_notice, on_error=lambda *_unused: None
-            )
-
-    def _show_update_notice(self, version: str | None) -> None:
-        if (
-            not version
-            or version == settings.get(settings.UPDATE_NOTIFIED)
-            or not settings.get(settings.UPDATE_CHECK)
-        ):
-            return
-        settings.put(settings.UPDATE_NOTIFIED, version)  # each version is announced once
-        self.update_notice = UpdateNotice(self, version)
-        self.update_notice.show()
-
-    # --- MCP switch ---------------------------------------------------------
-
-    def _build_mcp_switch(self) -> QWidget:
-        """The status-bar switch that lets MCP clients (AI agents) reach the vault.
-
-        Always off when ZettelApp starts; the state is never saved."""
-        self.mcp_switch = McpSwitch()
-        self.mcp_toggle = ToggleSwitch()
-        self.mcp_toggle.setAccessibleName(_("Let AI agents use ZettelApp through MCP"))
-        self.mcp_toggle.toggled.connect(self._set_mcp)
-        self.mcp_label = label(_("MCP off"), "caption")
-        box = QWidget()
-        row = QHBoxLayout(box)
-        row.setContentsMargins(0, 0, 10, 0)
-        row.setSpacing(4)
-        row.addWidget(self.mcp_toggle)
-        row.addWidget(self.mcp_label)
-        box.setToolTip(
-            _(
-                "MCP lets AI agents such as Claude Desktop or Claude Code search and read your notes.\n"
-                "It works only while ZettelApp is open and this switch is on. The switch is off\n"
-                "whenever ZettelApp starts, and the agent's connection stops when you switch it\n"
-                "off or close ZettelApp. Set it up in Tools ▸ Options ▸ MCP server."
-            )
-        )
-        return box
-
-    def _set_mcp(self, on: bool) -> None:
-        try:
-            if on:
-                self.mcp_switch.on()
-            else:
-                self.mcp_switch.off()
-        except OSError:
-            log.exception("Could not switch MCP access")
-            self.mcp_toggle.blockSignals(True)
-            self.mcp_toggle.setChecked(self.mcp_switch.is_on)
-            self.mcp_toggle.blockSignals(False)
-            self.statusBar().showMessage(_("Could not switch MCP on."), 6000)
-            return
-        self.mcp_label.setText(_("MCP on") if on else _("MCP off"))
-        if on:
-            self.statusBar().showMessage(
-                _(
-                    "MCP is on: AI agents connected to ZettelApp can read and add to your notes "
-                    "until you switch it off or close ZettelApp."
-                )
-                if settings.get(settings.MCP_ALLOW_WRITES)
-                else _(
-                    "MCP is on: AI agents connected to ZettelApp can read your notes until you "
-                    "switch it off or close ZettelApp."
-                ),
-                8000,
-            )
-        else:
-            self.statusBar().showMessage(
-                _("MCP is off: AI agents can no longer reach your notes."), 5000
-            )
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self.mcp_toggle.setChecked(False)  # agents lose access the moment the app closes
