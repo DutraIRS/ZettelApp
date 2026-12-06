@@ -86,7 +86,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (mathml's _structure, app.main, ...); lowered as functions are split.
+# Today's worst (app.main, similarity._jaro_winkler_python, ...); lowered as functions are split.
 max-complexity = 14
 
 [tool.coverage.run]

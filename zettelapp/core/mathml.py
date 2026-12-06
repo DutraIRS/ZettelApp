@@ -203,6 +203,14 @@ Atom = tuple[str, str, bool]  # kind, markup, whether scripts go under and over 
 _UNKNOWN = object()
 
 
+# The font each command sets its argument in.
+_FONT_KINDS = {
+    "mathbf": "bf", "boldsymbol": "bf", "bm": "bf", "textbf": "bf", "mathbfit": "bf",
+    "mathit": "it", "textit": "it", "mathnormal": "it", "mathbb": "bb", "Bbb": "bb",
+    "mathcal": "cal", "mathscr": "cal", "mathfrak": "frak",
+}  # fmt: skip
+
+
 class _Parser:
     def __init__(self, source: str):
         self.tokens = [(m.group(1) or m.group(2), m.group(1) is not None) for m in
@@ -481,6 +489,13 @@ class _Parser:
         """Fractions, roots, fonts, text, accents and braces: commands that take arguments."""
         if name == "\\":
             raise MathError("Line breaks only work in matrices and aligned equations")
+        for step in (self._fraction_or_root, self._font, self._accent):
+            atom = step(name, st)
+            if atom is not _UNKNOWN:
+                return atom
+        return _UNKNOWN
+
+    def _fraction_or_root(self, name: str, st: _Style):
         if name in ("frac", "dfrac", "tfrac", "cfrac"):
             return ORD, self.fraction(name, st), False
         if name == "binom":
@@ -494,20 +509,23 @@ class _Parser:
             if index is not None:
                 return ORD, f"<mroot>{body}{index}</mroot>", False
             return ORD, f"<msqrt>{body}</msqrt>", False
+        return _UNKNOWN
+
+    def _font(self, name: str, st: _Style):
+        """Upright, bold, italic, blackboard, script, fraktur, typewriter and text."""
         if name in ("mathrm", "textrm", "operatorname", "mathop"):
             body = self.argument(replace(st, kind="rm"))
             return (OP if name in ("operatorname", "mathop") else ORD), body, False
-        kinds = {
-            "mathbf": "bf", "boldsymbol": "bf", "bm": "bf", "textbf": "bf", "mathbfit": "bf",
-            "mathit": "it", "textit": "it", "mathnormal": "it", "mathbb": "bb", "Bbb": "bb",
-            "mathcal": "cal", "mathscr": "cal", "mathfrak": "frak",
-        }  # fmt: skip
-        if name in kinds:
-            return ORD, self.argument(replace(st, kind=kinds[name])), False
+        if name in _FONT_KINDS:
+            return ORD, self.argument(replace(st, kind=_FONT_KINDS[name])), False
         if name in ("mathtt", "texttt"):
             return ORD, self.text_group(st, mono=True), False
         if name in ("text", "mbox", "hbox"):
             return ORD, self.text_group(st), False
+        return _UNKNOWN
+
+    def _accent(self, name: str, st: _Style):
+        """Accents, underlines and braces over or under their argument."""
         if name in ACCENTS:
             char, wide = ACCENTS[name]
             body = self.argument(st)
