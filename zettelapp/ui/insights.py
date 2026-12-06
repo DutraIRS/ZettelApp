@@ -446,26 +446,7 @@ class InsightsPage(QWidget):
         self.tiles["cards"].set(f"{len(cards):,}")
         self.tiles["due"].set(f"{len(due):,}", _("cards today"))
 
-        today = date.today()
-        months = []
-        y, m = today.year, today.month
-        for _unused in range(12):
-            months.append((y, m))
-            y, m = (y, m - 1) if m > 1 else (y - 1, 12)
-        months.reverse()
-        per_month: Counter[tuple[int, int]] = Counter()
-        for n in notes:
-            try:
-                when = datetime.fromisoformat(n.created).astimezone()
-            except ValueError:
-                continue
-            per_month[(when.year, when.month)] += 1
-        rows = [(date(yy, mm, 1).strftime("%b"), per_month[(yy, mm)]) for yy, mm in months]
-        self.timeline.set_rows(rows)
-        self.timeline_card.set_table(
-            ["Month", "Notes"],
-            [(date(yy, mm, 1).strftime("%B %Y"), per_month[(yy, mm)]) for yy, mm in months],
-        )
+        self._show_timeline(notes)
 
         top_tags = sorted(tags, key=lambda x: -x[1])[:10]
         self.tags_chart.set_rows([(f"#{name}", n, None, None) for name, n in top_tags])
@@ -521,6 +502,29 @@ class InsightsPage(QWidget):
             self._show_network(stats, titles)
 
         run_task(network_stats, [n.id for n in notes], links, on_done=network_done)
+
+    def _show_timeline(self, notes) -> None:
+        """How many notes were created in each of the last twelve months."""
+        today = date.today()
+        months = []
+        y, m = today.year, today.month
+        for _unused in range(12):
+            months.append((y, m))
+            y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+        months.reverse()
+        per_month: Counter[tuple[int, int]] = Counter()
+        for n in notes:
+            try:
+                when = datetime.fromisoformat(n.created).astimezone()
+            except ValueError:
+                continue
+            per_month[(when.year, when.month)] += 1
+        rows = [(date(yy, mm, 1).strftime("%b"), per_month[(yy, mm)]) for yy, mm in months]
+        self.timeline.set_rows(rows)
+        self.timeline_card.set_table(
+            ["Month", "Notes"],
+            [(date(yy, mm, 1).strftime("%B %Y"), per_month[(yy, mm)]) for yy, mm in months],
+        )
 
     def _show_network(self, stats: NetworkStats, titles: dict[str, str]) -> None:
         notes = len(stats.degrees)

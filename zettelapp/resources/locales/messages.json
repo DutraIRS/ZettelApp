@@ -1591,7 +1591,7 @@
  "Cluster": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:514"
+   "zettelapp/ui/insights.py:495"
   ]
  },
  "Cluster {n}: {keywords}": {
@@ -2975,7 +2975,7 @@
  "from {k} links on; distance {ks}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:544"
+   "zettelapp/ui/insights.py:548"
   ]
  },
  "From: {note_title}": {
@@ -3905,7 +3905,7 @@
   "where": [
    "zettelapp/ui/dialogs.py:299",
    "zettelapp/ui/dialogs.py:306",
-   "zettelapp/ui/insights.py:488",
+   "zettelapp/ui/insights.py:469",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:336"
   ]
  },
@@ -3969,7 +3969,7 @@
  "Linked notes": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:554"
+   "zettelapp/ui/insights.py:558"
   ]
  },
  "Linked «{src}» → «{dst}» ({type})": {
@@ -3988,8 +3988,8 @@
  "Links": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:488",
-   "zettelapp/ui/insights.py:495",
+   "zettelapp/ui/insights.py:469",
+   "zettelapp/ui/insights.py:476",
    "zettelapp/ui/insights.py:335",
    "zettelapp/ui/side_panel.py:167",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:89",
@@ -4811,8 +4811,8 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:307",
-   "zettelapp/ui/insights.py:495",
-   "zettelapp/ui/insights.py:562"
+   "zettelapp/ui/insights.py:476",
+   "zettelapp/ui/insights.py:566"
   ]
  },
  "Note &History…": {
@@ -4889,9 +4889,9 @@
    "zettelapp/ui/dialogs.py:521",
    "zettelapp/ui/dialogs.py:296",
    "zettelapp/ui/dialogs.py:541",
-   "zettelapp/ui/insights.py:472",
-   "zettelapp/ui/insights.py:554",
-   "zettelapp/ui/insights.py:514",
+   "zettelapp/ui/insights.py:453",
+   "zettelapp/ui/insights.py:558",
+   "zettelapp/ui/insights.py:495",
    "zettelapp/ui/insights.py:334",
    "zettelapp/ui/note_list.py:288",
    "zettelapp/ui/note_list.py:361",
@@ -6245,7 +6245,7 @@
  "Share": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:562",
+   "zettelapp/ui/insights.py:566",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:158",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:286"
   ]
@@ -6783,7 +6783,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:382",
-   "zettelapp/ui/insights.py:472",
+   "zettelapp/ui/insights.py:453",
    "zettelapp/ui/widgets.py:795",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:334",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:371"
@@ -7177,7 +7177,7 @@
  "the largest holds {share} of notes": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:530"
+   "zettelapp/ui/insights.py:534"
   ]
  },
  "The last 12 months": {
@@ -7701,7 +7701,7 @@
  "Too few linked notes to fit": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:540"
+   "zettelapp/ui/insights.py:544"
   ]
  },
  "Top tags": {
@@ -7725,7 +7725,7 @@
  "transitivity {value}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:536"
+   "zettelapp/ui/insights.py:540"
   ]
  },
  "Trash": {
