@@ -136,6 +136,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Changed
 
+- **The tag ontology opens on its graph**: the whole ontology at a glance, with the List tab
+  beside it for removing relationships (*Remove selected* shows with the list only).
 - **The Snap Store's badge** on the website's Download section (in each language Snapcraft offers)
   and in the README, which now also lists the Microsoft Store, the Snap and the Flatpak bundle.
 - **Down at the last line of the editor puts the caret at the end of the line, and Up at the
