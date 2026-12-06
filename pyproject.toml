@@ -86,7 +86,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Today's worst (markdown_editor.keyPressEvent, markdown_editor.toggle_emphasis); lowered as functions are split.
+# Today's worst (markdown_editor.keyPressEvent); lowered as functions are split.
 max-complexity = 13
 
 [tool.coverage.run]

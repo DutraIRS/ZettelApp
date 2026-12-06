@@ -1969,25 +1969,25 @@
  "Ctrl+click to list the notes tagged #{tag}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:531"
+   "zettelapp/ui/markdown_editor.py:566"
   ]
  },
  "Ctrl+click to open {link}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:537"
+   "zettelapp/ui/markdown_editor.py:572"
   ]
  },
  "Ctrl+click to open “{title}”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:529"
+   "zettelapp/ui/markdown_editor.py:564"
   ]
  },
  "Ctrl+click to show {name} in your file manager": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:534"
+   "zettelapp/ui/markdown_editor.py:569"
   ]
  },
  "Ctrl+click, Shift+click, Shift+arrows": {
@@ -4631,7 +4631,7 @@
  "No note called “{title}” yet. Ctrl+click to create it.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:526"
+   "zettelapp/ui/markdown_editor.py:561"
   ]
  },
  "No note has this title yet. Create it and open it?": {
@@ -4874,7 +4874,7 @@
  "Note text": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:262"
+   "zettelapp/ui/markdown_editor.py:297"
   ]
  },
  "Note: {model} is not in the provider's model list.": {
@@ -5094,7 +5094,7 @@
  "Only files on this computer's drives can be linked.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:883"
+   "zettelapp/ui/markdown_editor.py:902"
   ]
  },
  "Only http(s) and mailto links are allowed.": {
@@ -6585,7 +6585,7 @@
  "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:264"
+   "zettelapp/ui/markdown_editor.py:299"
   ]
  },
  "Stop": {
@@ -7141,7 +7141,7 @@
  "The image on the clipboard could not be read. Copy it again, then paste.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:862"
+   "zettelapp/ui/markdown_editor.py:881"
   ]
  },
  "The influence moves one link further at each step, then starts again.": {

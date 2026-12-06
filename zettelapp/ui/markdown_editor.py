@@ -229,6 +229,41 @@ def _link_in_line(text: str, col: int) -> tuple[str, str] | None:
     return None
 
 
+def _apply_emphasis(cursor: QTextCursor, parts: list, marker: str) -> list:
+    """Add the markers to every part, or take them off every part if each already has them;
+    where each part's text now is, last line first."""
+    size = len(marker)
+    remove = all(found is not None or inside for *_unused, found, inside in parts)
+    selected = []
+    cursor.beginEditBlock()
+    for block, a, b, found, inside in reversed(parts):  # later lines first
+        at = block.position()
+        if remove and found is None:
+            s, e = inside
+            new, sel_start, sel_end = _split_emphasis(block.text(), s, e, a, b, size)
+            cursor.setPosition(at + s)
+            cursor.setPosition(at + e, QTextCursor.MoveMode.KeepAnchor)
+            cursor.insertText(new)
+            selected.append((block, s + sel_start, s + sel_end))
+        elif remove:
+            text_start, text_end = found
+            for pos in (text_end, text_start - size):  # the markers nearest the text
+                cursor.setPosition(at + pos)
+                cursor.setPosition(at + pos + size, QTextCursor.MoveMode.KeepAnchor)
+                cursor.removeSelectedText()
+            selected.append((block, text_start - size, text_end - size))
+        elif found is None:
+            cursor.setPosition(at + b)
+            cursor.insertText(marker)
+            cursor.setPosition(at + a)
+            cursor.insertText(marker)
+            selected.append((block, a + size, b + size))
+        else:
+            selected.append((block, *found))
+    cursor.endEditBlock()
+    return selected
+
+
 class MarkdownEditor(QPlainTextEdit):
     """Plain-text Markdown editor.
 
@@ -669,19 +704,36 @@ class MarkdownEditor(QPlainTextEdit):
         start, end = cursor.selectionStart(), cursor.selectionEnd()
         size = len(marker)
         if start == end:
-            text, col = cursor.block().text(), cursor.positionInBlock()
-            if col >= size and text[col - size : col + size] == marker * 2:
-                cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
-                cursor.movePosition(
-                    QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 2 * size
-                )
-                cursor.removeSelectedText()  # pressed twice: take the empty markers back out
-            else:
-                cursor.insertText(marker * 2)
-                cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
-            self.setTextCursor(cursor)
+            self._toggle_empty_emphasis(cursor, marker)
             return
-        parts = []  # (block, start, end in the block, how the markers sit there)
+        parts = self._emphasis_parts(start, end, size)
+        if not parts:
+            return
+        selected = _apply_emphasis(cursor, parts, marker)
+        last, first = selected[0], selected[-1]
+        cursor.setPosition(first[0].position() + first[1])
+        cursor.setPosition(last[0].position() + last[2], QTextCursor.MoveMode.KeepAnchor)
+        self.setTextCursor(cursor)
+
+    def _toggle_empty_emphasis(self, cursor: QTextCursor, marker: str) -> None:
+        """With nothing selected: a pair of markers to type between, or the pair taken out."""
+        size = len(marker)
+        text, col = cursor.block().text(), cursor.positionInBlock()
+        if col >= size and text[col - size : col + size] == marker * 2:
+            cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
+            cursor.movePosition(
+                QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 2 * size
+            )
+            cursor.removeSelectedText()  # pressed twice: take the empty markers back out
+        else:
+            cursor.insertText(marker * 2)
+            cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
+        self.setTextCursor(cursor)
+
+    def _emphasis_parts(self, start: int, end: int, size: int) -> list:
+        """For each line of the selection with text in it: (block, start, end in the block, the
+        emphasis right around it, the longer emphasis it is part of)."""
+        parts = []
         block = self.document().findBlock(start)
         while block.isValid() and block.position() <= end:
             text = block.text()
@@ -698,40 +750,7 @@ class MarkdownEditor(QPlainTextEdit):
                 inside = None if found else _enclosing_emphasis(text, a, b, size)
                 parts.append((block, a, b, found, inside))
             block = block.next()
-        if not parts:
-            return
-        remove = all(found is not None or inside for *_unused, found, inside in parts)
-        selected = []
-        cursor.beginEditBlock()
-        for block, a, b, found, inside in reversed(parts):  # later lines first
-            at = block.position()
-            if remove and found is None:
-                s, e = inside
-                new, sel_start, sel_end = _split_emphasis(block.text(), s, e, a, b, size)
-                cursor.setPosition(at + s)
-                cursor.setPosition(at + e, QTextCursor.MoveMode.KeepAnchor)
-                cursor.insertText(new)
-                selected.append((block, s + sel_start, s + sel_end))
-            elif remove:
-                text_start, text_end = found
-                for pos in (text_end, text_start - size):  # the markers nearest the text
-                    cursor.setPosition(at + pos)
-                    cursor.setPosition(at + pos + size, QTextCursor.MoveMode.KeepAnchor)
-                    cursor.removeSelectedText()
-                selected.append((block, text_start - size, text_end - size))
-            elif found is None:
-                cursor.setPosition(at + b)
-                cursor.insertText(marker)
-                cursor.setPosition(at + a)
-                cursor.insertText(marker)
-                selected.append((block, a + size, b + size))
-            else:
-                selected.append((block, *found))
-        cursor.endEditBlock()
-        last, first = selected[0], selected[-1]
-        cursor.setPosition(first[0].position() + first[1])
-        cursor.setPosition(last[0].position() + last[2], QTextCursor.MoveMode.KeepAnchor)
-        self.setTextCursor(cursor)
+        return parts
 
     def wrap_selection(self, before: str, after: str | None = None) -> None:
         after = before if after is None else after
