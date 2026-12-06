@@ -488,16 +488,18 @@ class _ReadAs(QAccessibleWidget):
 
     def actionNames(self) -> list[str]:  # noqa: N802 - Qt API
         names = super().actionNames()
-        if isinstance(self.widget(), QAbstractButton):
+        if isinstance(self.widget(), (QAbstractButton, ElidedLink)):
             names = [QAccessibleActionInterface.pressAction(), *names]
         return names
 
     def doAction(self, name: str) -> None:  # noqa: N802 - Qt API
         widget = self.widget()
-        if name == QAccessibleActionInterface.pressAction() and isinstance(widget, QAbstractButton):
-            widget.click()
-        else:
+        if name != QAccessibleActionInterface.pressAction():
             super().doAction(name)
+        elif isinstance(widget, QAbstractButton):
+            widget.click()
+        elif isinstance(widget, ElidedLink):
+            widget.activated.emit()
 
 
 class _Decorative(QAccessibleWidget):
@@ -636,6 +638,32 @@ class ElidedLabel(QLabel):
         painter.setPen(self.palette().color(self.foregroundRole()))
         text = metrics.elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
         painter.drawText(self.rect(), int(self.alignment()), text)
+
+
+class ElidedLink(ElidedLabel):
+    """A title that opens what it names, ended with "…" when it is too long for its room: a
+    click opens it, and so do Enter and Space once Tab reaches it. Read as a link."""
+
+    activated = Signal()
+
+    def __init__(self, text: str, parent: QWidget | None = None):
+        super().__init__(text, parent)
+        self.setAccessibleName(text)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        read_as(self, QAccessible.Role.Link)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.activated.emit()
+        else:
+            super().mousePressEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.activated.emit()
+        else:
+            super().keyPressEvent(event)
 
 
 class ElidedComboBox(QComboBox):

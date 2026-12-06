@@ -392,3 +392,27 @@ def test_a_ring_shows_where_the_keyboard_moved_the_focus_until_a_click(window):
     finally:
         app.removeEventFilter(rings)
         rings.deleteLater()
+
+
+def test_a_suggested_note_opens_from_the_keyboard(window):
+    """A suggested note's title is a link Tab reaches and Enter opens (only a click opened it),
+    read as a link a screen reader can press."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QAccessible, QAccessibleActionInterface
+    from PySide6.QtTest import QTest
+
+    from zettelapp.core.suggest import Suggestion
+    from zettelapp.ui.side_panel import _SuggestionRow
+    from zettelapp.ui.widgets import ElidedLink
+
+    gamma = window.vault.create_note("Gamma", "")
+    shown = _SuggestionRow(Suggestion(gamma.id, "Gamma", 0.66, []), window.side)  # kept alive
+    title = shown.findChild(ElidedLink)
+    assert title.focusPolicy() == Qt.FocusPolicy.TabFocus
+    QTest.keyClick(title, Qt.Key.Key_Return)
+    assert window.current_note_id() == gamma.id
+    link = QAccessible.queryAccessibleInterface(title)
+    assert link.role() == QAccessible.Role.Link
+    assert link.text(QAccessible.Text.Name) == "Gamma"
+    assert QAccessibleActionInterface.pressAction() in link.actionInterface().actionNames()
+    shown.deleteLater()

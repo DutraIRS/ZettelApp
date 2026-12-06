@@ -141,6 +141,8 @@ All notable changes to ZettelApp are documented here. The format follows
   now leaves the map for the note's next tab, as it does from the note's text. The menu key opens
   the selected idea's menu (*Link to note…*, *Open linked note*), which only a right-click reached:
   it opened the empty canvas's menu.
+- **A suggested note opens from the keyboard**: its title in the side panel answered only a click;
+  it is now a link Tab reaches and Enter or Space opens, read as a link a screen reader can press.
 - **Strings that stayed in English**: the review grades (*Again / Hard / Good / Easy*), the export
   formats, the AI effort levels, *Other* in the charts, the count of replacements, *No tip* for a
   link type's arrow, and the key names in the Keyboard Shortcuts window (now *Strg*, *Umschalt*,

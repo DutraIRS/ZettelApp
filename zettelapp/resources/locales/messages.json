@@ -224,8 +224,8 @@
  "(from a [[link]] in the text)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:237",
-   "zettelapp/ui/side_panel.py:245"
+   "zettelapp/ui/side_panel.py:236",
+   "zettelapp/ui/side_panel.py:244"
   ]
  },
  "**Ask** (**Ctrl+5**) answers questions from your notes with an AI provider of your choice, and cites the notes it used. Add your API key in **Tools ▸ Options ▸ AI assistant**. Only your question and the notes listed as sources are sent.": {
@@ -620,7 +620,7 @@
  "Add link…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:168"
+   "zettelapp/ui/side_panel.py:167"
   ]
  },
  "Add mind map": {
@@ -851,7 +851,7 @@
  "Analysing…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:198"
+   "zettelapp/ui/side_panel.py:197"
   ]
  },
  "Anki": {
@@ -1087,8 +1087,8 @@
  "Backlinks": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:173",
    "zettelapp/ui/side_panel.py:172",
+   "zettelapp/ui/side_panel.py:171",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:137"
   ]
  },
@@ -1298,7 +1298,7 @@
  "Change link type": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:265"
+   "zettelapp/ui/side_panel.py:264"
   ]
  },
  "Change type…": {
@@ -1973,7 +1973,7 @@
  "Current note and linked notes": {
   "plural": null,
   "where": [
-   "zettelapp/ui/widgets.py:736"
+   "zettelapp/ui/widgets.py:764"
   ]
  },
  "Current version": {
@@ -2157,8 +2157,8 @@
   "where": [
    "zettelapp/ui/graph_page.py:217",
    "zettelapp/ui/graph_page.py:218",
-   "zettelapp/ui/widgets.py:741",
-   "zettelapp/ui/widgets.py:742"
+   "zettelapp/ui/widgets.py:769",
+   "zettelapp/ui/widgets.py:770"
   ]
  },
  "Desktop integration": {
@@ -2221,7 +2221,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/main_window.py:762",
-   "zettelapp/ui/widgets.py:675",
+   "zettelapp/ui/widgets.py:703",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:242"
   ]
  },
@@ -2500,7 +2500,7 @@
  "Entire collection": {
   "plural": null,
   "where": [
-   "zettelapp/ui/widgets.py:734"
+   "zettelapp/ui/widgets.py:762"
   ]
  },
  "Every change to your notes is kept in the vault: every version for 30 days, then the first of each day, and past a year the first of each week. Deleting a note for good, from the trash, deletes its history too. Edit ▸ Note History… shows a note's versions.": {
@@ -2548,7 +2548,7 @@
  "Evidence (log-likelihood ratio per feature):": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:99"
+   "zettelapp/ui/side_panel.py:98"
   ]
  },
  "Evidence on the Wall": {
@@ -3191,7 +3191,7 @@
  "How many links away from the current note to include": {
   "plural": null,
   "where": [
-   "zettelapp/ui/widgets.py:743"
+   "zettelapp/ui/widgets.py:771"
   ]
  },
  "How many notes have each number of linked notes": {
@@ -3652,7 +3652,7 @@
  "likely": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:59"
+   "zettelapp/ui/side_panel.py:58"
   ]
  },
  "Lin&ks Panel": {
@@ -3694,7 +3694,7 @@
  "Link": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:68",
+   "zettelapp/ui/side_panel.py:67",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:245"
   ]
  },
@@ -3707,7 +3707,7 @@
  "Link as “Related to”; use the arrow to choose another link type": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:72"
+   "zettelapp/ui/side_panel.py:71"
   ]
  },
  "Link colour": {
@@ -3902,7 +3902,7 @@
    "zettelapp/ui/insights.py:488",
    "zettelapp/ui/insights.py:495",
    "zettelapp/ui/insights.py:335",
-   "zettelapp/ui/side_panel.py:167",
+   "zettelapp/ui/side_panel.py:166",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:89",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:85",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:245",
@@ -4034,7 +4034,7 @@
  "Match {p}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:55"
+   "zettelapp/ui/side_panel.py:54"
   ]
  },
  "Max": {
@@ -4283,13 +4283,13 @@
  "Naive Bayes estimate: {p}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:98"
+   "zettelapp/ui/side_panel.py:97"
   ]
  },
  "Naive Bayes over semantic (LSA), Levenshtein and tag similarity. Learns from the links you make and dismiss.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:151"
+   "zettelapp/ui/side_panel.py:150"
   ]
  },
  "Name": {
@@ -4483,7 +4483,7 @@
  "No links yet": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:250"
+   "zettelapp/ui/side_panel.py:249"
   ]
  },
  "No links yet. Write [[a title]] in the text, add one here, or look at the suggestions.": {
@@ -4543,7 +4543,7 @@
  "No notes link here yet": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:250"
+   "zettelapp/ui/side_panel.py:249"
   ]
  },
  "No notes to show": {
@@ -4662,7 +4662,7 @@
  "Not related: dismiss and teach the model": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:86"
+   "zettelapp/ui/side_panel.py:85"
   ]
  },
  "Not required": {
@@ -4834,7 +4834,7 @@
  "Notes with tag": {
   "plural": null,
   "where": [
-   "zettelapp/ui/widgets.py:737"
+   "zettelapp/ui/widgets.py:765"
   ]
  },
  "Notes written each month": {
@@ -5062,7 +5062,7 @@
    "zettelapp/ui/main_window.py:1406",
    "zettelapp/ui/main_window.py:755",
    "zettelapp/ui/main_window.py:762",
-   "zettelapp/ui/side_panel.py:264"
+   "zettelapp/ui/side_panel.py:263"
   ]
  },
  "Open notes": {
@@ -5162,7 +5162,7 @@
  "Outgoing links": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:170"
+   "zettelapp/ui/side_panel.py:169"
   ]
  },
  "Overlapping groups": {
@@ -5285,7 +5285,7 @@
  "possible": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:61"
+   "zettelapp/ui/side_panel.py:60"
   ]
  },
  "Power law": {
@@ -5618,7 +5618,7 @@
  "Remove (edit the [[link]] in the text)": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:284"
+   "zettelapp/ui/side_panel.py:283"
   ]
  },
  "Remove alarm": {
@@ -5630,7 +5630,7 @@
  "Remove link": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:288",
+   "zettelapp/ui/side_panel.py:287",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:185"
   ]
  },
@@ -5817,7 +5817,7 @@
  "Reverse direction": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:280"
+   "zettelapp/ui/side_panel.py:279"
   ]
  },
  "Reverse name": {
@@ -5913,7 +5913,7 @@
  "Scope": {
   "plural": null,
   "where": [
-   "zettelapp/ui/widgets.py:733"
+   "zettelapp/ui/widgets.py:761"
   ]
  },
  "Search": {
@@ -6442,7 +6442,7 @@
  "strong": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:57"
+   "zettelapp/ui/side_panel.py:56"
   ]
  },
  "Structured data for scripts and other tools (images not included).": {
@@ -6466,7 +6466,7 @@
  "Suggested links": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:147"
+   "zettelapp/ui/side_panel.py:146"
   ]
  },
  "Suggestions": {
@@ -6615,7 +6615,7 @@
   "where": [
    "zettelapp/ui/graph_page.py:293",
    "zettelapp/ui/insights.py:472",
-   "zettelapp/ui/widgets.py:745",
+   "zettelapp/ui/widgets.py:773",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:318",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:371"
   ]
@@ -7887,8 +7887,8 @@
  "Why this suggestion?": {
   "plural": null,
   "where": [
-   "zettelapp/ui/side_panel.py:102",
-   "zettelapp/ui/side_panel.py:108"
+   "zettelapp/ui/side_panel.py:101",
+   "zettelapp/ui/side_panel.py:107"
   ]
  },
  "Why? The agent sees your reason, so it can do better (optional).": {

@@ -25,7 +25,7 @@ from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 from zettelapp.ui.link_style import LIST_ICON, MENU_ICON, type_icon
 from zettelapp.ui.widgets import (
-    ElidedLabel,
+    ElidedLink,
     decorative,
     label,
     link_button,
@@ -43,10 +43,9 @@ class _SuggestionRow(QWidget):
         row.setSpacing(6)
         text = QVBoxLayout()
         text.setSpacing(3)
-        title = ElidedLabel(s.title)
+        title = ElidedLink(s.title)  # Tab reaches it, Enter opens the note: not only a click
         title.setMinimumWidth(60)
-        title.setCursor(Qt.CursorShape.PointingHandCursor)
-        title.mousePressEvent = lambda _e: panel.openNote.emit(s.note_id)
+        title.activated.connect(lambda: panel.openNote.emit(s.note_id))
         bar = QProgressBar()
         bar.setRange(0, 100)
         bar.setValue(round(s.probability * 100))
