@@ -525,6 +525,19 @@ def test_tag_suggestions_ignore_accents(window):
     assert shown == ["livro"]
 
 
+def test_a_source_checkout_starts_the_mcp_server_from_its_own_folder(monkeypatch):
+    from pathlib import Path
+
+    import zettelapp
+    from zettelapp.ui import settings_dialog
+
+    for name in ("FLATPAK_ID", "SNAP"):
+        monkeypatch.delenv(name, raising=False)
+    command, args, env = settings_dialog.mcp_command(None, False)
+    assert args[:2] == ["-m", "zettelapp.mcp_main"]
+    assert Path(env["PYTHONPATH"]) == Path(zettelapp.__file__).resolve().parents[1]
+
+
 def test_flatpak_and_snap_builds_start_the_mcp_server_through_their_sandbox(monkeypatch):
     from pathlib import Path
 

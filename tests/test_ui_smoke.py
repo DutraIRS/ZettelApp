@@ -394,8 +394,9 @@ def test_options_with_the_model_installed_can_remove_it(window, monkeypatch):
 
     from zettelapp import settings
     from zettelapp.ui import settings_dialog
+    from zettelapp.ui.options import search
 
-    monkeypatch.setattr(settings_dialog, "model_installed", lambda _root: True)
+    monkeypatch.setattr(search, "model_installed", lambda _root: True)
     removed = []
     monkeypatch.setattr(window.semantic, "remove_data", lambda: removed.append(True))
     monkeypatch.setattr(QMessageBox, "question", lambda *_a, **_k: QMessageBox.StandardButton.Yes)
@@ -403,7 +404,7 @@ def test_options_with_the_model_installed_can_remove_it(window, monkeypatch):
     options = settings_dialog.OptionsDialog(window, "Search")
     assert options.semantic_on.isVisibleTo(options) and options.semantic_on.isChecked()
     assert not options.semantic_download.isVisibleTo(options)
-    monkeypatch.setattr(settings_dialog, "model_installed", lambda _root: False)
+    monkeypatch.setattr(search, "model_installed", lambda _root: False)
     options.semantic_remove.click()
     assert removed == [True]
     assert not settings.get(settings.SEARCH_SEMANTIC_ENABLED)
