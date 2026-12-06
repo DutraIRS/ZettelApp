@@ -482,6 +482,29 @@ class MathError(ValueError):
     pass
 
 
+# Commands that set the font of their argument, and the kind of letters they give.
+FONT_COMMANDS = {
+    **dict.fromkeys(("mathrm", "textrm", "operatorname", "mathop"), "rm"),
+    **dict.fromkeys(("mathbf", "boldsymbol", "bm", "textbf", "mathbfit"), "bf"),
+    **dict.fromkeys(("mathit", "textit", "mathnormal"), "it"),
+    **dict.fromkeys(("mathbb", "Bbb"), "bb"),
+    **dict.fromkeys(("mathcal", "mathscr", "mathfrak"), "cal"),
+}
+# Commands whose argument is text, spaces kept.
+TEXT_COMMANDS = {"mathtt": "tt", "texttt": "tt", "text": "rm", "mbox": "rm", "hbox": "rm"}
+IGNORED_COMMANDS = ("displaystyle", "limits", "nolimits", "relax", "ensuremath")
+SIZED_DELIMITERS = ("right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr")
+# Commands for one character, and the kind of atom it is.
+NAMED_CHARACTERS = {
+    "lbrack": ("[", "ord"),
+    "rbrack": ("]", "ord"),
+    "lt": ("<", "rel"),
+    "gt": (">", "rel"),
+    "{": ("{", "ord"),
+    "}": ("}", "ord"),
+}
+
+
 class Parser:
     def __init__(self, source: str, style: Style):
         self.tokens = [(m.group(1) or m.group(2), m.group(1) is not None) for m in
@@ -665,7 +688,13 @@ class Parser:
         return Text(ch, st, kind)
 
     def command(self, name: str, st: Style) -> tuple[Box, str]:
-        size = st.size
+        found = self._symbol(name, st) or self._structure(name, st) or self._other(name, st)
+        if found is None:
+            raise MathError(f"Unknown command \\{name}")
+        return found
+
+    def _symbol(self, name: str, st: Style) -> tuple[Box, str] | None:
+        """Letters, operators, relations, functions and spaces from the tables."""
         if name in GREEK:
             kind = "rm" if name[0].isupper() or st.kind == "rm" else st.kind
             return Text(GREEK[name], st, "it" if kind == "it" else kind), "ord"
@@ -676,22 +705,30 @@ class Parser:
         if name in ORDINARY:
             return Text(ORDINARY[name], st, "rm"), "ord"
         if name in BIG:
-            integral = name in INTEGRALS
-            glyph = Text(BIG[name], st, "rm", 1.35 if st.display or integral else 1.0)
-            glyph.limits = st.display and not integral  # type: ignore[attr-defined]
-            # centre the tall glyph on the axis
-            shift = (glyph.a - glyph.d) / 2 - size * AXIS
-            glyph.a, glyph.d = glyph.a - shift, glyph.d + shift
-            return Raised(glyph, shift), "big"
+            return self._big_operator(name, st), "big"
         if name in FUNCTIONS:
-            row = Row([Text(name, st, "rm"), Glue(size * 0.12)])
+            row = Row([Text(name, st, "rm"), Glue(st.size * 0.12)])
             row.limits = name in LIMITS_ABOVE and st.display  # type: ignore[attr-defined]
             return row, "big" if name in LIMITS_ABOVE else "ord"
         if name in SPACES:
-            return Glue(size * SPACES[name]), "ord"
+            return Glue(st.size * SPACES[name]), "ord"
+        return None
+
+    def _big_operator(self, name: str, st: Style) -> Box:
+        integral = name in INTEGRALS
+        glyph = Text(BIG[name], st, "rm", 1.35 if st.display or integral else 1.0)
+        glyph.limits = st.display and not integral  # type: ignore[attr-defined]
+        # centre the tall glyph on the axis
+        shift = (glyph.a - glyph.d) / 2 - st.size * AXIS
+        glyph.a, glyph.d = glyph.a - shift, glyph.d + shift
+        return Raised(glyph, shift)
+
+    def _structure(self, name: str, st: Style) -> tuple[Box, str] | None:
+        """Fractions, roots, fonts, text and accents: commands that take arguments."""
+        size = st.size
         if name == "\\":
             raise MathError("Line breaks only work in matrices and aligned equations")
-        if name == "frac" or name == "dfrac" or name == "tfrac" or name == "cfrac":
+        if name in ("frac", "dfrac", "tfrac", "cfrac"):
             return self._fraction(st), "ord"
         if name == "binom":
             a = self.argument(st.script())
@@ -700,45 +737,32 @@ class Parser:
         if name == "sqrt":
             index = self.optional(st.script().script())
             return Sqrt(self.argument(st), index, size), "ord"
-        if name in ("mathrm", "textrm", "operatorname", "mathop"):
-            return self.argument(replace(st, kind="rm")), "ord"
-        if name in ("mathbf", "boldsymbol", "bm", "textbf", "mathbfit"):
-            return self.argument(replace(st, kind="bf")), "ord"
-        if name in ("mathit", "textit", "mathnormal"):
-            return self.argument(replace(st, kind="it")), "ord"
-        if name in ("mathbb", "Bbb"):
-            return self.argument(replace(st, kind="bb")), "ord"
-        if name in ("mathcal", "mathscr", "mathfrak"):
-            return self.argument(replace(st, kind="cal")), "ord"
-        if name in ("mathtt", "texttt"):
-            return self.text_group(st, "tt"), "ord"
-        if name in ("text", "mbox", "hbox"):
-            return self.text_group(st, "rm"), "ord"
+        if name in FONT_COMMANDS:
+            return self.argument(replace(st, kind=FONT_COMMANDS[name])), "ord"
+        if name in TEXT_COMMANDS:
+            return self.text_group(st, TEXT_COMMANDS[name]), "ord"
         if name in ACCENTS or name in ("underline", "overbrace", "underbrace"):
             kind = {"widehat": "hat", "widetilde": "tilde"}.get(name, name)
             if name in ("overbrace", "underbrace"):
                 kind = "overline" if name == "overbrace" else "underline"
             return Decorated(self.argument(st), kind, size), "ord"
-        if name in ("displaystyle",):
+        return None
+
+    def _other(self, name: str, st: Style) -> tuple[Box, str] | None:
+        """Delimiters, environments, and commands that only change spacing or nothing."""
+        if name in IGNORED_COMMANDS:
             return Glue(0), "ord"
-        if name in ("left",):
+        if name == "left":
             return self.left_right(st), "ord"
-        if name in ("right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr"):
+        if name in SIZED_DELIMITERS:
             tok, is_cmd = self.next()
             return Text(tok if not is_cmd else ORDINARY.get(tok, ""), st, "rm"), "ord"
         if name == "begin":
             return self.environment(st), "ord"
-        if name in ("limits", "nolimits", "relax", "ensuremath"):
-            return Glue(0), "ord"
-        if name in ("lbrack",):
-            return Text("[", st, "rm"), "ord"
-        if name in ("rbrack",):
-            return Text("]", st, "rm"), "ord"
-        if name in ("lt", "gt"):
-            return Text("<" if name == "lt" else ">", st, "rm"), "rel"
-        if name in ("{", "}"):
-            return Text(name, st, "rm"), "ord"
-        raise MathError(f"Unknown command \\{name}")
+        if name in NAMED_CHARACTERS:
+            text, atom = NAMED_CHARACTERS[name]
+            return Text(text, st, "rm"), atom
+        return None
 
     def _fraction(self, st: Style) -> Box:
         # In display style the parts keep the full size; inside text they shrink.
