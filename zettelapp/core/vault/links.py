@@ -409,12 +409,16 @@ class LinksMixin(VaultBase):
         # which is stored once, under whichever text came first. When one text drops it, the
         # other note's text may still declare it: let that note put it back.
         if follow:
-            for other in dropped:
-                row = self.conn.execute(
-                    "SELECT body FROM notes WHERE id = ? AND deleted = 0", (other,)
-                ).fetchone()
-                if row is not None:
-                    self._sync_inline_links(Note(id=other, body=row["body"]), follow=False)
+            self._resync_dropped(dropped)
+
+    def _resync_dropped(self, dropped: set[str]) -> None:
+        """Let each note at the other end of a dropped link put it back if its text writes it."""
+        for other in dropped:
+            row = self.conn.execute(
+                "SELECT body FROM notes WHERE id = ? AND deleted = 0", (other,)
+            ).fetchone()
+            if row is not None:
+                self._sync_inline_links(Note(id=other, body=row["body"]), follow=False)
 
     def _mirror_line(self, note: Note, other: str, type_id: str, reverse: bool) -> str | None:
         """The line *other* would write for the link *note* writes to it (reverse: written
