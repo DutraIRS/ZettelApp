@@ -24,6 +24,13 @@ All notable changes to ZettelApp are documented here. The format follows
   *Undo this batch*, a copy as text and the sync conflicts to settle; on a tablet the
   versions and the diff sit side by side. Approving an AI agent's changes stays on the
   desktop, where the MCP server runs.
+- **Android: Ask your notes**: in the notes list's menu, or *Ask about this note…* in a
+  note's, a question goes to Anthropic, OpenAI or Z.ai with the notes that bear on it, and the
+  answer streams in, its sources a tap away; *Copy* it, or *Save as note* (tagged
+  `#ai-answer`, its sources cited). The same privacy notice and optional review of the notes
+  as on the desktop come first. Claude is reached over plain HTTP where the Anthropic SDK
+  can't be installed, and API keys are kept encrypted with a key in the Android Keystore,
+  left out of backups.
 - **Android: search and sort by meaning**: a search also finds notes close in meaning to it
   (LSA, built on the device), and a note found that way alone says *≈ similar meaning*. The
   list sorts by closeness in meaning to the note opened last, or by how few links away from

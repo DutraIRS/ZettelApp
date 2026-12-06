@@ -8,13 +8,19 @@ from pathlib import Path
 import pytest
 
 from zettelapp import androidintegration, mobile, settings
+from zettelapp.core.security import UnsafeInputError
 from zettelapp.mobile import Session
 from zettelapp.platforms import android
 
 
 @pytest.fixture()
 def s(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """A session on an empty vault in tmp (no starter notes)."""
+    """A session on an empty vault in tmp (no starter notes). API keys stay in memory: never
+    in this computer's Credential Manager or keyring."""
+    from zettelapp.core import secrets
+
+    monkeypatch.setattr(secrets, "secrets_available", lambda: False)
+    monkeypatch.setattr(secrets, "_memory", {})
     monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
     session = Session(tmp_path / "vault")
     yield session
@@ -448,3 +454,72 @@ def test_import_and_export_failures_come_back_as_messages(
     assert "error" in answer and not answer.get("bug")
     answer = json.loads(mobile.call("export_vault", json.dumps({"fmt": "html", "path": "x"})))
     assert answer.get("bug")  # the app only asks for markdown or anki
+
+
+def _answered(s: Session, job: str) -> dict:
+    import time
+
+    for _ in range(200):
+        state = s.ask_poll(job)
+        if state["state"] != "running":
+            return state
+        time.sleep(0.01)
+    raise AssertionError("the answer never finished")
+
+
+def test_ask_sends_the_chosen_notes_and_streams_the_answer(s: Session, monkeypatch) -> None:
+    import io
+
+    from zettelapp.core import llm
+
+    sent = []
+
+    def fake_urlopen(request, timeout):
+        sent.append(json.loads(request.data))
+        return io.BytesIO(
+            b'data: {"choices":[{"delta":{"content":"Bayes "}}]}\n\n'
+            b'data: {"choices":[{"delta":{"content":"updates beliefs."}}]}\n\ndata: [DONE]\n'
+        )
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    bayes = s.create_note("Bayes", "Bayes updates beliefs with evidence.")
+    s.create_note("Tides", "The moon pulls the sea.")
+    setup = s.set_ask_provider("openai", "gpt-6-luna")
+    assert setup["provider"] == "openai" and setup["model"] == "gpt-6-luna"
+    assert "ollama" not in {p["id"] for p in setup["providers"]}
+    setup = s.set_api_key("openai", "sk-test")
+    assert next(p for p in setup["providers"] if p["id"] == "openai")["has_key"]
+
+    context = s.ask_context("How do beliefs change with evidence?")
+    assert context[0]["id"] == bayes["id"]
+    started = s.ask_start("How do beliefs change?", [bayes["id"]])
+    assert started["sent"] == 1 and started["provider"] == "OpenAI"
+    done = _answered(s, started["job"])
+    assert done == {"text": "Bayes updates beliefs.", "state": "done", "error": ""}
+    user = sent[0]["messages"][-1]["content"]
+    assert "Bayes updates beliefs with evidence." in user and "moon" not in user
+    saved = s.read_note(s.ask_save(started["job"])["id"])
+    assert saved["tags"] == ["ai-answer"] and f"cites:: [[{bayes['id']}|Bayes]]" in saved["body"]
+
+
+def test_ask_failures_come_back_in_the_poll(s: Session, monkeypatch) -> None:
+    import urllib.error
+
+    from zettelapp.core import llm
+
+    def offline(request, timeout):
+        raise urllib.error.URLError("no network")
+
+    monkeypatch.setattr(llm, "_urlopen", offline)
+    s.set_ask_provider("openai")
+    s.set_api_key("openai", "sk-test")
+    failed = _answered(s, s.ask_start("Anything?", [])["job"])
+    assert failed["state"] == "failed" and "Could not reach OpenAI" in failed["error"]
+    s.set_api_key("openai", "")
+    missing = _answered(s, s.ask_start("Anything?", [])["job"])
+    assert missing["state"] == "failed" and "API key" in missing["error"]
+    assert s.ask_poll("gone")["state"] == "stopped"
+    with pytest.raises(UnsafeInputError):
+        s.set_ask_provider("ollama")
+    options = s.set_ask_options(review=True, limit=99, privacy_acknowledged=True)
+    assert options["review"] and options["limit"] == 50 and options["privacy_acknowledged"]

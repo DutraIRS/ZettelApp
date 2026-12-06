@@ -276,3 +276,38 @@ data class SyncConflict(
 
 @Serializable
 data class Count(val count: Int = 0)
+
+@Serializable
+data class AskProvider(
+    val id: String,
+    val label: String,
+    @SerialName("has_key") val hasKey: Boolean = false,
+    @SerialName("default_model") val defaultModel: String = "",
+    val models: List<String> = emptyList(),
+    @SerialName("key_url") val keyUrl: String = "",
+)
+
+@Serializable
+data class AskSetup(
+    val provider: String,
+    val model: String = "",
+    val providers: List<AskProvider> = emptyList(),
+    @SerialName("keys_persist") val keysPersist: Boolean = false,
+    @SerialName("privacy_acknowledged") val privacyAcknowledged: Boolean = false,
+    val review: Boolean = false,
+    val limit: Int = 8,
+) {
+    val current: AskProvider? get() = providers.firstOrNull { it.id == provider }
+}
+
+@Serializable
+data class AskSource(val id: String, val title: String)
+
+@Serializable
+data class AskStarted(val job: String, val provider: String = "", val sent: Int = 0)
+
+@Serializable
+data class AskProgress(val text: String = "", val state: String = "stopped", val error: String = "")
+
+@Serializable
+data class Created(val id: String)

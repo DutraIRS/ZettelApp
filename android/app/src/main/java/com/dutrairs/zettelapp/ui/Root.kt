@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.ui.ask.AskScreen
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.LocalSnackbar
 import com.dutrairs.zettelapp.ui.graph.GraphScreen
@@ -217,6 +218,7 @@ private fun RouteScreen(vm: AppViewModel, route: Route, twoPane: Boolean) {
         is Route.MindMap -> MindMapScreen(vm, route.id, twoPane, onBack = back)
         is Route.History -> NoteHistoryScreen(vm, route.id, onBack = back)
         Route.Activity -> ActivityScreen(vm, twoPane, onBack = back)
+        Route.Ask -> AskScreen(vm, twoPane, onBack = back)
     }
 }
 

@@ -65,9 +65,10 @@ the *Translations* item above.
   on start, on leaving the app and from a *Sync now* button; pictures travel in the same folder.
 - [ ] **Flashcards to AnkiDroid** through its content provider (permission asked when used), as
   the desktop sends them to AnkiConnect.
-- [ ] ***Ask your notes***: the `anthropic` SDK has no Android wheel, so a small `urllib` client
-  in `core.llm` for the Messages API and the OpenAI-compatible one (Ollama on the network); the key
-  in the Android Keystore through `core.secrets`; the same privacy notice and context review.
+- [ ] ***Ask* with a model on the network, and its own wording**: *Ask your notes* reaches the
+  providers on the internet; Ollama on a computer of the same network needs plain `http://` to a
+  LAN address, which `validate_base_url` allows only for `localhost`. The provider errors still
+  point to the desktop's *Tools ▸ Options ▸ AI assistant*, where the phone has *Change…* in Ask.
 - [ ] **Neural search by meaning**: search and the *meaning* sort use LSA on the device; the
   desktop's neural embeddings wait for Android builds of onnxruntime and tokenizers.
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy

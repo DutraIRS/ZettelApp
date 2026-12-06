@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.History
@@ -210,6 +211,7 @@ private fun SortMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
 private fun MoreMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         listOf(
+            Triple(Icons.Outlined.AutoAwesome, tr("Ask your notes"), Route.Ask),
             Triple(Icons.Outlined.History, tr("Activity"), Route.Activity),
             Triple(Icons.Outlined.Delete, tr("Trash"), Route.Trash),
             Triple(Icons.AutoMirrored.Outlined.Label, tr("Tags and concepts"), Route.Tags),

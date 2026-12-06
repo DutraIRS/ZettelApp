@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -148,6 +149,16 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 leadingIcon = { Icon(Icons.Outlined.Quiz, null) },
                                 enabled = editor.details.cards.isNotEmpty(),
                                 onClick = { menu = false; editor.flush(); vm.push(Route.Quiz("flashcards", listOf(editor.id), dueOnly = false)) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Ask about this note…")) },
+                                leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null) },
+                                enabled = doc != null && !doc.deleted,
+                                onClick = {
+                                    menu = false
+                                    editor.flush()
+                                    vm.askAbout(editor.id, editor.title.text.toString())
+                                },
                             )
                             DropdownMenuItem(
                                 text = { Text(tr("Duplicate")) },

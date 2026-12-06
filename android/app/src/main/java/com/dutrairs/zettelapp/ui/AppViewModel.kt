@@ -35,6 +35,7 @@ import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.asBoolOr
 import com.dutrairs.zettelapp.core.asStringOr
 import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.ui.ask.AskSession
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -60,6 +61,7 @@ sealed interface Route {
     data class MindMap(val id: String) : Route
     data class History(val id: String) : Route
     data object Activity : Route
+    data object Ask : Route
 
     companion object {
         /** A route as text, for the saved state; null for one not worth bringing back (a quiz). */
@@ -74,6 +76,7 @@ sealed interface Route {
             is MindMap -> "mindmap:${route.id}"
             is History -> "history:${route.id}"
             Activity -> "activity"
+            Ask -> "ask"
         }
 
         fun decode(text: String): Route? = when {
@@ -81,6 +84,7 @@ sealed interface Route {
             text.startsWith("mindmap:") -> MindMap(text.removePrefix("mindmap:"))
             text.startsWith("history:") -> History(text.removePrefix("history:"))
             text == "activity" -> Activity
+            text == "ask" -> Ask
             text == "settings" -> Settings
             text == "trash" -> Trash
             text == "linkTypes" -> LinkTypes
@@ -161,6 +165,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         private set
 
     private var listJob: Job? = null
+
+    /** Ask your notes: its question and answer outlive the screen. */
+    val ask = AskSession(this)
 
     init {
         restoreNavigation()
@@ -302,6 +309,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             selectedNote = null
             if (tab == Tab.NOTES && stack.isEmpty()) push(Route.Note(id)) else closeEditor(id)
         }
+    }
+
+    /** Open Ask with the question about [id], which is sent first. */
+    fun askAbout(id: String, title: String) {
+        ask.about = com.dutrairs.zettelapp.core.AskSource(id, title.ifBlank { tr("Untitled") })
+        push(Route.Ask)
     }
 
     fun handleDeepLink(uri: Uri, twoPane: Boolean) {

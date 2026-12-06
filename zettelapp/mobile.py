@@ -19,6 +19,8 @@ import json
 import logging
 import os
 import sqlite3
+import threading
+import uuid
 import zipfile
 from collections.abc import Callable
 from datetime import date
@@ -59,6 +61,7 @@ class Session:
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
+        self._asks: dict[str, _Ask] = {}
 
     # --- the vault ----------------------------------------------------------
 
@@ -981,6 +984,165 @@ class Session:
         self.vault.resolve_conflict(change_id, keep_mine)
         return {"ok": True}
 
+    # --- ask your notes -------------------------------------------------------
+
+    @staticmethod
+    def _llm_settings() -> Any:
+        from zettelapp.core.llm import PROVIDERS, LLMSettings
+
+        provider = settings.get(settings.LLM_PROVIDER) or "anthropic"
+        return LLMSettings(
+            provider=provider if provider in PROVIDERS else "anthropic",
+            model=settings.get(settings.LLM_MODEL, "") or "",
+            effort=settings.get(settings.LLM_EFFORT),
+        )
+
+    @api
+    def ask_setup(self) -> dict:
+        """What Ask shows: the providers a phone can reach (those on the internet, with a key)
+        and whether a key is saved for each, the one chosen and its model, whether keys
+        persist (the Keystore), and the choices kept from last time."""
+        from zettelapp.core import apikeys, secrets
+        from zettelapp.core.llm import PROVIDERS
+
+        cfg = self._llm_settings()
+        providers = [
+            {
+                "id": p.id,
+                "label": p.label,
+                "has_key": apikeys.has_key(p.id),
+                "default_model": p.default_model,
+                "models": list(p.suggested_models),
+                "key_url": p.key_url,
+            }
+            for p in PROVIDERS.values()
+            if p.requires_key  # a local model's localhost would be the phone itself
+        ]
+        return {
+            "provider": cfg.info.id,
+            "model": cfg.effective_model(),
+            "providers": providers,
+            "keys_persist": secrets.secrets_available(),
+            "privacy_acknowledged": bool(settings.get(settings.LLM_PRIVACY_ACK)),
+            "review": bool(settings.get(settings.LLM_REVIEW_CONTEXT)),
+            "limit": int(settings.get(settings.LLM_CONTEXT_NOTES)),
+        }
+
+    @api
+    def set_ask_provider(self, provider: str, model: str = "") -> dict:
+        """Ask *provider* from now on, with *model* (its default when empty)."""
+        from zettelapp.core.llm import PROVIDERS
+
+        info = PROVIDERS.get(provider)
+        if info is None or not info.requires_key:
+            raise UnsafeInputError(_("Unknown AI provider: {provider!r}").format(provider=provider))
+        model = model.strip()
+        settings.put(settings.LLM_PROVIDER, provider)
+        settings.put(settings.LLM_MODEL, "" if model == info.default_model else model)
+        return self.ask_setup()
+
+    @api
+    def set_api_key(self, provider: str, key: str) -> dict:
+        """Keep *key* as the provider's API key, in place of any kept before; an empty key
+        forgets it."""
+        from zettelapp.core import apikeys
+
+        for saved in apikeys.list_keys(provider):
+            apikeys.delete_key(provider, saved.id)
+        if key.strip():
+            try:
+                apikeys.add_key(provider, "", key)
+            except ValueError as exc:  # too long, or the provider unknown
+                raise UnsafeInputError(str(exc)) from exc
+        return self.ask_setup()
+
+    @api
+    def set_ask_options(
+        self,
+        review: bool | None = None,
+        limit: int | None = None,
+        privacy_acknowledged: bool | None = None,
+    ) -> dict:
+        """Remember how Ask sends notes: reviewed first or not, how many at most, and whether
+        the privacy notice needs showing again."""
+        if review is not None:
+            settings.put(settings.LLM_REVIEW_CONTEXT, bool(review))
+        if limit is not None:
+            settings.put(settings.LLM_CONTEXT_NOTES, max(1, min(50, int(limit))))
+        if privacy_acknowledged is not None:
+            settings.put(settings.LLM_PRIVACY_ACK, bool(privacy_acknowledged))
+        return self.ask_setup()
+
+    @api
+    def ask_context(self, question: str, note_id: str = "") -> list[dict]:
+        """The notes a question would send: the most relevant, up to the limit, beginning with
+        *note_id* (the note asked about, if any) and as much as the provider takes."""
+        from zettelapp.core.llm import retrieve_context
+
+        info = self._llm_settings().info
+        context = retrieve_context(
+            self.vault.all_notes(),
+            question,
+            int(settings.get(settings.LLM_CONTEXT_NOTES)),
+            focus_ids=[note_id] if note_id else [],
+            max_chars=info.max_context_chars,
+        )
+        return [{"id": n.id, "title": n.title or _("Untitled")} for n in context]
+
+    @api
+    def ask_start(self, question: str, note_ids: list[str]) -> dict:
+        """Send the question with these notes, packed as the desktop packs them, and stream
+        the answer in a thread of its own: ask_poll reads it. Any answer still coming stops."""
+        from zettelapp.core import apikeys
+        from zettelapp.core.llm import pack_context, stream_answer
+
+        for running in self._asks.values():
+            running.stop.set()
+        self._asks.clear()
+        cfg = self._llm_settings()
+        info = cfg.info
+        key = apikeys.active_secret(info.id)
+        wanted = set(note_ids)
+        notes = [n for n in self.vault.all_notes() if n.id in wanted]
+        context = pack_context(notes, note_ids, max_chars=info.max_context_chars)
+        job = _Ask(question, context)
+        self._asks[job.id] = job
+        threading.Thread(
+            target=job.run, args=(stream_answer(cfg, key, question, context),), daemon=True
+        ).start()
+        return {"job": job.id, "provider": info.label, "sent": len(context)}
+
+    @api
+    def ask_poll(self, job: str) -> dict:
+        """The answer so far, and whether it is still coming ("running"), "done", "stopped"
+        or "failed" (with the error)."""
+        ask = self._asks.get(job)
+        if ask is None:
+            return {"text": "", "state": "stopped", "error": ""}
+        return {"text": ask.text, "state": ask.state, "error": ask.error}
+
+    @api
+    def ask_stop(self, job: str) -> dict:
+        if ask := self._asks.get(job):
+            ask.stop.set()
+        return {"ok": True}
+
+    @api
+    def ask_save(self, job: str) -> dict:
+        """The answer as a new note tagged #ai-answer, its sources listed with *cites* links,
+        as the desktop saves one."""
+        ask = self._asks.get(job)
+        if ask is None or not ask.text.strip():
+            raise VaultError(_("There is no answer to save yet."))
+
+        def alias(title: str) -> str:
+            return "".join(c for c in (title or _("Untitled")) if c not in "[]|")
+
+        sources = "\n".join(f"- cites:: [[{n.id}|{alias(n.title)}]]" for n in ask.sources)
+        body = f"{ask.text.strip()}\n\n## {_('Sources')}\n\n{sources}\n"
+        note = self.vault.create_note(title=ask.question[:120], body=body, tags=["ai-answer"])
+        return {"id": note.id}
+
     # --- import and export ----------------------------------------------------
 
     @staticmethod
@@ -1147,6 +1309,37 @@ def session() -> Session:
     if _session is None:
         _session = Session()
     return _session
+
+
+class _Ask:
+    """An answer streamed in a thread of its own; the Python thread reads it as it grows."""
+
+    def __init__(self, question: str, sources: list) -> None:
+        self.id = uuid.uuid4().hex[:12]
+        self.question = question
+        self.sources = sources
+        self.text = ""
+        self.state = "running"  # running | done | stopped | failed
+        self.error = ""
+        self.stop = threading.Event()
+
+    def run(self, chunks) -> None:
+        try:
+            for chunk in chunks:
+                if self.stop.is_set():
+                    self.state = "stopped"
+                    return
+                self.text += chunk
+            self.state = "stopped" if self.stop.is_set() else "done"
+        except Exception as exc:  # LLMError, or whatever a dropped connection raises
+            if type(exc).__name__ == "LLMError":
+                self.error = str(exc)
+            else:
+                log.warning("Ask failed: %s", type(exc).__name__)
+                self.error = _("Failed: {error}").format(error=type(exc).__name__)
+            self.state = "failed"
+        finally:
+            chunks.close()  # lets go of the connection, a stopped answer's too
 
 
 def call(method: str, args: str = "") -> str:
