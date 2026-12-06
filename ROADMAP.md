@@ -63,8 +63,6 @@ the *Translations* item above.
   Framework (Syncthing, Nextcloud, Drive…); Kotlin copies `.zettelapp-sync/*.zsync` into a staging
   folder, `core.sync.sync_folder` runs a round there and the device's own log is copied back. Rounds
   on start, on leaving the app and from a *Sync now* button; pictures travel in the same folder.
-- [ ] **Neural search by meaning**: search and the *meaning* sort use LSA on the device; the
-  desktop's neural embeddings wait for Android builds of onnxruntime and tokenizers.
 - [ ] **A signed release**: a signing key kept out of the repository, R8 keep rules for Chaquopy
   and kotlinx.serialization, every `.so` checked for 16 KB alignment, a pass on an arm64 phone, the
   APK built by CI, and the Google Play listing (screenshots in each language; nothing collected).
