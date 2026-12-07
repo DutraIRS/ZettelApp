@@ -56,8 +56,16 @@ log = logging.getLogger(__name__)
 # The reading view (an Android WebView) loads pictures from this address; the app serves it
 # from the vault's assets folder and nothing else (androidx.webkit's WebViewAssetLoader).
 ASSET_BASE = "https://appassets.androidplatform.net/vault-assets/"
+# A phone is read at arm's length in a narrow column: its reading view is roomier than the
+# desktop's until the user chooses otherwise.
+_PHONE_DEFAULTS = {settings.PREVIEW_LINE_SPACING: 160, settings.PREVIEW_PARAGRAPH_SPACING: 80}
 _LEGACY_PREF = "mobile-vault.json"  # where versions before 1.5 remembered the vault
 API: dict[str, Callable[..., Any]] = {}
+
+
+def _setting(key: str) -> Any:
+    """A setting as the phone sees it: its own default where it has one."""
+    return settings.get(key, _PHONE_DEFAULTS.get(key))
 
 
 def api(method: Callable[..., Any]) -> Callable[..., Any]:
@@ -152,7 +160,7 @@ class Session:
 
     @api
     def get_settings(self, keys: list[str]) -> dict:
-        return {key: settings.get(key) for key in keys}
+        return {key: _setting(key) for key in keys}
 
     @api
     def put_setting(self, key: str, value: Any) -> dict:
@@ -442,6 +450,8 @@ class Session:
             "mindmap": mindmap,
             "image": ASSET_BASE + quote(note.image) if note is not None and note.image else "",
             "justify": settings.get(settings.PREVIEW_ALIGN) == "justify",
+            "line_spacing": _setting(settings.PREVIEW_LINE_SPACING),
+            "paragraph_spacing": _setting(settings.PREVIEW_PARAGRAPH_SPACING),
         }
 
     # --- mind maps ------------------------------------------------------------

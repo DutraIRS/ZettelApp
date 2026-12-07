@@ -397,6 +397,17 @@ def test_titles_complete_links(s: Session) -> None:
     assert "Alphabet" not in [t["title"] for t in s.titles("alph", exclude=beta["id"])]
 
 
+def test_reading_spacing_is_roomier_on_a_phone_until_chosen(s: Session) -> None:
+    keys = [settings.PREVIEW_LINE_SPACING, settings.PREVIEW_PARAGRAPH_SPACING]
+    shown = s.render(text="Text")
+    assert (shown["line_spacing"], shown["paragraph_spacing"]) == (160, 80)
+    assert list(s.get_settings(keys).values()) == [160, 80]
+    s.put_setting(settings.PREVIEW_LINE_SPACING, 125)
+    s.put_setting(settings.PREVIEW_PARAGRAPH_SPACING, 0)
+    shown = s.render(text="Text")
+    assert (shown["line_spacing"], shown["paragraph_spacing"]) == (125, 0)
+
+
 def test_formulas_render_as_mathml(s: Session) -> None:
     html = s.render(text=r"Inline $x^2$ and $\nope$")["html"]
     assert '<math dir="ltr"><semantics><msup><mi>x</mi><mn>2</mn></msup>' in html
