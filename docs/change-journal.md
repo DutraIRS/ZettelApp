@@ -1,6 +1,6 @@
 # Design: the change journal (edit history, MCP review, safe sync)
 
-Status: **built** (steps 1–6). Tracked in [ROADMAP.md](../ROADMAP.md). This page is for contributors; it isn't
+Status: **built** (steps 1–6). This page is for contributors; it isn't
 published on the website.
 
 ## The problem

@@ -147,15 +147,15 @@ New to the method? Start with **[What is a Zettelkasten?](docs/what-is-zettelkas
 - [Privacy and security](docs/privacy-and-security.md)
 - [FAQ](docs/faq.md)
 
-What's next: see the [roadmap](ROADMAP.md), including signed Windows builds and macOS.
+**No new features are planned**: ZettelApp is considered functional and complete as of version 1.6.0. Found a bug? Have a cool feature idea? Please report it
+in [GitHub issues](https://github.com/DutraIRS/ZettelApp/issues).
 
 ## Sponsor
 
-ZettelApp is free, public-domain software built in the open. If it saves you time, or you want to see the
-roadmap happen sooner, please consider sponsoring:
+ZettelApp is free, public-domain software built in the open. If it saves you time, please consider
+sponsoring:
 
 - **Ko-fi:** https://ko-fi.com/dutrairs
-- **Companies:** sponsorship can fund a specific roadmap item. Get in touch through GitHub.
 
 Sponsors are thanked in the release notes. Thank you! ❤️
 
