@@ -128,6 +128,7 @@ class Session:
         """Load the interface language and open the vault: the app's first call."""
         code = i18n.load(i18n.resolve(language, system_language))
         vault = self.vault
+        self._daily_backup()
         return {
             "app": APP_NAME,
             "version": __version__,
@@ -912,7 +913,7 @@ class Session:
     def _quiz_scope(
         self, note_ids: list[str] | None, around: str | None, depth: int, tag: str | None
     ) -> set[str] | None:
-        """The notes a session draws on, as the desktop's scope picker chooses them: some
+        """The notes a quiz or an export draws on, as the desktop's scope picker chooses: some
         notes, a note and those up to *depth* links away, a tag's notes, or all (None)."""
         from zettelapp.core.graph import subgraph
 
@@ -1422,20 +1423,43 @@ class Session:
             os.makedirs(tmp, exist_ok=True)
 
     @api
-    def export_vault(self, fmt: str, path: str) -> dict:
-        """Every note outside the trash written to *path* (in the app's cache; the app then
-        copies it where the person chose): "markdown", a zip of Markdown files and pictures,
-        or "anki", the flashcards as an Anki package."""
-        from zettelapp.core.export import export
+    def export_formats(self) -> list[dict]:
+        """What the notes can be exported as, in the desktop's order and words."""
+        from zettelapp.core.export import FORMATS
 
-        if fmt not in ("markdown", "anki"):
+        return [
+            {
+                "key": f.key,
+                "label": _(f.label),
+                "extension": f.extension,
+                "description": _(f.description),
+            }
+            for f in FORMATS
+        ]
+
+    @api
+    def export_vault(
+        self,
+        fmt: str,
+        path: str,
+        around: str | None = None,
+        depth: int = 2,
+        tag: str | None = None,
+    ) -> dict:
+        """The notes outside the trash, or a scope of them (a note and those up to *depth*
+        links away, or a tag's), written to *path* in a desktop export format (in the app's
+        cache; the app then copies it where the person chose)."""
+        from zettelapp.core.export import FORMATS_BY_KEY, export
+
+        if fmt not in FORMATS_BY_KEY:
             raise ValueError(f"Unknown export format: {fmt}")
         self._temp_dir_ready()
         vault = self.vault
+        wanted = self._quiz_scope(None, around, depth, tag)
         result = export(
             vault,
             fmt,
-            [n.id for n in vault.all_notes()],
+            [n.id for n in vault.all_notes() if wanted is None or n.id in wanted],
             path,
             title=vault.name,
             deck_name=settings.get(settings.ANKI_DECK),
@@ -1694,6 +1718,55 @@ class Session:
             "failed": report.failed,
             "errors": report.errors[:5],
         }
+
+    # --- backups and history ---------------------------------------------------
+
+    def _backup_folder(self) -> Path:
+        """Where this vault's daily copies go, named as the desktop names its folder."""
+        from zettelapp.core.security import safe_filename
+        from zettelapp.paths import backups_dir
+
+        vault = self.vault
+        return backups_dir() / f"{safe_filename(vault.name)}-{vault.vault_id[:8]}"
+
+    def _daily_backup(self) -> None:
+        """A copy of the database once a day, when the app opens the vault, as on the
+        desktop, keeping the newest few (Settings ▸ Backups)."""
+        if not settings.get(settings.BACKUP_ENABLED):
+            return
+        folder = self._backup_folder()
+        if Vault.last_backup_date(folder) == date.today():
+            return
+        try:
+            self.vault.backup(folder, int(settings.get(settings.BACKUP_KEEP)))
+        except (OSError, sqlite3.Error):
+            log.exception("Automatic backup failed")
+
+    @api
+    def backup_info(self) -> dict:
+        folder = self._backup_folder()
+        last = Vault.last_backup_date(folder)
+        return {
+            "enabled": bool(settings.get(settings.BACKUP_ENABLED)),
+            "keep": int(settings.get(settings.BACKUP_KEEP)),
+            "copies": len(list(folder.glob("zettel-*.db"))),
+            "last": last.isoformat() if last else "",
+        }
+
+    @api
+    def backup_now(self) -> dict:
+        keep = int(settings.get(settings.BACKUP_KEEP))
+        try:
+            path = self.vault.backup(self._backup_folder(), keep)
+        except (OSError, sqlite3.Error) as exc:
+            raise VaultError(str(exc)) from exc
+        return {**self.backup_info(), "name": path.name}
+
+    @api
+    def clear_history(self) -> dict:
+        """Forget every note's history (changes waiting for approval stay)."""
+        self.vault.clear_history()
+        return {"ok": True}
 
     @api
     def import_file(self, path: str) -> dict:

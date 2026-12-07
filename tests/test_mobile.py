@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -538,6 +539,45 @@ def test_flashcards_export_as_an_anki_package(s: Session, tmp_path) -> None:
         assert any(name.startswith("collection.anki2") for name in package.namelist())
 
 
+def test_every_desktop_format_exports_a_scope(s: Session, tmp_path) -> None:
+    a = s.create_note("A", "Links to [[B]].", tags=["keep"])
+    b = s.create_note("B", "Links to [[C]].")
+    s.create_note("C", "The end of the chain.", tags=["keep"])
+    s.create_note("Far", "Nobody links here.")
+    formats = s.export_formats()
+    keys = [f["key"] for f in formats]
+    assert keys == ["archive", "markdown", "html", "json", "graphml", "dot", "anki"]
+    assert all(f["label"] and f["extension"].startswith(".") for f in formats)
+    for key, ext in zip(keys, (f["extension"] for f in formats), strict=True):
+        out = tmp_path / f"all{ext}"
+        assert s.export_vault(key, str(out))["notes"] == 4 and out.stat().st_size > 0
+    near = s.export_vault("json", str(tmp_path / "near.json"), around=a["id"], depth=1)
+    assert (near["notes"], near["links"]) == (2, 1)
+    titles = {n["title"] for n in json.loads((tmp_path / "near.json").read_text("utf-8"))["notes"]}
+    assert titles == {"A", "B"}
+    assert s.export_vault("json", str(tmp_path / "tag.json"), tag="keep")["notes"] == 2
+    assert b["id"]
+
+
+def test_the_vault_is_backed_up_once_a_day_and_its_history_can_be_cleared(s: Session) -> None:
+    note = s.create_note("Kept", "first")
+    s.save_note(note["id"], "Kept", "second")
+    s.start()  # the app's first call makes the day's copy
+    info = s.backup_info()
+    assert info["copies"] == 1 and info["last"] == date.today().isoformat()
+    s.start()
+    assert s.backup_info()["copies"] == 1  # once a day
+    settings.put(settings.BACKUP_KEEP, 2)
+    for _ in range(3):
+        now = s.backup_now()
+    assert now["copies"] <= 2 and now["name"].startswith("zettel-")
+    assert s.vault.changes(limit=10)
+    s.clear_history()
+    assert not s.vault.changes(limit=10)
+    settings.put(settings.BACKUP_ENABLED, False)
+    assert s.backup_info()["enabled"] is False
+
+
 SEP = chr(0x1F)  # how Anki joins a note's fields
 
 
@@ -625,8 +665,8 @@ def test_import_and_export_failures_come_back_as_messages(
     odd.write_bytes(b"x")
     answer = json.loads(mobile.call("import_file", json.dumps({"path": str(odd)})))
     assert "error" in answer and not answer.get("bug")
-    answer = json.loads(mobile.call("export_vault", json.dumps({"fmt": "html", "path": "x"})))
-    assert answer.get("bug")  # the app only asks for markdown or anki
+    answer = json.loads(mobile.call("export_vault", json.dumps({"fmt": "docx", "path": "x"})))
+    assert answer.get("bug")  # the app only asks for the formats export_formats lists
 
 
 def _answered(s: Session, job: str) -> dict:
