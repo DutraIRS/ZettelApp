@@ -781,6 +781,43 @@ def test_ask_reaches_a_local_model_on_the_network(s: Session, monkeypatch) -> No
     assert s.set_ask_provider("anthropic")["base_url"] == ""  # the address went with Ollama
 
 
+def test_ask_keeps_named_keys_an_effort_and_tests_the_connection(s: Session, monkeypatch) -> None:
+    import io
+
+    from zettelapp.core import llm
+
+    used = []
+
+    def fake_urlopen(request, timeout):
+        used.append(request.get_header("Authorization"))
+        return io.BytesIO(b'{"data": [{"id": "gpt-6-luna"}]}')
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+
+    def keys(setup: dict) -> list[dict]:
+        return next(p for p in setup["providers"] if p["id"] == "openai")["keys"]
+
+    s.add_api_key("openai", "Work", "sk-work")
+    home = keys(s.add_api_key("openai", "Home", "sk-home"))
+    assert [(k["label"], k["active"]) for k in home] == [("Work", False), ("Home", True)]
+    work = home[0]["id"]
+    assert keys(s.use_api_key("openai", work))[0]["active"]
+    assert keys(s.rename_api_key("openai", work, "Office"))[0]["label"] == "Office"
+    said = s.ask_test("openai", "gpt-6-luna")["text"]
+    assert said.startswith("Connected to OpenAI") and used == ["Bearer sk-work"]
+    assert "not in the provider's model list" in s.ask_test("openai", "gpt-0")["text"]
+    left = keys(s.delete_api_key("openai", work))
+    assert [(k["label"], k["active"]) for k in left] == [("Home", True)]
+    with pytest.raises(UnsafeInputError):
+        s.add_api_key("nobody", "", "sk")
+
+    setup = s.ask_setup()
+    assert [e["id"] for e in setup["efforts"]] == list(llm.EFFORTS)
+    assert s.set_ask_options(effort="high")["effort"] == "high"
+    assert s.set_ask_options(effort="enormous")["effort"] == "high"  # not one: kept as it was
+    assert s.set_ask_options(limit=12)["limit"] == 12
+
+
 def test_ask_failures_come_back_in_the_poll(s: Session, monkeypatch) -> None:
     import urllib.error
 

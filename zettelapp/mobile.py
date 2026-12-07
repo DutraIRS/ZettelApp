@@ -59,6 +59,14 @@ ASSET_BASE = "https://appassets.androidplatform.net/vault-assets/"
 # A phone is read at arm's length in a narrow column: its reading view is roomier than the
 # desktop's until the user chooses otherwise.
 _PHONE_DEFAULTS = {settings.PREVIEW_LINE_SPACING: 160, settings.PREVIEW_PARAGRAPH_SPACING: 80}
+# The answer effort Claude may take (core.llm.EFFORTS), as the desktop's AI page names it.
+_EFFORT_LABELS = {
+    "low": N_("Low"),
+    "medium": N_("Medium"),
+    "high": N_("High"),
+    "xhigh": N_("Extra high"),
+    "max": N_("Max"),
+}
 _LEGACY_PREF = "mobile-vault.json"  # where versions before 1.5 remembered the vault
 API: dict[str, Callable[..., Any]] = {}
 
@@ -1313,7 +1321,7 @@ class Session:
         model needs an address instead), the one chosen with its model and address, whether
         keys persist (the Keystore), and the choices kept from last time."""
         from zettelapp.core import apikeys, secrets
-        from zettelapp.core.llm import PROVIDERS
+        from zettelapp.core.llm import EFFORTS, PROVIDERS
 
         cfg = self._llm_settings()
         providers = [
@@ -1321,6 +1329,10 @@ class Session:
                 "id": p.id,
                 "label": p.label,
                 "has_key": apikeys.has_key(p.id),
+                "keys": [
+                    {"id": k.id, "label": k.label, "active": k.id == apikeys.active_id(p.id)}
+                    for k in apikeys.list_keys(p.id)
+                ],
                 "default_model": p.default_model,
                 "models": list(p.suggested_models),
                 "key_url": p.key_url,
@@ -1338,6 +1350,8 @@ class Session:
             "privacy_acknowledged": bool(settings.get(settings.LLM_PRIVACY_ACK)),
             "review": bool(settings.get(settings.LLM_REVIEW_CONTEXT)),
             "limit": int(settings.get(settings.LLM_CONTEXT_NOTES)),
+            "effort": cfg.effective_effort(),
+            "efforts": [{"id": e, "label": _(_EFFORT_LABELS[e])} for e in EFFORTS],
         }
 
     @api
@@ -1372,14 +1386,74 @@ class Session:
         return self.ask_setup()
 
     @api
+    def add_api_key(self, provider: str, label: str, key: str) -> dict:
+        """Keep *key* under the name *label* as one of the provider's keys, the one used now."""
+        from zettelapp.core import apikeys
+
+        try:
+            apikeys.add_key(self._provider_id(provider), label, key)
+        except ValueError as exc:  # empty or too long
+            raise UnsafeInputError(str(exc)) from exc
+        return self.ask_setup()
+
+    @api
+    def rename_api_key(self, provider: str, key_id: str, label: str) -> dict:
+        from zettelapp.core import apikeys
+
+        apikeys.rename_key(self._provider_id(provider), key_id, label)
+        return self.ask_setup()
+
+    @api
+    def use_api_key(self, provider: str, key_id: str) -> dict:
+        """Ask with the saved key *key_id* from now on."""
+        from zettelapp.core import apikeys
+
+        apikeys.set_active(self._provider_id(provider), key_id)
+        return self.ask_setup()
+
+    @api
+    def delete_api_key(self, provider: str, key_id: str) -> dict:
+        from zettelapp.core import apikeys
+
+        apikeys.delete_key(self._provider_id(provider), key_id)
+        return self.ask_setup()
+
+    @staticmethod
+    def _provider_id(provider: str) -> str:
+        from zettelapp.core.llm import PROVIDERS
+
+        if provider not in PROVIDERS:
+            raise UnsafeInputError(_("Unknown AI provider: {provider!r}").format(provider=provider))
+        return provider
+
+    @api
+    def ask_test(self, provider: str, model: str = "", base_url: str = "") -> dict:
+        """Reach *provider* with its key in use, as the desktop's Test connection: what it said."""
+        from zettelapp.core import apikeys
+        from zettelapp.core.llm import LLMSettings, test_connection, validate_base_url
+
+        cfg = LLMSettings(
+            provider=self._provider_id(provider),
+            model=model.strip(),
+            base_url=validate_base_url(base_url) if base_url.strip() else "",
+            effort=settings.get(settings.LLM_EFFORT),
+        )
+        return {"text": test_connection(cfg, apikeys.active_secret(provider))}
+
+    @api
     def set_ask_options(
         self,
         review: bool | None = None,
         limit: int | None = None,
         privacy_acknowledged: bool | None = None,
+        effort: str | None = None,
     ) -> dict:
-        """Remember how Ask sends notes: reviewed first or not, how many at most, and whether
-        the privacy notice needs showing again."""
+        """Remember how Ask sends notes: reviewed first or not, how many at most, whether the
+        privacy notice needs showing again, and how much Claude thinks first (its effort)."""
+        from zettelapp.core.llm import EFFORTS
+
+        if effort in EFFORTS:  # anything else keeps the effort chosen before
+            settings.put(settings.LLM_EFFORT, effort)
         if review is not None:
             settings.put(settings.LLM_REVIEW_CONTEXT, bool(review))
         if limit is not None:
