@@ -18,6 +18,33 @@ def test_csp_allows_the_language_script_but_nothing_else():
     assert "'unsafe-inline'" not in website.CSP and "'unsafe-eval'" not in website.CSP
 
 
+def test_heading_anchors_keep_accents_and_every_script_as_github_does():
+    assert (
+        build_site.slugify("Sincronização entre dispositivos") == "sincronização-entre-dispositivos"
+    )
+    assert build_site.slugify("Синхронизация между устройствами") == (
+        "синхронизация-между-устройствами"  # й stays й
+    )
+    assert build_site.slugify("デバイス間の同期") == "デバイス間の同期"  # the voiced marks stay
+    assert build_site.slugify("기기 간 동기화") == "기기-간-동기화"  # syllables, not loose jamo
+    assert build_site.slugify("Ask your notes (AI)") == "ask-your-notes-ai"
+
+
+def test_every_anchor_in_the_docs_points_at_a_heading():
+    heading = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.M)
+    link = re.compile(r"\]\(([^)\s]*?)#([^)\s]+)\)")
+    broken = []
+    for page in sorted(Path("docs").rglob("*.md")):
+        for target, anchor in link.findall(page.read_text(encoding="utf-8")):
+            dest = page.parent / target if target else page
+            if target.startswith("http") or not dest.exists():
+                continue
+            text = re.sub(r"```.*?```", "", dest.read_text(encoding="utf-8"), flags=re.S)
+            if anchor not in {build_site.slugify(h) for h in heading.findall(text)}:
+                broken.append(f"{page} -> {target}#{anchor}")
+    assert broken == []
+
+
 def test_language_links_switch_the_same_page_and_fall_back_for_untranslated_pages():
     links = dict(
         (folder, href) for folder, _n, _c, href in website.language_links("", "docs", "faq")

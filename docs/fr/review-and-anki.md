@@ -1,6 +1,6 @@
 # Révision, quiz et Anki
 
-Les notes sont faites pour nourrir la réflexion, et s’en souvenir est utile. ZettelApp transforme les notes en [cartes mémoire](notes-and-links.md#cartes-memoire) et permet de les réviser dans l’application ou avec Anki.
+Les notes sont faites pour nourrir la réflexion, et s’en souvenir est utile. ZettelApp transforme les notes en [cartes mémoire](notes-and-links.md#cartes-mémoire) et permet de les réviser dans l’application ou avec Anki.
 
 ## Répétition espacée
 

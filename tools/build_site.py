@@ -38,7 +38,7 @@ REPO = "https://github.com/DutraIRS/ZettelApp/blob/main/"
 
 def slugify(text: str) -> str:
     """GitHub-style heading anchors, so #links work on GitHub and on the site."""
-    text = unicodedata.normalize("NFKD", html.unescape(re.sub(r"<[^>]+>", "", text))).lower()
+    text = unicodedata.normalize("NFC", html.unescape(re.sub(r"<[^>]+>", "", text))).lower()
     text = re.sub(r"[^\w\- ]", "", text)
     return re.sub(r" ", "-", text.strip())
 
@@ -62,7 +62,7 @@ def rewrite_href(href: str, lang: str = "") -> str:
             path = f"{stem}.html"
         elif "/" not in path and stem in {p for p, _ in PAGES}:  # not translated: the English page
             path = f"{up}docs/{stem}.html"
-        else:  # a Markdown file outside docs/ (ROADMAP.md, …): link to it on GitHub
+        else:  # a Markdown file outside docs/ (CHANGELOG.md, …): link to it on GitHub
             path = REPO + path.lstrip("./").replace("../", "")
     elif path.startswith("../website/"):
         path = up + path[len("../website/") :]

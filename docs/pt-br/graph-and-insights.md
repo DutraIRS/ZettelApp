@@ -73,7 +73,7 @@ As cores de grupos e gráficos vêm de uma paleta **validada para deficiências 
 e escuro. As cores são atribuídas em ordem fixa e nunca reutilizadas: os grupos além do oitavo compartilham uma cor
 cinza neutra "Outras". Os **Tipos de link** usam uma segunda pista além da cor: cada um tem sua própria linha
 (sólida, tracejada, pontilhada e assim por diante), e os tipos direcionados desenham uma ponta de seta, como um triângulo ou um losango.
-Escolha-os em *Ferramentas ▸ Opções ▸ Tipos de link* (veja [Seus próprios tipos de link](notes-and-links.md#seus-proprios-tipos-de-link)).
+Escolha-os em *Ferramentas ▸ Opções ▸ Tipos de link* (veja [Seus próprios tipos de link](notes-and-links.md#seus-próprios-tipos-de-link)).
 A legenda sempre nomeia tudo, então nada depende apenas da cor.
 
 ### Difusão

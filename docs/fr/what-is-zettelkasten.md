@@ -49,7 +49,7 @@ Ahrens décrit trois types de notes, chacune ayant une durée de vie différente
 |---|---|
 | Identifiants uniques et permanents | Chaque note reçoit automatiquement un identifiant horodaté (par exemple `20261027153012`). Reliez-la par titre ou identifiant : les [liens wiki](notes-and-links.md#liens-wiki) restent valides même si le titre change. |
 | Notes atomiques | Création rapide (Ctrl+N), enregistrement automatique et notes courtes faciles à prévisualiser. |
-| Justifier les liens | [Liens typés](notes-and-links.md#liens-types) : `supports:: [[…]]`, *contredit*, *étend*, *exemple de*, *fait partie de*, *cite*, ou vos propres types. Les types orientés se lisent naturellement dans les deux sens (*Soutenu par*). |
+| Justifier les liens | [Liens typés](notes-and-links.md#liens-typés) : `supports:: [[…]]`, *contredit*, *étend*, *exemple de*, *fait partie de*, *cite*, ou vos propres types. Les types orientés se lisent naturellement dans les deux sens (*Soutenu par*). |
 | Ne manquer aucune connexion | Les [suggestions de liens](link-suggestions.md) comparent chaque note à votre coffre et apprennent de ce que vous acceptez et ignorez. Les **rétroliens** indiquent quelles notes pointent vers une note. |
 | Laisser la structure émerger | Le [graphe](graph-and-insights.md) : un **graphe local** autour de chaque note et des **clusters** qui révèlent des sujets que vous n’aviez pas classés. *Insights* répertorie les **notes non liées** à traiter. |
 | Notes de structure | Cartes mentales dans les notes, liées aux notes qu’elles organisent, et liens *fait partie de*. |
