@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Sync
 import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.core.trn
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.SyncDisabled
 import androidx.compose.material.icons.outlined.DriveFolderUpload
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FormatAlignJustify
+import androidx.compose.material.icons.outlined.FormatLineSpacing
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MenuBook
@@ -80,6 +82,7 @@ import com.dutrairs.zettelapp.ui.Keys
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
 import com.dutrairs.zettelapp.ui.theme.ThemeMode
 import kotlinx.serialization.json.JsonElement
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,11 +95,17 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     var deck by remember { mutableStateOf("ZettelApp") }
     var mirror by remember { mutableStateOf("") }
     var duplicates by remember { mutableStateOf(false) }
+    var lineSpacing by remember { mutableStateOf(160) }
+    var paragraphSpacing by remember { mutableStateOf(80) }
     LaunchedEffect(Unit) {
         runCatching {
             val prefs: Map<String, JsonElement> = Core.call(
-                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE, Keys.ANKI_DECK, Keys.LINK_MIRROR, Keys.LINKS_ALLOW_DUPLICATE),
+                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE, Keys.ANKI_DECK, Keys.LINK_MIRROR, Keys.LINKS_ALLOW_DUPLICATE,
+                    Keys.LINE_SPACING, Keys.PARAGRAPH_SPACING,
+                ),
             )
+            lineSpacing = prefs[Keys.LINE_SPACING].asStringOr("160").toIntOrNull() ?: 160
+            paragraphSpacing = prefs[Keys.PARAGRAPH_SPACING].asStringOr("80").toIntOrNull() ?: 80
             mirror = prefs[Keys.LINK_MIRROR].asStringOr("")
             duplicates = prefs[Keys.LINKS_ALLOW_DUPLICATE].asBoolOr(false)
             deck = prefs[Keys.ANKI_DECK].asStringOr("ZettelApp")
@@ -185,6 +194,17 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 justify = it
                 vm.putSetting(Keys.ALIGN, if (it) "justify" else "start")
             }
+            PercentSlider(Icons.Outlined.FormatLineSpacing, tr("Line spacing"), "", lineSpacing, 100..250, { lineSpacing = it }) {
+                vm.putSetting(Keys.LINE_SPACING, lineSpacing)
+            }
+            PercentSlider(
+                Icons.Outlined.VerticalAlignBottom,
+                tr("Space between paragraphs"),
+                tr("The space under each paragraph, as a share of the text size"),
+                paragraphSpacing,
+                0..250,
+                { paragraphSpacing = it },
+            ) { vm.putSetting(Keys.PARAGRAPH_SPACING, paragraphSpacing) }
 
             SectionLabel(tr("Links"))
             Toggle(Icons.Outlined.AutoAwesome, tr("Suggest links"), tr("Notes that may belong together, learnt from the links you make and dismiss."), suggest) {
@@ -304,6 +324,37 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             vm.putSetting(Keys.OPEN_IN, it)
         }
     }
+}
+
+/** A setting in percent, moved in steps of 5 and kept once let go. */
+@Composable
+private fun PercentSlider(
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    value: Int,
+    range: IntRange,
+    onChange: (Int) -> Unit,
+    onDone: () -> Unit,
+) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = {
+            Column {
+                if (detail.isNotEmpty()) Text(detail)
+                Slider(
+                    value = value.toFloat(),
+                    onValueChange = { onChange((it / 5).roundToInt() * 5) },
+                    onValueChangeFinished = onDone,
+                    valueRange = range.first.toFloat()..range.last.toFloat(),
+                    steps = (range.last - range.first) / 5 - 1,
+                    colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+                )
+            }
+        },
+        leadingContent = { Icon(icon, null) },
+        trailingContent = { Text("$value %") },
+    )
 }
 
 @Composable

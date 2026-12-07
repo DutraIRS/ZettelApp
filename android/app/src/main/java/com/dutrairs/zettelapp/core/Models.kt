@@ -53,6 +53,8 @@ data class Rendered(
     val mindmap: String = "",
     val image: String = "",
     val justify: Boolean = false,
+    @SerialName("line_spacing") val lineSpacing: Int = 160,
+    @SerialName("paragraph_spacing") val paragraphSpacing: Int = 80,
 )
 
 @Serializable

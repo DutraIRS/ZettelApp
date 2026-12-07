@@ -47,6 +47,8 @@ All notable changes to ZettelApp are documented here. The format follows
   features the suggester weighs, how many it shows, the minimum match and the prior strength,
   and forgets dismissed suggestions; *Settings ▸ Search ▸ Ranking* sets what fuzzy, full-text,
   semantic and tag matches count for. Both are the desktop's settings.
+- **Android: line and paragraph spacing**: *Settings ▸ Reading* sets the reading view's line
+  spacing and the space between paragraphs, as the desktop's General page does.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 

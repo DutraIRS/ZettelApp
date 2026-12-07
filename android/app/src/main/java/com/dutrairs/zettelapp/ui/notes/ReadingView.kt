@@ -64,12 +64,15 @@ fun ReadingView(
     onLink: (String) -> Unit,
     modifier: Modifier = Modifier,
     justify: Boolean = false,
+    lineSpacing: Int = 160, // percent of the text size
+    paragraphSpacing: Int = 80, // the space under a paragraph, percent of the text size
 ) {
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val onLinkState = rememberUpdatedState(onLink)
-    val page = remember(header, html, colors, textSize, bottomPadding, justify) {
-        page(header, html, colors, textSize, with(density) { bottomPadding.toPx() / density.density }, justify)
+    val page = remember(header, html, colors, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing) {
+        val spacing = Spacing(lineSpacing, paragraphSpacing)
+        page(header, html, colors, textSize, with(density) { bottomPadding.toPx() / density.density }, justify, spacing)
     }
     // A WebView's first page can take a moment (Chromium starting): fade it in once drawn.
     var ready by remember { mutableStateOf(false) }
@@ -184,6 +187,9 @@ private fun Color.css(): String {
 private fun esc(text: String): String =
     text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
+/** The reading view's line height and the space under a paragraph, in percent of the text size. */
+private data class Spacing(val line: Int, val paragraph: Int)
+
 private fun page(
     header: ReadingHeader?,
     body: String,
@@ -191,6 +197,7 @@ private fun page(
     textSize: Int,
     bottomPx: Float,
     justify: Boolean,
+    spacing: Spacing,
 ): String {
     val head = buildString {
         if (header != null) {
@@ -213,7 +220,7 @@ private fun page(
 :root { color-scheme: light dark; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0 auto; max-width: 36em; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: sans-serif;
-  font-size: ${textSize}px; line-height: 1.6; color: ${c.onSurface.css()}; background: transparent;
+  font-size: ${textSize}px; line-height: ${spacing.line / 100.0}; color: ${c.onSurface.css()}; background: transparent;
   overflow-wrap: anywhere; ${if (justify) "text-align: justify; hyphens: auto;" else ""} }
 .cover { width: 100%; max-height: 240px; object-fit: cover; border-radius: 20px; margin: 8px 0 4px; }
 h1.title { font-size: 1.6em; font-weight: 500; line-height: 1.25; margin: 12px 0 8px; }
@@ -229,7 +236,7 @@ a[href^="zettel-new:"] { color: ${c.tertiary.css()}; border-bottom: 1px dashed $
 a[href^="zettel-task:"] { color: ${c.primary.css()}; font-size: 1.25em; line-height: 1; border: 0; padding: 0 2px; }
 h1, h2, h3, h4 { line-height: 1.3; font-weight: 500; margin: 1.3em 0 0.4em; }
 h1 { font-size: 1.45em; } h2 { font-size: 1.25em; } h3 { font-size: 1.1em; }
-p, ul, ol, blockquote, pre, table { margin: 0 0 0.8em; }
+p, ul, ol, blockquote, pre, table { margin: 0 0 ${spacing.paragraph / 100.0}em; }
 ul, ol { padding-inline-start: 1.4em; }
 li { margin: 0.2em 0; }
 blockquote { border-inline-start: 4px solid ${c.primary.copy(alpha = 0.5f).css()}; margin-inline: 0;

@@ -132,6 +132,8 @@ object Keys {
     const val SORT = "notes/sort"
     const val LINE_BREAKS = "preview/lineBreaks"
     const val ALIGN = "preview/align"
+    const val LINE_SPACING = "preview/lineSpacing" // percent of the text size
+    const val PARAGRAPH_SPACING = "preview/paragraphSpacing" // under a paragraph, percent of the text size
     const val SUGGEST = "suggest/enabled"
     const val SUGGEST_FEATURES = "suggest/features" // none chosen: all of them
     const val SUGGEST_LIMIT = "suggest/limit"
