@@ -9,6 +9,7 @@ from zettelapp.core.network import (
     betweenness,
     clustering,
     components,
+    degree_columns,
     fit_power_law,
     neighbours,
     network_stats,
@@ -115,3 +116,10 @@ def test_insights_shows_the_network(tmp_path, monkeypatch):
     finally:
         window.close()
         window.deleteLater()
+
+
+def test_degree_columns_gather_the_great_hubs_in_one():
+    assert degree_columns({}) == [("0", 0)]
+    assert degree_columns({0: 2, 3: 1}) == [("0", 2), ("1", 0), ("2", 0), ("3", 1)]
+    gathered = degree_columns({1: 4, 2: 1, 5: 2, 9: 1}, last=3)
+    assert gathered == [("0", 0), ("1", 4), ("2", 1), ("3+", 3)]

@@ -18,6 +18,7 @@ from zettelapp.core.models import Link
 BETWEENNESS_SAMPLE = 300  # sources for betweenness in bigger vaults (Brandes with pivots)
 MIN_TAIL = 50  # notes in a power-law tail below which no exponent is given
 MIN_DEGREES = 4  # distinct degrees a tail needs: two or three values fit any exponent
+DEGREE_COLUMNS = 15  # the degree distribution's last column gathers this many links and more
 
 
 @dataclass
@@ -194,6 +195,17 @@ def components(adj: dict[str, set[str]]) -> list[int]:
                     queue.append(w)
         sizes.append(size)
     return sorted(sizes, reverse=True)
+
+
+def degree_columns(distribution: dict[int, int], last: int = DEGREE_COLUMNS) -> list[tuple]:
+    """The degree distribution as (label, notes) columns from 0 links on; degrees of *last*
+    and more share one column, "last+", so a few great hubs don't stretch the chart."""
+    top = max(distribution, default=0)
+    if top <= last:
+        return [(str(k), distribution.get(k, 0)) for k in range(top + 1)]
+    columns = [(str(k), distribution.get(k, 0)) for k in range(last)]
+    columns.append((f"{last}+", sum(c for k, c in distribution.items() if k >= last)))
+    return columns
 
 
 def network_stats(note_ids: Iterable[str], links: Iterable[Link]) -> NetworkStats:

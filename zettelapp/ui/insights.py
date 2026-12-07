@@ -27,14 +27,13 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp.core.cluster import cluster_notes
-from zettelapp.core.network import NetworkStats, network_stats
+from zettelapp.core.network import NetworkStats, degree_columns, network_stats
 from zettelapp.i18n import _, n_
 from zettelapp.ui import theme
 from zettelapp.ui.widgets import Card, label, tool_button
 from zettelapp.ui.workers import run_task
 
 BAR = 18.0  # bar thickness (capped below 24 px)
-DEGREE_COLUMNS = 15  # the degree distribution's last column gathers this many links and more
 
 
 def _ticks(value: float) -> tuple[float, float]:
@@ -547,13 +546,7 @@ class InsightsPage(QWidget):
                 f"α ≈ {fit.alpha:.2f}",
                 _("from {k} links on; distance {ks}").format(k=fit.k_min, ks=f"{fit.ks:.2f}"),
             )
-        top = max(stats.distribution, default=0)
-        last = min(top, DEGREE_COLUMNS)
-        columns = [
-            (str(k), stats.distribution.get(k, 0)) for k in range(0, last + (top <= DEGREE_COLUMNS))
-        ]
-        if top > DEGREE_COLUMNS:
-            columns.append((f"{last}+", sum(c for k, c in stats.distribution.items() if k >= last)))
+        columns = degree_columns(stats.distribution)
         self.degrees_chart.set_rows(columns)
         self.degrees_card.set_table([_("Linked notes"), _("Notes")], columns)
         for chart, card, values in (

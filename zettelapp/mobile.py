@@ -1187,6 +1187,52 @@ class Session:
             "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
         }
 
+    @api
+    def insights_topics(self) -> list[dict]:
+        """The notes grouped by meaning, as the desktop's Topics (k-means clusters): each
+        cluster's number and first keywords, and how many notes it holds."""
+        from zettelapp.core.cluster import cluster_notes
+
+        result = cluster_notes(self.vault.all_notes(), "kmeans", None)
+        if result is None:
+            return []
+        sizes: dict[int, int] = {}
+        for c in result.labels.tolist():
+            sizes[c] = sizes.get(c, 0) + 1
+        return [
+            {"label": f"{c + 1}: " + ", ".join(result.keywords.get(c, [])[:3]), "count": n}
+            for c, n in sorted(sizes.items())
+        ]
+
+    @api
+    def insights_network(self) -> dict:
+        """The desktop's Network section: connected parts, clustering, the power-law fit,
+        the degree distribution and the notes that bridge or centre the graph."""
+        from zettelapp.core.network import degree_columns, network_stats
+
+        notes = self.vault.all_notes()
+        titles = {n.id: n.display_title for n in notes}
+        stats = network_stats(list(titles), self.vault.all_links())
+        parts = stats.components
+        fit = stats.power_law
+
+        def best(values: dict[str, float]) -> list[dict]:
+            top = [i for i in sorted(values, key=lambda i: -values[i])[:10] if values[i] > 0]
+            return [{"id": i, "title": titles.get(i, i), "share": values[i]} for i in top]
+
+        return {
+            "parts": len(parts),
+            "largest": parts[0] / len(titles) if parts and titles else 0.0,
+            "clustering": stats.clustering,
+            "transitivity": stats.transitivity,
+            "power_law": None
+            if fit is None
+            else {"alpha": fit.alpha, "k_min": fit.k_min, "ks": fit.ks},
+            "degrees": [{"label": k, "count": n} for k, n in degree_columns(stats.distribution)],
+            "bridges": best(stats.betweenness),
+            "central": best(stats.pagerank),
+        }
+
     # --- history and activity (docs/change-journal.md) --------------------------
 
     @api

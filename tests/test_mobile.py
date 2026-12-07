@@ -430,6 +430,34 @@ def test_insights_and_settings(s: Session) -> None:
     assert s.get_settings([settings.NOTES_SORT]) == {settings.NOTES_SORT: "title"}
 
 
+def test_insights_topics_and_network(s: Session) -> None:
+    ids = {}
+    for title, body in (
+        ("Tides", "the moon pulls the sea into tides"),
+        ("Waves", "wind on the sea makes waves and tides"),
+        ("Boats", "boats sail the sea on waves"),
+        ("Bread", "flour water yeast bake bread"),
+        ("Cake", "flour sugar eggs bake cake"),
+        ("Pizza", "flour yeast tomato bake pizza"),
+    ):
+        ids[title] = s.create_note(title, body)["id"]
+    s.add_link(ids["Tides"], ids["Waves"])
+    s.add_link(ids["Waves"], ids["Boats"])
+    s.add_link(ids["Bread"], ids["Cake"])
+    topics = s.insights_topics()
+    assert sum(t["count"] for t in topics) == 6 and topics[0]["label"].startswith("1: ")
+    net = s.insights_network()
+    assert net["parts"] == 3 and net["largest"] == 0.5  # sea, baking, and Pizza alone
+    assert net["degrees"] == [
+        {"label": "0", "count": 1},
+        {"label": "1", "count": 4},
+        {"label": "2", "count": 1},
+    ]
+    assert net["power_law"] is None  # far too few notes to fit
+    assert net["bridges"] == [{"id": ids["Waves"], "title": "Waves", "share": 0.1}]  # 1 of 10 pairs
+    assert net["central"][0]["id"] == ids["Waves"]
+
+
 def test_titles_complete_links(s: Session) -> None:
     s.create_note("Alpha")
     beta = s.create_note("Alphabet")
