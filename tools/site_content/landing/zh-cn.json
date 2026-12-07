@@ -1,6 +1,6 @@
 {
  "title": "ZettelApp – 适用于 Windows 和 Linux 的 Zettelkasten",
- "description": "ZettelApp 是一款适用于 Windows 和 Linux 的免费 Zettelkasten 应用:原子笔记、类型链接、思维导图、闪卡、2D/3D 知识图谱,以及会从你身上学习的链接建议。",
+ "description": "ZettelApp 是一款适用于 Windows 和 Linux 的免费 Zettelkasten 应用：原子笔记、带类型的链接、思维导图、闪卡、2D/3D 知识图谱，以及会从你的使用中学习的链接建议。",
  "skip": "跳到正文",
  "nav_label": "主导航",
  "features": "功能",
@@ -9,7 +9,7 @@
  "donate": "捐赠",
  "download": "下载",
  "menu": "菜单",
- "license_html": "ZettelApp · 公有领域(<a href=\"https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE\">The Unlicense</a>)",
+ "license_html": "ZettelApp · 公有领域（<a href=\"https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE\">The Unlicense</a>）",
  "footer_links": [
   [
    "docs/",
