@@ -33,7 +33,9 @@ import socket
 import ssl
 import threading
 from pathlib import Path
+from typing import NamedTuple
 
+from zettelapp import settings
 from zettelapp.core.sync import LOG_SUFFIX, SYNC_DIR, _log_name
 
 SERVICE_TYPE = "_zettelapp-sync._tcp.local."
@@ -42,10 +44,121 @@ PAIRING_IDENTITY = "pairing"  # the TLS identity used while pairing, before a ke
 LINE_CAP = 16_000_000  # a message line bigger than this is a broken peer
 BATCH_BYTES = 1_000_000  # entries travel in batches up to this size
 PSK_AVAILABLE = hasattr(ssl.SSLContext, "set_psk_client_callback")  # Python 3.13+
+DEFAULT_PORT = 48713  # tried first, so a known device's address stays right between runs
+NAME_CAP = 60  # a device name longer than this is cut
+
+
+class Reach(NamedTuple):
+    """A device announcing itself on the network: where to reach it, its name, and
+    whether it keeps this vault (*joined*) or only has its pairing dialog open."""
+
+    address: str
+    port: int
+    name: str = ""
+    joined: bool = True
+
+
+class Peer(NamedTuple):
+    """A paired device: the pair's key, and what this device last knew of it."""
+
+    key: bytes
+    name: str = ""
+    address: str = ""
+    port: int = 0
+
+
+class PairResult(NamedTuple):
+    """What a pairing tells the device that typed the code: the other device, the
+    pair's lasting key (hex), the other's name, and the vault the other keeps."""
+
+    peer: str
+    key_hex: str
+    name: str
+    vault_id: str
 
 
 class WifiSyncError(Exception):
     """A round or a pairing that could not finish (the reason is the message)."""
+
+
+# --- the paired devices, in this machine's settings ---------------------------------
+
+
+def paired_peers() -> dict[str, Peer]:
+    """The devices this machine has paired with, by device id."""
+    raw = settings.get(settings.WIFI_PEERS, "")
+    try:
+        data = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    peers = {}
+    for device, entry in data.items():
+        fields = entry if isinstance(entry, dict) else {"key": entry}  # once the key alone
+        try:
+            key = bytes.fromhex(str(fields.get("key", "")))
+        except ValueError:
+            continue
+        port = fields.get("port", 0)
+        peers[str(device)] = Peer(
+            key,
+            str(fields.get("name", ""))[:NAME_CAP],
+            str(fields.get("address", ""))[:64],
+            port if isinstance(port, int) and 0 < port < 65536 else 0,
+        )
+    return peers
+
+
+def _store_peers(peers: dict[str, Peer]) -> None:
+    data = {device: {**peer._asdict(), "key": peer.key.hex()} for device, peer in peers.items()}
+    settings.put(settings.WIFI_PEERS, json.dumps(data))
+
+
+def remember_peer(
+    device: str, key: bytes | None = None, *, name: str = "", address: str = "", port: int = 0
+) -> None:
+    """Keep a paired device (*key* given) or update what is known of one: its name and
+    the address it was last reached at. A device never paired is not remembered."""
+    peers = paired_peers()
+    old = peers.get(device)
+    if old is None and key is None:
+        return
+    old = old or Peer(key)
+    peers[device] = Peer(
+        key if key is not None else old.key,
+        (name or old.name)[:NAME_CAP],
+        address or old.address,
+        port or old.port,
+    )
+    _store_peers(peers)
+
+
+def forget_peer(device: str) -> None:
+    peers = paired_peers()
+    if peers.pop(device, None) is not None:
+        _store_peers(peers)
+
+
+def device_name() -> str:
+    """This computer's name, as other devices list it."""
+    return (socket.gethostname() or "ZettelApp")[:NAME_CAP]
+
+
+def local_address() -> str:
+    """This machine's address on the local network, to type on a device that cannot
+    discover it. A UDP socket "connected" to a private address picks the route; no
+    packet is sent."""
+    with contextlib.suppress(OSError), socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.connect(("10.254.254.254", 1))
+        return probe.getsockname()[0]
+    return ""
+
+
+def _clean_vault_id(value) -> str:
+    """A vault id a peer sent: hex-like and short, or nothing."""
+    text = str(value or "")
+    return text if text.isalnum() and len(text) <= 64 else ""
 
 
 # --- naming and pairing -------------------------------------------------------------
@@ -88,9 +201,15 @@ def _server_context(key_for) -> ssl.SSLContext:
     """A server that answers only identities *key_for* has a key for."""
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.set_ciphers("PSK")
+    # An empty key refuses the handshake; None would raise inside OpenSSL's callback.
     ctx.set_psk_server_callback(
-        lambda identity: key_for(
-            identity.decode("utf-8", "replace") if isinstance(identity, bytes) else str(identity)
+        lambda identity: (
+            key_for(
+                identity.decode("utf-8", "replace")
+                if isinstance(identity, bytes)
+                else str(identity)
+            )
+            or b""
         )
     )
     return ctx
@@ -187,6 +306,7 @@ def _run_exchange(
     files_lock: threading.Lock | None = None,
     theirs: dict | None = None,
     own_log: str | None = None,
+    name: str = "",
 ) -> dict:
     """One exchange on an open TLS socket: both sides say how far they have read
     every log, then, taking turns, each receives only what it lacks. Returns the
@@ -198,7 +318,7 @@ def _run_exchange(
     if own_log is not None:
         path = mirror / SYNC_DIR / own_log
         held[own_log] = path.stat().st_size if path.exists() else 0
-    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "logs": held}
+    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "logs": held, "name": name}
     if first:
         _json_line(wf, hello)
         theirs = _read_line(rf)
@@ -227,7 +347,13 @@ def _run_exchange(
     _json_line(wf, {"done": True})
     received = _receive_batches(rf, mirror, offsets, files_lock)
     store_offsets(mirror, offsets)
-    return {"peer": peer, "sent": sent, "received": received}
+    # Each side says it has stored what it received, and waits to hear the same: a
+    # round is over when both mirrors hold it, so a merge right after never misses it.
+    _json_line(wf, {"stored": True})
+    if not _read_line(rf).get("stored"):
+        raise WifiSyncError("the peer broke off before storing the round")
+    peer_name = str(theirs.get("name", ""))[:NAME_CAP]
+    return {"peer": peer, "name": peer_name, "sent": sent, "received": received}
 
 
 def _check_hello(theirs: dict, ref: str, device: str) -> str:
@@ -302,13 +428,19 @@ class SyncServer:
     this class a snapshot, so no settings store is read from the server thread.
     """
 
-    def __init__(self, mirror: Path, vault_id: str, device: str, key_for, on_pair=None):
+    def __init__(
+        self, mirror: Path, vault_id: str, device: str, key_for, on_pair=None, name: str = ""
+    ):
         self.mirror = mirror
+        self.vault_id = vault_id
+        self.name = name[:NAME_CAP]
         self.ref = vault_ref(vault_id)
         self.device = device
         self.own_log = _log_name(vault_id, device)
-        self._key_for = key_for
-        self._on_pair = on_pair  # a pairing handshake finished: the UI records the peer
+        self._lookup = key_for  # not self._key_for: that would hide the guard below
+        # A pairing handshake finished: the UI records the peer (device, name, its vault
+        # id, and where it serves: its address here and the port it said, or "" and 0).
+        self._on_pair = on_pair
         self._stop = threading.Event()
         self._socket: socket.socket | None = None
         self.port = 0
@@ -319,7 +451,10 @@ class SyncServer:
         if not PSK_AVAILABLE:
             raise WifiSyncError("this Python has no TLS-PSK support (needs 3.13+)")
         server = socket.socket()
-        server.bind(("", 0))
+        try:
+            server.bind(("", DEFAULT_PORT))
+        except OSError:  # taken (another vault, another app): any free port
+            server.bind(("", 0))
         self.port = server.getsockname()[1]
         server.listen(4)
         server.settimeout(0.5)
@@ -348,10 +483,21 @@ class SyncServer:
 
     def _key_for(self, identity: str) -> bytes | None:
         try:
-            key = self._key_for(identity)
+            key = self._lookup(identity)
         except Exception:  # a broken lookup must not kill the handshake thread
             return None
         return key if isinstance(key, bytes) and len(key) >= 16 else None
+
+    def _report_pair(self, peer: str, hello: dict, addr) -> None:
+        name = str(hello.get("name", ""))[:NAME_CAP]
+        port = hello.get("port")
+        if not (isinstance(port, int) and 0 < port < 65536):
+            port = 0
+        host = str(addr[0]) if port else ""
+        try:
+            self._on_pair(peer, name, _clean_vault_id(hello.get("vault")), host, port)
+        except Exception:  # noqa: BLE001 - the UI records it; never crash the server here
+            pass
 
     def _serve(self, conn, addr) -> None:
         try:
@@ -369,12 +515,10 @@ class SyncServer:
                     peer = str(first.get("device", ""))[:128]
                     if not peer or peer == self.device:
                         raise WifiSyncError("the pairing device gave no device id")
-                    _json_line(wf, {"pair": "ok", "device": self.device})
+                    reply = {"pair": "ok", "device": self.device, "name": self.name}
+                    _json_line(wf, {**reply, "vault": self.vault_id})
                     if self._on_pair is not None:
-                        try:
-                            self._on_pair(peer)
-                        except Exception:  # noqa: BLE001 - the UI records it; never crash here
-                            pass
+                        self._report_pair(peer, first, addr)
                     return
                 _run_exchange(
                     rf,
@@ -386,6 +530,7 @@ class SyncServer:
                     files_lock=self._files_lock,
                     theirs=first,
                     own_log=self.own_log,
+                    name=self.name,
                 )
         except (OSError, WifiSyncError, ValueError):
             pass  # a failed round never takes the server down
@@ -401,9 +546,19 @@ def _connect(host: str, port: int, identity: str, key: bytes, timeout: float = 1
     return tls
 
 
-def pair_with(host: str, port: int, code: str, device: str) -> tuple[str, str]:
-    """Pair with the device at *host*:*port* through its code. Returns the peer's
-    device id and the pair's lasting key (hex) for both sides to keep."""
+def pair_with(
+    host: str,
+    port: int,
+    code: str,
+    device: str,
+    name: str = "",
+    vault_id: str = "",
+    serves_on: int = 0,
+) -> PairResult:
+    """Pair with the device at *host*:*port* through its code. Both sides learn each
+    other's name and vault id (only a device that knows the code hears them), and
+    keep the same lasting key. *serves_on* is this device's own sync port: the other
+    side keeps it, so it can sync with this device later even where discovery fails."""
     if not PSK_AVAILABLE:
         raise WifiSyncError("this Python has no TLS-PSK support (needs 3.13+)")
     try:
@@ -412,7 +567,9 @@ def pair_with(host: str, port: int, code: str, device: str) -> tuple[str, str]:
         raise WifiSyncError(f"could not reach the device: {error}") from error
     try:
         with tls, tls.makefile("rb") as rf, tls.makefile("wb") as wf:
-            _json_line(wf, {"pair": "hello", "device": device, "protocol": PROTOCOL})
+            hello = {"pair": "hello", "device": device, "protocol": PROTOCOL}
+            told = {"name": name[:NAME_CAP], "vault": vault_id, "port": serves_on}
+            _json_line(wf, {**hello, **told})
             reply = _read_line(rf)
             if reply.get("pair") != "ok":
                 raise WifiSyncError("the device refused the code")
@@ -423,11 +580,21 @@ def pair_with(host: str, port: int, code: str, device: str) -> tuple[str, str]:
         raise
     except (OSError, ValueError) as error:
         raise WifiSyncError(f"the pairing broke off: {error}") from error
-    return peer, peer_key(code, device, peer).hex()
+    key = peer_key(code, device, peer).hex()
+    return PairResult(
+        peer, key, str(reply.get("name", ""))[:NAME_CAP], _clean_vault_id(reply.get("vault"))
+    )
 
 
 def round_with(
-    host: str, port: int, mirror: Path, vault_id: str, device: str, peer: str, key: bytes
+    host: str,
+    port: int,
+    mirror: Path,
+    vault_id: str,
+    device: str,
+    peer: str,
+    key: bytes,
+    name: str = "",
 ) -> dict:
     """One exchange with a paired device: entries each side lacks travel, the
     peer's log copies here, and the merge runs afterwards through sync_folder."""
@@ -447,6 +614,7 @@ def round_with(
                 device,
                 first=True,
                 own_log=_log_name(vault_id, device),
+                name=name,
             )
     except WifiSyncError:
         raise
@@ -460,37 +628,66 @@ def round_with(
 class Announcer:
     """Announces the vault's sync service on the local network (mDNS/DNS-SD) and
     finds the devices announcing the same vault. The service name carries only a
-    hash of the vault id; the TXT record carries this device's id. *on_reach*
-    fires from the resolver's thread whenever the set of devices in reach
-    changes: ``{device_id: (address, port)}``.
+    hash of the vault id; the TXT record carries this device's id and name, and
+    says when its pairing dialog is open — then devices that keep another vault
+    see it too, so a new device can pair and join. *on_reach* fires from the
+    resolver's thread whenever the set of devices in reach changes:
+    ``{device_id: Reach}``.
 
     zeroconf is imported here, not at the top, so importing the core never
     requires it (the Android core runs without this module's dependencies)."""
 
-    def __init__(self, vault_id: str, device: str, on_reach):
+    def __init__(self, vault_id: str, device: str, on_reach, name: str = ""):
         if not PSK_AVAILABLE:
             raise WifiSyncError("this Python has no TLS-PSK support (needs 3.13+)")
         self.ref = vault_ref(vault_id)
         self.device = device
+        self.name = name[:NAME_CAP]
         self.on_reach = on_reach
+        self.pairing = False
+        self._port = 0
         self._zeroconf = None
         self._info = None
         self._browser = None
         self._lock = threading.Lock()
-        self._reach: dict[str, tuple[str, int]] = {}
+        self._reach: dict[str, Reach] = {}
         self._names: dict[str, str] = {}  # service instance name -> device id
 
-    def register(self, port: int) -> None:
-        from zeroconf import ServiceInfo, Zeroconf
+    def _service_info(self, registered=None):
+        """The service record; an update keeps the host name and addresses that
+        registering filled in on the *registered* one (zeroconf refuses it without)."""
+        from zeroconf import ServiceInfo
 
-        self._zeroconf = Zeroconf()
-        self._info = ServiceInfo(
+        properties = {"device": self.device, "v": str(PROTOCOL), "name": self.name}
+        if self.pairing:
+            properties["pair"] = "1"
+        kept = {}
+        if registered is not None:
+            kept = {"server": registered.server, "addresses": registered.addresses}
+        return ServiceInfo(
             SERVICE_TYPE,
             f"{self.ref}-{self.device[:8]}.{SERVICE_TYPE}",
-            port=port,
-            properties={"device": self.device, "v": str(PROTOCOL)},
+            port=self._port,
+            properties=properties,
+            **kept,
         )
+
+    def register(self, port: int) -> None:
+        from zeroconf import Zeroconf
+
+        self._port = port
+        self._zeroconf = Zeroconf()
+        self._info = self._service_info()
         self._zeroconf.register_service(self._info)
+
+    def set_pairing(self, on: bool) -> None:
+        """Say on the network whether the pairing dialog is open."""
+        if on == self.pairing:
+            return
+        self.pairing = on
+        if self._zeroconf is not None and self._info is not None:
+            self._info = self._service_info(self._info)
+            self._zeroconf.update_service(self._info)
 
     def browse(self) -> None:
         from zeroconf import ServiceBrowser
@@ -508,14 +705,14 @@ class Announcer:
             self._names = {}
         self.on_reach(dict(self._reach))
 
-    def in_reach(self) -> dict[str, tuple[str, int]]:
+    def in_reach(self) -> dict[str, Reach]:
         with self._lock:
             return dict(self._reach)
 
-    def _set(self, name: str, device: str, address: str, port: int) -> None:
+    def _set(self, name: str, device: str, reach: Reach) -> None:
         with self._lock:
             self._names[name] = device
-            self._reach[device] = (address, port)
+            self._reach[device] = reach
         self.on_reach(self.in_reach())
 
     def _drop(self, name: str) -> None:
@@ -532,25 +729,26 @@ class _Listener:
     def __init__(self, announcer: Announcer):
         self.announcer = announcer
 
-    def _device_of(self, info) -> str | None:
-        props = info.properties or {}
-        device = props.get(b"device") or props.get("device")
-        if isinstance(device, bytes):
-            device = device.decode("utf-8", "replace")
-        if not device or device == self.announcer.device:
-            return None
-        if not info.name.split(".", 1)[0].startswith(f"{self.announcer.ref}-"):
-            return None  # another vault announces itself; the network saw no names
-        return str(device)
+    @staticmethod
+    def _text(props: dict, key: str) -> str:
+        value = props.get(key.encode("utf-8")) or props.get(key) or ""
+        return value.decode("utf-8", "replace") if isinstance(value, bytes) else str(value)
 
     def add_service(self, zeroconf, type_, name) -> None:
         info = zeroconf.get_service_info(type_, name)
         if info is None:
             return
-        device = self._device_of(info)
+        props = info.properties or {}
+        device = self._text(props, "device")
+        if not device or device == self.announcer.device:
+            return
+        joined = info.name.split(".", 1)[0].startswith(f"{self.announcer.ref}-")
+        if not joined and self._text(props, "pair") != "1":
+            return  # another vault, its pairing dialog closed: the network saw no names
         addresses = info.parsed_addresses()
-        if device and addresses:
-            self.announcer._set(name, device, addresses[0], info.port)
+        if addresses:
+            reach = Reach(addresses[0], info.port, self._text(props, "name")[:NAME_CAP], joined)
+            self.announcer._set(name, device, reach)
 
     def update_service(self, zeroconf, type_, name) -> None:
         self.add_service(zeroconf, type_, name)

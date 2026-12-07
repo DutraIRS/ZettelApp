@@ -1637,5 +1637,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Les tags gris n’existent que dans l’ontologie, sur aucune note. Touchez un tag pour afficher ses notes.",
  "Ask AI": "Demander à l’IA",
  "A flashcard needs a front.": "Une carte a besoin d’un recto.",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Les cartes viennent du texte (lignes Q: et A:, textes à trous {{c1::cloze}}) ou s’ajoutent ici."
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Les cartes viennent du texte (lignes Q: et A:, textes à trous {{c1::cloze}}) ou s’ajoutent ici.",
+ "A device that does not list this computer can type its address: {address}": "Un appareil qui n’affiche pas cet ordinateur peut saisir son adresse : {address}",
+ "in reach": "à portée",
+ "not in reach": "hors de portée",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "Les appareils appairés se synchronisent d’eux-mêmes lorsqu’ils sont à portée ; choisissez-en un pour synchroniser maintenant.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Appairé avec {name}, qui a un autre coffre. Pour synchroniser, rejoignez-y le coffre de cet ordinateur.",
+ "That device is not in reach.": "Cet appareil n’est pas à portée."
 }

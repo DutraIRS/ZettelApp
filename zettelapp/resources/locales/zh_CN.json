@@ -1585,5 +1585,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "灰色标签只存在于本体中，不在任何笔记上。点按标签可显示它的笔记。",
  "Ask AI": "问 AI",
  "A flashcard needs a front.": "抽认卡需要正面。",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "抽认卡来自正文（Q: 和 A: 行、{{c1::cloze}} 填空），或在此添加。"
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "抽认卡来自正文（Q: 和 A: 行、{{c1::cloze}} 填空），或在此添加。",
+ "A device that does not list this computer can type its address: {address}": "未列出此电脑的设备可以输入它的地址：{address}",
+ "in reach": "在范围内",
+ "not in reach": "不在范围内",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "已配对的设备在范围内时会自动同步；选择一台可立即同步。",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "已与 {name} 配对，但它保存着另一个库。要同步，请在它上面加入此电脑的库。",
+ "That device is not in reach.": "该设备不在范围内。"
 }

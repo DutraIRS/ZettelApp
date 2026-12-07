@@ -1585,5 +1585,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "회색 태그는 온톨로지에만 있고 어떤 노트에도 없어요. 태그를 탭하면 그 태그의 노트를 보여 줘요.",
  "Ask AI": "AI에게 묻기",
  "A flashcard needs a front.": "플래시카드에는 앞면이 필요합니다.",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "플래시카드는 본문(Q:와 A: 줄, {{c1::cloze}} 빈칸)에서 만들어지거나 여기서 추가합니다."
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "플래시카드는 본문(Q:와 A: 줄, {{c1::cloze}} 빈칸)에서 만들어지거나 여기서 추가합니다.",
+ "A device that does not list this computer can type its address: {address}": "이 컴퓨터가 목록에 없는 기기에서는 주소를 입력할 수 있어요: {address}",
+ "in reach": "범위 안",
+ "not in reach": "범위 밖",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "페어링된 기기는 범위 안에 있으면 알아서 동기화돼요. 지금 동기화하려면 기기를 하나 고르세요.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name}와(과) 페어링했지만, 그 기기는 다른 볼트를 갖고 있어요. 동기화하려면 그 기기에서 이 컴퓨터의 볼트에 합류하세요.",
+ "That device is not in reach.": "그 기기는 범위 안에 없어요."
 }

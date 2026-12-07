@@ -11,6 +11,7 @@ from zettelapp.core.storage import Vault
 from zettelapp.core.sync import sync_folder
 from zettelapp.core.wifi_sync import (
     PAIRING_IDENTITY,
+    Reach,
     SyncServer,
     WifiSyncError,
     load_offsets,
@@ -91,12 +92,22 @@ def test_pairing_exchanges_identity_and_both_derive_the_same_key(twin_vaults):
     peers = FakePeers()
     peers.code = code
     peers.code_device = "a-dev"
-    server = _server(mirror_a, a.vault_id, "a-dev", peers)
+    heard = []
+    server = SyncServer(
+        mirror_a,
+        a.vault_id,
+        "a-dev",
+        lambda identity: peers.key_for(identity, "a-dev"),
+        on_pair=lambda *told: heard.append(told),
+        name="Desk",
+    )
     port = server.start()
     try:
-        peer, key_hex = pair_with("127.0.0.1", port, code, "b-dev")
-        assert peer == "a-dev"
-        assert bytes.fromhex(key_hex) == peer_key(code, "a-dev", "b-dev")
+        done = pair_with("127.0.0.1", port, code, "b-dev", "Phone", "beef01", serves_on=4567)
+        assert done.peer == "a-dev" and done.name == "Desk" and done.vault_id == a.vault_id
+        assert bytes.fromhex(done.key_hex) == peer_key(code, "a-dev", "b-dev")
+        # names and vaults go both ways; the showing side learns where the other serves
+        assert heard == [("b-dev", "Phone", "beef01", "127.0.0.1", 4567)]
     finally:
         server.stop()
 
@@ -264,6 +275,34 @@ def test_malformed_log_names_are_refused(twin_vaults):
     assert not (mirror.parent / "escape.zsync").exists()  # nothing landed outside the logs
 
 
+def test_opening_the_pairing_dialog_updates_the_announced_record():
+    """The pair flag goes out in an update that keeps the registered host and addresses
+    (zeroconf refuses an update without them)."""
+    import socket
+
+    from zettelapp.core.wifi_sync import Announcer
+
+    updates = []
+
+    class FakeZeroconf:
+        def update_service(self, info):
+            assert info.server, "zeroconf: ServiceInfo must have a server"
+            updates.append(info)
+
+    announcer = Announcer("my-vault-id", "a-dev-1234", lambda reach: None, name="Desk")
+    announcer._port = 48713
+    registered = announcer._service_info()
+    registered.server = "desk.local."
+    registered.addresses = [socket.inet_aton("192.168.1.7")]
+    announcer._info, announcer._zeroconf = registered, FakeZeroconf()
+    announcer.set_pairing(True)
+    announcer.set_pairing(True)  # no change, no update
+    announcer.set_pairing(False)
+    assert [info.properties.get(b"pair") for info in updates] == [b"1", None]
+    assert all(info.server == "desk.local." for info in updates)
+    assert updates[-1].parsed_addresses() == ["192.168.1.7"]
+
+
 def test_discovery_filters_by_vault_and_device():
     """The browser keeps only the same vault's other devices, and drops the gone ones."""
     from zettelapp.core.wifi_sync import SERVICE_TYPE, Announcer, _Listener
@@ -277,7 +316,7 @@ def test_discovery_filters_by_vault_and_device():
         def __init__(self, name, device):
             self.name = name
             self.port = 47331
-            self.properties = {b"device": device.encode("utf-8")}
+            self.properties = {b"device": device.encode("utf-8"), b"name": b"Desk"}
             infos[name] = self
 
         def parsed_addresses(self):
@@ -290,15 +329,37 @@ def test_discovery_filters_by_vault_and_device():
     zeroconf = FakeZeroconf()
     same_vault = FakeInfo(f"{ref}-b-dev-uu.{SERVICE_TYPE}", "b-dev-uuid")
     listener.add_service(zeroconf, SERVICE_TYPE, same_vault.name)
-    assert announcer.in_reach() == {"b-dev-uuid": ("192.168.1.7", 47331)}
+    b = Reach("192.168.1.7", 47331, "Desk", True)
+    assert announcer.in_reach() == {"b-dev-uuid": b}
 
     other_vault = FakeInfo(f"{'0' * 16}-c-dev-u.{SERVICE_TYPE}", "c-dev-uuid")
     listener.add_service(zeroconf, SERVICE_TYPE, other_vault.name)
-    assert announcer.in_reach() == {"b-dev-uuid": ("192.168.1.7", 47331)}  # another vault: ignored
+    assert announcer.in_reach() == {"b-dev-uuid": b}  # another vault: ignored
 
     own = FakeInfo(f"{ref}-a-dev-1.{SERVICE_TYPE}", "a-dev-1234")
     listener.add_service(zeroconf, SERVICE_TYPE, own.name)
-    assert announcer.in_reach() == {"b-dev-uuid": ("192.168.1.7", 47331)}  # ourselves: ignored
+    assert announcer.in_reach() == {"b-dev-uuid": b}  # ourselves: ignored
+
+    # Another vault whose pairing dialog is open: seen, so a new device can pair and join.
+    other_vault.properties[b"pair"] = b"1"
+    listener.add_service(zeroconf, SERVICE_TYPE, other_vault.name)
+    assert announcer.in_reach()["c-dev-uuid"] == Reach("192.168.1.7", 47331, "Desk", False)
 
     listener.remove_service(zeroconf, SERVICE_TYPE, same_vault.name)
-    assert announcer.in_reach() == {}  # the device is gone
+    listener.remove_service(zeroconf, SERVICE_TYPE, other_vault.name)
+    assert announcer.in_reach() == {}  # the devices are gone
+
+
+def test_paired_devices_keep_a_name_and_their_last_address():
+    from zettelapp import settings
+    from zettelapp.core.wifi_sync import Peer, forget_peer, paired_peers, remember_peer
+
+    settings.put(settings.WIFI_PEERS, json.dumps({"old-dev": "ab" * 32}))  # the key alone
+    assert paired_peers() == {"old-dev": Peer(bytes.fromhex("ab" * 32))}
+    remember_peer("never-paired", name="Stranger")
+    assert "never-paired" not in paired_peers()  # only a paired device is kept
+    remember_peer("old-dev", name="Desk", address="192.168.1.7", port=48713)
+    remember_peer("old-dev", address="192.168.1.9")  # a later round: the name stays
+    assert paired_peers()["old-dev"] == Peer(bytes.fromhex("ab" * 32), "Desk", "192.168.1.9", 48713)
+    forget_peer("old-dev")
+    assert paired_peers() == {}

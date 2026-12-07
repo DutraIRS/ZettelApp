@@ -1360,7 +1360,7 @@
  "The devices in reach are not paired yet.": "Die Geräte in Reichweite sind noch nicht gekoppelt.",
  "The other device's code": "Code des anderen Geräts",
  "This device's code": "Code dieses Geräts",
- "Wi-Fi sync needs Python 3.13 or newer on this machine.": "Die Wi-Fi-Synchronisierung braucht Python 3.13 oder neuer auf diesem Rechner.",
+ "Wi-Fi sync needs Python 3.13 or newer on this machine.": "Die WLAN-Synchronisierung braucht Python 3.13 oder neuer auf diesem Rechner.",
  "**Ask your notes** (in the **⋮** menu of the note list) answers questions from your notes with an AI provider of your choice, and cites the notes it used. Choose the provider and add your API key there. Only your question and the notes listed as sources are sent.": "**Ihre Notizen befragen** (im Menü **⋮** der Notizliste) beantwortet Fragen zu Ihren Notizen mit einem KI-Anbieter Ihrer Wahl und nennt die verwendeten Notizen. Wählen Sie dort den Anbieter und hinterlegen Sie Ihren API-Schlüssel. Gesendet werden nur Ihre Frage und die als Quellen aufgeführten Notizen.",
  "**Files:** a Markdown file shared to ZettelApp from another app comes in as a new note.": "**Dateien:** Eine Markdown-Datei, die Sie aus einer anderen App mit ZettelApp teilen, wird zu einer neuen Notiz.",
  "**Graph** shows your notes as a network: each circle is a note and each line a link, coloured by its type.": "Der **Graph** zeigt Ihre Notizen als Netz: Jeder Kreis ist eine Notiz, jede Linie ein Link, eingefärbt nach seinem Typ.",
@@ -1637,5 +1637,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Graue Tags gibt es nur in der Ontologie, an keiner Notiz. Tippen Sie auf einen Tag, um seine Notizen anzuzeigen.",
  "Ask AI": "KI fragen",
  "A flashcard needs a front.": "Eine Lernkarte braucht eine Vorderseite.",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Lernkarten entstehen aus dem Text (Zeilen mit Q: und A:, Lückentexte {{c1::cloze}}) oder werden hier hinzugefügt."
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Lernkarten entstehen aus dem Text (Zeilen mit Q: und A:, Lückentexte {{c1::cloze}}) oder werden hier hinzugefügt.",
+ "A device that does not list this computer can type its address: {address}": "Ein Gerät, das diesen Computer nicht anzeigt, kann seine Adresse eingeben: {address}",
+ "in reach": "in Reichweite",
+ "not in reach": "nicht in Reichweite",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "Gekoppelte Geräte synchronisieren von selbst, wenn sie in Reichweite sind; wählen Sie eines, um jetzt zu synchronisieren.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Mit {name} gekoppelt, das einen anderen Tresor hat. Treten Sie dort dem Tresor dieses Computers bei, um zu synchronisieren.",
+ "That device is not in reach.": "Dieses Gerät ist nicht in Reichweite."
 }

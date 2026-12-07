@@ -1637,5 +1637,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "I tag grigi esistono solo nell’ontologia, su nessuna nota. Tocca un tag per vederne le note.",
  "Ask AI": "Chiedi all’IA",
  "A flashcard needs a front.": "Una scheda ha bisogno di un fronte.",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Le schede nascono dal testo (righe Q: e A:, completamenti {{c1::cloze}}) o si aggiungono qui."
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Le schede nascono dal testo (righe Q: e A:, completamenti {{c1::cloze}}) o si aggiungono qui.",
+ "A device that does not list this computer can type its address: {address}": "Un dispositivo che non mostra questo computer può digitarne l'indirizzo: {address}",
+ "in reach": "raggiungibile",
+ "not in reach": "non raggiungibile",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "I dispositivi abbinati si sincronizzano da soli quando sono raggiungibili; scegline uno per sincronizzare ora.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Abbinato con {name}, che ha un altro vault. Per sincronizzare, unisciti lì al vault di questo computer.",
+ "That device is not in reach.": "Quel dispositivo non è raggiungibile."
 }

@@ -1689,5 +1689,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Серые теги есть только в онтологии и не стоят ни на одной заметке. Коснитесь тега, чтобы показать его заметки.",
  "Ask AI": "Спросить ИИ",
  "A flashcard needs a front.": "У карточки должна быть лицевая сторона.",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Карточки берутся из текста (строки Q: и A:, пропуски {{c1::cloze}}) или добавляются здесь."
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Карточки берутся из текста (строки Q: и A:, пропуски {{c1::cloze}}) или добавляются здесь.",
+ "A device that does not list this computer can type its address: {address}": "Устройство, в списке которого нет этого компьютера, может ввести его адрес: {address}",
+ "in reach": "в зоне действия",
+ "not in reach": "вне зоны действия",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "Связанные устройства синхронизируются сами, когда они в зоне действия; выберите одно, чтобы синхронизировать сейчас.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Связано с {name}, где другое хранилище. Чтобы синхронизироваться, присоединитесь там к хранилищу этого компьютера.",
+ "That device is not in reach.": "Это устройство не в зоне действия."
 }

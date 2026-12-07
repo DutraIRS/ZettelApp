@@ -406,13 +406,13 @@
  "1 device in reach over Wi-Fi": {
   "plural": "{count} devices in reach over Wi-Fi",
   "where": [
-   "zettelapp/ui/wifi_sync.py:275"
+   "zettelapp/ui/wifi_sync.py:333"
   ]
  },
  "123456789": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:344"
+   "zettelapp/ui/wifi_sync.py:406"
   ]
  },
  "2D view": {
@@ -433,6 +433,12 @@
   "plural": null,
   "where": [
    "zettelapp/core/enex.py:174"
+  ]
+ },
+ "A device that does not list this computer can type its address: {address}": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:447"
   ]
  },
  "A file in the archive ended unexpectedly.": {
@@ -1754,7 +1760,7 @@
    "zettelapp/ui/quest.py:681",
    "zettelapp/ui/title_bar.py:171",
    "zettelapp/ui/update_notice.py:79",
-   "zettelapp/ui/wifi_sync.py:299",
+   "zettelapp/ui/wifi_sync.py:357",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:331",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:397",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:275",
@@ -2465,7 +2471,7 @@
  "Devices in reach": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:335"
+   "zettelapp/ui/wifi_sync.py:397"
   ]
  },
  "Diffusion": {
@@ -3154,7 +3160,7 @@
  "Forget": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:358",
+   "zettelapp/ui/wifi_sync.py:429",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:471"
   ]
  },
@@ -3684,6 +3690,12 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/link_types.py:357"
+  ]
+ },
+ "in reach": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:462"
   ]
  },
  "In the reading view": {
@@ -4805,7 +4817,7 @@
  "New code": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:329"
+   "zettelapp/ui/wifi_sync.py:387"
   ]
  },
  "New flashcard": {
@@ -5109,6 +5121,12 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:473"
+  ]
+ },
+ "not in reach": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:462"
   ]
  },
  "Not now": {
@@ -5580,7 +5598,7 @@
  "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:313"
+   "zettelapp/ui/wifi_sync.py:371"
   ]
  },
  "Open vault": {
@@ -5664,19 +5682,31 @@
  "Pair": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:347"
+   "zettelapp/ui/wifi_sync.py:409"
   ]
  },
  "Pair with a device": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:309"
+   "zettelapp/ui/wifi_sync.py:367"
   ]
  },
  "Paired devices": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:354"
+   "zettelapp/ui/wifi_sync.py:416"
+  ]
+ },
+ "Paired devices sync by themselves when in reach; choose one to sync now.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:420"
+  ]
+ },
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:248"
   ]
  },
  "Parent of": {
@@ -7137,6 +7167,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/sync.py:25",
+   "zettelapp/ui/wifi_sync.py:426",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:204"
   ]
  },
@@ -7151,7 +7182,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/sync.py:36",
-   "zettelapp/ui/wifi_sync.py:293"
+   "zettelapp/ui/wifi_sync.py:351"
   ]
  },
  "Sync the flashcards in the chosen scope to Anki through the AnkiConnect add-on (code 2055492159), or export a deck file. Each card links back to its note with a zettelapp:// link, and syncing again updates cards instead of duplicating them.": {
@@ -7183,7 +7214,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/sync.py:42",
-   "zettelapp/ui/wifi_sync.py:304"
+   "zettelapp/ui/wifi_sync.py:362"
   ]
  },
  "Synced folder": {
@@ -7196,7 +7227,7 @@
  "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in ({peers} devices in reach).": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:252"
+   "zettelapp/ui/wifi_sync.py:310"
   ]
  },
  "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).": {
@@ -7424,7 +7455,13 @@
  "That device is no longer in reach.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:194"
+   "zettelapp/ui/wifi_sync.py:209"
+  ]
+ },
+ "That device is not in reach.": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/wifi_sync.py:283"
   ]
  },
  "That is not a vault in the synced folder.": {
@@ -7539,7 +7576,7 @@
  "The devices in reach are not paired yet.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:233"
+   "zettelapp/ui/wifi_sync.py:285"
   ]
  },
  "The door swings open onto a spiral stair. At the top shines the Tower of Insight.": {
@@ -7776,7 +7813,7 @@
  "The other device's code": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:342"
+   "zettelapp/ui/wifi_sync.py:404"
   ]
  },
  "The other types are {types}. The **links** button at the top of a note lists each link with its type, and the note at the other end shows it under **Backlinks**, read the other way round.": {
@@ -8061,7 +8098,7 @@
  "This device's code": {
   "plural": null,
   "where": [
-   "zettelapp/ui/wifi_sync.py:320"
+   "zettelapp/ui/wifi_sync.py:378"
   ]
  },
  "This export was made by a newer version of ZettelApp.": {
@@ -8714,8 +8751,8 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/sync.py:39",
-   "zettelapp/ui/wifi_sync.py:135",
-   "zettelapp/ui/wifi_sync.py:298"
+   "zettelapp/ui/wifi_sync.py:134",
+   "zettelapp/ui/wifi_sync.py:356"
   ]
  },
  "With no time of day, the alarm goes off at {time}.": {

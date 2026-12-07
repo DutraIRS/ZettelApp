@@ -1585,5 +1585,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "灰色のタグはオントロジーにだけあり、どのノートにも付いていません。タグをタップするとそのノートが表示されます。",
  "Ask AI": "AIに質問",
  "A flashcard needs a front.": "フラッシュカードには表面が必要です。",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "フラッシュカードは本文（Q: と A: の行、{{c1::cloze}} の穴埋め）から作られるか、ここで追加します。"
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "フラッシュカードは本文（Q: と A: の行、{{c1::cloze}} の穴埋め）から作られるか、ここで追加します。",
+ "A device that does not list this computer can type its address: {address}": "このコンピューターが一覧にないデバイスでは、アドレスを入力できます: {address}",
+ "in reach": "接続できます",
+ "not in reach": "接続できません",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "ペアになったデバイスは、接続できるときに自動で同期します。今すぐ同期するにはデバイスを選んでください。",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name} とペアになりましたが、別の保管庫を持っています。同期するには、そのデバイスでこのコンピューターの保管庫に参加してください。",
+ "That device is not in reach.": "そのデバイスには接続できません。"
 }

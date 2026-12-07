@@ -1845,5 +1845,11 @@
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "الوسوم الرمادية موجودة في الأنطولوجيا فقط، وليست على أي ملاحظة. المس وسمًا لعرض ملاحظاته.",
  "Ask AI": "اسأل الذكاء الاصطناعي",
  "A flashcard needs a front.": "تحتاج البطاقة إلى وجه.",
- "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "تأتي البطاقات من النص (سطور Q: وA: وحذف {{c1::cloze}}) أو تُضاف هنا."
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "تأتي البطاقات من النص (سطور Q: وA: وحذف {{c1::cloze}}) أو تُضاف هنا.",
+ "A device that does not list this computer can type its address: {address}": "يمكن للجهاز الذي لا يعرض هذا الحاسوب أن يكتب عنوانه: {address}",
+ "in reach": "في النطاق",
+ "not in reach": "خارج النطاق",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "تتزامن الأجهزة المقترنة تلقائيًا عندما تكون في النطاق؛ اختر واحدًا للمزامنة الآن.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "تم الإقران مع {name}، وهو يحتفظ بمستودع آخر. للمزامنة، انضم عليه إلى مستودع هذا الحاسوب.",
+ "That device is not in reach.": "ذلك الجهاز ليس في النطاق."
 }

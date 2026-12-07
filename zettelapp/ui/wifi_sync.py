@@ -5,12 +5,12 @@ The controller owns the sync server and the announcer while a vault is open.
 A round exchanges log entries with every paired device in reach in a worker
 thread, then merges on the GUI thread through the synced folder's own merge —
 the same pattern as the folder dialog. Rounds happen when the vault opens,
-shortly after an edit (debounced), and from *Sync now*.
+shortly after an edit (debounced), and from *Sync now* — with every paired
+device in reach, or with one chosen in the list (at its last address if it
+was not discovered).
 """
 
 from __future__ import annotations
-
-import json
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
@@ -22,59 +22,58 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QListWidget,
+    QListWidgetItem,
     QPushButton,
     QVBoxLayout,
 )
 
 from zettelapp import settings
 from zettelapp.core.sync import _device_id, sync_folder
-from zettelapp.core.wifi_sync import (
+from zettelapp.core.wifi_sync import (  # noqa: F401 - the peer store, re-exported
     PAIRING_IDENTITY,
     PSK_AVAILABLE,
     Announcer,
     SyncServer,
+    WifiSyncError,
+    device_name,
+    forget_peer,
+    local_address,
     new_pairing_code,
     pair_with,
+    paired_peers,
     pairing_key,
     peer_key,
+    remember_peer,
     round_with,
 )
 from zettelapp.i18n import _, n_
 from zettelapp.ui.workers import run_task
 
-# --- the paired devices, in this machine's settings ---------------------------------
 
-
-def paired_peers() -> dict[str, bytes]:
-    """The devices this machine has paired with, by device id, with their keys."""
-    raw = settings.get(settings.WIFI_PEERS, "")
-    if not raw:
-        return {}
-    try:
-        data = json.loads(raw)
-    except ValueError:
-        return {}
-    if not isinstance(data, dict):
-        return {}
-    peers = {}
-    for device, key in data.items():
+def _exchange_all(targets: dict, peers: dict, folder, vault_id: str, device: str) -> list[dict]:
+    """One exchange with each target, in a worker thread (which never touches the
+    vault's database: the caller reads *folder* and *vault_id*). A device that cannot
+    be reached is skipped; the round fails only when none could."""
+    results, errors = [], []
+    for peer, (address, port) in targets.items():
         try:
-            peers[str(device)] = bytes.fromhex(str(key))
-        except ValueError:
+            found = round_with(
+                address,
+                port,
+                folder,
+                vault_id,
+                device,
+                peer,
+                peers[peer].key,
+                name=device_name(),
+            )
+        except WifiSyncError as error:
+            errors.append(error)
             continue
-    return peers
-
-
-def remember_peer(device: str, key: bytes) -> None:
-    peers = paired_peers()
-    peers[device] = key
-    settings.put(settings.WIFI_PEERS, json.dumps({k: v.hex() for k, v in peers.items()}))
-
-
-def forget_peer(device: str) -> None:
-    peers = paired_peers()
-    peers.pop(device, None)
-    settings.put(settings.WIFI_PEERS, json.dumps({k: v.hex() for k, v in peers.items()}))
+        results.append({**found, "device": peer, "address": address, "port": port})
+    if errors and not results:
+        raise errors[0]
+    return results
 
 
 # --- the controller -----------------------------------------------------------------
@@ -97,7 +96,7 @@ class WifiSync(QObject):
         self.device = ""
         self._pairing_code: str | None = None
         self._busy = False
-        self.reach: dict[str, tuple[str, int]] = {}
+        self.reach: dict = {}  # device id -> Reach
         # A round when the vault opens, and one shortly after each edit.
         self.open_timer = QTimer(self, singleShot=True, interval=20_000, timeout=self.round)
         self.edit_timer = QTimer(self, singleShot=True, interval=15_000, timeout=self.round)
@@ -140,7 +139,8 @@ class WifiSync(QObject):
         def key_for(identity: str) -> bytes | None:
             if identity == PAIRING_IDENTITY:
                 return pairing_key(self._pairing_code) if self._pairing_code else None
-            return peers.get(identity)
+            peer = peers.get(identity)
+            return peer.key if peer else None
 
         self.server = SyncServer(
             vault.folder,
@@ -148,10 +148,14 @@ class WifiSync(QObject):
             self.device,
             key_for,
             on_pair=self._paired_from_server,
+            name=device_name(),
         )
         port = self.server.start()
-        self.announcer = Announcer(vault.vault_id, self.device, self.reachChanged.emit)
+        self.announcer = Announcer(
+            vault.vault_id, self.device, self.reachChanged.emit, name=device_name()
+        )
         self.announcer.register(port)
+        self.announcer.set_pairing(self._pairing_code is not None)
         self.announcer.browse()
         self.open_timer.start()
         self.reachChanged.emit({})
@@ -177,6 +181,8 @@ class WifiSync(QObject):
         """Show a code: the other device types it, and both keep the same key.
         The code stays valid while the dialog is open."""
         self._pairing_code = new_pairing_code()
+        if self.announcer is not None:
+            self.announcer.set_pairing(True)  # devices of other vaults may now see this one
         return self._pairing_code
 
     def current_code(self) -> str:
@@ -187,33 +193,63 @@ class WifiSync(QObject):
 
     def disarm_pairing(self) -> None:
         self._pairing_code = None
+        if self.announcer is not None:
+            self.announcer.set_pairing(False)
+
+    def address(self) -> str:
+        """Where a device that cannot discover this one reaches it: address:port."""
+        if self.server is None:
+            return ""
+        host = local_address()
+        return f"{host}:{self.server.port}" if host else ""
 
     def pair_with_reachable(self, peer: str, code: str) -> None:
         """Pair with a device in reach through the code typed here."""
         if self.announcer is None or peer not in self.reach:
             self.roundFailed.emit(_("That device is no longer in reach."))
             return
-        address, port = self.reach[peer]
-        device = self.device
+        reach = self.reach[peer]
+        device, vault_id = self.device, self.vault.vault_id
+        serves_on = self.server.port if self.server is not None else 0
 
         def work():
-            return pair_with(address, port, code, device)
+            name = device_name()
+            return pair_with(reach.address, reach.port, code, device, name, vault_id, serves_on)
 
-        run_task(work, on_done=lambda done: self._paired(peer, done))
+        def failed(error):
+            self.roundFailed.emit(error.args[0] if error.args else str(error))
 
-    def _paired_from_server(self, peer: str) -> None:
-        """The server thread: the peer typed our code. Compute and keep the key."""
+        run_task(work, on_done=lambda done: self._paired(reach, done), on_error=failed)
+
+    def _paired_from_server(
+        self, peer: str, name: str = "", _vault_id: str = "", host: str = "", port: int = 0
+    ) -> None:
+        """The server thread: the peer typed our code. Compute and keep the key, and
+        where it serves. A phone that keeps another vault offers to join this one itself."""
         code = self._pairing_code
         if code is None:
             return
-        remember_peer(peer, peer_key(code, self.device, peer))
+        key = peer_key(code, self.device, peer)
+        remember_peer(peer, key, name=name, address=host, port=port)
         self.pairedWith.emit(peer)
 
-    def _paired(self, _peer: str, done) -> None:
+    def _paired(self, reach, done) -> None:
         """We typed the peer's code and the handshake succeeded."""
-        peer_device, key_hex = done
-        remember_peer(peer_device, bytes.fromhex(key_hex))
-        self.pairedWith.emit(peer_device)
+        remember_peer(
+            done.peer,
+            bytes.fromhex(done.key_hex),
+            name=done.name,
+            address=reach.address,
+            port=reach.port,
+        )
+        self.pairedWith.emit(done.peer)
+        if self.vault is not None and done.vault_id and done.vault_id != self.vault.vault_id:
+            self.roundFailed.emit(
+                _(
+                    "Paired with {name}, which keeps another vault. To sync, join this "
+                    "computer's vault on it."
+                ).format(name=done.name or done.peer[:8])
+            )
 
     # --- rounds ---------------------------------------------------------
 
@@ -221,32 +257,54 @@ class WifiSync(QObject):
         if self.server is not None:
             self.edit_timer.start()
 
-    def round(self) -> None:
-        """Exchange and merge once with every paired device in reach."""
+    def _targets(self, peers: dict, only: str | None) -> dict[str, tuple[str, int]]:
+        """Where to reach each paired device of this round: where it announces this
+        vault, or — when the user chose it — the address it was last reached at."""
+        targets = {}
+        for device, peer in peers.items():
+            if only and device != only:
+                continue
+            reach = self.reach.get(device)
+            if reach is not None and reach.joined:
+                targets[device] = (reach.address, reach.port)
+            elif only and peer.address and peer.port:
+                targets[device] = (peer.address, peer.port)
+        return targets
+
+    def round(self, only: str | None = None) -> None:
+        """Exchange and merge once with every paired device in reach, or with *only*."""
         if self.vault is None or self._busy or self.server is None:
             return
-        devices = dict(self.reach)
         peers = paired_peers()
-        targets = {d: devices[d] for d in devices if d in peers}
+        targets = self._targets(peers, only)
         if not targets:
-            if devices:
-                self.roundFailed.emit(_("The devices in reach are not paired yet."))
+            if only or self.reach:
+                self.roundFailed.emit(
+                    _("That device is not in reach.")
+                    if only
+                    else _("The devices in reach are not paired yet.")
+                )
             return
-        vault = self.vault
+        vault, device = self.vault, self.device
+        folder, vault_id = vault.folder, vault.vault_id  # read here: the worker has no database
+        # This machine's edits into its log first, so they travel in this very round.
+        before = sync_folder(vault, folder, device=device, state="sync-wifi")
         self._busy = True
 
         def work():
-            results = []
-            for peer, (address, port) in targets.items():
-                key = peers[peer]
-                results.append(
-                    round_with(address, port, vault.folder, vault.vault_id, self.device, peer, key)
-                )
-            return results
+            return _exchange_all(targets, peers, folder, vault_id, device)
 
         def done(results):
             self._busy = False
-            result = sync_folder(vault, vault.folder, device=self.device, state="sync-wifi")
+            for found in results:
+                remember_peer(
+                    found["device"],
+                    name=found["name"],
+                    address=found["address"],
+                    port=found["port"],
+                )
+            after = sync_folder(vault, folder, device=device, state="sync-wifi")
+            result = {key: before[key] + after[key] for key in ("exported", "imported")}
             self.roundDone.emit(results)
             self.window.statusBar().showMessage(
                 _(
@@ -269,7 +327,7 @@ class WifiSync(QObject):
         label = getattr(self.window, "status_wifi", None)
         if label is None:
             return
-        count = len(self.reach)
+        count = sum(1 for reach in self.reach.values() if reach.joined)
         if self.enabled() and self.vault is not None and count:
             label.setText(
                 n_(
@@ -330,6 +388,10 @@ class WifiSyncDialog(QDialog):
         self.new_code_button.clicked.connect(self._new_code)
         code_row.addWidget(self.new_code_button)
         pair_layout.addLayout(code_row)
+        self.address_label = QLabel("")
+        self.address_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.address_label.setWordWrap(True)
+        pair_layout.addWidget(self.address_label)
 
         reach_row = QHBoxLayout()
         reach_row.addWidget(QLabel(_("Devices in reach")))
@@ -354,10 +416,20 @@ class WifiSyncDialog(QDialog):
         self.paired_box = QGroupBox(_("Paired devices"))
         self.paired_list = QListWidget(self.paired_box)
         box_layout = QVBoxLayout(self.paired_box)
+        box_layout.addWidget(
+            QLabel(_("Paired devices sync by themselves when in reach; choose one to sync now."))
+        )
         box_layout.addWidget(self.paired_list)
+        self.paired_list.itemDoubleClicked.connect(lambda _item: self._sync_chosen())
+        buttons = QHBoxLayout()
+        buttons.addStretch(1)
+        self.sync_button = QPushButton(_("Sync now"))
+        self.sync_button.clicked.connect(self._sync_chosen)
+        buttons.addWidget(self.sync_button)
         forget = QPushButton(_("Forget"))
         forget.clicked.connect(self._forget)
-        box_layout.addWidget(forget, 0, Qt.AlignmentFlag.AlignRight)
+        buttons.addWidget(forget)
+        box_layout.addLayout(buttons)
         outer.addWidget(self.paired_box)
 
         self.rearm_button = None
@@ -370,13 +442,28 @@ class WifiSyncDialog(QDialog):
 
     def refresh(self) -> None:
         self.code_label.setText(self._format_code(self.wifi.current_code()))
+        address = self.wifi.address()
+        self.address_label.setText(
+            _("A device that does not list this computer can type its address: {address}").format(
+                address=address
+            )
+            if address
+            else ""
+        )
+        self.address_label.setVisible(bool(address))
+        peers = paired_peers()
         self.reach_combo.clear()
-        for device in sorted(self.wifi.reach):
-            self.reach_combo.addItem(device[:8], device)
+        for device, reach in sorted(self.wifi.reach.items(), key=lambda item: item[1].name):
+            self.reach_combo.addItem(reach.name or device[:8], device)
         self.pair_button.setEnabled(bool(self.reach_combo.count()))
         self.paired_list.clear()
-        for device in sorted(paired_peers()):
-            self.paired_list.addItem(device[:8])
+        for device, peer in sorted(peers.items(), key=lambda item: item[1].name.lower()):
+            reach = self.wifi.reach.get(device)
+            state = _("in reach") if reach is not None and reach.joined else _("not in reach")
+            item = QListWidgetItem(f"{peer.name or device[:8]} · {state}")
+            item.setData(Qt.ItemDataRole.UserRole, device)
+            self.paired_list.addItem(item)
+        self.sync_button.setEnabled(bool(peers))
 
     def _new_code(self) -> None:
         self.code_label.setText(self._format_code(self.wifi.arm_pairing()))
@@ -396,13 +483,19 @@ class WifiSyncDialog(QDialog):
         if device and len(code) == 9 and code.isdigit():
             self.wifi.pair_with_reachable(device, code)
 
-    def _forget(self) -> None:
+    def _chosen(self) -> str | None:
         item = self.paired_list.currentItem()
-        if item is not None:
-            for device in sorted(paired_peers()):
-                if device[:8] == item.text():
-                    forget_peer(device)
-                    break
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else None
+
+    def _sync_chosen(self) -> None:
+        device = self._chosen()
+        if device:
+            self.wifi.round(only=device)
+
+    def _forget(self) -> None:
+        device = self._chosen()
+        if device:
+            forget_peer(device)
         self.refresh()
 
     def closeEvent(self, event) -> None:  # noqa: N802
