@@ -79,6 +79,7 @@ sealed interface Route {
     data class History(val id: String) : Route
     data object Activity : Route
     data object Ask : Route
+    data object WifiSync : Route
 
     companion object {
         /** A route as text, for the saved state; null for one not worth bringing back (a quiz). */
@@ -94,6 +95,7 @@ sealed interface Route {
             is History -> "history:${route.id}"
             Activity -> "activity"
             Ask -> "ask"
+            WifiSync -> "wifi"
         }
 
         fun decode(text: String): Route? = when {
@@ -102,6 +104,7 @@ sealed interface Route {
             text.startsWith("history:") -> History(text.removePrefix("history:"))
             text == "activity" -> Activity
             text == "ask" -> Ask
+            text == "wifi" -> WifiSync
             text == "settings" -> Settings
             text == "trash" -> Trash
             text == "linkTypes" -> LinkTypes
@@ -128,6 +131,7 @@ object Keys {
     const val GRAPH = "android/graph" // the graph view's options (GraphPrefs)
     const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
     const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
+    const val WIFI = "sync/wifi" // sync over Wi-Fi with paired devices (shared with the desktop)
 }
 
 /** The graph view's options, as the desktop's graph page has them. */
@@ -213,6 +217,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Ask your notes: its question and answer outlive the screen. */
     val ask = AskSession(this)
 
+    /** Sync over Wi-Fi with paired devices: see [WifiSync]. Before init, which starts it. */
+    val wifi = WifiSync(this)
+
     init {
         restoreNavigation()
         viewModelScope.launch { start() }
@@ -241,7 +248,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 "get_settings",
                 "keys" to listOf(
                     Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH,
-                    Keys.SYNC_FOLDER, Keys.SYNC_DECLINED,
+                    Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.WIFI,
                 ),
             )
             themeMode = prefs[Keys.THEME].asStringOr("system")
@@ -257,6 +264,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             info = started
             refreshAll()
             restoreSyncFolder(prefs[Keys.SYNC_FOLDER].asStringOr(""), prefs[Keys.SYNC_DECLINED])
+            try {
+                wifi.restore(prefs[Keys.WIFI].asBoolOr(false))
+            } catch (e: CoreException) {
+                say(e.message ?: "") // Wi-Fi sync stays off; the notes are there
+            }
         } catch (e: CoreException) {
             startError = e.message
         } catch (e: Exception) {
@@ -732,6 +744,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     internal fun noteSaved() {
+        wifi.noteSaved()
         generation++
         refreshNotes()
         viewModelScope.launch {
@@ -741,6 +754,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     override fun onCleared() {
         flushAll()
+        wifi.close()
         super.onCleared()
     }
 

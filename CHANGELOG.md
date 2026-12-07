@@ -25,6 +25,15 @@ All notable changes to ZettelApp are documented here. The format follows
   link* chip (http(s), mailto or zotero:// links, checked as on the desktop, and opened from
   the note); a link of a directed type can be reversed from its menu; and *Flashcards* adds,
   edits and deletes question-and-answer or cloze cards beside those written in the text.
+- **Android: sync over Wi-Fi**: *Settings ▸ Sync over Wi-Fi* pairs the phone with the
+  computer through a nine-digit code, typed on either side, and the phone joins the computer's
+  vault (merging its notes in, or replacing them after a backup). Paired devices sync by
+  themselves when they come into reach and shortly after an edit; the phone can also pair with
+  a computer at an address typed by hand, for networks that block discovery.
+- **Wi-Fi sync: known devices**: once two devices have paired they keep each other's name and
+  the address they were last reached at, and choosing one in the list of paired devices (*Sync
+  now*, or a double-click; a tap on Android) syncs with it then, even when discovery does not
+  list it. The desktop's dialog shows its own address for devices that cannot find it.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 
@@ -41,6 +50,10 @@ All notable changes to ZettelApp are documented here. The format follows
 
 - **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
 - A cluster with no keywords is named "Cluster 1", not "Cluster 1:".
+- **Wi-Fi sync**: a round sends the edits made on this computer since the last one in the
+  same round, instead of the next; the round no longer reads the vault from a worker thread;
+  and opening or closing the dialog on a computer with Wi-Fi sync on no longer fails to update
+  what the network is told.
 - **Android**: filtering the notes by a tag that no note has (one only in the ontology) shows
   the tag above the list, so the filter can be cleared.
 

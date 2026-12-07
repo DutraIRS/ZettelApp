@@ -1587,15 +1587,36 @@
  "A flashcard needs a front.": "플래시카드에는 앞면이 필요합니다.",
  "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "플래시카드는 본문(Q:와 A: 줄, {{c1::cloze}} 빈칸)에서 만들어지거나 여기서 추가합니다.",
  "A device that does not list this computer can type its address: {address}": "이 컴퓨터가 목록에 없는 기기에서는 주소를 입력할 수 있어요: {address}",
- "in reach": "범위 안",
- "not in reach": "범위 밖",
- "Paired devices sync by themselves when in reach; choose one to sync now.": "페어링된 기기는 범위 안에 있으면 알아서 동기화돼요. 지금 동기화하려면 기기를 하나 고르세요.",
- "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name}와(과) 페어링했지만, 그 기기는 다른 볼트를 갖고 있어요. 동기화하려면 그 기기에서 이 컴퓨터의 볼트에 합류하세요.",
- "That device is not in reach.": "그 기기는 범위 안에 없어요.",
  "Could not pair: {reason}": "페어링하지 못했어요: {reason}",
  "Could not sync with {name}: {reason}": "{name}와(과) 동기화하지 못했어요: {reason}",
+ "in reach": "범위 안",
+ "not in reach": "범위 밖",
+ "Join the vault of {name}?": "{name}의 볼트에 합류할까요?",
+ "Joined the vault of {name}: {imported} notes brought in.": "{name}의 볼트에 합류했어요: 노트 {imported}개를 가져왔어요.",
+ "Keeps this vault": "이 볼트를 갖고 있어요",
+ "Looking for devices on this network…": "이 네트워크에서 기기를 찾는 중이에요…",
+ "No paired devices yet.": "아직 페어링된 기기가 없어요.",
+ "On the computer, open Tools ▸ Sync over Wi-Fi. Type the code it shows here, or type this phone's code there: the two devices pair once.": "컴퓨터에서 도구 ▸ Wi-Fi로 동기화를 여세요. 거기에 표시된 코드를 여기에 입력하거나, 이 휴대폰의 코드를 거기에 입력하면 두 기기가 한 번 페어링돼요.",
+ "On · no paired devices yet": "켜짐 · 아직 페어링된 기기가 없어요",
+ "On · {n} paired device": [
+  "켜짐 · 페어링된 기기 {n}대"
+ ],
+ "Pair by address": "주소로 페어링",
+ "Pair with the computer once; then they sync on the same network, no folder needed.": "컴퓨터와 한 번 페어링하면, 그다음부터는 폴더 없이 같은 네트워크에서 동기화돼요.",
  "Pair with the device again to join its vault.": "볼트에 합류하려면 기기와 다시 페어링하세요.",
+ "Pair with {name}": "{name}와(과) 페어링",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "페어링된 기기는 범위 안에 있으면 알아서 동기화돼요. 지금 동기화하려면 기기를 하나 고르세요.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name}와(과) 페어링했지만, 그 기기는 다른 볼트를 갖고 있어요. 동기화하려면 그 기기에서 이 컴퓨터의 볼트에 합류하세요.",
+ "Paired with {name}.": "{name}와(과) 페어링했어요.",
+ "Ready to pair": "페어링 준비됨",
+ "Synced with {name}: {exported} notes sent, {imported} notes brought in.": "{name}와(과) 동기화했어요: 노트 {exported}개를 보내고 {imported}개를 가져왔어요.",
+ "That device is not in reach.": "그 기기는 범위 안에 없어요.",
  "That device is not paired.": "그 기기는 페어링되지 않았어요.",
  "The code has nine digits.": "코드는 아홉 자리예요.",
- "Turn on Wi-Fi sync first.": "먼저 Wi-Fi 동기화를 켜세요."
+ "Turn on Wi-Fi sync first.": "먼저 Wi-Fi 동기화를 켜세요.",
+ "Type the computer's address…": "컴퓨터의 주소를 입력하세요…",
+ "When it is not listed: the address is shown in its Sync over Wi-Fi dialog.": "목록에 없다면: 그 기기의 Wi-Fi로 동기화 대화 상자에 주소가 표시돼요.",
+ "{name} keeps a vault with {n} note. To sync with it, this phone becomes one of its devices.": [
+  "{name}에 노트 {n}개가 든 볼트가 있어요. 이 볼트와 동기화하려면 이 휴대폰이 볼트의 기기 중 하나가 되어야 해요."
+ ]
 }

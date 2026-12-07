@@ -42,6 +42,13 @@ What works:
   now*; pictures travel too. The first time, the phone joins the desktop's vault and asks what
   becomes of the notes it already has: merge them in, or replace them (a backup copy stays on the
   phone). The starter notes nobody changed are left behind either way.
+- **Sync over Wi-Fi**, no folder needed: in *Settings ▸ Sync over Wi-Fi*, type the code the
+  computer shows in *Tools ▸ Sync over Wi-Fi* (or type the phone's code there). The two devices pair
+  once and keep each other's name; the phone joins the computer's vault as above. Paired devices
+  sync by themselves when they come into reach and shortly after an edit, and tapping one in the
+  list syncs with it now, at the address it was last reached at when the network hides it
+  (some block discovery: then type the computer's address, shown in its dialog). Pictures
+  don't travel over Wi-Fi yet; the synced folder carries them.
 - **Deep links**: `zettelapp://note/<id>` opens the matching note, so links on Anki cards work.
 - **Storage**: the vault lives in the app's private storage. (Scoped storage mounts the shared
   `Documents` folder but won't let SQLite lock a database there, so it isn't used.) Logs, backups and

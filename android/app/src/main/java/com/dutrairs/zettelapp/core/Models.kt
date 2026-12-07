@@ -356,3 +356,44 @@ data class SyncRound(
 /** A source link as the core would save it, or why it can't be one. */
 @Serializable
 data class SourceCheck(val url: String? = null, val error: String = "")
+
+// --- sync over Wi-Fi ---------------------------------------------------------------
+
+/** The core serves this vault's logs: what the app announces on the network. */
+@Serializable
+data class WifiStarted(val port: Int, val device: String, val ref: String)
+
+/** A paired device, and the address it was last reached at. */
+@Serializable
+data class WifiPeer(val device: String, val name: String = "", val address: String = "", val port: Int = 0)
+
+/** A device that paired with this phone: it typed the code shown here, or this phone typed its. */
+@Serializable
+data class WifiPaired(val device: String, val name: String = "", @SerialName("other_vault") val otherVault: Boolean = false)
+
+@Serializable
+data class WifiStatus(
+    val running: Boolean = false,
+    val peers: List<WifiPeer> = emptyList(),
+    val code: String = "",
+    val paired: List<WifiPaired> = emptyList(),
+)
+
+@Serializable
+data class WifiCode(val code: String = "")
+
+/** What joining a paired device's vault would mean: its notes, and this phone's own. */
+@Serializable
+data class WifiOffer(val notes: Int = 0, @SerialName("own_notes") val ownNotes: Int = 0)
+
+@Serializable
+data class WifiRound(
+    val exported: Int = 0,
+    val imported: Int = 0,
+    val conflicts: Int = 0,
+    val name: String = "",
+    // after joining a vault, the core serves the new one: announce it
+    val port: Int = 0,
+    val device: String = "",
+    val ref: String = "",
+)

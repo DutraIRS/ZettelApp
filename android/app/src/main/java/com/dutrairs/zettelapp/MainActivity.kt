@@ -74,7 +74,13 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         vm.flushAll()
         vm.syncNow(leaving = true) // what was written here reaches the synced folder
+        vm.wifi.pause() // the last edits go to the devices in reach; then quiet on the network
         super.onStop()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        vm.wifi.resume()
     }
 
     private companion object {

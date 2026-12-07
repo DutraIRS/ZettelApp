@@ -60,7 +60,7 @@ fun SyncOfferDialog(offer: SyncOffer, onAnswer: (String) -> Unit) {
 }
 
 @Composable
-private fun OfferChoice(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, onClick: () -> Unit) {
+internal fun OfferChoice(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(detail) },

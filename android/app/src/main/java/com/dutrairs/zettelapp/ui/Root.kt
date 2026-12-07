@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Looper
 import com.dutrairs.zettelapp.ui.settings.SyncOfferDialog
+import com.dutrairs.zettelapp.ui.settings.WifiJoinDialog
+import com.dutrairs.zettelapp.ui.settings.WifiSyncScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -237,6 +239,7 @@ private fun App(vm: AppViewModel) {
         }
     }
     vm.syncOffer?.let { offer -> SyncOfferDialog(offer, vm::answerSyncOffer) }
+    vm.wifi.offer?.let { offer -> WifiJoinDialog(offer, vm.wifi::answerOffer) }
 }
 
 /** A phone's bar: two tabs, the New note button, two tabs. The button's top half rises above the bar. */
@@ -350,6 +353,7 @@ private fun RouteScreen(vm: AppViewModel, route: Route, twoPane: Boolean) {
         is Route.History -> NoteHistoryScreen(vm, route.id, onBack = back)
         Route.Activity -> ActivityScreen(vm, twoPane, onBack = back)
         Route.Ask -> AskScreen(vm, twoPane, onBack = back)
+        Route.WifiSync -> WifiSyncScreen(vm, back)
     }
 }
 

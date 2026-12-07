@@ -7,6 +7,9 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Sync
+import com.dutrairs.zettelapp.ui.Route
+import com.dutrairs.zettelapp.core.trn
+import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.SyncDisabled
 import androidx.compose.material.icons.outlined.DriveFolderUpload
 import androidx.compose.material3.CircularProgressIndicator
@@ -210,6 +213,16 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     vm.stopSyncing()
                 }
             }
+            val wifi = vm.wifi
+            Action(
+                Icons.Outlined.Wifi,
+                tr("Sync over Wi-Fi"),
+                when {
+                    !wifi.enabled -> tr("Pair with the computer once; then they sync on the same network, no folder needed.")
+                    wifi.peers.isEmpty() -> tr("On · no paired devices yet")
+                    else -> trn("On · {n} paired device", "On · {n} paired devices", wifi.peers.size)
+                },
+            ) { vm.push(Route.WifiSync) }
 
             SectionLabel(tr("Import and export"))
             Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports")) {

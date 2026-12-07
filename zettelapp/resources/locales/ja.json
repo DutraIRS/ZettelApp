@@ -1587,15 +1587,36 @@
  "A flashcard needs a front.": "フラッシュカードには表面が必要です。",
  "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "フラッシュカードは本文（Q: と A: の行、{{c1::cloze}} の穴埋め）から作られるか、ここで追加します。",
  "A device that does not list this computer can type its address: {address}": "このコンピューターが一覧にないデバイスでは、アドレスを入力できます: {address}",
- "in reach": "接続できます",
- "not in reach": "接続できません",
- "Paired devices sync by themselves when in reach; choose one to sync now.": "ペアになったデバイスは、接続できるときに自動で同期します。今すぐ同期するにはデバイスを選んでください。",
- "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name} とペアになりましたが、別の保管庫を持っています。同期するには、そのデバイスでこのコンピューターの保管庫に参加してください。",
- "That device is not in reach.": "そのデバイスには接続できません。",
  "Could not pair: {reason}": "ペアにできませんでした: {reason}",
  "Could not sync with {name}: {reason}": "{name} と同期できませんでした: {reason}",
+ "in reach": "接続できます",
+ "not in reach": "接続できません",
+ "Join the vault of {name}?": "{name} の保管庫に参加しますか？",
+ "Joined the vault of {name}: {imported} notes brought in.": "{name} の保管庫に参加しました。{imported} 件のノートを取り込みました。",
+ "Keeps this vault": "この保管庫を持っています",
+ "Looking for devices on this network…": "このネットワーク上のデバイスを探しています…",
+ "No paired devices yet.": "ペアになったデバイスはまだありません。",
+ "On the computer, open Tools ▸ Sync over Wi-Fi. Type the code it shows here, or type this phone's code there: the two devices pair once.": "コンピューターで ツール ▸ Wi-Fi で同期 を開いてください。表示されたコードをここに入力するか、このスマートフォンのコードをそちらに入力すると、2 台のデバイスが一度だけペアになります。",
+ "On · no paired devices yet": "オン · ペアになったデバイスはまだありません",
+ "On · {n} paired device": [
+  "オン · ペアになったデバイス {n} 台"
+ ],
+ "Pair by address": "アドレスでペアにする",
+ "Pair with the computer once; then they sync on the same network, no folder needed.": "コンピューターと一度ペアにすれば、あとは同じネットワーク上で同期します。フォルダーは必要ありません。",
  "Pair with the device again to join its vault.": "保管庫に参加するには、もう一度デバイスとペアにしてください。",
+ "Pair with {name}": "{name} とペアにする",
+ "Paired devices sync by themselves when in reach; choose one to sync now.": "ペアになったデバイスは、接続できるときに自動で同期します。今すぐ同期するにはデバイスを選んでください。",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name} とペアになりましたが、別の保管庫を持っています。同期するには、そのデバイスでこのコンピューターの保管庫に参加してください。",
+ "Paired with {name}.": "{name} とペアになりました。",
+ "Ready to pair": "ペアにする準備ができています",
+ "Synced with {name}: {exported} notes sent, {imported} notes brought in.": "{name} と同期しました。{exported} 件のノートを送信し、{imported} 件を取り込みました。",
+ "That device is not in reach.": "そのデバイスには接続できません。",
  "That device is not paired.": "そのデバイスはペアになっていません。",
  "The code has nine digits.": "コードは 9 桁です。",
- "Turn on Wi-Fi sync first.": "先に Wi-Fi 同期をオンにしてください。"
+ "Turn on Wi-Fi sync first.": "先に Wi-Fi 同期をオンにしてください。",
+ "Type the computer's address…": "コンピューターのアドレスを入力…",
+ "When it is not listed: the address is shown in its Sync over Wi-Fi dialog.": "一覧にない場合: アドレスはそのデバイスの「Wi-Fi で同期」ダイアログに表示されています。",
+ "{name} keeps a vault with {n} note. To sync with it, this phone becomes one of its devices.": [
+  "{name} には {n} 件のノートを含む保管庫があります。同期するには、このスマートフォンをその保管庫のデバイスの 1 つにします。"
+ ]
 }

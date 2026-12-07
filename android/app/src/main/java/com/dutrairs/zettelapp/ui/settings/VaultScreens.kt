@@ -93,7 +93,7 @@ import kotlinx.serialization.json.JsonElement
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SubScreen(
+internal fun SubScreen(
     title: String,
     onBack: () -> Unit,
     actions: @Composable () -> Unit = {},
