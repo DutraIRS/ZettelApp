@@ -1586,8 +1586,6 @@
  "End the session": "إنهاء الجلسة",
  "Every device gets this phone's notes, and this phone gets theirs.": "يحصل كل جهاز على ملاحظات هذا الهاتف، ويحصل هذا الهاتف على ملاحظاتها.",
  "Everything, including images. Re-import it into ZettelApp on any computer.": "كل شيء، بما في ذلك الصور. أعد استيراده إلى ZettelApp على أي حاسوب.",
- "Export as Anki deck": "تصدير كرزمة Anki",
- "Export as Markdown files": "تصدير كملفات Markdown",
  "Extra high": "مرتفع جدًا",
  "Flashcard": "بطاقة تعليمية",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "تأتي البطاقات التعليمية من ملاحظاتك: سطرا Q: وA:، والكلمات المخفية بـ {{c1::cloze}}.",
@@ -1890,5 +1888,7 @@
   "يحتفظ {name} بمستودع فيه {n} ملاحظة. للمزامنة معه، يصبح هذا الهاتف أحد أجهزته."
  ],
  "Decrease": "إنقاص",
- "Increase": "زيادة"
+ "Increase": "زيادة",
+ "Last backup: {date}": "آخر نسخة احتياطية: {date}",
+ "No backup yet": "لا توجد نسخة احتياطية بعد"
 }

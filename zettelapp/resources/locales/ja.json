@@ -1380,8 +1380,6 @@
  "End the session": "セッションを終了",
  "Every device gets this phone's notes, and this phone gets theirs.": "すべてのデバイスがこのスマートフォンのノートを受け取り、このスマートフォンも他のデバイスのノートを受け取ります。",
  "Everything, including images. Re-import it into ZettelApp on any computer.": "画像を含むすべてのデータ。どのコンピューターの ZettelApp にも再インポートできます。",
- "Export as Anki deck": "Anki デッキとしてエクスポート",
- "Export as Markdown files": "Markdown ファイルとしてエクスポート",
  "Extra high": "超高",
  "Flashcard": "フラッシュカード",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "フラッシュカードはノートから作られます。Q: と A: の行、そして {{c1::cloze}} の穴埋めです。",
@@ -1620,5 +1618,7 @@
   "{name} には {n} 件のノートを含む保管庫があります。同期するには、このスマートフォンをその保管庫のデバイスの 1 つにします。"
  ],
  "Decrease": "減らす",
- "Increase": "増やす"
+ "Increase": "増やす",
+ "Last backup: {date}": "最終バックアップ: {date}",
+ "No backup yet": "バックアップはまだありません"
 }

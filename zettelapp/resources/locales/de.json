@@ -1436,8 +1436,6 @@
  "Empty trash": "Papierkorb leeren",
  "End the session": "Sitzung beenden",
  "Every device gets this phone's notes, and this phone gets theirs.": "Jedes Gerät erhält die Notizen dieses Handys, und dieses Handy erhält ihre.",
- "Export as Anki deck": "Als Anki-Deck exportieren",
- "Export as Markdown files": "Als Markdown-Dateien exportieren",
  "Flashcard": "Lernkarte",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Lernkarten entstehen aus Ihren Notizen: aus Zeilen mit Q: und A: und aus Lückentexten wie {{c1::cloze}}.",
  "Follow the system": "Wie das System",
@@ -1674,5 +1672,7 @@
   "{name} hat einen Tresor mit {n} Notizen. Um damit zu synchronisieren, wird dieses Handy eines seiner Geräte."
  ],
  "Decrease": "Verringern",
- "Increase": "Erhöhen"
+ "Increase": "Erhöhen",
+ "Last backup: {date}": "Letzte Sicherung: {date}",
+ "No backup yet": "Noch keine Sicherung"
 }

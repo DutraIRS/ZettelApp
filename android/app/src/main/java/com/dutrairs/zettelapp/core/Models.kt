@@ -204,6 +204,22 @@ data class Ok(val ok: Boolean = true)
 @Serializable
 data class Exported(val notes: Int = 0, val links: Int = 0, val cards: Int = 0, val images: Int = 0)
 
+/** A desktop export format: its key, name, file extension and what it is for. */
+@Serializable
+data class ExportFormat(val key: String, val label: String, val extension: String, val description: String)
+
+/** What to export: a format, and all notes, a tag's, or a note and those [depth] links [around] it. */
+data class ExportRequest(
+    val format: String,
+    val extension: String,
+    val around: String? = null,
+    val depth: Int = 2,
+    val tag: String? = null,
+)
+
+@Serializable
+data class BackupInfo(val enabled: Boolean = true, val keep: Int = 10, val copies: Int = 0, val last: String = "", val name: String = "")
+
 @Serializable
 data class Imported(
     val notes: Int = 0,

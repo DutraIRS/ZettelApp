@@ -1436,8 +1436,6 @@
  "Empty trash": "Vaciar papelera",
  "End the session": "Terminar la sesión",
  "Every device gets this phone's notes, and this phone gets theirs.": "Todos los dispositivos reciben las notas de este teléfono, y este teléfono recibe las suyas.",
- "Export as Anki deck": "Exportar como mazo de Anki",
- "Export as Markdown files": "Exportar como archivos Markdown",
  "Flashcard": "Tarjeta",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Las tarjetas salen de tus notas: líneas Q: y A:, y omisiones {{c1::cloze}}.",
  "Follow the system": "Seguir al sistema",
@@ -1674,5 +1672,7 @@
   "{name} tiene una bóveda con {n} notas. Para sincronizar con ella, este teléfono pasa a ser uno de sus dispositivos."
  ],
  "Decrease": "Disminuir",
- "Increase": "Aumentar"
+ "Increase": "Aumentar",
+ "Last backup: {date}": "Última copia de seguridad: {date}",
+ "No backup yet": "Aún no hay copias de seguridad"
 }

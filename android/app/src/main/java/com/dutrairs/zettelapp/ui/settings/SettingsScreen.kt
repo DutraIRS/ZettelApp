@@ -69,6 +69,7 @@ import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.asBoolOr
 import com.dutrairs.zettelapp.core.asStringOr
 import com.dutrairs.zettelapp.core.AnkiDroid
+import com.dutrairs.zettelapp.core.ExportRequest
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.Keys
@@ -109,11 +110,12 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importFile(uri, twoPane = false)
     }
-    val markdownExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) vm.exportVault("markdown", uri)
-    }
-    val ankiExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        if (uri != null) vm.exportVault("anki", uri)
+    // The format and scope chosen in the Export dialog, waiting for the file to be created.
+    var exporting by remember { mutableStateOf<ExportRequest?>(null) }
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val request = exporting
+        exporting = null
+        if (uri != null && request != null) vm.exportVault(request, uri)
     }
     val context = androidx.compose.ui.platform.LocalContext.current
     val syncPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -122,7 +124,6 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val ankiPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) vm.sendToAnkiDroid() else vm.say(tr("ZettelApp needs AnkiDroid's permission to send it flashcards."))
     }
-    fun exportName() = "${vm.info?.vaultName?.ifBlank { null } ?: "ZettelApp"} ${java.time.LocalDate.now()}"
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         contentWindowInsets = WindowInsets(0),
@@ -231,13 +232,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports")) {
                 importer.launch(IMPORT_TYPES)
             }
-            Action(Icons.Outlined.Description, tr("Export as Markdown files"), tr("One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.")) {
-                markdownExporter.launch("${exportName()}.zip")
-            }
+            Action(Icons.Outlined.Description, tr("Export…"), exportSummary()) { choosing = "export" }
             Choice(Icons.Outlined.Style, tr("Anki deck name"), deck) { choosing = "deck" }
-            Action(Icons.Outlined.Style, tr("Export as Anki deck"), tr("The flashcards of the exported notes, ready to import into Anki.")) {
-                ankiExporter.launch("${exportName()}.apkg")
-            }
             Action(Icons.Outlined.Style, tr("Send flashcards to AnkiDroid"), tr("Adds the new cards to AnkiDroid on this phone and updates the ones sent before.")) {
                 when {
                     !AnkiDroid.installed(context) -> vm.say(tr("AnkiDroid is not installed on this phone."))
@@ -245,9 +241,15 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     else -> ankiPermission.launch(AnkiDroid.PERMISSION)
                 }
             }
+
+            BackupSection(vm)
         }
     }
     when (choosing) {
+        "export" -> ExportDialog(vm, { choosing = null }) { request, name ->
+            exporting = request
+            exporter.launch(name)
+        }
         "theme" -> OptionsDialog(tr("Theme"), themeNames, vm.themeMode, { choosing = null }) {
             vm.themeMode = it
             vm.putSetting(Keys.THEME, it)

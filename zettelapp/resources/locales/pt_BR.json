@@ -1436,8 +1436,6 @@
  "Empty trash": "Esvaziar lixeira",
  "End the session": "Encerrar a sessão",
  "Every device gets this phone's notes, and this phone gets theirs.": "Todos os dispositivos recebem as notas deste celular, e este celular recebe as deles.",
- "Export as Anki deck": "Exportar como baralho do Anki",
- "Export as Markdown files": "Exportar como arquivos Markdown",
  "Flashcard": "Flashcard",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Os flashcards vêm das suas notas: linhas Q: e A:, e omissões {{c1::cloze}}.",
  "Follow the system": "Seguir o sistema",
@@ -1674,5 +1672,7 @@
   "{name} tem um cofre com {n} notas. Para sincronizar com ele, este celular passa a ser um dos dispositivos dele."
  ],
  "Decrease": "Diminuir",
- "Increase": "Aumentar"
+ "Increase": "Aumentar",
+ "Last backup: {date}": "Último backup: {date}",
+ "No backup yet": "Nenhum backup ainda"
 }

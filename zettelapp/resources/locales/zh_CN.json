@@ -1380,8 +1380,6 @@
  "End the session": "结束本次练习",
  "Every device gets this phone's notes, and this phone gets theirs.": "每台设备都会得到这部手机的笔记，这部手机也会得到它们的笔记。",
  "Everything, including images. Re-import it into ZettelApp on any computer.": "包含全部内容，包括图片。可在任何电脑上重新导入 ZettelApp。",
- "Export as Anki deck": "导出为 Anki 牌组",
- "Export as Markdown files": "导出为 Markdown 文件",
  "Extra high": "超高",
  "Flashcard": "闪卡",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "闪卡来自你的笔记：Q: 和 A: 行，以及 {{c1::cloze}} 填空。",
@@ -1620,5 +1618,7 @@
   "{name} 有一个包含 {n} 条笔记的库。要与它同步，这部手机将成为它的设备之一。"
  ],
  "Decrease": "减少",
- "Increase": "增加"
+ "Increase": "增加",
+ "Last backup: {date}": "上次备份：{date}",
+ "No backup yet": "还没有备份"
 }

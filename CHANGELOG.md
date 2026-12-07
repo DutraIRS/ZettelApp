@@ -38,6 +38,11 @@ All notable changes to ZettelApp are documented here. The format follows
   tag's notes or the note opened last and those up to N links away, and asks the number of
   questions chosen; a note's menu has *Quiz on this note's neighbourhood*; *Settings ▸ Anki deck
   name* sets the deck the flashcards go to, as on the desktop.
+- **Android: every export format, and backups**: *Settings ▸ Export…* writes a ZettelApp
+  archive, Markdown files, a website, JSON, GraphML, Graphviz DOT or an Anki deck, of the
+  entire collection, a tag's notes or the note opened last and its links. The vault is backed
+  up once a day when the app opens it, keeping the newest few (*Settings ▸ Backups*, with *Back
+  up now*), and *Clear History…* forgets every note's history, as on the desktop.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 

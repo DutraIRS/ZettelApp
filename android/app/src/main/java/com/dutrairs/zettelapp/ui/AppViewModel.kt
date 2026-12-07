@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.core.Imported
 import com.dutrairs.zettelapp.core.Exported
+import com.dutrairs.zettelapp.core.ExportRequest
 import com.dutrairs.zettelapp.core.AnkiSent
 import com.dutrairs.zettelapp.core.SyncCheck
 import com.dutrairs.zettelapp.core.SyncFolder
@@ -142,6 +143,8 @@ object Keys {
     const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
     const val WIFI = "sync/wifi" // sync over Wi-Fi with paired devices (shared with the desktop)
     const val ANKI_DECK = "anki/deck" // the deck flashcards go to (shared with the desktop)
+    const val BACKUP_ENABLED = "backup/enabled" // a copy of the database once a day
+    const val BACKUP_KEEP = "backup/keep" // how many copies to keep
 }
 
 /** The graph view's options, as the desktop's graph page has them. */
@@ -409,13 +412,20 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     // --- import and export ---------------------------------------------------
 
-    /** Export the vault as [fmt] ("markdown" or "anki") to the document the user created. */
-    fun exportVault(fmt: String, target: Uri) = launchCore {
+    /** Export the notes in [request]'s format and scope to the document the user created. */
+    fun exportVault(request: ExportRequest, target: Uri) = launchCore {
         val context = getApplication<Application>()
-        val staged = File(context.cacheDir, "export/vault.${if (fmt == "anki") "apkg" else "zip"}")
+        val staged = File(context.cacheDir, "export/vault${request.extension}")
         staged.parentFile?.mkdirs()
         try {
-            val done: Exported = Core.call("export_vault", "fmt" to fmt, "path" to staged.absolutePath)
+            val done: Exported = Core.call(
+                "export_vault",
+                "fmt" to request.format,
+                "path" to staged.absolutePath,
+                "around" to request.around,
+                "depth" to request.depth,
+                "tag" to request.tag,
+            )
             withContext(Dispatchers.IO) {
                 context.contentResolver.openOutputStream(target, "wt")?.use { out ->
                     staged.inputStream().use { it.copyTo(out) }

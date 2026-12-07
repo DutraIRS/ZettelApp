@@ -1421,8 +1421,6 @@
  "End the session": "Termina la sessione",
  "Every device gets this phone's notes, and this phone gets theirs.": "Ogni dispositivo riceve le note di questo telefono, e questo telefono riceve le loro.",
  "Everything, including images. Re-import it into ZettelApp on any computer.": "Tutto, immagini comprese. Reimportalo in ZettelApp su qualsiasi computer.",
- "Export as Anki deck": "Esporta come mazzo Anki",
- "Export as Markdown files": "Esporta come file Markdown",
  "Extra high": "Molto alto",
  "Flashcard": "Flashcard",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Le flashcard nascono dalle tue note: righe Q: e A: e cancellazioni {{c1::cloze}}.",
@@ -1674,5 +1672,7 @@
   "{name} ha un vault con {n} note. Per sincronizzarsi con esso, questo telefono diventa uno dei suoi dispositivi."
  ],
  "Decrease": "Diminuisci",
- "Increase": "Aumenta"
+ "Increase": "Aumenta",
+ "Last backup: {date}": "Ultimo backup: {date}",
+ "No backup yet": "Ancora nessun backup"
 }
