@@ -1357,7 +1357,6 @@
  "Check": "检查",
  "Choose a note from the list, or write a new one.": "从列表中选择一条笔记，或新写一条。",
  "Clear the search": "清除搜索",
- "Closest in meaning to the last note opened": "与最近打开的笔记含义最接近",
  "Cloze deletion": "填空",
  "Colour the app from your wallpaper, like the rest of Android.": "像 Android 的其他部分一样，根据壁纸为应用着色。",
  "Concepts": "概念",
@@ -1384,7 +1383,6 @@
  "Export as Anki deck": "导出为 Anki 牌组",
  "Export as Markdown files": "导出为 Markdown 文件",
  "Extra high": "超高",
- "Fewest links away from the last note opened": "与最近打开的笔记链接距离最近",
  "Fit to screen": "适应屏幕",
  "Flashcard": "闪卡",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "闪卡来自正文：Q: 和 A: 行，以及 {{c1::cloze}} 填空。",
@@ -1483,7 +1481,6 @@
  "Show in the graph": "在图谱中显示",
  "Show the whole graph": "显示整个图谱",
  "Sort": "排序",
- "Sort by": "排序方式",
  "Source code": "源代码",
  "Stop syncing": "停止同步",
  "Structured data for scripts and other tools (images not included).": "供脚本和其他工具使用的结构化数据（不含图片）。",
@@ -1580,5 +1577,9 @@
  "“{title}” will be deleted for good. This can't be undone.": "“{title}”将被永久删除。此操作无法撤销。",
  "“{title}” will be moved to the trash. You can restore it from there.": "“{title}”将被移到回收站。你可以从那里还原它。",
  "Share note": "分享笔记",
- "ZettelApp is free; donations help keep it going": "ZettelApp 是免费的；捐赠帮助它持续发展"
+ "ZettelApp is free; donations help keep it going": "ZettelApp 是免费的；捐赠帮助它持续发展",
+ "Closest in meaning": "含义最接近",
+ "To the last note opened": "与最近打开的笔记",
+ "Fewest links away": "链接距离最近",
+ "From the last note opened": "与最近打开的笔记"
 }

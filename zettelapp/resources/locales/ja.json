@@ -1357,7 +1357,6 @@
  "Check": "答え合わせ",
  "Choose a note from the list, or write a new one.": "一覧からノートを選ぶか、新しいノートを書きましょう。",
  "Clear the search": "検索をクリア",
- "Closest in meaning to the last note opened": "最後に開いたノートと意味が近い順",
  "Cloze deletion": "穴埋め",
  "Colour the app from your wallpaper, like the rest of Android.": "Android の他の部分と同じように、壁紙の色でアプリを配色します。",
  "Concepts": "概念",
@@ -1384,7 +1383,6 @@
  "Export as Anki deck": "Anki デッキとしてエクスポート",
  "Export as Markdown files": "Markdown ファイルとしてエクスポート",
  "Extra high": "超高",
- "Fewest links away from the last note opened": "最後に開いたノートからリンクをたどって近い順",
  "Fit to screen": "画面に合わせる",
  "Flashcard": "フラッシュカード",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "フラッシュカードは本文から作られます。Q: と A: の行、そして {{c1::cloze}} の穴埋めです。",
@@ -1483,7 +1481,6 @@
  "Show in the graph": "グラフで表示",
  "Show the whole graph": "グラフ全体を表示",
  "Sort": "並べ替え",
- "Sort by": "並べ替えの基準",
  "Source code": "ソース コード",
  "Stop syncing": "同期を停止",
  "Structured data for scripts and other tools (images not included).": "スクリプトや他のツール向けの構造化データ (画像は含まれません)。",
@@ -1580,5 +1577,9 @@
  "“{title}” will be deleted for good. This can't be undone.": "「{title}」は完全に削除されます。この操作は元に戻せません。",
  "“{title}” will be moved to the trash. You can restore it from there.": "「{title}」をごみ箱に移動します。ごみ箱から復元できます。",
  "Share note": "ノートを共有",
- "ZettelApp is free; donations help keep it going": "ZettelApp は無料です。寄付が開発の継続を支えます"
+ "ZettelApp is free; donations help keep it going": "ZettelApp は無料です。寄付が開発の継続を支えます",
+ "Closest in meaning": "意味が近い順",
+ "To the last note opened": "最後に開いたノートから",
+ "Fewest links away": "リンクで近い順",
+ "From the last note opened": "最後に開いたノートから"
 }

@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Check
@@ -27,8 +29,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeviceHub
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MoreVert
@@ -36,6 +40,7 @@ import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,6 +64,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -172,27 +178,32 @@ private fun SearchHeader(vm: AppViewModel) {
 
 @Composable
 private fun SortMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit) {
-    val labels = listOf(
-        "modified" to tr("Last edited"),
-        "created" to tr("Created"),
-        "title" to tr("Title"),
-        "links" to tr("Most linked"),
-        "meaning" to tr("Closest in meaning to the last note opened"),
-        "distance" to tr("Fewest links away from the last note opened"),
+    // The last two order the list around the note opened last, so each says so under its name.
+    val choices = listOf(
+        SortChoice("modified", Icons.Outlined.History, tr("Last edited")),
+        SortChoice("created", Icons.AutoMirrored.Outlined.EventNote, tr("Created")),
+        SortChoice("title", Icons.Outlined.Title, tr("Title")),
+        SortChoice("links", Icons.Outlined.Hub, tr("Most linked")),
+        SortChoice("meaning", Icons.Outlined.AutoAwesome, tr("Closest in meaning"), tr("To the last note opened")),
+        SortChoice("distance", Icons.Outlined.DeviceHub, tr("Fewest links away"), tr("From the last note opened")),
     )
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        Text(
-            tr("Sort by"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        labels.forEach { (key, label) ->
-            if (key == "meaning") HorizontalDivider()
+        choices.forEachIndexed { index, choice ->
+            if (choice.detail.isNotEmpty() && choices[index - 1].detail.isEmpty()) HorizontalDivider()
             DropdownMenuItem(
-                text = { Text(label) },
-                onClick = { onDismiss(); vm.changeSort(key) },
-                trailingIcon = { if (vm.sort == key) Icon(Icons.Filled.Check, null) },
+                text = {
+                    Column {
+                        Text(choice.title)
+                        if (choice.detail.isNotEmpty()) {
+                            Text(choice.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                },
+                onClick = { onDismiss(); vm.changeSort(choice.key) },
+                // Two lines fill the row: a margin keeps two such rows from reading as one.
+                modifier = if (choice.detail.isEmpty()) Modifier else Modifier.padding(vertical = 4.dp),
+                leadingIcon = { Icon(choice.icon, null) },
+                trailingIcon = { if (vm.sort == choice.key) Icon(Icons.Filled.Check, null) },
             )
         }
         if (vm.query.isNotBlank()) {
@@ -201,11 +212,14 @@ private fun SortMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
                 tr("A search lists the best matches first."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(220.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 280.dp),
             )
         }
     }
 }
+
+/** One way to order the list: its setting, an icon that tells it apart, its name and, where it needs one, a line more. */
+private data class SortChoice(val key: String, val icon: ImageVector, val title: String, val detail: String = "")
 
 @Composable
 private fun MoreMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit) {

@@ -1415,7 +1415,6 @@
  "Check": "Vérifier",
  "Choose a note from the list, or write a new one.": "Choisissez une note dans la liste, ou écrivez-en une nouvelle.",
  "Clear the search": "Effacer la recherche",
- "Closest in meaning to the last note opened": "Les plus proches par le sens de la dernière note ouverte",
  "Cloze deletion": "Texte à trous",
  "Colour the app from your wallpaper, like the rest of Android.": "Colorer l’application d’après votre fond d’écran, comme le reste d’Android.",
  "Concepts": "Concepts",
@@ -1439,7 +1438,6 @@
  "Every device gets this phone's notes, and this phone gets theirs.": "Chaque appareil reçoit les notes de ce téléphone, et ce téléphone reçoit les leurs.",
  "Export as Anki deck": "Exporter en paquet Anki",
  "Export as Markdown files": "Exporter en fichiers Markdown",
- "Fewest links away from the last note opened": "Le moins de liens depuis la dernière note ouverte",
  "Fit to screen": "Ajuster à l’écran",
  "Flashcard": "Carte mémoire",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Les cartes mémoire viennent du texte : des lignes Q: et A:, et des textes à trous {{c1::cloze}}.",
@@ -1532,7 +1530,6 @@
  "Show in the graph": "Afficher dans le graphe",
  "Show the whole graph": "Afficher tout le graphe",
  "Sort": "Trier",
- "Sort by": "Trier par",
  "Source code": "Code source",
  "Stop syncing": "Arrêter la synchronisation",
  "Suggest links": "Suggérer des liens",
@@ -1632,5 +1629,9 @@
  "“{title}” will be deleted for good. This can't be undone.": "« {title} » sera supprimée définitivement. Cette action est irréversible.",
  "“{title}” will be moved to the trash. You can restore it from there.": "« {title} » sera mise à la corbeille. Vous pourrez l’y restaurer.",
  "Share note": "Partager la note",
- "ZettelApp is free; donations help keep it going": "ZettelApp est gratuit ; les dons l’aident à continuer"
+ "ZettelApp is free; donations help keep it going": "ZettelApp est gratuit ; les dons l’aident à continuer",
+ "Closest in meaning": "Les plus proches par le sens",
+ "To the last note opened": "De la dernière note ouverte",
+ "Fewest links away": "Le moins de liens",
+ "From the last note opened": "Depuis la dernière note ouverte"
 }

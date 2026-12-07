@@ -1415,7 +1415,6 @@
  "Check": "Prüfen",
  "Choose a note from the list, or write a new one.": "Wählen Sie eine Notiz aus der Liste oder schreiben Sie eine neue.",
  "Clear the search": "Suche leeren",
- "Closest in meaning to the last note opened": "Inhaltlich der zuletzt geöffneten Notiz am nächsten",
  "Cloze deletion": "Lückentext",
  "Colour the app from your wallpaper, like the rest of Android.": "Die App wie das übrige Android nach Ihrem Hintergrundbild einfärben.",
  "Concepts": "Konzepte",
@@ -1439,7 +1438,6 @@
  "Every device gets this phone's notes, and this phone gets theirs.": "Jedes Gerät erhält die Notizen dieses Handys, und dieses Handy erhält ihre.",
  "Export as Anki deck": "Als Anki-Deck exportieren",
  "Export as Markdown files": "Als Markdown-Dateien exportieren",
- "Fewest links away from the last note opened": "Über Links der zuletzt geöffneten Notiz am nächsten",
  "Fit to screen": "An Bildschirm anpassen",
  "Flashcard": "Lernkarte",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Lernkarten entstehen aus dem Text: aus Zeilen mit Q: und A: und aus Lückentexten wie {{c1::cloze}}.",
@@ -1532,7 +1530,6 @@
  "Show in the graph": "Im Graphen zeigen",
  "Show the whole graph": "Den ganzen Graphen zeigen",
  "Sort": "Sortieren",
- "Sort by": "Sortieren nach",
  "Source code": "Quellcode",
  "Stop syncing": "Synchronisierung beenden",
  "Suggest links": "Links vorschlagen",
@@ -1632,5 +1629,9 @@
  "“{title}” will be deleted for good. This can't be undone.": "„{title}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
  "“{title}” will be moved to the trash. You can restore it from there.": "„{title}“ wird in den Papierkorb verschoben. Sie können die Notiz von dort wiederherstellen.",
  "Share note": "Notiz teilen",
- "ZettelApp is free; donations help keep it going": "ZettelApp ist kostenlos; Spenden helfen, es am Leben zu halten"
+ "ZettelApp is free; donations help keep it going": "ZettelApp ist kostenlos; Spenden helfen, es am Leben zu halten",
+ "Closest in meaning": "Inhaltlich am nächsten",
+ "To the last note opened": "Der zuletzt geöffneten Notiz",
+ "Fewest links away": "Über Links am nächsten",
+ "From the last note opened": "Der zuletzt geöffneten Notiz"
 }

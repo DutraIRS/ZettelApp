@@ -1398,7 +1398,6 @@
  "Check": "Verifica",
  "Choose a note from the list, or write a new one.": "Scegli una nota dall'elenco o scrivine una nuova.",
  "Clear the search": "Cancella la ricerca",
- "Closest in meaning to the last note opened": "Più vicine per significato all'ultima nota aperta",
  "Cloze deletion": "Cancellazione cloze",
  "Colour the app from your wallpaper, like the rest of Android.": "Colora l'app in base allo sfondo, come il resto di Android.",
  "Concepts": "Concetti",
@@ -1425,7 +1424,6 @@
  "Export as Anki deck": "Esporta come mazzo Anki",
  "Export as Markdown files": "Esporta come file Markdown",
  "Extra high": "Molto alto",
- "Fewest links away from the last note opened": "Più vicine per collegamenti all'ultima nota aperta",
  "Fit to screen": "Adatta allo schermo",
  "Flashcard": "Flashcard",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Le flashcard nascono dal testo: righe Q: e A: e cancellazioni {{c1::cloze}}.",
@@ -1526,7 +1524,6 @@
  "Show in the graph": "Mostra nel grafo",
  "Show the whole graph": "Mostra tutto il grafo",
  "Sort": "Ordina",
- "Sort by": "Ordina per",
  "Source code": "Codice sorgente",
  "Stop syncing": "Interrompi la sincronizzazione",
  "Structured data for scripts and other tools (images not included).": "Dati strutturati per script e altri strumenti (immagini escluse).",
@@ -1632,5 +1629,9 @@
  "“{title}” will be deleted for good. This can't be undone.": "«{title}» verrà eliminata definitivamente. L'operazione non si può annullare.",
  "“{title}” will be moved to the trash. You can restore it from there.": "«{title}» verrà spostata nel cestino. Potrai ripristinarla da lì.",
  "Share note": "Condividi nota",
- "ZettelApp is free; donations help keep it going": "ZettelApp è gratuito; le donazioni aiutano a mandarlo avanti"
+ "ZettelApp is free; donations help keep it going": "ZettelApp è gratuito; le donazioni aiutano a mandarlo avanti",
+ "Closest in meaning": "Più vicine per significato",
+ "To the last note opened": "All'ultima nota aperta",
+ "Fewest links away": "Più vicine per collegamenti",
+ "From the last note opened": "All'ultima nota aperta"
 }

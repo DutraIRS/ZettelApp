@@ -6,6 +6,12 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Android: the notes list's sort menu**: each way to order the list has an icon that tells it
+  apart, and the two that order the list around the note opened last say so in a line under
+  their names instead of in a sentence that wrapped.
+
 ## [1.6.0] - 2026-12-06
 
 ### Added

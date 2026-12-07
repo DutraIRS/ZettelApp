@@ -506,7 +506,6 @@
  "F2 renames an idea": "F2 переименовывает идею",
  "Failed: {error}": "Ошибка: {error}",
  "Features used by the Naive Bayes classifier": "Признаки, которые использует наивный байесовский классификатор",
- "Fewest links away from the last note opened": "Ближайшие по связям к последней открытой заметке",
  "File not found: {path}": "Файл не найден: {path}",
  "Files": "Файлы",
  "Filled diamond": "Закрашенный ромб",
@@ -1022,7 +1021,6 @@
  "Some items were skipped:": "Некоторые элементы пропущены:",
  "Something went wrong. Your notes are saved automatically, so nothing should be lost.": "Что-то пошло не так. Ваши заметки сохраняются автоматически, так что ничего не должно потеряться.",
  "Sort": "Сортировка",
- "Sort by": "Сортировать по",
  "Sort notes": "Сортировка заметок",
  "Sort notes: {order}": "Сортировка заметок: {order}",
  "Source code": "Исходный код",
@@ -1495,7 +1493,6 @@
  "Show Vault in File &Manager": "Показать хранилище в &файловом менеджере",
  "No system keyring was found, so keys are kept only until ZettelApp closes.": "Системное хранилище ключей не найдено, поэтому ключи хранятся только до закрытия ZettelApp.",
  "Close (Esc)": "Закрыть (Esc)",
- "Closest in meaning to the last note opened": "Ближайшие по смыслу к последней открытой заметке",
  "Find in note": "Найти в заметке",
  "Match case": "Учитывать регистр",
  "Next match (Enter)": "Следующее совпадение (Enter)",
@@ -1684,5 +1681,9 @@
  "This device's code": "Код этого устройства",
  "Wi-Fi sync needs Python 3.13 or newer on this machine.": "Для синхронизации по Wi-Fi на этом компьютере нужен Python 3.13 или новее.",
  "Share note": "Поделиться заметкой",
- "ZettelApp is free; donations help keep it going": "ZettelApp бесплатен; пожертвования помогают ему жить дальше"
+ "ZettelApp is free; donations help keep it going": "ZettelApp бесплатен; пожертвования помогают ему жить дальше",
+ "Closest in meaning": "Ближайшие по смыслу",
+ "To the last note opened": "К последней открытой заметке",
+ "Fewest links away": "Ближайшие по связям",
+ "From the last note opened": "К последней открытой заметке"
 }

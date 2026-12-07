@@ -1357,7 +1357,6 @@
  "Check": "확인",
  "Choose a note from the list, or write a new one.": "목록에서 노트를 고르거나 새 노트를 쓰세요.",
  "Clear the search": "검색 지우기",
- "Closest in meaning to the last note opened": "마지막으로 연 노트와 의미가 가까운 순",
  "Cloze deletion": "빈칸 삭제",
  "Colour the app from your wallpaper, like the rest of Android.": "다른 Android 앱처럼 배경화면에 맞춰 앱 색상을 정해요.",
  "Concepts": "개념",
@@ -1384,7 +1383,6 @@
  "Export as Anki deck": "Anki 덱으로 내보내기",
  "Export as Markdown files": "Markdown 파일로 내보내기",
  "Extra high": "매우 높음",
- "Fewest links away from the last note opened": "마지막으로 연 노트에서 링크로 가까운 순",
  "Fit to screen": "화면에 맞추기",
  "Flashcard": "플래시카드",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "플래시카드는 본문의 Q:·A: 줄과 {{c1::cloze}} 빈칸에서 만들어져요.",
@@ -1483,7 +1481,6 @@
  "Show in the graph": "그래프에서 보기",
  "Show the whole graph": "전체 그래프 보기",
  "Sort": "정렬",
- "Sort by": "정렬 기준",
  "Source code": "소스 코드",
  "Stop syncing": "동기화 중지",
  "Structured data for scripts and other tools (images not included).": "스크립트와 다른 도구를 위한 구조화된 데이터예요(이미지는 포함되지 않아요).",
@@ -1580,5 +1577,9 @@
  "“{title}” will be deleted for good. This can't be undone.": "“{title}”을(를) 영구 삭제해요. 되돌릴 수 없어요.",
  "“{title}” will be moved to the trash. You can restore it from there.": "“{title}”을(를) 휴지통으로 옮겨요. 휴지통에서 복원할 수 있어요.",
  "Share note": "노트 공유",
- "ZettelApp is free; donations help keep it going": "ZettelApp은 무료예요. 후원은 프로젝트를 계속 이어 가는 데 도움이 돼요"
+ "ZettelApp is free; donations help keep it going": "ZettelApp은 무료예요. 후원은 프로젝트를 계속 이어 가는 데 도움이 돼요",
+ "Closest in meaning": "의미가 가까운 순",
+ "To the last note opened": "마지막으로 연 노트 기준",
+ "Fewest links away": "링크로 가까운 순",
+ "From the last note opened": "마지막으로 연 노트에서"
 }

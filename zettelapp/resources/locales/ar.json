@@ -1563,7 +1563,6 @@
  "Check": "تحقّق",
  "Choose a note from the list, or write a new one.": "اختر ملاحظة من القائمة، أو اكتب ملاحظة جديدة.",
  "Clear the search": "مسح البحث",
- "Closest in meaning to the last note opened": "الأقرب معنىً إلى آخر ملاحظة فُتحت",
  "Cloze deletion": "ملء الفراغ",
  "Colour the app from your wallpaper, like the rest of Android.": "تلوين التطبيق بحسب خلفية الشاشة، مثل بقية نظام Android.",
  "Concepts": "المفاهيم",
@@ -1590,7 +1589,6 @@
  "Export as Anki deck": "تصدير كرزمة Anki",
  "Export as Markdown files": "تصدير كملفات Markdown",
  "Extra high": "مرتفع جدًا",
- "Fewest links away from the last note opened": "الأقرب عبر الروابط إلى آخر ملاحظة فُتحت",
  "Fit to screen": "ملاءمة الشاشة",
  "Flashcard": "بطاقة تعليمية",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "تأتي البطاقات التعليمية من النص: سطرا Q: وA:، والكلمات المخفية بـ {{c1::cloze}}.",
@@ -1699,7 +1697,6 @@
  "Show in the graph": "إظهار في الرسم البياني",
  "Show the whole graph": "إظهار الرسم البياني كله",
  "Sort": "ترتيب",
- "Sort by": "الترتيب حسب",
  "Source code": "الشفرة المصدرية",
  "Stop syncing": "إيقاف المزامنة",
  "Structured data for scripts and other tools (images not included).": "بيانات منظّمة للسكربتات والأدوات الأخرى (دون الصور).",
@@ -1840,5 +1837,9 @@
  "{right} of {total} right": "{right} من {total} صحيحة",
  "“{title}” will be deleted for good. This can't be undone.": "ستُحذف «{title}» نهائيًا. لا يمكن التراجع عن ذلك.",
  "“{title}” will be moved to the trash. You can restore it from there.": "ستُنقل «{title}» إلى سلة المحذوفات. يمكنك استعادتها من هناك.",
- "Share note": "مشاركة الملاحظة"
+ "Share note": "مشاركة الملاحظة",
+ "Closest in meaning": "الأقرب معنىً",
+ "To the last note opened": "إلى آخر ملاحظة فُتحت",
+ "Fewest links away": "الأقرب عبر الروابط",
+ "From the last note opened": "إلى آخر ملاحظة فُتحت"
 }
