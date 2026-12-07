@@ -576,6 +576,29 @@ class Session:
         return {"root": note.mindmap}
 
     @api
+    def mindmap_from_links(self, note_id: str) -> dict:
+        """A mind map of the note's links, as the desktop's From links; not saved until the
+        app saves it. *left_out* counts the notes a map has no room for."""
+        from zettelapp.core.models import MAX_MINDMAP_NODES
+
+        note = self._note(note_id)
+        root, left_out = self.vault.mindmap_from_links(note.id, note.display_title)
+        if root is None:
+            raise VaultError(_("This note has no links yet. Link it to other notes first."))
+        return {"root": root, "left_out": left_out, "limit": MAX_MINDMAP_NODES}
+
+    @api
+    def mindmap_freemind(self, root: dict) -> dict:
+        """A mind map as FreeMind (.mm) XML, which FreeMind, Freeplane and XMind open."""
+        from zettelapp.core.models import sanitize_mindmap
+        from zettelapp.core.render import mindmap_to_freemind
+
+        clean = sanitize_mindmap(root, strict=True)
+        if not clean:
+            raise ValueError("not a mind map")  # the app exports only the map it shows
+        return {"text": mindmap_to_freemind(clean)}
+
+    @api
     def mindmap_to_notes(self, note_id: str) -> dict:
         """A note for every idea of the mind map without one, linked to its parent's note."""
         note = self._note(note_id)

@@ -89,3 +89,24 @@ def test_notes_from_mindmap_keeps_attached_notes(vault):
     assert [n.title for n in created] == ["Fresh idea"]
     assert [l.dst for l in vault.links_from(existing.id)] == [created[0].id]
     assert mapped["children"][0]["note"] == created[0].id
+
+
+def test_mindmap_from_links_groups_the_links_by_type(vault, monkeypatch):
+    hub = vault.create_note("Hub")
+    near = vault.create_note("Near")
+    far = vault.create_note("Far")
+    back = vault.create_note("Back")
+    assert vault.mindmap_from_links(hub.id, "Hub") == (None, 0)
+    vault.add_link(hub.id, near.id, "related")
+    vault.add_link(near.id, far.id, "related")
+    vault.add_link(back.id, hub.id, "related")
+    root, left_out = vault.mindmap_from_links(hub.id, "Hub")
+    assert (root["text"], root["note"], left_out) == ("Hub", hub.id, 0)
+    linked = {c["note"]: c for branch in root["children"] for c in branch["children"]}
+    assert set(linked) == {near.id, back.id}
+    assert [c["note"] for c in linked[near.id]["children"]] == [far.id]
+    monkeypatch.setattr("zettelapp.core.vault.notes.MAX_MINDMAP_NODES", 3)
+    root, left_out = vault.mindmap_from_links(hub.id, "Hub")
+    from zettelapp.core.models import mindmap_nodes
+
+    assert sum(1 for _ in mindmap_nodes(root)) <= 3 and left_out > 0

@@ -477,6 +477,19 @@ def test_alarms_are_set_scheduled_and_announced_once(s: Session) -> None:
         s.set_alarm(later["id"], "tomorrow")
 
 
+def test_mindmap_from_links_and_as_freemind(s: Session) -> None:
+    a = s.create_note("Alpha")
+    b = s.create_note("Beta")
+    with pytest.raises(mobile.VaultError):
+        s.mindmap_from_links(a["id"])
+    s.add_link(a["id"], b["id"])
+    made = s.mindmap_from_links(a["id"])
+    assert made["root"]["text"] == "Alpha" and made["left_out"] == 0
+    assert s.mindmap(a["id"])["root"] is None  # not saved until the app saves it
+    xml = s.mindmap_freemind(made["root"])["text"]
+    assert xml.startswith("<map") and 'TEXT="Beta"' in xml
+
+
 def test_titles_complete_links(s: Session) -> None:
     s.create_note("Alpha")
     beta = s.create_note("Alphabet")

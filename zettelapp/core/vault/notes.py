@@ -10,7 +10,14 @@ from collections import defaultdict
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 
-from zettelapp.core.models import Flashcard, Note, sanitize_mindmap, utc_now
+from zettelapp.core.models import (
+    MAX_MINDMAP_NODES,
+    Flashcard,
+    Note,
+    new_mindmap_node,
+    sanitize_mindmap,
+    utc_now,
+)
 from zettelapp.core.security import (
     UnsafeInputError,
     is_valid_asset_name,
@@ -24,6 +31,18 @@ from zettelapp.i18n import _
 
 MAX_TITLE = 500
 MAX_BODY = 5_000_000
+
+
+def _second_level(linked: list[tuple[dict, list[str]]], titles: dict[str, str], room: int) -> int:
+    """Hang each linked note's own links under it while there is room; how many didn't fit."""
+    left_out = 0
+    for child, second_level in linked:
+        fit = second_level[:room]
+        for second in fit:
+            child["children"].append(new_mindmap_node(titles.get(second) or _("Untitled"), second))
+        room -= len(fit)
+        left_out += len(second_level) - len(fit)
+    return left_out
 
 
 class NotesMixin(VaultBase):
@@ -379,6 +398,41 @@ class NotesMixin(VaultBase):
 
         walk(root)
         return created, root
+
+    def mindmap_from_links(self, note_id: str, title: str) -> tuple[dict | None, int]:
+        """A mind map of a note's links: the note in the middle, a branch for each kind of
+        link, the linked notes on it and, past them, up to six notes each links to. None when
+        the note has no links. A map holds MAX_MINDMAP_NODES ideas at most, so the link types
+        and the linked notes get room first; the count of notes left out comes back too."""
+        links = self.links_from(note_id) + self.links_to(note_id)
+        if not links:
+            return None, 0
+        types = self.link_type_map()
+        titles = self.titles()
+        root = new_mindmap_node(title or _("Untitled"), note_id)
+        groups: dict[str, dict] = {}
+        seen = {note_id}
+        room = MAX_MINDMAP_NODES - 1
+        left_out = 0
+        linked: list[tuple[dict, list[str]]] = []
+        for link in links:
+            outgoing = link.src == note_id
+            other = link.dst if outgoing else link.src
+            lt = types.get(link.type)
+            verb = lt.label_for(outgoing) if lt else link.type
+            second_level = sorted(self.neighbors(other) - seen - {other})[:6]
+            seen.add(other)
+            cost = 1 if verb in groups else 2  # a new link type needs its branch too
+            if cost > room:
+                left_out += 1 + len(second_level)
+                continue
+            room -= cost
+            child = new_mindmap_node(titles.get(other) or _("Untitled"), other)
+            groups.setdefault(verb, new_mindmap_node(verb))["children"].append(child)
+            linked.append((child, second_level))
+        left_out += _second_level(linked, titles, room)
+        root["children"] = list(groups.values())
+        return root, left_out
 
     def duplicate_note(self, note_id: str, title: str) -> Note:
         """A copy of a note under *title*: its text, source, tags, picture and mind map, the

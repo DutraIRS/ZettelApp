@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp import i18n, settings
-from zettelapp.core.models import Flashcard, Note, new_mindmap_node
+from zettelapp.core.models import Flashcard, Note
 from zettelapp.core.security import (
     UnsafeInputError,
     is_openable_url,
@@ -760,44 +760,10 @@ class NoteEditor(QWidget):
             return
         from zettelapp.core.models import MAX_MINDMAP_NODES
 
-        vault = self.window.vault
-        links = vault.links_from(self.note.id) + vault.links_to(self.note.id)
-        if not links:
+        root, left_out = self.window.vault.mindmap_from_links(self.note.id, self.title.text())
+        if root is None:
             self.statusMessage.emit(_("This note has no links yet. Link it to other notes first."))
             return
-        types = vault.link_type_map()
-        titles = vault.titles()
-        root = new_mindmap_node(self.title.text() or "Untitled", self.note.id)
-        groups: dict[str, dict] = {}
-        seen = {self.note.id}
-        # Storage refuses maps with more than MAX_MINDMAP_NODES nodes, so the root, the link
-        # types and every linked note get room first, then the notes those link to.
-        room = MAX_MINDMAP_NODES - 1
-        left_out = 0
-        linked: list[tuple[dict, list[str]]] = []
-        for link in links:
-            outgoing = link.src == self.note.id
-            other = link.dst if outgoing else link.src
-            lt = types.get(link.type)
-            verb = lt.label_for(outgoing) if lt else link.type
-            second_level = sorted(vault.neighbors(other) - seen - {other})[:6]
-            seen.add(other)
-            cost = 1 if verb in groups else 2  # a new link type needs its branch too
-            if cost > room:
-                left_out += 1 + len(second_level)
-                continue
-            room -= cost
-            branch = groups.setdefault(verb, new_mindmap_node(verb))
-            child = new_mindmap_node(titles.get(other) or "Untitled", other)
-            branch["children"].append(child)
-            linked.append((child, second_level))
-        for child, second_level in linked:
-            fit = second_level[:room]
-            for second in fit:
-                child["children"].append(new_mindmap_node(titles.get(second) or "Untitled", second))
-            room -= len(fit)
-            left_out += len(second_level) - len(fit)
-        root["children"] = list(groups.values())
         if (
             self.note.mindmap
             and QMessageBox.question(
