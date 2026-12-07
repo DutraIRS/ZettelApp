@@ -76,9 +76,9 @@ GLOBE_ICON = (
     'focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 '
     '3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></svg>'
 )
-# Translated pages: the user documentation (development, the MCP reference and Accessibility stay
-# English until their translations are written).
-TRANSLATED = [p for p, _ in PAGES if p not in ("mcp-reference", "development", "accessibility")]
+# Translated pages: the user documentation (development and the MCP reference, for programmers,
+# stay English).
+TRANSLATED = [p for p, _ in PAGES if p not in ("mcp-reference", "development")]
 
 # Page chrome per language: skip, features, tutorial, docs, donate, download, menu,
 # documentation, mistake ({link} wraps "edit"), home, issues, title ("{t}" suffix), languages.
