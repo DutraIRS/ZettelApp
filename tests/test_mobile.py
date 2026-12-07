@@ -458,6 +458,25 @@ def test_insights_topics_and_network(s: Session) -> None:
     assert net["central"][0]["id"] == ids["Waves"]
 
 
+def test_alarms_are_set_scheduled_and_announced_once(s: Session) -> None:
+    soon = s.create_note("Call the bank", "About the **loan**")
+    later = s.create_note("Renew passport")
+    shown = s.set_alarm(soon["id"], "2020-01-02T09:00:00+01:00")
+    assert shown["alarm"] == "2020-01-02T08:00:00+00:00"
+    s.set_alarm(later["id"], "2999-05-01T10:30:00+00:00")
+    assert [r["alarm"] for r in s.list_notes() if r["id"] == soon["id"]] == [True]
+    pending = s.pending_alarms()
+    assert [a["id"] for a in pending] == [soon["id"], later["id"]]
+    assert pending[0]["text"] == "About the loan"
+    assert [a["title"] for a in s.take_due_alarms()] == ["Call the bank"]
+    assert s.take_due_alarms() == []  # announced once
+    assert [a["id"] for a in s.pending_alarms()] == [later["id"]]
+    assert s.set_alarm(later["id"], "")["alarm"] == ""
+    assert s.pending_alarms() == []
+    with pytest.raises(ValueError):
+        s.set_alarm(later["id"], "tomorrow")
+
+
 def test_titles_complete_links(s: Session) -> None:
     s.create_note("Alpha")
     beta = s.create_note("Alphabet")

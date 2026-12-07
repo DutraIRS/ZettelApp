@@ -192,6 +192,7 @@ class Session:
             "links": links.get(note.id, 0),
             "cards": cards.get(note.id, 0),
             "image": note.image,
+            "alarm": bool(note.alarm),
             "meaning": False,
         }
 
@@ -310,6 +311,7 @@ class Session:
             "modified": note.modified,
             "deleted": note.deleted,
             "has_mindmap": bool(note.mindmap),
+            "alarm": note.alarm,
         }
 
     @api
@@ -433,6 +435,44 @@ class Session:
             note.image = name
             self.vault.save_note(note)
         return self.read_note(note_id)
+
+    # --- alarms -------------------------------------------------------------------
+
+    @api
+    def set_alarm(self, note_id: str, when: str) -> dict:
+        """Remind the user of the note at *when* (an ISO time with its offset), or "" for no
+        alarm, as the desktop's Set an alarm for this note."""
+        from zettelapp.core.vault.alarms import _clean_alarm
+
+        note = self._note(note_id)
+        alarm = _clean_alarm(when)
+        if when and not alarm:
+            raise ValueError(f"{when!r} is not a time")  # the app sends only picked times
+        if note.alarm != alarm:
+            note.alarm = alarm
+            self.vault.save_note(note)
+        return self.read_note(note_id)
+
+    def _alarm(self, note: Note) -> dict:
+        return {
+            "id": note.id,
+            "title": note.title or _("Untitled"),
+            "text": strip_markdown(note.body)[:140] or _("Time for this note."),
+            "alarm": note.alarm,
+        }
+
+    @api
+    def pending_alarms(self) -> list[dict]:
+        """Every alarm still to go off, soonest first, for the phone to schedule."""
+        return [self._alarm(n) for n in self.vault.pending_alarms()]
+
+    @api
+    def take_due_alarms(self) -> list[dict]:
+        """The alarms whose time has come, now marked as announced: each is shown once."""
+        due = self.vault.due_alarms()
+        for note in due:
+            self.vault.mark_alarm_fired(note.id)
+        return [self._alarm(n) for n in due]
 
     @api
     def web_link(self, url: str, text: str = "") -> dict:

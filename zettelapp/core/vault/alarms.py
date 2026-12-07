@@ -36,6 +36,14 @@ class AlarmsMixin(VaultBase):
         due = [r["id"] for r in rows if "" < _clean_alarm(r["alarm"]) <= limit]
         return [n for note_id in due if (n := self.get_note(note_id))]
 
+    def pending_alarms(self) -> list[Note]:
+        """Live notes with an alarm not announced yet, soonest first (past ones too)."""
+        rows = self.conn.execute(
+            "SELECT id, alarm FROM notes WHERE deleted = 0 AND alarm != '' AND alarm_fired = 0"
+        ).fetchall()
+        timed = sorted((_clean_alarm(r["alarm"]), r["id"]) for r in rows)
+        return [n for when, note_id in timed if when and (n := self.get_note(note_id))]
+
     def mark_alarm_fired(self, note_id: str) -> None:
         with self.transaction():
             self.conn.execute("UPDATE notes SET alarm_fired = 1 WHERE id = ?", (note_id,))
