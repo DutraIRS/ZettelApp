@@ -217,7 +217,10 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
                         val both = if (type.directed && type.inverseLabel.isNotBlank()) tr("From the other note: {name}", "name" to type.inverseLabel) else tr("Both ways")
                         Text(both + " · " + trn("{n} link", "{n} links", type.count))
                     },
-                    leadingContent = { Box(Modifier.size(16.dp).background(parseColor(type.color), CircleShape)) },
+                    leadingContent = {
+                        val tip = if (type.directed) type.arrow else type.startArrow
+                        LinkPreview(parseColor(type.color), type.lineStyle, tip, type.startArrow)
+                    },
                     trailingContent = {
                         if (!type.builtin) {
                             IconButton(onClick = { deleting = type }) { Icon(Icons.Outlined.Delete, tr("Delete")) }
@@ -229,12 +232,13 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
     editing?.let { type ->
-        LinkTypeEditor(type, onDismiss = { editing = null }) { label, inverse, color, directed ->
+        LinkTypeEditor(type, onDismiss = { editing = null }) { edited ->
             vm.launchCore {
                 Core.call<LinkType>(
                     "save_link_type",
-                    "type_id" to type.id, "label" to label, "inverse_label" to inverse,
-                    "color" to color, "directed" to directed, "line_style" to type.lineStyle, "arrow" to type.arrow,
+                    "type_id" to type.id, "label" to edited.label, "inverse_label" to edited.inverseLabel,
+                    "color" to edited.color, "directed" to edited.directed, "line_style" to edited.lineStyle,
+                    "arrow" to edited.arrow, "start_arrow" to edited.startArrow,
                 )
                 vm.refreshAll()
             }
@@ -254,11 +258,14 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (String, String, String, Boolean) -> Unit) {
+private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (LinkType) -> Unit) {
     var label by remember { mutableStateOf(type.label) }
     var inverse by remember { mutableStateOf(type.inverseLabel) }
     var directed by remember { mutableStateOf(type.directed) }
     var color by remember { mutableStateOf(type.color) }
+    var line by remember { mutableStateOf(type.lineStyle) }
+    var arrow by remember { mutableStateOf(type.arrow) }
+    var start by remember { mutableStateOf(type.startArrow) }
     val palette = LocalZettelColors.current.groups + listOf(Color(0xFF898781), Color(0xFF00838F))
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -285,10 +292,35 @@ private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (Strin
                         }
                     }
                 }
+                // How it is drawn, as in the desktop's Options: the line, and the tips at its ends.
+                val ink = parseColor(color)
+                val endTip = if (directed) arrow else start
+                StylePicker(tr("Line"), DASH_PATTERNS.keys.toList(), line, ::lineStyleName, { LinkPreview(ink, it, endTip, start) }) { line = it }
+                if (directed) {
+                    StylePicker(tr("Arrow tip"), listOf("none") + TIP_KEYS, arrow, ::tipName, { LinkPreview(ink, line, it, start) }) { arrow = it }
+                }
+                StylePicker(
+                    if (directed) tr("Tip at the start") else tr("Tips at both ends"),
+                    listOf("none") + TIP_KEYS,
+                    start,
+                    ::tipName,
+                    { LinkPreview(ink, line, if (directed) arrow else it, it) },
+                ) { start = it }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(label.trim(), inverse.trim(), color, directed); onDismiss() }, enabled = label.isNotBlank()) {
+            TextButton(
+                onClick = {
+                    onSave(
+                        type.copy(
+                            label = label.trim(), inverseLabel = inverse.trim(), color = color, directed = directed,
+                            lineStyle = line, arrow = arrow, startArrow = start,
+                        ),
+                    )
+                    onDismiss()
+                },
+                enabled = label.isNotBlank(),
+            ) {
                 Text(tr("Save"))
             }
         },

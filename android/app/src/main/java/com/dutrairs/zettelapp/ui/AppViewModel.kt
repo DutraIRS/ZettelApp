@@ -145,6 +145,8 @@ object Keys {
     const val ANKI_DECK = "anki/deck" // the deck flashcards go to (shared with the desktop)
     const val BACKUP_ENABLED = "backup/enabled" // a copy of the database once a day
     const val BACKUP_KEEP = "backup/keep" // how many copies to keep
+    const val LINK_MIRROR = "links/mirror" // "" | top | bottom: also write a new [[link]] in the linked note
+    const val LINKS_ALLOW_DUPLICATE = "links/allowDuplicate" // re-adding the same link creates a second one
 }
 
 /** The graph view's options, as the desktop's graph page has them. */

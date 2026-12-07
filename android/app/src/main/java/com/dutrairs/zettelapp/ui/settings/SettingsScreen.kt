@@ -30,6 +30,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FormatAlignJustify
 import androidx.compose.material.icons.outlined.FormatSize
@@ -86,11 +88,15 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     var language by remember { mutableStateOf("system") }
     var choosing by remember { mutableStateOf<String?>(null) }
     var deck by remember { mutableStateOf("ZettelApp") }
+    var mirror by remember { mutableStateOf("") }
+    var duplicates by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         runCatching {
             val prefs: Map<String, JsonElement> = Core.call(
-                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE, Keys.ANKI_DECK),
+                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE, Keys.ANKI_DECK, Keys.LINK_MIRROR, Keys.LINKS_ALLOW_DUPLICATE),
             )
+            mirror = prefs[Keys.LINK_MIRROR].asStringOr("")
+            duplicates = prefs[Keys.LINKS_ALLOW_DUPLICATE].asBoolOr(false)
             deck = prefs[Keys.ANKI_DECK].asStringOr("ZettelApp")
             lineBreaks = prefs[Keys.LINE_BREAKS].asBoolOr(true)
             justify = prefs[Keys.ALIGN].asStringOr("start") == "justify"
@@ -183,6 +189,16 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 suggest = it
                 vm.putSetting(Keys.SUGGEST, it)
             }
+            Choice(Icons.Outlined.SyncAlt, tr("When a note links another in its text:"), mirrorNames()[mirror] ?: "") { choosing = "mirror" }
+            Toggle(
+                Icons.Outlined.ContentCopy,
+                tr("Allow the same link more than once"),
+                tr("Adding a link that is already there does nothing by default: same notes, same type, same direction. Tick this to let the repeated link be created."),
+                duplicates,
+            ) {
+                duplicates = it
+                vm.putSetting(Keys.LINKS_ALLOW_DUPLICATE, it)
+            }
 
             SectionLabel(tr("Vault"))
             ListItem(
@@ -257,6 +273,10 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         "language" -> OptionsDialog(tr("Language"), languageNames, language, { choosing = null }) {
             language = it
             vm.changeLanguage(it)
+        }
+        "mirror" -> OptionsDialog(tr("Write links in both notes"), mirrorNames(), mirror, { choosing = null }) {
+            mirror = it
+            vm.putSetting(Keys.LINK_MIRROR, it)
         }
         "deck" -> DeckDialog(deck, { choosing = null }) {
             deck = it
@@ -350,3 +370,10 @@ private fun DeckDialog(current: String, onDismiss: () -> Unit, onSave: (String) 
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
+
+/** Whether a [[link]] written in a note is also written, seen from its side, in the linked note. */
+private fun mirrorNames(): Map<String, String> = linkedMapOf(
+    "" to tr("Don't change the linked note"),
+    "bottom" to tr("Write it at the end of the linked note"),
+    "top" to tr("Write it at the start of the linked note"),
+)

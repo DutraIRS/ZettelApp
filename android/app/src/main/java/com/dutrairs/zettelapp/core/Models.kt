@@ -102,6 +102,7 @@ data class LinkType(
     val builtin: Boolean = false,
     @SerialName("line_style") val lineStyle: String = "solid",
     val arrow: String = "triangle",
+    @SerialName("start_arrow") val startArrow: String = "none",
     val count: Int = 0,
 )
 
