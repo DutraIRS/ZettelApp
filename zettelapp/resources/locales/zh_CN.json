@@ -1581,5 +1581,6 @@
  "Closest in meaning": "含义最接近",
  "To the last note opened": "与最近打开的笔记",
  "Fewest links away": "链接距离最近",
- "From the last note opened": "与最近打开的笔记"
+ "From the last note opened": "与最近打开的笔记",
+ "Cluster {n}": "聚类 {n}"
 }

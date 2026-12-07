@@ -1581,5 +1581,6 @@
  "Closest in meaning": "의미가 가까운 순",
  "To the last note opened": "마지막으로 연 노트 기준",
  "Fewest links away": "링크로 가까운 순",
- "From the last note opened": "마지막으로 연 노트에서"
+ "From the last note opened": "마지막으로 연 노트에서",
+ "Cluster {n}": "클러스터 {n}"
 }

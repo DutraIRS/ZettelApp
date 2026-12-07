@@ -1581,5 +1581,6 @@
  "Closest in meaning": "意味が近い順",
  "To the last note opened": "最後に開いたノートから",
  "Fewest links away": "リンクで近い順",
- "From the last note opened": "最後に開いたノートから"
+ "From the last note opened": "最後に開いたノートから",
+ "Cluster {n}": "クラスター {n}"
 }

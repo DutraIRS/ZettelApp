@@ -19,12 +19,12 @@ from PySide6.QtGui import (
     QPolygonF,
 )
 
+from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Link, LinkType
 from zettelapp.i18n import _
 from zettelapp.ui import theme
 from zettelapp.ui.link_style import ARROW_SIZE, tip_shape
 
-MAX_GROUP_COLORS = 8  # categorical palette size; further groups fold into "Other"
 # A diffusion's ramp (a little influence, the most): vivid at both ends, the most standing out
 # from the surface (darker on light, brighter on dark).
 HEAT_LIGHT = ("#fed976", "#b30018")

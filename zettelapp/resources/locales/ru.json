@@ -1685,5 +1685,6 @@
  "Closest in meaning": "Ближайшие по смыслу",
  "To the last note opened": "К последней открытой заметке",
  "Fewest links away": "Ближайшие по связям",
- "From the last note opened": "К последней открытой заметке"
+ "From the last note opened": "К последней открытой заметке",
+ "Cluster {n}": "Кластер {n}"
 }

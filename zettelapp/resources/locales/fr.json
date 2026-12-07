@@ -1633,5 +1633,6 @@
  "Closest in meaning": "Les plus proches par le sens",
  "To the last note opened": "De la dernière note ouverte",
  "Fewest links away": "Le moins de liens",
- "From the last note opened": "Depuis la dernière note ouverte"
+ "From the last note opened": "Depuis la dernière note ouverte",
+ "Cluster {n}": "Groupe {n}"
 }

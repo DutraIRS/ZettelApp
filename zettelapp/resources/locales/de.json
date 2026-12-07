@@ -1633,5 +1633,6 @@
  "Closest in meaning": "Inhaltlich am nächsten",
  "To the last note opened": "Der zuletzt geöffneten Notiz",
  "Fewest links away": "Über Links am nächsten",
- "From the last note opened": "Der zuletzt geöffneten Notiz"
+ "From the last note opened": "Der zuletzt geöffneten Notiz",
+ "Cluster {n}": "Cluster {n}"
 }
