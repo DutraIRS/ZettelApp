@@ -12,13 +12,15 @@ pytest.importorskip("PySide6.QtWidgets")
 
 from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
 from zettelapp import settings  # noqa: E402
-from zettelapp.core.wifi_sync import SyncServer, peer_key  # noqa: E402
+from zettelapp.core.wifi_sync import PSK_AVAILABLE, SyncServer, peer_key  # noqa: E402
 from zettelapp.ui.wifi_sync import (  # noqa: E402
     WifiSyncDialog,
     forget_peer,
     paired_peers,
     remember_peer,
 )
+
+needs_psk = pytest.mark.skipif(not PSK_AVAILABLE, reason="TLS-PSK needs Python 3.13+")
 
 
 class FakeAnnouncer:
@@ -40,6 +42,7 @@ class FakeAnnouncer:
         return {}
 
 
+@needs_psk
 def test_attach_runs_and_stop_stops(window, monkeypatch):
     import zettelapp.ui.wifi_sync as ui_wifi
 
@@ -70,6 +73,7 @@ def test_the_status_bar_counts_the_devices_in_reach(window):
     window.wifi.detach()
 
 
+@needs_psk
 def test_pairing_through_the_dialog_records_both_sides(window, tmp_path):
     from zettelapp.core.storage import Vault
 
@@ -110,6 +114,7 @@ def test_pairing_through_the_dialog_records_both_sides(window, tmp_path):
         window.wifi.detach()
 
 
+@needs_psk
 def test_the_dialog_constructs_and_forgets(window):
     remember_peer("c-dev-1234", b"x" * 32)
     dialog = WifiSyncDialog(window, window.wifi)

@@ -132,6 +132,8 @@ def test_the_alarm_uses_the_toast_before_the_balloon(monkeypatch, tmp_path):
     QApplication.instance() or QApplication(["test"])
     shown = []
     monkeypatch.setattr(windows, "show_toast", lambda a: shown.append(a) or True)
+    # Windows answers how long a message stays; elsewhere there is no ctypes.windll to ask.
+    monkeypatch.setattr(windows.Windows, "message_seconds", lambda self: 0.0)
     from zettelapp import i18n
 
     monkeypatch.setattr(i18n, "_language", "en")

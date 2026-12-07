@@ -38,9 +38,15 @@ def _kotlin_text(literal: str) -> str:
     return re.sub(r"\\(.)", lambda m: _KOTLIN_ESCAPES.get(m.group(1), m.group(0)), literal)
 
 
+def _in_order(paths) -> list[Path]:
+    """Files in one order on every system: Path sorts ignoring case on Windows and by case
+    elsewhere (Root.kt before review/ there), so messages.json would differ between them."""
+    return sorted(paths, key=lambda p: [part.lower() for part in p.relative_to(ROOT).parts])
+
+
 def _extract_kotlin(messages: dict[str, dict]) -> None:
     """tr("English") and trn("one", "many", n) calls of the Android app (core/Tr.kt)."""
-    for path in sorted(ANDROID_SOURCES.rglob("*.kt")):
+    for path in _in_order(ANDROID_SOURCES.rglob("*.kt")):
         rel = path.relative_to(ROOT).as_posix()
         source = path.read_text(encoding="utf-8")
         for pattern in (_KOTLIN_TRN, _KOTLIN_TR):
@@ -60,7 +66,7 @@ def _extract_kotlin(messages: dict[str, dict]) -> None:
 def extract() -> dict[str, dict]:
     """English text -> {"plural": str | None, "where": [file:line, ...]}."""
     messages: dict[str, dict] = {}
-    for path in sorted((ROOT / "zettelapp").rglob("*.py")):
+    for path in _in_order((ROOT / "zettelapp").rglob("*.py")):
         rel = path.relative_to(ROOT).as_posix()
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if not isinstance(node, ast.Call):
