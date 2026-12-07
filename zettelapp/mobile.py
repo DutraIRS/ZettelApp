@@ -569,8 +569,19 @@ class Session:
         directed: bool,
         line_style: str = "solid",
         arrow: str = "triangle",
+        start_arrow: str | None = None,
     ) -> dict:
+        """Add or change a link type: its names, colour, direction, line pattern and the
+        tips at its ends (*start_arrow* None keeps the start tip it had)."""
+        from zettelapp.core.models import ARROW_TIPS, LINE_STYLES, START_TIPS, TARGET_TIPS
+
         existing = self.vault.link_type_map().get(type_id)
+        if start_arrow is None:
+            start_arrow = existing.start_arrow if existing else "none"
+        if line_style not in LINE_STYLES or arrow not in (*TARGET_TIPS, *ARROW_TIPS):
+            raise UnsafeInputError(f"Unknown line style or tip: {line_style}, {arrow}")
+        if start_arrow not in START_TIPS:
+            raise UnsafeInputError(f"Unknown start tip: {start_arrow}")
         lt = LinkType(
             id=type_id,
             label=label.strip(),
@@ -580,7 +591,7 @@ class Session:
             builtin=existing.builtin if existing else False,
             line_style=line_style,
             arrow=arrow,
-            start_arrow=existing.start_arrow if existing else "none",
+            start_arrow=start_arrow,
         )
         return _type_dict(self.vault.save_link_type(lt), 0)
 
@@ -1898,6 +1909,7 @@ def _type_dict(lt: LinkType, count: int) -> dict:
         "builtin": lt.builtin,
         "line_style": lt.line_style,
         "arrow": lt.arrow,
+        "start_arrow": lt.start_arrow,
         "count": count,
     }
 

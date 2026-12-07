@@ -210,8 +210,25 @@ def test_links_by_hand_and_link_types(s: Session) -> None:
     made = s.save_link_type("", "inspires", "inspired by", "#123456", True)
     assert made["id"] == "inspires"
     assert "inspires" in {t["id"] for t in s.link_types()}
+    styled = s.save_link_type(
+        "inspires", "inspires", "inspired by", "#123456", True, "dash_dot", "diamond", "circle"
+    )
+    assert (styled["line_style"], styled["arrow"], styled["start_arrow"]) == (
+        "dash_dot",
+        "diamond",
+        "circle",
+    )
+    kept = s.save_link_type("inspires", "inspires", "inspired by", "#123456", True, "dotted")
+    assert kept["start_arrow"] == "circle"  # not given: the start tip stays
+    with pytest.raises(UnsafeInputError):
+        s.save_link_type("inspires", "inspires", "", "#123456", True, "wavy")
     s.remove_link(a["id"], b["id"], "contradicts")
     assert s.note_details(a["id"])["links"] == []
+    # adding the same link twice does nothing, unless the setting allows it (as on the desktop)
+    assert s.add_link(a["id"], b["id"], "related")["added"] is True
+    assert s.add_link(a["id"], b["id"], "related")["added"] is False
+    settings.put(settings.LINKS_ALLOW_DUPLICATE, True)
+    assert s.add_link(a["id"], b["id"], "related")["added"] is True
 
 
 def test_the_reading_view_html_is_safe_and_links_resolve(s: Session) -> None:
