@@ -6,6 +6,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
 ### Added
 
 - **Status messages are announced and wait for slow readers**: the status bar's messages go
@@ -103,7 +105,7 @@ All notable changes to ZettelApp are documented here. The format follows
   and the teaching tips, the mind-map idea you pick, and the review answer when it is revealed go
   through `QAccessibleAnnouncementEvent` (Qt 6.8+), so the screen reader speaks them. Errors
   interrupt the reader; everything else waits its turn.
-- **An *Accessibility* docs page** (docs/accessibility.md, and on the site's English docs): screen
+- **An *Accessibility* docs page** (docs/accessibility.md, in all 11 languages on the site): screen
   readers, the keyboard, and the *Options ▸ General* settings for text size, spacing and contrast.
 - **A focus ring when moving by keyboard**: once Tab, Ctrl+Tab, F6 or an access key moves the
   focus, a ring shows where it is, in every window and theme (the theme's text colour with a line
@@ -179,6 +181,9 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Changed
 
+- **No new features are planned**: ZettelApp is considered functional and complete as of 1.6.0,
+  and gets bug fixes from here on. The README, the website and the FAQ say so in every language
+  and ask for bug reports and ideas in GitHub issues; the roadmap is gone.
 - **For contributors: no function is more complex than 10** (ruff's C901, checked in CI). The
   functions that were over it are split into named steps, each shown to behave as before.
 - **The tag ontology opens on its graph**: the whole ontology at a glance, with the List tab
@@ -195,16 +200,21 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Sync logs** record, with each change, the version it was made on (`base`), which is how a round
   tells a conflict from an edit that built on the other device's. Older logs still import.
 - **Disabled checkboxes look disabled**: a greyed box and muted text, in every theme.
-- **The Brazilian Portuguese, Spanish, French and German translations were read through in full**
+- **All ten translations were read through in full**
   and corrected: the app with its starter notes and the adventure, the user guide with the
   tutorial, and the website. The tutorial's examples are now in the reader's language, and every
   website language says ZettelApp runs on Windows and Linux.
-- Docs: 1.5.x is the supported version in SECURITY.md; the README says imports are checked and
+- Docs: 1.6.x is the supported version in SECURITY.md; the README says imports are checked and
   size-limited (not "sandboxed"); and the MCP switch is described as a consent switch for
   ZettelApp's server, not a lock against other programs (all 11 languages).
 
 ### Fixed
 
+- **Links to a heading work in every language on the website**: the site built its anchors
+  without accents, Japanese voiced marks or composed Korean syllables, unlike GitHub, so a link
+  written for one missed on the other. Anchors now keep them, as GitHub does.
+- **Android: *Share* in a note's menu** shared its string with the Insights column for a share
+  of the paths, so most languages showed the word for *proportion*; it has its own string now.
 - **Screen readers can name and place every control**: Narrator and Orca read a name for each
   button, field, list and table (icon-only buttons used to read out an icon-font glyph or nothing,
   and the search fields' clear buttons had no name). They read the panes in the order they show
