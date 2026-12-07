@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SyncAlt
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FormatAlignJustify
@@ -187,6 +188,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Choice(Icons.Outlined.MenuBook, tr("Open notes"), if (vm.openInEditing) tr("Ready to edit") else tr("In the reading view")) {
                 choosing = "open"
             }
+            Choice(Icons.Outlined.Timer, tr("Save after typing stops for"), "${vm.autosaveMs} ms") { choosing = "autosave" }
             Toggle(Icons.Outlined.WrapText, tr("A line break starts a new line"), tr("Otherwise lines join into paragraphs, as in standard Markdown."), lineBreaks) {
                 lineBreaks = it
                 vm.putSetting(Keys.LINE_BREAKS, it)
@@ -311,6 +313,15 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             mirror = it
             vm.putSetting(Keys.LINK_MIRROR, it)
         }
+        "autosave" -> OptionsDialog(
+            tr("Save after typing stops for"),
+            AUTOSAVE_CHOICES.associate { "$it" to "$it ms" },
+            "${vm.autosaveMs}",
+            { choosing = null },
+        ) {
+            vm.autosaveMs = it.toInt()
+            vm.putSetting(Keys.AUTOSAVE, it.toInt())
+        }
         "deck" -> DeckDialog(deck, { choosing = null }) {
             deck = it
             vm.putSetting(Keys.ANKI_DECK, it)
@@ -326,6 +337,9 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 }
+
+/** The autosave delays offered, in milliseconds, within the desktop's 300 to 10 000. */
+private val AUTOSAVE_CHOICES = listOf(300, 500, 800, 1000, 2000, 5000, 10000)
 
 /** A setting in percent, moved in steps of 5 and kept once let go. */
 @Composable

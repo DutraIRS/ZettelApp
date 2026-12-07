@@ -149,6 +149,7 @@ object Keys {
     const val WALLPAPER = "android/wallpaperColors"
     const val TEXT_SIZE = "android/readingTextSize"
     const val OPEN_IN = "android/openNotesIn" // reading | editing
+    const val AUTOSAVE = "editor/autosaveMs" // save after typing stops for this long
     const val ASK_BUTTON = "android/askButton" // Ask your notes has a button on the notes list
     const val GRAPH = "android/graph" // the graph view's options (GraphPrefs)
     const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
@@ -194,6 +195,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var themeColours by mutableStateOf<Map<String, String>>(emptyMap())
     var readingTextSize by mutableStateOf(17)
     var openInEditing by mutableStateOf(false)
+    /** How long after the last keystroke a note is saved, as the desktop's editor/autosaveMs. */
+    var autosaveMs by mutableStateOf(800)
     var askButton by mutableStateOf(false)
     var graphPrefs by mutableStateOf(GraphPrefs())
         private set
@@ -276,7 +279,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val prefs: Map<String, JsonElement> = Core.call(
                 "get_settings",
                 "keys" to listOf(
-                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH,
+                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
                     Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.WIFI,
                 ) + THEME_COLOURS.map { Keys.COLOUR + it },
             )
@@ -285,6 +288,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             themeColours = THEME_COLOURS.associateWith { prefs[Keys.COLOUR + it].asStringOr("") }.filterValues { it.isNotBlank() }
             readingTextSize = prefs[Keys.TEXT_SIZE].asStringOr("17").toIntOrNull() ?: 17
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
+            autosaveMs = (prefs[Keys.AUTOSAVE].asStringOr("800").toIntOrNull() ?: 800).coerceIn(300, 10000)
             askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
             prefs[Keys.GRAPH]?.let { saved -> runCatching { graphPrefs = Core.json.decodeFromJsonElement<GraphPrefs>(saved) } }
             sort = prefs[Keys.SORT].asStringOr("modified").let { if (it in SORTS) it else "modified" }
@@ -861,7 +865,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         val changes = snapshotFlow { listOf(title.text.toString(), body.text.toString(), manualTags.toList(), url) }
             .drop(1)
         watchers += vm.viewModelScope.launch { changes.collect { dirty = true } }
-        watchers += vm.viewModelScope.launch { changes.debounce(AUTOSAVE_MS).collect { save() } }
+        watchers += vm.viewModelScope.launch { changes.debounce { vm.autosaveMs.toLong() }.collect { save() } }
     }
 
     /** Save now if anything changed. */
@@ -1014,9 +1018,5 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
             replace(start, end, text)
             selection = androidx.compose.ui.text.TextRange(start + text.length)
         }
-    }
-
-    companion object {
-        const val AUTOSAVE_MS = 800L
     }
 }
