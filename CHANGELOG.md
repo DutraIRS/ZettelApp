@@ -6,6 +6,13 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Options ▸ Sync**: the synced folder and Wi-Fi sync have a page in the Options window. It
+  shows the folder chosen last, syncs with it in one click, changes or forgets it, turns Wi-Fi
+  sync on or off and opens the paired devices. *Tools ▸ Sync with a Synced Folder…* now starts
+  in the folder chosen last.
+
 ### Changed
 
 - **Android: the notes list's sort menu**: each way to order the list has an icon that tells it

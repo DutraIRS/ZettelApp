@@ -67,6 +67,7 @@ SYNC_DEVICE = "sync/device"  # this machine's identity in the sync logs (a uuid)
 WIFI_SYNC_ENABLED = (
     "sync/wifi"  # announce the vault on the local network and round with paired devices
 )
+SYNC_FOLDER = "sync/folder"  # the synced folder chosen last (Tools ▸ Sync with a folder)
 WIFI_PEERS = "sync/wifiPeers"  # paired devices: device id -> the shared key (hex)
 GRAPH_HIDDEN_TYPES = "graph/hiddenTypes"  # link types left out of the graph
 GRAPH_HIDDEN_TAGS = "graph/hiddenTags"  # notes with these tags are left out of the graph

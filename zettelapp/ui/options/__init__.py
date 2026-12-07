@@ -15,6 +15,7 @@ PAGES = [
     N_("Anki"),
     N_("Zotero"),
     N_("Desktop integration"),
+    N_("Sync"),
     N_("Backups"),
 ]
 PAGE_ICONS = {
@@ -29,5 +30,6 @@ PAGE_ICONS = {
     "Anki": "cards",
     "Zotero": "library",
     "Desktop integration": "link",
+    "Sync": "sync",
     "Backups": "history",
 }

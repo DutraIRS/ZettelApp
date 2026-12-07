@@ -527,14 +527,28 @@ class MainWindow(
         changed on the other devices that sync through the same folder."""
         if self.vault is None:
             return
+        folder = self.choose_sync_folder()
+        if folder is not None:
+            self.sync_with_folder(folder)
+
+    def choose_sync_folder(self) -> Path | None:
+        """Asks for the synced folder, starting at the one chosen last time, and remembers it
+        (Options ▸ Sync shows it and syncs with it)."""
+        start = settings.get(settings.SYNC_FOLDER, "") or str(documents_dir())
         folder = QFileDialog.getExistingDirectory(
-            self, _("Choose the folder your devices keep synchronised"), str(documents_dir())
+            self, _("Choose the folder your devices keep synchronised"), start
         )
         if not folder:
+            return None
+        settings.put(settings.SYNC_FOLDER, folder)
+        return Path(folder)
+
+    def sync_with_folder(self, folder: Path) -> None:
+        if self.vault is None:
             return
         from zettelapp.core.sync import sync_folder
 
-        result = sync_folder(self.vault, Path(folder), pictures=True)
+        result = sync_folder(self.vault, folder, pictures=True)
         self.vault_changed_elsewhere()
         message = _(
             "Synced: {exported} notes sent, {imported} notes brought in "

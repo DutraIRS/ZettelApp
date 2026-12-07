@@ -92,7 +92,8 @@ service carries them.
 2. **Sync on each device**: choose *Tools ▸ Sync with a Synced Folder…* and pick the synced folder,
    the same one on every device, every time. A round sends what changed on this device since its
    last round, then brings in what the other devices sent. The status bar says how many notes went
-   each way.
+   each way. ZettelApp remembers the folder: *Tools ▸ Options ▸ Sync* shows it, syncs with it in
+   one click (*Sync now*), changes it or forgets it, and has the switch for Wi-Fi sync below.
 3. **Mind the order.** A device's changes reach the others once the sync service has copied them:
    sync on the computer you worked on, let the folder catch up, then sync on the next one.
 

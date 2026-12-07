@@ -37,6 +37,7 @@ from zettelapp.ui.options.mcp import (  # noqa: F401  (tests and callers use the
 from zettelapp.ui.options.ontology import OntologyPage
 from zettelapp.ui.options.search import SearchPage
 from zettelapp.ui.options.suggestions import SuggestionsPage
+from zettelapp.ui.options.sync import SyncPage
 from zettelapp.ui.options.zotero import ZoteroPage
 from zettelapp.ui.widgets import label, place_dialog, save_dialog_place
 
@@ -55,6 +56,7 @@ class OptionsDialog(
     AnkiPage,
     ZoteroPage,
     IntegrationPage,
+    SyncPage,
     BackupsPage,
     QDialog,
 ):
@@ -82,6 +84,7 @@ class OptionsDialog(
             self._anki,
             self._zotero,
             self._integration,
+            self._sync,
             self._backups,
         ]
         for name, build in zip(PAGES, builders, strict=True):
@@ -161,6 +164,7 @@ class OptionsDialog(
         settings.put(settings.ANKI_DECK, self.anki_deck.text().strip() or "ZettelApp")
         settings.put(settings.ZOTERO_PORT, self.zotero_port.value())
         settings.put(settings.BACKUP_ENABLED, self.backup_on.isChecked())
+        self._apply_sync()
         settings.put(settings.BACKUP_KEEP, self.backup_keep.value())
         settings.put(settings.MCP_ALLOW_WRITES, self.mcp_writes.isChecked())
         settings.put(settings.MCP_REVIEW_WRITES, self.mcp_review.isChecked())

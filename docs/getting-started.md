@@ -85,7 +85,7 @@ The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+6):
   edits sync replaced (see [MCP server](mcp-server.md) and [Sync between devices](export-import.md#sync-between-devices)).
 
 **Options** (bottom of the rail, or *Tools ▸ Options…*, Ctrl+,) holds the preferences: theme, editor text
-size, link suggestions, link types, AI, MCP server, Anki, Zotero, Desktop integration and backups.
+size, link suggestions, link types, AI, MCP server, Anki, Zotero, Desktop integration, sync and backups.
 
 The app follows your system **light/dark** setting and **accent colour** (Windows, GNOME and KDE). You
 can force a theme in *View ▸ Theme*.
