@@ -7,9 +7,8 @@
 
 ### ZettelApp을 어떻게 후원할 수 있나요?
 
-관심을 가져 주셔서 감사합니다! [Ko-fi](https://ko-fi.com/dutrairs)에서 개발을 후원할 수 있습니다. 기업은 특정
-[로드맵](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md) 항목을 후원할 수 있으니
-[GitHub](https://github.com/DutraIRS/ZettelApp)로 연락해 주세요. 후원자에게는 릴리스 노트에서 감사를 전합니다. 버그 신고,
+관심을 가져 주셔서 감사합니다! [Ko-fi](https://ko-fi.com/dutrairs)에서 ZettelApp을 후원할 수 있습니다. 후원자에게는
+릴리스 노트에서 감사를 전합니다. 버그 신고,
 설명서 개선, ZettelApp 알리기도 큰 도움이 됩니다.
 
 ### 인터넷이 필요한가요?
@@ -78,8 +77,7 @@ ID로 건 링크는 절대 깨지지 않습니다. ID를 직접 볼 일은 거�
 ### macOS나 Linux에서도 동작하나요?
 
 Linux는 지원합니다. 64비트 데스크톱(X11 또는 Wayland)용으로 Debian·Ubuntu·Mint를 위한 `.deb`와, 그 밖의 배포판을 위한
-포터블 `.tar.gz`가 있습니다. [시작하기](getting-started.md)를 참고하세요. macOS는 아직 지원하지 않으며
-[로드맵](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md)에 올라 있습니다.
+포터블 `.tar.gz`가 있습니다. [시작하기](getting-started.md)를 참고하세요. macOS는 지원하지 않습니다.
 
 ### 앱을 다른 언어로 쓸 수 있나요?
 

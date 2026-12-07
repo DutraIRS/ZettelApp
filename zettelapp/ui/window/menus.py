@@ -277,7 +277,7 @@ class MenusMixin:
             self.donate,
             None,
             "heart",
-            "ZettelApp is free; donations help the roadmap happen sooner",
+            "ZettelApp is free; donations help keep it going",
         )
         h.addSeparator()
         self._action(

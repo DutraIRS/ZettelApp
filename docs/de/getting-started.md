@@ -51,7 +51,6 @@ und ein Snap-Rezept liegen im Repository (`packaging/`); Einträge in den Stores
 Die Builds sind noch nicht signiert. Daher kann Microsoft Defender SmartScreen beim ersten Start des
 Installationsprogramms eine Warnung anzeigen. Wenn Sie das Programm von der offiziellen Release-Seite
 heruntergeladen haben und die Prüfsumme stimmt, wählen Sie **Weitere Informationen ▸ Trotzdem ausführen**.
-Die Codesignierung steht auf der [Roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
 
 ## Ihr erster Tresor
 

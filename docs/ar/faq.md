@@ -8,10 +8,8 @@
 
 ### كيف يمكنني دعم ZettelApp؟
 
-شكرًا لسؤالك! يمكنك دعم التطوير على [Ko-fi](https://ko-fi.com/dutrairs). ويمكن للشركات رعاية بند محدد
-في [خارطة الطريق](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md)؛ تواصل معنا عبر
-[GitHub](https://github.com/DutraIRS/ZettelApp). ويُشكر الرعاة في ملاحظات الإصدار. كما يساعد أيضًا
-الإبلاغ عن الأخطاء وتحسين التوثيق ومشاركة ZettelApp مع غيرك.
+شكرًا لسؤالك! يمكنك دعم ZettelApp على [Ko-fi](https://ko-fi.com/dutrairs). ويُشكر الرعاة في ملاحظات
+الإصدار. كما يساعد أيضًا الإبلاغ عن الأخطاء وتحسين التوثيق ومشاركة ZettelApp مع غيرك.
 
 ### هل يحتاج إلى الإنترنت؟
 
@@ -83,8 +81,7 @@
 ### هل يعمل على macOS أو Linux؟
 
 Linux نعم: لأسطح المكتب 64 بت (X11 أو Wayland) حزمة `.deb` لـ Debian وUbuntu وMint، وأرشيف `.tar.gz`
-محمول لأي توزيعة أخرى؛ راجع [البدء](getting-started.md). أما macOS فغير مدعوم بعد، وهو مدرج في
-[خارطة الطريق](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+محمول لأي توزيعة أخرى؛ راجع [البدء](getting-started.md). أما macOS فغير مدعوم.
 
 ### هل التطبيق متاح بلغات أخرى؟
 

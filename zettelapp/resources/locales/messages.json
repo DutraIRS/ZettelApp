@@ -6567,7 +6567,12 @@
  "Share": {
   "plural": null,
   "where": [
-   "zettelapp/ui/insights.py:566",
+   "zettelapp/ui/insights.py:566"
+  ]
+ },
+ "Share note": {
+  "plural": null,
+  "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:169",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:297"
   ]
@@ -8821,7 +8826,7 @@
    "zettelapp/ui/main_window.py:107"
   ]
  },
- "ZettelApp is free; donations help the roadmap happen sooner": {
+ "ZettelApp is free; donations help keep it going": {
   "plural": null,
   "where": [
    "zettelapp/ui/window/menus.py:274"

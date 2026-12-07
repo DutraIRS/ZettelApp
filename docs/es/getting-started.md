@@ -49,7 +49,7 @@ hay un manifiesto de Flatpak y una receta de Snap, y está prevista su publicaci
 
 Las compilaciones aún no están firmadas digitalmente, por lo que Microsoft Defender SmartScreen puede mostrar una advertencia la primera vez que ejecutes el
 instalador. Si lo descargaste de la página oficial de versiones y la suma de comprobación coincide, elige
-**Más información ▸ Ejecutar de todas formas**. La firma de código está en la [hoja de ruta](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+**Más información ▸ Ejecutar de todas formas**.
 
 ## Tu primera bóveda
 

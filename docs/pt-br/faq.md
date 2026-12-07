@@ -8,9 +8,8 @@ a sua própria chave de API, então o provedor cobra diretamente de você.
 
 ### Como posso apoiar o ZettelApp?
 
-Obrigado por perguntar! Você pode apoiar o desenvolvimento no [Ko-fi](https://ko-fi.com/dutrairs). Empresas podem
-patrocinar um item específico do [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md); entre em
-contato pelo [GitHub](https://github.com/DutraIRS/ZettelApp). Os patrocinadores são agradecidos nas notas de versão.
+Obrigado por perguntar! Você pode apoiar o ZettelApp no [Ko-fi](https://ko-fi.com/dutrairs). Os patrocinadores são
+agradecidos nas notas de versão.
 Relatar bugs, melhorar a documentação e divulgar o ZettelApp também ajudam.
 
 ### Precisa de internet?
@@ -24,7 +23,7 @@ desativar), quando você faz uma pergunta na página **Perguntar** e quando voc�
 Sim, uma vez na inicialização: uma requisição para um pequeno arquivo no site do projeto, sem nada sobre você ou
 suas notas. Se existir uma versão mais nova, um aviso aparece no canto inferior direito. Desative-o em
 *Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*, ou com **Não verificar atualizações**
-no aviso. Veja [Primeiros passos](getting-started.md#atualizacoes).
+no aviso. Veja [Primeiros passos](getting-started.md#atualizações).
 
 ### O que é o interruptor MCP na barra de status?
 
@@ -38,7 +37,7 @@ reinicie o cliente).
 Sim. Instale o [Ollama](https://ollama.com) e um modelo e, em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha
 **Ollama (local)**: nenhuma chave de API é necessária, e a lista de modelos mostra os modelos que você tem instalados. Para
 outro servidor local, como o LM Studio, escolha **OpenAI** e defina o **Endpoint** com o endereço dele, por exemplo
-`http://localhost:1234/v1`. Veja [Traga seu próprio LLM](ai-assistant.md#traga-seu-proprio-llm).
+`http://localhost:1234/v1`. Veja [Traga seu próprio LLM](ai-assistant.md#traga-seu-próprio-llm).
 
 ### Onde estão minhas notas?
 
@@ -86,8 +85,7 @@ a maioria dos pares de notas não tem relação, então até boas sugestões com
 ### Funciona no macOS ou no Linux?
 
 Linux, sim: desktops de 64 bits (X11 ou Wayland) têm um `.deb` para Debian, Ubuntu e Mint e um `.tar.gz`
-portátil para qualquer outra distribuição; veja [Primeiros passos](getting-started.md). O macOS ainda não é
-suportado; está no [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+portátil para qualquer outra distribuição; veja [Primeiros passos](getting-started.md). O macOS não é suportado.
 
 ### O aplicativo está disponível em outros idiomas?
 

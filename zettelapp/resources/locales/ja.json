@@ -1013,7 +1013,6 @@
  "ZettelApp &Website": "ZettelApp の Web サイト(&W)",
  "ZettelApp includes a Model Context Protocol (MCP) server, so assistants such as Claude Desktop or Claude Code can search and read your vault. It works only while ZettelApp is open and the MCP switch in the status bar is on. The switch is off whenever ZettelApp starts, and the server stops as soon as you switch it off or close ZettelApp. Turn the switch on before you start your MCP client, or reconnect ZettelApp in the client afterwards. The server talks over standard input/output (no network port) and is read-only unless you allow changes below.": "ZettelApp には Model Context Protocol (MCP) サーバーが含まれており、Claude Desktop や Claude Code などのアシスタントが保管庫を検索して読めます。ZettelApp が開いていて、ステータスバーの MCP スイッチがオンのときだけ機能します。スイッチは ZettelApp の起動時は常にオフで、オフにするか ZettelApp を閉じるとサーバーはすぐに止まります。MCP クライアントを起動する前にスイッチをオンにするか、後でクライアントから ZettelApp に再接続してください。サーバーは標準入出力で通信し (ネットワークポートは使いません)、下で変更を許可しない限り読み取り専用です。",
  "ZettelApp is free. Donate on Ko-fi to support it": "ZettelApp は無料です。Ko-fi で寄付して支援できます",
- "ZettelApp is free; donations help the roadmap happen sooner": "ZettelApp は無料です。寄付はロードマップの早期実現に役立ちます",
  "ZettelApp only connects to AnkiConnect on this computer (127.0.0.1).": "ZettelApp はこのコンピューター上の AnkiConnect (127.0.0.1) にのみ接続します。",
  "ZettelApp shows a notification for this note at the time you choose. It has to be running (it can sit in the background) for the notification to appear.": "ZettelApp は、選んだ時刻にこのノートの通知を表示します。通知を表示するには、ZettelApp が起動している必要があります (バックグラウンドで構いません)。",
  "ZettelApp won't check for updates. Turn it back on in Tools ▸ Options ▸ General.": "ZettelApp は更新を確認しません。ツール ▸ オプション ▸ 全般で再びオンにできます。",
@@ -1579,5 +1578,7 @@
  "{provider} rejected the API key. Check it in {place}.": "{provider} が API キーを拒否しました。{place} で確認してください。",
  "{right} of {total} right": "{total} 問中 {right} 問正解",
  "“{title}” will be deleted for good. This can't be undone.": "「{title}」は完全に削除されます。この操作は元に戻せません。",
- "“{title}” will be moved to the trash. You can restore it from there.": "「{title}」をごみ箱に移動します。ごみ箱から復元できます。"
+ "“{title}” will be moved to the trash. You can restore it from there.": "「{title}」をごみ箱に移動します。ごみ箱から復元できます。",
+ "Share note": "ノートを共有",
+ "ZettelApp is free; donations help keep it going": "ZettelApp は無料です。寄付が開発の継続を支えます"
 }

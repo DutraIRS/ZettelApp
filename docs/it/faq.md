@@ -8,9 +8,8 @@ la tua chiave API, quindi è il provider a fatturarti direttamente.
 
 ### Come posso sostenere ZettelApp?
 
-Grazie per averlo chiesto! Puoi sostenere lo sviluppo su [Ko-fi](https://ko-fi.com/dutrairs). Le aziende possono
-sponsorizzare una voce specifica della [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md): mettiti in
-contatto tramite [GitHub](https://github.com/DutraIRS/ZettelApp). Gli sponsor vengono ringraziati nelle note di rilascio.
+Grazie per averlo chiesto! Puoi sostenere ZettelApp su [Ko-fi](https://ko-fi.com/dutrairs). Gli sponsor vengono
+ringraziati nelle note di rilascio.
 Anche segnalare bug, migliorare la documentazione e far conoscere ZettelApp sono un aiuto.
 
 ### Serve Internet?
@@ -86,8 +85,7 @@ dei suggerimenti, e le stime migliorano man mano che colleghi e scarti. Vedi
 ### Funziona su macOS o Linux?
 
 Su Linux sì: i desktop a 64 bit (X11 o Wayland) hanno un `.deb` per Debian, Ubuntu e Mint e un `.tar.gz`
-portatile per qualsiasi altra distribuzione; vedi [Per iniziare](getting-started.md). macOS non è ancora
-supportato; è nella [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+portatile per qualsiasi altra distribuzione; vedi [Per iniziare](getting-started.md). macOS non è supportato.
 
 ### L'app è disponibile in altre lingue?
 

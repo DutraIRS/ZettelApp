@@ -8,11 +8,9 @@ rechnet der Anbieter direkt mit Ihnen ab.
 
 ### Wie kann ich ZettelApp unterstützen?
 
-Vielen Dank für Ihr Interesse! Sie können die Entwicklung auf [Ko-fi](https://ko-fi.com/dutrairs)
-unterstützen. Unternehmen können einen bestimmten Punkt der [Roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md)
-sponsern; wenden Sie sich über [GitHub](https://github.com/DutraIRS/ZettelApp) an uns. Sponsoren werden
-in den Versionshinweisen erwähnt. Auch Fehlermeldungen, Verbesserungen an der Dokumentation und das
-Weiterempfehlen von ZettelApp helfen.
+Vielen Dank für Ihr Interesse! Sie können ZettelApp auf [Ko-fi](https://ko-fi.com/dutrairs)
+unterstützen. Sponsoren werden in den Versionshinweisen erwähnt. Auch Fehlermeldungen,
+Verbesserungen an der Dokumentation und das Weiterempfehlen von ZettelApp helfen.
 
 ### Benötigt die App eine Internetverbindung?
 
@@ -93,8 +91,7 @@ die Schätzungen werden besser, wenn Sie Notizen verknüpfen und Vorschläge ver
 ### Funktioniert die App unter macOS oder Linux?
 
 Linux ja: 64-Bit-Desktops (X11 oder Wayland) erhalten ein `.deb` für Debian, Ubuntu und Mint und ein
-portables `.tar.gz` für jede andere Distribution; siehe [Erste Schritte](getting-started.md). macOS wird
-noch nicht unterstützt; es steht auf der [Roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+portables `.tar.gz` für jede andere Distribution; siehe [Erste Schritte](getting-started.md). macOS wird nicht unterstützt.
 
 ### Ist die App in weiteren Sprachen verfügbar?
 

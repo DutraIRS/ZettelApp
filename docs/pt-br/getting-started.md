@@ -49,7 +49,7 @@ estão no repositório (`packaging/`), e a publicação nas lojas está planejad
 
 As compilações ainda não têm assinatura de código, então o Microsoft Defender SmartScreen pode exibir um aviso na primeira vez que você executar o
 instalador. Se você o baixou da página oficial de versões e a soma de verificação confere, escolha
-**Mais informações ▸ Executar assim mesmo**. A assinatura de código está no [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+**Mais informações ▸ Executar assim mesmo**.
 
 ## Seu primeiro cofre
 

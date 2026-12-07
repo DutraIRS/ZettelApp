@@ -49,7 +49,7 @@ live in the repository (`packaging/`), with store listings planned.
 
 Builds are not code-signed yet, so Microsoft Defender SmartScreen may warn the first time you run the
 installer. If you downloaded it from the official release page and the checksum matches, choose
-**More info ▸ Run anyway**. Code signing is on the [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+**More info ▸ Run anyway**.
 
 ## Your first vault
 

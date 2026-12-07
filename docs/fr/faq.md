@@ -6,7 +6,7 @@ Oui. Il est gratuit et open source, publié dans le domaine public sous licence 
 
 ### Comment soutenir ZettelApp ?
 
-Merci de poser la question ! Vous pouvez soutenir le développement sur [Ko-fi](https://ko-fi.com/dutrairs). Les entreprises peuvent parrainer un élément précis de la [feuille de route](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md) ; contactez-nous via [GitHub](https://github.com/DutraIRS/ZettelApp). Les sponsors sont remerciés dans les notes de version. Signaler des bogues, améliorer la documentation et faire connaître ZettelApp sont également utiles.
+Merci de poser la question ! Vous pouvez soutenir ZettelApp sur [Ko-fi](https://ko-fi.com/dutrairs). Les sponsors sont remerciés dans les notes de version. Signaler des bogues, améliorer la documentation et faire connaître ZettelApp sont également utiles.
 
 ### Internet est-il nécessaire ?
 
@@ -14,7 +14,7 @@ Non. Tout fonctionne hors ligne. Internet n’est utilisé que pour une petite v
 
 ### ZettelApp recherche-t-il les mises à jour ?
 
-Oui, une fois au démarrage : une seule requête récupère un petit fichier sur le site du projet, sans aucune information vous concernant ou concernant vos notes. Si une nouvelle version existe, une notification apparaît en bas à droite. Désactivez-la avec *Outils ▸ Options ▸ Général ▸ Rechercher des mises à jour au démarrage de ZettelApp*, ou avec **Ne pas rechercher les mises à jour** dans la notification. Consultez [Bien démarrer](getting-started.md#mises-a-jour).
+Oui, une fois au démarrage : une seule requête récupère un petit fichier sur le site du projet, sans aucune information vous concernant ou concernant vos notes. Si une nouvelle version existe, une notification apparaît en bas à droite. Désactivez-la avec *Outils ▸ Options ▸ Général ▸ Rechercher des mises à jour au démarrage de ZettelApp*, ou avec **Ne pas rechercher les mises à jour** dans la notification. Consultez [Bien démarrer](getting-started.md#mises-à-jour).
 
 ### À quoi sert l’interrupteur MCP dans la barre d’état ?
 
@@ -54,7 +54,7 @@ Il s’agit de l’estimation honnête du modèle concernant la probabilité que
 
 ### L’application fonctionne-t-elle sur macOS ou Linux ?
 
-Linux, oui : les bureaux 64 bits (X11 ou Wayland) disposent d’un `.deb` pour Debian, Ubuntu et Mint et d’un `.tar.gz` portable pour toute autre distribution ; voir [Bien démarrer](getting-started.md). macOS n’est pas encore pris en charge ; il figure dans la [feuille de route](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+Linux, oui : les bureaux 64 bits (X11 ou Wayland) disposent d’un `.deb` pour Debian, Ubuntu et Mint et d’un `.tar.gz` portable pour toute autre distribution ; voir [Bien démarrer](getting-started.md). macOS n’est pas pris en charge.
 
 ### L’application est-elle disponible dans d’autres langues ?
 

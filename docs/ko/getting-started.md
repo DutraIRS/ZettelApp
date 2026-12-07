@@ -48,8 +48,7 @@ API 키는 Secret Service(GNOME Keyring 또는 KWallet)에 저장되며, 키링�
 ### "Windows의 PC 보호"
 
 빌드에는 아직 코드 서명이 되어 있지 않아서, 설치 프로그램을 처음 실행할 때 Microsoft Defender SmartScreen이 경고할 수
-있습니다. 공식 릴리스 페이지에서 내려받았고 체크섬이 일치한다면 **추가 정보 ▸ 실행**을 선택하세요. 코드 서명은
-[로드맵](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md)에 있습니다.
+있습니다. 공식 릴리스 페이지에서 내려받았고 체크섬이 일치한다면 **추가 정보 ▸ 실행**을 선택하세요.
 
 ## 첫 볼트
 

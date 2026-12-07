@@ -8,9 +8,8 @@ tu propia clave de API, así que el proveedor te factura directamente.
 
 ### ¿Cómo puedo apoyar ZettelApp?
 
-¡Gracias por preguntar! Puedes apoyar el desarrollo en [Ko-fi](https://ko-fi.com/dutrairs). Las empresas pueden
-patrocinar un punto concreto de la [hoja de ruta](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md); ponte en
-contacto a través de [GitHub](https://github.com/DutraIRS/ZettelApp). Los patrocinadores reciben agradecimientos en las notas de la versión.
+¡Gracias por preguntar! Puedes apoyar ZettelApp en [Ko-fi](https://ko-fi.com/dutrairs). Los patrocinadores reciben
+agradecimientos en las notas de la versión.
 Informar de errores, mejorar la documentación y compartir ZettelApp también ayudan.
 
 ### ¿Necesita internet?
@@ -86,8 +85,7 @@ es lo que más importa, y las estimaciones mejoran a medida que enlazas y descar
 ### ¿Funciona en macOS o Linux?
 
 Linux, sí: los escritorios de 64 bits (X11 o Wayland) tienen un `.deb` para Debian, Ubuntu y Mint y un
-`.tar.gz` portátil para cualquier otra distribución; consulta [Primeros pasos](getting-started.md). macOS
-aún no es compatible; está en la [hoja de ruta](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+`.tar.gz` portátil para cualquier otra distribución; consulta [Primeros pasos](getting-started.md). macOS no es compatible.
 
 ### ¿Está disponible la aplicación en otros idiomas?
 

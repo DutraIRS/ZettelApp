@@ -1045,7 +1045,6 @@
  "ZettelApp &Website": "ZettelApp-&Website",
  "ZettelApp includes a Model Context Protocol (MCP) server, so assistants such as Claude Desktop or Claude Code can search and read your vault. It works only while ZettelApp is open and the MCP switch in the status bar is on. The switch is off whenever ZettelApp starts, and the server stops as soon as you switch it off or close ZettelApp. Turn the switch on before you start your MCP client, or reconnect ZettelApp in the client afterwards. The server talks over standard input/output (no network port) and is read-only unless you allow changes below.": "ZettelApp enthält einen Model-Context-Protocol-Server (MCP), damit Assistenten wie Claude Desktop oder Claude Code Ihren Tresor durchsuchen und lesen können. Er funktioniert nur, solange ZettelApp geöffnet und der MCP-Schalter in der Statusleiste an ist. Der Schalter ist bei jedem Start von ZettelApp aus, und der Server stoppt, sobald Sie ihn ausschalten oder ZettelApp schließen. Schalten Sie ihn ein, bevor Sie Ihren MCP-Client starten, oder verbinden Sie ZettelApp danach im Client neu. Der Server kommuniziert über die Standardein- und -ausgabe (kein Netzwerkport) und ist schreibgeschützt, sofern Sie unten keine Änderungen erlauben.",
  "ZettelApp is free. Donate on Ko-fi to support it": "ZettelApp ist kostenlos. Unterstützen Sie es mit einer Spende auf Ko-fi",
- "ZettelApp is free; donations help the roadmap happen sooner": "ZettelApp ist kostenlos; Spenden helfen, die Roadmap schneller umzusetzen",
  "ZettelApp only connects to AnkiConnect on this computer (127.0.0.1).": "ZettelApp verbindet sich nur mit AnkiConnect auf diesem Computer (127.0.0.1).",
  "ZettelApp shows a notification for this note at the time you choose. It has to be running (it can sit in the background) for the notification to appear.": "ZettelApp zeigt zur gewählten Zeit eine Benachrichtigung für diese Notiz an. Damit sie erscheint, muss es laufen (es kann im Hintergrund bleiben).",
  "ZettelApp won't check for updates. Turn it back on in Tools ▸ Options ▸ General.": "ZettelApp sucht nicht nach Updates. Aktivieren Sie das wieder unter Extras ▸ Optionen ▸ Allgemein.",
@@ -1631,5 +1630,7 @@
  "{provider} rejected the API key. Check it in {place}.": "{provider} hat den API-Schlüssel abgelehnt. Prüfen Sie ihn unter {place}.",
  "{right} of {total} right": "{right} von {total} richtig",
  "“{title}” will be deleted for good. This can't be undone.": "„{title}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
- "“{title}” will be moved to the trash. You can restore it from there.": "„{title}“ wird in den Papierkorb verschoben. Sie können die Notiz von dort wiederherstellen."
+ "“{title}” will be moved to the trash. You can restore it from there.": "„{title}“ wird in den Papierkorb verschoben. Sie können die Notiz von dort wiederherstellen.",
+ "Share note": "Notiz teilen",
+ "ZettelApp is free; donations help keep it going": "ZettelApp ist kostenlos; Spenden helfen, es am Leben zu halten"
 }

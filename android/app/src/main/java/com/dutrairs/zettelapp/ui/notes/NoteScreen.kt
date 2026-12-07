@@ -166,7 +166,7 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 onClick = { menu = false; vm.duplicateNote(editor.id, twoPane) },
                             )
                             DropdownMenuItem(
-                                text = { Text(tr("Share")) },
+                                text = { Text(tr("Share note")) },
                                 leadingIcon = { Icon(Icons.Outlined.Share, null) },
                                 onClick = { menu = false; share(context, editor) },
                             )
@@ -294,7 +294,7 @@ private fun share(context: Context, editor: NoteEditor) {
         putExtra(Intent.EXTRA_SUBJECT, title)
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(send, tr("Share")))
+    context.startActivity(Intent.createChooser(send, tr("Share note")))
 }
 
 private fun copy(context: Context, text: String) {

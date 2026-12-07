@@ -44,7 +44,7 @@ configuration avec le `.deb` ; les autres installations configurent le gestionna
 
 ### « Windows a protégé votre ordinateur »
 
-Les versions ne sont pas encore signées ; Microsoft Defender SmartScreen peut donc afficher un avertissement lors du premier lancement de l’installateur. Si vous l’avez téléchargé depuis la page officielle et que la somme de contrôle correspond, choisissez **Informations complémentaires ▸ Exécuter quand même**. La signature de code figure sur la [feuille de route](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+Les versions ne sont pas encore signées ; Microsoft Defender SmartScreen peut donc afficher un avertissement lors du premier lancement de l’installateur. Si vous l’avez téléchargé depuis la page officielle et que la somme de contrôle correspond, choisissez **Informations complémentaires ▸ Exécuter quand même**.
 
 ## Votre premier coffre
 

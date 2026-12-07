@@ -6,7 +6,7 @@
 
 ### ZettelApp を支援するには？
 
-ありがとうございます。開発は [Ko-fi](https://ko-fi.com/dutrairs) で支援できます。企業は、[ロードマップ](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md) の特定の項目をスポンサーできます。[GitHub](https://github.com/DutraIRS/ZettelApp) からご連絡ください。スポンサーの方には、リリース ノートで感謝を表します。バグの報告、ドキュメントの改善、ZettelApp の紹介も大きな助けになります。
+ありがとうございます。ZettelApp は [Ko-fi](https://ko-fi.com/dutrairs) で支援できます。スポンサーの方には、リリース ノートで感謝を表します。バグの報告、ドキュメントの改善、ZettelApp の紹介も大きな助けになります。
 
 ### インターネットは必要ですか？
 
@@ -54,7 +54,7 @@ Claude Desktop や Claude Code などの AI アシスタントが、[MCP](mcp-se
 
 ### macOS や Linux で動きますか？
 
-Linux では動きます。64 ビットのデスクトップ (X11 または Wayland) 向けに、Debian・Ubuntu・Mint 用の `.deb` と、その他のディストリビューション用のポータブルな `.tar.gz` があります。[はじめに](getting-started.md) をご覧ください。macOS にはまだ対応していませんが、[ロードマップ](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md) に入っています。
+Linux では動きます。64 ビットのデスクトップ (X11 または Wayland) 向けに、Debian・Ubuntu・Mint 用の `.deb` と、その他のディストリビューション用のポータブルな `.tar.gz` があります。[はじめに](getting-started.md) をご覧ください。macOS には対応していません。
 
 ### アプリは他の言語でも使えますか？
 

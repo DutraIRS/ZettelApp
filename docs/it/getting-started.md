@@ -49,7 +49,7 @@ si trovano nel repository (`packaging/`), e la pubblicazione negli store è in p
 
 Le build non sono ancora firmate digitalmente, quindi Microsoft Defender SmartScreen potrebbe mostrare un avviso la prima volta che esegui
 il programma di installazione. Se lo hai scaricato dalla pagina ufficiale delle versioni e il checksum corrisponde, scegli
-**Ulteriori informazioni ▸ Esegui comunque**. La firma del codice è nella [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+**Ulteriori informazioni ▸ Esegui comunque**.
 
 ## Il tuo primo vault
 

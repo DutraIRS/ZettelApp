@@ -41,7 +41,7 @@ API キーは Secret Service (GNOME Keyring または KWallet) に保存され�
 
 ### 「Windows によって PC が保護されました」
 
-ビルドにはまだコード署名がないため、インストーラーを初めて実行したときに Microsoft Defender SmartScreen が警告を表示することがあります。公式のリリース ページからダウンロードし、チェックサムが一致する場合は、**詳細情報 ▸ 実行** を選んでください。コード署名は [ロードマップ](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md) に入っています。
+ビルドにはまだコード署名がないため、インストーラーを初めて実行したときに Microsoft Defender SmartScreen が警告を表示することがあります。公式のリリース ページからダウンロードし、チェックサムが一致する場合は、**詳細情報 ▸ 実行** を選んでください。
 
 ## 最初の保管庫
 
