@@ -18,6 +18,10 @@ python3 -m venv .venv
 pip install -r requirements-dev.txt
 python -m zettelapp
 </code></pre>
+<p>Run from a checkout, ZettelApp keeps its settings, logs, backups, caches and default vault in the
+checkout's <code>.dev-profile/</code> folder (ignored by git), whatever the shell sets, so <code>python -m zettelapp</code>,
+the tests and the tools never open, migrate or rewrite the vault and settings of a ZettelApp
+installed on the same computer. To try a copy of a real vault, copy its folder and open the copy.</p>
 <h2 id="tests">Tests</h2>
 <pre><code class="language-powershell">pytest   # Windows
 </code></pre>
