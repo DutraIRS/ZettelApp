@@ -32,24 +32,26 @@ from PySide6.QtWidgets import QCompleter, QPlainTextEdit, QTextEdit, QToolTip
 from zettelapp import settings
 from zettelapp.core.security import file_url, local_file_path
 from zettelapp.core.textutil import (
+    ASSET_IMAGE_RE,
     HASHTAG_RE,
     MATH_RE,
     emphasis_spans,
     find_wikilinks,
     fold,
     normalize_tag,
+    picture_names,
 )
 from zettelapp.i18n import _
 from zettelapp.ui import theme
 
 _IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 MAX_COMPLETIONS = 100
-_ASSET_IMAGE_RE = re.compile(r"!\[[^\]\n]*\]\(asset:([^)\s]+)\)")
+_ASSET_IMAGE_RE = ASSET_IMAGE_RE
 
 
 def referenced_assets(text: str) -> set[str]:
     """Every asset name a ![image](asset:…) in *text* points at."""
-    return set(_ASSET_IMAGE_RE.findall(text))
+    return set(picture_names(text))
 
 
 # Quote, list, checklist, heading and flashcard marks, which bold and italics leave outside.

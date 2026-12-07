@@ -660,22 +660,32 @@ def _scripted(base: str, sub: str | None, sup: str | None, under_over: bool) -> 
     return f"<msup>{base}{sup}</msup>"
 
 
-def to_mathml(latex: str, display: bool = False) -> str | None:
-    """*latex* as a MathML `<math>` element (a block of its own for a *display* formula), or
-    None when it is not LaTeX this module reads."""
+def explain(latex: str, display: bool = False) -> tuple[str | None, str]:
+    """*latex* as a MathML `<math>` element, or None and what was not understood (as the
+    desktop's formula preview says it; "" when there is no formula at all)."""
     source = latex.strip()
-    if not source or len(source) > MAX_LATEX:
-        return None
+    if not source:
+        return None, ""
+    if len(source) > MAX_LATEX:
+        return None, "Too long"
     try:
         body = _Parser(source).parse(_Style(display=display))
-    except (MathError, RecursionError, IndexError):
-        return None
+    except MathError as exc:
+        return None, str(exc)
+    except (RecursionError, IndexError):
+        return None, "Too deeply nested"
     block = ' display="block"' if display else ""
     # Formulas read left to right even on a right-to-left page.
     return (
         f'<math{block} dir="ltr"><semantics>{body}'
         f'<annotation encoding="application/x-tex">{_esc(source)}</annotation></semantics></math>'
-    )
+    ), ""
 
 
-__all__ = ["MathError", "to_mathml"]
+def to_mathml(latex: str, display: bool = False) -> str | None:
+    """*latex* as a MathML `<math>` element (a block of its own for a *display* formula), or
+    None when it is not LaTeX this module reads."""
+    return explain(latex, display)[0]
+
+
+__all__ = ["MathError", "explain", "to_mathml"]

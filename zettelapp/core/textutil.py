@@ -309,6 +309,15 @@ def _paired_spans(runs: list[_Markers]) -> list[tuple[int, int, bool]]:
 
 # --- inline flashcards ------------------------------------------------------
 
+# A picture kept in the vault: ![caption](asset:name).
+ASSET_IMAGE_RE = re.compile(r"!\[[^\]\n]*\]\(asset:([^)\s]+)\)")
+
+
+def picture_names(text: str) -> list[str]:
+    """The vault pictures *text* shows, each once, in the order they first appear."""
+    return list(dict.fromkeys(ASSET_IMAGE_RE.findall(text)))
+
+
 CLOZE_RE = re.compile(r"\{\{c(\d+)::(.+?)(?:::([^}]*))?\}\}", re.S)
 _Q_RE = re.compile(r"^\s*(?:Q|Question)\s*:\s*(.*)$", re.I)
 _A_RE = re.compile(r"^\s*(?:A|Answer)\s*:\s*(.*)$", re.I)

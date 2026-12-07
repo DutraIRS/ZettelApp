@@ -31,9 +31,9 @@ from urllib.parse import quote
 from zettelapp import APP_NAME, __version__, i18n, settings
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
-from zettelapp.core.security import UnsafeInputError, normalize_source_url
+from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
-from zettelapp.core.textutil import snippet, snippet_around, strip_markdown
+from zettelapp.core.textutil import picture_names, snippet, snippet_around, strip_markdown
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
 
@@ -343,6 +343,8 @@ class Session:
         if same_text and same_url and same_tags:
             return self.read_note(note_id)  # nothing changed: keep the date as it is
         note.title, note.body = title, body
+        if note.image and note.image not in picture_names(body):
+            note.image = ""  # its picture was taken out of the text: no title image
         if url is not None:
             note.url = url
         mirror = settings.get(settings.LINK_MIRROR, "") or ""
@@ -404,12 +406,57 @@ class Session:
         return self.read_note(note_id)
 
     @api
-    def add_image(self, path: str) -> dict:
-        """Copy a picture (already copied out of its content URI by the app) into the vault."""
+    def add_image(self, path: str, note_id: str = "") -> dict:
+        """Copy a picture (already copied out of its content URI by the app) into the vault.
+        The first picture of *note_id* becomes its title image, as on the desktop."""
         from zettelapp.core.render import ASSET_SCHEME
 
         name = self.vault.add_image_file(path)
+        note = self.vault.get_note(note_id) if note_id else None
+        if note is not None and not note.image:
+            note.image = name
+            self.vault.save_note(note)
         return {"name": name, "markdown": f"![]({ASSET_SCHEME}{name})"}
+
+    @api
+    def note_pictures(self, text: str) -> list[dict]:
+        """The vault pictures *text* shows, in order: what a title image can be chosen from."""
+        return [{"name": n, "url": ASSET_BASE + quote(n)} for n in picture_names(text)]
+
+    @api
+    def set_title_image(self, note_id: str, name: str) -> dict:
+        """Show picture *name* at the top of the note ("" for none); it must be in the text."""
+        note = self._note(note_id)
+        if name and name not in picture_names(note.body):
+            raise ValueError(f"{name!r} is not in the note")  # the app offers only its pictures
+        if note.image != name:
+            note.image = name
+            self.vault.save_note(note)
+        return self.read_note(note_id)
+
+    @api
+    def web_link(self, url: str, text: str = "") -> dict:
+        """[text](url) for a web address typed by the user, as the desktop's Insert web link."""
+        safe = normalize_web_url(url)
+        if safe is None:
+            raise UnsafeInputError(_("Only http(s) and mailto links are allowed."))
+        label = " ".join(text.split()).replace("[", "(").replace("]", ")") or safe
+        return {"markdown": f"[{label}]({safe})"}
+
+    @api
+    def formula(self, latex: str, display: bool = False) -> dict:
+        """The formula as it will look (MathML), what was not understood, and its Markdown."""
+        from zettelapp.core.mathml import explain
+
+        latex = latex.strip()
+        if "\n" in latex and not display:
+            latex = " ".join(latex.split())  # an inline formula stays on one line
+        markup, problem = explain(latex, display)
+        return {
+            "html": markup or "",
+            "error": _("Not understood: {problem}").format(problem=problem) if problem else "",
+            "markdown": (f"$${latex}$$" if display else f"${latex}$") if latex else "",
+        }
 
     @api
     def titles(self, prefix: str = "", limit: int = 30, exclude: str = "") -> list[dict]:

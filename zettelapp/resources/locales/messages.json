@@ -456,7 +456,7 @@
  "A flashcard needs a front.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1067"
+   "zettelapp/mobile.py:1114"
   ]
  },
  "A line break starts a new line": {
@@ -870,7 +870,7 @@
  "AI agent": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1987",
+   "zettelapp/mobile.py:2034",
    "zettelapp/ui/history_dialog.py:44"
   ]
  },
@@ -1071,7 +1071,7 @@
  "Another device": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1989",
+   "zettelapp/mobile.py:2036",
    "zettelapp/ui/history_dialog.py:46"
   ]
  },
@@ -2097,7 +2097,7 @@
  "Could not pair: {reason}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1713"
+   "zettelapp/mobile.py:1760"
   ]
  },
  "Could not reach Anki. Make sure Anki is running with the AnkiConnect add-on installed.": {
@@ -2170,7 +2170,7 @@
  "Could not sync with {name}: {reason}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1808"
+   "zettelapp/mobile.py:1855"
   ]
  },
  "Could not talk to the system keyring.": {
@@ -2238,32 +2238,32 @@
  "Created «{title}»": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1970",
+   "zettelapp/mobile.py:2017",
    "zettelapp/ui/activity_page.py:55"
   ]
  },
  "Ctrl+click to list the notes tagged #{tag}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:572"
+   "zettelapp/ui/markdown_editor.py:574"
   ]
  },
  "Ctrl+click to open {link}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:578"
+   "zettelapp/ui/markdown_editor.py:580"
   ]
  },
  "Ctrl+click to open “{title}”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:570"
+   "zettelapp/ui/markdown_editor.py:572"
   ]
  },
  "Ctrl+click to show {name} in your file manager": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:575"
+   "zettelapp/ui/markdown_editor.py:577"
   ]
  },
  "Ctrl+click, Shift+click, Shift+arrows": {
@@ -2493,7 +2493,7 @@
  "Deleted a note for good": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1974",
+   "zettelapp/mobile.py:2021",
    "zettelapp/ui/activity_page.py:59"
   ]
  },
@@ -2783,7 +2783,7 @@
  "Edited «{title}»": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1971",
+   "zettelapp/mobile.py:2018",
    "zettelapp/ui/activity_page.py:56"
   ]
  },
@@ -3054,8 +3054,8 @@
  "Failed: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2160",
-   "zettelapp/mobile.py:2081",
+   "zettelapp/mobile.py:2207",
+   "zettelapp/mobile.py:2128",
    "zettelapp/ui/options/ai.py:278",
    "zettelapp/ui/options/ai.py:300",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:109"
@@ -3738,7 +3738,7 @@
  "Import of {name}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1991",
+   "zettelapp/mobile.py:2038",
    "zettelapp/ui/history_dialog.py:48"
   ]
  },
@@ -4431,7 +4431,7 @@
  "Linked «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1975",
+   "zettelapp/mobile.py:2022",
    "zettelapp/ui/activity_page.py:60"
   ]
  },
@@ -4546,7 +4546,7 @@
  "Made the link «{src}» → «{dst}» a {type} link": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1977",
+   "zettelapp/mobile.py:2024",
    "zettelapp/ui/activity_page.py:62"
   ]
  },
@@ -4848,7 +4848,7 @@
  "Moved to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1966",
+   "zettelapp/mobile.py:2013",
    "zettelapp/ui/history_dialog.py:34",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:771"
   ]
@@ -4856,7 +4856,7 @@
  "Moved «{title}» to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1972",
+   "zettelapp/mobile.py:2019",
    "zettelapp/ui/activity_page.py:57"
   ]
  },
@@ -5127,7 +5127,7 @@
  "No note called “{title}” yet. Ctrl+click to create it.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:567"
+   "zettelapp/ui/markdown_editor.py:569"
   ]
  },
  "No note has this title yet. Create it and open it?": {
@@ -5319,6 +5319,7 @@
  "Not understood: {problem}": {
   "plural": null,
   "where": [
+   "zettelapp/mobile.py:457",
    "zettelapp/ui/dialogs.py:711"
   ]
  },
@@ -5357,14 +5358,14 @@
  "Note created": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1964",
+   "zettelapp/mobile.py:2011",
    "zettelapp/ui/history_dialog.py:32"
   ]
  },
  "Note edited": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1965",
+   "zettelapp/mobile.py:2012",
    "zettelapp/ui/history_dialog.py:33"
   ]
  },
@@ -5389,7 +5390,7 @@
  "Note text": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:297"
+   "zettelapp/ui/markdown_editor.py:299"
   ]
  },
  "Note: {model} is not in the provider's model list.": {
@@ -5636,12 +5637,13 @@
  "Only files on this computer's drives can be linked.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:908"
+   "zettelapp/ui/markdown_editor.py:910"
   ]
  },
  "Only http(s) and mailto links are allowed.": {
   "plural": null,
   "where": [
+   "zettelapp/mobile.py:442",
    "zettelapp/ui/editor.py:741"
   ]
  },
@@ -5890,8 +5892,8 @@
  "Pair with the device again to join its vault.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1732",
-   "zettelapp/mobile.py:1747"
+   "zettelapp/mobile.py:1779",
+   "zettelapp/mobile.py:1794"
   ]
  },
  "Pair with {name}": {
@@ -5936,7 +5938,7 @@
  "Parent → child": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:915",
+   "zettelapp/mobile.py:962",
    "zettelapp/ui/dialogs.py:118",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:343"
   ]
@@ -6343,7 +6345,7 @@
  "Related concept": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:937",
+   "zettelapp/mobile.py:984",
    "zettelapp/ui/dialogs.py:80",
    "zettelapp/ui/dialogs.py:81",
    "zettelapp/ui/dialogs.py:120",
@@ -6454,7 +6456,7 @@
  "Removed the link «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1976",
+   "zettelapp/mobile.py:2023",
    "zettelapp/ui/activity_page.py:61"
   ]
  },
@@ -6593,14 +6595,14 @@
  "Restored from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1967",
+   "zettelapp/mobile.py:2014",
    "zettelapp/ui/history_dialog.py:35"
   ]
  },
  "Restored «{title}» from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1973",
+   "zettelapp/mobile.py:2020",
    "zettelapp/ui/activity_page.py:58"
   ]
  },
@@ -6632,7 +6634,7 @@
  "Reversed the link «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1978",
+   "zettelapp/mobile.py:2025",
    "zettelapp/ui/activity_page.py:63"
   ]
  },
@@ -6828,7 +6830,7 @@
  "Select a note in the graph to start a diffusion from.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:861",
+   "zettelapp/mobile.py:908",
    "zettelapp/ui/graph_page.py:782"
   ]
  },
@@ -7210,7 +7212,7 @@
  "Sources": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1531",
+   "zettelapp/mobile.py:1578",
    "zettelapp/ui/ask_page.py:435",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:248"
   ]
@@ -7286,7 +7288,7 @@
  "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:299"
+   "zettelapp/ui/markdown_editor.py:301"
   ]
  },
  "Stop": {
@@ -7504,7 +7506,7 @@
  "Synonym / alias": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:926",
+   "zettelapp/mobile.py:973",
    "zettelapp/ui/dialogs.py:72",
    "zettelapp/ui/dialogs.py:73",
    "zettelapp/ui/dialogs.py:119",
@@ -7612,7 +7614,7 @@
  "Tags added: {tags}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1184",
+   "zettelapp/mobile.py:1231",
    "zettelapp/ui/history_dialog.py:158"
   ]
  },
@@ -7650,7 +7652,7 @@
  "Tags removed: {tags}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1186",
+   "zettelapp/mobile.py:1233",
    "zettelapp/ui/history_dialog.py:160"
   ]
  },
@@ -7698,7 +7700,7 @@
  "Text unchanged.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1191",
+   "zettelapp/mobile.py:1238",
    "zettelapp/ui/history_dialog.py:166"
   ]
  },
@@ -7730,13 +7732,13 @@
  "That device is not paired.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1793"
+   "zettelapp/mobile.py:1840"
   ]
  },
  "That is not a vault in the synced folder.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1620"
+   "zettelapp/mobile.py:1667"
   ]
  },
  "That is the end of the tour. Happy writing!": {
@@ -7771,7 +7773,7 @@
   "plural": null,
   "where": [
    "zettelapp/core/vault/journal.py:280",
-   "zettelapp/mobile.py:1173"
+   "zettelapp/mobile.py:1220"
   ]
  },
  "The adventure is paused. Resume it any time from Help ▸ {title}.": {
@@ -7833,7 +7835,7 @@
  "The code has nine digits.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1707"
+   "zettelapp/mobile.py:1754"
   ]
  },
  "The computer running Ollama on your network, e.g. http://192.168.1.20:11434/v1. Ollama must listen on the network there (OLLAMA_HOST=0.0.0.0).": {
@@ -7953,7 +7955,7 @@
  "The image on the clipboard could not be read. Copy it again, then paste.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/markdown_editor.py:887"
+   "zettelapp/ui/markdown_editor.py:889"
   ]
  },
  "The influence moves one link further at each step, then starts again.": {
@@ -8217,7 +8219,7 @@
  "The source link, picture or mind map changed too.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1188",
+   "zettelapp/mobile.py:1235",
    "zettelapp/ui/history_dialog.py:162"
   ]
  },
@@ -8313,7 +8315,7 @@
  "There are no flashcards to send.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1825"
+   "zettelapp/mobile.py:1872"
   ]
  },
  "There are no questions to ask from these notes yet.": {
@@ -8331,7 +8333,7 @@
  "There is no answer to save yet.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1525"
+   "zettelapp/mobile.py:1572"
   ]
  },
  "These notes will be sent to {provider} with your question. Untick any to leave out.": {
@@ -8369,8 +8371,8 @@
  "This card comes from the note text (Q:/A: or {{c1::…}}). Edit it there.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1085",
-   "zettelapp/mobile.py:1072",
+   "zettelapp/mobile.py:1132",
+   "zettelapp/mobile.py:1119",
    "zettelapp/ui/editor.py:968"
   ]
  },
@@ -8439,7 +8441,7 @@
  "This note has no mind map. Add ideas first.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:496",
+   "zettelapp/mobile.py:543",
    "zettelapp/ui/editor.py:832"
   ]
  },
@@ -8534,7 +8536,7 @@
  "Title: {old} → {new}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1182",
+   "zettelapp/mobile.py:1229",
    "zettelapp/ui/history_dialog.py:156"
   ]
  },
@@ -8641,7 +8643,7 @@
  "Turn on Wi-Fi sync first.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1784"
+   "zettelapp/mobile.py:1831"
   ]
  },
  "Two habits make it work. Both notes link here, so you find them under **Backlinks** in the panel on the right: click one to open it.": {
@@ -8758,8 +8760,8 @@
   "plural": null,
   "where": [
    "zettelapp/core/llm.py:181",
-   "zettelapp/mobile.py:1365",
-   "zettelapp/mobile.py:1426"
+   "zettelapp/mobile.py:1412",
+   "zettelapp/mobile.py:1473"
   ]
  },
  "Unknown author": {
@@ -8804,15 +8806,15 @@
   "plural": null,
   "where": [
    "zettelapp/core/vault/notes.py:365",
-   "zettelapp/mobile.py:424",
-   "zettelapp/mobile.py:436",
-   "zettelapp/mobile.py:534",
-   "zettelapp/mobile.py:676",
-   "zettelapp/mobile.py:1242",
-   "zettelapp/mobile.py:1245",
-   "zettelapp/mobile.py:1479",
-   "zettelapp/mobile.py:1290",
-   "zettelapp/mobile.py:1528",
+   "zettelapp/mobile.py:471",
+   "zettelapp/mobile.py:483",
+   "zettelapp/mobile.py:581",
+   "zettelapp/mobile.py:723",
+   "zettelapp/mobile.py:1289",
+   "zettelapp/mobile.py:1292",
+   "zettelapp/mobile.py:1526",
+   "zettelapp/mobile.py:1337",
+   "zettelapp/mobile.py:1575",
    "zettelapp/ui/activity_page.py:106",
    "zettelapp/ui/activity_page.py:109",
    "zettelapp/ui/activity_page.py:187",
@@ -8845,7 +8847,7 @@
  "Use an http(s), mailto or zotero:// item link as the source link.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:360",
+   "zettelapp/mobile.py:362",
    "zettelapp/mobile.py:338",
    "zettelapp/ui/editor.py:910"
   ]
@@ -9056,7 +9058,7 @@
  "Wi-Fi sync needs Python 3.13 or newer on this machine.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1657",
+   "zettelapp/mobile.py:1704",
    "zettelapp/ui/options/sync.py:39",
    "zettelapp/ui/wifi_sync.py:134",
    "zettelapp/ui/wifi_sync.py:356"
@@ -9172,7 +9174,7 @@
  "You": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1985",
+   "zettelapp/mobile.py:2032",
    "zettelapp/ui/activity_page.py:67",
    "zettelapp/ui/history_dialog.py:42"
   ]
@@ -9771,7 +9773,7 @@
  "{title} (copy)": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:372",
+   "zettelapp/mobile.py:374",
    "zettelapp/ui/main_window.py:921"
   ]
  },

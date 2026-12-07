@@ -255,6 +255,47 @@ def test_pictures_are_served_from_the_vault_assets_address(s: Session, tmp_path)
     assert mobile.ASSET_BASE + added["name"] in s.render(note["id"])["html"]
 
 
+def test_the_title_image_is_one_of_the_note_pictures(s: Session, tmp_path) -> None:
+    from tests.conftest import tiny_png
+
+    (tmp_path / "a.png").write_bytes(tiny_png())
+    (tmp_path / "b.png").write_bytes(tiny_png((200, 10, 10)))
+    note = s.create_note("Pics")
+    first = s.add_image(str(tmp_path / "a.png"), note["id"])
+    second = s.add_image(str(tmp_path / "b.png"), note["id"])
+    assert s.read_note(note["id"])["image"] == first["name"]  # the first one, as on the desktop
+    body = f"{first['markdown']}\n{second['markdown']}\n{first['markdown']}"
+    s.save_note(note["id"], "Pics", body)
+    pictures = s.note_pictures(body)
+    assert [p["name"] for p in pictures] == [first["name"], second["name"]]
+    assert pictures[1]["url"] == mobile.ASSET_BASE + second["name"]
+    assert s.set_title_image(note["id"], second["name"])["image"] == second["name"]
+    assert s.set_title_image(note["id"], "")["image"] == ""
+    with pytest.raises(ValueError):
+        s.set_title_image(note["id"], "elsewhere.png")
+    s.set_title_image(note["id"], first["name"])
+    kept = s.save_note(note["id"], "Pics", second["markdown"])  # its picture taken out
+    assert kept["image"] == ""
+
+
+def test_web_links_and_formulas_are_written_as_on_the_desktop(s: Session) -> None:
+    assert s.web_link("example.org/page", "An [example]")["markdown"] == (
+        "[An (example)](https://example.org/page)"
+    )
+    assert (
+        s.web_link("me@example.org")["markdown"] == "[mailto:me@example.org](mailto:me@example.org)"
+    )
+    with pytest.raises(UnsafeInputError):
+        s.web_link("javascript:alert(1)")
+    inline = s.formula("x^2\n+ 1")
+    assert inline["markdown"] == "$x^2 + 1$" and "<msup>" in inline["html"] and not inline["error"]
+    block = s.formula(r"\frac{a}{b}", display=True)
+    assert block["markdown"] == r"$$\frac{a}{b}$$" and 'display="block"' in block["html"]
+    broken = s.formula(r"\frac{a")
+    assert broken["html"] == "" and broken["error"].startswith("Not understood:")
+    assert s.formula("  ") == {"html": "", "error": "", "markdown": ""}
+
+
 def test_review_uses_the_desktop_schedule_with_four_grades(s: Session) -> None:
     note = s.create_note("Cards", "Q: Capital of France?\nA: Paris")
     home = s.review_home()
