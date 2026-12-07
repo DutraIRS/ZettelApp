@@ -1591,5 +1591,11 @@
  "not in reach": "接続できません",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "ペアになったデバイスは、接続できるときに自動で同期します。今すぐ同期するにはデバイスを選んでください。",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name} とペアになりましたが、別の保管庫を持っています。同期するには、そのデバイスでこのコンピューターの保管庫に参加してください。",
- "That device is not in reach.": "そのデバイスには接続できません。"
+ "That device is not in reach.": "そのデバイスには接続できません。",
+ "Could not pair: {reason}": "ペアにできませんでした: {reason}",
+ "Could not sync with {name}: {reason}": "{name} と同期できませんでした: {reason}",
+ "Pair with the device again to join its vault.": "保管庫に参加するには、もう一度デバイスとペアにしてください。",
+ "That device is not paired.": "そのデバイスはペアになっていません。",
+ "The code has nine digits.": "コードは 9 桁です。",
+ "Turn on Wi-Fi sync first.": "先に Wi-Fi 同期をオンにしてください。"
 }

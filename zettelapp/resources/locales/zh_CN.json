@@ -1591,5 +1591,11 @@
  "not in reach": "不在范围内",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "已配对的设备在范围内时会自动同步；选择一台可立即同步。",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "已与 {name} 配对，但它保存着另一个库。要同步，请在它上面加入此电脑的库。",
- "That device is not in reach.": "该设备不在范围内。"
+ "That device is not in reach.": "该设备不在范围内。",
+ "Could not pair: {reason}": "无法配对：{reason}",
+ "Could not sync with {name}: {reason}": "无法与 {name} 同步：{reason}",
+ "Pair with the device again to join its vault.": "再次与该设备配对以加入它的库。",
+ "That device is not paired.": "该设备尚未配对。",
+ "The code has nine digits.": "代码为九位数字。",
+ "Turn on Wi-Fi sync first.": "请先开启 Wi-Fi 同步。"
 }

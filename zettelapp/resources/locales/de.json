@@ -1643,5 +1643,11 @@
  "not in reach": "nicht in Reichweite",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "Gekoppelte Geräte synchronisieren von selbst, wenn sie in Reichweite sind; wählen Sie eines, um jetzt zu synchronisieren.",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Mit {name} gekoppelt, das einen anderen Tresor hat. Treten Sie dort dem Tresor dieses Computers bei, um zu synchronisieren.",
- "That device is not in reach.": "Dieses Gerät ist nicht in Reichweite."
+ "That device is not in reach.": "Dieses Gerät ist nicht in Reichweite.",
+ "Could not pair: {reason}": "Koppeln fehlgeschlagen: {reason}",
+ "Could not sync with {name}: {reason}": "Synchronisieren mit {name} fehlgeschlagen: {reason}",
+ "Pair with the device again to join its vault.": "Koppeln Sie erneut mit dem Gerät, um seinem Tresor beizutreten.",
+ "That device is not paired.": "Dieses Gerät ist nicht gekoppelt.",
+ "The code has nine digits.": "Der Code hat neun Ziffern.",
+ "Turn on Wi-Fi sync first.": "Schalten Sie zuerst die WLAN-Synchronisierung ein."
 }

@@ -1591,5 +1591,11 @@
  "not in reach": "범위 밖",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "페어링된 기기는 범위 안에 있으면 알아서 동기화돼요. 지금 동기화하려면 기기를 하나 고르세요.",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "{name}와(과) 페어링했지만, 그 기기는 다른 볼트를 갖고 있어요. 동기화하려면 그 기기에서 이 컴퓨터의 볼트에 합류하세요.",
- "That device is not in reach.": "그 기기는 범위 안에 없어요."
+ "That device is not in reach.": "그 기기는 범위 안에 없어요.",
+ "Could not pair: {reason}": "페어링하지 못했어요: {reason}",
+ "Could not sync with {name}: {reason}": "{name}와(과) 동기화하지 못했어요: {reason}",
+ "Pair with the device again to join its vault.": "볼트에 합류하려면 기기와 다시 페어링하세요.",
+ "That device is not paired.": "그 기기는 페어링되지 않았어요.",
+ "The code has nine digits.": "코드는 아홉 자리예요.",
+ "Turn on Wi-Fi sync first.": "먼저 Wi-Fi 동기화를 켜세요."
 }

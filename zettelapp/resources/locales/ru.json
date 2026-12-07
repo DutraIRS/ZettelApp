@@ -1695,5 +1695,11 @@
  "not in reach": "вне зоны действия",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "Связанные устройства синхронизируются сами, когда они в зоне действия; выберите одно, чтобы синхронизировать сейчас.",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Связано с {name}, где другое хранилище. Чтобы синхронизироваться, присоединитесь там к хранилищу этого компьютера.",
- "That device is not in reach.": "Это устройство не в зоне действия."
+ "That device is not in reach.": "Это устройство не в зоне действия.",
+ "Could not pair: {reason}": "Не удалось связать: {reason}",
+ "Could not sync with {name}: {reason}": "Не удалось синхронизироваться с {name}: {reason}",
+ "Pair with the device again to join its vault.": "Свяжите устройство заново, чтобы присоединиться к его хранилищу.",
+ "That device is not paired.": "Это устройство не связано.",
+ "The code has nine digits.": "Код состоит из девяти цифр.",
+ "Turn on Wi-Fi sync first.": "Сначала включите синхронизацию по Wi-Fi."
 }

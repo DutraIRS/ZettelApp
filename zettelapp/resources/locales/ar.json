@@ -1851,5 +1851,11 @@
  "not in reach": "خارج النطاق",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "تتزامن الأجهزة المقترنة تلقائيًا عندما تكون في النطاق؛ اختر واحدًا للمزامنة الآن.",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "تم الإقران مع {name}، وهو يحتفظ بمستودع آخر. للمزامنة، انضم عليه إلى مستودع هذا الحاسوب.",
- "That device is not in reach.": "ذلك الجهاز ليس في النطاق."
+ "That device is not in reach.": "ذلك الجهاز ليس في النطاق.",
+ "Could not pair: {reason}": "تعذّر الإقران: {reason}",
+ "Could not sync with {name}: {reason}": "تعذّرت المزامنة مع {name}: {reason}",
+ "Pair with the device again to join its vault.": "اقرنه بالجهاز مجددًا للانضمام إلى مستودعه.",
+ "That device is not paired.": "ذلك الجهاز غير مقترن.",
+ "The code has nine digits.": "يتكون الرمز من تسعة أرقام.",
+ "Turn on Wi-Fi sync first.": "فعّل مزامنة Wi-Fi أولًا."
 }

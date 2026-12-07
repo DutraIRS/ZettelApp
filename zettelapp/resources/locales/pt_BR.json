@@ -1643,5 +1643,11 @@
  "not in reach": "fora de alcance",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "Os dispositivos emparelhados sincronizam sozinhos quando estão ao alcance; escolha um para sincronizar agora.",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Emparelhado com {name}, que tem outro cofre. Para sincronizar, entre nele no cofre deste computador.",
- "That device is not in reach.": "Esse dispositivo não está ao alcance."
+ "That device is not in reach.": "Esse dispositivo não está ao alcance.",
+ "Could not pair: {reason}": "Não foi possível emparelhar: {reason}",
+ "Could not sync with {name}: {reason}": "Não foi possível sincronizar com {name}: {reason}",
+ "Pair with the device again to join its vault.": "Emparelhe com o dispositivo de novo para entrar no cofre dele.",
+ "That device is not paired.": "Esse dispositivo não está emparelhado.",
+ "The code has nine digits.": "O código tem nove dígitos.",
+ "Turn on Wi-Fi sync first.": "Ative a sincronização por Wi-Fi primeiro."
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -721,3 +722,92 @@ def test_a_phone_joins_the_desktop_s_vault_through_staged_logs(s: Session, tmp_p
     s.create_note("Back on the phone", "")
     assert s.sync_round(str(staging))["exported"] == 1 and own_log.is_file()
     desktop.close()
+
+
+def _psk() -> bool:
+    from zettelapp.core.wifi_sync import PSK_AVAILABLE
+
+    return PSK_AVAILABLE
+
+
+needs_psk = pytest.mark.skipif(not _psk(), reason="TLS-PSK needs Python 3.13+")
+
+
+@needs_psk
+def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
+    """A phone with a vault of its own pairs with a computer over Wi-Fi (on loopback here),
+    is offered its vault, joins it keeping its own note, and syncs again from the list."""
+    from zettelapp.core.sync import sync_folder
+    from zettelapp.core.wifi_sync import (
+        PAIRING_IDENTITY,
+        SyncServer,
+        forget_peer,
+        pairing_key,
+        peer_key,
+    )
+
+    desk = Vault.open(tmp_path / "desk")
+    desk.create_note("Desk note", "written on the computer")
+    sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
+    s.create_note("Phone note", "written on the phone")
+    code, keys, heard = "123456789", {}, []
+
+    def key_for(identity: str):
+        return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
+
+    def paired(peer: str, name: str, vault_id: str, host: str, served: int) -> None:
+        heard.append((name, vault_id, host, served))
+        keys[peer] = peer_key(code, "deskdev1", peer)
+
+    server = SyncServer(desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Desk")
+    port = server.start()
+    try:
+        phone_port = s.wifi_start("Phone")["port"]
+        assert s.wifi_pair("127.0.0.1", port, "123 456 789") == {
+            "device": "deskdev1",
+            "name": "Desk",
+            "other_vault": True,
+        }
+        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port)]
+        assert s.wifi_offer("deskdev1", "127.0.0.1", port) == {"notes": 1, "own_notes": 1}
+        joined = s.wifi_join("deskdev1", "127.0.0.1", port)
+        assert s.vault.vault_id == desk.vault_id and joined["imported"] == 1
+        assert {n.title for n in s.vault.all_notes()} == {"Desk note", "Phone note"}
+        sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")  # the desk merges
+        assert {n.title for n in desk.all_notes()} == {"Desk note", "Phone note"}
+        assert s.wifi_round("deskdev1", "127.0.0.1", port)["name"] == "Desk"  # tapped in the list
+        peer = s.wifi_status()["peers"][0]
+        assert (peer["name"], peer["address"], peer["port"]) == ("Desk", "127.0.0.1", port)
+    finally:
+        s.wifi_stop()
+        server.stop()
+        desk.close()
+        forget_peer("deskdev1")
+
+
+@needs_psk
+def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
+    from zettelapp.core.wifi_sync import WifiSyncError, forget_peer, pair_with
+
+    port = s.wifi_start("Phone")["port"]
+    try:
+        code = s.wifi_pairing(True)["code"]
+        assert len(code) == 9 and s.wifi_status()["code"] == code
+        pair_with("127.0.0.1", port, code, "deskdev1", "Desk", "abc123", serves_on=4567)
+        for _ in range(100):  # the server records the pairing just after it answers
+            status = s.wifi_status()
+            if status["paired"]:
+                break
+            time.sleep(0.02)
+        assert status["paired"] == [{"device": "deskdev1", "name": "Desk", "other_vault": True}]
+        peer = status["peers"][0]  # known by name, and where it serves
+        assert (peer["name"], peer["address"], peer["port"]) == ("Desk", "127.0.0.1", 4567)
+        assert s.wifi_status()["paired"] == []  # told once
+        s.wifi_pairing(False)
+        with pytest.raises(WifiSyncError):
+            pair_with("127.0.0.1", port, code, "otherdev")  # the code is no longer answered
+        with pytest.raises(UnsafeInputError):
+            s.wifi_pair("127.0.0.1", port, "12345")
+    finally:
+        s.wifi_stop()
+        forget_peer("deskdev1")

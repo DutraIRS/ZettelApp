@@ -1643,5 +1643,11 @@
  "not in reach": "non raggiungibile",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "I dispositivi abbinati si sincronizzano da soli quando sono raggiungibili; scegline uno per sincronizzare ora.",
  "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Abbinato con {name}, che ha un altro vault. Per sincronizzare, unisciti lì al vault di questo computer.",
- "That device is not in reach.": "Quel dispositivo non è raggiungibile."
+ "That device is not in reach.": "Quel dispositivo non è raggiungibile.",
+ "Could not pair: {reason}": "Impossibile abbinare: {reason}",
+ "Could not sync with {name}: {reason}": "Impossibile sincronizzare con {name}: {reason}",
+ "Pair with the device again to join its vault.": "Abbina di nuovo il dispositivo per unirti al suo vault.",
+ "That device is not paired.": "Quel dispositivo non è abbinato.",
+ "The code has nine digits.": "Il codice ha nove cifre.",
+ "Turn on Wi-Fi sync first.": "Attiva prima la sincronizzazione via Wi-Fi."
 }

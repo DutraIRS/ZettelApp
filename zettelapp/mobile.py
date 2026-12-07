@@ -78,6 +78,7 @@ class Session:
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
         self._asks: dict[str, _Ask] = {}
+        self._wifi: _Wifi | None = None
 
     # --- the vault ----------------------------------------------------------
 
@@ -113,6 +114,7 @@ class Session:
         raise VaultError(_("Could not open vault") + " (" + "; ".join(errors) + ")")
 
     def close(self) -> None:
+        self.wifi_stop()
         if self._vault is not None:
             self._vault.close()
             self._vault = None
@@ -1471,6 +1473,175 @@ class Session:
             "assets": str(self.vault.assets_dir),
         }
 
+    # --- sync over Wi-Fi ------------------------------------------------------
+    # The app finds the devices with Android's own service discovery (NsdManager) and
+    # announces this one; the core serves the logs, pairs and exchanges (core.wifi_sync) and
+    # merges through the synced folder's merge, as the desktop does. A phone that keeps
+    # another vault than the device it pairs with can join that vault (core.sync_join).
+
+    @api
+    def wifi_start(self, name: str) -> dict:
+        """Serve this vault's logs to paired devices; what the app announces."""
+        from zettelapp.core.wifi_sync import PSK_AVAILABLE, vault_ref
+
+        self.wifi_stop()
+        if not PSK_AVAILABLE:
+            raise VaultError(_("Wi-Fi sync needs Python 3.13 or newer on this machine."))
+        self._wifi = _Wifi(self.vault, name)
+        return {
+            "port": self._wifi.server.port,
+            "device": self._wifi.device,
+            "ref": vault_ref(self.vault.vault_id),
+        }
+
+    @api
+    def wifi_stop(self) -> dict:
+        if self._wifi is not None:
+            self._wifi.server.stop()
+            self._wifi = None
+        return {}
+
+    @api
+    def wifi_status(self) -> dict:
+        """The paired devices, the code on screen, and the pairings made from this side
+        since the last call (a device typed this phone's code)."""
+        from zettelapp.core.wifi_sync import paired_peers
+
+        peers = [
+            {"device": device, "name": peer.name, "address": peer.address, "port": peer.port}
+            for device, peer in paired_peers().items()
+        ]
+        wifi = self._wifi
+        return {
+            "running": wifi is not None,
+            "peers": sorted(peers, key=lambda p: (p["name"].lower(), p["device"])),
+            "code": wifi.code if wifi and wifi.code else "",
+            "paired": wifi.drain() if wifi else [],
+        }
+
+    @api
+    def wifi_pairing(self, on: bool) -> dict:
+        """Show a pairing code (a new one each time), or stop answering it."""
+        from zettelapp.core.wifi_sync import new_pairing_code
+
+        wifi = self._running_wifi()
+        wifi.code = new_pairing_code() if on else None
+        return {"code": wifi.code or ""}
+
+    @api
+    def wifi_pair(self, host: str, port: int, code: str) -> dict:
+        """Pair with the device at *host*:*port* through the code it shows."""
+        from zettelapp.core.wifi_sync import WifiSyncError, pair_with, remember_peer
+
+        wifi = self._running_wifi()
+        code = "".join(ch for ch in code if ch.isdigit())
+        if len(code) != 9:
+            raise UnsafeInputError(_("The code has nine digits."))
+        try:
+            done = pair_with(
+                host, int(port), code, wifi.device, wifi.name, self.vault.vault_id, wifi.port
+            )
+        except WifiSyncError as error:
+            raise VaultError(_("Could not pair: {reason}").format(reason=error)) from error
+        remember_peer(
+            done.peer, bytes.fromhex(done.key_hex), name=done.name, address=host, port=int(port)
+        )
+        wifi.vaults[done.peer] = done.vault_id
+        return {
+            "device": done.peer,
+            "name": done.name,
+            "other_vault": bool(done.vault_id) and done.vault_id != self.vault.vault_id,
+        }
+
+    @api
+    def wifi_offer(self, device: str, host: str, port: int) -> dict:
+        """The paired device keeps another vault: bring its logs here and count what
+        joining it would mean (its notes, and this phone's own)."""
+        from zettelapp.core.sync_join import folder_vaults, own_notes
+
+        vault_id = self._running_wifi().vaults.get(device, "")
+        if not vault_id:
+            raise VaultError(_("Pair with the device again to join its vault."))
+        self._exchange(device, host, port, vault_id)
+        notes = folder_vaults(self.vault.folder).get(vault_id, {}).get("notes", 0)
+        return {"notes": notes, "own_notes": own_notes(self.vault)}
+
+    @api
+    def wifi_join(self, device: str, host: str, port: int, replace: bool = False) -> dict:
+        """Become a device of the paired device's vault (merging this phone's notes into
+        it, or replacing them after a backup), then sync with it."""
+        from zettelapp.core.sync_join import join_vault
+        from zettelapp.paths import backups_dir
+
+        wifi = self._running_wifi()
+        vault_id = wifi.vaults.get(device, "")
+        if not vault_id:
+            raise VaultError(_("Pair with the device again to join its vault."))
+        self.vault.end_editing_session()
+        backup = ""
+        if replace:
+            backup = str(self.vault.backup(backups_dir() / "before-joining", keep=5))
+        joined = join_vault(self.vault, vault_id, self.vault.folder, replace)
+        wifi.vaults.pop(device, None)
+        self._layouts.clear()
+        started = self.wifi_start(wifi.name)  # the vault has a new id: serve and announce that
+        return {**joined, "backup": backup, **self.wifi_round(device, host, port), **started}
+
+    @api
+    def wifi_round(self, device: str, host: str, port: int) -> dict:
+        """One round with a paired device: the entries each side lacks travel, then the
+        merge runs here."""
+        from zettelapp.core.sync import sync_folder
+
+        self.vault.end_editing_session()
+        wifi = self._running_wifi()
+        merge = {"device": wifi.device, "state": "sync-wifi"}
+        before = sync_folder(self.vault, self.vault.folder, **merge)  # this phone's edits go too
+        found = self._exchange(device, host, port, self.vault.vault_id)
+        after = sync_folder(self.vault, self.vault.folder, **merge)
+        counts = {key: before[key] + after[key] for key in ("exported", "imported", "conflicts")}
+        return {**after, **counts, "name": found["name"]}
+
+    @api
+    def wifi_forget(self, device: str) -> dict:
+        from zettelapp.core.wifi_sync import forget_peer
+
+        forget_peer(device)
+        if self._wifi is not None:
+            self._wifi.refresh()
+        return {}
+
+    def _running_wifi(self) -> _Wifi:
+        if self._wifi is None:
+            raise VaultError(_("Turn on Wi-Fi sync first."))
+        return self._wifi
+
+    def _exchange(self, device: str, host: str, port: int, vault_id: str) -> dict:
+        from zettelapp.core.wifi_sync import WifiSyncError, paired_peers, remember_peer, round_with
+
+        wifi = self._running_wifi()
+        peer = paired_peers().get(device)
+        if peer is None:
+            raise VaultError(_("That device is not paired."))
+        try:
+            found = round_with(
+                host,
+                int(port),
+                self.vault.folder,
+                vault_id,
+                wifi.device,
+                device,
+                peer.key,
+                name=wifi.name,
+            )
+        except WifiSyncError as error:
+            name = peer.name or device[:8]
+            raise VaultError(
+                _("Could not sync with {name}: {reason}").format(name=name, reason=error)
+            ) from error
+        remember_peer(device, name=found["name"], address=host, port=int(port))
+        return found
+
     @api
     def send_to_ankidroid(self) -> dict:
         """Every flashcard sent to AnkiDroid on this phone, into the deck the desktop sends to:
@@ -1693,6 +1864,65 @@ class _Ask:
             self.state = "failed"
         finally:
             chunks.close()  # lets go of the connection, a stopped answer's too
+
+
+class _Wifi:
+    """Wi-Fi sync while it is on: the server, this device's identity, the code on screen,
+    the vault each newly paired device keeps (to offer joining it), and the pairings the
+    server made since the app last asked. The server thread only reads the peers'
+    snapshot and appends to *paired*, under the lock."""
+
+    def __init__(self, vault: Vault, name: str) -> None:
+        from zettelapp.core.sync import _device_id
+        from zettelapp.core.wifi_sync import SyncServer
+
+        self.name = name[:60]
+        self.device = _device_id(vault)
+        self.vault_id = vault.vault_id
+        self.code: str | None = None
+        self.vaults: dict[str, str] = {}
+        self._paired: list[dict] = []
+        self._lock = threading.Lock()
+        self.refresh()
+        self.server = SyncServer(
+            vault.folder, self.vault_id, self.device, self._key_for, self._paired_here, self.name
+        )
+        self.port = self.server.start()
+
+    def refresh(self) -> None:
+        from zettelapp.core.wifi_sync import paired_peers
+
+        self._peers = paired_peers()
+
+    def _key_for(self, identity: str) -> bytes | None:
+        from zettelapp.core.wifi_sync import PAIRING_IDENTITY, pairing_key
+
+        if identity == PAIRING_IDENTITY:
+            return pairing_key(self.code) if self.code else None
+        peer = self._peers.get(identity)
+        return peer.key if peer else None
+
+    def _paired_here(
+        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0
+    ) -> None:
+        """The server thread: a device typed this phone's code (and said where it serves)."""
+        from zettelapp.core.wifi_sync import peer_key, remember_peer
+
+        code = self.code
+        if code is None:
+            return
+        remember_peer(peer, peer_key(code, self.device, peer), name=name, address=host, port=port)
+        self.refresh()
+        with self._lock:
+            if vault_id:
+                self.vaults[peer] = vault_id
+            other = bool(vault_id) and vault_id != self.vault_id
+            self._paired.append({"device": peer, "name": name, "other_vault": other})
+
+    def drain(self) -> list[dict]:
+        with self._lock:
+            done, self._paired = self._paired, []
+        return done
 
 
 def call(method: str, args: str = "") -> str:
