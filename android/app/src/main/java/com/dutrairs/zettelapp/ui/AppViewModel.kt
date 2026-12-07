@@ -5,6 +5,7 @@ import android.net.Uri
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.dutrairs.zettelapp.core.trn
+import com.dutrairs.zettelapp.ui.theme.THEME_COLOURS
 import com.dutrairs.zettelapp.core.Imported
 import com.dutrairs.zettelapp.core.Exported
 import com.dutrairs.zettelapp.core.ExportRequest
@@ -128,6 +129,7 @@ sealed interface Route {
 /** Settings keys shared with the desktop (zettelapp/settings.py) and the Android-only ones. */
 object Keys {
     const val THEME = "ui/theme"
+    const val COLOUR = "ui/colour/" // + a name from THEME_COLOURS: "#rrggbb", or "" for the theme's
     const val LANGUAGE = "ui/language"
     const val SORT = "notes/sort"
     const val LINE_BREAKS = "preview/lineBreaks"
@@ -188,6 +190,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     // Preferences the interface reads; stored by the core with the desktop's keys.
     var themeMode by mutableStateOf("system")
     var wallpaperColors by mutableStateOf(true)
+    /** The colours chosen over the theme, by name (THEME_COLOURS): "#rrggbb", none for the theme's. */
+    var themeColours by mutableStateOf<Map<String, String>>(emptyMap())
     var readingTextSize by mutableStateOf(17)
     var openInEditing by mutableStateOf(false)
     var askButton by mutableStateOf(false)
@@ -274,10 +278,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 "keys" to listOf(
                     Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH,
                     Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.WIFI,
-                ),
+                ) + THEME_COLOURS.map { Keys.COLOUR + it },
             )
             themeMode = prefs[Keys.THEME].asStringOr("system")
             wallpaperColors = prefs[Keys.WALLPAPER].asBoolOr(true)
+            themeColours = THEME_COLOURS.associateWith { prefs[Keys.COLOUR + it].asStringOr("") }.filterValues { it.isNotBlank() }
             readingTextSize = prefs[Keys.TEXT_SIZE].asStringOr("17").toIntOrNull() ?: 17
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
             askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
@@ -318,6 +323,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun putSetting(key: String, value: Any) = launchCore {
         Core.call<Ok>("put_setting", "key" to key, "value" to value)
+    }
+
+    /** Choose colour [name] over the theme ("" goes back to the theme's), and keep it. */
+    fun setThemeColour(name: String, hex: String) {
+        themeColours = if (hex.isBlank()) themeColours - name else themeColours + (name to hex)
+        putSetting(Keys.COLOUR + name, hex)
     }
 
     /** Change the graph view's options, and keep them. */

@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import com.dutrairs.zettelapp.ui.theme.LocalZettelColors
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -70,8 +71,9 @@ fun ReadingView(
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val onLinkState = rememberUpdatedState(onLink)
-    val page = remember(header, html, colors, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing) {
-        val spacing = Spacing(lineSpacing, paragraphSpacing)
+    val zettel = LocalZettelColors.current
+    val page = remember(header, html, colors, zettel, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing) {
+        val spacing = PageStyle(lineSpacing, paragraphSpacing, zettel.link, zettel.highlight)
         page(header, html, colors, textSize, with(density) { bottomPadding.toPx() / density.density }, justify, spacing)
     }
     // A WebView's first page can take a moment (Chromium starting): fade it in once drawn.
@@ -187,8 +189,11 @@ private fun Color.css(): String {
 private fun esc(text: String): String =
     text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
-/** The reading view's line height and the space under a paragraph, in percent of the text size. */
-private data class Spacing(val line: Int, val paragraph: Int)
+/**
+ * The reading view's line height and the space under a paragraph (percent of the text size),
+ * and the colours of links and of selected text.
+ */
+private data class PageStyle(val line: Int, val paragraph: Int, val link: Color, val highlight: Color)
 
 private fun page(
     header: ReadingHeader?,
@@ -197,7 +202,7 @@ private fun page(
     textSize: Int,
     bottomPx: Float,
     justify: Boolean,
-    spacing: Spacing,
+    spacing: PageStyle,
 ): String {
     val head = buildString {
         if (header != null) {
@@ -230,10 +235,11 @@ a.tag { font-size: 0.8em; padding: 3px 10px; border-radius: 8px; text-decoration
 .when { font-size: 0.8em; color: ${c.onSurfaceVariant.css()}; }
 a.source { display: block; font-size: 0.85em; margin: -6px 0 14px; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; }
-a { color: ${c.primary.css()}; text-decoration: none; }
-a[href^="zettel:"] { border-bottom: 1px solid ${c.primary.copy(alpha = 0.35f).css()}; }
+a { color: ${spacing.link.css()}; text-decoration: none; }
+a[href^="zettel:"] { border-bottom: 1px solid ${spacing.link.copy(alpha = 0.35f).css()}; }
+::selection { background: ${spacing.highlight.copy(alpha = 0.4f).css()}; }
 a[href^="zettel-new:"] { color: ${c.tertiary.css()}; border-bottom: 1px dashed ${c.tertiary.css()}; }
-a[href^="zettel-task:"] { color: ${c.primary.css()}; font-size: 1.25em; line-height: 1; border: 0; padding: 0 2px; }
+a[href^="zettel-task:"] { color: ${spacing.link.css()}; font-size: 1.25em; line-height: 1; border: 0; padding: 0 2px; }
 h1, h2, h3, h4 { line-height: 1.3; font-weight: 500; margin: 1.3em 0 0.4em; }
 h1 { font-size: 1.45em; } h2 { font-size: 1.25em; } h3 { font-size: 1.1em; }
 p, ul, ol, blockquote, pre, table { margin: 0 0 ${spacing.paragraph / 100.0}em; }

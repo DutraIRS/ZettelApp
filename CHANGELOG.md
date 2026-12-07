@@ -49,6 +49,9 @@ All notable changes to ZettelApp are documented here. The format follows
   semantic and tag matches count for. Both are the desktop's settings.
 - **Android: line and paragraph spacing**: *Settings ▸ Reading* sets the reading view's line
   spacing and the space between paragraphs, as the desktop's General page does.
+- **Android: custom colours**: *Settings ▸ Appearance* chooses the primary, secondary (links),
+  highlight (selected text) and text colours over any theme, from a palette or as #RRGGBB, as
+  on the desktop.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 

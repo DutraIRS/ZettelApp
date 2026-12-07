@@ -2,6 +2,8 @@ package com.dutrairs.zettelapp.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -9,9 +11,12 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 /** The desktop's theme names (settings key ui/theme): system, light, dark, black, contrast. */
@@ -162,6 +167,10 @@ data class ZettelColors(
     val isContrast: Boolean,
     /** Tag and cluster colours, the desktop's palette (light or dark variant). */
     val groups: List<Color>,
+    /** Links, in notes and in the app: the chosen secondary colour, else the primary. */
+    val link: Color = Color(0xFF1B5FD9),
+    /** Selected text: the chosen highlight colour, else the primary. */
+    val highlight: Color = Color(0xFF1B5FD9),
 )
 
 private val GroupsLight = listOf(
@@ -173,8 +182,42 @@ private val GroupsDark = listOf(
 
 val LocalZettelColors = staticCompositionLocalOf { ZettelColors(false, false, GroupsLight) }
 
+/** The colours a user may choose over any theme, as the desktop names them (settings ui/colour/…). */
+val THEME_COLOURS = listOf("primary", "secondary", "highlight", "text")
+
+/** Black or white, whichever reads better on [color]. */
+private fun readableOn(color: Color): Color = if (color.luminance() > 0.5f) Color.Black else Color.White
+
+/** [color] at [share] over [background], as one opaque colour. */
+private fun mix(color: Color, background: Color, share: Float): Color = lerp(background, color, share).copy(alpha = 1f)
+
+/** The scheme with the user's chosen colours over its own, as the desktop's theme.customised. */
+private fun ColorScheme.customised(chosen: Map<String, Color>): ColorScheme {
+    var s = this
+    chosen["primary"]?.let { p ->
+        val tint = mix(p, s.surface, 0.3f)
+        s = s.copy(
+            primary = p,
+            onPrimary = readableOn(p),
+            surfaceTint = p,
+            primaryContainer = tint,
+            onPrimaryContainer = readableOn(tint),
+            secondaryContainer = mix(p, s.surface, 0.22f),
+        )
+    }
+    chosen["text"]?.let { t ->
+        s = s.copy(onSurface = t, onBackground = t, onSurfaceVariant = mix(t, s.surface, 0.75f))
+    }
+    return s
+}
+
 @Composable
-fun ZettelTheme(mode: String = ThemeMode.SYSTEM, wallpaperColors: Boolean = true, content: @Composable () -> Unit) {
+fun ZettelTheme(
+    mode: String = ThemeMode.SYSTEM,
+    wallpaperColors: Boolean = true,
+    colours: Map<String, String> = emptyMap(),
+    content: @Composable () -> Unit,
+) {
     val systemDark = isSystemInDarkTheme()
     val dark = when (mode) {
         ThemeMode.LIGHT -> false
@@ -190,11 +233,25 @@ fun ZettelTheme(mode: String = ThemeMode.SYSTEM, wallpaperColors: Boolean = true
         dark -> DarkScheme
         else -> LightScheme
     }.let { if (mode == ThemeMode.BLACK) it.onBlack() else it }
-    val extra = ZettelColors(dark, mode == ThemeMode.CONTRAST, if (dark) GroupsDark else GroupsLight)
-    androidx.compose.runtime.CompositionLocalProvider(LocalZettelColors provides extra) {
-        MaterialTheme(colorScheme = scheme, content = content)
+    val chosen = colours.filterKeys { it in THEME_COLOURS }.mapNotNull { (k, v) -> parseColorOrNull(v)?.let { k to it } }.toMap()
+    val custom = scheme.customised(chosen)
+    val highlight = chosen["highlight"] ?: custom.primary
+    val extra = ZettelColors(
+        dark,
+        mode == ThemeMode.CONTRAST,
+        if (dark) GroupsDark else GroupsLight,
+        link = chosen["secondary"] ?: custom.primary,
+        highlight = highlight,
+    )
+    val selection = TextSelectionColors(handleColor = highlight, backgroundColor = highlight.copy(alpha = 0.4f))
+    CompositionLocalProvider(LocalZettelColors provides extra, LocalTextSelectionColors provides selection) {
+        MaterialTheme(colorScheme = custom, content = content)
     }
 }
+
+/** A colour written as #rrggbb, or null when it is not one. */
+fun parseColorOrNull(hex: String): Color? =
+    if (hex.isBlank()) null else runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
 
 /** A colour written as #rrggbb by the core, or [fallback]. */
 fun parseColor(hex: String, fallback: Color = Color(0xFF898781)): Color =

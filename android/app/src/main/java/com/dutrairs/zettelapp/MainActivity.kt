@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            ZettelTheme(vm.themeMode, vm.wallpaperColors) {
+            ZettelTheme(vm.themeMode, vm.wallpaperColors, vm.themeColours) {
                 Root(vm)
             }
         }
