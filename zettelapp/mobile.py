@@ -31,7 +31,7 @@ from urllib.parse import quote
 from zettelapp import APP_NAME, __version__, i18n, settings
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
-from zettelapp.core.security import UnsafeInputError
+from zettelapp.core.security import UnsafeInputError, normalize_source_url
 from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import snippet, snippet_around, strip_markdown
 from zettelapp.i18n import N_, _
@@ -312,16 +312,35 @@ class Session:
         vault = self.vault
         note = self._note(note_id)
         same_text = note.title == title and note.body == body
-        same_url = url is None or note.url == url.strip()
+        if url is not None:
+            url = url.strip()
+            if url and normalize_source_url(url) is None:
+                raise VaultError(
+                    _("Use an http(s), mailto or zotero:// item link as the source link.")
+                )
+            url = (normalize_source_url(url) or "") if url else ""
+        same_url = url is None or note.url == url
         same_tags = tags is None or sorted(tags) == sorted(vault.manual_tags(note_id))
         if same_text and same_url and same_tags:
             return self.read_note(note_id)  # nothing changed: keep the date as it is
         note.title, note.body = title, body
         if url is not None:
-            note.url = url.strip()
+            note.url = url
         mirror = settings.get(settings.LINK_MIRROR, "") or ""
         vault.save_note(note, manual_tags=tags, mirror=mirror)
         return self.read_note(note_id)
+
+    @api
+    def check_source_url(self, text: str) -> dict:
+        """The source link as it will be saved (example.org becomes https://example.org), or
+        None with the reason when it can't be one."""
+        url = normalize_source_url(text)
+        if url is None:
+            return {
+                "url": None,
+                "error": _("Use an http(s), mailto or zotero:// item link as the source link."),
+            }
+        return {"url": url, "error": ""}
 
     @api
     def create_note(self, title: str = "", body: str = "", tags: list[str] | None = None) -> dict:
@@ -952,13 +971,38 @@ class Session:
 
     @api
     def save_card(
-        self, note_id: str, front: str, back: str = "", card_id: int | None = None
+        self,
+        note_id: str,
+        front: str,
+        back: str = "",
+        card_id: int | None = None,
+        kind: str = "basic",
     ) -> dict:
-        card = Flashcard(card_id, note_id, front.strip(), back.strip())
+        """Add a flashcard to a note, or edit one added by hand (*card_id*). A cloze card's
+        *front* holds the {{c1::…}} deletions and *back* an optional extra."""
+        if kind not in ("basic", "cloze"):
+            raise UnsafeInputError(f"Unknown flashcard kind: {kind}")
+        if not front.strip():
+            raise VaultError(_("A flashcard needs a front."))
+        if card_id is not None:
+            old = next((c for c in self.vault.cards_for(note_id) if c.id == card_id), None)
+            if old is None or old.source == "inline":
+                raise VaultError(
+                    _("This card comes from the note text (Q:/A: or {{c1::…}}). Edit it there.")
+                )
+        card = Flashcard(card_id, note_id, front.strip(), back.strip(), kind)
         return _card_dict(self.vault.save_card(card))
 
     @api
     def delete_card(self, card_id: int) -> dict:
+        """Delete a flashcard added by hand; one made from the text goes with its lines."""
+        source = self.vault.conn.execute(
+            "SELECT source FROM flashcards WHERE id = ?", (card_id,)
+        ).fetchone()
+        if source is not None and source[0] == "inline":
+            raise VaultError(
+                _("This card comes from the note text (Q:/A: or {{c1::…}}). Edit it there.")
+            )
         self.vault.delete_card(card_id)
         return {"ok": True}
 
@@ -1571,6 +1615,8 @@ def _card_dict(card: Flashcard) -> dict:
         "back": cloze_back(card.front) if cloze else card.back,
         "kind": card.kind,
         "from_text": card.source == "inline",
+        "text_front": card.front,  # as written, for the flashcard editor
+        "text_back": card.back,
     }
 
 

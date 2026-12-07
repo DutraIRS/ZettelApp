@@ -1688,5 +1688,6 @@
  "Cluster {n}": "Кластер {n}",
  "Show a button for it on the notes list.": "Показывать для этого кнопку в списке заметок.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Серые теги есть только в онтологии и не стоят ни на одной заметке. Коснитесь тега, чтобы показать его заметки.",
- "Ask AI": "Спросить ИИ"
+ "Ask AI": "Спросить ИИ",
+ "A flashcard needs a front.": "У карточки должна быть лицевая сторона."
 }

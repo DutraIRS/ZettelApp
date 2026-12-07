@@ -1584,5 +1584,6 @@
  "Cluster {n}": "クラスター {n}",
  "Show a button for it on the notes list.": "ノート一覧にボタンを表示します。",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "灰色のタグはオントロジーにだけあり、どのノートにも付いていません。タグをタップするとそのノートが表示されます。",
- "Ask AI": "AIに質問"
+ "Ask AI": "AIに質問",
+ "A flashcard needs a front.": "フラッシュカードには表面が必要です。"
 }

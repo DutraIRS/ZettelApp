@@ -470,6 +470,33 @@ def test_import_and_export_outlive_an_emptied_cache(s: Session, tmp_path, monkey
     assert gone.is_dir()
 
 
+def test_a_note_has_a_source_link_and_hand_made_flashcards(s: Session) -> None:
+    note = s.create_note("Bees", "Q: Who pollinates?\nA: Bees")
+    saved = s.save_note(note["id"], "Bees", note["body"], url=" https://example.org/bees ")
+    assert saved["url"] == "https://example.org/bees"
+    with pytest.raises(mobile.VaultError):
+        s.save_note(note["id"], "Bees", note["body"], url="javascript:alert(1)")
+    assert s.save_note(note["id"], "Bees", note["body"], url="")["url"] == ""
+    assert s.check_source_url("example.org/bees")["url"] == "https://example.org/bees"
+    assert s.check_source_url("javascript:alert(1)")["error"]
+    # a card by hand: added, edited (to a cloze), deleted
+    card = s.save_card(note["id"], "Honey is made by?", "Bees")
+    assert card["text_front"] == "Honey is made by?" and not card["from_text"]
+    cloze = s.save_card(note["id"], "{{c1::Bees}} make honey", "", card["id"], kind="cloze")
+    assert cloze["id"] == card["id"] and cloze["kind"] == "cloze"
+    assert cloze["text_front"] == "{{c1::Bees}} make honey" and "Bees" not in cloze["front"]
+    with pytest.raises(mobile.VaultError):
+        s.save_card(note["id"], "   ")
+    # the card from the text's Q: and A: lines is edited in the text, not here
+    inline = next(c for c in s.note_details(note["id"])["cards"] if c["from_text"])
+    with pytest.raises(mobile.VaultError):
+        s.save_card(note["id"], "Changed", "", inline["id"])
+    with pytest.raises(mobile.VaultError):
+        s.delete_card(inline["id"])
+    s.delete_card(card["id"])
+    assert [c["id"] for c in s.note_details(note["id"])["cards"]] == [inline["id"]]
+
+
 def test_flashcards_export_as_an_anki_package(s: Session, tmp_path) -> None:
     import zipfile
 

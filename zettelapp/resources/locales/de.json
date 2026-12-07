@@ -1636,5 +1636,6 @@
  "Cluster {n}": "Cluster {n}",
  "Show a button for it on the notes list.": "Eine Schaltfläche dafür in der Notizliste zeigen.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Graue Tags gibt es nur in der Ontologie, an keiner Notiz. Tippen Sie auf einen Tag, um seine Notizen anzuzeigen.",
- "Ask AI": "KI fragen"
+ "Ask AI": "KI fragen",
+ "A flashcard needs a front.": "Eine Lernkarte braucht eine Vorderseite."
 }

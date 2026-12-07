@@ -1584,5 +1584,6 @@
  "Cluster {n}": "聚类 {n}",
  "Show a button for it on the notes list.": "在笔记列表中显示一个按钮。",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "灰色标签只存在于本体中，不在任何笔记上。点按标签可显示它的笔记。",
- "Ask AI": "问 AI"
+ "Ask AI": "问 AI",
+ "A flashcard needs a front.": "抽认卡需要正面。"
 }
