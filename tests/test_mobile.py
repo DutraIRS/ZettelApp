@@ -252,6 +252,35 @@ def test_review_uses_the_desktop_schedule_with_four_grades(s: Session) -> None:
     assert s.check_typed("paris", "Paris")["score"] == 1.0
 
 
+def test_a_quiz_draws_on_a_scope_as_on_the_desktop(s: Session) -> None:
+    """The whole vault, a note and those near it, or a tag's notes; the neighbourhood quiz
+    asks multiple choice when there are cards and names the notes otherwise."""
+    a = s.create_note("A", "Q: One?\nA: 1", tags=["math"])
+    b = s.create_note("B", "Q: Two?\nA: 2")
+    c = s.create_note("C", "Q: Three?\nA: 3")
+    far = s.create_note("Far", "Q: Four?\nA: 4", tags=["math"])
+    s.add_link(a["id"], b["id"])
+    s.add_link(b["id"], c["id"])
+    assert s.review_home()["tags"] == [{"tag": "math", "count": 2}]
+
+    def drawn(**scope) -> set[str]:
+        return {q["note_id"] for q in s.start_quiz("typed", count=50, **scope)}
+
+    assert drawn() == {a["id"], b["id"], c["id"], far["id"]}
+    assert drawn(around=a["id"], depth=1) == {a["id"], b["id"]}
+    assert drawn(around=a["id"], depth=2) == {a["id"], b["id"], c["id"]}
+    assert drawn(tag="math") == {a["id"], far["id"]}
+    assert len(s.start_quiz("typed", count=2)) == 2
+    assert {q["kind"] for q in s.start_quiz("auto", around=a["id"])} == {"choice"}
+    plain = [
+        s.create_note(t, f"{t} is a note with no cards, long enough to be named.") for t in "PQR"
+    ]
+    s.add_link(plain[0]["id"], plain[1]["id"])
+    s.add_link(plain[1]["id"], plain[2]["id"])
+    named = s.start_quiz("auto", around=plain[1]["id"])
+    assert named and all("Which note is this?" in q["prompt"] for q in named)
+
+
 def test_the_graph_is_laid_out_and_a_local_graph_keeps_near_notes(s: Session) -> None:
     a, b, c, far = (s.create_note(t) for t in ("A", "B", "C", "Far"))
     s.add_link(a["id"], b["id"])

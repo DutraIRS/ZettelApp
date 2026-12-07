@@ -906,7 +906,21 @@ class Session:
             "total": sum(vault.card_counts().values()),
             "notes": vault.count_notes(),
             "modes": [{"id": k, "label": _(v)} for k, v in MODES.items()],
+            "tags": [{"tag": name, "count": n} for name, n in vault.all_tags()],
         }
+
+    def _quiz_scope(
+        self, note_ids: list[str] | None, around: str | None, depth: int, tag: str | None
+    ) -> set[str] | None:
+        """The notes a session draws on, as the desktop's scope picker chooses them: some
+        notes, a note and those up to *depth* links away, a tag's notes, or all (None)."""
+        from zettelapp.core.graph import subgraph
+
+        if around:
+            return subgraph([around], self.vault.all_links(), max(1, min(int(depth), 6)))
+        if tag:
+            return self.vault.notes_with_tags([tag])
+        return set(note_ids) if note_ids else None
 
     @api
     def start_quiz(
@@ -915,19 +929,29 @@ class Session:
         count: int = 20,
         note_ids: list[str] | None = None,
         due_only: bool = True,
+        around: str | None = None,
+        depth: int = 2,
+        tag: str | None = None,
     ) -> list[dict]:
         """Questions for a session: the cards due today (flashcards), every card of some
-        notes (*due_only* False), or a quiz."""
-        from zettelapp.core.quiz import build_quiz
+        notes (*due_only* False), or a quiz of *count* questions on a scope. The "auto"
+        mode is the desktop's neighbourhood quiz: multiple choice, typed answers or
+        naming the notes, whichever the notes' cards allow."""
+        from zettelapp.core.quiz import build_quiz, neighbourhood_quiz
 
         vault = self.vault
-        wanted = set(note_ids) if note_ids else None
+        wanted = self._quiz_scope(note_ids, around, depth, tag)
         notes = {n.id: n for n in vault.all_notes() if wanted is None or n.id in wanted}
+        count = max(1, min(int(count), 100))
         if mode == "flashcards":
             cards = vault.due_cards(note_ids=wanted) if due_only else vault.cards_for_notes(wanted)
             questions = build_quiz("flashcards", notes, cards, count=500)
         else:
-            questions = build_quiz(mode, notes, vault.cards_for_notes(wanted), count=count)
+            cards = vault.cards_for_notes(wanted)
+            if mode == "auto":
+                questions = neighbourhood_quiz(notes, cards, count)[1]
+            else:
+                questions = build_quiz(mode, notes, cards, count=count)
         renderer = self._renderer(reading=True)
         return [
             {
