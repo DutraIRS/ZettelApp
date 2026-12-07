@@ -31,7 +31,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SyncAlt
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FormatAlignJustify
 import androidx.compose.material.icons.outlined.FormatSize
@@ -189,6 +191,9 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 suggest = it
                 vm.putSetting(Keys.SUGGEST, it)
             }
+            if (suggest) {
+                Action(Icons.Outlined.Tune, tr("Link suggestions"), tr("Features used by the Naive Bayes classifier")) { choosing = "suggestions" }
+            }
             Choice(Icons.Outlined.SyncAlt, tr("When a note links another in its text:"), mirrorNames()[mirror] ?: "") { choosing = "mirror" }
             Toggle(
                 Icons.Outlined.ContentCopy,
@@ -198,6 +203,11 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             ) {
                 duplicates = it
                 vm.putSetting(Keys.LINKS_ALLOW_DUPLICATE, it)
+            }
+
+            SectionLabel(tr("Search"))
+            Action(Icons.Outlined.Search, tr("Ranking"), tr("Only the proportions between the weights matter. A weight of 0 turns that kind of match off.")) {
+                choosing = "ranking"
             }
 
             SectionLabel(tr("Vault"))
@@ -262,6 +272,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
     when (choosing) {
+        "suggestions" -> SuggestionTuningDialog(vm) { choosing = null }
+        "ranking" -> SearchRankingDialog(vm) { choosing = null }
         "export" -> ExportDialog(vm, { choosing = null }) { request, name ->
             exporting = request
             exporter.launch(name)

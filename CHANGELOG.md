@@ -43,6 +43,10 @@ All notable changes to ZettelApp are documented here. The format follows
   entire collection, a tag's notes or the note opened last and its links. The vault is backed
   up once a day when the app opens it, keeping the newest few (*Settings ▸ Backups*, with *Back
   up now*), and *Clear History…* forgets every note's history, as on the desktop.
+- **Android: suggestion tuning and search ranking**: *Settings ▸ Link suggestions* picks the
+  features the suggester weighs, how many it shows, the minimum match and the prior strength,
+  and forgets dismissed suggestions; *Settings ▸ Search ▸ Ranking* sets what fuzzy, full-text,
+  semantic and tag matches count for. Both are the desktop's settings.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 
