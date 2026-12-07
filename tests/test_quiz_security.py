@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from zettelapp.core.models import Flashcard, Note, ReviewState, sanitize_mindmap
-from zettelapp.core.quiz import build_quiz, grade_typed, schedule
+from zettelapp.core.quiz import build_quiz, grade_typed, neighbourhood_quiz, schedule
 from zettelapp.core.security import (
     UnsafeInputError,
     normalize_web_url,
@@ -62,6 +62,19 @@ def test_quiz_modes(vault, sample):
     assert all(
         "▁▁▁" in q.prompt or q.note_title.split()[0].lower() not in q.prompt.lower() for q in named
     )
+
+
+def test_a_neighbourhood_quiz_asks_what_its_cards_allow():
+    """Multiple choice with enough answers to choose from, typed with too few, and the
+    notes named when there are no cards."""
+    long = "a note long enough to be named in a quiz, with a body of some length"
+    notes = {str(i): Note(id=str(i), title=f"Note {i}", body=f"{i} is {long}") for i in range(4)}
+    cards = [Flashcard(i, str(i), f"Question {i}?", f"Answer {i}", "basic") for i in range(4)]
+    assert neighbourhood_quiz(notes, cards)[0] == "choice"
+    mode, questions = neighbourhood_quiz(notes, cards[:1])
+    assert mode == "typed" and [q.answer for q in questions] == ["Answer 0"]
+    mode, questions = neighbourhood_quiz(notes, [])
+    assert mode == "notes" and questions
 
 
 def test_wikilink_and_card_parsing():

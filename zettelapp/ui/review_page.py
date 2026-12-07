@@ -18,7 +18,14 @@ from PySide6.QtWidgets import (
 
 from zettelapp import settings
 from zettelapp.core.anki import AnkiConnect, anki_renderer, build_payloads
-from zettelapp.core.quiz import MODES, Question, build_quiz, grade_typed, schedule
+from zettelapp.core.quiz import (
+    MODES,
+    Question,
+    build_quiz,
+    grade_typed,
+    neighbourhood_quiz,
+    schedule,
+)
 from zettelapp.core.render import NoteRenderer
 from zettelapp.i18n import N_, _, n_
 from zettelapp.ui import icons, theme
@@ -275,9 +282,8 @@ class ReviewPage(QWidget):
         """Start a quiz on a given set of notes (e.g. a note's neighbourhood)."""
         vault = self.window.vault
         notes = {n.id: n for n in vault.all_notes() if n.id in note_ids}
-        cards = vault.cards_for_notes(note_ids)
-        mode = "choice" if cards else "notes"
-        self._start(build_quiz(mode, notes, cards, count=20), mode)
+        mode, questions = neighbourhood_quiz(notes, vault.cards_for_notes(note_ids))
+        self._start(questions, mode)
 
     def _start(self, questions: list[Question], mode: str) -> None:
         if not questions:
