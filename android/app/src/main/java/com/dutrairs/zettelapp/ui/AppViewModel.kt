@@ -121,6 +121,7 @@ object Keys {
     const val WALLPAPER = "android/wallpaperColors"
     const val TEXT_SIZE = "android/readingTextSize"
     const val OPEN_IN = "android/openNotesIn" // reading | editing
+    const val ASK_BUTTON = "android/askButton" // Ask your notes has a button on the notes list
     const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
     const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
 }
@@ -139,6 +140,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var wallpaperColors by mutableStateOf(true)
     var readingTextSize by mutableStateOf(17)
     var openInEditing by mutableStateOf(false)
+    var askButton by mutableStateOf(false)
     var sort by mutableStateOf("modified")
 
     var tab by mutableStateOf(Tab.NOTES)
@@ -215,7 +217,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val prefs: Map<String, JsonElement> = Core.call(
                 "get_settings",
                 "keys" to listOf(
-                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN,
+                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON,
                     Keys.SYNC_FOLDER, Keys.SYNC_DECLINED,
                 ),
             )
@@ -223,6 +225,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             wallpaperColors = prefs[Keys.WALLPAPER].asBoolOr(true)
             readingTextSize = prefs[Keys.TEXT_SIZE].asStringOr("17").toIntOrNull() ?: 17
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
+            askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
             sort = prefs[Keys.SORT].asStringOr("modified").let { if (it in SORTS) it else "modified" }
             val language = prefs[Keys.LANGUAGE].asStringOr("system")
             val started: StartInfo = Core.call("start", "language" to language, "system_language" to Tr.systemCode())
@@ -332,6 +335,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             selectedNote = null
             if (tab == Tab.NOTES && stack.isEmpty()) push(Route.Note(id)) else closeEditor(id)
         }
+    }
+
+    /** Open Ask your notes, unless it is open already. */
+    fun openAsk() {
+        if (top != Route.Ask) push(Route.Ask)
     }
 
     /** Open Ask with the question about [id], which is sent first. */

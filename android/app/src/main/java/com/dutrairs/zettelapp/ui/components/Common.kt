@@ -38,10 +38,13 @@ import java.util.Locale
 /** Where the app's messages show; null where another pane shows them (a two-pane layout). */
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState?> { null }
 
+/** How far the New note button rises above the bottom bar on a phone, where it covers the screen's bottom edge. */
+val LocalDockedButton = staticCompositionLocalOf { 0.dp }
+
 /** The app's messages, for a screen's Scaffold: each screen places them above its own FAB. */
 @Composable
 fun AppSnackbarHost() {
-    LocalSnackbar.current?.let { SnackbarHost(it) }
+    LocalSnackbar.current?.let { SnackbarHost(it, Modifier.padding(bottom = LocalDockedButton.current)) }
 }
 
 @Composable

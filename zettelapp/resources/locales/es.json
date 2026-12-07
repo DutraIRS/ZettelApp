@@ -1634,5 +1634,7 @@
  "To the last note opened": "A la última nota abierta",
  "Fewest links away": "A menos enlaces",
  "From the last note opened": "De la última nota abierta",
- "Cluster {n}": "Grupo {n}"
+ "Cluster {n}": "Grupo {n}",
+ "Show a button for it on the notes list.": "Mostrar un botón para ello en la lista de notas.",
+ "Ask AI": "Preguntar a la IA"
 }

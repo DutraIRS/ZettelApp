@@ -1686,5 +1686,7 @@
  "To the last note opened": "К последней открытой заметке",
  "Fewest links away": "Ближайшие по связям",
  "From the last note opened": "К последней открытой заметке",
- "Cluster {n}": "Кластер {n}"
+ "Cluster {n}": "Кластер {n}",
+ "Show a button for it on the notes list.": "Показывать для этого кнопку в списке заметок.",
+ "Ask AI": "Спросить ИИ"
 }

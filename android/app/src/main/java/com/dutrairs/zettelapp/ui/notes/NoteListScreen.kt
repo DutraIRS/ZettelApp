@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeviceHub
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
@@ -45,6 +44,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
@@ -73,6 +74,8 @@ import com.dutrairs.zettelapp.core.NoteRow
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.CradleHalfWidth
+import com.dutrairs.zettelapp.ui.NewNoteButton
 import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
@@ -80,23 +83,31 @@ import com.dutrairs.zettelapp.ui.components.TagLabel
 import com.dutrairs.zettelapp.ui.components.friendlyDate
 import com.dutrairs.zettelapp.ui.components.tagColor
 
+/**
+ * The notes list. On a phone ([docked]) the New note button sits in the bottom bar; elsewhere
+ * the list keeps it in its corner. With the option on, Ask your notes takes that corner.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, modifier: Modifier = Modifier) {
+fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
     val expandedFab by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    // What covers the bottom of the list: the corner's buttons with their margins, or half of the docked one.
+    val bottom = when {
+        !docked && vm.askButton -> 164.dp
+        docked && !vm.askButton -> 56.dp
+        else -> 96.dp
+    }
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { SearchHeader(vm) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { vm.createNote(twoPane) },
-                expanded = expandedFab,
-                icon = { Icon(Icons.Outlined.EditNote, null) },
-                text = { Text(tr("New note")) },
-            )
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!docked) NewNoteButton(vm, twoPane)
+                if (vm.askButton) AskButton(vm, expandedFab, docked)
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -115,7 +126,7 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, modifier: Modifier = Modi
                 )
                 else -> LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottom),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     item(key = "count") {
@@ -236,8 +247,36 @@ private fun MoreMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
             DropdownMenuItem(
                 text = { Text(label) },
                 leadingIcon = { Icon(icon, null) },
-                onClick = { onDismiss(); vm.push(route) },
+                onClick = { onDismiss(); if (route is Route.Ask) vm.openAsk() else vm.push(route) },
             )
+        }
+    }
+}
+
+/**
+ * Ask your notes in the list's corner: where New note was before it moved into the phone's bar.
+ * Over the phone's bar it reaches from the screen's margin to where the bar's cradle starts.
+ */
+@Composable
+private fun AskButton(vm: AppViewModel, expanded: Boolean, docked: Boolean) {
+    if (!docked) {
+        ExtendedFloatingActionButton(
+            onClick = { vm.openAsk() },
+            expanded = expanded,
+            icon = { Icon(Icons.Outlined.AutoAwesome, null) },
+            text = { Text(tr("Ask your notes")) },
+        )
+        return
+    }
+    val width = LocalConfiguration.current.screenWidthDp.dp / 2 - CradleHalfWidth - 16.dp
+    FloatingActionButton(onClick = { vm.openAsk() }, modifier = Modifier.width(width)) {
+        Row(
+            Modifier.padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Outlined.AutoAwesome, null)
+            Text(tr("Ask AI"), maxLines = 1, overflow = TextOverflow.Ellipsis) // short: the corner is narrow
         }
     }
 }

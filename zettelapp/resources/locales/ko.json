@@ -1582,5 +1582,7 @@
  "To the last note opened": "마지막으로 연 노트 기준",
  "Fewest links away": "링크로 가까운 순",
  "From the last note opened": "마지막으로 연 노트에서",
- "Cluster {n}": "클러스터 {n}"
+ "Cluster {n}": "클러스터 {n}",
+ "Show a button for it on the notes list.": "노트 목록에 버튼을 표시합니다.",
+ "Ask AI": "AI에게 묻기"
 }

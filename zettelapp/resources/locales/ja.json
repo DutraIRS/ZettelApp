@@ -1582,5 +1582,7 @@
  "To the last note opened": "最後に開いたノートから",
  "Fewest links away": "リンクで近い順",
  "From the last note opened": "最後に開いたノートから",
- "Cluster {n}": "クラスター {n}"
+ "Cluster {n}": "クラスター {n}",
+ "Show a button for it on the notes list.": "ノート一覧にボタンを表示します。",
+ "Ask AI": "AIに質問"
 }

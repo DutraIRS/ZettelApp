@@ -1582,5 +1582,7 @@
  "To the last note opened": "与最近打开的笔记",
  "Fewest links away": "链接距离最近",
  "From the last note opened": "与最近打开的笔记",
- "Cluster {n}": "聚类 {n}"
+ "Cluster {n}": "聚类 {n}",
+ "Show a button for it on the notes list.": "在笔记列表中显示一个按钮。",
+ "Ask AI": "问 AI"
 }

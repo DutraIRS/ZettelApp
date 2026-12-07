@@ -1842,5 +1842,7 @@
  "To the last note opened": "إلى آخر ملاحظة فُتحت",
  "Fewest links away": "الأقرب عبر الروابط",
  "From the last note opened": "إلى آخر ملاحظة فُتحت",
- "Cluster {n}": "العنقود {n}"
+ "Cluster {n}": "العنقود {n}",
+ "Show a button for it on the notes list.": "إظهار زر له في قائمة الملاحظات.",
+ "Ask AI": "اسأل الذكاء الاصطناعي"
 }

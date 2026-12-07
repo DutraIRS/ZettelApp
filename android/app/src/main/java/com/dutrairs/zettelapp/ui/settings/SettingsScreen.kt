@@ -137,6 +137,10 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 }
             }
             Choice(Icons.Outlined.Language, tr("Language"), languageNames[language] ?: language) { choosing = "language" }
+            Toggle(Icons.Outlined.AutoAwesome, tr("Ask your notes"), tr("Show a button for it on the notes list."), vm.askButton) {
+                vm.askButton = it
+                vm.putSetting(Keys.ASK_BUTTON, it)
+            }
 
             SectionLabel(tr("Reading"))
             ListItem(

@@ -16,10 +16,13 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,12 +31,14 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.StickyNote2
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Style
@@ -44,8 +49,11 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,15 +66,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
@@ -75,6 +95,7 @@ import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.ask.AskScreen
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.LocalSnackbar
+import com.dutrairs.zettelapp.ui.components.LocalDockedButton
 import com.dutrairs.zettelapp.ui.graph.GraphScreen
 import com.dutrairs.zettelapp.ui.insights.InsightsScreen
 import com.dutrairs.zettelapp.ui.notes.ActivityScreen
@@ -92,6 +113,8 @@ import com.dutrairs.zettelapp.ui.settings.TagsScreen
 import com.dutrairs.zettelapp.ui.settings.TrashScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.atan2
+import kotlin.math.sqrt
 
 private class TabItem(val tab: Tab, val label: () -> String, val icon: ImageVector, val selectedIcon: ImageVector)
 
@@ -107,6 +130,44 @@ private data class Screen(val depth: Int, val route: Route?)
 
 /** M3's emphasized easing, for screens coming in and going out. */
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+/** How much of the New note button (56 dp) rises above the phone's bottom bar. */
+private val DockedButtonRise = 28.dp
+
+/**
+ * The phone's bar with a cradle for the New note button: a notch [gap] wider than the button
+ * all round, centred on the bar's top edge, its two corners rounded by [corner].
+ */
+private class CradleShape(val button: Dp, val gap: Dp, val corner: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val notch = with(density) { (button / 2 + gap).toPx() }
+        val r = with(density) { corner.toPx() }
+        val cx = size.width / 2
+        // A corner circle touches the top edge and the notch: its centre is notch + r from cx.
+        val d = sqrt((notch + r) * (notch + r) - r * r)
+        val toNotch = Math.toDegrees(atan2(r, d).toDouble()).toFloat() // a corner's angle down to the notch
+        val path = Path().apply {
+            moveTo(0f, 0f)
+            lineTo(cx - d, 0f)
+            arcTo(Rect(Offset(cx - d, r), r), -90f, 90f - toNotch, false)
+            arcTo(Rect(Offset(cx, 0f), notch), 180f - toNotch, -(180f - 2 * toNotch), false)
+            arcTo(Rect(Offset(cx + d, r), r), -180f + toNotch, 90f - toNotch, false)
+            lineTo(size.width, 0f)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
+
+private val Cradle = CradleShape(button = 56.dp, gap = 6.dp, corner = 10.dp)
+
+/** Half the cradle's width on the bar's top edge: where Ask your notes' corner button starts. */
+val CradleHalfWidth: Dp = Cradle.run {
+    val notch = button / 2 + gap
+    sqrt((notch + corner).value * (notch + corner).value - corner.value * corner.value).dp
+}
 
 @Composable
 fun Root(vm: AppViewModel) {
@@ -147,31 +208,98 @@ private fun App(vm: AppViewModel) {
         if (!vm.back()) vm.selectTab(Tab.NOTES)
     }
 
-    val layout = if (top != null) NavigationSuiteType.None
-    else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptive)
+    // A phone's bar carries the New note button, half of it above the bar; other shapes keep M3's suite.
+    // Whether the window is a phone's doesn't depend on what is open, so opening a screen never
+    // moves the screens from one layout to the other: it only hides the bar.
+    val suite = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptive)
+    val docked = suite == NavigationSuiteType.NavigationBar && !adaptive.windowPosture.isTabletop
+    val layout = if (top != null) NavigationSuiteType.None else suite
+    // One call site for the screens under either bar, so nothing they keep is lost when the window changes shape.
+    val screens = remember(vm) { movableContentOf { wide: Boolean, inBar: Boolean -> Screens(vm, Screen(vm.stack.size, vm.top), wide, inBar) } }
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
-        NavigationSuiteScaffold(
-            layoutType = layout,
-            navigationSuiteItems = {
-                TABS.forEach { item ->
-                    val selected = vm.tab == item.tab
-                    item(
-                        selected = selected,
-                        onClick = { if (selected) vm.reselectTab() else vm.selectTab(item.tab) },
-                        icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
-                        label = { Text(item.label()) },
-                    )
-                }
-            },
-        ) {
-            Screens(vm, Screen(vm.stack.size, top), twoPane)
+        if (docked) {
+            DockedBar(vm, showBar = top == null) { screens(twoPane, true) }
+        } else {
+            NavigationSuiteScaffold(
+                layoutType = layout,
+                navigationSuiteItems = {
+                    TABS.forEach { item ->
+                        val selected = vm.tab == item.tab
+                        item(
+                            selected = selected,
+                            onClick = { if (selected) vm.reselectTab() else vm.selectTab(item.tab) },
+                            icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                            label = { Text(item.label()) },
+                        )
+                    }
+                },
+            ) { screens(twoPane, false) }
         }
     }
     vm.syncOffer?.let { offer -> SyncOfferDialog(offer, vm::answerSyncOffer) }
 }
 
+/** A phone's bar: two tabs, the New note button, two tabs. The button's top half rises above the bar. */
 @Composable
-private fun Screens(vm: AppViewModel, screen: Screen, twoPane: Boolean) {
+private fun DockedBar(vm: AppViewModel, showBar: Boolean, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalDockedButton provides if (showBar) DockedButtonRise else 0.dp) {
+        Layout(
+            // The cradle shows what is behind the bar: the screens' own background.
+            modifier = Modifier.background(MaterialTheme.colorScheme.background),
+            content = {
+                Box { content() } // one child, whatever the screens hold
+                // A note, Ask or any other screen opened over the tabs has the whole window.
+                if (showBar) {
+                    NavigationBar(Modifier.clip(Cradle)) {
+                        TABS.take(2).forEach { Tab(vm, it) }
+                        Spacer(Modifier.weight(1f))
+                        TABS.drop(2).forEach { Tab(vm, it) }
+                    }
+                    FloatingActionButton(onClick = { vm.createNote(twoPane = false) }, shape = CircleShape) {
+                        Icon(Icons.Filled.Add, tr("New note"))
+                    }
+                }
+            },
+        ) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val bar = measurables.getOrNull(1)?.measure(Constraints(maxWidth = width, maxHeight = height))
+            val barHeight = bar?.height ?: 0
+            val screen = measurables[0].measure(
+                Constraints(minWidth = width, maxWidth = width, maxHeight = (height - barHeight).coerceAtLeast(0)),
+            )
+            val button = measurables.getOrNull(2)?.measure(Constraints())
+            layout(width, height) {
+                screen.place(0, 0)
+                bar?.place(0, height - barHeight)
+                button?.place((width - button.width) / 2, height - barHeight - button.height / 2)
+            }
+        }
+    }
+}
+
+/** One tab of the phone's bar. */
+@Composable
+private fun RowScope.Tab(vm: AppViewModel, item: TabItem) {
+    val selected = vm.tab == item.tab
+    NavigationBarItem(
+        selected = selected,
+        onClick = { if (selected) vm.reselectTab() else vm.selectTab(item.tab) },
+        icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+        label = { Text(item.label()) },
+    )
+}
+
+/** New note: a plus in a circle, on every screen size. In a phone's bar, or in a list's corner. */
+@Composable
+fun NewNoteButton(vm: AppViewModel, twoPane: Boolean) {
+    FloatingActionButton(onClick = { vm.createNote(twoPane) }, shape = CircleShape) {
+        Icon(Icons.Filled.Add, tr("New note"))
+    }
+}
+
+@Composable
+private fun Screens(vm: AppViewModel, screen: Screen, twoPane: Boolean, docked: Boolean) {
     val distance = with(LocalDensity.current) { 64.dp.roundToPx() }
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     AnimatedContent(
@@ -186,15 +314,16 @@ private fun Screens(vm: AppViewModel, screen: Screen, twoPane: Boolean) {
         label = "screens",
     ) { shown ->
         val route = shown.route
-        if (route == null) Tabs(vm, twoPane) else RouteScreen(vm, route, twoPane)
+        if (route == null) Tabs(vm, twoPane, docked) else RouteScreen(vm, route, twoPane)
     }
 }
 
 @Composable
-private fun Tabs(vm: AppViewModel, twoPane: Boolean) {
+private fun Tabs(vm: AppViewModel, twoPane: Boolean, docked: Boolean) {
     Crossfade(vm.tab, animationSpec = tween(220), label = "tabs") { tab ->
         when (tab) {
-            Tab.NOTES -> if (twoPane) NotesTwoPane(vm) else NoteListScreen(vm, twoPane = false)
+            // On a phone the New note button is in the bar; the list keeps the corner for Ask.
+            Tab.NOTES -> if (twoPane) NotesTwoPane(vm) else NoteListScreen(vm, twoPane = false, docked = docked)
             Tab.GRAPH -> GraphScreen(vm, twoPane)
             Tab.REVIEW -> ReviewScreen(vm)
             Tab.INSIGHTS -> InsightsScreen(vm, twoPane)
