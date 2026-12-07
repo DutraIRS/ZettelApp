@@ -54,6 +54,9 @@ All notable changes to ZettelApp are documented here. The format follows
   on the desktop.
 - **Android: autosave delay**: *Settings ▸ Reading ▸ Save after typing stops for* sets how long
   after the last keystroke a note is saved, from 300 ms to 10 s.
+- **Android: Ask settings**: *Connect an AI provider* keeps several API keys by name (add,
+  rename, delete, pick the one used), sets Claude's effort and how many notes go with a
+  question, and has *Test connection*, as the desktop's AI page.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 

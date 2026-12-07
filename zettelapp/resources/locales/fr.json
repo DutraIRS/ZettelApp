@@ -365,6 +365,7 @@
  "Delete permanently…": "Supprimer définitivement…",
  "Delete selected idea (Del)": "Supprimer l’idée sélectionnée (Suppr)",
  "Delete the key “{name}” from this computer?": "Supprimer la clé « {name} » de cet ordinateur ?",
+ "Delete the key “{name}” from this device?": "Supprimer la clé « {name} » de cet appareil ?",
  "Delete the language model and the semantic index of every vault?": "Supprimer le modèle de langue et l’index sémantique de tous les coffres ?",
  "Delete this flashcard?": "Supprimer cette carte mémoire ?",
  "Delete {n} note permanently…": [
@@ -1375,7 +1376,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**Essayez :** touchez **Lier** pour accepter une suggestion, ou **Options de lien** pour choisir d’abord un type de lien. **Ignorer** en écarte une.",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**Essayez :** touchez une note pour voir son titre, puis **Ouvrir**. Pincez pour zoomer, faites glisser pour vous déplacer, et touchez **Ajuster à l’écran** pour tout revoir.",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**Essayez :** pendant la modification, touchez **Ajouter un tag** sous le titre, tapez un mot et touchez **Ajouter**. Ou écrivez un tag dans le texte avec un dièse, comme {example}.",
- "A key is saved. Type a new one to replace it.": "Une clé est enregistrée. Saisissez-en une nouvelle pour la remplacer.",
  "A line break starts a new line": "Un retour à la ligne commence une nouvelle ligne",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "Le type d’un lien dit comment deux notes sont liées. Un type orienté se lit d’une façon depuis chaque note : « soutient » et « soutenue par ».",
  "A search lists the best matches first.": "Une recherche liste d’abord les meilleurs résultats.",

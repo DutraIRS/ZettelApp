@@ -315,7 +315,19 @@ data class AskProvider(
     /** False for a local model (Ollama), which takes an address instead. */
     @SerialName("requires_key") val requiresKey: Boolean = true,
     @SerialName("base_url") val baseUrl: String = "",
+    /** The keys saved for it, by name; the one in use is [ApiKey.active]. */
+    val keys: List<ApiKey> = emptyList(),
 )
+
+@Serializable
+data class ApiKey(val id: String, val label: String, val active: Boolean = false)
+
+/** How much Claude thinks before answering, as the desktop names it. */
+@Serializable
+data class Effort(val id: String, val label: String)
+
+@Serializable
+data class AskTested(val text: String = "")
 
 @Serializable
 data class AskSetup(
@@ -328,6 +340,8 @@ data class AskSetup(
     @SerialName("privacy_acknowledged") val privacyAcknowledged: Boolean = false,
     val review: Boolean = false,
     val limit: Int = 8,
+    val effort: String = "medium",
+    val efforts: List<Effort> = emptyList(),
 ) {
     val current: AskProvider? get() = providers.firstOrNull { it.id == provider }
 }

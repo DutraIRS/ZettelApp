@@ -169,7 +169,6 @@
  "[encrypted text]": "[зашифрованный текст]",
  "A file in the archive ended unexpectedly.": "Файл в архиве неожиданно обрывается.",
  "A file in the archive is too large to import.": "Файл в архиве слишком велик для импорта.",
- "A key is saved. Type a new one to replace it.": "Ключ сохранён. Введите новый, чтобы заменить его.",
  "A line break starts a new line": "Перенос строки начинает новую строку",
  "A link type needs a name.": "У типа связи должно быть название.",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "Тип связи говорит, как соотносятся две заметки. Направленный тип читается по-своему с каждой стороны: «подтверждает» и «подтверждается».",
@@ -421,6 +420,7 @@
  "Delete permanently…": "Удалить навсегда…",
  "Delete selected idea (Del)": "Удалить выбранную идею (Del)",
  "Delete the key “{name}” from this computer?": "Удалить ключ «{name}» с этого компьютера?",
+ "Delete the key “{name}” from this device?": "Удалить ключ «{name}» с этого устройства?",
  "Delete the language model and the semantic index of every vault?": "Удалить языковую модель и семантический индекс всех хранилищ?",
  "Delete this flashcard?": "Удалить эту карточку?",
  "Delete {n} note permanently…": [

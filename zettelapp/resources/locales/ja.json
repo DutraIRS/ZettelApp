@@ -343,6 +343,7 @@
  "Delete permanently…": "完全に削除…",
  "Delete selected idea (Del)": "選択したアイデアを削除 (Del)",
  "Delete the key “{name}” from this computer?": "キー「{name}」をこのコンピューターから削除しますか？",
+ "Delete the key “{name}” from this device?": "キー「{name}」をこのデバイスから削除しますか？",
  "Delete the language model and the semantic index of every vault?": "言語モデルとすべての保管庫の意味インデックスを削除しますか？",
  "Delete this flashcard?": "このフラッシュカードを削除しますか？",
  "Delete {n} note permanently…": [
@@ -1315,7 +1316,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**試してみましょう:** **リンク** をタップして候補を受け入れるか、**リンクのオプション** で先にリンクの種類を選びます。**非表示** で候補を外せます。",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**試してみましょう:** ノートをタップしてタイトルを表示し、**開く** をタップします。ピンチでズーム、ドラッグで移動し、**画面に合わせる** をタップすると全体が再び表示されます。",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**試してみましょう:** 編集中にタイトルの下の **タグを追加** をタップし、単語を入力して **追加** をタップします。または本文中に {example} のようにハッシュ記号付きでタグを書きます。",
- "A key is saved. Type a new one to replace it.": "キーは保存済みです。置き換えるには新しいキーを入力してください。",
  "A line break starts a new line": "改行で新しい行にする",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "リンクの種類は、2 つのノートの関係を示します。有向の種類は、それぞれのノートから異なる読み方をします (「裏付ける」と「裏付けられる」)。",
  "A search lists the best matches first.": "検索では、最も一致するものが先に表示されます。",

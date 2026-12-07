@@ -380,7 +380,8 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
     var model by remember(chosen) {
         mutableStateOf(if (chosen == setup.provider) setup.model else provider?.defaultModel ?: "")
     }
-    var key by remember(chosen) { mutableStateOf("") }
+    var effort by remember { mutableStateOf(setup.effort) }
+    var limit by remember { mutableStateOf(setup.limit) }
     var address by remember(chosen) { mutableStateOf(if (chosen == setup.provider) setup.baseUrl else "") }
     val local = provider?.requiresKey == false
     var models by remember { mutableStateOf(false) }
@@ -439,21 +440,15 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                } else OutlinedTextField(
-                    value = key,
-                    onValueChange = { key = it },
-                    label = { Text(tr("API key")) },
-                    placeholder = { if (provider?.hasKey == true) Text("••••••••") },
-                    supportingText = if (provider?.hasKey == true) {
-                        { Text(tr("A key is saved. Type a new one to replace it.")) }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                } else if (provider != null) {
+                    SavedKeys(provider, ask) {
+                        provider.keyUrl.takeIf { it.isNotEmpty() }?.let { url ->
+                            TextButton(onClick = {
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                            }) { Text(tr("Get a key")) }
+                        }
+                    }
+                }
                 if (!local && !setup.keysPersist) {
                     Text(
                         tr("No system keyring was found, so keys are kept only until ZettelApp closes."),
@@ -461,21 +456,15 @@ private fun ProviderDialog(setup: AskSetup, ask: AskSession) {
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                Row {
-                    provider?.keyUrl?.takeIf { it.isNotEmpty() && !local }?.let { url ->
-                        TextButton(onClick = {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                        }) { Text(tr("Get a key")) }
-                    }
-                    if (provider?.hasKey == true) {
-                        TextButton(onClick = { ask.configure(chosen, model, address.trim(), ""); ask.pending = null }) { Text(tr("Forget")) }
-                    }
-                }
+                if (chosen == "anthropic") EffortPicker(setup, effort) { effort = it }
+                NotesToSend(limit) { limit = it }
+                TestConnection(ask, chosen, model, address.trim())
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                ask.configure(chosen, model, address.trim(), key.trim().ifEmpty { null })
+                ask.configure(chosen, model, address.trim(), null)
+                ask.setOptions(effort, limit)
                 ask.pending = null
             }) { Text(tr("Save")) }
         },

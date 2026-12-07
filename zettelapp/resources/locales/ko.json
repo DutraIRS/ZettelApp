@@ -343,6 +343,7 @@
  "Delete permanently…": "영구 삭제…",
  "Delete selected idea (Del)": "선택한 아이디어 삭제(Del)",
  "Delete the key “{name}” from this computer?": "이 컴퓨터에서 “{name}” 키를 삭제할까요?",
+ "Delete the key “{name}” from this device?": "이 기기에서 “{name}” 키를 삭제할까요?",
  "Delete the language model and the semantic index of every vault?": "언어 모델과 모든 볼트의 의미 색인을 삭제할까요?",
  "Delete this flashcard?": "이 플래시카드를 삭제할까요?",
  "Delete {n} note permanently…": [
@@ -1315,7 +1316,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**해 보기:** **연결**을 탭해 제안을 수락하거나, **링크 옵션**을 탭해 먼저 링크 유형을 고르세요. **닫기**를 탭하면 제안이 사라져요.",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**해 보기:** 노트를 탭해 제목을 확인한 다음 **열기**를 탭하세요. 두 손가락으로 확대/축소하고, 끌어서 이동하고, **화면에 맞추기**를 탭하면 다시 전체를 볼 수 있어요.",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**해 보기:** 편집하는 동안 제목 아래의 **태그 추가**를 탭하고 단어를 입력한 다음 **추가**를 탭하세요. 또는 본문에 {example}처럼 해시 기호와 함께 태그를 쓰세요.",
- "A key is saved. Type a new one to replace it.": "저장된 키가 있어요. 바꾸려면 새 키를 입력하세요.",
  "A line break starts a new line": "줄 바꿈으로 새 줄 시작",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "링크 유형은 두 노트가 어떻게 관련되는지 알려 줘요. 방향 있는 유형은 각 노트에서 다르게 읽혀요: “뒷받침”과 “뒷받침하는 노트”.",
  "A search lists the best matches first.": "검색하면 가장 잘 맞는 노트부터 나열돼요.",

@@ -353,6 +353,7 @@
  "Delete permanently…": "حذف نهائي…",
  "Delete selected idea (Del)": "حذف الفكرة المحددة (Del)",
  "Delete the key “{name}” from this computer?": "هل تحذف المفتاح «{name}» من هذا الحاسوب؟",
+ "Delete the key “{name}” from this device?": "هل تحذف المفتاح «{name}» من هذا الجهاز؟",
  "Delete the language model and the semantic index of every vault?": "هل تريد حذف النموذج اللغوي والفهرس الدلالي لكل المستودعات؟",
  "Delete this flashcard?": "هل تحذف هذه البطاقة التعليمية؟",
  "Delete {n} note permanently…": [
@@ -1516,7 +1517,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**جرّب:** انقر **ربط** لقبول اقتراح، أو **خيارات الربط** لاختيار نوع الرابط أولًا. و**تجاهل** يستبعد الاقتراح.",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**جرّب:** انقر على ملاحظة لترى عنوانها، ثم انقر **فتح**. باعد إصبعيك أو قرّبهما للتكبير والتصغير، واسحب للتنقل، وانقر **ملاءمة الشاشة** لترى كل شيء من جديد.",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**جرّب:** أثناء التحرير، انقر **إضافة وسم** أسفل العنوان، واكتب كلمة وانقر **إضافة**. أو اكتب وسمًا في النص بعلامة الهاش، مثل {example}.",
- "A key is saved. Type a new one to replace it.": "يوجد مفتاح محفوظ. اكتب مفتاحًا جديدًا لاستبداله.",
  "A line break starts a new line": "فاصل السطر يبدأ سطرًا جديدًا",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "يبيّن نوع الرابط كيف ترتبط ملاحظتان. يُقرأ النوع الموجَّه بطريقة مختلفة من كل ملاحظة: «يدعم» و«مدعوم بواسطة».",
  "A search lists the best matches first.": "يعرض البحث أفضل النتائج تطابقًا أولًا.",

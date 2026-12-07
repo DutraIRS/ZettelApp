@@ -365,6 +365,7 @@
  "Delete permanently…": "Endgültig löschen…",
  "Delete selected idea (Del)": "Ausgewählte Idee löschen (Entf)",
  "Delete the key “{name}” from this computer?": "Den Schlüssel „{name}“ von diesem Computer löschen?",
+ "Delete the key “{name}” from this device?": "Den Schlüssel „{name}“ von diesem Gerät löschen?",
  "Delete the language model and the semantic index of every vault?": "Das Sprachmodell und den semantischen Index aller Tresore löschen?",
  "Delete this flashcard?": "Diese Lernkarte löschen?",
  "Delete {n} note permanently…": [
@@ -1375,7 +1376,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**Probieren Sie es aus:** Tippen Sie auf **Verknüpfen**, um einen Vorschlag zu übernehmen, oder auf **Linkoptionen**, um zuerst einen Linktyp zu wählen. **Verwerfen** entfernt einen Vorschlag.",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**Probieren Sie es aus:** Tippen Sie auf eine Notiz, um ihren Titel zu sehen, und dann auf **Öffnen**. Zoomen Sie mit zwei Fingern, verschieben Sie die Ansicht durch Ziehen, und tippen Sie auf **An Bildschirm anpassen**, um wieder alles zu sehen.",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**Probieren Sie es aus:** Tippen Sie beim Bearbeiten unter dem Titel auf **Tag hinzufügen**, geben Sie ein Wort ein und tippen Sie auf **Hinzufügen**. Oder schreiben Sie einen Tag mit Rautenzeichen in den Text, etwa {example}.",
- "A key is saved. Type a new one to replace it.": "Ein Schlüssel ist gespeichert. Geben Sie einen neuen ein, um ihn zu ersetzen.",
  "A line break starts a new line": "Ein Zeilenumbruch beginnt eine neue Zeile",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "Der Typ eines Links sagt, wie zwei Notizen zusammenhängen. Ein gerichteter Typ liest sich von jeder Notiz aus anders: „unterstützt“ und „unterstützt durch“.",
  "A search lists the best matches first.": "Eine Suche zeigt die besten Treffer zuerst.",

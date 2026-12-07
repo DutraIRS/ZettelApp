@@ -343,6 +343,7 @@
  "Delete permanently…": "永久删除…",
  "Delete selected idea (Del)": "删除所选想法 (Del)",
  "Delete the key “{name}” from this computer?": "要从此电脑删除密钥“{name}”吗？",
+ "Delete the key “{name}” from this device?": "要从此设备删除密钥“{name}”吗？",
  "Delete the language model and the semantic index of every vault?": "删除语言模型和所有库的语义索引？",
  "Delete this flashcard?": "删除这张闪卡吗？",
  "Delete {n} note permanently…": [
@@ -1315,7 +1316,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**试一试**：点按**链接**接受建议，或点按**链接选项**先选择链接类型。点按**忽略**可去掉一条建议。",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**试一试**：点按一条笔记查看标题，然后点按**打开**。双指缩放，拖动以移动视图，点按**适应屏幕**可重新查看全部内容。",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**试一试**：编辑时，点按标题下方的**添加标签**，输入一个词并点按**添加**。也可以在正文中用井号写标签，如 {example}。",
- "A key is saved. Type a new one to replace it.": "已保存一个密钥。输入新密钥即可替换。",
  "A line break starts a new line": "换行即另起一行",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "链接类型说明两条笔记之间的关系。有向类型从两条笔记看各有一种读法：“支持”与“被支持”。",
  "A search lists the best matches first.": "搜索时，最佳匹配排在最前面。",

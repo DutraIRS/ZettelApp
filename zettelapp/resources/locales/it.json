@@ -345,6 +345,7 @@
  "Delete permanently…": "Elimina definitivamente…",
  "Delete selected idea (Del)": "Elimina l'idea selezionata (Canc)",
  "Delete the key “{name}” from this computer?": "Eliminare la chiave «{name}» da questo computer?",
+ "Delete the key “{name}” from this device?": "Eliminare la chiave «{name}» da questo dispositivo?",
  "Delete the language model and the semantic index of every vault?": "Eliminare il modello linguistico e l’indice semantico di tutti i vault?",
  "Delete this flashcard?": "Eliminare questa flashcard?",
  "Delete {n} note permanently…": [
@@ -1355,7 +1356,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**Prova:** tocca **Collega** per accettare un suggerimento, oppure **Opzioni di collegamento** per scegliere prima un tipo di collegamento. **Scarta** ne elimina uno.",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**Prova:** tocca una nota per vederne il titolo, poi tocca **Apri**. Avvicina o allontana due dita per lo zoom, trascina per spostarti e tocca **Adatta allo schermo** per rivedere tutto.",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**Prova:** durante la modifica, tocca **Aggiungi tag** sotto il titolo, scrivi una parola e tocca **Aggiungi**. Oppure scrivi un tag nel testo con il cancelletto, come {example}.",
- "A key is saved. Type a new one to replace it.": "C'è già una chiave salvata. Scrivine una nuova per sostituirla.",
  "A line break starts a new line": "Un a capo inizia una nuova riga",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "Il tipo di un collegamento dice come si relazionano due note. Un tipo orientato si legge in modo diverso da ciascuna nota: «supporta» e «supportata da».",
  "A search lists the best matches first.": "Una ricerca elenca prima le corrispondenze migliori.",

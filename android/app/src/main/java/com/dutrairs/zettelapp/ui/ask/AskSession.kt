@@ -8,6 +8,7 @@ import com.dutrairs.zettelapp.core.AskProgress
 import com.dutrairs.zettelapp.core.AskSetup
 import com.dutrairs.zettelapp.core.AskSource
 import com.dutrairs.zettelapp.core.AskStarted
+import com.dutrairs.zettelapp.core.AskTested
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.CoreException
 import com.dutrairs.zettelapp.core.Created
@@ -75,6 +76,37 @@ class AskSession(private val vm: AppViewModel) {
             setup = Core.call("set_api_key", "provider" to provider, "key" to key)
             vm.say(if (key.isBlank()) tr("API key removed.") else tr("API key saved."))
         }
+    }
+
+    /** Keep [key] as one of [provider]'s keys, named [label], and ask with it from now on. */
+    fun addKey(provider: String, label: String, key: String) = vm.launchCore {
+        setup = Core.call("add_api_key", "provider" to provider, "label" to label, "key" to key)
+        vm.say(tr("API key saved."))
+    }
+
+    fun renameKey(provider: String, id: String, label: String) = vm.launchCore {
+        setup = Core.call("rename_api_key", "provider" to provider, "key_id" to id, "label" to label)
+    }
+
+    fun useKey(provider: String, id: String) = vm.launchCore {
+        setup = Core.call("use_api_key", "provider" to provider, "key_id" to id)
+    }
+
+    fun deleteKey(provider: String, id: String) = vm.launchCore {
+        setup = Core.call("delete_api_key", "provider" to provider, "key_id" to id)
+        vm.say(tr("API key removed."))
+    }
+
+    /** How much Claude thinks first, and how many notes go with a question at most. */
+    fun setOptions(effort: String, limit: Int) = vm.launchCore {
+        setup = Core.call("set_ask_options", "effort" to effort, "limit" to limit)
+    }
+
+    /** Reach [provider] with its key in use, as the desktop's Test connection: what it said. */
+    suspend fun test(provider: String, model: String, baseUrl: String): String = try {
+        Core.call<AskTested>("ask_test", "provider" to provider, "model" to model, "base_url" to baseUrl).text
+    } catch (e: CoreException) {
+        tr("Failed: {error}", "error" to (e.message ?: ""))
     }
 
     fun setReview(on: Boolean) = vm.launchCore {

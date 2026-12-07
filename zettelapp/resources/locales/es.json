@@ -365,6 +365,7 @@
  "Delete permanently…": "Eliminar definitivamente…",
  "Delete selected idea (Del)": "Eliminar idea seleccionada (Supr)",
  "Delete the key “{name}” from this computer?": "¿Eliminar la clave «{name}» de este equipo?",
+ "Delete the key “{name}” from this device?": "¿Eliminar la clave «{name}» de este dispositivo?",
  "Delete the language model and the semantic index of every vault?": "¿Eliminar el modelo de lenguaje y el índice semántico de todas las bóvedas?",
  "Delete this flashcard?": "¿Eliminar esta tarjeta?",
  "Delete {n} note permanently…": [
@@ -1375,7 +1376,6 @@
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**Pruébalo:** toca **Enlazar** para aceptar una sugerencia, u **Opciones de enlace** para elegir antes un tipo de enlace. **Descartar** quita una.",
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**Pruébalo:** toca una nota para ver su título y luego toca **Abrir**. Pellizca para hacer zoom, arrastra para moverte y toca **Ajustar a la pantalla** para volver a verlo todo.",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**Pruébalo:** mientras editas, toca **Añadir etiqueta** bajo el título, escribe una palabra y toca **Añadir**. O escribe una etiqueta en el texto con una almohadilla, como {example}.",
- "A key is saved. Type a new one to replace it.": "Hay una clave guardada. Escribe una nueva para reemplazarla.",
  "A line break starts a new line": "Un salto de línea empieza una línea nueva",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "El tipo de un enlace dice cómo se relacionan dos notas. Un tipo dirigido se lee de una forma desde cada nota: «apoya a» y «apoyada por».",
  "A search lists the best matches first.": "Una búsqueda muestra primero los mejores resultados.",
