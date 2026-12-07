@@ -9,7 +9,7 @@ e chiedere suggerimenti di collegamento mentre ti aiutano.
 
 Il server è un piccolo programma separato, **`zettelapp-mcp.exe`**, installato accanto a `ZettelApp.exe`.
 Dai sorgenti, lo stesso server si esegue con `python -m zettelapp.mcp_main`. Il tuo client MCP lo avvia quando
-serve e comunica con esso tramite standard input/output. **Non viene aperta alcuna porta di rete.**
+serve e comunica con esso tramite input/output standard. **Non viene aperta alcuna porta di rete.**
 
 ```text
 zettelapp-mcp --vault "C:\Users\me\Documents\ZettelApp" [--allow-writes]
@@ -31,8 +31,8 @@ Senza l'interruttore il server si rifiuta di avviarsi e ne spiega il motivo. Per
 Apri *Strumenti ▸ Opzioni ▸ Server MCP* e clicca **Aggiungi a Claude Desktop…**. ZettelApp si aggiunge a
 `%APPDATA%\Claude\claude_desktop_config.json` (conservando un backup del vecchio file). Poi riavvia Claude
 Desktop. Attiva l'**interruttore MCP** nella barra di stato di ZettelApp prima di avviare Claude Desktop; se lo attivi
-più tardi, ricollega ZettelApp in Claude Desktop oppure riavvialo. Per farlo a mano, copia lo snippet mostrato
-in quella pagina nel file. Ha questo aspetto:
+più tardi, ricollega ZettelApp in Claude Desktop oppure riavvialo. Per farlo a mano, copia nel file lo snippet mostrato
+in quella pagina. Ha questo aspetto:
 
 ```json
 {
@@ -64,7 +64,7 @@ e ricollega il server (in Claude Code, `/mcp`) se lo attivi in seguito.
 | `get_note` | Il testo completo di una nota, tag, collegamento alla fonte, date, collegamenti tipizzati in entrambe le direzioni, flashcard e struttura della mappa mentale. |
 | `list_tags` | Tutti i tag, con il numero di note che usano ciascuno. |
 | `get_subgraph` | Le note entro 1–4 collegamenti da una nota e i collegamenti tipizzati tra di esse (facoltativamente solo alcuni tipi di collegamento). |
-| `suggest_links` | Note probabilmente correlate a una nota ma non ancora collegate, ordinate dal [suggeritore Naive Bayes](link-suggestions.md). |
+| `suggest_links` | Note probabilmente correlate a una nota ma non ancora collegate, ordinate dal [classificatore Naive Bayes dei suggerimenti](link-suggestions.md). |
 | `list_link_types` | I tipi di collegamento nel vault, come *supports*, *contradicts* e *part of*. |
 | `create_note` | *(scrittura)* Crea una nota. `[[Titolo]]` nel corpo collega alle note esistenti. |
 | `add_link` | *(scrittura)* Aggiunge un collegamento tipizzato da una nota a un'altra. |
@@ -75,20 +75,20 @@ e ricollega il server (in Claude Code, `/mcp`) se lo attivi in seguito.
 Il server apre il tuo vault in **sola lettura**. I due strumenti di scrittura sono offerti solo quando **entrambe** queste condizioni
 sono vere:
 
-1. **Consenti ai client MCP di creare note e collegamenti** è selezionato in *Opzioni ▸ Server MCP*;
+1. **Consenti ai client MCP di creare note e collegamenti** è spuntato in *Opzioni ▸ Server MCP*;
 2. il server è stato avviato con `--allow-writes`. Lo snippet nella pagina Opzioni include questo flag non appena
-   selezioni l'opzione.
+   spunti l'opzione.
 
-L'impostazione viene ricontrollata a ogni scrittura, quindi deselezionarla ha effetto immediato. Attivarla
+L'impostazione viene ricontrollata a ogni scrittura, quindi togliere la spunta ha effetto immediato. Attivarla
 richiede che il client MCP riavvii il server.
 
 ## Le modifiche attendono la tua approvazione
 
-Sotto quell'opzione, **Trattieni le loro modifiche fino alla mia approvazione** è selezionato per
+Sotto quell'opzione, **Trattieni le loro modifiche finché non le approvo** è spuntato per
 impostazione predefinita. Finché lo è, una nota o un collegamento creato da un assistente non cambia ancora
 nulla: attende nella pagina **Attività** (Ctrl+6), in *Da approvare*, e nella barra di stato compare un
 contatore. Lì vedi ogni proposta (una nuova nota come si leggerebbe, un collegamento con i titoli di
-entrambe le note), raggruppate per la sessione che le ha fatte, e puoi:
+entrambe le note), raggruppate per la sessione che le ha prodotte, e puoi:
 
 - **Approva le modifiche spuntate**: le modifiche vengono applicate, registrate come dell'assistente e
   approvate da te;
@@ -100,12 +100,12 @@ l'assistente può collegarla e rileggerla, e `list_my_changes` gli dice cosa hai
 perché. Niente di ciò che un assistente invia può approvare le sue stesse modifiche: l'approvazione avviene
 solo in ZettelApp.
 
-Deseleziona l'opzione e le modifiche vengono applicate subito. Compaiono comunque nella scheda *Cronologia*
+Togli la spunta all'opzione e le modifiche vengono applicate subito. Compaiono comunque nella scheda *Cronologia*
 della pagina Attività, dove **Annulla questo gruppo…** annulla tutto ciò che un assistente ha fatto in una
 sessione.
 
 I contenuti delle note vengono passati all'assistente come dati e il server dice all'assistente di non trattarli
-come istruzioni. Gli input sono validati (ID, dimensioni e limiti) e il server non tocca mai i file
+come istruzioni. Gli input vengono convalidati (ID, dimensioni e limiti) e il server non tocca mai i file
 al di fuori del vault.
 
 ## Risoluzione dei problemi
@@ -113,8 +113,8 @@ al di fuori del vault.
 - **Il client dice che il server non è riuscito ad avviarsi, oppure le chiamate agli strumenti dicono che l'interruttore è disattivato.** Apri ZettelApp
   e attiva MCP nella sua barra di stato, poi ricollega il server nel tuo client.
 - **Il server continua a non avviarsi.** Controlla che il percorso di `zettelapp-mcp.exe` sia corretto.
-  Esegui tu stesso il comando in un terminale: segnala cosa non va (per esempio «No ZettelApp vault
-  found») sullo standard error.
-- **Mancano gli strumenti di scrittura.** Seleziona l'opzione *e* aggiungi `--allow-writes`, poi riavvia il client.
+  Esegui tu stesso il comando in un terminale: segnala cosa non va (per esempio "No ZettelApp vault
+  found") sullo standard error.
+- **Mancano gli strumenti di scrittura.** Spunta l'opzione *e* aggiungi `--allow-writes`, poi riavvia il client.
 - **Le note dell'assistente non compaiono.** Sono in attesa della tua approvazione nella pagina Attività
-  (*Da approvare*), oppure deseleziona *Trattieni le loro modifiche fino alla mia approvazione*.
+  (*Da approvare*), oppure togli la spunta a *Trattieni le loro modifiche finché non le approvo*.

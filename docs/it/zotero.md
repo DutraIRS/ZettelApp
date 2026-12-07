@@ -6,8 +6,8 @@ riferimenti nelle tue note e scrivere **note bibliografiche** collegate all'elem
 ## Configurazione
 
 1. Usa **Zotero 7 o successivo** e tienilo in esecuzione.
-2. In Zotero, apri *Impostazioni ▸ Avanzate* e attiva **«Consenti ad altre applicazioni su questo computer di
-   comunicare con Zotero»**.
+2. In Zotero, apri *Impostazioni ▸ Avanzate* e attiva **"Consenti ad altre applicazioni su questo computer di
+   comunicare con Zotero"**.
 3. In ZettelApp, *Strumenti ▸ Opzioni ▸ Zotero ▸ Prova connessione* dovrebbe dire *Connesso a Zotero*.
 
 ZettelApp legge la tua libreria tramite l'**API locale** di Zotero su questo computer (`127.0.0.1`, porta 23119 per
@@ -17,7 +17,7 @@ Viene cercata la tua libreria personale (*La mia libreria*); le librerie di grup
 ## Citare un riferimento
 
 *Inserisci ▸ Riferimento Zotero…*, o il pulsante con i libri nella barra degli strumenti dell'editor, apre una casella di ricerca. Scrivi parte di
-un titolo, di un autore o un anno. Con una ricerca vuota vengono elencati gli elementi modificati più di recente. Seleziona
+un titolo, il nome di un autore o un anno. Con una ricerca vuota vengono elencati gli elementi modificati più di recente. Seleziona
 un elemento per vederne i dettagli, poi:
 
 - **Inserisci citazione** (o doppio clic) aggiunge una citazione autore–anno che apre l'elemento in Zotero:
