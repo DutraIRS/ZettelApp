@@ -29,7 +29,7 @@
           <picture>
             <source srcset="../assets/screenshots/notes-dark.png" media="(prefers-color-scheme: dark)">
             <img src="../assets/screenshots/notes-light.png" width="1440" height="900"
-                 alt="ZettelApp의 노트 페이지: 왼쪽에는 노트 목록, 가운데에는 간격 반복에 관한 노트의 Markdown 텍스트와 미리 보기, 오른쪽에는 일치 점수가 표시된 링크 제안이 있어요.">
+                 alt="ZettelApp의 노트 페이지: 왼쪽에는 노트 목록, 가운데에는 간격 반복에 관한 노트의 Markdown 텍스트와 미리 보기, 오른쪽에는 일치 점수가 표시된 제안된 링크가 있어요.">
           </picture>
         </a>
       </figure>
@@ -44,7 +44,7 @@
         <li class="card feature-link">
           <p class="eyebrow">방법</p>
           <h3><a href="docs/what-is-zettelkasten.html">Zettelkasten이란?</a></h3>
-          <p>슬립 박스의 유래, 원칙(원자적 노트, 이유가 있는 링크, 저절로 생기는 구조), 세 가지 종류의 노트,
+          <p>메모 상자의 유래, 원칙(원자적 노트, 이유가 있는 링크, 저절로 생기는 구조), 세 가지 종류의 노트,
             흔한 함정을 소개해요.</p>
         </li>
         <li class="card feature-link">
@@ -75,7 +75,7 @@
         </li>
         <li class="card">
           <h3>배우는 제안</h3>
-          <p>나이브 베이즈 모델이 의미, 키워드, 문자열 유사도와 공유 태그, 공유 링크를 따져 보고, 수락하거나 닫은
+          <p>나이브 베이즈 모델이 의미, 키워드, 문자열 유사도와 공유 태그, 공유 링크를 따져 보고, 수락하거나 거절한
             모든 제안에서 배워요.</p>
         </li>
         <li class="card">
@@ -105,11 +105,11 @@
         <ul class="ticks">
           <li>의미(잠재 의미 분석)</li>
           <li>공유 키워드(TF-IDF)</li>
-          <li>제목과 본문의 Levenshtein 및 Jaro-Winkler 유사도</li>
+          <li>제목과 본문의 레벤슈타인 및 자로-윙클러 유사도</li>
           <li>공유 태그, 공유 링크, 본문에 언급된 제목</li>
         </ul>
         <p>나이브 베이즈 분류기가 그 근거를 확률로 바꾸고 각 제안을 설명해 줘요.</p>
-        <p>클릭 한 번으로 제안을 링크하고 링크 유형을 고르거나, 닫을 수 있어요. 어느 쪽이든 모델은 <em>내가</em> 아이디어를
+        <p>클릭 한 번으로 제안을 링크하고 링크 유형을 고르거나, 거절할 수 있어요. 어느 쪽이든 모델은 <em>내가</em> 아이디어를
           어떻게 연결하는지 배워요.</p>
         <p><a class="more" href="docs/link-suggestions.html">링크 제안이 동작하는 방식</a></p>
       </div>
@@ -130,13 +130,13 @@
       <div class="split-text">
         <p class="eyebrow">그래프</p>
         <h2>2D와 3D로 보는 나의 지식</h2>
-        <p>전체 컬렉션이나 노트 하나의 주변을 탐색하세요. 태그별로 색을 입히거나 클러스터링으로 주제를 찾아 보세요.</p>
+        <p>전체 컬렉션이나 노트 하나의 주변을 탐색하세요. 태그별로 색을 입히거나, 클러스터링으로 주제를 찾아 보세요.</p>
         <ul class="ticks">
           <li>노트 의미의 <b>k-평균</b> 또는 <b>계층적</b> 클러스터링</li>
           <li>실루엣 점수로 정해지는 클러스터 수</li>
           <li>키워드로 이름 붙은 클러스터</li>
         </ul>
-        <p><b>그룹</b>을 켜면 관련된 노트가 음영 배경 위에 모여요. 색각 이상이 있어도 구별할 수 있도록 색상을
+        <p><b>그룹화</b>를 켜면 관련된 노트가 음영 배경 위에 모여요. 색각 이상이 있어도 구별할 수 있도록 색을
           골랐어요.</p>
         <p><a class="more" href="docs/graph-and-insights.html">그래프와 인사이트</a></p>
       </div>
@@ -159,12 +159,12 @@
         <h2>가지로 생각하세요</h2>
         <p>모든 노트에 마인드맵을 담을 수 있어요.</p>
         <ul class="ticks">
-          <li><kbd>Tab</kbd>은 하위, <kbd>Enter</kbd>는 같은 단계 추가, <kbd>F2</kbd>는 이름 바꾸기</li>
+          <li><kbd>Tab</kbd>으로 하위 아이디어, <kbd>Enter</kbd>로 같은 단계 아이디어 추가, <kbd>F2</kbd>로 이름 바꾸기</li>
           <li>아이디어를 노트에 링크</li>
           <li>클릭 한 번으로 노트의 링크로 마인드맵 만들기</li>
           <li>PNG, SVG, FreeMind로 내보내기</li>
         </ul>
-        <p><a class="more" href="docs/notes-and-links.html#mind-maps">마인드맵</a></p>
+        <p><a class="more" href="docs/notes-and-links.html#마인드맵">마인드맵</a></p>
       </div>
       <figure class="shot">
         <a class="shot-link" href="../assets/screenshots/mindmap-light.png">
@@ -189,7 +189,7 @@
           <li>오타를 너그럽게 봐 주는 답 입력</li>
           <li><em>노트에 이름 붙이기</em>: 오답 선택지는 가장 비슷한 노트예요</li>
         </ul>
-        <p>Anki를 선호하세요? AnkiConnect로 동기화하거나 덱을 내보내세요. 모든 카드는 해당 노트로 다시 링크돼요.</p>
+        <p>Anki를 쓰시나요? AnkiConnect로 동기화하거나 덱을 내보내세요. 모든 카드는 해당 노트로 다시 링크돼요.</p>
         <p><a class="more" href="docs/review-and-anki.html">복습, 퀴즈, Anki</a></p>
       </div>
       <figure class="shot">
@@ -209,7 +209,7 @@
       <div class="split-text">
         <p class="eyebrow">노트에 질문하기</p>
         <h2>내 노트를 근거로 한 답변</h2>
-        <p><b>Anthropic Claude</b>, <b>OpenAI</b>, <b>Z.ai</b>의 본인 키를 연결하고 질문해 보세요.</p>
+        <p><b>Anthropic Claude</b>, <b>OpenAI</b>, <b>Z.ai</b>의 본인 키를 연결하거나, <b>Ollama</b>로 내 컴퓨터에서 모델을 실행해 질문해 보세요.</p>
         <ul class="ticks">
           <li>가장 관련 있는 노트는 내 컴퓨터에서 찾아요.</li>
           <li>그 노트만 전송되며, 정확히 어떤 노트인지 확인할 수 있어요.</li>
@@ -321,7 +321,7 @@
           SHA-256 체크섬</a></p>
       </div>
       <dl class="specs">
-        <dt>시스템</dt><dd>Windows 10(21H2 이상), Windows 11 또는 64비트 리눅스(X11 또는 Wayland)</dd>
+        <dt>시스템</dt><dd>Windows 10(21H2 이상), Windows 11 또는 64비트 Linux(X11 또는 Wayland)</dd>
         <dt>설치</dt><dd>사용자별 설치이며 관리자 권한이 필요 없어요. 시작할 때 설치 프로그램의 언어를 고르세요.</dd>
         <dt>SmartScreen</dt><dd>빌드는 아직 코드 서명이 되어 있지 않아요. Windows가 경고하면 체크섬을 확인한 뒤
           <i>추가 정보 ▸ 실행</i>을 선택하세요.</dd>
@@ -335,8 +335,8 @@
       <h2 class="section-title">다음 계획</h2>
       <ul class="cards compact">
         <li class="card"><h3>더 많은 언어</h3><p>앱과 이 페이지는 11개 언어로 제공돼요. 더 많은 언어도 환영해요.</p></li>
-        <li class="card"><h3>서명된 빌드</h3><p>SmartScreen 경고가 더는 나타나지 않아요.</p></li>
-        <li class="card"><h3>오프라인 AI</h3><p>더 나은 제안을 위한 로컬 임베딩 모델.</p></li>
+        <li class="card"><h3>서명된 빌드</h3><p>SmartScreen 경고가 더는 나타나지 않게 할 거예요.</p></li>
+        <li class="card"><h3>오프라인 AI</h3><p>로컬 임베딩 모델로 제안을 더 좋게 만들 거예요.</p></li>
       </ul>
       <p class="center"><a class="more" href="https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md">로드맵
         읽기</a></p>
