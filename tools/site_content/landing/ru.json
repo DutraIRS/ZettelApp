@@ -1,8 +1,8 @@
 {
  "title": "ZettelApp – Zettelkasten для Windows и Linux",
- "description": "ZettelApp — бесплатное приложение Zettelkasten для Windows и Linux: атомарные заметки, типизированные связи, ментальные карты, карточки, 2D/3D-граф знаний и подсказки ссылок, которые учатся у вас.",
+ "description": "ZettelApp — бесплатное приложение Zettelkasten для Windows и Linux: атомарные заметки, типизированные связи, ментальные карты, карточки, 2D/3D-граф знаний и подсказки ссылок, которые учатся на ваших действиях.",
  "skip": "Перейти к содержимому",
- "nav_label": "Главное меню",
+ "nav_label": "Основная навигация",
  "features": "Возможности",
  "tutorial": "Руководство",
  "docs": "Документация",
@@ -23,7 +23,7 @@
   ],
   [
    "https://github.com/DutraIRS/ZettelApp/issues",
-   "Проблемы",
+   "Сообщить о проблеме",
    ""
   ],
   [
@@ -33,7 +33,7 @@
   ],
   [
    "https://github.com/DutraIRS/ZettelApp/blob/main/THIRD_PARTY_NOTICES.md",
-   "Уведомления",
+   "Сторонние компоненты",
    ""
   ],
   [
