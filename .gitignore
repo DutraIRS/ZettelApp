@@ -1,3 +1,6 @@
+# ZettelApp run from this checkout: its settings, data and default vault (zettelapp/__init__.py)
+.dev-profile/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

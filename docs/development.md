@@ -28,6 +28,11 @@ pip install -r requirements-dev.txt
 python -m zettelapp
 ```
 
+Run from a checkout, ZettelApp keeps its settings, logs, backups, caches and default vault in the
+checkout's `.dev-profile/` folder (ignored by git), whatever the shell sets, so `python -m zettelapp`,
+the tests and the tools never open, migrate or rewrite the vault and settings of a ZettelApp
+installed on the same computer. To try a copy of a real vault, copy its folder and open the copy.
+
 ## Tests
 
 ```powershell

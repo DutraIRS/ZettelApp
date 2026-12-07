@@ -125,7 +125,8 @@ QT_QPA_PLATFORM=offscreen pytest             # test
 bash packaging/build-linux.sh                # build dist/ (app folder, portable tar.gz, .deb)
 ```
 
-More in [docs/development.md](docs/development.md).
+A copy run from the checkout keeps its settings, data and default vault in `.dev-profile/`, so it
+never touches the vault of an installed ZettelApp. More in [docs/development.md](docs/development.md).
 
 ## Documentation
 

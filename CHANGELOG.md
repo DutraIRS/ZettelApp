@@ -190,6 +190,11 @@ All notable changes to ZettelApp are documented here. The format follows
 - **No new features are planned**: ZettelApp is considered functional and complete as of 1.6.0,
   and gets bug fixes from here on. The README, the website and the FAQ say so in every language
   and ask for bug reports and ideas in GitHub issues; the roadmap is gone.
+- **For contributors: a copy run from a checkout keeps to itself**: `python -m zettelapp`, the tests
+  and the tools keep their settings, logs, backups, caches and default vault in the checkout's
+  `.dev-profile/` folder, whatever the shell sets, so they never open, migrate or rewrite the
+  vault and settings of a ZettelApp installed on the same computer (a source run had moved an
+  installed 1.5.0's vault to the new schema, which 1.5.0 then refused).
 - **For contributors: no function is more complex than 10** (ruff's C901, checked in CI). The
   functions that were over it are split into named steps, each shown to behave as before.
 - **The tag ontology opens on its graph**: the whole ontology at a glance, with the List tab
