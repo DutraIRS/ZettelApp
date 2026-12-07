@@ -25,16 +25,31 @@ import zipfile
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
+from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError
 from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import snippet, snippet_around, strip_markdown
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
+
+GRAPH_COLOURS = ("tag", "kmeans", "hierarchical", "none")  # what the graph's colours tell
+
+
+class GraphOptions(NamedTuple):
+    """How the graph is coloured and laid out (part of its layout's cache key)."""
+
+    color_by: str
+    k: int  # clusters wanted; 0 picks the best
+    overlap: bool
+    group: bool
+    dims: int
+    ungrouped: frozenset[str]
+
 
 log = logging.getLogger(__name__)
 
@@ -58,6 +73,7 @@ class Session:
         self.folder = folder
         self._vault: Vault | None = None
         self._layouts: dict[tuple, dict[str, tuple[float, ...]]] = {}
+        self._seed = 1  # Recompute layout starts the next one elsewhere
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
@@ -627,58 +643,234 @@ class Session:
 
     @api
     def graph(
-        self, center: str = "", depth: int = 2, hidden_types: list[str] | None = None
+        self,
+        center: str = "",
+        depth: int = 2,
+        hidden_types: list[str] | None = None,
+        hidden_tags: list[str] | None = None,
+        any_tag: bool = True,
+        ungrouped_tags: list[str] | None = None,
+        color_by: str = "tag",
+        k: int = 0,
+        overlap: bool = False,
+        group: bool = False,
+        dims: int = 2,
     ) -> dict:
-        """Notes and links laid out by the desktop's force-directed layout, with x and y
-        from 0 to 1; with *center*, only the notes within *depth* links of it (a local
-        graph). The layout is kept until the vault changes, so opening it again is instant."""
-        from zettelapp.core.graph import force_layout, hop_distances, merge_reciprocal
+        """The graph view as the desktop shows it: notes and links laid out by the
+        force-directed layout, with x, y (and z in 3D) from 0 to 1, each note in a group (by
+        its tags or by clustering) for its colour. With *center*, only the notes within
+        *depth* links of it (a local graph). *hidden_types* and *hidden_tags* leave links
+        and notes out (*any_tag*: a note goes when any of its tags is hidden, else when all
+        are); *group* pulls a group's notes together. The layout is kept until the vault or
+        the options change, so opening the graph again is instant."""
+        from zettelapp.core.graph import hop_distances
 
         vault = self.vault
         types = vault.link_type_map()
-        hidden = set(hidden_types or ())
-        notes = {n.id: n for n in vault.all_notes()}
-        undirected = {t for t, lt in types.items() if not lt.directed}
-        links = [
-            l
-            for l in merge_reciprocal(vault.all_links(), undirected)
-            if l.type not in hidden and l.src in notes and l.dst in notes
-        ]
+        notes = self._graph_notes(center, set(hidden_tags or ()), any_tag)
+        links = self._graph_links(notes, set(hidden_types or ()), types)
         ids = list(notes)
         depth = max(1, min(depth, 4))
         if center in notes:
             near = hop_distances([center], links, depth)
             ids = [i for i in ids if i in near]
             links = [l for l in links if l.src in near and l.dst in near]
-        key = (vault.generation, center, depth, tuple(sorted(hidden)))
-        positions = self._layouts.get(key)
-        if positions is None:
-            groups = {i: (notes[i].tags[0] if notes[i].tags else "") for i in ids}
-            positions = _unit_box(
-                force_layout(
-                    ids, [(l.src, l.dst) for l in links], groups=groups, group_strength=0.3
-                )
+        options = GraphOptions(
+            color_by if color_by in GRAPH_COLOURS else "tag",
+            max(0, min(k, 20)),
+            overlap,
+            group,
+            3 if dims == 3 else 2,
+            frozenset(ungrouped_tags or ()),
+        )
+        key = (vault.generation, tuple(ids), tuple(sorted(hidden_types or ())), options)
+        cached = self._layouts.get(key)
+        if cached is None:
+            cached = self._lay_out_graph(ids, notes, links, options)
+            self._layouts = {key: cached}  # the latest layout is the one worth keeping
+        positions, (group_of, names, quality, extras) = cached
+        return {
+            "nodes": _graph_nodes(ids, notes, links, positions, group_of, extras),
+            "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
+            "types": [_type_dict(lt, 0) for lt in types.values()],
+            "groups": names[:MAX_GROUP_COLORS],
+            "quality": quality,
+            "dims": options.dims,
+        }
+
+    def _graph_notes(self, center: str, hidden_tags: set[str], any_tag: bool) -> dict:
+        from zettelapp.core.graph_view import tag_shown
+
+        return {
+            n.id: n
+            for n in self.vault.all_notes()
+            if n.id == center or tag_shown(n, hidden_tags, any_tag)
+        }
+
+    def _graph_links(self, notes: dict, hidden: set[str], types: dict) -> list:
+        from zettelapp.core.graph import merge_reciprocal
+
+        undirected = {t for t, lt in types.items() if not lt.directed}
+        return [
+            l
+            for l in merge_reciprocal(self.vault.all_links(), undirected)
+            if l.type not in hidden and l.src in notes and l.dst in notes
+        ]
+
+    def _graph_groups(self, ids: list[str], notes: dict, options: GraphOptions) -> tuple:
+        """group_of, names, quality and extras, as the desktop's graph page makes them."""
+        from zettelapp.core.graph_view import cluster_groups, tag_groups
+
+        if options.color_by == "tag":
+            onto = self.vault.tag_graph()
+            tags = {t for i in ids for t in notes[i].tags if t not in options.ungrouped}
+            canon = {t: onto.canonical(t) for t in tags}
+            merges = any(c != t for t, c in canon.items())
+            return tag_groups(ids, notes, canon, options.overlap, merges)
+        if options.color_by in ("kmeans", "hierarchical"):
+            from zettelapp.core.cluster import cluster_notes
+
+            result = cluster_notes(
+                [notes[i] for i in ids],
+                options.color_by,
+                options.k or None,
+                ignore_tags=options.ungrouped,
+                overlap=options.overlap,
             )
-            self._layouts = {key: positions}  # the latest layout is the one worth keeping
+            if result is not None:
+                return cluster_groups(ids, result)
+        return {}, [], "", {}
+
+    def _lay_out_graph(self, ids: list[str], notes: dict, links: list, options) -> tuple:
+        from zettelapp.core.graph import force_layout
+
+        groups = self._graph_groups(ids, notes, options)
+        group_of = groups[0]
+        pull = options.group and options.color_by != "none"
+        positions = force_layout(
+            ids,
+            [(l.src, l.dst) for l in links],
+            dims=options.dims,
+            groups={i: g for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS}
+            if pull
+            else None,
+            group_strength=0.5 if pull else 0.0,
+            seed=self._seed,
+        )
+        return _unit_box(positions), groups
+
+    @api
+    def relayout(self) -> dict:
+        """Forget the graph's layout, so the next one is computed afresh (Recompute layout)."""
+        self._seed += 1
+        self._layouts.clear()
+        return {"ok": True}
+
+    @api
+    def diffusion(
+        self, source: str, ids: list[str], measure: str = "distance", hidden_types=None
+    ) -> list[dict]:
+        """How *source*'s influence spreads through the notes *ids* (the graph on screen):
+        five frames from the start to where it settles, each note's share from 0 to 1. By
+        link distance, or by links weighted by how similar the linked notes are."""
+        from zettelapp.core.diffusion import (
+            distance_frames,
+            sample_frames,
+            similarity_weights,
+            weighted_frames,
+        )
+
+        shown = set(ids)
+        if source not in shown:
+            raise VaultError(_("Select a note in the graph to start a diffusion from."))
+        types = self.vault.link_type_map()
+        notes = {i: n for i in shown if (n := self.vault.get_note(i)) is not None}
+        links = self._graph_links(notes, set(hidden_types or ()), types)
+        if measure == "similarity":
+            from zettelapp.core.cluster import embed_notes
+
+            index, x = embed_notes(list(notes.values()))
+            vectors = {i: x[index.position[i]] for i in index.ids}
+            frames = weighted_frames(source, similarity_weights(links, vectors))
+        else:
+            frames = distance_frames(source, links)
+        return [{i: round(v, 3) for i, v in f.items()} for f in sample_frames(frames)]
+
+    @api
+    def tag_ontology_graph(self) -> dict:
+        """The tag ontology as a graph, as Options ▸ Tag ontology draws it: tags as nodes
+        (x and y from 0 to 1), relationships as typed links; *used* tells the tags on
+        notes from those only in the ontology."""
+        import math
+
+        from zettelapp.core.graph import force_layout
+        from zettelapp.core.textutil import fold
+
+        vault = self.vault
+        relationships = vault.tag_relationships()
+        used = {tag for tag, _count in vault.all_tags()}
+        ids = sorted({t for r in relationships for t in (r.source, r.target)}, key=fold)
+        edges = [(r.source, r.target) for r in relationships]
         degree: dict[str, int] = {}
-        for l in links:
-            degree[l.src] = degree.get(l.src, 0) + 1
-            degree[l.dst] = degree.get(l.dst, 0) + 1
+        for a, b in edges:
+            degree[a] = degree.get(a, 0) + 1
+            degree[b] = degree.get(b, 0) + 1
+        size = min(1000.0, 90.0 * math.sqrt(max(len(ids), 1)))
+        positions = _unit_box(force_layout(ids, edges, size=size))
         return {
             "nodes": [
                 {
-                    "id": i,
-                    "title": notes[i].display_title,
-                    "tags": notes[i].tags,
-                    "x": round(positions[i][0], 4),
-                    "y": round(positions[i][1], 4),
-                    "degree": degree.get(i, 0),
+                    "id": t,
+                    "title": f"#{t}",
+                    "tags": [t] if t in used else [],
+                    "x": round(positions[t][0], 4),
+                    "y": round(positions[t][1], 4),
+                    "degree": degree.get(t, 0),
+                    "group": 0 if t in used else None,
                 }
-                for i in ids
-                if i in positions
+                for t in ids
             ],
-            "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
-            "types": [_type_dict(lt, 0) for lt in types.values()],
+            "edges": [
+                {"src": r.source, "dst": r.target, "type": r.relation_type} for r in relationships
+            ],
+            "types": [
+                {
+                    "id": "parent",
+                    "label": _("Parent → child"),
+                    "inverse_label": "",
+                    "color": "#2f6fb2",
+                    "directed": True,
+                    "builtin": True,
+                    "line_style": "solid",
+                    "arrow": "triangle",
+                    "count": 0,
+                },
+                {
+                    "id": "synonym",
+                    "label": _("Synonym / alias"),
+                    "inverse_label": "",
+                    "color": "#8e4bb4",
+                    "directed": False,
+                    "builtin": True,
+                    "line_style": "dashed",
+                    "arrow": "none",
+                    "count": 0,
+                },
+                {
+                    "id": "related",
+                    "label": _("Related concept"),
+                    "inverse_label": "",
+                    "color": "#898781",
+                    "directed": False,
+                    "builtin": True,
+                    "line_style": "dotted",
+                    "arrow": "none",
+                    "count": 0,
+                },
+            ],
+            "groups": [],
+            "quality": "",
+            "dims": 2,
         }
 
     # --- review and quizzes -------------------------------------------------
@@ -1291,17 +1483,47 @@ class Session:
         }
 
 
-def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float, float]]:
-    """A layout scaled into the box 0..1 on both axes, keeping its proportions and centred."""
+def _unit_box(positions: dict[str, tuple[float, ...]]) -> dict[str, tuple[float, ...]]:
+    """A layout (2D or 3D) scaled into the box 0..1 on every axis, keeping its proportions
+    and centred."""
     if not positions:
         return {}
-    xs = [p[0] for p in positions.values()]
-    ys = [p[1] for p in positions.values()]
-    span = max(max(xs) - min(xs), max(ys) - min(ys)) or 1.0
-    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    dims = len(next(iter(positions.values())))
+    lows = [min(p[d] for p in positions.values()) for d in range(dims)]
+    highs = [max(p[d] for p in positions.values()) for d in range(dims)]
+    span = max(h - lo for h, lo in zip(highs, lows, strict=True)) or 1.0
+    mids = [(h + lo) / 2 for h, lo in zip(highs, lows, strict=True)]
     return {
-        node: (0.5 + (p[0] - cx) / span, 0.5 + (p[1] - cy) / span) for node, p in positions.items()
+        node: tuple(0.5 + (p[d] - mids[d]) / span for d in range(dims))
+        for node, p in positions.items()
     }
+
+
+def _graph_nodes(ids, notes, links, positions, group_of, extras) -> list[dict]:
+    degree: dict[str, int] = {}
+    for l in links:
+        degree[l.src] = degree.get(l.src, 0) + 1
+        degree[l.dst] = degree.get(l.dst, 0) + 1
+    nodes = []
+    for i in ids:
+        if i not in positions:
+            continue
+        p = positions[i]
+        group = group_of.get(i)
+        node = {
+            "id": i,
+            "title": notes[i].display_title,
+            "tags": notes[i].tags,
+            "x": round(p[0], 4),
+            "y": round(p[1], 4),
+            "degree": degree.get(i, 0),
+            "group": group if group is not None and group < MAX_GROUP_COLORS else None,
+            "extra": sorted(g for g in extras.get(i, ()) if g < MAX_GROUP_COLORS),
+        }
+        if len(p) > 2:
+            node["z"] = round(p[2], 4)
+        nodes.append(node)
+    return nodes
 
 
 # The history's words, as the desktop's history dialog and Activity page say them.

@@ -263,6 +263,46 @@ def test_the_graph_is_laid_out_and_a_local_graph_keeps_near_notes(s: Session) ->
     assert {n["id"] for n in local["nodes"]} == {a["id"], b["id"]}
 
 
+def test_the_graph_has_the_desktops_tools(s: Session) -> None:
+    a = s.create_note("Bees", "Pollination by bees.", tags=["nature"])
+    b = s.create_note("Flowers", "Flowers need bees.", tags=["nature", "todo"])
+    c = s.create_note("Taxes", "Forms and deadlines.", tags=["admin"])
+    s.add_link(a["id"], b["id"], "supports")
+    by_tag = s.graph()
+    group = {n["id"]: n["group"] for n in by_tag["nodes"]}
+    assert by_tag["groups"][group[a["id"]]] == "#nature" and group[a["id"]] == group[b["id"]]
+    assert by_tag["quality"] and by_tag["dims"] == 2
+    # 3D: every note has a depth too, inside the unit box
+    deep = s.graph(dims=3, group=True)
+    assert all(0 <= n["z"] <= 1 for n in deep["nodes"]) and deep["dims"] == 3
+    # the filters: a hidden tag hides its notes, a hidden link type its links
+    assert {n["id"] for n in s.graph(hidden_tags=["admin"])["nodes"]} == {a["id"], b["id"]}
+    assert len({n["id"] for n in s.graph(hidden_tags=["todo"], any_tag=False)["nodes"]}) == 3
+    assert not s.graph(hidden_types=["supports"])["edges"]
+    plain = s.graph(color_by="none")
+    assert not plain["groups"] and all(n["group"] is None for n in plain["nodes"])
+    assert s.graph(color_by="kmeans", k=2)["quality"]  # three notes are enough to cluster
+    frames = s.diffusion(a["id"], [n["id"] for n in by_tag["nodes"]])
+    assert len(frames) == 5 and frames[0] == {a["id"]: 1.0} and b["id"] in frames[-1]
+    assert c["id"] not in frames[-1]  # not linked: the influence never reaches it
+    # Recompute layout starts afresh: the same graph, the notes elsewhere
+    where = {n["id"]: (n["x"], n["y"]) for n in s.graph()["nodes"]}
+    assert {n["id"]: (n["x"], n["y"]) for n in s.graph()["nodes"]} == where  # kept
+    s.relayout()
+    assert {n["id"]: (n["x"], n["y"]) for n in s.graph()["nodes"]} != where
+
+
+def test_the_tag_ontology_is_a_graph_too(s: Session) -> None:
+    s.create_note("Bees", "", tags=["bees"])
+    s.add_tag_relationship("insects", "bees", "parent")
+    onto = s.tag_ontology_graph()
+    nodes = {n["id"]: n for n in onto["nodes"]}
+    assert set(nodes) == {"insects", "bees"}
+    assert nodes["bees"]["group"] == 0 and nodes["insects"]["group"] is None  # only in it
+    assert onto["edges"] == [{"src": "insects", "dst": "bees", "type": "parent"}]
+    assert {t["id"] for t in onto["types"]} == {"parent", "synonym", "related"}
+
+
 def test_suggestions_learn_from_feedback(s: Session) -> None:
     s.put_setting(settings.SUGGEST_MIN_PROB, 0.0)  # an untrained model is unsure of everything
     base = s.create_note("Spaced repetition", "Reviewing flashcards at growing intervals.")
