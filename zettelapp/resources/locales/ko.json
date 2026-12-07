@@ -1618,5 +1618,7 @@
  "When it is not listed: the address is shown in its Sync over Wi-Fi dialog.": "목록에 없다면: 그 기기의 Wi-Fi로 동기화 대화 상자에 주소가 표시돼요.",
  "{name} keeps a vault with {n} note. To sync with it, this phone becomes one of its devices.": [
   "{name}에 노트 {n}개가 든 볼트가 있어요. 이 볼트와 동기화하려면 이 휴대폰이 볼트의 기기 중 하나가 되어야 해요."
- ]
+ ],
+ "Decrease": "줄이기",
+ "Increase": "늘리기"
 }

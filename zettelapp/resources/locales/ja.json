@@ -1618,5 +1618,7 @@
  "When it is not listed: the address is shown in its Sync over Wi-Fi dialog.": "一覧にない場合: アドレスはそのデバイスの「Wi-Fi で同期」ダイアログに表示されています。",
  "{name} keeps a vault with {n} note. To sync with it, this phone becomes one of its devices.": [
   "{name} には {n} 件のノートを含む保管庫があります。同期するには、このスマートフォンをその保管庫のデバイスの 1 つにします。"
- ]
+ ],
+ "Decrease": "減らす",
+ "Increase": "増やす"
 }

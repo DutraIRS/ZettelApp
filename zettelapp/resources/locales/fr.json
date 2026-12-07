@@ -1672,5 +1672,7 @@
  "{name} keeps a vault with {n} note. To sync with it, this phone becomes one of its devices.": [
   "{name} contient un coffre de {n} note. Pour se synchroniser avec lui, ce téléphone devient l’un de ses appareils.",
   "{name} contient un coffre de {n} notes. Pour se synchroniser avec lui, ce téléphone devient l’un de ses appareils."
- ]
+ ],
+ "Decrease": "Diminuer",
+ "Increase": "Augmenter"
 }

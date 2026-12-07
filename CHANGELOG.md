@@ -34,6 +34,10 @@ All notable changes to ZettelApp are documented here. The format follows
   the address they were last reached at, and choosing one in the list of paired devices (*Sync
   now*, or a double-click; a tap on Android) syncs with it then, even when discovery does not
   list it. The desktop's dialog shows its own address for devices that cannot find it.
+- **Android: quiz scope and length**: *Review ▸ Practise* draws on the entire collection, a
+  tag's notes or the note opened last and those up to N links away, and asks the number of
+  questions chosen; a note's menu has *Quiz on this note's neighbourhood*; *Settings ▸ Anki deck
+  name* sets the deck the flashcards go to, as on the desktop.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 
@@ -48,6 +52,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Fixed
 
+- **Quiz on this note's neighbourhood** asks typed answers when the notes have too few
+  flashcards for multiple choice, instead of finding nothing to review.
 - **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
 - A cluster with no keywords is named "Cluster 1", not "Cluster 1:".
 - **Wi-Fi sync**: a round sends the edits made on this computer since the last one in the

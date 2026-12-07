@@ -1,6 +1,24 @@
 package com.dutrairs.zettelapp.ui.review
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.outlined.Description
+import com.dutrairs.zettelapp.core.TagCount
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +76,11 @@ import com.dutrairs.zettelapp.ui.components.Loading
 @Composable
 fun ReviewScreen(vm: AppViewModel) {
     var home by remember { mutableStateOf<ReviewHome?>(null) }
+    // The practice quiz's scope and length, as the desktop's Review page picks them.
+    var scope by rememberSaveable { mutableStateOf("all") }
+    var depth by rememberSaveable { mutableIntStateOf(2) }
+    var tag by rememberSaveable { mutableStateOf<String?>(null) }
+    var count by rememberSaveable { mutableIntStateOf(15) }
     LaunchedEffect(vm.generation, vm.stack.size) {
         home = try { Core.call("review_home") } catch (e: CoreException) { vm.say(e.message ?: ""); null }
     }
@@ -120,7 +143,28 @@ fun ReviewScreen(vm: AppViewModel) {
                     "typed" to tr("Write the answer; small typos are forgiven."),
                     "notes" to tr("Read a note with its title hidden, and name it."),
                 )
+                val chosenTag = tag?.takeIf { t -> h.tags.any { it.tag == t } } ?: h.tags.firstOrNull()?.tag
+                val near = vm.anchor
+                val current = when {
+                    scope == "subgraph" && near == null -> "all"
+                    scope == "tag" && chosenTag == null -> "all"
+                    else -> scope
+                }
                 Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    QuizScope(
+                        scope = current,
+                        onScope = { scope = it },
+                        nearTitle = near?.let { id -> vm.notes.firstOrNull { it.id == id }?.title },
+                        canNear = near != null,
+                        tags = h.tags,
+                        tag = chosenTag,
+                        onTag = { tag = it },
+                        depth = depth,
+                        onDepth = { depth = it },
+                        count = count,
+                        onCount = { count = it },
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     h.modes.filter { it.id != "flashcards" }.forEach { mode ->
                         val usable = if (mode.id == "notes") h.notes >= 2 else h.total > 0
                         ListItem(
@@ -129,7 +173,21 @@ fun ReviewScreen(vm: AppViewModel) {
                             leadingContent = { Icon(icons[mode.id] ?: Icons.Outlined.TaskAlt, null, tint = MaterialTheme.colorScheme.primary) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.then(
-                                if (usable) Modifier.clickable { vm.push(Route.Quiz(mode.id)) } else Modifier,
+                                if (usable) {
+                                    Modifier.clickable {
+                                        vm.push(
+                                            Route.Quiz(
+                                                mode.id,
+                                                count = count,
+                                                around = near.takeIf { current == "subgraph" },
+                                                depth = depth,
+                                                tag = chosenTag.takeIf { current == "tag" },
+                                            ),
+                                        )
+                                    }
+                                } else {
+                                    Modifier
+                                },
                             ),
                         )
                     }
@@ -142,5 +200,78 @@ fun ReviewScreen(vm: AppViewModel) {
                 )
             }
         }
+    }
+}
+
+/** Which notes a practice quiz draws on, and how many questions it asks. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuizScope(
+    scope: String,
+    onScope: (String) -> Unit,
+    nearTitle: String?,
+    canNear: Boolean,
+    tags: List<TagCount>,
+    tag: String?,
+    onTag: (String) -> Unit,
+    depth: Int,
+    onDepth: (Int) -> Unit,
+    count: Int,
+    onCount: (Int) -> Unit,
+) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val choices = buildList {
+                add("all" to tr("Entire collection"))
+                if (tags.isNotEmpty()) add("tag" to tr("Notes with tag"))
+                if (canNear) add("subgraph" to tr("Current note and linked notes"))
+            }
+            choices.forEach { (id, label) ->
+                FilterChip(selected = scope == id, onClick = { onScope(id) }, label = { Text(label) })
+            }
+        }
+        if (scope == "tag" && tag != null) {
+            var open by remember { mutableStateOf(false) }
+            Box {
+                AssistChip(
+                    onClick = { open = true },
+                    label = { Text("#$tag") },
+                    trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null) },
+                )
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    tags.forEach { t ->
+                        DropdownMenuItem(text = { Text("#${t.tag} (${t.count})") }, onClick = { open = false; onTag(t.tag) })
+                    }
+                }
+            }
+        }
+        if (scope == "subgraph") {
+            if (!nearTitle.isNullOrBlank()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Icon(Icons.Outlined.Description, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.size(8.dp))
+                    Text(nearTitle, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Stepper(tr("Depth ").trim(), "$depth", depth > 1, depth < 6, { onDepth(depth - 1) }, { onDepth(depth + 1) })
+        }
+        Stepper(
+            tr("Number of questions"),
+            trn("{n} question", "{n} questions", count),
+            count > 3,
+            count < 100,
+            { onCount(if (count > 10) count - 5 else count - 1) },
+            { onCount(if (count >= 10) minOf(100, count + 5) else count + 1) },
+        )
+    }
+}
+
+@Composable
+private fun Stepper(label: String, value: String, canLower: Boolean, canRaise: Boolean, lower: () -> Unit, raise: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        IconButton(onClick = lower, enabled = canLower) { Icon(Icons.Filled.Remove, tr("Decrease")) }
+        Text(value, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.widthIn(min = 96.dp), textAlign = TextAlign.Center)
+        IconButton(onClick = raise, enabled = canRaise) { Icon(Icons.Filled.Add, tr("Increase")) }
     }
 }

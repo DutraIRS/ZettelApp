@@ -74,7 +74,16 @@ sealed interface Route {
     data object LinkTypes : Route
     data object Tags : Route
     data object About : Route
-    data class Quiz(val mode: String, val noteIds: List<String>? = null, val dueOnly: Boolean = true) : Route
+    /** A session: [noteIds], or the notes up to [depth] links [around] a note, or a [tag]'s, or all. */
+    data class Quiz(
+        val mode: String,
+        val noteIds: List<String>? = null,
+        val dueOnly: Boolean = true,
+        val count: Int = 20,
+        val around: String? = null,
+        val depth: Int = 2,
+        val tag: String? = null,
+    ) : Route
     data class MindMap(val id: String) : Route
     data class History(val id: String) : Route
     data object Activity : Route
@@ -132,6 +141,7 @@ object Keys {
     const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
     const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
     const val WIFI = "sync/wifi" // sync over Wi-Fi with paired devices (shared with the desktop)
+    const val ANKI_DECK = "anki/deck" // the deck flashcards go to (shared with the desktop)
 }
 
 /** The graph view's options, as the desktop's graph page has them. */

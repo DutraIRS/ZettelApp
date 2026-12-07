@@ -86,9 +86,12 @@ fun QuizScreen(vm: AppViewModel, route: Route.Quiz, onClose: () -> Unit) {
             Core.call(
                 "start_quiz",
                 "mode" to route.mode,
-                "count" to 20,
+                "count" to route.count,
                 "note_ids" to route.noteIds,
                 "due_only" to route.dueOnly,
+                "around" to route.around,
+                "depth" to route.depth,
+                "tag" to route.tag,
             )
         } catch (e: CoreException) {
             vm.say(e.message ?: ""); emptyList()

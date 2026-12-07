@@ -147,7 +147,7 @@ data class GraphData(
 data class QuizMode(val id: String, val label: String)
 
 @Serializable
-data class ReviewHome(val due: Int, val total: Int, val notes: Int, val modes: List<QuizMode>)
+data class ReviewHome(val due: Int, val total: Int, val notes: Int, val modes: List<QuizMode>, val tags: List<TagCount> = emptyList())
 
 @Serializable
 data class Question(

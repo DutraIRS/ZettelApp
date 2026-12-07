@@ -1618,5 +1618,7 @@
  "When it is not listed: the address is shown in its Sync over Wi-Fi dialog.": "如果未列出：地址显示在它的“通过 Wi-Fi 同步”对话框中。",
  "{name} keeps a vault with {n} note. To sync with it, this phone becomes one of its devices.": [
   "{name} 有一个包含 {n} 条笔记的库。要与它同步，这部手机将成为它的设备之一。"
- ]
+ ],
+ "Decrease": "减少",
+ "Increase": "增加"
 }

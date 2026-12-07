@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.WrapText
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,11 +84,13 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     var suggest by remember { mutableStateOf(true) }
     var language by remember { mutableStateOf("system") }
     var choosing by remember { mutableStateOf<String?>(null) }
+    var deck by remember { mutableStateOf("ZettelApp") }
     LaunchedEffect(Unit) {
         runCatching {
             val prefs: Map<String, JsonElement> = Core.call(
-                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE),
+                "get_settings", "keys" to listOf(Keys.LINE_BREAKS, Keys.ALIGN, Keys.SUGGEST, Keys.LANGUAGE, Keys.ANKI_DECK),
             )
+            deck = prefs[Keys.ANKI_DECK].asStringOr("ZettelApp")
             lineBreaks = prefs[Keys.LINE_BREAKS].asBoolOr(true)
             justify = prefs[Keys.ALIGN].asStringOr("start") == "justify"
             suggest = prefs[Keys.SUGGEST].asBoolOr(true)
@@ -231,6 +234,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Action(Icons.Outlined.Description, tr("Export as Markdown files"), tr("One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.")) {
                 markdownExporter.launch("${exportName()}.zip")
             }
+            Choice(Icons.Outlined.Style, tr("Anki deck name"), deck) { choosing = "deck" }
             Action(Icons.Outlined.Style, tr("Export as Anki deck"), tr("The flashcards of the exported notes, ready to import into Anki.")) {
                 ankiExporter.launch("${exportName()}.apkg")
             }
@@ -251,6 +255,10 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         "language" -> OptionsDialog(tr("Language"), languageNames, language, { choosing = null }) {
             language = it
             vm.changeLanguage(it)
+        }
+        "deck" -> DeckDialog(deck, { choosing = null }) {
+            deck = it
+            vm.putSetting(Keys.ANKI_DECK, it)
         }
         "open" -> OptionsDialog(
             tr("Open notes"),
@@ -320,6 +328,23 @@ fun OptionsDialog(title: String, options: Map<String, String>, current: String, 
             }
         },
         confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
+}
+
+/** The Anki deck the flashcards go to, by export and to AnkiDroid ("::" makes a subdeck). */
+@Composable
+private fun DeckDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Anki deck name")) },
+        text = {
+            OutlinedTextField(value = name, onValueChange = { name = it.take(120) }, singleLine = true, label = { Text(tr("Deck")) })
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name.trim()); onDismiss() }, enabled = name.isNotBlank()) { Text(tr("Save")) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

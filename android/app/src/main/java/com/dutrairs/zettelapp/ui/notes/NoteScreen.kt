@@ -151,6 +151,12 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 onClick = { menu = false; editor.flush(); vm.push(Route.Quiz("flashcards", listOf(editor.id), dueOnly = false)) },
                             )
                             DropdownMenuItem(
+                                text = { Text(tr("Quiz on this note's neighbourhood")) },
+                                leadingIcon = { Icon(Icons.Outlined.Hub, null) },
+                                enabled = doc != null && !doc.deleted,
+                                onClick = { menu = false; editor.flush(); vm.push(Route.Quiz("auto", around = editor.id)) },
+                            )
+                            DropdownMenuItem(
                                 text = { Text(tr("Ask about this note…")) },
                                 leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null) },
                                 enabled = doc != null && !doc.deleted,
