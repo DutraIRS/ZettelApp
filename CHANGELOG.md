@@ -221,6 +221,9 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Fixed
 
+- **The focus ring no longer fails on a page itself**: with the keyboard focus on one of the
+  pages (Ask, Activity, Graph…), placing the ring raised an error, because the pages keep the
+  main window in an attribute named like Qt's `window()`.
 - **Links to a heading work in every language on the website**: the site built its anchors
   without accents, Japanese voiced marks or composed Korean syllables, unlike GitHub, so a link
   written for one missed on the other. Anchors now keep them, as GitHub does.

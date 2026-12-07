@@ -107,7 +107,7 @@ class FocusRings(QObject):
         if not (self.on and target is not None and isValid(target) and _ringable(target)):
             self._hide_all()
             return
-        window = target.window()
+        window = QWidget.window(target)  # pages keep their main window as .window
         rect = _visible_rect(target, window)
         if rect.isEmpty():
             self._hide_all()
@@ -145,7 +145,7 @@ def _ringable(widget: QWidget) -> bool:
     down): those show where the keyboard is themselves."""
     if not widget.isVisible() or isinstance(widget, (QMenu, QMenuBar, FocusRing)):
         return False
-    window = widget.window()
+    window = QWidget.window(widget)  # not widget.window: pages keep the main window there
     popup = window.windowType() in (Qt.WindowType.Popup, Qt.WindowType.ToolTip)
     return not popup and window.isActiveWindow()
 

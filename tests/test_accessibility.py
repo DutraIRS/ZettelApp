@@ -516,3 +516,17 @@ def test_the_adventure_outline_does_not_pulse_when_the_system_asks_for_less_moti
     monkeypatch.setattr(theme, "system_prefers_reduced_motion", lambda: True)
     assert not spotlight.pulsing()  # the outline stays, still
     spotlight.stop()
+
+
+def test_the_focus_ring_copes_with_pages_that_keep_their_main_window_as_window(window):
+    """The pages keep the main window in .window, which hides QWidget.window(): placing the
+    ring on one raised "'MainWindow' object is not callable" from the event filter."""
+    from zettelapp.ui import focus_ring
+
+    page = window.ask  # one of the pages with page.window = the main window
+    assert not callable(page.window)
+    window.show()
+    window.show_page(4)  # Ask
+    pump(10)
+    assert page.isVisible()  # hidden widgets are turned away before window() is asked
+    focus_ring._ringable(page)  # no TypeError
