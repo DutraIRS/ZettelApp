@@ -1384,7 +1384,6 @@
  "Export as Markdown files": "Markdown 파일로 내보내기",
  "Extra high": "매우 높음",
  "Flashcard": "플래시카드",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "플래시카드는 본문의 Q:·A: 줄과 {{c1::cloze}} 빈칸에서 만들어져요.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "플래시카드는 노트의 Q:·A: 줄과 {{c1::cloze}} 빈칸에서 만들어져요.",
  "Follow the system": "시스템 설정 따르기",
  "From the other note: {name}": "다른 노트에서: {name}",
@@ -1585,5 +1584,6 @@
  "Show a button for it on the notes list.": "노트 목록에 버튼을 표시합니다.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "회색 태그는 온톨로지에만 있고 어떤 노트에도 없어요. 태그를 탭하면 그 태그의 노트를 보여 줘요.",
  "Ask AI": "AI에게 묻기",
- "A flashcard needs a front.": "플래시카드에는 앞면이 필요합니다."
+ "A flashcard needs a front.": "플래시카드에는 앞면이 필요합니다.",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "플래시카드는 본문(Q:와 A: 줄, {{c1::cloze}} 빈칸)에서 만들어지거나 여기서 추가합니다."
 }

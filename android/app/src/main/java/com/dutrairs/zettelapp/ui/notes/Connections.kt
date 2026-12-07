@@ -1,6 +1,15 @@
 package com.dutrairs.zettelapp.ui.notes
 
 import androidx.compose.foundation.clickable
+import com.dutrairs.zettelapp.core.Card
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -181,6 +190,13 @@ private fun LinkRow(vm: AppViewModel, editor: NoteEditor, link: LinkedNote, onOp
                             leadingIcon = { Icon(Icons.Outlined.Edit, null) },
                             onClick = { menu = false; retyping = true },
                         )
+                        if (vm.linkTypes.any { it.id == link.type && it.directed }) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Reverse direction")) },
+                                leadingIcon = { Icon(Icons.Outlined.SwapHoriz, null) },
+                                onClick = { menu = false; editor.reverseLink(src, dst, link.type) },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(tr("Remove link")) },
                             leadingIcon = { Icon(Icons.Outlined.LinkOff, null) },
@@ -257,13 +273,24 @@ private fun SuggestionsTab(vm: AppViewModel, editor: NoteEditor, onOpen: (String
 @Composable
 private fun CardsTab(editor: NoteEditor) {
     val cards = editor.details.cards
+    var editing by remember { mutableStateOf<Card?>(null) } // a new card has no id
+    var deleting by remember { mutableStateOf<Card?>(null) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text(
-                tr("Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    tr("Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(12.dp))
+                FilledTonalButton(onClick = { editing = Card(front = "") }) {
+                    Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Add flashcard"))
+                }
+            }
         }
         if (cards.isEmpty()) {
             item {
@@ -276,17 +303,119 @@ private fun CardsTab(editor: NoteEditor) {
             }
         }
         items(cards, key = { it.id ?: it.front.hashCode() }) { card ->
-            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(card.front, style = MaterialTheme.typography.bodyLarge)
-                    if (card.back.isNotBlank()) {
-                        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        Text(card.back, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CardItem(card, onEdit = { editing = card }, onDelete = { deleting = card })
+        }
+    }
+    editing?.let { card ->
+        CardDialog(card, onDismiss = { editing = null }) { front, back, kind ->
+            editor.saveCard(front, back, kind, card.id)
+        }
+    }
+    deleting?.let { card ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(tr("Delete flashcard")) },
+            text = { Text(tr("Delete this flashcard?")) },
+            confirmButton = {
+                TextButton(onClick = { card.id?.let(editor::deleteCard); deleting = null }) { Text(tr("Delete")) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("Cancel")) } },
+        )
+    }
+}
+
+/** A flashcard: one made from the text says so; one added by hand opens for editing. */
+@Composable
+private fun CardItem(card: Card, onEdit: () -> Unit, onDelete: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        onClick = { if (!card.fromText) onEdit() },
+        enabled = !card.fromText,
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp)) {
+            Column(Modifier.weight(1f).padding(top = 4.dp, end = 8.dp)) {
+                Text(card.front, style = MaterialTheme.typography.bodyLarge)
+                if (card.back.isNotBlank()) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(card.back, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (card.fromText) {
+                    Text(
+                        tr("written in the text"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+            if (!card.fromText) {
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, tr("More")) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(tr("Edit flashcard")) },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                            onClick = { menu = false; onEdit() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Delete flashcard")) },
+                            leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                            onClick = { menu = false; onDelete() },
+                        )
                     }
                 }
             }
         }
     }
+}
+
+/** Write a flashcard: question and answer, or a cloze whose {{c1::…}} are hidden in turn. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CardDialog(card: Card, onDismiss: () -> Unit, onSave: (String, String, String) -> Unit) {
+    var kind by remember { mutableStateOf(card.kind) }
+    var front by remember { mutableStateOf(card.textFront) }
+    var back by remember { mutableStateOf(card.textBack) }
+    val cloze = kind == "cloze"
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (card.id == null) tr("New flashcard") else tr("Edit flashcard")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // A chip that doesn't fit goes to the next line whole, never wrapping its words.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !cloze, onClick = { kind = "basic" }, label = { Text(tr("Question and answer"), maxLines = 1) })
+                    FilterChip(selected = cloze, onClick = { kind = "cloze" }, label = { Text(tr("Cloze deletion"), maxLines = 1) })
+                }
+                OutlinedTextField(
+                    value = front,
+                    onValueChange = { front = it },
+                    label = { Text(tr("Front")) },
+                    placeholder = if (cloze) ({ Text("{{c1::…}}") }) else null,
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = back,
+                    onValueChange = { back = it },
+                    label = { Text(if (cloze) tr("Extra (optional)") else tr("Back")) },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    tr("Markdown, [[links]] and images work on both sides. Cloze cards hide each {{c1::…}} in turn."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(front, back, kind); onDismiss() }, enabled = front.isNotBlank()) { Text(tr("Save")) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
 }
 
 /** Pick a note by title: a search box over the vault's titles. */

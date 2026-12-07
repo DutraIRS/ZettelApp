@@ -903,6 +903,27 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         refreshDerived()
     }
 
+    fun reverseLink(src: String, dst: String, type: String) = vm.launchCore {
+        Core.call<Ok>("reverse_link", "src" to src, "dst" to dst, "link_type" to type)
+        vm.noteSaved()
+        refreshDerived()
+    }
+
+    /** Add a flashcard by hand, or edit one added by hand ([cardId]). */
+    fun saveCard(front: String, back: String, kind: String, cardId: Int? = null) = vm.launchCore {
+        Core.call<JsonElement>(
+            "save_card", "note_id" to id, "front" to front, "back" to back, "card_id" to cardId, "kind" to kind,
+        )
+        vm.noteSaved()
+        refreshDerived()
+    }
+
+    fun deleteCard(cardId: Int) = vm.launchCore {
+        Core.call<Ok>("delete_card", "card_id" to cardId)
+        vm.noteSaved()
+        refreshDerived()
+    }
+
     fun toggleTask(index: Int) = vm.launchCore {
         saving?.join()
         val saved: NoteDoc = Core.call("toggle_task", "note_id" to id, "index" to index)

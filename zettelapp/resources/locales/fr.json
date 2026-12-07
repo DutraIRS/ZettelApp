@@ -1439,7 +1439,6 @@
  "Export as Anki deck": "Exporter en paquet Anki",
  "Export as Markdown files": "Exporter en fichiers Markdown",
  "Flashcard": "Carte mémoire",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Les cartes mémoire viennent du texte : des lignes Q: et A:, et des textes à trous {{c1::cloze}}.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Les cartes mémoire viennent de vos notes : des lignes Q: et A:, et des textes à trous {{c1::cloze}}.",
  "Follow the system": "Suivre le système",
  "From the other note: {name}": "Depuis l’autre note : {name}",
@@ -1637,5 +1636,6 @@
  "Show a button for it on the notes list.": "Afficher un bouton pour cela dans la liste des notes.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Les tags gris n’existent que dans l’ontologie, sur aucune note. Touchez un tag pour afficher ses notes.",
  "Ask AI": "Demander à l’IA",
- "A flashcard needs a front.": "Une carte a besoin d’un recto."
+ "A flashcard needs a front.": "Une carte a besoin d’un recto.",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Les cartes viennent du texte (lignes Q: et A:, textes à trous {{c1::cloze}}) ou s’ajoutent ici."
 }

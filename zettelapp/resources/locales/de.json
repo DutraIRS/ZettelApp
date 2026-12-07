@@ -1439,7 +1439,6 @@
  "Export as Anki deck": "Als Anki-Deck exportieren",
  "Export as Markdown files": "Als Markdown-Dateien exportieren",
  "Flashcard": "Lernkarte",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Lernkarten entstehen aus dem Text: aus Zeilen mit Q: und A: und aus Lückentexten wie {{c1::cloze}}.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Lernkarten entstehen aus Ihren Notizen: aus Zeilen mit Q: und A: und aus Lückentexten wie {{c1::cloze}}.",
  "Follow the system": "Wie das System",
  "From the other note: {name}": "Von der anderen Notiz aus: {name}",
@@ -1637,5 +1636,6 @@
  "Show a button for it on the notes list.": "Eine Schaltfläche dafür in der Notizliste zeigen.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Graue Tags gibt es nur in der Ontologie, an keiner Notiz. Tippen Sie auf einen Tag, um seine Notizen anzuzeigen.",
  "Ask AI": "KI fragen",
- "A flashcard needs a front.": "Eine Lernkarte braucht eine Vorderseite."
+ "A flashcard needs a front.": "Eine Lernkarte braucht eine Vorderseite.",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Lernkarten entstehen aus dem Text (Zeilen mit Q: und A:, Lückentexte {{c1::cloze}}) oder werden hier hinzugefügt."
 }

@@ -521,7 +521,6 @@
  "Flashcards (spaced repetition)": "Карточки (интервальное повторение)",
  "Flashcards ({len})": "Карточки ({len})",
  "Flashcards and review": "Карточки и повторение",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Карточки создаются из текста: строки Q: и A:, а также пропуски {{c1::cloze}}.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Карточки создаются из ваших заметок: строки Q: и A:, а также пропуски {{c1::cloze}}.",
  "Flashcards turn it back: every answer you recall makes a memory stronger.": "Карточки отражают его: каждый вспомненный ответ укрепляет память.",
  "Follow the clue": "Идите по следу",
@@ -1689,5 +1688,6 @@
  "Show a button for it on the notes list.": "Показывать для этого кнопку в списке заметок.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "Серые теги есть только в онтологии и не стоят ни на одной заметке. Коснитесь тега, чтобы показать его заметки.",
  "Ask AI": "Спросить ИИ",
- "A flashcard needs a front.": "У карточки должна быть лицевая сторона."
+ "A flashcard needs a front.": "У карточки должна быть лицевая сторона.",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Карточки берутся из текста (строки Q: и A:, пропуски {{c1::cloze}}) или добавляются здесь."
 }

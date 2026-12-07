@@ -1,5 +1,17 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import com.dutrairs.zettelapp.core.SourceCheck
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Link
+import androidx.core.net.toUri
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -90,6 +102,7 @@ private val OPEN_LINK = Regex("""\[\[([^\[\]\n|]{0,60})$""")
 fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Modifier) {
     var addingTag by remember { mutableStateOf(false) }
     var linking by remember { mutableStateOf(false) }
+    var sourcing by remember { mutableStateOf(false) }
     val completions = remember { mutableStateOf<List<TitleMatch>>(emptyList()) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) editor.insertImage(uri)
@@ -129,6 +142,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Label, null, Modifier.size(AssistChipDefaults.IconSize)) },
                     modifier = Modifier.align(Alignment.CenterVertically),
                 )
+                SourceChip(editor.url, onClick = { sourcing = true }, modifier = Modifier.align(Alignment.CenterVertically))
             }
             Spacer(Modifier.height(12.dp))
             PlainField(
@@ -157,6 +171,9 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             if (tag !in editor.manualTags) editor.manualTags.add(tag)
         }
     }
+    if (sourcing) {
+        SourceLinkDialog(editor.url, onDismiss = { sourcing = false }) { editor.url = it }
+    }
     if (linking) {
         NotePickerDialog(
             title = tr("Link to a note"),
@@ -164,6 +181,73 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             onDismiss = { linking = false },
         ) { match -> editor.insertAtCursor("[[${match.title}]]") }
     }
+}
+
+/** The note's source link: its site when it has one, else a chip to add one. */
+@Composable
+private fun SourceChip(url: String, onClick: () -> Unit, modifier: Modifier) {
+    val site = remember(url) { url.toUri().let { it.host?.removePrefix("www.") ?: it.scheme } }
+    AssistChip(
+        onClick = onClick,
+        label = { Text(if (url.isBlank()) tr("Source link") else site ?: url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(Icons.Outlined.Link, null, Modifier.size(AssistChipDefaults.IconSize)) },
+        modifier = modifier.widthIn(max = 220.dp),
+    )
+}
+
+/** Edit the source link: the core checks it and says how it will be saved. */
+@Composable
+private fun SourceLinkDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var text by remember { mutableStateOf(current) }
+    var error by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Source link")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it; error = "" },
+                    placeholder = { Text(tr("Source link (optional): https://… or a zotero:// item link")) },
+                    isError = error.isNotEmpty(),
+                    supportingText = if (error.isNotEmpty()) ({ Text(error) }) else null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (current.isNotBlank()) {
+                    TextButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, current.toUri())) }
+                    }) {
+                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("Open the source link"))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (text.isBlank()) {
+                    onSave(""); onDismiss()
+                } else {
+                    scope.launch {
+                        val checked = Core.call<SourceCheck>("check_source_url", "text" to text)
+                        val url = checked.url
+                        if (url == null) error = checked.error else { onSave(url); onDismiss() }
+                    }
+                }
+            }) { Text(tr("Save")) }
+        },
+        dismissButton = {
+            Row {
+                if (current.isNotBlank()) TextButton(onClick = { onSave(""); onDismiss() }) { Text(tr("Remove")) }
+                TextButton(onClick = onDismiss) { Text(tr("Cancel")) }
+            }
+        },
+    )
 }
 
 @Composable

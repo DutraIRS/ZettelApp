@@ -21,6 +21,10 @@ All notable changes to ZettelApp are documented here. The format follows
   are there too.
 - **Android: the tag ontology as a graph**: *Tags and concepts* opens on a graph of the tags
   and their relations; tags only in the ontology are grey, and tapping a tag shows its notes.
+- **Android: source link, reversing a link, flashcards by hand**: the editor has a *Source
+  link* chip (http(s), mailto or zotero:// links, checked as on the desktop, and opened from
+  the note); a link of a directed type can be reversed from its menu; and *Flashcards* adds,
+  edits and deletes question-and-answer or cloze cards beside those written in the text.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 

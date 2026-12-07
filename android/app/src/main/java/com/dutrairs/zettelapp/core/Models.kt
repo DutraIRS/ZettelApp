@@ -73,6 +73,8 @@ data class Card(
     val back: String = "",
     val kind: String = "basic",
     @SerialName("from_text") val fromText: Boolean = false,
+    @SerialName("text_front") val textFront: String = front, // as written: a cloze keeps its {{c1::…}}
+    @SerialName("text_back") val textBack: String = back,
 )
 
 @Serializable
@@ -350,3 +352,7 @@ data class SyncRound(
     val need: List<String> = emptyList(),
     val assets: String = "",
 )
+
+/** A source link as the core would save it, or why it can't be one. */
+@Serializable
+data class SourceCheck(val url: String? = null, val error: String = "")

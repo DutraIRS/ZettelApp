@@ -1590,7 +1590,6 @@
  "Export as Markdown files": "تصدير كملفات Markdown",
  "Extra high": "مرتفع جدًا",
  "Flashcard": "بطاقة تعليمية",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "تأتي البطاقات التعليمية من النص: سطرا Q: وA:، والكلمات المخفية بـ {{c1::cloze}}.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "تأتي البطاقات التعليمية من ملاحظاتك: سطرا Q: وA:، والكلمات المخفية بـ {{c1::cloze}}.",
  "Follow the system": "اتباع النظام",
  "From the other note: {name}": "من الملاحظة الأخرى: {name}",
@@ -1845,5 +1844,6 @@
  "Show a button for it on the notes list.": "إظهار زر له في قائمة الملاحظات.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "الوسوم الرمادية موجودة في الأنطولوجيا فقط، وليست على أي ملاحظة. المس وسمًا لعرض ملاحظاته.",
  "Ask AI": "اسأل الذكاء الاصطناعي",
- "A flashcard needs a front.": "تحتاج البطاقة إلى وجه."
+ "A flashcard needs a front.": "تحتاج البطاقة إلى وجه.",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "تأتي البطاقات من النص (سطور Q: وA: وحذف {{c1::cloze}}) أو تُضاف هنا."
 }

@@ -1384,7 +1384,6 @@
  "Export as Markdown files": "Markdown ファイルとしてエクスポート",
  "Extra high": "超高",
  "Flashcard": "フラッシュカード",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "フラッシュカードは本文から作られます。Q: と A: の行、そして {{c1::cloze}} の穴埋めです。",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "フラッシュカードはノートから作られます。Q: と A: の行、そして {{c1::cloze}} の穴埋めです。",
  "Follow the system": "システムに合わせる",
  "From the other note: {name}": "相手のノートから: {name}",
@@ -1585,5 +1584,6 @@
  "Show a button for it on the notes list.": "ノート一覧にボタンを表示します。",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "灰色のタグはオントロジーにだけあり、どのノートにも付いていません。タグをタップするとそのノートが表示されます。",
  "Ask AI": "AIに質問",
- "A flashcard needs a front.": "フラッシュカードには表面が必要です。"
+ "A flashcard needs a front.": "フラッシュカードには表面が必要です。",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "フラッシュカードは本文（Q: と A: の行、{{c1::cloze}} の穴埋め）から作られるか、ここで追加します。"
 }

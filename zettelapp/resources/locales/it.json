@@ -1425,7 +1425,6 @@
  "Export as Markdown files": "Esporta come file Markdown",
  "Extra high": "Molto alto",
  "Flashcard": "Flashcard",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Le flashcard nascono dal testo: righe Q: e A: e cancellazioni {{c1::cloze}}.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Le flashcard nascono dalle tue note: righe Q: e A: e cancellazioni {{c1::cloze}}.",
  "Follow the system": "Segui il sistema",
  "From the other note: {name}": "Dall'altra nota: {name}",
@@ -1637,5 +1636,6 @@
  "Show a button for it on the notes list.": "Mostra un pulsante nell'elenco delle note.",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "I tag grigi esistono solo nell’ontologia, su nessuna nota. Tocca un tag per vederne le note.",
  "Ask AI": "Chiedi all’IA",
- "A flashcard needs a front.": "Una scheda ha bisogno di un fronte."
+ "A flashcard needs a front.": "Una scheda ha bisogno di un fronte.",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "Le schede nascono dal testo (righe Q: e A:, completamenti {{c1::cloze}}) o si aggiungono qui."
 }

@@ -1384,7 +1384,6 @@
  "Export as Markdown files": "导出为 Markdown 文件",
  "Extra high": "超高",
  "Flashcard": "闪卡",
- "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "闪卡来自正文：Q: 和 A: 行，以及 {{c1::cloze}} 填空。",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "闪卡来自你的笔记：Q: 和 A: 行，以及 {{c1::cloze}} 填空。",
  "Follow the system": "跟随系统",
  "From the other note: {name}": "从另一条笔记看：{name}",
@@ -1585,5 +1584,6 @@
  "Show a button for it on the notes list.": "在笔记列表中显示一个按钮。",
  "Grey tags are only in the ontology, on no note. Tap a tag to show its notes.": "灰色标签只存在于本体中，不在任何笔记上。点按标签可显示它的笔记。",
  "Ask AI": "问 AI",
- "A flashcard needs a front.": "抽认卡需要正面。"
+ "A flashcard needs a front.": "抽认卡需要正面。",
+ "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": "抽认卡来自正文（Q: 和 A: 行、{{c1::cloze}} 填空），或在此添加。"
 }
