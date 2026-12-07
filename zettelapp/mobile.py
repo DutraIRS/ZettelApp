@@ -604,14 +604,39 @@ class Session:
         from zettelapp.core.suggest import LinkSuggester, NoteData
 
         vault = self.vault
-        key = (vault.generation, settings.get(settings.SUGGEST_PRIOR))
+        prior = settings.get(settings.SUGGEST_PRIOR)
+        features = self._suggest_features()
+        key = (vault.generation, prior, tuple(features))
         if self._suggester is None or self._suggester_key != key:
-            suggester = LinkSuggester(prior_strength=settings.get(settings.SUGGEST_PRIOR))
+            suggester = LinkSuggester(prior_strength=prior, enabled=features)
             corpus = [NoteData(n.id, n.title, n.body, frozenset(n.tags)) for n in vault.all_notes()]
             links = [(l.src, l.dst) for l in vault.all_links()]
             suggester.rebuild(corpus, links, vault.feedback())
             self._suggester, self._suggester_key = suggester, key
         return self._suggester
+
+    @staticmethod
+    def _suggest_features() -> list[str]:
+        """The features the suggester weighs: those chosen, or all of them."""
+        from zettelapp.core.suggest import FEATURE_KEYS
+
+        chosen = [k for k in settings.get_list(settings.SUGGEST_FEATURES) if k in FEATURE_KEYS]
+        return chosen or list(FEATURE_KEYS)
+
+    @api
+    def suggestion_features(self) -> list[dict]:
+        """Each feature the suggester can weigh, its name, and whether it is on."""
+        from zettelapp.core.suggest import FEATURES
+
+        on = set(self._suggest_features())
+        return [{"key": f.key, "label": _(f.label), "on": f.key in on} for f in FEATURES]
+
+    @api
+    def forget_dismissed_suggestions(self) -> dict:
+        """Dismissed suggestions are suggested again and stop counting against a link."""
+        self.vault.reset_feedback()
+        self._suggester = self._suggester_key = None
+        return {"ok": True}
 
     @api
     def suggestions(self, note_id: str) -> list[dict]:

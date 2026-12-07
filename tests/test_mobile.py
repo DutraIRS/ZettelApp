@@ -361,6 +361,20 @@ def test_suggestions_learn_from_feedback(s: Session) -> None:
     assert found and found[0]["id"] == near["id"] and found[0]["reasons"]
     s.suggestion_feedback(base["id"], near["id"], accepted=False)
     assert near["id"] not in {f["id"] for f in s.suggestions(base["id"])}
+    s.forget_dismissed_suggestions()
+    assert near["id"] in {f["id"] for f in s.suggestions(base["id"])}
+
+
+def test_suggestions_weigh_only_the_chosen_features(s: Session) -> None:
+    assert all(f["on"] for f in s.suggestion_features())
+    s.put_setting(settings.SUGGEST_MIN_PROB, 0.0)
+    s.put_setting(settings.SUGGEST_FEATURES, ["tags", "no such feature"])
+    assert [f["key"] for f in s.suggestion_features() if f["on"]] == ["tags"]
+    base = s.create_note("Spaced repetition", "Reviewing flashcards.", tags=["memory"])
+    s.create_note("Flashcards", "Spaced repetition reviews flashcards.", tags=["memory"])
+    s.create_note("Cooking", "Recipes with onions.")
+    reasons = {r for f in s.suggestions(base["id"]) for r in f["reasons"]}
+    assert reasons <= {"Shared tags (Jaccard)"}
 
 
 def test_insights_and_settings(s: Session) -> None:
