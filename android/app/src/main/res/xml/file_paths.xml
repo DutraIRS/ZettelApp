@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the app's FileProvider may lend: only the pictures copied out for AnkiDroid. -->
+<!-- What the app's FileProvider may lend: the pictures copied out for AnkiDroid, and a graph
+     saved as a picture to share. -->
 <paths>
     <cache-path name="anki-media" path="anki-media/" />
+    <cache-path name="graph-images" path="graph-images/" />
 </paths>

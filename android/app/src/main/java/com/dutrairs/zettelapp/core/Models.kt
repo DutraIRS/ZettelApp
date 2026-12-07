@@ -122,7 +122,10 @@ data class GraphNode(
     val tags: List<String> = emptyList(),
     val x: Float,
     val y: Float,
+    val z: Float = 0.5f, // in a 3D layout
     val degree: Int = 0,
+    val group: Int? = null, // its colour: an index in GraphData.groups
+    val extra: List<Int> = emptyList(), // further groups it belongs to (overlapping groups)
 )
 
 @Serializable
@@ -133,6 +136,9 @@ data class GraphData(
     val nodes: List<GraphNode> = emptyList(),
     val edges: List<GraphEdge> = emptyList(),
     val types: List<LinkType> = emptyList(),
+    val groups: List<String> = emptyList(), // the groups' names, in the palette's order
+    val quality: String = "", // how the groups were made, and how well
+    val dims: Int = 2,
 )
 
 @Serializable

@@ -1438,7 +1438,6 @@
  "Every device gets this phone's notes, and this phone gets theirs.": "Jedes Gerät erhält die Notizen dieses Handys, und dieses Handy erhält ihre.",
  "Export as Anki deck": "Als Anki-Deck exportieren",
  "Export as Markdown files": "Als Markdown-Dateien exportieren",
- "Fit to screen": "An Bildschirm anpassen",
  "Flashcard": "Lernkarte",
  "Flashcards come from the text: Q: and A: lines, and {{c1::cloze}} deletions.": "Lernkarten entstehen aus dem Text: aus Zeilen mit Q: und A: und aus Lückentexten wie {{c1::cloze}}.",
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": "Lernkarten entstehen aus Ihren Notizen: aus Zeilen mit Q: und A: und aus Lückentexten wie {{c1::cloze}}.",

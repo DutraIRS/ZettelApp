@@ -1,129 +1,202 @@
 package com.dutrairs.zettelapp.ui.graph
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material.icons.outlined.ZoomOutMap
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.InputChip
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import androidx.core.content.FileProvider
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.CoreException
 import com.dutrairs.zettelapp.core.GraphData
 import com.dutrairs.zettelapp.core.GraphNode
+import com.dutrairs.zettelapp.core.Ok
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.GraphPrefs
+import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
 import com.dutrairs.zettelapp.ui.components.TagLabel
-import com.dutrairs.zettelapp.ui.components.tagColor
+import com.dutrairs.zettelapp.ui.notes.SectionLabel
 import com.dutrairs.zettelapp.ui.theme.LocalZettelColors
-import com.dutrairs.zettelapp.ui.theme.parseColor
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** A group's colour from the palette, or the outline's for a note in none. */
+@Composable
+fun groupColors(): (GraphNode) -> Color {
+    val palette = LocalZettelColors.current.groups
+    val none = MaterialTheme.colorScheme.outline
+    return { node -> node.group?.let { palette[it % palette.size] } ?: none }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
+    val prefs = vm.graphPrefs
     var data by remember { mutableStateOf<GraphData?>(null) }
     var depth by remember { mutableIntStateOf(2) }
     var selected by remember { mutableStateOf<String?>(null) }
     var fitRequest by remember { mutableIntStateOf(0) }
+    var relayout by remember { mutableIntStateOf(0) }
+    var options by remember { mutableStateOf(false) }
+    var finding by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var legendGroup by remember { mutableStateOf<Int?>(null) }
+    var frames by remember { mutableStateOf<List<Map<String, Float>>>(emptyList()) }
+    var diffusionFrom by remember { mutableStateOf<String?>(null) }
+    var step by remember { mutableIntStateOf(0) }
     val center = vm.graphCenter
-    LaunchedEffect(center, depth, vm.generation) {
+    val layer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    LaunchedEffect(center, depth, vm.generation, prefs, relayout) {
+        frames = emptyList()
+        diffusionFrom = null
         data = try {
-            Core.call("graph", "center" to (center ?: ""), "depth" to depth)
+            if (relayout > 0) Core.call<Ok>("relayout")
+            Core.call(
+                "graph",
+                "center" to (center ?: ""), "depth" to depth,
+                "hidden_types" to prefs.hiddenTypes, "hidden_tags" to prefs.hiddenTags, "any_tag" to prefs.anyTag,
+                "ungrouped_tags" to prefs.ungroupedTags, "color_by" to prefs.colorBy, "k" to prefs.k,
+                "overlap" to prefs.overlap, "group" to prefs.group, "dims" to prefs.dims,
+            )
         } catch (e: CoreException) {
             vm.say(e.message ?: ""); GraphData()
         }
-        selected = center
+        if (selected == null || data?.nodes?.none { it.id == selected } == true) selected = center
         fitRequest++
     }
+    // A diffusion loops through its frames, one step every 700 ms.
+    LaunchedEffect(frames) {
+        step = 0
+        while (frames.isNotEmpty()) {
+            delay(700)
+            step++
+        }
+    }
     val graph = data
+    val matches = remember(graph, query, finding) {
+        if (!finding || query.isBlank() || graph == null) null
+        else graph.nodes.filter { it.title.contains(query.trim(), ignoreCase = true) }.map { it.id }.toSet()
+    }
+    val highlight = matches ?: legendGroup?.let { g -> graph?.nodes?.filter { it.group == g || g in it.extra }?.map { it.id }?.toSet() }
+    val heat = frames.takeIf { it.isNotEmpty() }?.let { it[step % it.size] }
     val centerTitle = graph?.nodes?.firstOrNull { it.id == center }?.title
+
+    fun startDiffusion(source: String) {
+        val shown = graph?.nodes?.map { it.id } ?: return
+        vm.launchCore {
+            frames = Core.call("diffusion", "source" to source, "ids" to shown, "measure" to prefs.measure, "hidden_types" to prefs.hiddenTypes)
+            diffusionFrom = source
+        }
+    }
+
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(tr("Graph"))
-                        if (graph != null) {
-                            Text(
-                                trn("{n} note", "{n} notes", graph.nodes.size) + " · " + trn("{n} link", "{n} links", graph.edges.size),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { fitRequest++ }) { Icon(Icons.Outlined.ZoomOutMap, tr("Fit to screen")) }
-                },
-            )
+            if (finding) {
+                FindBar(query, onQuery = { query = it }, onDone = {
+                    matches?.firstOrNull()?.let { selected = it }
+                }, onClose = { finding = false; query = "" })
+            } else {
+                GraphTopBar(
+                    graph = graph,
+                    prefs = prefs,
+                    onFind = { finding = true },
+                    onDims = { vm.updateGraph { copy(dims = if (dims == 3) 2 else 3) } },
+                    onOptions = { options = true },
+                    onFit = { fitRequest++ },
+                    onRelayout = { relayout++ },
+                    onSpin = { vm.updateGraph { copy(spin = !spin) } },
+                    onSave = { scope.launch { shareImage(context, layer) } },
+                )
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -145,11 +218,21 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                     }
                 }
             }
+            val from = diffusionFrom
+            if (from != null && heat != null) {
+                DiffusionLegend(graph?.nodes?.firstOrNull { it.id == from }?.title ?: "", onStop = { frames = emptyList(); diffusionFrom = null })
+            } else if (graph != null && graph.groups.isNotEmpty() && prefs.colorBy != "none") {
+                Legend(graph.groups, legendGroup, onPick = { legendGroup = if (legendGroup == it) null else it })
+            }
             Box(Modifier.fillMaxSize()) {
                 when {
                     graph == null -> Loading()
                     graph.nodes.isEmpty() -> EmptyState(Icons.Outlined.Hub, tr("Nothing to show yet"), tr("Notes appear here once you write them, and links join them."))
-                    else -> GraphCanvas(graph, selected, fitRequest, onSelect = { selected = it })
+                    else -> GraphCanvas(
+                        graph, selected, fitRequest, onSelect = { selected = it }, colorOf = groupColors(),
+                        labels = prefs.labels, groups = prefs.group && prefs.colorBy != "none", heat = heat,
+                        highlight = highlight, spin = prefs.spin, layer = layer,
+                    )
                 }
                 val node = graph?.nodes?.firstOrNull { it.id == selected }
                 if (node != null) {
@@ -157,8 +240,10 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                         node = node,
                         neighbours = graph.edges.count { it.src == node.id || it.dst == node.id },
                         isCenter = node.id == center,
+                        diffusing = diffusionFrom == node.id,
                         onOpen = { vm.openNote(node.id, twoPane) },
                         onCenter = { vm.graphCenter = node.id },
+                        onDiffusion = { if (diffusionFrom == node.id) { frames = emptyList(); diffusionFrom = null } else startDiffusion(node.id) },
                         onClose = { selected = null },
                         modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
                     )
@@ -166,15 +251,130 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
             }
         }
     }
+    if (options && graph != null) {
+        ModalBottomSheet(onDismissRequest = { options = false }) {
+            GraphOptions(vm, graph)
+        }
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GraphTopBar(
+    graph: GraphData?,
+    prefs: GraphPrefs,
+    onFind: () -> Unit,
+    onDims: () -> Unit,
+    onOptions: () -> Unit,
+    onFit: () -> Unit,
+    onRelayout: () -> Unit,
+    onSpin: () -> Unit,
+    onSave: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    TopAppBar(
+        title = {
+            Column {
+                Text(tr("Graph"))
+                if (graph != null) {
+                    Text(
+                        trn("{n} note", "{n} notes", graph.nodes.size) + " · " + trn("{n} link", "{n} links", graph.edges.size),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        actions = {
+            IconButton(onClick = onFind) { Icon(Icons.Outlined.Search, tr("Find in graph")) }
+            IconToggleButton(checked = prefs.dims == 3, onCheckedChange = { onDims() }) {
+                Icon(Icons.Outlined.ViewInAr, if (prefs.dims == 3) tr("2D view") else tr("3D view"))
+            }
+            IconButton(onClick = onOptions) { Icon(Icons.Outlined.Tune, tr("Options")) }
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, tr("More")) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(tr("Fit to window")) }, leadingIcon = { Icon(Icons.Outlined.ZoomOutMap, null) }, onClick = { menu = false; onFit() })
+                    DropdownMenuItem(text = { Text(tr("Recompute layout")) }, leadingIcon = { Icon(Icons.Outlined.Hub, null) }, onClick = { menu = false; onRelayout() })
+                    if (prefs.dims == 3) {
+                        DropdownMenuItem(
+                            text = { Text(tr("Rotate automatically (3D)")) },
+                            leadingIcon = { Checkbox(checked = prefs.spin, onCheckedChange = null) },
+                            onClick = { menu = false; onSpin() },
+                        )
+                    }
+                    DropdownMenuItem(text = { Text(tr("Save as image…")) }, leadingIcon = { Icon(Icons.Outlined.Image, null) }, onClick = { menu = false; onSave() })
+                }
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FindBar(query: String, onQuery: (String) -> Unit, onDone: () -> Unit, onClose: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() } // opening Find means typing next
+    TopAppBar(
+        navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Close")) } },
+        title = {
+            TextField(
+                value = query,
+                onValueChange = onQuery,
+                placeholder = { Text(tr("Find in graph")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onDone() }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+        },
+    )
+}
+
+/** The groups' colours and names; tapping one shows its notes and dims the rest. */
+@Composable
+private fun Legend(groups: List<String>, picked: Int?, onPick: (Int) -> Unit) {
+    val palette = LocalZettelColors.current.groups
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        groups.forEachIndexed { i, name ->
+            FilterChip(
+                selected = picked == i,
+                onClick = { onPick(i) },
+                label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp)) },
+                leadingIcon = { Box(Modifier.size(10.dp).background(palette[i % palette.size], CircleShape)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiffusionLegend(title: String, onStop: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(tr("Diffusion from “{title}”", "title" to title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(tr("Not reached yet"), style = MaterialTheme.typography.labelSmall)
+                Box(Modifier.width(80.dp).height(8.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFFED976), Color(0xFFB30018))), RoundedCornerShape(4.dp)))
+                Text(tr("The most influence"), style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        AssistChip(onClick = onStop, label = { Text(tr("Stop")) }, leadingIcon = { Icon(Icons.Outlined.Stop, null) })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SelectedCard(
     node: GraphNode,
     neighbours: Int,
     isCenter: Boolean,
+    diffusing: Boolean,
     onOpen: () -> Unit,
     onCenter: () -> Unit,
+    onDiffusion: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
 ) {
@@ -184,17 +384,13 @@ private fun SelectedCard(
                 Text(node.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, tr("Close")) }
             }
-            Text(
-                trn("{n} link", "{n} links", neighbours),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(trn("{n} link", "{n} links", neighbours), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (node.tags.isNotEmpty()) {
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     node.tags.take(4).forEach { TagLabel(it) }
                 }
             }
-            Row(Modifier.padding(top = 12.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(top = 12.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onOpen) {
                     Icon(Icons.Outlined.OpenInFull, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -207,137 +403,125 @@ private fun SelectedCard(
                         Text(tr("Centre here"))
                     }
                 }
+                OutlinedButton(onClick = onDiffusion) {
+                    Icon(if (diffusing) Icons.Outlined.Stop else Icons.Outlined.PlayArrow, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (diffusing) tr("Stop") else tr("Diffusion"))
+                }
             }
         }
     }
 }
 
+/** The graph's options, as the desktop's graph page has them: colours, groups, labels, filters, diffusion. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GraphCanvas(graph: GraphData, selected: String?, fitRequest: Int, onSelect: (String?) -> Unit) {
-    val density = LocalDensity.current
-    val colors = MaterialTheme.colorScheme
-    val measurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurface, fontSize = 11.sp)
-    val types = remember(graph) { graph.types.associateBy { it.id } }
-    val byId = remember(graph) { graph.nodes.associateBy { it.id } }
-    val neighbours = remember(graph, selected) {
-        if (selected == null) emptySet() else graph.edges.flatMap {
-            when (selected) { it.src -> listOf(it.dst); it.dst -> listOf(it.src); else -> emptyList() }
-        }.toSet()
-    }
-    // The layout's unit square becomes a world big enough for the notes to breathe.
-    val world = remember(graph) { with(density) { (300.dp + 60.dp * sqrt(graph.nodes.size.toFloat())).toPx() } }
-    val nodeColors = graph.nodes.associate { it.id to (it.tags.firstOrNull()?.let { t -> tagColor(t) } ?: colors.outline) }
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-    val dimmed = colors.onSurface.copy(alpha = 0.12f)
-
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val w = constraints.maxWidth.toFloat()
-        val h = constraints.maxHeight.toFloat()
-        LaunchedEffect(fitRequest, w, h) {
-            val xs = graph.nodes.map { it.x * world }
-            val ys = graph.nodes.map { it.y * world }
-            val spanX = (xs.maxOrNull() ?: 0f) - (xs.minOrNull() ?: 0f)
-            val spanY = (ys.maxOrNull() ?: 0f) - (ys.minOrNull() ?: 0f)
-            val margin = with(density) { 48.dp.toPx() }
-            scale = min((w - 2 * margin) / max(spanX, 1f), (h - 2 * margin) / max(spanY, 1f)).coerceIn(0.2f, 2.5f)
-            val cx = ((xs.maxOrNull() ?: 0f) + (xs.minOrNull() ?: 0f)) / 2
-            val cy = ((ys.maxOrNull() ?: 0f) + (ys.minOrNull() ?: 0f)) / 2
-            offset = Offset(w / 2 - cx * scale, h / 2 - cy * scale)
-        }
-        fun radius(node: GraphNode): Float = with(density) { (5.dp + 2.dp * sqrt(node.degree.toFloat())).toPx() }
-        fun screen(node: GraphNode) = Offset(node.x * world * scale + offset.x, node.y * world * scale + offset.y)
-
-        Canvas(
-            Modifier.fillMaxSize()
-                .pointerInput(graph) {
-                    detectTransformGestures { centroid, pan, zoom, _ ->
-                        val newScale = (scale * zoom).coerceIn(0.1f, 6f)
-                        val factor = newScale / scale
-                        offset = (offset - centroid) * factor + centroid + pan
-                        scale = newScale
-                    }
+private fun GraphOptions(vm: AppViewModel, graph: GraphData) {
+    val prefs = vm.graphPrefs
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+        SectionLabel(tr("Colour by"))
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("tag" to tr("Tags"), "kmeans" to tr("Clusters: k-means"), "hierarchical" to tr("Clusters: hierarchical"), "none" to tr("Nothing"))
+                .forEach { (id, label) ->
+                    FilterChip(selected = prefs.colorBy == id, onClick = { vm.updateGraph { copy(colorBy = id) } }, label = { Text(label) })
                 }
-                .pointerInput(graph) {
-                    detectTapGestures(
-                        onTap = { tap ->
-                            val hit = graph.nodes.minByOrNull { (screen(it) - tap).getDistance() }
-                            val near = hit != null && (screen(hit) - tap).getDistance() < max(radius(hit) * max(scale, 1f), 24.dp.toPx())
-                            onSelect(if (near) hit!!.id else null)
-                        },
-                        onDoubleTap = { tap ->
-                            val factor = 1.8f
-                            val newScale = (scale * factor).coerceAtMost(6f)
-                            offset = (offset - tap) * (newScale / scale) + tap
-                            scale = newScale
-                        },
+        }
+        if (graph.quality.isNotBlank()) {
+            Text(
+                graph.quality,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        if (prefs.colorBy == "kmeans" || prefs.colorBy == "hierarchical") {
+            var k by remember(prefs.k) { mutableStateOf(prefs.k.toFloat()) }
+            ListItem(
+                headlineContent = { Text(tr("Clusters")) },
+                supportingContent = {
+                    Slider(value = k, onValueChange = { k = it }, onValueChangeFinished = { vm.updateGraph { copy(k = k.toInt()) } }, valueRange = 0f..12f, steps = 11)
+                },
+                trailingContent = { Text(if (k.toInt() == 0) tr("Auto k") else "${k.toInt()}") },
+                colors = SheetRow,
+            )
+        }
+        if (prefs.colorBy != "none") {
+            OptionSwitch(tr("Overlapping groups"), null, prefs.overlap) { vm.updateGraph { copy(overlap = it) } }
+            OptionSwitch(tr("Group"), tr("Pull notes of the same group together and shade each group's area"), prefs.group) { vm.updateGraph { copy(group = it) } }
+        }
+        OptionSwitch(tr("Labels"), null, prefs.labels) { vm.updateGraph { copy(labels = it) } }
+
+        SectionLabel(tr("Link types"))
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            graph.types.forEach { type ->
+                val shown = type.id !in prefs.hiddenTypes
+                FilterChip(
+                    selected = shown,
+                    onClick = { vm.updateGraph { copy(hiddenTypes = if (shown) hiddenTypes + type.id else hiddenTypes - type.id) } },
+                    label = { Text(type.label) },
+                    leadingIcon = { Box(Modifier.size(10.dp).background(com.dutrairs.zettelapp.ui.theme.parseColor(type.color), CircleShape)) },
+                )
+            }
+        }
+
+        SectionLabel(tr("Tags"))
+        OptionSwitch(tr("Hide a note when any of its tags is hidden"), null, prefs.anyTag) { vm.updateGraph { copy(anyTag = it) } }
+        vm.tags.forEach { t ->
+            val shown = t.tag !in prefs.hiddenTags
+            val grouped = t.tag !in prefs.ungroupedTags
+            ListItem(
+                headlineContent = { Text("#${t.tag}") },
+                leadingContent = {
+                    Checkbox(checked = shown, onCheckedChange = { on ->
+                        vm.updateGraph { copy(hiddenTags = if (on) hiddenTags - t.tag else hiddenTags + t.tag) }
+                    })
+                },
+                colors = SheetRow,
+                trailingContent = {
+                    FilterChip(
+                        selected = grouped,
+                        onClick = { vm.updateGraph { copy(ungroupedTags = if (grouped) ungroupedTags + t.tag else ungroupedTags - t.tag) } },
+                        label = { Text(tr("Group")) },
                     )
                 },
-        ) {
-            // Links first, under the notes.
-            graph.edges.forEach { edge ->
-                val a = byId[edge.src] ?: return@forEach
-                val b = byId[edge.dst] ?: return@forEach
-                val type = types[edge.type]
-                val lit = selected == null || edge.src == selected || edge.dst == selected
-                val color = if (lit) parseColor(type?.color ?: "#898781").copy(alpha = 0.75f) else dimmed
-                val p1 = screen(a)
-                val p2 = screen(b)
-                val dash = when (type?.lineStyle) {
-                    "dashed", "long_dash" -> PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
-                    "dotted" -> PathEffect.dashPathEffect(floatArrayOf(3f, 7f))
-                    "dash_dot", "dash_dot_dot" -> PathEffect.dashPathEffect(floatArrayOf(14f, 6f, 3f, 6f))
-                    else -> null
-                }
-                drawLine(color, p1, p2, strokeWidth = 1.6.dp.toPx() * scale.coerceIn(0.6f, 1.6f), pathEffect = dash)
-                if (type?.directed == true) arrow(p1, p2, radius(b) * scale.coerceIn(0.6f, 2f), color)
-            }
-            graph.nodes.forEach { node ->
-                val lit = selected == null || node.id == selected || node.id in neighbours
-                val c = screen(node)
-                val r = radius(node) * scale.coerceIn(0.6f, 2f)
-                if (c.x < -r || c.y < -r || c.x > size.width + r || c.y > size.height + r) return@forEach
-                val fill = nodeColors[node.id] ?: colors.outline
-                drawCircle(if (lit) fill else fill.copy(alpha = 0.25f), r, c)
-                if (node.id == selected) {
-                    drawCircle(colors.primary, r + 4.dp.toPx(), c, style = Stroke(2.5.dp.toPx()))
-                }
-            }
-            // Titles where they can be read: zoomed in, or the chosen note and its neighbours.
-            graph.nodes.forEach { node ->
-                val focus = node.id == selected || node.id in neighbours
-                if (!(scale > 0.9f || focus || graph.nodes.size <= 25)) return@forEach
-                if (selected != null && !focus && scale < 1.4f) return@forEach
-                val c = screen(node)
-                if (c.x < -200 || c.y < -50 || c.x > size.width + 200 || c.y > size.height + 50) return@forEach
-                val layout = measurer.measure(
-                    node.title,
-                    style = labelStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    constraints = Constraints(maxWidth = 160.dp.roundToPx()),
-                )
-                val r = radius(node) * scale.coerceIn(0.6f, 2f)
-                val at = Offset(c.x - layout.size.width / 2f, c.y + r + 3.dp.toPx())
-                // A halo of the background under the title keeps it legible across the edges.
-                drawText(layout, color = colors.surface, topLeft = at, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
-                drawText(layout, topLeft = at, drawStyle = Fill) // explicit: the stroke above would carry over
+            )
+        }
+
+        SectionLabel(tr("Diffusion"))
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("distance" to tr("By link distance"), "similarity" to tr("By links weighted by similarity")).forEach { (id, label) ->
+                FilterChip(selected = prefs.measure == id, onClick = { vm.updateGraph { copy(measure = id) } }, label = { Text(label) })
             }
         }
     }
 }
 
-private fun DrawScope.arrow(from: Offset, to: Offset, inset: Float, color: Color) {
-    val angle = atan2(to.y - from.y, to.x - from.x)
-    val tip = Offset(to.x - cos(angle) * inset, to.y - sin(angle) * inset)
-    val size = 9.dp.toPx()
-    if (hypot(to.x - from.x, to.y - from.y) < inset + size) return
-    val path = Path().apply {
-        moveTo(tip.x, tip.y)
-        lineTo(tip.x - size * cos(angle - 0.45f), tip.y - size * sin(angle - 0.45f))
-        lineTo(tip.x - size * cos(angle + 0.45f), tip.y - size * sin(angle + 0.45f))
-        close()
+/** Rows on the sheet's own colour, not the list's. */
+private val SheetRow
+    @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+@Composable
+private fun OptionSwitch(title: String, detail: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = detail?.let { { Text(it) } },
+        trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
+        colors = SheetRow,
+    )
+}
+
+/** The graph as drawn, as a PNG offered to the share sheet (Save as image…). */
+private suspend fun shareImage(context: Context, layer: GraphicsLayer) {
+    val bitmap = layer.toImageBitmap().asAndroidBitmap()
+    val file = withContext(Dispatchers.IO) {
+        val folder = File(context.cacheDir, "graph-images").apply { mkdirs() }
+        File(folder, "graph.png").also { out -> out.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
     }
-    drawPath(path, color)
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "image/png"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(send, tr("Save as image…")))
 }

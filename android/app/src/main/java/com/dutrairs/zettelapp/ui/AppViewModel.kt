@@ -59,6 +59,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 import java.io.File
 
 enum class Tab { NOTES, GRAPH, REVIEW, INSIGHTS }
@@ -122,9 +125,27 @@ object Keys {
     const val TEXT_SIZE = "android/readingTextSize"
     const val OPEN_IN = "android/openNotesIn" // reading | editing
     const val ASK_BUTTON = "android/askButton" // Ask your notes has a button on the notes list
+    const val GRAPH = "android/graph" // the graph view's options (GraphPrefs)
     const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
     const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
 }
+
+/** The graph view's options, as the desktop's graph page has them. */
+@Serializable
+data class GraphPrefs(
+    val colorBy: String = "tag", // tag | kmeans | hierarchical | none
+    val k: Int = 0, // clusters wanted; 0 picks the best
+    val overlap: Boolean = false,
+    val group: Boolean = false,
+    val labels: Boolean = true,
+    val dims: Int = 2,
+    val spin: Boolean = false, // 3D: turn slowly by itself
+    val hiddenTypes: List<String> = emptyList(),
+    val hiddenTags: List<String> = emptyList(),
+    val ungroupedTags: List<String> = emptyList(),
+    val anyTag: Boolean = true, // a hidden tag hides a note that has it (else: all its tags hidden)
+    val measure: String = "distance", // the diffusion's: distance | similarity
+)
 
 /** A vault in the synced folder this one could join, and how many notes of its own the phone has. */
 data class SyncOffer(val vault: SyncVault, val ownNotes: Int)
@@ -141,6 +162,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var readingTextSize by mutableStateOf(17)
     var openInEditing by mutableStateOf(false)
     var askButton by mutableStateOf(false)
+    var graphPrefs by mutableStateOf(GraphPrefs())
+        private set
     var sort by mutableStateOf("modified")
 
     var tab by mutableStateOf(Tab.NOTES)
@@ -217,7 +240,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val prefs: Map<String, JsonElement> = Core.call(
                 "get_settings",
                 "keys" to listOf(
-                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON,
+                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH,
                     Keys.SYNC_FOLDER, Keys.SYNC_DECLINED,
                 ),
             )
@@ -226,6 +249,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             readingTextSize = prefs[Keys.TEXT_SIZE].asStringOr("17").toIntOrNull() ?: 17
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
             askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
+            prefs[Keys.GRAPH]?.let { saved -> runCatching { graphPrefs = Core.json.decodeFromJsonElement<GraphPrefs>(saved) } }
             sort = prefs[Keys.SORT].asStringOr("modified").let { if (it in SORTS) it else "modified" }
             val language = prefs[Keys.LANGUAGE].asStringOr("system")
             val started: StartInfo = Core.call("start", "language" to language, "system_language" to Tr.systemCode())
@@ -257,6 +281,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun putSetting(key: String, value: Any) = launchCore {
         Core.call<Ok>("put_setting", "key" to key, "value" to value)
+    }
+
+    /** Change the graph view's options, and keep them. */
+    fun updateGraph(change: GraphPrefs.() -> GraphPrefs) {
+        graphPrefs = graphPrefs.change()
+        putSetting(Keys.GRAPH, Core.json.encodeToJsonElement(graphPrefs))
     }
 
     /** Switch the interface language (a code from Tr.languages, or "system") right away. */
