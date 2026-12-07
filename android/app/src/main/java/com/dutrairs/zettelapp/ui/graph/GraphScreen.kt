@@ -37,9 +37,13 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material.icons.outlined.ZoomOutMap
 import androidx.compose.material3.AssistChip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -49,7 +53,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -287,8 +290,17 @@ private fun GraphTopBar(
         },
         actions = {
             IconButton(onClick = onFind) { Icon(Icons.Outlined.Search, tr("Find in graph")) }
-            IconToggleButton(checked = prefs.dims == 3, onCheckedChange = { onDims() }) {
-                Icon(Icons.Outlined.ViewInAr, if (prefs.dims == 3) tr("2D view") else tr("3D view"))
+            // Both choices in sight, the current one filled: a single cube icon didn't say which view it gives.
+            SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 4.dp)) {
+                listOf(2 to tr("2D view"), 3 to tr("3D view")).forEachIndexed { i, (dims, name) ->
+                    SegmentedButton(
+                        selected = prefs.dims == dims,
+                        onClick = { if (prefs.dims != dims) onDims() },
+                        shape = SegmentedButtonDefaults.itemShape(i, 2),
+                        icon = {},
+                        modifier = Modifier.semantics { contentDescription = name },
+                    ) { Text("${dims}D") }
+                }
             }
             IconButton(onClick = onOptions) { Icon(Icons.Outlined.Tune, tr("Options")) }
             Box {

@@ -136,7 +136,7 @@ data class GraphPrefs(
     val colorBy: String = "tag", // tag | kmeans | hierarchical | none
     val k: Int = 0, // clusters wanted; 0 picks the best
     val overlap: Boolean = false,
-    val group: Boolean = false,
+    val group: Boolean = true, // as on the desktop: groups pulled together, each inside its frontier
     val labels: Boolean = true,
     val dims: Int = 2,
     val spin: Boolean = false, // 3D: turn slowly by itself

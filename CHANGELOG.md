@@ -12,8 +12,9 @@ All notable changes to ZettelApp are documented here. The format follows
   shows the folder chosen last, syncs with it in one click, changes or forgets it, turns Wi-Fi
   sync on or off and opens the paired devices. *Tools ▸ Sync with a Synced Folder…* now starts
   in the folder chosen last.
-- **Android: the graph, rebuilt**: flat or in 3D (drag to turn it, pinch to zoom, or let it
-  turn by itself), coloured by tag or by clusters with a legend, and the desktop's graph
+- **Android: the graph, rebuilt**: flat or in 3D, picked with a 2D | 3D switch (drag to turn
+  it, pinch to zoom, or let it turn by itself), coloured by tag or by clusters with a legend,
+  each group inside a frontier with its name, as on the desktop, and the desktop's graph
   options in a sheet: the number of clusters and their quality, overlapping groups, pull groups
   together, labels, link types, which tags to show and group. A tapped note can be opened,
   centred on or used as a diffusion source; Find in graph, Recompute layout and Save as image

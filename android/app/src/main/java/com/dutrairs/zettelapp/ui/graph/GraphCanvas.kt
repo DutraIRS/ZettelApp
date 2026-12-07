@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -197,11 +198,35 @@ fun GraphCanvas(
         ) {
             drawRect(colors.surface) // a saved picture has the screen's background
             val palette = graph.nodes.filter { it.group != null }
-            // Each group's area: a wide soft disc under each of its notes, so they merge.
+            // Each group's frontier, as on the desktop: a rounded hull around its notes, washed in
+            // its colour, outlined, and named above. The farthest groups first in 3D.
             if (groups && heat == null) {
-                palette.forEach { node ->
-                    val p = placed[node.id] ?: return@forEach
-                    drawCircle(colorOf(node).copy(alpha = 0.07f), 46.dp.toPx() * scale.coerceIn(0.5f, 2f) * p.grow, p.at)
+                val members = mutableMapOf<Int, MutableList<GraphNode>>()
+                palette.forEach { node -> (listOf(node.group!!) + node.extra).forEach { members.getOrPut(it) { mutableListOf() } += node } }
+                val pad = 34.dp.toPx() * scale.coerceIn(0.6f, 2f)
+                members.entries.sortedBy { (_, list) -> list.mapNotNull { placed[it.id]?.depth }.average() }.forEach { (g, list) ->
+                    val pts = list.mapNotNull { placed[it.id]?.let { p -> p.at to pad * p.grow } }
+                    if (pts.isEmpty()) return@forEach
+                    val outline = roundedHull(pts)
+                    val path = Path().apply {
+                        moveTo(outline[0].x, outline[0].y)
+                        outline.drop(1).forEach { lineTo(it.x, it.y) }
+                        close()
+                    }
+                    val tint = colorOf(list.first().copy(group = g))
+                    drawPath(path, tint.copy(alpha = 0.10f))
+                    drawPath(path, tint.copy(alpha = 0.45f), style = Stroke(1.2.dp.toPx()))
+                    val name = graph.groups.getOrNull(g) ?: return@forEach
+                    val text = measurer.measure(
+                        name,
+                        style = labelStyle.copy(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        constraints = Constraints(maxWidth = 200.dp.roundToPx()),
+                    )
+                    val top = outline.minBy { it.y }
+                    val cx = (outline.minOf { it.x } + outline.maxOf { it.x }) / 2
+                    drawText(text, topLeft = Offset(cx - text.size.width / 2f, top.y - text.size.height - 2.dp.toPx()))
                 }
             }
             // Links first, under the notes; in 3D, the farther ones fainter.
@@ -278,4 +303,26 @@ private fun DrawScope.arrow(from: Offset, to: Offset, inset: Float, color: Color
         close()
     }
     drawPath(path, color)
+}
+
+/**
+ * The convex hull of circles (centre, radius): each circle sampled around its rim, then
+ * Andrew's monotone chain over the samples. A rounded region around a group's notes.
+ */
+private fun roundedHull(circles: List<Pair<Offset, Float>>): List<Offset> {
+    val samples = circles.flatMap { (c, r) ->
+        (0 until 32).map { k -> val a = k * (Math.PI.toFloat() / 16); Offset(c.x + r * cos(a), c.y + r * sin(a)) }
+    }.sortedWith(compareBy({ it.x }, { it.y }))
+    fun cross(o: Offset, a: Offset, b: Offset) = (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+    val lower = mutableListOf<Offset>()
+    for (p in samples) {
+        while (lower.size >= 2 && cross(lower[lower.size - 2], lower.last(), p) <= 0) lower.removeAt(lower.size - 1)
+        lower += p
+    }
+    val upper = mutableListOf<Offset>()
+    for (p in samples.asReversed()) {
+        while (upper.size >= 2 && cross(upper[upper.size - 2], upper.last(), p) <= 0) upper.removeAt(upper.size - 1)
+        upper += p
+    }
+    return lower.dropLast(1) + upper.dropLast(1)
 }
