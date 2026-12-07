@@ -129,7 +129,7 @@ jobs:
             if ($signature.Status -ne "Valid") { throw "$path signature is $($signature.Status)" }
           }
       - name: Download the Linux packages
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: linux-packages
           path: dist
@@ -212,7 +212,7 @@ jobs:
           name: snap
           path: ZettelApp-Linux-amd64.snap
           retention-days: 7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: flatpak-bundle
       # SHA256SUMS.txt was published by the release job; it gets the Snap and Flatpak lines too.
