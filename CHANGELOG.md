@@ -57,6 +57,11 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Android: Ask settings**: *Connect an AI provider* keeps several API keys by name (add,
   rename, delete, pick the one used), sets Claude's effort and how many notes go with a
   question, and has *Test connection*, as the desktop's AI page.
+- **Android: find and replace, web links, formulas, title image**: while editing, the search
+  icon opens a find bar that highlights every match, steps through them, matches case and
+  replaces one or all (undone in one step); the format bar inserts a web link and a LaTeX
+  formula, inline or on its own line, with a live preview; and *Title image* in a note's menu
+  picks which of its pictures is shown at its top, or none.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 

@@ -1004,11 +1004,51 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
             tmp.outputStream().use { input.copyTo(it) }
         } ?: throw CoreException(tr("The picture could not be read."))
         try {
-            val added: ImageAdded = Core.call("add_image", "path" to tmp.absolutePath)
+            val added: ImageAdded = Core.call("add_image", "path" to tmp.absolutePath, "note_id" to id)
             insertAtCursor("\n" + added.markdown + "\n")
         } finally {
             tmp.delete()
         }
+    }
+
+    /** Find and replace in the text, while editing. */
+    val find = com.dutrairs.zettelapp.ui.notes.FindState()
+
+    /** The text selected in the note, if any. */
+    fun selectedText(): String = body.text.toString().substring(body.selection.min, body.selection.max)
+
+    /** Write [url] as a web link over the selected text (or at the cursor), as the core spells it. */
+    fun insertWebLink(url: String) = vm.launchCore {
+        val link: com.dutrairs.zettelapp.ui.notes.WebLink = Core.call("web_link", "url" to url, "text" to selectedText())
+        insertAtCursor(link.markdown)
+    }
+
+    /** A formula: inline at the cursor, or [block] on a line of its own. */
+    fun insertFormula(markdown: String, block: Boolean) {
+        if (!block) return insertAtCursor(markdown)
+        body.edit {
+            val start = selection.min
+            val text = toString()
+            val lead = if (start > 0 && text[start - 1] != '\n') "\n" else ""
+            val tail = if (selection.max < text.length && text[selection.max] == '\n') "" else "\n"
+            replace(start, selection.max, lead + markdown + tail)
+            selection = androidx.compose.ui.text.TextRange(start + lead.length + markdown.length + tail.length)
+        }
+    }
+
+    /** The pictures in the text, to choose the title image from (the text saved first). */
+    suspend fun pictures(): List<com.dutrairs.zettelapp.ui.notes.NotePicture> =
+        Core.call("note_pictures", "text" to body.text.toString())
+
+    /** Show picture [name] at the top of the note ("" for none). */
+    fun setTitleImage(name: String) = vm.launchCore {
+        saving?.join()
+        if (dirty) save()
+        saving?.join()
+        val saved: NoteDoc = Core.call("set_title_image", "note_id" to id, "name" to name)
+        doc = saved
+        vm.noteSaved()
+        refreshDerived()
     }
 
     fun insertAtCursor(text: String) {

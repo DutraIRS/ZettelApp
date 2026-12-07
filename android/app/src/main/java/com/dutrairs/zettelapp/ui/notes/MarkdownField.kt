@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.em
+import com.dutrairs.zettelapp.ui.theme.LocalZettelColors
 
 /** Heading sizes, as the reading view sets them (h1, h2, h3), so a note keeps its look. */
 private val HEADING_SCALE = mapOf(MarkKind.HEADING1 to 1.45f, MarkKind.HEADING2 to 1.25f, MarkKind.HEADING3 to 1.1f)
@@ -34,7 +35,11 @@ private val HEADING_SCALE = mapOf(MarkKind.HEADING1 to 1.45f, MarkKind.HEADING2 
  * code, quotes, tags, flashcards, formulas, bold and italics. Only how the text looks changes;
  * the text and the cursor are untouched.
  */
-private class MarkdownColouring(private val styles: Map<MarkKind, SpanStyle>) : OutputTransformation {
+private class MarkdownColouring(
+    private val styles: Map<MarkKind, SpanStyle>,
+    private val find: FindState?,
+    private val found: SpanStyle,
+) : OutputTransformation {
     private var lastText: String? = null
     private var lastMarks: List<Mark> = emptyList()
 
@@ -49,6 +54,9 @@ private class MarkdownColouring(private val styles: Map<MarkKind, SpanStyle>) : 
         for (mark in lastMarks) {
             styles[mark.kind]?.let { addStyle(it, mark.start, mark.end) }
         }
+        // What Find in note matches, over the colours (it reads the find state: typing a
+        // search colours the text again).
+        find?.matches(text)?.forEach { addStyle(found, it.first, it.last + 1) }
     }
 }
 
@@ -74,9 +82,12 @@ private fun markStyles(c: ColorScheme): Map<MarkKind, SpanStyle> {
 
 /** The note text's colouring, in the theme's colours. */
 @Composable
-fun rememberMarkdownColouring(): OutputTransformation {
+fun rememberMarkdownColouring(find: FindState? = null): OutputTransformation {
     val colors = MaterialTheme.colorScheme
-    return remember(colors) { MarkdownColouring(markStyles(colors)) }
+    val highlight = LocalZettelColors.current.highlight
+    return remember(colors, highlight, find) {
+        MarkdownColouring(markStyles(colors), find, SpanStyle(background = highlight.copy(alpha = 0.35f)))
+    }
 }
 
 /**

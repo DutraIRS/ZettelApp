@@ -32,6 +32,8 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -75,6 +77,7 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
     var connections by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf(false) }
+    var titleImage by remember { mutableStateOf<List<NotePicture>?>(null) } // the pictures to choose from
     var confirmTrash by remember { mutableStateOf(false) }
     var createTitle by remember { mutableStateOf<String?>(null) }
     val doc = editor.doc
@@ -117,6 +120,7 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                 },
                 actions = {
                     if (editor.editing) {
+                        IconButton(onClick = { editor.find.open = !editor.find.open }) { Icon(Icons.Outlined.Search, tr("Find in note")) }
                         IconButton(onClick = { editor.showReading() }) { Icon(Icons.Outlined.MenuBook, tr("Read")) }
                     }
                     IconButton(onClick = { connections = true }) {
@@ -137,6 +141,15 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 leadingIcon = { Icon(Icons.Outlined.AccountTree, null) },
                                 enabled = doc != null && !doc.deleted,
                                 onClick = { menu = false; editor.flush(); vm.push(Route.MindMap(editor.id)) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Title image")) },
+                                leadingIcon = { Icon(Icons.Outlined.Image, null) },
+                                enabled = doc != null && !doc.deleted && "](asset:" in editor.body.text,
+                                onClick = {
+                                    menu = false
+                                    scope.launch { titleImage = runCatching { editor.pictures() }.getOrNull() }
+                                },
                             )
                             DropdownMenuItem(
                                 text = { Text(tr("History")) },
@@ -265,6 +278,9 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
             onConfirm = { editor.flush(); vm.createNote(twoPane, title = title) },
             onDismiss = { createTitle = null },
         )
+    }
+    titleImage?.let { pictures ->
+        TitleImageDialog(pictures, doc?.image ?: "", vm.info?.assets ?: "", onDismiss = { titleImage = null }) { editor.setTitleImage(it) }
     }
     if (info && doc != null) {
         AlertDialog(

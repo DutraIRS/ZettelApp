@@ -56,7 +56,9 @@ import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.outlined.AddLink
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.ShortText
 import androidx.compose.material3.AlertDialog
@@ -81,6 +83,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -103,6 +106,8 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     var addingTag by remember { mutableStateOf(false) }
     var linking by remember { mutableStateOf(false) }
     var sourcing by remember { mutableStateOf(false) }
+    var webLink by remember { mutableStateOf(false) }
+    var formula by remember { mutableStateOf<String?>(null) } // the LaTeX it starts from
     val completions = remember { mutableStateOf<List<TitleMatch>>(emptyList()) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) editor.insertImage(uri)
@@ -150,18 +155,21 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 placeholder = tr("Write one idea. Link it with [[Another note]], tag it with #tag, quiz yourself with Q: and A:."),
                 style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
                 singleLine = false,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp).indentKeys(editor.body),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp).indentKeys(editor.body).focusRequester(editor.find.bodyFocus),
                 inputTransformation = ListContinuation,
-                outputTransformation = rememberMarkdownColouring(),
+                outputTransformation = rememberMarkdownColouring(editor.find),
             )
             Spacer(Modifier.height(96.dp))
         }
         if (completions.value.isNotEmpty()) {
             LinkCompletions(completions.value) { match -> completeLink(editor.body, match.title) }
         }
+        if (editor.find.open) FindBar(editor.find, editor.body)
         FormatBar(
             editor = editor,
             onLink = { linking = true },
+            onWebLink = { webLink = true },
+            onFormula = { formula = editor.selectedText().trim('$', ' ') },
             onImage = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         )
     }
@@ -169,6 +177,12 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     if (addingTag) {
         AddTagDialog(vm, onDismiss = { addingTag = false }) { tag ->
             if (tag !in editor.manualTags) editor.manualTags.add(tag)
+        }
+    }
+    if (webLink) WebLinkDialog(onDismiss = { webLink = false }) { editor.insertWebLink(it) }
+    formula?.let { latex ->
+        FormulaDialog(latex, vm.info?.assets ?: "", vm.readingTextSize, onDismiss = { formula = null }) { markdown, block ->
+            editor.insertFormula(markdown, block)
         }
     }
     if (sourcing) {
@@ -350,7 +364,7 @@ private fun insertBlock(state: TextFieldState, block: String, cursorOffset: Int)
 
 @OptIn(ExperimentalFoundationApi::class) // the undo history
 @Composable
-private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onImage: () -> Unit) {
+private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onWebLink: () -> Unit, onFormula: () -> Unit, onImage: () -> Unit) {
     val body = editor.body
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         Column(Modifier.navigationBarsPadding()) {
@@ -366,6 +380,7 @@ private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onImage: () -> Uni
                     Icon(Icons.AutoMirrored.Filled.Redo, tr("Redo"))
                 }
                 IconButton(onClick = onLink) { Icon(Icons.Outlined.AddLink, tr("Link to a note")) }
+                IconButton(onClick = onWebLink) { Icon(Icons.Outlined.Public, tr("Insert web link")) }
                 IconButton(onClick = { wrap(body, "**") }) { Icon(Icons.Filled.FormatBold, tr("Bold")) }
                 IconButton(onClick = { wrap(body, "*") }) { Icon(Icons.Filled.FormatItalic, tr("Italic")) }
                 IconButton(onClick = { linePrefix(body, "## ") }) { Icon(Icons.Filled.Title, tr("Heading")) }
@@ -383,6 +398,7 @@ private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onImage: () -> Uni
                     Icon(Icons.Outlined.ShortText, tr("Cloze deletion"))
                 }
                 IconButton(onClick = onImage) { Icon(Icons.Outlined.Image, tr("Picture")) }
+                IconButton(onClick = onFormula) { Icon(Icons.Outlined.Functions, tr("Insert formula")) }
             }
         }
     }
