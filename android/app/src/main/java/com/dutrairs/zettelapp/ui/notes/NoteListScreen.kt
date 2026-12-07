@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.core.NoteRow
+import com.dutrairs.zettelapp.core.TagCount
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
@@ -283,9 +284,12 @@ private fun AskButton(vm: AppViewModel, expanded: Boolean, docked: Boolean) {
 
 @Composable
 private fun TagFilterRow(vm: AppViewModel) {
-    if (vm.tags.isEmpty()) return
     val chosen = vm.tagFilter.toSet()
-    val ordered = vm.tags.sortedByDescending { it.tag in chosen }
+    // A tag only in the ontology is on no note, yet it can be the filter: show it so it can be cleared.
+    val known = vm.tags.map { it.tag }.toSet()
+    val all = chosen.filter { it !in known }.map { TagCount(it, 0) } + vm.tags
+    if (all.isEmpty()) return
+    val ordered = all.sortedByDescending { it.tag in chosen }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -37,6 +37,10 @@ import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material3.AlertDialog
+import com.dutrairs.zettelapp.ui.graph.GraphCanvas
+import com.dutrairs.zettelapp.core.GraphData
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -294,12 +298,13 @@ private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (Strin
 
 // --- tags and the tag ontology --------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun TagsScreen(vm: AppViewModel, onBack: () -> Unit) {
     var relations by remember { mutableStateOf<List<TagRelation>>(emptyList()) }
     var reload by remember { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
+    var view by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload, vm.generation) {
         relations = runCatching { Core.call<List<TagRelation>>("tag_relationships") }.getOrDefault(emptyList())
     }
@@ -311,7 +316,14 @@ fun TagsScreen(vm: AppViewModel, onBack: () -> Unit) {
             ExtendedFloatingActionButton(onClick = { adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(tr("Relate tags")) })
         },
     ) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+      Column(Modifier.padding(padding)) {
+        // The graph first, as on the desktop: the whole ontology at a glance; the list is for editing.
+        PrimaryTabRow(selectedTabIndex = view) {
+            androidx.compose.material3.Tab(view == 0, { view = 0 }, text = { Text(tr("Graph")) })
+            androidx.compose.material3.Tab(view == 1, { view = 1 }, text = { Text(tr("List")) })
+        }
+        if (view == 0) OntologyGraph(vm, reload, Modifier.weight(1f)) else
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 96.dp)) {
             if (vm.tags.isEmpty()) {
                 item { EmptyState(Icons.AutoMirrored.Outlined.Label, tr("No tags yet"), tr("Write #tag in a note, or add tags while editing.")) }
             } else {
@@ -358,6 +370,7 @@ fun TagsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 )
             }
         }
+      }
     }
     if (adding) {
         var source by remember { mutableStateOf("") }
@@ -389,6 +402,43 @@ fun TagsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 ) { Text(tr("Add")) }
             },
             dismissButton = { TextButton(onClick = { adding = false }) { Text(tr("Cancel")) } },
+        )
+    }
+}
+
+/** The tag ontology as a graph: tags on notes in colour, those only in the ontology grey. */
+@Composable
+private fun OntologyGraph(vm: AppViewModel, reload: Int, modifier: Modifier) {
+    var graph by remember { mutableStateOf<GraphData?>(null) }
+    var fit by remember { mutableIntStateOf(0) }
+    LaunchedEffect(reload, vm.generation) {
+        graph = runCatching { Core.call<GraphData>("tag_ontology_graph") }.getOrDefault(GraphData())
+        fit++
+    }
+    val used = LocalZettelColors.current.groups.first()
+    val grey = MaterialTheme.colorScheme.outline
+    Column(modifier) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            val g = graph
+            when {
+                g == null -> Loading()
+                g.nodes.isEmpty() -> EmptyState(
+                    Icons.Outlined.Hub,
+                    tr("Nothing to show yet"),
+                    tr("Relate tags so a filter finds more: a parent finds its children's notes, a synonym finds the same notes under another name."),
+                )
+                else -> GraphCanvas(
+                    g, selected = null, fitRequest = fit,
+                    onSelect = { tag -> if (tag != null) { vm.clearTags(); vm.toggleTag(tag); vm.selectTab(Tab.NOTES) } },
+                    colorOf = { if (it.group != null) used else grey },
+                )
+            }
+        }
+        Text(
+            tr("Grey tags are only in the ontology, on no note. Tap a tag to show its notes."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
         )
     }
 }
