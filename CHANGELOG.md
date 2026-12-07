@@ -12,12 +12,32 @@ All notable changes to ZettelApp are documented here. The format follows
   shows the folder chosen last, syncs with it in one click, changes or forgets it, turns Wi-Fi
   sync on or off and opens the paired devices. *Tools ▸ Sync with a Synced Folder…* now starts
   in the folder chosen last.
+- **Android: the graph, rebuilt**: flat or in 3D (drag to turn it, pinch to zoom, or let it
+  turn by itself), coloured by tag or by clusters with a legend, and the desktop's graph
+  options in a sheet: the number of clusters and their quality, overlapping groups, pull groups
+  together, labels, link types, which tags to show and group. A tapped note can be opened,
+  centred on or used as a diffusion source; Find in graph, Recompute layout and Save as image
+  are there too.
+- **Android: the tag ontology as a graph**: *Tags and concepts* opens on a graph of the tags
+  and their relations; tags only in the ontology are grey, and tapping a tag shows its notes.
+- **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
+  list* (off by default).
 
 ### Changed
+
+- **Android: New note in the bottom bar**: on phones New note is a "+" docked in a cradle in
+  the bottom bar; the bar hides on screens opened over the tabs, such as the editor.
 
 - **Android: the notes list's sort menu**: each way to order the list has an icon that tells it
   apart, and the two that order the list around the note opened last say so in a line under
   their names instead of in a sentence that wrapped.
+
+### Fixed
+
+- **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
+- A cluster with no keywords is named "Cluster 1", not "Cluster 1:".
+- **Android**: filtering the notes by a tag that no note has (one only in the ontology) shows
+  the tag above the list, so the filter can be cleared.
 
 ## [1.6.0] - 2026-12-06
 
