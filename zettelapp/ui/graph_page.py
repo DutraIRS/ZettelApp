@@ -177,6 +177,10 @@ def _graph_data(
     )
 
 
+LEGEND_WIDTH = 250
+LEGEND_ROOM = 700  # the page width below which the legend folds away
+
+
 class GraphPage(QWidget):
     openNote = Signal(str)
     nodeMenuRequested = Signal(str, object)
@@ -457,9 +461,9 @@ class GraphPage(QWidget):
         canvas_layout.addLayout(tools)
         body.addWidget(canvas, 1)
 
-        legend = QWidget()
+        legend = self.legend_card = QWidget()
         legend.setObjectName("Card")
-        legend.setFixedWidth(250)
+        legend.setFixedWidth(LEGEND_WIDTH)
         legend_layout = QVBoxLayout(legend)
         legend_layout.setContentsMargins(12, 12, 12, 12)
         self.legend_title = label(_("Groups"), "section", wrap=True)  # a long note title wraps
@@ -1044,6 +1048,18 @@ class GraphPage(QWidget):
                     n=len(members)
                 )
             )
+
+    # In a narrow window (half a screen) the legend folds away and the graph keeps the room.
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        hint = super().minimumSizeHint()
+        if not self.legend_card.isHidden():
+            hint.setWidth(hint.width() - LEGEND_WIDTH - 12)
+        return hint
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self.legend_card.setVisible(event.size().width() >= LEGEND_ROOM)
 
     def _selected(self, note_id: str) -> None:
         self.status.emit(self._view().data.titles.get(note_id, ""))

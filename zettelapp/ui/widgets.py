@@ -35,6 +35,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QAbstractButton,
     QAccessibleWidget,
+    QBoxLayout,
     QComboBox,
     QCompleter,
     QDialog,
@@ -284,6 +285,44 @@ class FlowLayout(QLayout):
             x += hint.width() + self._spacing
             line = max(line, hint.height())
         return y + line - rect.y()
+
+
+class ReflowRow(QWidget):
+    """Widgets side by side while they fit, one under another when they don't, so a page
+    still works in half a screen. Its minimum width is the widest child's, not their sum."""
+
+    def __init__(self, spacing: int = 12, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._box = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self._box.setContentsMargins(0, 0, 0, 0)
+        self._box.setSpacing(spacing)
+
+    def addWidget(self, widget: QWidget, stretch: int = 0) -> None:  # noqa: N802 - as Qt's
+        self._box.addWidget(widget, stretch)
+
+    def _children(self) -> list[QWidget]:
+        items = (self._box.itemAt(i).widget() for i in range(self._box.count()))
+        return [w for w in items if w is not None and not w.isHidden()]
+
+    def _side_by_side(self) -> int:
+        kids = self._children()
+        widths = sum(w.minimumSizeHint().expandedTo(w.minimumSize()).width() for w in kids)
+        return widths + self._box.spacing() * max(0, len(kids) - 1)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        kids = self._children()
+        width = max(
+            (w.minimumSizeHint().expandedTo(w.minimumSize()).width() for w in kids), default=0
+        )
+        return QSize(width, self._box.minimumSize().height())
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        fits = event.size().width() >= self._side_by_side()
+        direction = QBoxLayout.Direction.LeftToRight if fits else QBoxLayout.Direction.TopToBottom
+        if self._box.direction() != direction:
+            self._box.setDirection(direction)
+            self.updateGeometry()
+        super().resizeEvent(event)
 
 
 class FoldedTags(QAbstractListModel):

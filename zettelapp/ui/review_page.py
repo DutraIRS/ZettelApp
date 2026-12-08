@@ -32,6 +32,7 @@ from zettelapp.ui import icons, theme
 from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import (
     Card,
+    ReflowRow,
     ScopePicker,
     accent_button,
     announce,
@@ -70,8 +71,7 @@ class ReviewPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(14)
         layout.addWidget(label(_("Review"), "title"))
-        row = QHBoxLayout()
-        row.setSpacing(14)
+        row = ReflowRow(14)  # side by side, or one under the other in a narrow window
 
         due = Card()
         due.body.addWidget(label(_("Due today"), "secondary"))
@@ -104,7 +104,7 @@ class ReviewPage(QWidget):
         quiz.body.addStretch(1)
         quiz.body.addWidget(accent_button(_("Start quiz"), self.start_quiz, "review"))
         row.addWidget(quiz, 2)
-        layout.addLayout(row)
+        layout.addWidget(row)
 
         anki = Card()
         head = QHBoxLayout()
@@ -229,6 +229,8 @@ class ReviewPage(QWidget):
             buttons.addWidget(b)
         self.next_button = accent_button(_("Next  (Enter)"), self._next)
         buttons.addWidget(self.next_button)
+        for b in (*self.grade_buttons, self.next_button):  # each question shows its own
+            b.hide()  # and the page asks no more room than the widest set of them
         buttons.addStretch(1)
         layout.addLayout(buttons)
         QShortcut(QKeySequence(Qt.Key.Key_Space), page, self._space)

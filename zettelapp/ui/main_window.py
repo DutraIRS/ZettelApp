@@ -56,6 +56,7 @@ from zettelapp.ui.editor import NoteEditor
 from zettelapp.ui.graph_page import GraphPage
 from zettelapp.ui.insights import InsightsPage
 from zettelapp.ui.note_list import NoteListPanel
+from zettelapp.ui.panel_sash import FoldingPage
 from zettelapp.ui.quest import Quest
 from zettelapp.ui.review_page import ReviewPage
 from zettelapp.ui.settings_dialog import OptionsDialog
@@ -166,7 +167,7 @@ class MainWindow(
         self.vault: Vault | None = None
         self._data_version: int | None = None
         self.setWindowTitle(APP_NAME)
-        self.setMinimumSize(QSize(980, 640))
+        # No minimum of its own: the pages' (each folds or reflows to fit half a screen).
         self.setStatusBar(StatusBar(self))  # announced, and as long as the system's own
         self.suggestions = SuggestionService(self)
         self.suggestions.ready.connect(self._suggestions_ready)
@@ -211,7 +212,11 @@ class MainWindow(
         self.review = ReviewPage(self)
         self.ask = AskPage(self)
         self.activity = ActivityPage(self)
-        notes_page = self.notes_page = QWidget()
+        notes_page = self.notes_page = FoldingPage(
+            self.editor,
+            [("links", self.side), ("list", self.list)],
+            lambda key, shown: self.toggle_panel(key, shown, auto=True),
+        )
         notes_layout = QVBoxLayout(notes_page)
         notes_layout.setContentsMargins(0, 0, 0, 0)
         notes_layout.addWidget(self.splitter)
@@ -337,12 +342,15 @@ class MainWindow(
 
     _FOLD_SETTINGS = {"list": settings.NOTE_LIST_HIDDEN, "links": settings.LINKS_PANEL_HIDDEN}
 
-    def toggle_panel(self, key: str, shown: bool | None = None) -> None:
-        """Fold the note list ("list") or the links panel ("links") away, or bring it back."""
+    def toggle_panel(self, key: str, shown: bool | None = None, auto: bool = False) -> None:
+        """Fold the note list ("list") or the links panel ("links") away, or bring it back;
+        *auto*: for want of room (or with room again), which is not remembered."""
         fold, sash, tab = self.folds[key]
         shown = not fold.shown() if shown is None else shown
         fold.panel.setVisible(shown)
-        settings.put(self._FOLD_SETTINGS[key], not shown)
+        if not auto:
+            settings.put(self._FOLD_SETTINGS[key], not shown)
+            self.notes_page.forget(key)
         action = self.fold_actions.get(key) if hasattr(self, "fold_actions") else None
         if action is not None and action.isChecked() != shown:
             action.setChecked(shown)

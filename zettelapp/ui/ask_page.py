@@ -37,6 +37,7 @@ from zettelapp.ui import icons
 from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import (
     Card,
+    FlowLayout,
     ScopePicker,
     accent_button,
     count_unit,
@@ -120,7 +121,7 @@ class AskPage(QWidget):
         layout.setSpacing(12)
         head = QHBoxLayout()
         head.addWidget(label(_("Ask your notes"), "title"), 1)
-        self.provider_label = label("", "secondary")
+        self.provider_label = label("", "secondary", wrap=True)  # wraps in a narrow window
         head.addWidget(self.provider_label)
         head.addWidget(link_button(_("Change…"), self.configureRequested.emit))
         layout.addLayout(head)
@@ -142,7 +143,9 @@ class AskPage(QWidget):
         row.addWidget(self.scope, 1)
         ask.body.addLayout(row)
         row = QHBoxLayout()
-        row.addWidget(label(_("Send"), "secondary"))
+        options = QWidget()  # the choices wrap onto more lines in a narrow window
+        flow = FlowLayout(options, spacing=8)
+        flow.addWidget(label(_("Send"), "secondary"))
         self.send_mode = QComboBox()
         self.send_mode.setAccessibleName(_("Notes to send"))
         self.send_mode.addItem(_("The most relevant notes"), "relevant")
@@ -156,19 +159,19 @@ class AskPage(QWidget):
         self.send_mode.setCurrentIndex(
             max(0, self.send_mode.findData(settings.get(settings.LLM_CONTEXT_MODE)))
         )
-        row.addWidget(self.send_mode)
+        flow.addWidget(self.send_mode)
         self.limit = QSpinBox()
         self.limit.setRange(1, 40)
         self.limit.setValue(settings.get(settings.LLM_CONTEXT_NOTES))
         count_unit(self.limit, lambda n: n_("{n} note", "{n} notes", n))
         self.limit.setAccessibleName(_("Notes to send"))
         self.limit.setToolTip(_("How many of the most relevant notes to send with the question"))
-        row.addWidget(self.limit)
+        flow.addWidget(self.limit)
         self.review = QCheckBox(_("Review before sending"))
         self.review.setToolTip(_("See the notes about to be sent, and untick any to leave out"))
         self.review.setChecked(settings.get(settings.LLM_REVIEW_CONTEXT))
-        row.addWidget(self.review)
-        row.addStretch(1)
+        flow.addWidget(self.review)
+        row.addWidget(options, 1)
         self.send_mode.currentIndexChanged.connect(
             lambda: self.limit.setVisible(self.send_mode.currentData() == "relevant")
         )
@@ -201,7 +204,8 @@ class AskPage(QWidget):
         answer_card.body.addWidget(self.answer, 1)
         body.addWidget(answer_card, 3)
         sources_card = Card()
-        sources_card.setFixedWidth(300)
+        sources_card.setMinimumWidth(200)  # narrower in half a screen
+        sources_card.setMaximumWidth(300)
         sources_card.body.addWidget(label(_("Sources sent"), "section"))
         self.sources_list = QListWidget()
         self.sources_list.setAccessibleName(_("Notes sent with the question"))
