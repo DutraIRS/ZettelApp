@@ -27,3 +27,18 @@ def test_search_finds_words_inside_chinese_japanese_and_korean_text(vault):
     assert vault.search("노트") == [korean.id]
     tagged = vault.create_note("Tagged only", "text", tags=["数学"])
     assert vault.search("数学") == [tagged.id]
+
+
+def test_a_search_of_punctuation_alone_looks_for_it_as_written(vault):
+    arrow = vault.create_note("Pointers", "a -> b")
+    vault.create_note("Other", "nothing of the kind", tags=["x"])
+    assert vault.search("->") == [arrow.id]
+    assert vault.search("!!!") == []
+    assert len(vault.search("")) == 2 and len(vault.search("tag:x")) == 1
+
+
+def test_search_finds_arabic_and_hebrew_words_that_carry_the_article(vault):
+    arabic = vault.create_note("ملاحظة", "الكمومية")
+    hebrew = vault.create_note("פתק", "הספר")
+    assert vault.search("كمومية") == [arabic.id]  # without "al-"
+    assert vault.search("ספר") == [hebrew.id]  # without "ha-"
