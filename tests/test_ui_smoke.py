@@ -1236,10 +1236,12 @@ def test_f6_moves_between_the_panes_and_back_to_where_the_focus_was(window):
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
 
+    window.resize(1500, 800)  # room for the links panel, which a narrow window folds away
     note = window.vault.create_note("A note", "text")
     window.list.refresh()
     window.open_note(note.id)
     pump(50)
+    assert not window.side.isHidden()
     panes = {"rail": window.nav, "list": window.list, "note": window.editor, "links": window.side}
 
     def press(shift: bool = False) -> str:
