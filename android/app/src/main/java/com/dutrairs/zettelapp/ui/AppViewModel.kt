@@ -768,7 +768,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private suspend fun syncRound(folder: SyncFolder, manual: Boolean) {
         flushAll() // typed while the logs were copied in: saved before theirs is weighed
-        val done: SyncRound = Core.call("sync_round", "folder" to folder.staging.absolutePath)
+        val done: SyncRound =
+            Core.call("sync_round", "folder" to folder.staging.absolutePath, "target" to folder.tree.toString())
         val received = withContext(Dispatchers.IO) { folder.copyOut(done.ownLog, done.have, done.need, File(done.assets)) }
         if (done.imported > 0 || received > 0) reloadOpenNotes()
         var text = tr(

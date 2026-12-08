@@ -1974,14 +1974,15 @@ class Session:
         return {**join_vault(self.vault, vault_id, Path(folder), replace), "backup": backup}
 
     @api
-    def sync_round(self, folder: str) -> dict:
+    def sync_round(self, folder: str, target: str = "") -> dict:
         """One round on the staged logs; then the log to copy back, and the pictures the
         notes show that this vault holds (*have*) and lacks (*need*), with the folder the
-        app puts the ones it brings in."""
+        app puts the ones it brings in. *target* names the folder the user picked, which
+        the staged copy stands for."""
         from zettelapp.core.sync import own_log_name, picture_needs, sync_folder
 
         self.vault.end_editing_session()
-        result = sync_folder(self.vault, Path(folder))
+        result = sync_folder(self.vault, Path(folder), target=target)
         have, need = picture_needs(self.vault)
         return {
             **result,
