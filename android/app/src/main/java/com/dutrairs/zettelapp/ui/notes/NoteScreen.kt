@@ -8,6 +8,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -346,9 +348,25 @@ private fun share(context: Context, editor: NoteEditor) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, title)
-        putExtra(Intent.EXTRA_TEXT, text)
+        if (text.length <= MAX_SHARED_TEXT) {
+            putExtra(Intent.EXTRA_TEXT, text)
+        } else {
+            // More than Android hands between apps as text: lent as a file instead.
+            putExtra(Intent.EXTRA_STREAM, noteFile(context, title, text))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
     context.startActivity(Intent.createChooser(send, tr("Share note")))
+}
+
+private const val MAX_SHARED_TEXT = 100_000
+
+/** [text] as a Markdown file in the cache, named after the note, for the app it is shared with. */
+private fun noteFile(context: Context, title: String, text: String): Uri {
+    val folder = File(context.cacheDir, "shared-notes").apply { deleteRecursively(); mkdirs() }
+    val name = title.replace(Regex("""[\\/:*?"<>|\x00-\x1f]"""), "_").take(60).trim().ifBlank { "note" }
+    val file = File(folder, "$name.md").apply { writeText(text) }
+    return FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 }
 
 private fun copy(context: Context, text: String) {
