@@ -8,6 +8,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Link
 import androidx.core.net.toUri
@@ -148,6 +149,9 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                     modifier = Modifier.align(Alignment.CenterVertically),
                 )
                 SourceChip(editor.url, onClick = { sourcing = true }, modifier = Modifier.align(Alignment.CenterVertically))
+                editor.doc?.alarm?.takeIf { it.isNotBlank() }?.let { alarm ->
+                    AlarmChip(alarm, onClick = { editor.settingAlarm = true }, modifier = Modifier.align(Alignment.CenterVertically))
+                }
             }
             Spacer(Modifier.height(12.dp))
             PlainField(
@@ -206,6 +210,17 @@ private fun SourceChip(url: String, onClick: () -> Unit, modifier: Modifier) {
         label = { Text(if (url.isBlank()) tr("Source link") else site ?: url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Outlined.Link, null, Modifier.size(AssistChipDefaults.IconSize)) },
         modifier = modifier.widthIn(max = 220.dp),
+    )
+}
+
+/** When the note's alarm goes off; a tap changes or removes it. */
+@Composable
+private fun AlarmChip(alarm: String, onClick: () -> Unit, modifier: Modifier) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(alarmLabel(alarm), maxLines = 1) },
+        leadingIcon = { Icon(Icons.Outlined.Alarm, null, Modifier.size(AssistChipDefaults.IconSize)) },
+        modifier = modifier,
     )
 }
 

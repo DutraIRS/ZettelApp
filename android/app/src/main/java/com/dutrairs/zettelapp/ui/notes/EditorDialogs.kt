@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +53,26 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.File
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.ui.platform.LocalContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
 /** The desktop's Insert web link: an address, written as [the selected text](address). */
 @Composable
@@ -204,3 +225,102 @@ fun TitleImageDialog(pictures: List<NotePicture>, current: String, assetsDir: St
         },
     )
 }
+
+/**
+ * The desktop's alarm: a day, and a time of day when wanted (else 9:00). [current] is the
+ * note's alarm (UTC ISO, "" for none); [onSet] gets the chosen time with its offset, or "".
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AlarmDialog(current: String, onDismiss: () -> Unit, onSet: (String) -> Unit) {
+    val existing = remember(current) {
+        runCatching { OffsetDateTime.parse(current).atZoneSameInstant(ZoneId.systemDefault()) }.getOrNull()
+    }
+    var day by remember { mutableStateOf(existing?.toLocalDate() ?: LocalDate.now().plusDays(1)) }
+    var time by remember { mutableStateOf(existing?.toLocalTime()?.withSecond(0)?.withNano(0) ?: DEFAULT_ALARM) }
+    var hasTime by remember { mutableStateOf(existing != null && existing.toLocalTime().withSecond(0) != DEFAULT_ALARM) }
+    var pickingDay by remember { mutableStateOf(false) }
+    var pickingTime by remember { mutableStateOf(false) }
+    val chosen = ZonedDateTime.of(day, if (hasTime) time else DEFAULT_ALARM, ZoneId.systemDefault())
+    val locale = Locale.getDefault()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Alarm")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    tr("ZettelApp shows a notification for this note at the time you choose."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(tr("Remind me on"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                OutlinedButton(onClick = { pickingDay = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)))
+                }
+                Row(
+                    Modifier.fillMaxWidth().toggleable(value = hasTime, role = Role.Checkbox) { hasTime = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = hasTime, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+                    Text(tr("Also set a time of day"))
+                }
+                if (hasTime) {
+                    OutlinedButton(onClick = { pickingTime = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)))
+                    }
+                }
+                val hint = when {
+                    !chosen.isAfter(ZonedDateTime.now()) -> tr("That time has passed, so the notification will appear straight away.")
+                    !hasTime -> tr("With no time of day, the alarm goes off at {time}.", "time" to DEFAULT_ALARM.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)))
+                    else -> ""
+                }
+                if (hint.isNotEmpty()) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (current.isNotEmpty()) {
+                    TextButton(onClick = { onDismiss(); onSet("") }, contentPadding = PaddingValues(0.dp)) { Text(tr("Remove alarm")) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); onSet(chosen.toOffsetDateTime().toString()) }) { Text(tr("Set alarm")) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
+    if (pickingDay) {
+        // The picker counts days as UTC midnights.
+        val state = rememberDatePickerState(initialSelectedDateMillis = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        DatePickerDialog(
+            onDismissRequest = { pickingDay = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { day = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                    pickingDay = false
+                }) { Text(tr("OK")) }
+            },
+            dismissButton = { TextButton(onClick = { pickingDay = false }) { Text(tr("Cancel")) } },
+        ) { DatePicker(state) }
+    }
+    if (pickingTime) {
+        val state = rememberTimePickerState(time.hour, time.minute, is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current))
+        AlertDialog(
+            onDismissRequest = { pickingTime = false },
+            title = { Text(tr("Time")) },
+            text = { TimePicker(state) },
+            confirmButton = {
+                TextButton(onClick = { time = LocalTime.of(state.hour, state.minute); pickingTime = false }) { Text(tr("OK")) }
+            },
+            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text(tr("Cancel")) } },
+        )
+    }
+}
+
+/** "Alarm 12/8/26, 9:00 AM": a note's alarm (UTC ISO) in the phone's time and format. */
+fun alarmLabel(alarm: String): String {
+    val shown = runCatching {
+        OffsetDateTime.parse(alarm).atZoneSameInstant(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+    }.getOrDefault("")
+    return tr("Alarm {when}", "when" to shown)
+}
+
+/** When an alarm with no time of day goes off, as on the desktop. */
+private val DEFAULT_ALARM: LocalTime = LocalTime.of(9, 0)

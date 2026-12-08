@@ -28,6 +28,8 @@ data class NoteRow(
     val links: Int = 0,
     val cards: Int = 0,
     val image: String = "",
+    /** It has an alarm still to go off, or one gone off. */
+    val alarm: Boolean = false,
     /** A search found it by its meaning alone. */
     val meaning: Boolean = false,
 )
@@ -45,6 +47,8 @@ data class NoteDoc(
     val modified: String = "",
     val deleted: Boolean = false,
     @SerialName("has_mindmap") val hasMindmap: Boolean = false,
+    /** When it reminds the user of it (UTC ISO), or "". */
+    val alarm: String = "",
 )
 
 @Serializable

@@ -1649,5 +1649,11 @@
  "Show only this group": "이 그룹만 표시",
  "Show {n} hidden note": [
   "숨긴 노트 {n}개 표시"
- ]
+ ],
+ "Alarms": "알람",
+ "Has an alarm": "알람 있음",
+ "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "ZettelApp의 알림이 꺼져 있어 알람을 표시할 수 없어요. 시스템 설정에서 켤 수 있어요.",
+ "Reminders set on notes": "노트에 설정한 리마인더",
+ "Time": "시간",
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp은 선택한 시간에 이 노트의 알림을 표시해요."
 }

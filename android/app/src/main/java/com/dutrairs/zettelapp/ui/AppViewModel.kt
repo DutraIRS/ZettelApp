@@ -34,7 +34,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.dutrairs.zettelapp.core.Alarms
 import com.dutrairs.zettelapp.core.Core
+import com.dutrairs.zettelapp.core.NoteAlarm
 import com.dutrairs.zettelapp.core.CoreException
 import com.dutrairs.zettelapp.core.ImageAdded
 import com.dutrairs.zettelapp.core.LinkType
@@ -315,6 +317,19 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** Run [block] against the core, reporting a failure in the snackbar. */
+    /**
+     * Notes' alarms: show those whose time has come (the system shows them on time, but not one
+     * set on another device or while the phone was off), then schedule the rest with the system.
+     */
+    fun checkAlarms() {
+        if (info == null) return // the vault is not open yet: the start checks them
+        launchCore {
+            val context = getApplication<Application>()
+            Alarms.showDue(context, Core.call<List<NoteAlarm>>("take_due_alarms"))
+            Alarms.schedule(context, Core.call<List<NoteAlarm>>("pending_alarms"))
+        }
+    }
+
     fun launchCore(block: suspend () -> Unit): Job = viewModelScope.launch {
         try {
             block()
@@ -1014,6 +1029,9 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     /** Find and replace in the text, while editing. */
     val find = com.dutrairs.zettelapp.ui.notes.FindState()
 
+    /** The alarm dialog is open (from the note's menu, or its alarm chip). */
+    var settingAlarm by mutableStateOf(false)
+
     /** The text selected in the note, if any. */
     fun selectedText(): String = body.text.toString().substring(body.selection.min, body.selection.max)
 
@@ -1039,6 +1057,17 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     /** The pictures in the text, to choose the title image from (the text saved first). */
     suspend fun pictures(): List<com.dutrairs.zettelapp.ui.notes.NotePicture> =
         Core.call("note_pictures", "text" to body.text.toString())
+
+    /** Remind the user of the note at [whenIso] (an ISO time with its offset), or "" for no alarm. */
+    fun setAlarm(whenIso: String) = vm.launchCore {
+        saving?.join()
+        if (dirty) save()
+        saving?.join()
+        val saved: NoteDoc = Core.call("set_alarm", "note_id" to id, "when" to whenIso)
+        doc = saved
+        vm.noteSaved()
+        vm.checkAlarms()
+    }
 
     /** Show picture [name] at the top of the note ("" for none). */
     fun setTitleImage(name: String) = vm.launchCore {

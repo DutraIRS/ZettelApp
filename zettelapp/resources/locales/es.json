@@ -1704,5 +1704,11 @@
  "Show {n} hidden note": [
   "Mostrar {n} nota oculta",
   "Mostrar {n} notas ocultas"
- ]
+ ],
+ "Alarms": "Alarmas",
+ "Has an alarm": "Tiene una alarma",
+ "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "Las notificaciones de ZettelApp están desactivadas, así que sus alarmas no pueden mostrarse. Se pueden activar en los ajustes del sistema.",
+ "Reminders set on notes": "Recordatorios establecidos en notas",
+ "Time": "Hora",
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp muestra una notificación de esta nota a la hora que elijas."
 }

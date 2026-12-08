@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Flashcards sent to AnkiDroid, asked for when the person first sends them. -->
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
+    <!-- Notes' alarms: their notifications, on time, and scheduled again after a restart. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <package android:name="com.ichi2.anki" />
@@ -56,6 +60,14 @@
                 <data android:mimeType="text/x-markdown" />
             </intent-filter>
         </activity>
+
+        <receiver android:name=".core.AlarmReceiver" android:exported="false" />
+        <receiver android:name=".core.AlarmRescheduler" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Lends AnkiDroid the pictures of the cards sent to it (res/xml/file_paths.xml). -->
         <provider

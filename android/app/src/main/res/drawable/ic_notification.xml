@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The graph glyph of the launcher icon, cropped to fill a notification icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="52"
+    android:viewportHeight="52">
+    <group android:scaleX="0.16" android:scaleY="0.16" android:translateX="-15.760" android:translateY="-14.480">
+        <path android:pathData="M161.792,190.0544L350.208,161.792M350.208,161.792L321.9456,354.9184M321.9456,354.9184L161.792,340.7872M161.792,340.7872L161.792,190.0544M161.792,190.0544L321.9456,354.9184" android:strokeColor="#FFFFFF" android:strokeWidth="25.6" android:strokeLineCap="round" />
+        <path android:pathData="M118.272,190.054a43.52,43.52 0 1,0 87.040,0a43.52,43.52 0 1,0 -87.040,0z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M296.448,161.792a53.76,53.76 0 1,0 107.520,0a53.76,53.76 0 1,0 -107.520,0z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M278.426,354.918a43.52,43.52 0 1,0 87.040,0a43.52,43.52 0 1,0 -87.040,0z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M118.272,340.787a43.52,43.52 0 1,0 87.040,0a43.52,43.52 0 1,0 -87.040,0z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

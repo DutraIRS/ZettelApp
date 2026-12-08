@@ -1649,5 +1649,11 @@
  "Show only this group": "このグループのみ表示",
  "Show {n} hidden note": [
   "非表示のノート {n} 件を表示"
- ]
+ ],
+ "Alarms": "アラーム",
+ "Has an alarm": "アラームあり",
+ "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "ZettelApp の通知がオフになっているため、アラームを表示できません。通知はシステムの設定でオンにできます。",
+ "Reminders set on notes": "ノートに設定したリマインダー",
+ "Time": "時刻",
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp は、選んだ時刻にこのノートの通知を表示します。"
 }

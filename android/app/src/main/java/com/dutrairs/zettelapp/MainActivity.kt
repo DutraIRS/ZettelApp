@@ -75,12 +75,14 @@ class MainActivity : ComponentActivity() {
         vm.flushAll()
         vm.syncNow(leaving = true) // what was written here reaches the synced folder
         vm.wifi.pause() // the last edits go to the devices in reach; then quiet on the network
+        vm.checkAlarms() // alarms that came with a sync are scheduled before the app may be killed
         super.onStop()
     }
 
     override fun onStart() {
         super.onStart()
         vm.wifi.resume()
+        vm.checkAlarms() // any that came due while the app was away
     }
 
     private companion object {

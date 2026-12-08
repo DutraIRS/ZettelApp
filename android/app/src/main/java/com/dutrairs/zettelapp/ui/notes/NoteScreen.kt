@@ -1,10 +1,13 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,6 +36,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -67,6 +71,7 @@ import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
 import com.dutrairs.zettelapp.ui.components.friendlyDate
 import com.dutrairs.zettelapp.ui.components.fullDate
+import com.dutrairs.zettelapp.core.Alarms
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +86,14 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
     var confirmTrash by remember { mutableStateOf(false) }
     var createTitle by remember { mutableStateOf<String?>(null) }
     val doc = editor.doc
+    // Asked for when the first alarm is set (Android 13 on): without it no alarm can show.
+    // The alarm is set once it is answered, so one already due shows at once.
+    var alarmToSet by remember { mutableStateOf<String?>(null) }
+    val askToNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        alarmToSet?.let { editor.setAlarm(it) }
+        alarmToSet = null
+        if (!granted) vm.say(tr("Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings."))
+    }
 
     fun open(id: String) {
         editor.flush()
@@ -141,6 +154,12 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                                 leadingIcon = { Icon(Icons.Outlined.AccountTree, null) },
                                 enabled = doc != null && !doc.deleted,
                                 onClick = { menu = false; editor.flush(); vm.push(Route.MindMap(editor.id)) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Alarm")) },
+                                leadingIcon = { Icon(Icons.Outlined.Alarm, null) },
+                                enabled = doc != null && !doc.deleted,
+                                onClick = { menu = false; editor.settingAlarm = true },
                             )
                             DropdownMenuItem(
                                 text = { Text(tr("Title image")) },
@@ -238,7 +257,8 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                         header = ReadingHeader(
                             title = doc.title.ifBlank { tr("Untitled") },
                             tags = doc.tags,
-                            meta = tr("Edited {when}", "when" to friendlyDate(doc.modified)),
+                            meta = tr("Edited {when}", "when" to friendlyDate(doc.modified)) +
+                                (if (doc.alarm.isNotBlank()) "  ·  " + alarmLabel(doc.alarm) else ""),
                             url = doc.url,
                             picture = rendered.image,
                         ),
@@ -278,6 +298,16 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
             onConfirm = { editor.flush(); vm.createNote(twoPane, title = title) },
             onDismiss = { createTitle = null },
         )
+    }
+    if (editor.settingAlarm) {
+        AlarmDialog(doc?.alarm ?: "", onDismiss = { editor.settingAlarm = false }) { whenIso ->
+            if (whenIso.isNotEmpty() && !Alarms.canNotify(context)) {
+                alarmToSet = whenIso
+                askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                editor.setAlarm(whenIso)
+            }
+        }
     }
     titleImage?.let { pictures ->
         TitleImageDialog(pictures, doc?.image ?: "", vm.info?.assets ?: "", onDismiss = { titleImage = null }) { editor.setTitleImage(it) }

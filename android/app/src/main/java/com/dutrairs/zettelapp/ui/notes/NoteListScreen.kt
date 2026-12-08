@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeviceHub
@@ -370,6 +371,7 @@ fun NoteCard(row: NoteRow, selected: Boolean, query: String = "", onClick: () ->
                     Text("+${row.tags.size - 3}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.weight(1f))
+                if (row.alarm) Icon(Icons.Outlined.Alarm, tr("Has an alarm"), Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                 if (row.links > 0) Meta(Icons.Outlined.Link, row.links.toString(), trn("{n} link", "{n} links", row.links))
                 if (row.cards > 0) Meta(Icons.Outlined.Style, row.cards.toString(), trn("{n} flashcard", "{n} flashcards", row.cards))
                 Text(

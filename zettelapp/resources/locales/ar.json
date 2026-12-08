@@ -1924,5 +1924,11 @@
   "إظهار {n} ملاحظات مخفية",
   "إظهار {n} ملاحظة مخفية",
   "إظهار {n} ملاحظة مخفية"
- ]
+ ],
+ "Alarms": "التنبيهات",
+ "Has an alarm": "لها تنبيه",
+ "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "الإشعارات متوقفة لـ ZettelApp، لذا لا يمكن عرض تنبيهاته. يمكن تشغيلها من إعدادات النظام.",
+ "Reminders set on notes": "التذكيرات المضبوطة على الملاحظات",
+ "Time": "الوقت",
+ "ZettelApp shows a notification for this note at the time you choose.": "يعرض ZettelApp إشعارًا لهذه الملاحظة في الوقت الذي تختاره."
 }

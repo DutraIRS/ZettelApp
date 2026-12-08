@@ -1649,5 +1649,11 @@
  "Show only this group": "仅显示此分组",
  "Show {n} hidden note": [
   "显示 {n} 条隐藏的笔记"
- ]
+ ],
+ "Alarms": "闹钟",
+ "Has an alarm": "有闹钟",
+ "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "ZettelApp 的通知已关闭，因此无法显示其闹钟。可以在系统设置中开启通知。",
+ "Reminders set on notes": "为笔记设置的提醒",
+ "Time": "时间",
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp 会在你选择的时间为这条笔记显示通知。"
 }

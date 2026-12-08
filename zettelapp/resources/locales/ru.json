@@ -1759,5 +1759,11 @@
   "Показать {n} скрытую заметку",
   "Показать {n} скрытые заметки",
   "Показать {n} скрытых заметок"
- ]
+ ],
+ "Alarms": "Напоминания",
+ "Has an alarm": "Есть напоминание",
+ "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "Уведомления для ZettelApp отключены, поэтому его напоминания не могут быть показаны. Их можно включить в настройках системы.",
+ "Reminders set on notes": "Напоминания, установленные для заметок",
+ "Time": "Время",
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp показывает уведомление об этой заметке в выбранное время."
 }
