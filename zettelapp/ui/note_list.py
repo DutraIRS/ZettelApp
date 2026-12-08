@@ -44,7 +44,7 @@ from zettelapp.core.models import Note
 from zettelapp.core.proximity import MeaningIndex, link_closeness
 from zettelapp.core.search import hybrid_search
 from zettelapp.core.storage import Vault, split_query
-from zettelapp.core.textutil import fold, snippet_around
+from zettelapp.core.textutil import Snippets, fold
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.widgets import (
@@ -320,6 +320,9 @@ class NoteListPanel(QWidget):
         self._meaning = None
         self._meaning_generation = -1
         self._meaning_busy = False
+        # Remembered per note, so that a reload works out only what changed.
+        self._snippets = Snippets()
+        self._words: dict = {}  # embed_notes()'s memory for the meaning index
         self._closeness: dict[str, float] = {}
         self._anchor_timer = QTimer(self, singleShot=True, interval=300, timeout=self._anchor_moved)
         self.sort_button = tool_button("sort", "")
@@ -392,6 +395,7 @@ class NoteListPanel(QWidget):
         self._anchor_timer.stop()
         self.vault = vault
         self.anchor, self._meaning, self._meaning_generation = None, None, -1
+        self._snippets, self._words = Snippets(), {}
         self.forget_semantic_scores()
         self.refresh_tags()
         self.refresh()
@@ -466,7 +470,7 @@ class NoteListPanel(QWidget):
             self._meaning_busy = False
             self._meaning_generation = generation  # don't retry until the next edit
 
-        run_task(MeaningIndex, notes, on_done=done, on_error=failed)
+        run_task(MeaningIndex, notes, self._words, on_done=done, on_error=failed)
 
     def toggle_trash(self) -> None:
         self.trash_mode = self.trash_button.isChecked()
@@ -533,7 +537,7 @@ class NoteListPanel(QWidget):
             {
                 "id": i,
                 "title": notes[i].display_title,
-                "snippet": snippet_around(notes[i].body, words, 160),
+                "snippet": self._snippets.around(i, notes[i].body, words, 160),
                 "date": _short_date(notes[i].modified),
                 "tags": notes[i].tags,
                 "links": degree.get(i, 0),

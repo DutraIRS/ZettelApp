@@ -34,10 +34,23 @@ STOPWORDS = frozenset((_STOPWORDS_EN + _STOPWORDS_PT + _STOPWORDS_ES).split())
 WORD_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
+class _Unaccented(dict):
+    """A str.translate table that drops combining marks, filled in as characters turn up."""
+
+    def __missing__(self, code: int) -> int | None:
+        self[code] = kept = None if unicodedata.combining(chr(code)) else code
+        return kept
+
+
+_UNACCENTED = _Unaccented()
+
+
 def fold(text: str) -> str:
     """Case-fold and strip accents so "Informação" matches "informacao"."""
-    decomposed = unicodedata.normalize("NFKD", text or "")
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+    text = text or ""
+    if text.isascii():  # no accents to strip: most text, and much the quickest
+        return text.casefold()
+    return unicodedata.normalize("NFKD", text).translate(_UNACCENTED).casefold()
 
 
 def normalize(text: str) -> str:
@@ -85,7 +98,10 @@ def snippet(body: str, length: int = 140) -> str:
 def snippet_around(body: str, words: str, length: int = 140) -> str:
     """Like snippet(), but moved along the text to show the first of the words if it would
     otherwise be cut off."""
-    plain = strip_markdown(body)
+    return _around(strip_markdown(body), words, length)
+
+
+def _around(plain: str, words: str, length: int) -> str:
     found = re.findall(r"\w+", words)
     match = re.search("|".join(map(re.escape, found)), plain, re.IGNORECASE) if found else None
     if match is None or match.end() < length:
@@ -93,6 +109,22 @@ def snippet_around(body: str, words: str, length: int = 140) -> str:
     around = max(0, match.start() - length // 3)
     start = plain.rfind(" ", max(0, around - 20), around) + 1 or around  # at a word if possible
     return "…" + _cut(plain[start:], length)
+
+
+class Snippets:
+    """snippet_around() for a list that is loaded again and again: each note's text is
+    stripped of its Markdown once, and again only when the text has changed."""
+
+    def __init__(self) -> None:
+        # key -> (the text's length and hash, its plain form)
+        self._plain: dict[str, tuple[tuple[int, int], str]] = {}
+
+    def around(self, key: str, body: str, words: str = "", length: int = 140) -> str:
+        mark = (len(body), hash(body))
+        made = self._plain.get(key)
+        if made is None or made[0] != mark:
+            made = self._plain[key] = (mark, strip_markdown(body))
+        return _around(made[1], words, length)
 
 
 # --- checklists -------------------------------------------------------------

@@ -8,6 +8,7 @@ is named by the terms that distinguish it from the rest of the vault.
 from __future__ import annotations
 
 import math
+import sys
 from collections import defaultdict
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
@@ -37,17 +38,28 @@ class Clustering:
         return {note_id: int(c) for note_id, c in zip(self.ids, self.labels, strict=True)}
 
 
+def _words(note: Note, kept: dict | None) -> list[str]:
+    """The words of a note's title (counted twice) and text."""
+    if kept is None:
+        return tokenize(note.title) * 2 + tokenize(note.body)
+    mark = (note.title, len(note.body), hash(note.body))
+    made = kept.get(note.id)
+    if made is None or made[0] != mark:
+        words = tokenize(note.title) * 2 + tokenize(note.body)
+        made = kept[note.id] = (mark, tuple(map(sys.intern, words)))
+    return list(made[1])
+
+
 def embed_notes(
-    notes: Sequence[Note], dims: int = 48, ignore_tags: Collection[str] = ()
+    notes: Sequence[Note],
+    dims: int = 48,
+    ignore_tags: Collection[str] = (),
+    kept: dict | None = None,
 ) -> tuple[SemanticIndex, np.ndarray]:
-    """LSA embeddings of the notes' titles, text and tags (less *ignore_tags*)."""
+    """LSA embeddings of the notes' titles, text and tags (less *ignore_tags*). *kept*, a dict
+    that stays between calls, saves splitting the unchanged notes into words again."""
     index = SemanticIndex(
-        {
-            n.id: tokenize(n.title) * 2
-            + tokenize(n.body)
-            + [t for t in n.tags if t not in ignore_tags]
-            for n in notes
-        },
+        {n.id: _words(n, kept) + [t for t in n.tags if t not in ignore_tags] for n in notes},
         lsa_dims=dims,
     )
     if index.embeddings is not None:

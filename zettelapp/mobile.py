@@ -34,7 +34,7 @@ from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
-from zettelapp.core.textutil import picture_names, snippet, snippet_around, strip_markdown
+from zettelapp.core.textutil import Snippets, picture_names, strip_markdown
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
 
@@ -94,6 +94,9 @@ class Session:
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
+        # Remembered per note, so that a reload of the list works out only what changed.
+        self._snippets = Snippets()
+        self._words: dict = {}  # embed_notes()'s memory for the meaning index
         self._signals: dict[
             str, dict[str, float]
         ] = {}  # why each result of the last search was found
@@ -269,6 +272,7 @@ class Session:
         before = self.folder
         self.close()
         self._meaning = None
+        self._snippets, self._words = Snippets(), {}
         self._signals = {}
         self._quest = None
         self.folder = folder
@@ -327,7 +331,7 @@ class Session:
         return {
             "id": note.id,
             "title": note.display_title,
-            "snippet": snippet_around(note.body, text) if text else snippet(note.body),
+            "snippet": self._snippets.around(note.id, note.body, text),
             "tags": note.tags,
             "created": note.created,
             "modified": note.modified,
@@ -447,7 +451,7 @@ class Session:
 
         generation = self.vault.generation
         if self._meaning is None or self._meaning[0] != generation:
-            self._meaning = (generation, MeaningIndex(self.vault.all_notes()))
+            self._meaning = (generation, MeaningIndex(self.vault.all_notes(), self._words))
         return self._meaning[1]
 
     def _note(self, note_id: str) -> Note:
@@ -896,7 +900,10 @@ class Session:
         features = self._suggest_features()
         key = (vault.generation, prior, tuple(features))
         if self._suggester is None or self._suggester_key != key:
-            suggester = LinkSuggester(prior_strength=prior, enabled=features)
+            suggester = self._suggester
+            if suggester is None or self._suggester_key[1:] != key[1:]:
+                suggester = LinkSuggester(prior_strength=prior, enabled=features)
+            # Kept through edits: it prepares again only the notes that changed.
             corpus = [NoteData(n.id, n.title, n.body, frozenset(n.tags)) for n in vault.all_notes()]
             links = [(l.src, l.dst) for l in vault.all_links()]
             suggester.rebuild(corpus, links, vault.feedback())
