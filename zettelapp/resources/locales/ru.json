@@ -1786,5 +1786,6 @@
  "Show as map": "Показать в виде карты",
  "Show as outline": "Показать в виде структуры",
  "Skipped {name}: {error}": "{name} пропущен: {error}",
- "The archive is password-protected.": "Архив защищён паролем."
+ "The archive is password-protected.": "Архив защищён паролем.",
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "Текст в {name} не в кодировке UTF-8, поэтому некоторые буквы могут быть неверными."
 }

@@ -811,3 +811,26 @@ def test_a_markdown_round_trip_keeps_every_paragraph_of_a_card(tmp_path, vault):
     assert cards["basic"] == ("front", "first\nsecond")
     assert cards["cloze"] == ("{{c1::gap}} here\nand more", "")
     other.close()
+
+
+@pytest.mark.parametrize(
+    "data, body, warned",
+    [
+        ("# Café\n\nação\n".encode("utf-8-sig"), "ação", False),
+        ("# Café\r\n\r\nação\r\n".encode("utf-16"), "ação", False),
+        ("# Café\n\nação\n".encode("cp1252"), "ação", True),
+        ("# Café\n\nação über ".encode() + b"\xff\n", "ação über �", True),  # damaged
+    ],
+    ids=["utf-8", "utf-16", "cp1252", "damaged utf-8"],
+)
+def test_markdown_in_another_encoding_is_read_or_said_to_be_doubtful(
+    tmp_path, vault, monkeypatch, data, body, warned
+):
+    monkeypatch.setattr("locale.getencoding", lambda: "cp1252")
+    folder = tmp_path / "old"
+    folder.mkdir()
+    (folder / "note.md").write_bytes(data)
+    result = import_path(vault, folder)
+    [note] = vault.all_notes()
+    assert note.title == "Café" and note.body.rstrip().endswith(body)
+    assert any("note.md" in warning for warning in result.warnings) == warned

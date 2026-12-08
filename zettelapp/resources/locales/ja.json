@@ -1674,5 +1674,6 @@
  "Show as map": "マップとして表示",
  "Show as outline": "アウトラインとして表示",
  "Skipped {name}: {error}": "{name} をスキップしました: {error}",
- "The archive is password-protected.": "アーカイブはパスワードで保護されています。"
+ "The archive is password-protected.": "アーカイブはパスワードで保護されています。",
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} は UTF-8 のテキストではないため、一部の文字が正しくない可能性があります。"
 }

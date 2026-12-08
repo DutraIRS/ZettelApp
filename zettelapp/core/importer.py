@@ -9,7 +9,9 @@ so an import that fails leaves the vault unchanged.
 
 from __future__ import annotations
 
+import codecs
 import json
+import locale
 import re
 import tempfile
 import zipfile
@@ -483,6 +485,24 @@ def _inside(root: Path, path: Path) -> bool:
     return resolved == root or root in resolved.parents
 
 
+def _decoded(data: bytes) -> tuple[str, bool]:
+    """A text file's content, and whether it was clear how to read it. UTF-8 is, and so is
+    UTF-16 with its byte-order mark; anything else is read as this computer's older
+    encoding, unless it is mostly UTF-8 with a few damaged bytes."""
+    utf16 = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    try:
+        text, sure = data.decode("utf-16" if utf16 else "utf-8-sig"), True
+    except UnicodeDecodeError:
+        text, sure = data.decode("utf-8-sig", errors="replace"), False
+        damaged = text.count("\ufffd")
+        if sum(c > "\x7f" for c in text) - damaged <= damaged:
+            own = locale.getencoding()
+            if codecs.lookup(own).name == "utf-8":
+                own = "cp1252"  # Linux and Android: the likeliest of the older ones
+            text = data.decode(own, errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n"), sure
+
+
 def _parse_front_matter(text: str) -> tuple[dict, str]:
     m = _FRONT_MATTER_RE.match(text)
     if not m:
@@ -559,13 +579,18 @@ class _MarkdownImport:
                         _("Skipped {name}: file too large").format(name=self._name(path))
                     )
                     continue
-                # utf-8-sig: BOMs from Windows editors
-                text = path.read_text(encoding="utf-8-sig", errors="replace")
+                text, sure = _decoded(path.read_bytes())
             except OSError as exc:  # locked, or not allowed: the others still come in
                 self.result.warn(
                     _("Skipped {name}: {error}").format(name=self._name(path), error=exc.strerror)
                 )
                 continue
+            if not sure:
+                self.result.warn(
+                    _("{name} is not UTF-8 text, so some of its letters may be wrong.").format(
+                        name=self._name(path)
+                    )
+                )
             meta, body = _parse_front_matter(text)
             title = meta.get("title") if isinstance(meta.get("title"), str) else None
             if not title:

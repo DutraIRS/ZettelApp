@@ -1730,5 +1730,6 @@
  "Show as map": "Mostra come mappa",
  "Show as outline": "Mostra come struttura",
  "Skipped {name}: {error}": "{name} saltato: {error}",
- "The archive is password-protected.": "L’archivio è protetto da password."
+ "The archive is password-protected.": "L’archivio è protetto da password.",
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} non è un testo UTF-8, quindi alcune lettere potrebbero essere sbagliate."
 }

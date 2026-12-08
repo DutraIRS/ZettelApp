@@ -1674,5 +1674,6 @@
  "Show as map": "맵으로 보기",
  "Show as outline": "개요로 보기",
  "Skipped {name}: {error}": "{name}을(를) 건너뛰었어요: {error}",
- "The archive is password-protected.": "압축 파일이 암호로 보호되어 있어요."
+ "The archive is password-protected.": "압축 파일이 암호로 보호되어 있어요.",
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name}은(는) UTF-8 텍스트가 아니므로 일부 글자가 잘못되었을 수 있습니다."
 }
