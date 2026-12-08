@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-__version__ = "1.6.0"
+__version__ = "1.6.1"
 
 # A copy run from a git checkout keeps everything in the checkout's .dev-profile folder.
 DEV_PROFILE = ".dev-profile"

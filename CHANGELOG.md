@@ -6,6 +6,65 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-08
+
+Bug fixes and speed.
+
+### Changed
+
+- **Updates come from the stores**: when a new version is out, the update notice and
+  *Help ▸ Check for Updates* no longer open GitHub's release page or fetch the unsigned
+  installer. Windows goes to the Microsoft Store, the Snap to the Snap Store and the Flatpak to
+  the software centre. No store carries the .deb or the portable folder, so the notice's
+  *Download* still fetches their own package file; any other copy goes to the website.
+- **The update notice says what changed**, in one sentence in your language.
+- **Large vaults are much quicker**: typing no longer lags behind, and lists, searches, wiki
+  links, previews, imports and the Trash are faster. At 2000 notes, previewing a note with 400
+  links takes 0.08 s instead of 0.6 s, and emptying a full Trash 5 s instead of 37 s.
+- **The graph is smooth again** when zooming, dragging a note and orbiting in 3D. Its layout
+  needs about 14 MB instead of 200 MB at 2000 notes, and editing a note's text no longer
+  computes it again.
+- **Photos in the preview** are no longer read again at every keystroke.
+- **Android**: the graph pans and spins much faster, Insights opens at once when nothing
+  changed, link suggestions learn again faster, and the app is about 10 MB smaller.
+
+### Fixed
+
+- **Renaming a note** wrote a title still being typed into other notes' links. Links now follow
+  once you leave the title or the note, and links to an older note of the same title stay.
+- **Sync** could drop another device's edit to the note you had open, without listing a
+  conflict. Choosing a different synced folder could send and read nothing; such a folder now
+  gets every note.
+- **Trash**: a link survives the note it points to being deleted and restored, and renames
+  reach the notes in the Trash.
+- **Links to titles** with `#`, `|`, `[` or `]`, very long or empty titles, and titles that two
+  notes share were dead or went to the wrong note.
+- **Export and import** keep edit dates, alarms, links, flashcards and nested tags. One odd or
+  damaged file no longer stops a whole import, Markdown in other encodings is read or flagged
+  instead of garbled, and long titles no longer make file names Linux and Android refuse.
+- **Search** looks for punctuation such as `->`, and finds Arabic and Hebrew words typed
+  without their article.
+- **Editor**: after an emoji, and in right-to-left text, bold, italics, `[[` completion,
+  colours and Ctrl+click now act on the right letters. A damaged picture is refused instead of
+  showing as nothing.
+- **Note list**: Ctrl+click and right-click work on several notes again.
+- **Review**: rewording a flashcard during a session no longer leaves it stuck. A quiz that
+  cannot start gives the right reason, and very long intervals no longer fail.
+- **MCP server**: unusual input no longer stops it.
+- **Smaller things**: no error when closing the app while it is busy, graph group names no
+  longer print over each other, a refused AI endpoint no longer leaves other options half
+  saved, and the *Undo* bar of one vault no longer shows in the next.
+- **Android: files**: a file with a long name was refused or closed the app, and so could a
+  file that could not be read or written. Folder import skipped names containing
+  `: * ? " < > |`. A very long note can now be shared, as a Markdown file.
+- **Android: editing**: letters typed while a sync or a rename reloaded the note could be
+  overwritten, and a typed tag now shows as it is stored without changing the note's date.
+- **Android: graph**: a tap after panning picks the note under the finger, and
+  *Recompute layout* rearranges once instead of after every later change.
+- **Android: other**: turning the phone no longer restarts a quiz, a phone held sideways shows
+  one *New note* button, adding the same link twice no longer closes the app, sorting by
+  meaning or distance is remembered, and notes in the Trash are no longer counted in Review.
+
 ## [1.6.0] - 2026-12-08
 
 ### Added
