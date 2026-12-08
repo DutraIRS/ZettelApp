@@ -67,7 +67,9 @@ class Graph3DView(QWidget):
             [positions.get(i, (0.0, 0.0, 0.0))[:3] for i in data.ids], dtype=float
         ).reshape(-1, 3)
         if len(pts):
-            pts -= pts.mean(axis=0)
+            # Centred on the middle of its extent, not on the mean: a dense group would
+            # pull the mean, and the graph would sit off the middle of its area.
+            pts -= (pts.min(axis=0) + pts.max(axis=0)) / 2
             radius = np.linalg.norm(pts, axis=1).max()
             pts /= radius if radius > 0 else 1.0
         self.points = pts

@@ -221,6 +221,8 @@ class Graph2DView(QGraphicsView):
         self.label_font = theme.ui_font(8.5)
         self._neighbors: dict[str, set[str]] = {}
         self._edge_timer = QTimer(self, singleShot=True, interval=16, timeout=self._rebuild_edges)
+        self._fitted = False
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
 
     def set_graph(
         self,
@@ -256,6 +258,13 @@ class Graph2DView(QGraphicsView):
             self.node_items[note_id] = item
         self._rebuild_edges()
         self.fit()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        # The graph is laid out before its area has its final size (and the area changes
+        # with the window and the side panels): keep it fitted to the area, not the window.
+        super().resizeEvent(event)
+        if self._fitted:
+            self.fit()
 
     def schedule_edges(self) -> None:
         # Restarting the timer on every move would postpone the redraw until the drop.
@@ -453,6 +462,8 @@ class Graph2DView(QGraphicsView):
             if press is not None and (event.position() - press).manhattanLength() < 5:
                 self.hover_set = None
                 self.select(None)
+            elif press is not None:
+                self._fitted = False  # the reader panned
             return
         group = self._group_drag[0]
         self._group_drag = None
@@ -483,9 +494,11 @@ class Graph2DView(QGraphicsView):
             self.resetTransform()
             self.scale(1.6, 1.6)
             self.centerOn(rect.center())
+        self._fitted = True  # until the reader zooms or pans, a resize fits it again
 
     def zoom(self, factor: float) -> None:
         self.scale(factor, factor)
+        self._fitted = False
 
     def wheelEvent(self, event) -> None:  # noqa: N802
         self.zoom(1.15 if event.angleDelta().y() > 0 else 1 / 1.15)
