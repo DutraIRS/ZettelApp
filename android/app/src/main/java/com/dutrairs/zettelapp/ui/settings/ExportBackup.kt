@@ -64,16 +64,22 @@ fun exportSummary(): String = listOf(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExportDialog(vm: AppViewModel, onDismiss: () -> Unit, onChosen: (ExportRequest, String) -> Unit) {
+fun ExportDialog(
+    vm: AppViewModel,
+    onDismiss: () -> Unit,
+    around: String? = vm.anchor, // the note "Current note and linked notes" starts from
+    startScope: String = "all",
+    onChosen: (ExportRequest, String) -> Unit,
+) {
     var formats by remember { mutableStateOf<List<ExportFormat>>(emptyList()) }
     var format by remember { mutableStateOf("archive") }
-    var scope by remember { mutableStateOf("all") }
+    var scope by remember { mutableStateOf(startScope) }
     var tag by remember { mutableStateOf(vm.tags.firstOrNull()?.tag) }
     var depth by remember { mutableIntStateOf(2) }
     LaunchedEffect(Unit) {
         formats = try { Core.call("export_formats") } catch (e: CoreException) { vm.say(e.message ?: ""); emptyList() }
     }
-    val near = vm.anchor
+    val near = around
     val nearTitle = near?.let { id -> vm.notes.firstOrNull { it.id == id }?.title }
     AlertDialog(
         onDismissRequest = onDismiss,

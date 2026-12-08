@@ -2,6 +2,8 @@ package com.dutrairs.zettelapp.ui.graph
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,19 +33,16 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ZoomOutMap
 import androidx.compose.material3.AssistChip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -60,6 +59,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -75,19 +77,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.CoreException
+import com.dutrairs.zettelapp.core.ExportRequest
 import com.dutrairs.zettelapp.core.GraphData
 import com.dutrairs.zettelapp.core.GraphNode
 import com.dutrairs.zettelapp.core.Ok
@@ -95,17 +100,19 @@ import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.GraphPrefs
+import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
 import com.dutrairs.zettelapp.ui.components.TagLabel
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
+import com.dutrairs.zettelapp.ui.settings.ExportDialog
 import com.dutrairs.zettelapp.ui.theme.LocalZettelColors
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** A group's colour from the palette, or the outline's for a note in none. */
 @Composable
@@ -130,6 +137,14 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
     var legendGroup by remember { mutableStateOf<Int?>(null) }
     var frames by remember { mutableStateOf<List<Map<String, Float>>>(emptyList()) }
     var diffusionFrom by remember { mutableStateOf<String?>(null) }
+    // Export with linked notes: the note it starts from, then the format chosen, waiting for the file.
+    var exportFrom by remember { mutableStateOf<String?>(null) }
+    var exporting by remember { mutableStateOf<ExportRequest?>(null) }
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val request = exporting
+        exporting = null
+        if (uri != null && request != null) vm.exportVault(request, uri)
+    }
     var step by remember { mutableIntStateOf(0) }
     val center = vm.graphCenter
     val layer = rememberGraphicsLayer()
@@ -247,6 +262,8 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                         onOpen = { vm.openNote(node.id, twoPane) },
                         onCenter = { vm.graphCenter = node.id },
                         onDiffusion = { if (diffusionFrom == node.id) { frames = emptyList(); diffusionFrom = null } else startDiffusion(node.id) },
+                        onQuiz = { vm.push(Route.Quiz("auto", around = node.id)) },
+                        onExport = { exportFrom = node.id },
                         onClose = { selected = null },
                         modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
                     )
@@ -257,6 +274,12 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
     if (options && graph != null) {
         ModalBottomSheet(onDismissRequest = { options = false }) {
             GraphOptions(vm, graph)
+        }
+    }
+    exportFrom?.let { from ->
+        ExportDialog(vm, onDismiss = { exportFrom = null }, around = from, startScope = "subgraph") { request, name ->
+            exporting = request
+            exporter.launch(name)
         }
     }
 }
@@ -387,6 +410,8 @@ private fun SelectedCard(
     onOpen: () -> Unit,
     onCenter: () -> Unit,
     onDiffusion: () -> Unit,
+    onQuiz: () -> Unit,
+    onExport: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
 ) {
@@ -419,6 +444,17 @@ private fun SelectedCard(
                     Icon(if (diffusing) Icons.Outlined.Stop else Icons.Outlined.PlayArrow, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(if (diffusing) tr("Stop") else tr("Diffusion"))
+                }
+                // The desktop's node menu.
+                OutlinedButton(onClick = onQuiz) {
+                    Icon(Icons.Outlined.Quiz, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Quiz on this neighbourhood"))
+                }
+                OutlinedButton(onClick = onExport) {
+                    Icon(Icons.Outlined.IosShare, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Export with linked notes…"))
                 }
             }
         }
