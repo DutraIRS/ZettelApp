@@ -169,21 +169,27 @@ def agglomerative(x: np.ndarray, k: int) -> np.ndarray:
 def silhouette(x: np.ndarray, labels: np.ndarray, sample: int = 1500, seed: int = 0) -> float:
     """Mean silhouette coefficient on cosine distance (sampled for large vaults)."""
     n = len(x)
-    if len(set(labels.tolist())) < 2 or n < 3:
+    present = set(labels.tolist())
+    if len(present) < 2 or n < 3:
         return 0.0
     rng = np.random.default_rng(seed)
     idx = rng.choice(n, size=min(sample, n), replace=False)
     norms = np.linalg.norm(x, axis=1, keepdims=True)
     unit = np.divide(x, norms, out=np.zeros_like(x), where=norms > 0)
     d = 1.0 - unit[idx] @ unit.T
+    # Each group's distances are summed for all the sampled notes at once. In rows of their
+    # own (contiguous), numpy rounds them as it does one note's row.
+    sizes = {c: int(np.count_nonzero(labels == c)) for c in present}
+    sums = {c: np.ascontiguousarray(d[:, labels == c]).sum(axis=1) for c in present}
+    means = {c: sums[c] / sizes[c] for c in present}
     scores = []
     for row, i in enumerate(idx):
-        own = labels == labels[i]
-        if own.sum() <= 1:
+        mine = labels[i].item()
+        if sizes[mine] <= 1:
             scores.append(0.0)
             continue
-        a = d[row, own].sum() / (own.sum() - 1)
-        b = min(d[row, labels == c].mean() for c in set(labels.tolist()) if c != labels[i])
+        a = sums[mine][row] / (sizes[mine] - 1)
+        b = min(means[c][row] for c in present if c != mine)
         scores.append((b - a) / max(a, b) if max(a, b) > 0 else 0.0)
     return float(np.mean(scores))
 
