@@ -1720,5 +1720,9 @@
  "{n} selected": [
   "{n} selecionada",
   "{n} selecionadas"
- ]
+ ],
+ "Collapse": "Recolher",
+ "Expand": "Expandir",
+ "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "A aventura está em pausa. Retome-a quando quiser em ⋮ ▸ Sobre o ZettelApp.",
+ "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "Você pode iniciar a aventura quando quiser em ⋮ ▸ Sobre o ZettelApp."
 }

@@ -1664,5 +1664,9 @@
  "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "开启后，长按搜索结果可将其标记为相关或不相关，你偏好的匹配类型会更受重视。只使用这些标记，且它们只保留在这台设备上：不记录搜索，也绝不跟踪浏览行为。",
  "{n} selected": [
   "已选择 {n} 条"
- ]
+ ],
+ "Collapse": "收起",
+ "Expand": "展开",
+ "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "探险已暂停。随时可通过“⋮ ▸ 关于 ZettelApp”继续。",
+ "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "你可以随时通过“⋮ ▸ 关于 ZettelApp”开始探险。"
 }

@@ -257,6 +257,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Sync over Wi-Fi with paired devices: see [WifiSync]. Before init, which starts it. */
     val wifi = WifiSync(this)
+    val quest = QuestRunner(this)
 
     init {
         restoreNavigation()
@@ -367,6 +368,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val started: StartInfo = Core.call("start", "language" to code, "system_language" to Tr.systemCode())
         Tr.load(getApplication(), started.language)
         info = started
+        quest.reloadTexts()
         languageVersion++
         refreshAll()
     }

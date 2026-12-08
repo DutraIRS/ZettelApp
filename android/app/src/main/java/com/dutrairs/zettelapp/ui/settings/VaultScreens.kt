@@ -550,6 +550,22 @@ fun AboutScreen(vm: AppViewModel, onBack: () -> Unit) {
                 )
             }
             HorizontalDivider()
+            // The desktop's Help menu: the adventure first, then the links.
+            ListItem(
+                headlineContent = { Text(vm.quest.info?.title ?: tr("The Lost Prince of the Archive")) },
+                supportingContent = {
+                    Text(if (vm.quest.playing) tr("Resume the adventure where you left it") else tr("A short adventure through ZettelApp's features"))
+                },
+                leadingContent = { Icon(Icons.Outlined.Flag, null) },
+                modifier = Modifier.clickable { onBack(); vm.quest.playFromMenu() },
+            )
+            if (vm.quest.canRestart) {
+                ListItem(
+                    headlineContent = { Text(tr("Restart the Adventure")) },
+                    leadingContent = { Icon(Icons.Outlined.RestartAlt, null) },
+                    modifier = Modifier.clickable { onBack(); vm.quest.restart() },
+                )
+            }
             ListItem(
                 headlineContent = { Text(tr("Source code")) },
                 supportingContent = { Text("github.com/DutraIRS/ZettelApp") },

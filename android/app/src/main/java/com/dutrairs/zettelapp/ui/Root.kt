@@ -1,5 +1,10 @@
 package com.dutrairs.zettelapp.ui
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -83,6 +88,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -135,6 +143,9 @@ private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /** How much of the New note button (56 dp) rises above the phone's bottom bar. */
 private val DockedButtonRise = 28.dp
+
+/** The height of M3's NavigationBar, the phone's bottom bar. */
+private val BarHeight = 80.dp
 
 /**
  * The phone's bar with a cradle for the New note button: a notch [gap] wider than the button
@@ -218,24 +229,42 @@ private fun App(vm: AppViewModel) {
     val layout = if (top != null) NavigationSuiteType.None else suite
     // One call site for the screens under either bar, so nothing they keep is lost when the window changes shape.
     val screens = remember(vm) { movableContentOf { wide: Boolean, inBar: Boolean -> Screens(vm, Screen(vm.stack.size, vm.top), wide, inBar) } }
+    // The adventure's card takes room from the screens rather than covering what they hold.
+    var cardHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val navBar = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
+    val cardRoom = if (vm.quest.card == null || cardHeight == 0) 0.dp
+    else with(density) { cardHeight.toDp() } + 20.dp + if (docked && top == null) DockedButtonRise else navBar
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
-        if (docked) {
-            DockedBar(vm, showBar = top == null) { screens(twoPane, true) }
-        } else {
-            NavigationSuiteScaffold(
-                layoutType = layout,
-                navigationSuiteItems = {
-                    TABS.forEach { item ->
-                        val selected = vm.tab == item.tab
-                        item(
-                            selected = selected,
-                            onClick = { if (selected) vm.reselectTab() else vm.selectTab(item.tab) },
-                            icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
-                            label = { Text(item.label()) },
-                        )
-                    }
-                },
-            ) { screens(twoPane, false) }
+        Box(Modifier.fillMaxSize()) {
+            if (docked) {
+                DockedBar(vm, showBar = top == null) { Box(Modifier.padding(bottom = cardRoom)) { screens(twoPane, true) } }
+            } else {
+                NavigationSuiteScaffold(
+                    layoutType = layout,
+                    navigationSuiteItems = {
+                        TABS.forEach { item ->
+                            val selected = vm.tab == item.tab
+                            item(
+                                selected = selected,
+                                onClick = { if (selected) vm.reselectTab() else vm.selectTab(item.tab) },
+                                icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                                label = { Text(item.label()) },
+                            )
+                        }
+                    },
+                ) { Box(Modifier.padding(bottom = cardRoom)) { screens(twoPane, false) } }
+            }
+            // The adventure's card stays over whatever is open, above the phone's bar and the keyboard.
+            QuestOverlay(
+                vm,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    // Clear of the bar and of the New note button that rises above it.
+                    .padding(bottom = if (docked && top == null) BarHeight + DockedButtonRise + 12.dp else 12.dp),
+                onHeight = { cardHeight = it },
+            )
         }
     }
     vm.syncOffer?.let { offer -> SyncOfferDialog(offer, vm::answerSyncOffer) }

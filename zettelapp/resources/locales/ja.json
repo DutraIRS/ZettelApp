@@ -1664,5 +1664,9 @@
  "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "オンにすると、検索結果を長押しして関連性の有無を指定でき、好みの種類の一致が重視されるようになります。使われるのはその指定だけで、このデバイスの外には出ません。検索は記録されず、閲覧が追跡されることもありません。",
  "{n} selected": [
   "{n} 件を選択中"
- ]
+ ],
+ "Collapse": "折りたたむ",
+ "Expand": "展開する",
+ "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "冒険は一時停止中です。⋮ ▸ ZettelApp について からいつでも再開できます。",
+ "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "冒険は、⋮ ▸ ZettelApp について からいつでも始められます。"
 }

@@ -17,6 +17,42 @@ data class StartInfo(
     val notes: Int = 0,
 )
 
+/** The adventure (core/quest.py), told for a phone, and where the reader is in it. */
+@Serializable
+data class QuestInfo(
+    val title: String,
+    val prologue: String,
+    @SerialName("prologue_image") val prologueImage: String = "",
+    val finale: String,
+    @SerialName("finale_image") val finaleImage: String = "",
+    val chapters: List<QuestChapter>,
+    val state: String = "",
+    val chapter: String = "",
+    val clues: List<String> = emptyList(),
+)
+
+@Serializable
+data class QuestChapter(
+    val key: String,
+    val title: String,
+    val story: String,
+    val task: String,
+    val hint: String,
+    val clue: String,
+    val page: String = "",
+    val image: String = "",
+)
+
+@Serializable
+data class QuestChecked(val solved: Boolean = false)
+
+/** One of the vaults on this phone. */
+@Serializable
+data class VaultEntry(val name: String, val path: String, val current: Boolean = false)
+
+@Serializable
+data class VaultOpened(val vault: String, @SerialName("vault_name") val vaultName: String = "")
+
 @Serializable
 data class NoteRow(
     val id: String,

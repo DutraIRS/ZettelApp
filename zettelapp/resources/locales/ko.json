@@ -1664,5 +1664,9 @@
  "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "이 옵션을 켜면 검색 결과를 길게 눌러 관련 여부를 표시할 수 있고, 선호하는 유형의 일치가 더 중요해져요. 이 표시만 사용하며 이 기기 안에만 남아요. 검색은 기록되지 않고 탐색도 추적되지 않아요.",
  "{n} selected": [
   "{n}개 선택됨"
- ]
+ ],
+ "Collapse": "접기",
+ "Expand": "펼치기",
+ "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "모험이 일시 중지되었어요. ⋮ ▸ ZettelApp 정보에서 언제든 이어서 할 수 있어요.",
+ "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "⋮ ▸ ZettelApp 정보에서 언제든 모험을 시작할 수 있어요."
 }
