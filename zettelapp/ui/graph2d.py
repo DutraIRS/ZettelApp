@@ -72,6 +72,18 @@ class Taken:
             self._cells.setdefault(k, []).append(box)
 
 
+def _step_up(name, named: list[QRectF]) -> None:
+    """Move a group's name item up past the names already placed (as the 3D view does)."""
+    box = name.sceneBoundingRect()
+    for _try in range(6):
+        clash = next((r for r in named if r.intersects(box)), None)
+        if clash is None:
+            break
+        name.moveBy(0, clash.top() - 2 - box.bottom())
+        box = name.sceneBoundingRect()
+    named.append(box)
+
+
 def node_radius(degree: int) -> float:
     return 7.0 + min(16.0, math.sqrt(degree) * 3.2)
 
@@ -391,6 +403,7 @@ class Graph2DView(QGraphicsView):
             own = [(p, f) for (kind, f), p in tips.items() if kind == type_id]
             self.edge_items += self._edge_items(type_id, paths, own, 1.6, 0.55, 1)
         if self.show_groups:
+            named: list[QRectF] = []  # the group names placed, so that none covers another
             for group, members in self.data.members().items():
                 pts = [self.positions[m] for m in members if m in self.positions]
                 if not pts:
@@ -417,6 +430,7 @@ class Graph2DView(QGraphicsView):
                 )
                 text.setBrush(t.q("text_secondary"))
                 text.setPos(top.center().x() - text.boundingRect().width() / 2, top.top() - 20)
+                _step_up(text, named)
                 text.setZValue(0)
                 self.hull_items.append(text)
         self._update_overlay()

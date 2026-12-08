@@ -244,8 +244,13 @@ fun GraphCanvas(
                     val cx = (outline.minOf { it.x } + outline.maxOf { it.x }) / 2
                     val left = (cx - text.size.width / 2f).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
                     val y = top.y - text.size.height - 2.dp.toPx()
-                    taken += Rect(left, y, left + text.size.width, y + text.size.height)
-                    drawText(text, topLeft = Offset(left, y))
+                    var box = Rect(left, y, left + text.size.width, y + text.size.height)
+                    for (step in 1..6) { // up past the names already there, as the desktop does
+                        val clash = taken.firstOrNull { it.overlaps(box) } ?: break
+                        box = box.translate(0f, clash.top - 2.dp.toPx() - box.bottom)
+                    }
+                    taken += box
+                    drawText(text, topLeft = box.topLeft)
                 }
             }
             // Links first, under the notes; in 3D, the farther ones fainter.

@@ -304,7 +304,9 @@ private fun GraphTopBar(
                 Text(tr("Graph"))
                 if (graph != null) {
                     Text(
-                        trn("{n} note", "{n} notes", graph.nodes.size) + " · " + trn("{n} link", "{n} links", graph.edges.size),
+                        // Each count stays whole: a narrow bar breaks the line between them.
+                        trn("{n} note", "{n} notes", graph.nodes.size).replace(' ', '\u00A0') + " · " +
+                            trn("{n} link", "{n} links", graph.edges.size).replace(' ', '\u00A0'),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
