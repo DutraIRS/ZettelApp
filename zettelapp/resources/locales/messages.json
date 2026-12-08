@@ -699,7 +699,7 @@
    "zettelapp/ui/dialogs.py:527",
    "zettelapp/ui/editor.py:378",
    "zettelapp/ui/editor.py:378",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:291"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:293"
   ]
  },
  "Add flashcard (Ctrl+Shift+F)": {
@@ -741,7 +741,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/main_window.py:989",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:127"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:128"
   ]
  },
  "Add link type": {
@@ -1307,7 +1307,7 @@
    "zettelapp/ui/dialogs.py:357",
    "zettelapp/ui/dialogs.py:374",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:125",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:403",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:405",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt:158",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:422",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:132",
@@ -1340,7 +1340,7 @@
   "where": [
    "zettelapp/ui/side_panel.py:173",
    "zettelapp/ui/side_panel.py:172",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:146"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:148"
   ]
  },
  "Backup": {
@@ -1510,10 +1510,10 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:358",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:471",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/components/Common.kt:98",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:322",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:417",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:456",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:491",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:324",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:419",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:458",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:493",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:286",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:477",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:97",
@@ -1609,7 +1609,7 @@
  "Change type…": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:189"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:191"
   ]
  },
  "Changes to approve": {
@@ -1880,7 +1880,7 @@
  "Cloze deletion": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:390",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:392",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:423"
   ]
  },
@@ -2470,7 +2470,7 @@
    "zettelapp/ui/options/ai.py:73",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:73",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:97",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:320",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:322",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:486",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:283",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:308"
@@ -2481,8 +2481,8 @@
   "where": [
    "zettelapp/ui/editor.py:381",
    "zettelapp/ui/editor.py:986",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:317",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:363"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:319",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:365"
   ]
  },
  "Delete forever": {
@@ -2545,7 +2545,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:986",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:318"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:320"
   ]
  },
  "Delete {n} note permanently…": {
@@ -2650,7 +2650,7 @@
   "where": [
    "zettelapp/ui/widgets.py:764",
    "zettelapp/ui/window/alarms.py:40",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:258"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:260"
   ]
  },
  "Dismissed suggestions will be suggested again and stop counting as negative examples. Continue?": {
@@ -2830,8 +2830,8 @@
   "where": [
    "zettelapp/ui/dialogs.py:344",
    "zettelapp/ui/editor.py:380",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:358",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:384"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:360",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:386"
   ]
  },
  "Edit link type": {
@@ -3121,7 +3121,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:374",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:403"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:405"
   ]
  },
  "Extra high": {
@@ -3268,7 +3268,7 @@
    "zettelapp/ui/editor.py:949",
    "zettelapp/ui/insights.py:337",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:131",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:96",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:97",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:325"
   ]
  },
@@ -3293,7 +3293,7 @@
  "Flashcards come from the text (Q: and A: lines, {{c1::cloze}} deletions) or are added here.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:282"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:284"
   ]
  },
  "Flashcards come from your notes: Q: and A: lines, and {{c1::cloze}} deletions.": {
@@ -3438,7 +3438,7 @@
   "where": [
    "zettelapp/ui/dialogs.py:353",
    "zettelapp/ui/dialogs.py:356",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:395"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:397"
   ]
  },
  "Full screen": {
@@ -4363,7 +4363,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/side_panel.py:67",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:261"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:263"
   ]
  },
  "Link a note to another one: in its text, type [[ and pick a title, such as {example}.": {
@@ -4417,7 +4417,7 @@
  "Link options": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:186"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:188"
   ]
  },
  "Link suggestion model": {
@@ -4457,7 +4457,7 @@
  "Link to a note": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:501",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:503",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:207",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:407"
   ]
@@ -4497,7 +4497,7 @@
    "zettelapp/ui/dialogs.py:306",
    "zettelapp/ui/insights.py:468",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:163",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:465"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:467"
   ]
  },
  "Link type “{name}” has an unknown arrow tip: {value}": {
@@ -4587,7 +4587,7 @@
    "zettelapp/ui/side_panel.py:167",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:127",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:163",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:94",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:95",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:324",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:223"
   ]
@@ -4614,7 +4614,7 @@
  "Links from this note": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:142"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:143"
   ]
  },
  "Links per note": {
@@ -4717,7 +4717,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:360",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:408"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:410"
   ]
  },
  "Marked as not relevant.": {
@@ -4919,7 +4919,7 @@
    "zettelapp/ui/editor.py:224",
    "zettelapp/ui/window/menus.py:103",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:332",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:355",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:357",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt:416",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:434",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:488",
@@ -5138,7 +5138,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:344",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:384"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:386"
   ]
  },
  "New idea": {
@@ -5290,7 +5290,7 @@
  "No links yet. Write [[a title]] in the text, add one here, or look at the suggestions.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:134"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:135"
   ]
  },
  "No mind map yet": {
@@ -5400,7 +5400,7 @@
  "No suggestions for this note right now. They improve as you write and link more notes.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:229"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:231"
   ]
  },
  "No system keyring was found, so keys are kept only until ZettelApp closes.": {
@@ -5654,7 +5654,7 @@
  "Notes that may belong with this one. Link or dismiss them: the suggestions learn from both.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:237"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:239"
   ]
  },
  "Notes to send": {
@@ -6388,7 +6388,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:348",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:389"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:391"
   ]
  },
  "Quiz me on this note": {
@@ -6652,7 +6652,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/side_panel.py:288",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:201"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:203"
   ]
  },
  "Remove model and index": {
@@ -6881,7 +6881,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/side_panel.py:280",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:195"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:197"
   ]
  },
  "Reverse name": {
@@ -6960,7 +6960,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:134",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:150",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:469",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:415",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:417",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:281",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:486",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/Tuning.kt:129",
@@ -7006,7 +7006,7 @@
  "Say how notes relate: a link with a type reads as a sentence.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:118"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:119"
   ]
  },
  "Scope": {
@@ -7033,7 +7033,7 @@
  "Search notes": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:440",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:442",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:191"
   ]
  },
@@ -7089,7 +7089,7 @@
  "Seen from the other note: {name}": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:480"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:482"
   ]
  },
  "Select &All": {
@@ -7674,7 +7674,7 @@
  "Suggestions": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:95"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:96"
   ]
  },
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": {
@@ -8790,7 +8790,7 @@
  "This note has no flashcards.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:298"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:300"
   ]
  },
  "This note has no history yet.": {
@@ -9590,8 +9590,8 @@
  "written in the text": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:172",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:346"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:174",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:348"
   ]
  },
  "You": {
@@ -10151,7 +10151,7 @@
  "{percent}% likely": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:248"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:250"
   ]
  },
  "{provider} is having trouble right now (error {code}). Try again later.": {
