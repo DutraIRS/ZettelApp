@@ -174,6 +174,8 @@ def test_clicking_a_group_area_selects_it_and_dragging_moves_all_its_notes():
     view.resize(800, 600)
     view.show()
     view.set_graph(data, positions, show_groups=True, show_labels=False)
+    QApplication.processEvents()  # a resize while fitted fits again: let it happen first
+    view.zoom(1.0)  # as if the reader had zoomed, so nothing fits it again
     view.resetTransform()
     view.centerOn(30, 0)
     QApplication.processEvents()
