@@ -521,7 +521,7 @@ class InsightsPage(QWidget):
         rows = [(date(yy, mm, 1).strftime("%b"), per_month[(yy, mm)]) for yy, mm in months]
         self.timeline.set_rows(rows)
         self.timeline_card.set_table(
-            ["Month", "Notes"],
+            [_("Month"), _("Notes")],
             [(date(yy, mm, 1).strftime("%B %Y"), per_month[(yy, mm)]) for yy, mm in months],
         )
 

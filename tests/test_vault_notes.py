@@ -105,7 +105,7 @@ def test_mindmap_from_links_groups_the_links_by_type(vault, monkeypatch):
     linked = {c["note"]: c for branch in root["children"] for c in branch["children"]}
     assert set(linked) == {near.id, back.id}
     assert [c["note"] for c in linked[near.id]["children"]] == [far.id]
-    monkeypatch.setattr("zettelapp.core.vault.notes.MAX_MINDMAP_NODES", 3)
+    monkeypatch.setattr("zettelapp.core.models.MAX_MINDMAP_NODES", 3)
     root, left_out = vault.mindmap_from_links(hub.id, "Hub")
     from zettelapp.core.models import mindmap_nodes
 

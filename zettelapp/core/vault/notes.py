@@ -10,8 +10,8 @@ from collections import defaultdict
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 
+from zettelapp.core import models
 from zettelapp.core.models import (
-    MAX_MINDMAP_NODES,
     Flashcard,
     Note,
     new_mindmap_node,
@@ -412,7 +412,7 @@ class NotesMixin(VaultBase):
         root = new_mindmap_node(title or _("Untitled"), note_id)
         groups: dict[str, dict] = {}
         seen = {note_id}
-        room = MAX_MINDMAP_NODES - 1
+        room = models.MAX_MINDMAP_NODES - 1  # read now, as sanitize_mindmap reads it when saving
         left_out = 0
         linked: list[tuple[dict, list[str]]] = []
         for link in links:

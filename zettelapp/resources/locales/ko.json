@@ -1623,5 +1623,6 @@
  "Decrease": "줄이기",
  "Increase": "늘리기",
  "Last backup: {date}": "마지막 백업: {date}",
- "No backup yet": "아직 백업이 없어요"
+ "No backup yet": "아직 백업이 없어요",
+ "Month": "월"
 }

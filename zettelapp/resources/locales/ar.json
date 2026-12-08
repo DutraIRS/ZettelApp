@@ -1893,5 +1893,6 @@
  "Decrease": "إنقاص",
  "Increase": "زيادة",
  "Last backup: {date}": "آخر نسخة احتياطية: {date}",
- "No backup yet": "لا توجد نسخة احتياطية بعد"
+ "No backup yet": "لا توجد نسخة احتياطية بعد",
+ "Month": "الشهر"
 }

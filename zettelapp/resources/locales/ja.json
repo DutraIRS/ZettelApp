@@ -1623,5 +1623,6 @@
  "Decrease": "減らす",
  "Increase": "増やす",
  "Last backup: {date}": "最終バックアップ: {date}",
- "No backup yet": "バックアップはまだありません"
+ "No backup yet": "バックアップはまだありません",
+ "Month": "月"
 }

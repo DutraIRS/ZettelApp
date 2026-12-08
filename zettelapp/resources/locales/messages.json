@@ -4764,6 +4764,12 @@
    "zettelapp/ui/options/suggestions.py:63"
   ]
  },
+ "Month": {
+  "plural": null,
+  "where": [
+   "zettelapp/ui/insights.py:524"
+  ]
+ },
  "More": {
   "plural": null,
   "where": [
@@ -5429,6 +5435,7 @@
    "zettelapp/ui/dialogs.py:296",
    "zettelapp/ui/dialogs.py:541",
    "zettelapp/ui/insights.py:452",
+   "zettelapp/ui/insights.py:524",
    "zettelapp/ui/insights.py:551",
    "zettelapp/ui/insights.py:494",
    "zettelapp/ui/insights.py:333",

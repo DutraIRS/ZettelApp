@@ -1677,5 +1677,6 @@
  "Decrease": "Diminuir",
  "Increase": "Aumentar",
  "Last backup: {date}": "Último backup: {date}",
- "No backup yet": "Nenhum backup ainda"
+ "No backup yet": "Nenhum backup ainda",
+ "Month": "Mês"
 }

@@ -1623,5 +1623,6 @@
  "Decrease": "减少",
  "Increase": "增加",
  "Last backup: {date}": "上次备份：{date}",
- "No backup yet": "还没有备份"
+ "No backup yet": "还没有备份",
+ "Month": "月份"
 }
