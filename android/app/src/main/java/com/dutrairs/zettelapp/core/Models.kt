@@ -238,6 +238,32 @@ data class Insights(
     val orphans: List<NoteCount> = emptyList(),
 )
 
+/** A topic of Insights: a cluster's number and keywords, and how many notes it holds. */
+@Serializable
+data class Topic(val label: String, val count: Int)
+
+@Serializable
+data class DegreeColumn(val label: String, val count: Int)
+
+@Serializable
+data class NoteShare(val id: String, val title: String, val share: Double)
+
+@Serializable
+data class PowerLaw(val alpha: Double, @SerialName("k_min") val kMin: Int, val ks: Double)
+
+/** Insights' Network section, as the desktop's. */
+@Serializable
+data class NetworkInsights(
+    val parts: Int = 0,
+    val largest: Double = 0.0,
+    val clustering: Double = 0.0,
+    val transitivity: Double = 0.0,
+    @SerialName("power_law") val powerLaw: PowerLaw? = null,
+    val degrees: List<DegreeColumn> = emptyList(),
+    val bridges: List<NoteShare> = emptyList(),
+    val central: List<NoteShare> = emptyList(),
+)
+
 @Serializable
 data class ImageAdded(val name: String, val markdown: String)
 
