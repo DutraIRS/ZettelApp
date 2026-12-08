@@ -1,5 +1,6 @@
 import numpy as np
 
+from zettelapp.core import suggest
 from zettelapp.core.suggest import FEATURES, LinkSuggester, NaiveBayesLinkModel, NoteData
 
 
@@ -77,3 +78,28 @@ def test_inline_links_do_not_leak_into_features():
     p = _prepare(NoteData("1", "A note", "See [[Forgetting curve]] and supports:: [[Other idea]]"))
     assert "forgetting" not in p.words and "forgetting" not in p.tokens
     assert "supports" not in p.tokens
+
+
+def test_a_second_training_measures_only_the_changed_notes_again(monkeypatch):
+    words = "sea tide moon salt fern moss root leaf star comet orbit dust".split()
+    notes = [
+        NoteData(f"n{i:02}", f"{words[i % 12]} {i}", " ".join(words[i % 7 :]), frozenset())
+        for i in range(30)
+    ]
+    links = [(f"n{i:02}", f"n{i + 1:02}") for i in range(10)]
+    suggester = LinkSuggester()
+    suggester.rebuild(notes, links)
+
+    measured: list[str] = []
+    original = suggest.jaro_winkler_similarity
+    monkeypatch.setattr(
+        suggest, "jaro_winkler_similarity", lambda a, b: measured.append(a + b) or original(a, b)
+    )
+    notes[3] = NoteData("n03", "a new name", "other words entirely", frozenset())
+    suggester.rebuild(notes, links)
+    assert measured and all("a new name" in pair for pair in measured)
+
+    monkeypatch.setattr(suggest, "jaro_winkler_similarity", original)
+    fresh = LinkSuggester()
+    fresh.rebuild(notes, links)
+    np.testing.assert_array_equal(suggester.model.counts, fresh.model.counts)
