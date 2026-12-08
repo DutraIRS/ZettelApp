@@ -88,6 +88,25 @@ def _place(
             pos[index[node]] = xy
 
 
+_ROWS = 128  # of the all-pairs repulsion, worked out at once
+
+
+def _repulsion(pos: np.ndarray, k: float) -> np.ndarray:
+    """Every node pushed away by every other. A block of rows at a time, so the memory grows
+    with the number of nodes and not with its square; the sums are the same either way."""
+    parts = []
+    for first in range(0, len(pos), _ROWS):
+        delta = pos[first : first + _ROWS, None, :] - pos[None, :, :]
+        dist = np.sqrt((delta**2).sum(axis=2))
+        own = np.arange(len(delta))  # each row's node among the columns
+        dist[own, own + first] = 1.0
+        dist = np.maximum(dist, 0.01)
+        force = (k * k) / dist
+        force[own, own + first] = 0.0
+        parts.append((delta * (force / dist)[:, :, None]).sum(axis=1))
+    return np.concatenate(parts)
+
+
 def force_layout(
     nodes: Sequence[str],
     edges: Iterable[tuple[str, str]],
@@ -130,13 +149,7 @@ def force_layout(
     temperature = size / 8
     cooling = temperature / (iterations + 1)
     for _ in range(iterations):
-        delta = pos[:, None, :] - pos[None, :, :]
-        dist = np.sqrt((delta**2).sum(axis=2))
-        np.fill_diagonal(dist, 1.0)
-        dist = np.maximum(dist, 0.01)
-        force = (k * k) / dist
-        np.fill_diagonal(force, 0.0)
-        disp = (delta * (force / dist)[:, :, None]).sum(axis=1)
+        disp = _repulsion(pos, k)
         if len(pairs):
             d = pos[pairs[:, 0]] - pos[pairs[:, 1]]
             length = np.maximum(np.sqrt((d**2).sum(axis=1)), 0.01)
