@@ -142,7 +142,9 @@ class NotesMixin(VaultBase):
         texts travel as states of their own."""
         manual_set = {t for t in manual if t in set(tags)}
         with self.transaction():
-            row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note.id,)).fetchone()
+            row = self.conn.execute(
+                "SELECT title, deleted FROM notes WHERE id = ?", (note.id,)
+            ).fetchone()
             old_title = row["title"] if row else ""
             before = self._note_snapshot(note.id)
             self.conn.execute(
@@ -183,6 +185,8 @@ class NotesMixin(VaultBase):
             self._sync_inline_cards(note)
             if row is None or fold(old_title.strip()) != fold(note.title.strip()):
                 self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
+            elif row["deleted"] and not note.deleted:
+                self._relink_returned(note.id)
             self._journal_note(note.id, before, flag="conflict" if conflict else "")
         self._changed("notes")
         self._changed("links")
@@ -302,7 +306,8 @@ class NotesMixin(VaultBase):
             return whole[:start] + target + whole[start + len(target_text) :]
 
         for row in self.conn.execute(
-            "SELECT id, body FROM notes WHERE deleted = 0 AND id != ?", (note.id,)
+            "SELECT id, body FROM notes WHERE id != ?",
+            (note.id,),  # the Trash's too
         ).fetchall():
             body = WIKILINK_RE.sub(swap, row["body"])
             if body != row["body"]:
@@ -497,7 +502,16 @@ class NotesMixin(VaultBase):
             )
             if before is not None:
                 self._journal_note(note_id, before)
+                self._relink_returned(note_id)
         self._changed("notes")
+
+    def _relink_returned(self, note_id: str) -> None:
+        """A note is back from the Trash: [[links]] to it, dropped from notes saved while it
+        was away, are declared again, and so are its own."""
+        note = self.get_note(note_id)
+        if note is not None:
+            self._sync_inline_links(note)
+            self._resync_references({note.title.strip(), note_id} - {""}, note_id)
 
     def purge_note(self, note_id: str) -> None:
         """Delete a note for good, and its history with it: nothing of its text is kept,

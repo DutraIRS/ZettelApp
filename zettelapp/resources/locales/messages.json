@@ -8090,7 +8090,7 @@
   "plural": null,
   "where": [
    "zettelapp/core/vault/journal.py:288",
-   "zettelapp/core/vault/notes.py:469",
+   "zettelapp/core/vault/notes.py:474",
    "zettelapp/mobile.py:462",
    "zettelapp/ui/main_window.py:751",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:250"
@@ -9191,9 +9191,9 @@
  "Untitled": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/notes.py:410",
-   "zettelapp/core/vault/notes.py:438",
-   "zettelapp/core/vault/notes.py:456",
+   "zettelapp/core/vault/notes.py:415",
+   "zettelapp/core/vault/notes.py:443",
+   "zettelapp/core/vault/notes.py:461",
    "zettelapp/core/vault/notes.py:42",
    "zettelapp/mobile.py:633",
    "zettelapp/mobile.py:685",

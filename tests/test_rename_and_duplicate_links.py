@@ -1,6 +1,8 @@
 """Renaming a note writes the new title through to [[references]] in other notes,
 and adding the same link twice achieves nothing unless Options allows it."""
 
+import pytest
+
 from zettelapp import settings
 from zettelapp.core.storage import SCHEMA_VERSION, Vault
 
@@ -136,3 +138,33 @@ def test_vault_from_schema_6_keeps_links(tmp_path):
     v = Vault.open(tmp_path / "v")
     assert len(v.links_from(a.id)) == 1
     v.close()
+
+
+@pytest.mark.parametrize("how", ["restore", "sync"])
+def test_a_note_back_from_the_trash_gets_its_links_back(vault, how):
+    b = vault.create_note("Beta", "")
+    a = vault.create_note("Alpha", "see [[Beta]]")
+    by_id = vault.create_note("Gamma", f"see [[{b.id}|that one]]")
+    vault.trash_note(b.id)
+    for note in (a, by_id):
+        note.body += " (edited while Beta was away)"
+        vault.save_note(note)
+    assert not vault.links_to(b.id)
+    if how == "restore":
+        vault.restore_note(b.id)
+    else:  # restored on another device
+        back = vault.get_note(b.id)
+        back.deleted = False
+        vault.apply_sync_note(back, tags=[], manual=[])
+    assert sorted(l.src for l in vault.links_to(b.id)) == sorted([a.id, by_id.id])
+
+
+def test_a_rename_reaches_the_notes_in_the_trash(vault):
+    a = vault.create_note("Alpha", "")
+    b = vault.create_note("B", "ref [[Alpha]]")
+    vault.trash_note(b.id)
+    a.title = "Gamma"
+    vault.save_note(a)
+    vault.restore_note(b.id)
+    assert vault.get_note(b.id).body == "ref [[Gamma]]"
+    assert [l.dst for l in vault.links_from(b.id)] == [a.id]
