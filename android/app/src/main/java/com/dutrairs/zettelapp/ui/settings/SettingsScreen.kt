@@ -132,6 +132,9 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importFile(uri, twoPane = false)
     }
+    val folderImporter = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) vm.importFolder(uri)
+    }
     // The format and scope chosen in the Export dialog, waiting for the file to be created.
     var exporting by remember { mutableStateOf<ExportRequest?>(null) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -306,6 +309,11 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports")) {
                 importer.launch(IMPORT_TYPES)
             }
+            Action(
+                Icons.Outlined.FolderOpen,
+                trMenu("Import Markdown &Folder…"),
+                tr("Import a folder of Markdown files, such as an Obsidian vault or a Notion export"),
+            ) { folderImporter.launch(null) }
             Action(Icons.Outlined.Description, tr("Export…"), exportSummary()) { choosing = "export" }
             Choice(Icons.Outlined.Style, tr("Anki deck name"), deck) { choosing = "deck" }
             Action(Icons.Outlined.Style, tr("Send flashcards to AnkiDroid"), tr("Adds the new cards to AnkiDroid on this phone and updates the ones sent before.")) {

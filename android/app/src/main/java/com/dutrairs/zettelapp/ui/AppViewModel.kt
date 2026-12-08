@@ -2,6 +2,7 @@ package com.dutrairs.zettelapp.ui
 
 import android.app.Application
 import android.net.Uri
+import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.dutrairs.zettelapp.core.trn
@@ -514,6 +515,50 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
+    /**
+     * The desktop's *Import Markdown Folder*: an Obsidian vault, a Notion export. The folder's
+     * Markdown files and pictures are copied out of the picked tree (hidden folders such as
+     * .obsidian left out, as the desktop leaves them), then imported as one folder.
+     */
+    fun importFolder(tree: Uri) = launchCore {
+        val context = getApplication<Application>()
+        val root = DocumentFile.fromTreeUri(context, tree) ?: throw CoreException(tr("The file could not be read."))
+        val staging = File(context.cacheDir, "import").apply { deleteRecursively(); mkdirs() }
+        val folder = File(staging, safeFileName(root.name ?: "Markdown"))
+        try {
+            withContext(Dispatchers.IO) { copyTree(context, root, folder, 0, intArrayOf(0)) }
+            val done: Imported = Core.call("import_file", "path" to folder.absolutePath)
+            refreshAll()
+            say(importSummary(done))
+        } finally {
+            staging.deleteRecursively()
+        }
+    }
+
+    private fun copyTree(context: Application, from: DocumentFile, to: File, depth: Int, count: IntArray) {
+        if (depth > MAX_FOLDER_DEPTH) return
+        to.mkdirs()
+        for (child in from.listFiles()) {
+            val name = child.name ?: continue
+            if (name.startsWith(".") || name != safeFileName(name)) continue
+            if (child.isDirectory) {
+                copyTree(context, child, File(to, name), depth + 1, count)
+                continue
+            }
+            val ext = name.substringAfterLast('.', "").lowercase()
+            val limit = when (ext) {
+                "md" -> MAX_MARKDOWN_BYTES
+                in FOLDER_PICTURES -> MAX_PICTURE_BYTES
+                else -> continue
+            }
+            if (child.length() > limit) continue
+            if (++count[0] > MAX_FOLDER_FILES) throw CoreException(tr("The folder contains too many Markdown files."))
+            context.contentResolver.openInputStream(child.uri)?.use { input ->
+                File(to, name).outputStream().use { input.copyTo(it) }
+            }
+        }
+    }
+
     // --- sync through a folder -------------------------------------------------
 
     /** The folder the user keeps synchronised, or null; rounds run on start, on leaving and on demand. */
@@ -693,8 +738,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 if (it.moveToFirst()) it.getString(0) else null
             }
         }.getOrNull() ?: source.lastPathSegment?.substringAfterLast('/') ?: "import"
-        return name.replace(Regex("""[\\/:*?"<>|\x00-\x1f]"""), "_").take(120).ifBlank { "import" }
+        return safeFileName(name).ifBlank { "import" }
     }
+
+    private fun safeFileName(name: String) = name.replace(Regex("""[\\/:*?"<>|\x00-\x1f]"""), "_").take(120)
 
     private fun importSummary(done: Imported): String {
         val items = listOf(
@@ -858,6 +905,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         private const val SAVED_TAB = "tab"
         private const val SAVED_STACK = "stack"
         private const val SAVED_NOTE = "selectedNote"
+        private const val MAX_FOLDER_DEPTH = 32
+        private const val MAX_FOLDER_FILES = 20_000 // the core's MAX_MARKDOWN_FILES
+        private const val MAX_MARKDOWN_BYTES = 5L * 1024 * 1024 // the core's, for one file
+        private const val MAX_PICTURE_BYTES = 25L * 1024 * 1024 // core/security.py's MAX_IMAGE_BYTES
+        private val FOLDER_PICTURES = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
     }
 }
 
