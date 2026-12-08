@@ -48,6 +48,8 @@ import com.dutrairs.zettelapp.core.Ok
 import com.dutrairs.zettelapp.core.Rendered
 import com.dutrairs.zettelapp.core.ResolvedLink
 import com.dutrairs.zettelapp.core.StartInfo
+import com.dutrairs.zettelapp.core.VaultEntry
+import com.dutrairs.zettelapp.core.VaultOpened
 import com.dutrairs.zettelapp.core.Suggestion
 import com.dutrairs.zettelapp.core.TagCount
 import com.dutrairs.zettelapp.core.Tr
@@ -159,6 +161,7 @@ object Keys {
     const val GRAPH = "android/graph" // the graph view's options (GraphPrefs)
     const val SYNC_FOLDER = "android/syncFolder" // the picked folder's tree URI
     const val SYNC_DECLINED = "android/syncDeclined" // vaults in it the user chose not to join
+    const val SYNC_VAULT = "android/syncVault" // the vault the synced folder was chosen in
     const val WIFI = "sync/wifi" // sync over Wi-Fi with paired devices (shared with the desktop)
     const val ANKI_DECK = "anki/deck" // the deck flashcards go to (shared with the desktop)
     const val BACKUP_ENABLED = "backup/enabled" // a copy of the database once a day
@@ -287,7 +290,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 "get_settings",
                 "keys" to listOf(
                     Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
-                    Keys.SEARCH_ADAPTIVE, Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.WIFI,
+                    Keys.SEARCH_ADAPTIVE, Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.SYNC_VAULT, Keys.WIFI,
                 ) + THEME_COLOURS.map { Keys.COLOUR + it },
             )
             themeMode = prefs[Keys.THEME].asStringOr("system")
@@ -305,7 +308,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             Tr.load(getApplication(), started.language)
             info = started
             refreshAll()
-            restoreSyncFolder(prefs[Keys.SYNC_FOLDER].asStringOr(""), prefs[Keys.SYNC_DECLINED])
+            checkAlarms()
+            // The synced folder belongs to the vault it was chosen in. One chosen before there were
+            // several vaults belongs to the vault there was: the one open at this first start.
+            val savedFolder = prefs[Keys.SYNC_FOLDER].asStringOr("")
+            var syncVault = prefs[Keys.SYNC_VAULT].asStringOr("")
+            if (syncVault.isBlank() && savedFolder.isNotBlank()) {
+                syncVault = started.vault
+                Core.call<Ok>("put_setting", "key" to Keys.SYNC_VAULT, "value" to syncVault)
+            }
+            if (syncVault == started.vault) restoreSyncFolder(savedFolder, prefs[Keys.SYNC_DECLINED])
+            viewModelScope.launch { quest.startUp() }
             try {
                 wifi.restore(prefs[Keys.WIFI].asBoolOr(false))
             } catch (e: CoreException) {
@@ -371,6 +384,37 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         quest.reloadTexts()
         languageVersion++
         refreshAll()
+    }
+
+    /** The vaults on this phone, for Settings ▸ Vault. */
+    suspend fun vaults(): List<VaultEntry> = Core.call("list_vaults")
+
+    /**
+     * Open another vault ([path]) or a new one ([newName]): the open notes are saved first, then
+     * the app starts again on it, from the notes list. Its synced folder, if it has one, comes
+     * back with it; another vault's is left alone.
+     */
+    fun switchVault(path: String? = null, newName: String? = null) = launchCore {
+        val open = editors.values.toList()
+        open.forEach { it.close() }
+        open.forEach { it.settle() }
+        val opened: VaultOpened = if (newName != null) Core.call("new_vault", "name" to newName)
+        else Core.call("open_vault", "path" to path)
+        editors.clear()
+        stack.clear()
+        selectedNote = null
+        anchor = null // notes of the vault that was open
+        graphCenter = null
+        syncOffer = null
+        tab = Tab.NOTES
+        query = ""
+        tagFilter.clear()
+        wifi.vaultClosed()
+        syncFolder = null
+        syncFolderName = ""
+        syncStatus = ""
+        start()
+        say(tr("Opened {name}.", "name" to opened.vaultName))
     }
 
     fun changeSort(value: String) {
@@ -606,6 +650,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         syncDeclined = emptySet()
         Core.call<Ok>("put_setting", "key" to Keys.SYNC_FOLDER, "value" to tree.toString())
         Core.call<Ok>("put_setting", "key" to Keys.SYNC_DECLINED, "value" to emptyList<String>())
+        Core.call<Ok>("put_setting", "key" to Keys.SYNC_VAULT, "value" to (info?.vault ?: ""))
         syncNow(manual = true)
     }
 
@@ -697,6 +742,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         )
         syncDeclined = emptySet()
         runCatching { Core.call<Ok>("put_setting", "key" to Keys.SYNC_DECLINED, "value" to emptyList<String>()) }
+        reloadOpenNotes() // the starter notes (or all of them) went, whatever the round brings
     }
 
     private suspend fun syncRound(folder: SyncFolder, manual: Boolean) {
@@ -973,6 +1019,11 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     /** Save now if anything changed. */
     fun flush() {
         if (dirty) save()
+    }
+
+    /** Wait for the last save to reach the core. */
+    suspend fun settle() {
+        saving?.join()
     }
 
     /** The note was closed: save what is pending and stop watching its text. */

@@ -284,4 +284,12 @@ class WifiSync(private val vm: AppViewModel) {
     fun close() {
         discovery?.stop()
     }
+
+    /** Another vault is opening: the core closed this one's server; the start begins again. */
+    fun vaultClosed() {
+        discovery?.stop()
+        started = null
+        reach = emptyMap()
+        greeted = emptySet()
+    }
 }

@@ -1,5 +1,9 @@
 package com.dutrairs.zettelapp.ui.settings
 
+import androidx.compose.material3.HorizontalDivider
+import com.dutrairs.zettelapp.core.VaultEntry
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -266,6 +270,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 headlineContent = { Text(vm.info?.vaultName ?: "") },
                 supportingContent = { Text(vm.info?.vault ?: "") },
                 leadingContent = { Icon(Icons.Outlined.FolderOpen, null) },
+                trailingContent = { TextButton(onClick = { choosing = "vaults" }) { Text(tr("Change")) } },
+                modifier = Modifier.clickable { choosing = "vaults" },
             )
 
             SectionLabel(tr("Sync"))
@@ -330,6 +336,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     when (choosing) {
         "suggestions" -> SuggestionTuningDialog(vm) { choosing = null }
         "ranking" -> SearchRankingDialog(vm) { choosing = null }
+        "vaults" -> VaultsDialog(vm) { choosing = null }
         "export" -> ExportDialog(vm, { choosing = null }) { request, name ->
             exporting = request
             exporter.launch(name)
@@ -488,3 +495,44 @@ private fun mirrorNames(): Map<String, String> = linkedMapOf(
     "bottom" to tr("Write it at the end of the linked note"),
     "top" to tr("Write it at the start of the linked note"),
 )
+
+/** Settings ▸ Vault: the vaults on this phone, the open one ticked; a new one by name. */
+@Composable
+private fun VaultsDialog(vm: AppViewModel, onDismiss: () -> Unit) {
+    var vaults by remember { mutableStateOf<List<VaultEntry>?>(null) }
+    var name by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) { runCatching { vaults = vm.vaults() } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Open vault")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                vaults?.forEach { vault ->
+                    ListItem(
+                        headlineContent = { Text(vault.name) },
+                        leadingContent = { RadioButton(selected = vault.current, onClick = null) },
+                        modifier = Modifier.selectable(selected = vault.current, role = Role.RadioButton) {
+                            onDismiss()
+                            if (!vault.current) vm.switchVault(path = vault.path)
+                        },
+                    )
+                }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Text(trMenu("New &Vault…").removeSuffix("…"), style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(tr("Name")) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); vm.switchVault(newName = name.trim()) }, enabled = name.isNotBlank()) {
+                Text(tr("Create"))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
+}
