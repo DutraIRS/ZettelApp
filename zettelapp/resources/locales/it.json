@@ -1693,5 +1693,7 @@
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "Durante la modifica, tocca Aggiungi tag sotto il titolo e scrivi una parola. Oppure scrivi nel testo una parola preceduta da #.",
  "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "Durante la modifica, scrivi due parentesi quadre e qualche lettera di un titolo, poi tocca il titolo nell'elenco. Oppure tocca Collegamenti e suggerimenti in alto, poi Aggiungi collegamento.",
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**Prova:** tocca **✓** per collegare un suggerimento, oppure **✕** per scartarlo. Tocca il suggerimento stesso per aprire quella nota.",
- "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**Prova:** tocca una nota per vederne la scheda, poi tocca **Apri**. Avvicina o allontana due dita per lo zoom, trascina per spostarti e scegli **⋮ ▸ Adatta alla finestra** per rivedere tutto."
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**Prova:** tocca una nota per vederne la scheda, poi tocca **Apri**. Avvicina o allontana due dita per lo zoom, trascina per spostarti e scegli **⋮ ▸ Adatta alla finestra** per rivedere tutto.",
+ "A vault with that name already exists.": "Esiste già un vault con quel nome.",
+ "Enter a name for the vault.": "Inserisci un nome per il vault."
 }

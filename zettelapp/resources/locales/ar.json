@@ -1909,5 +1909,7 @@
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "أثناء التحرير، انقر إضافة وسم أسفل العنوان واكتب كلمة. أو اكتب كلمة يسبقها # في النص.",
  "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "أثناء التحرير، اكتب قوسين مربعين وبضعة حروف من عنوان، ثم انقر العنوان في القائمة. أو انقر الروابط والاقتراحات في الأعلى، ثم إضافة رابط.",
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**جرّب:** انقر **✓** لربط اقتراح، أو **✕** لتجاهله. وانقر على الاقتراح نفسه لفتح تلك الملاحظة.",
- "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**جرّب:** انقر على ملاحظة لترى بطاقتها، ثم انقر **فتح**. باعد إصبعيك أو قرّبهما للتكبير والتصغير، واسحب للتنقل، واختر **⋮ ▸ ملاءمة النافذة** لترى كل شيء من جديد."
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**جرّب:** انقر على ملاحظة لترى بطاقتها، ثم انقر **فتح**. باعد إصبعيك أو قرّبهما للتكبير والتصغير، واسحب للتنقل، واختر **⋮ ▸ ملاءمة النافذة** لترى كل شيء من جديد.",
+ "A vault with that name already exists.": "يوجد مستودع بهذا الاسم بالفعل.",
+ "Enter a name for the vault.": "أدخل اسمًا للمستودع."
 }

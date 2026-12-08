@@ -1078,6 +1078,30 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
         forget_peer("deskdev1")
 
 
+def test_several_vaults_are_listed_made_and_opened(
+    s: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "docs"
+    home.mkdir()
+    monkeypatch.setattr(mobile, "documents_dir", lambda: home)
+    first = s.create_note("In the first vault", "")
+    assert [(v["name"], v["current"]) for v in s.list_vaults()] == [("vault", True)]
+    made = s.new_vault("Work")
+    assert made["vault_name"] == "Work" and s.vault.folder == home / "Work"
+    assert all(n["id"] != first["id"] for n in s.list_notes())
+    assert [(v["name"], v["current"]) for v in s.list_vaults()] == [("Work", True)]
+    with pytest.raises(mobile.VaultError):
+        s.new_vault("Work")
+    with pytest.raises(UnsafeInputError):
+        s.new_vault(" ... ")
+    with pytest.raises(ValueError):
+        s.open_vault(str(tmp_path / "vault"))  # no longer open, and not in the app's Documents
+    s.new_vault("Home")
+    assert [v["name"] for v in s.list_vaults()] == ["Home", "Work"]
+    s.open_vault(str(home / "Work"))
+    assert s.vault.name == "Work"
+
+
 def test_the_adventure_has_phone_texts_and_notices_what_was_done(s: Session) -> None:
     told = s.quest()
     keys = [c["key"] for c in told["chapters"]]

@@ -218,6 +218,67 @@ class Session:
             solved = False
         return {"solved": solved}
 
+    # --- several vaults ------------------------------------------------------
+
+    def _vault_folders(self) -> list[Path]:
+        """The vaults the app can open: the folders in its Documents that hold one, by name,
+        and the open one wherever it is."""
+        home = documents_dir()
+        found = []
+        if home.is_dir():
+            found = sorted(
+                (p for p in home.iterdir() if p.is_dir() and Vault.is_vault(p)),
+                key=lambda p: p.name.casefold(),
+            )
+        current = self.vault.folder.resolve()
+        if all(p.resolve() != current for p in found):
+            found.insert(0, self.vault.folder)
+        return found
+
+    @api
+    def list_vaults(self) -> list[dict]:
+        current = self.vault.folder.resolve()
+        return [
+            {"name": p.name, "path": str(p), "current": p.resolve() == current}
+            for p in self._vault_folders()
+        ]
+
+    @api
+    def new_vault(self, name: str) -> dict:
+        """A new vault (with the starter notes, as the desktop makes one), opened."""
+        from zettelapp.core.security import safe_filename
+
+        clean = safe_filename(name.strip(), default="")
+        if not clean or clean.startswith("."):
+            raise UnsafeInputError(_("Enter a name for the vault."))
+        folder = documents_dir() / clean
+        if folder.exists():
+            raise VaultError(_("A vault with that name already exists."))
+        return self._switch(folder)
+
+    @api
+    def open_vault(self, path: str) -> dict:
+        """Open another of the app's vaults; the app then starts again on it."""
+        wanted = Path(path).resolve()
+        for folder in self._vault_folders():
+            if folder.resolve() == wanted:
+                return self._switch(folder)
+        raise ValueError("not one of the app's vaults")
+
+    def _switch(self, folder: Path) -> dict:
+        before = self.folder
+        self.close()
+        self._meaning = None
+        self._signals = {}
+        self._quest = None
+        self.folder = folder
+        try:
+            vault = self.vault
+        except VaultError:
+            self.folder = before  # the vault that was open stays open
+            raise
+        return {"vault": str(vault.folder), "vault_name": vault.name}
+
     # --- start-up and preferences -------------------------------------------
 
     @api

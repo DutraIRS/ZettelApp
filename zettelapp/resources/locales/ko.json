@@ -1639,5 +1639,7 @@
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "편집하는 동안 제목 아래의 태그 추가를 탭하고 단어를 입력하세요. 또는 본문에서 단어 앞에 #을 붙여 쓰세요.",
  "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "편집하는 동안 대괄호 두 개와 제목의 몇 글자를 입력한 다음 목록에서 제목을 탭하세요. 또는 위쪽의 링크와 제안을 탭한 다음 링크 추가를 탭하세요.",
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**해 보기:** **✓**를 탭하면 제안을 연결하고, **✕**를 탭하면 제안을 닫아요. 제안 자체를 탭하면 그 노트가 열려요.",
- "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**해 보기:** 노트를 탭해 카드를 확인한 다음 **열기**를 탭하세요. 두 손가락으로 확대/축소하고, 끌어서 이동하고, **⋮ ▸ 창에 맞추기**를 선택하면 다시 전체를 볼 수 있어요."
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**해 보기:** 노트를 탭해 카드를 확인한 다음 **열기**를 탭하세요. 두 손가락으로 확대/축소하고, 끌어서 이동하고, **⋮ ▸ 창에 맞추기**를 선택하면 다시 전체를 볼 수 있어요.",
+ "A vault with that name already exists.": "같은 이름의 볼트가 이미 있어요.",
+ "Enter a name for the vault.": "볼트 이름을 입력하세요."
 }

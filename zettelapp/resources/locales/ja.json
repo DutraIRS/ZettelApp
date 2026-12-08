@@ -1639,5 +1639,7 @@
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "編集中にタイトルの下の「タグを追加」をタップし、単語を入力します。または本文中で単語の前に # を付けて書きます。",
  "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "編集中に角かっこを 2 つ入力し、タイトルの最初の数文字を入力して、一覧のタイトルをタップします。または上部の「リンクと候補」をタップし、「リンクを追加」をタップします。",
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**試してみましょう:** **✓** をタップすると候補をリンクし、**✕** をタップすると候補を非表示にします。候補そのものをタップすると、そのノートが開きます。",
- "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**試してみましょう:** ノートをタップしてカードを表示し、**開く** をタップします。ピンチでズーム、ドラッグで移動し、**⋮ ▸ ウィンドウに合わせる** を選ぶと全体が再び表示されます。"
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**試してみましょう:** ノートをタップしてカードを表示し、**開く** をタップします。ピンチでズーム、ドラッグで移動し、**⋮ ▸ ウィンドウに合わせる** を選ぶと全体が再び表示されます。",
+ "A vault with that name already exists.": "その名前の保管庫はすでに存在します。",
+ "Enter a name for the vault.": "保管庫の名前を入力してください。"
 }

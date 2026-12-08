@@ -1639,5 +1639,7 @@
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "编辑时，点按标题下方的“添加标签”并输入一个词。也可以在正文中的词前加 #。",
  "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "编辑时，输入两个方括号和标题的几个字，然后点按列表中的标题。也可以点按顶部的“链接和建议”，再点按“添加链接”。",
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**试一试**：点按**✓**链接一条建议，或点按**✕**忽略它。点按建议本身可打开那条笔记。",
- "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**试一试**：点按一条笔记查看其卡片，然后点按**打开**。双指缩放，拖动以移动视图，选择**⋮ ▸ 适应窗口**可重新查看全部内容。"
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**试一试**：点按一条笔记查看其卡片，然后点按**打开**。双指缩放，拖动以移动视图，选择**⋮ ▸ 适应窗口**可重新查看全部内容。",
+ "A vault with that name already exists.": "已存在同名的库。",
+ "Enter a name for the vault.": "请输入库的名称。"
 }
