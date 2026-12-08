@@ -64,6 +64,8 @@ LINK_MIRROR = "links/mirror"  # "" | top | bottom: also write a new [[link]] in 
 LINKS_ALLOW_DUPLICATE = "links/allowDuplicate"  # re-adding the same link creates a second one
 GRAPH_TAGS_HIDE_ANY = "graph/hideAnyTag"  # unticking one tag hides notes with other tags too
 SYNC_DEVICE = "sync/device"  # this machine's identity in the sync logs (a uuid)
+SYNC_CLAIMS = "sync/claims"  # JSON: sync vault id -> the local folder that uses SYNC_DEVICE
+SYNC_FOLDER_DEVICES = "sync/folderDevices"  # JSON: local folder -> its own device id
 WIFI_SYNC_ENABLED = (
     "sync/wifi"  # announce the vault on the local network and round with paired devices
 )

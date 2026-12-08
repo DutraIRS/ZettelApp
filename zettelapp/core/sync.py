@@ -377,13 +377,54 @@ def _apply_peer_states(
 
 
 def _device_id(vault) -> str:
-    """This machine's sync identity, the same for every vault it syncs (in the settings,
-    not the vault: a vault copied to another machine must become a different device)."""
+    """This machine's sync identity (in the settings, not the vault: a vault copied to
+    another machine must become a different device).
+
+    Every vault uses the machine's identity, except a second local vault of the same synced
+    vault (one joined from another folder on this machine): sharing the identity would give
+    both one log, so neither would see the other's notes. That one gets an identity of its
+    own, kept by folder."""
+    folder = str(Path(vault.folder).resolve())
+    own = _json_setting(settings.SYNC_FOLDER_DEVICES)
+    if isinstance(own.get(folder), str):
+        return own[folder]
     device = settings.get(settings.SYNC_DEVICE, "")
     if not device:
         device = uuid.uuid4().hex
         settings.put(settings.SYNC_DEVICE, device)
-    return device
+    claims = _json_setting(settings.SYNC_CLAIMS)
+    owner = claims.get(vault.vault_id)
+    if owner is None or owner == folder or not Path(owner).exists():
+        if owner != folder:
+            claims[vault.vault_id] = folder
+            settings.put(settings.SYNC_CLAIMS, json.dumps(claims))
+        return device
+    return _own_device(folder)
+
+
+def _own_device(folder: str) -> str:
+    """A new identity for the vault in *folder*, kept for it from now on."""
+    own = _json_setting(settings.SYNC_FOLDER_DEVICES)
+    own[folder] = uuid.uuid4().hex
+    settings.put(settings.SYNC_FOLDER_DEVICES, json.dumps(own))
+    return own[folder]
+
+
+def separate_if_shared(vault, vault_id: str, synced: Path) -> None:
+    """Before *vault* joins *vault_id*: when this vault's identity already writes a log of
+    that vault in *synced* (another vault on this machine syncs it there), give it an
+    identity of its own, so each keeps its own log."""
+    if _own_log(synced, vault_id, _device_id(vault)).exists():
+        _own_device(str(Path(vault.folder).resolve()))
+
+
+def _json_setting(key: str) -> dict:
+    raw = settings.get(key, "")
+    try:
+        data = json.loads(raw) if raw else {}
+    except (TypeError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _apply(vault, entry: dict, conflict: bool = False) -> bool:

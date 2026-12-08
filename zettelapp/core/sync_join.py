@@ -20,7 +20,14 @@ from pathlib import Path
 
 from zettelapp.core.models import Flashcard, Note
 from zettelapp.core.starter import STARTER_META, fingerprint
-from zettelapp.core.sync import LOG_SUFFIX, STATE_DIR, SYNC_DIR, Stamp, read_ops
+from zettelapp.core.sync import (
+    LOG_SUFFIX,
+    STATE_DIR,
+    SYNC_DIR,
+    Stamp,
+    read_ops,
+    separate_if_shared,
+)
 
 SYNC_STATES = (STATE_DIR, "sync-wifi")  # the meta prefixes of the folder and Wi-Fi rounds
 _ID_FORMAT = "%Y%m%d%H%M%S"
@@ -118,6 +125,7 @@ def join_vault(vault, vault_id: str, folder: Path, replace: bool = False) -> dic
     (see the module's note on what is kept). How many notes were removed and renumbered."""
     taken = set(_newest_states(_logs_by_vault(folder).get(vault_id, [])))
     starter = set() if replace else untouched_starter_notes(vault)
+    separate_if_shared(vault, vault_id, folder)
     removed = renumbered = 0
     with vault.transaction():
         for note in vault.all_notes(include_deleted=True):

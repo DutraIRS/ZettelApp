@@ -6,7 +6,7 @@ import pytest
 
 from zettelapp.core.starter import create_starter_notes
 from zettelapp.core.storage import Vault
-from zettelapp.core.sync import sync_folder
+from zettelapp.core.sync import own_log_name, sync_folder
 from zettelapp.core.sync_join import folder_vaults, join_vault, own_notes
 
 SAME_SECOND = "20261206120000"  # a note made on both devices in the same second
@@ -77,3 +77,20 @@ def test_replace_takes_the_desktop_s_notes_and_sends_nothing(devices):
     _round(desktop, folder, "desk0001")
     assert _titles(phone) == ["Desktop idea", "Desktop twin"]
     assert _titles(desktop) == ["Desktop idea", "Desktop twin"]
+
+
+@pytest.mark.parametrize("claimed", [True, False])  # False: the first vault synced before claims
+def test_two_vaults_on_one_machine_keep_a_log_each(devices, claimed):
+    from zettelapp import settings
+
+    desktop, phone, folder = devices
+    sync_folder(desktop, folder)  # this machine's own identity, as every vault uses
+    if not claimed:
+        settings.put(settings.SYNC_CLAIMS, "")
+    join_vault(phone, desktop.vault_id, folder)
+    assert sync_folder(phone, folder)["imported"] == 2
+    assert own_log_name(phone) != own_log_name(desktop)
+    phone.create_note("Second vault's idea", "")
+    sync_folder(phone, folder)
+    assert sync_folder(desktop, folder)["imported"] == 1
+    assert "Second vault's idea" in _titles(desktop)
