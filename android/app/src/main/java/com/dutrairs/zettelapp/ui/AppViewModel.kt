@@ -969,7 +969,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     companion object {
-        val SORTS = listOf("modified", "created", "title", "links")
+        val SORTS = listOf("modified", "created", "title", "links", "meaning", "distance")
         private const val SAVED_TAB = "tab"
         private const val SAVED_STACK = "stack"
         private const val SAVED_NOTE = "selectedNote"
