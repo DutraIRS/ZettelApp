@@ -19,6 +19,8 @@ separate files: libraries are dynamically linked, not merged into ZettelApp's co
 | PyYAML | MIT | https://github.com/yaml/pyyaml |
 | ONNX Runtime (semantic search) | MIT | https://github.com/microsoft/onnxruntime |
 | Tokenizers (semantic search) | Apache-2.0 | https://github.com/huggingface/tokenizers |
+| python-zeroconf (Wi-Fi sync discovery) | GNU LGPL v2.1 or later | https://github.com/python-zeroconf/python-zeroconf |
+| ifaddr (used by python-zeroconf) | MIT | https://github.com/pydron/ifaddr |
 | Anthropic Python SDK | MIT | https://github.com/anthropics/anthropic-sdk-python |
 | Fluent UI System Icons (icons where the Segoe icon fonts are missing; see below) | MIT | https://github.com/microsoft/fluentui-system-icons |
 | httpx2, httpcore2, h11, anyio, sniffio, idna, jiter, pydantic, pydantic-core, typing-extensions, typing-inspection, annotated-types, docstring-parser, opentelemetry-api (dependencies of the Anthropic SDK) | BSD / MIT / Apache-2.0 | see each project on https://pypi.org/ |

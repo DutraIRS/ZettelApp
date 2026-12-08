@@ -305,6 +305,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Fixed
 
+- **Release builds include zeroconf**, without which Wi-Fi sync could not find devices in the
+  installed app.
 - **Quiz on this note's neighbourhood** asks typed answers when the notes have too few
   flashcards for multiple choice, instead of finding nothing to review.
 - **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
