@@ -31,8 +31,10 @@ class TagsMixin(VaultBase):
         return [
             (r["tag"], r["n"])
             for r in self.conn.execute(
-                "SELECT t.tag, COUNT(*) AS n FROM tags t JOIN notes n ON n.id = t.note_id "
-                "WHERE n.deleted = 0 GROUP BY t.tag ORDER BY t.tag"
+                # Not a join: the Trash is small, and every tag row would look its note up.
+                "SELECT tag, COUNT(*) AS n FROM tags "
+                "WHERE note_id NOT IN (SELECT id FROM notes WHERE deleted = 1) "
+                "GROUP BY tag ORDER BY tag"
             )
         ]
 

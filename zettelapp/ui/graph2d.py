@@ -300,7 +300,8 @@ class Graph2DView(QGraphicsView):
         show_labels: bool,
     ) -> None:
         self.data = data
-        self.positions = {k: (v[0], v[1]) for k, v in positions.items() if k in set(data.ids)}
+        shown = set(data.ids)
+        self.positions = {k: (v[0], v[1]) for k, v in positions.items() if k in shown}
         self.show_groups = show_groups
         self.selected_group, self._group_drag = None, None
         self.show_labels = show_labels

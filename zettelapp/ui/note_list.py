@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 
 from PySide6.QtCore import (
@@ -242,17 +242,21 @@ def _thumbnail(path: str | None) -> QPixmap | None:
     )
 
 
-def _short_date(iso: str) -> str:
+@lru_cache(maxsize=50_000)  # the list is rebuilt after every save
+def _date_seen_on(iso: str, today: date) -> str:
     try:
         when = datetime.fromisoformat(iso).astimezone()
     except ValueError:
         return ""
-    now = datetime.now().astimezone()
-    if when.date() == now.date():
+    if when.date() == today:
         return when.strftime("%H:%M")
-    if when.year == now.year:
+    if when.year == today.year:
         return when.strftime("%d %b")
     return when.strftime("%d %b %Y")
+
+
+def _short_date(iso: str, today: date | None = None) -> str:
+    return _date_seen_on(iso, today or date.today())
 
 
 class NoteListPanel(QWidget):

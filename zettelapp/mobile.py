@@ -1184,7 +1184,7 @@ class Session:
         if source not in shown:
             raise VaultError(_("Select a note in the graph to start a diffusion from."))
         types = self.vault.link_type_map()
-        notes = {i: n for i in shown if (n := self.vault.get_note(i)) is not None}
+        notes = {n.id: n for n in self.vault.notes_by_ids(shown)}
         links = self._graph_links(notes, set(hidden_types or ()), types)
         if measure == "similarity":
             from zettelapp.core.cluster import embed_notes

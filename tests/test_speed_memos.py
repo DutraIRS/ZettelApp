@@ -14,7 +14,13 @@ from zettelapp.core.importer import import_data
 from zettelapp.core.models import Note
 from zettelapp.core.proximity import MeaningIndex
 from zettelapp.core.storage import Vault
-from zettelapp.core.textutil import Snippets, fold, snippet_around
+from zettelapp.core.textutil import (
+    WIKILINK_RE,
+    Snippets,
+    find_wikilinks,
+    fold,
+    snippet_around,
+)
 
 
 def _long_way(text: str) -> str:
@@ -224,3 +230,21 @@ def test_emptying_the_trash_writes_to_the_disk_once(vault) -> None:
     seen = _statements(vault, vault.empty_trash)
     assert seen.count("COMMIT") == 1
     assert vault.count_notes(deleted=True) == 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "[[",
+        "a [[b]] c [[d|e]]",
+        "supports::[[y]]\n[[z#h|w]]\nno link here\n[[ two words ]]",
+        "[[a\nb]] then [[c]]",
+        "supports::\n[[a]]",
+        "t::  [[a]]\r\n[[b]]\r\n",
+        "[[[a]]] ]] [[e]] [[",
+    ],
+)
+def test_links_are_found_line_by_line_as_in_the_whole_text(text) -> None:
+    whole = [(m.group("target").strip(), m.start(), m.end()) for m in WIKILINK_RE.finditer(text)]
+    assert [(w.target, w.start, w.end) for w in find_wikilinks(text)] == whole

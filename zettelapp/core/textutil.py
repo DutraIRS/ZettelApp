@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from bisect import bisect_right
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from itertools import accumulate
 
@@ -226,9 +226,19 @@ def slugify_type(name: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", fold(name).replace("-", "_")).strip("_")
 
 
+def _wikilink_matches(text: str) -> Iterator[re.Match]:
+    """WIKILINK_RE.finditer(text), tried only on the lines with a [[ (no link crosses a line).
+    Tried at every letter of a long note, the optional link type cost far more than the links."""
+    end = 0
+    while (at := text.find("[[", end)) >= 0:
+        end = text.find("\n", at)
+        end = len(text) if end < 0 else end
+        yield from WIKILINK_RE.finditer(text, text.rfind("\n", 0, at) + 1, end)
+
+
 def find_wikilinks(text: str) -> list[WikiLink]:
     links = []
-    for m in WIKILINK_RE.finditer(text or ""):
+    for m in _wikilink_matches(text or ""):
         link_type = slugify_type(m.group("type")) if m.group("type") else None
         links.append(
             WikiLink(m.group("target").strip(), m.group("alias"), link_type, m.start(), m.end())
