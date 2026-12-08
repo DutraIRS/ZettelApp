@@ -34,8 +34,8 @@ MARGIN = 16
 
 
 def download_url(version: str | None = None) -> str:
-    """Where to get *version* (the latest when None) for this copy: an installer, a package,
-    the software centre or the release page, as the platform knows (Platform.download_url)."""
+    """Where to get *version* (the latest when None) for this copy: a store, a package or the
+    website, as the platform knows (Platform.download_url)."""
     return platforms.current().download_url(version)
 
 

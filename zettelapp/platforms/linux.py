@@ -33,7 +33,15 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from zettelapp import APP_NAME, DESKTOP_ID, RELEASES_URL, REPO_URL, URL_SCHEME, platforms
+from zettelapp import (
+    APP_NAME,
+    DESKTOP_ID,
+    HOMEPAGE_URL,
+    REPO_URL,
+    SNAP_STORE_URL,
+    URL_SCHEME,
+    platforms,
+)
 from zettelapp.platforms import MATH_FONTS, AlarmNotifier, Fonts, Platform, SecretStore
 
 DEB_INSTALL_DIR = Path("/usr/lib/ZettelApp")  # where the .deb puts the app (build-linux.sh)
@@ -199,13 +207,15 @@ class Linux(Platform):
     # --- updates --------------------------------------------------------------------------
 
     def download_url(self, version: str | None) -> str:
-        """*version*'s release .deb for the .deb install, its .tar.gz for the portable folder,
-        the software centre for Flatpak and Snap (they update from their store), and the release
-        page for a copy run from source."""
-        if os.environ.get("FLATPAK_ID") or os.environ.get("SNAP"):
+        """The Snap Store for the Snap and the software centre for Flatpak; *version*'s .deb
+        for the .deb install and its .tar.gz for the portable folder, as no store carries
+        those; else the website, which lists every package."""
+        if os.environ.get("SNAP"):
+            return SNAP_STORE_URL
+        if os.environ.get("FLATPAK_ID"):
             return f"appstream://{DESKTOP_ID}"
         if not getattr(sys, "frozen", False) or not version:
-            return RELEASES_URL
+            return HOMEPAGE_URL
         release = f"{REPO_URL}/releases/download/v{version}/"
         if Path(sys.executable).resolve().parent == DEB_INSTALL_DIR:
             return release + "ZettelApp-Linux-amd64.deb"

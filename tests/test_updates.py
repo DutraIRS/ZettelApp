@@ -76,20 +76,21 @@ def test_only_a_newer_version_is_an_update(monkeypatch):
     assert updates.available_update() is None
 
 
-def test_the_notice_offers_the_installer_only_to_installed_copies(tmp_path, monkeypatch):
-    from zettelapp import DOWNLOAD_URL, RELEASES_URL, platforms
+def test_every_windows_copy_is_sent_to_the_microsoft_store(tmp_path, monkeypatch):
+    from zettelapp import MS_STORE_URL, platforms
     from zettelapp.platforms.windows import Windows
     from zettelapp.ui import update_notice
 
     monkeypatch.setattr(platforms, "_current", Windows())
     monkeypatch.setattr(sys, "executable", str(tmp_path / "ZettelApp.exe"))
-    assert update_notice.download_url() == RELEASES_URL
+    assert update_notice.download_url("1.4.0") == MS_STORE_URL  # the portable folder
     (tmp_path / "unins000.exe").touch()
-    assert update_notice.download_url() == DOWNLOAD_URL
+    assert update_notice.download_url("1.4.0") == MS_STORE_URL  # installed by Setup.exe
+    assert update_notice.download_url() == MS_STORE_URL  # Help > Check for Updates
 
 
 def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
-    from zettelapp import RELEASES_URL, platforms
+    from zettelapp import HOMEPAGE_URL, SNAP_STORE_URL, platforms
     from zettelapp.platforms import linux
     from zettelapp.ui import update_notice
 
@@ -97,7 +98,7 @@ def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
     release = "https://github.com/DutraIRS/ZettelApp/releases/download/v1.4.0/"
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.delenv("SNAP", raising=False)
-    assert update_notice.download_url("1.4.0") == RELEASES_URL  # run from source
+    assert update_notice.download_url("1.4.0") == HOMEPAGE_URL  # run from source
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(linux, "DEB_INSTALL_DIR", tmp_path / "usr" / "lib" / "ZettelApp")
     monkeypatch.setattr(
@@ -105,7 +106,11 @@ def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
     )
     assert update_notice.download_url("1.4.0") == release + "ZettelApp-Linux-amd64.deb"
     assert update_notice.download_url("1.4.0-rc1").endswith("/v1.4.0-rc1/ZettelApp-Linux-amd64.deb")
+    assert update_notice.download_url() == HOMEPAGE_URL  # no file to fetch unasked
     monkeypatch.setattr(sys, "executable", str(tmp_path / "My apps" / "zettelapp"))
     assert update_notice.download_url("1.4.0") == release + "ZettelApp-Linux-x86_64.tar.gz"
     monkeypatch.setenv("FLATPAK_ID", "io.github.dutrairs.zettelapp")  # the store updates it
     assert update_notice.download_url("1.4.0") == "appstream://io.github.dutrairs.zettelapp"
+    monkeypatch.delenv("FLATPAK_ID")
+    monkeypatch.setenv("SNAP", "/snap/zettelapp/1")
+    assert update_notice.download_url("1.4.0") == SNAP_STORE_URL

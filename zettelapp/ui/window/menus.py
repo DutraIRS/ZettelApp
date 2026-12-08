@@ -11,7 +11,6 @@ from zettelapp import (
     DOCS_URL,
     HOMEPAGE_URL,
     ISSUES_URL,
-    RELEASES_URL,
     SPONSOR_URL,
     platforms,
     settings,
@@ -19,6 +18,7 @@ from zettelapp import (
 from zettelapp.i18n import N_, _
 from zettelapp.ui import icons, title_bar
 from zettelapp.ui.dialogs import AboutDialog, ShortcutsDialog
+from zettelapp.ui.update_notice import download_url
 from zettelapp.ui.widgets import run_dialog
 from zettelapp.ui.wifi_sync import WifiSyncDialog
 from zettelapp.ui.window import NAV
@@ -264,7 +264,7 @@ class MenusMixin:
         self._action(
             h,
             "Check for &Updates",
-            lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL)),
+            lambda: QDesktopServices.openUrl(QUrl(download_url())),
             None,
             "sync",
         )

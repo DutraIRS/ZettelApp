@@ -109,7 +109,8 @@ Cerca de quatro segundos depois de iniciar, o ZettelApp faz uma requisição HTT
 `https://dutrairs.github.io/ZettelApp/version.json` para saber a versão mais recente. Ele não envia mais nada
 (apenas um user-agent `ZettelApp/<version>`), e se a requisição falhar você não verá nada. Quando existe uma versão
 mais nova, um pequeno aviso aparece no canto inferior direito, no máximo uma vez por versão. Ele nunca
-rouba o foco. **Baixar** abre a página de versões no navegador, **✕** fecha o aviso e
+rouba o foco. **Baixar** leva à Microsoft Store (no Linux, à Snap Store, à sua central de programas ou ao
+arquivo do seu pacote), **✕** fecha o aviso e
 **Não verificar atualizações** desativa a verificação. Você pode reativá-la em
 *Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*. O ZettelApp nunca instala
 nada por conta própria.
