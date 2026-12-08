@@ -28,6 +28,11 @@ pip install -r requirements-dev.txt
 python -m zettelapp
 ```
 
+Run from a checkout, ZettelApp keeps its settings, logs, backups, caches and default vault in the
+checkout's `.dev-profile/` folder (ignored by git), whatever the shell sets, so `python -m zettelapp`,
+the tests and the tools never open, migrate or rewrite the vault and settings of a ZettelApp
+installed on the same computer. To try a copy of a real vault, copy its folder and open the copy.
+
 ## Tests
 
 ```powershell
@@ -87,7 +92,7 @@ Product identity*): `DutraIRS.ZettelApp`, publisher `CN=53099347-7B2E-461F-AD4A-
 script's defaults (Store ID 9PB0HCDXF63D). The release workflow keeps each version's `.msix` as a
 workflow artifact (`microsoft-store-package`) to upload to Partner Center.
 
-Inside the package, the app detects it (`winintegration.is_packaged()`): it doesn't check for updates
+Inside the package, the app detects it (`platforms.current().packaged()`): it doesn't check for updates
 (the Store updates it), Options doesn't offer to register `zettelapp://` links (the manifest does), and
 the Claude Desktop setup points at the `zettelapp-mcp.exe` alias, since files inside `WindowsApps`
 can't be started by their path.
@@ -124,6 +129,53 @@ flatpak-builder --force-clean --install-deps-from=flathub --install --user \
 snapcraft  # in packaging/snap/, or pass -d snapcraft.yaml; snap install --dangerous zettelapp_*.snap
 ```
 
+## Build the Android app
+
+The Android app runs the same Qt-free core through **Chaquopy**, which embeds Python inside a normal
+Android app: native Kotlin/Compose screens drive storage, models, search, Markdown rendering, sync,
+import and export, and security through the small [`zettelapp.mobile`](../zettelapp/mobile.py)
+facade. The desktop UI (PySide6) isn't shipped on Android. Both apps read the same translation
+catalogs. What the app does is in [ZettelApp on Android](android.md).
+
+### Building
+
+The Gradle project lives in `android/`:
+
+- Open the `android/` folder in Android Studio and let it sync, or run `./gradlew assembleDebug`
+  from `android/` with a JDK 17 and the Android SDK (API 36) installed.
+- The build bundles the repository's Python package (`zettelapp/…`) into the APK through
+  Chaquopy, without the desktop interface, and pip-installs the core's dependencies that exist for
+  Android: numpy (Chaquopy's own build), `markdown-it-py`, `PyYAML` and `genanki`. PySide6,
+  rapidfuzz (the core falls back to its own string distances), onnxruntime and tokenizers are
+  desktop-only.
+- Chaquopy needs a build Python of the app's version (3.13). If the default Python is another
+  version, name the right one in `android/local.properties` (`zettelapp.buildPython=…`).
+- `./gradlew testDebugUnitTest` runs the Kotlin unit tests (`android/app/src/test/`) on the JVM.
+- `adb install android/app/build/outputs/apk/debug/app-debug.apk` puts it on a device or
+  emulator; `adb shell am start -a android.intent.action.VIEW -d "zettelapp://note/<id>"` tests
+  a deep link.
+
+### Where the code lives
+
+| Piece | Location |
+|---|---|
+| Activity, deep links, start-up | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
+| App state and the calls to the core | `android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt` |
+| Screens | `android/app/src/main/java/com/dutrairs/zettelapp/ui/` (`notes/`, `graph/`, `insights/`, `review/`, `ask/`, `settings/`) |
+| Qt-free core facade the screens call | `zettelapp/mobile.py` |
+| Editor colouring, list continuation, indentation | `ui/notes/MarkdownSyntax.kt` |
+| Mind maps: editing, layout, drawing and export | `ui/notes/MindTree.kt`, `MindMapScreen.kt`, `MindMapDrawing.kt` |
+| Alarms and their notifications | `android/app/src/main/java/com/dutrairs/zettelapp/core/Alarms.kt` |
+| The adventure | `zettelapp/core/quest.py` (story and probes, shared with the desktop), `ui/Quest.kt` |
+| Sync through a folder and over Wi-Fi | `core/SyncFolder.kt`, `core/WifiDiscovery.kt`, `ui/WifiSync.kt` |
+| Translations for the Kotlin screens | `core/Tr.kt`, reading `zettelapp/resources/locales/` |
+| Formulas as MathML | `zettelapp/core/mathml.py` (`tests/test_mathml.py`) |
+| Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
+| Android path handling | `zettelapp/platforms/android.py` |
+| Secrets fallback | `zettelapp/core/secrets.py` (the Android platform has no store) |
+| Facade tests | `tests/test_mobile.py`, `tests/test_android_integration.py` |
+| Kotlin unit tests | `android/app/src/test/` |
+
 ## Release
 
 1. Update `__version__` in `zettelapp/__init__.py` and `CHANGELOG.md`, run `python tools/build_site.py`
@@ -150,8 +202,8 @@ and a build of the packaged app with its self-test.
 `packaging/build.ps1` finds Inno Setup on `PATH`, installed for the current user
 (`%LOCALAPPDATA%\Programs\Inno Setup 6`) or for everyone.
 
-The vault database has a **schema version** (currently 5: migrations add tag provenance, link styles, alarms
-and the tag ontology). Older vaults are upgraded automatically when opened.
+The vault database has a **schema version** (currently 8: migrations add tag provenance, link styles, alarms,
+the tag ontology, start arrows, duplicate links and the change journal; `core/vault/schema.py` lists them). Older vaults are upgraded automatically when opened.
 
 The website (`website/`) is deployed to GitHub Pages by `.github/workflows/pages.yml` whenever `docs/` or
 `website/` change on `main`.
@@ -161,7 +213,12 @@ The website (`website/`) is deployed to GitHub Pages by `.github/workflows/pages
 ```text
 zettelapp/
   core/            Qt-free logic (tested without a GUI)
-    storage.py     the vault: SQLite schema, notes, typed links, tags, assets, cards, backups
+    storage.py     the vault (Vault): opening, transactions, change notifications; what callers import
+    vault/         Vault's parts, one module per concern: schema.py (schema, migrations), notes.py
+                   (notes, trash), tags.py (tags, tag ontology), links.py (links, link types),
+                   search.py, alarms.py, review.py (cards, review state, suggestion feedback),
+                   journal.py (change journal, proposals, undo, conflicts), files.py (images,
+                   backups); base.py: what they share
     similarity.py  Levenshtein, Jaro-Winkler, Jaccard, TF-IDF and LSA
     suggest.py     Naive Bayes link suggester
     search.py      hybrid search for the note list; adaptive.py: learning from feedback
@@ -175,16 +232,23 @@ zettelapp/
     quiz.py        SM-2 scheduling and quiz generation
     zotero.py      Zotero local API client
     llm.py         AI providers (registry + adapters) and retrieval
-    secrets.py     keyrings: Windows Credential Manager, the Linux Secret Service (libsecret)
+    secrets.py     API keys in the system's keyring (see platforms/), else in memory
     security.py    validation of URLs, file names, images, archives
   ui/              PySide6 widgets: main window, editor, graph views, pages, dialogs, theme
+    window/        parts of the main window: menus, alarms, export and import, semantic
+                   search, updates, the MCP switch
+    options/       Tools ▸ Options, one module per page
   resources/       icon, adventure illustrations, translation catalogues (locales/)
   i18n.py          interface languages: _(), n_(), plural rules, loading catalogues
+  platforms/       what differs between systems, behind one interface (where files go,
+                   showing one in the file manager, zettelapp:// links, alarm
+                   notifications, the keyring, the desktop's fonts, accent colour and dark
+                   style, the taskbar identity, window frames, where updates come from):
+                   windows.py (and windows_credentials.py), linux.py (and linux_secrets.py),
+                   android.py
   mcp_server.py    MCP server; mcp_main.py: its entry point (zettelapp-mcp.exe)
   app.py           startup, single instance, logging
   settings.py      preferences (QSettings)
-  winintegration.py  taskbar identity, dark title bars, zettelapp:// protocol (dispatches to
-                     linuxintegration.py on Linux: user-local desktop entry, file manager reveal)
 tests/             pytest suite
 tools/             icon, screenshots, demo vault, website builder, translation tools
 packaging/         PyInstaller specs, version info, Inno Setup script, Windows and Linux build scripts,

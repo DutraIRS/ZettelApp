@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from PySide6.QtCore import QDateTime, QLocale, QSize, Qt, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QPixmap
+from PySide6.QtGui import QDesktopServices, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -47,7 +47,7 @@ from zettelapp.ui import icons, theme
 from zettelapp.ui.graph2d import Graph2DView
 from zettelapp.ui.graph_common import GraphData
 from zettelapp.ui.link_style import LIST_ICON, type_icon
-from zettelapp.ui.widgets import ScopePicker, SearchBox, label
+from zettelapp.ui.widgets import ScopePicker, SearchBox, decorative, label
 
 
 def _buttons(dialog: QDialog, ok_text: str | None = None) -> QDialogButtonBox:
@@ -86,8 +86,12 @@ def _relation_types() -> dict[str, LinkType]:
     }
 
 
-class TagOntologyDialog(QDialog):
-    """Create, remove, and navigate explicit relationships between tags."""
+class TagOntologyPanel(QWidget):
+    """Create, remove, and navigate explicit relationships between tags.
+
+    It lives in Options ▸ Tag ontology; the Tools menu and the tag menu open it in
+    TagOntologyDialog, which is this panel in a window.
+    """
 
     tagSelected = Signal(str)
     changed = Signal()
@@ -95,8 +99,6 @@ class TagOntologyDialog(QDialog):
     def __init__(self, vault: Vault, parent=None):
         super().__init__(parent)
         self.vault = vault
-        self.setWindowTitle(_("Tag ontology"))
-        self.resize(760, 640)
         layout = QVBoxLayout(self)
         layout.addWidget(
             label(
@@ -146,18 +148,20 @@ class TagOntologyDialog(QDialog):
             )
         )
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.relationships, _("List"))
+        # The graph first: it shows the whole ontology at a glance; the list is for editing.
         self.tabs.addTab(graph_page, _("Graph"))
+        self.tabs.addTab(self.relationships, _("List"))
         layout.addWidget(self.tabs, 1)
         actions = QHBoxLayout()
         remove = QPushButton(_("Remove selected"))
         remove.clicked.connect(self._remove)
         actions.addWidget(remove)
+        # It removes what is selected in the list, so it shows with the list only.
+        remove.setVisible(False)
+        self.tabs.currentChanged.connect(
+            lambda index: remove.setVisible(self.tabs.widget(index) is self.relationships)
+        )
         actions.addStretch(1)
-        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        close.rejected.connect(self.reject)
-        close.accepted.connect(self.accept)
-        actions.addWidget(close)
         layout.addLayout(actions)
         self._refresh()
 
@@ -214,7 +218,6 @@ class TagOntologyDialog(QDialog):
 
     def _show_tag(self, tag: str) -> None:
         self.tagSelected.emit(tag)
-        self.accept()
 
     def _refresh_graph(self, relationships: list) -> None:
         """Tags as nodes, relationships as typed links; tags on notes get the first group
@@ -239,6 +242,33 @@ class TagOntologyDialog(QDialog):
         size = min(1000.0, 90.0 * math.sqrt(len(ids)))
         positions = force_layout(ids, [(link.src, link.dst) for link in links], size=size)
         self.graph.set_graph(data, positions, show_groups=False, show_labels=True)
+
+
+class TagOntologyDialog(QDialog):
+    """The ontology panel in its own window, for the Tools and tag menus."""
+
+    def __init__(self, vault: Vault, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(_("Tag ontology"))
+        self.resize(760, 640)
+        layout = QVBoxLayout(self)
+        self.panel = TagOntologyPanel(vault, self)
+        layout.addWidget(self.panel)
+        # the panel is the whole dialog: the callers and tests speak through it
+        self.source = self.panel.source
+        self.target = self.panel.target
+        self.relation = self.panel.relation
+        self.relationships = self.panel.relationships
+        self.graph = self.panel.graph
+        self.changed = self.panel.changed
+        self.tagSelected = self.panel.tagSelected
+        self._add = self.panel._add
+        self._remove = self.panel._remove
+        self.panel.tagSelected.connect(self.accept)  # a double-clicked tag closes it
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        close.accepted.connect(self.accept)
+        layout.addWidget(close)
 
 
 class LinkPickerDialog(QDialog):
@@ -381,8 +411,8 @@ class ExportDialog(QDialog):
         layout.addWidget(label(_("Format"), "section"))
         self.group = QButtonGroup(self)
         for i, fmt in enumerate(FORMATS):
-            radio = QRadioButton(f"{fmt.label} ({fmt.extension})")
-            radio.setToolTip(fmt.description)
+            radio = QRadioButton(f"{_(fmt.label)} ({fmt.extension})")
+            radio.setToolTip(_(fmt.description))
             radio.setProperty("fmt", fmt.key)
             self.group.addButton(radio, i)
             layout.addWidget(radio)
@@ -411,7 +441,7 @@ class ExportDialog(QDialog):
                 len=len(ids), links=links, cards=cards
             )
         )
-        self.description.setText(FORMATS_BY_KEY[self.fmt()].description)
+        self.description.setText(_(FORMATS_BY_KEY[self.fmt()].description))
 
     def destination(self) -> Path | None:
         fmt = FORMATS_BY_KEY[self.fmt()]
@@ -432,7 +462,7 @@ class AboutDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
         head = QHBoxLayout()
-        logo = QLabel()
+        logo = decorative(QLabel())
         logo_path = resource_path("icon-256.png")
         if logo_path.exists():
             from PySide6.QtGui import QPixmap
@@ -452,7 +482,16 @@ class AboutDialog(QDialog):
         layout.addLayout(head)
         text = QLabel(
             _(
-                'A Zettelkasten for Windows and Linux: atomic notes, typed links, mind maps, flashcards and a knowledge graph, with link suggestions that learn from you.<br><br><a href="{HOMEPAGE_URL}">Website</a> · <a href="{DOCS_URL}">Documentation</a> · <a href="{REPO_URL}">Source code</a><br><br>ZettelApp is free. If it helps you, please consider a donation.<br><br>Released into the public domain (The Unlicense). Built with Qt for Python (LGPLv3), NumPy, RapidFuzz, genanki, markdown-it-py, PyYAML and the Anthropic SDK; see THIRD_PARTY_NOTICES.md for licences.<br><br><span>Python {python_version} · {system} {release}</span>'
+                "A Zettelkasten for Windows and Linux: atomic notes, typed links, mind "
+                "maps, flashcards and a knowledge graph, with link suggestions that "
+                'learn from you.<br><br><a href="{HOMEPAGE_URL}">Website</a> · <a '
+                'href="{DOCS_URL}">Documentation</a> · <a href="{REPO_URL}">Source '
+                "code</a><br><br>ZettelApp is free. If it helps you, please consider a "
+                "donation.<br><br>Released into the public domain (The Unlicense). Built "
+                "with Qt for Python (LGPLv3), NumPy, RapidFuzz, genanki, markdown-it-py, "
+                "PyYAML and the Anthropic SDK; see THIRD_PARTY_NOTICES.md for "
+                "licences.<br><br><span>Python {python_version} · {system} "
+                "{release}</span>"
             ).format(
                 HOMEPAGE_URL=HOMEPAGE_URL,
                 DOCS_URL=DOCS_URL,
@@ -493,7 +532,7 @@ SHORTCUTS = [
             (N_("Move selected notes to Trash (in the note list)"), N_("Del")),
             (N_("Select several notes"), N_("Ctrl+click, Shift+click, Shift+arrows")),
             (N_("Bold / italic"), "Ctrl+B / Ctrl+I"),
-            (N_("Type in several places at once"), "Alt+Shift+click"),
+            (N_("Type in several places at once"), N_("Alt+Shift+click")),
         ],
     ),
     (
@@ -504,9 +543,14 @@ SHORTCUTS = [
             (N_("Insights"), "Ctrl+3"),
             (N_("Review"), "Ctrl+4"),
             (N_("Ask your notes"), "Ctrl+5"),
+            (N_("Activity"), "Ctrl+6"),
             (N_("Full screen"), "F11"),
             (N_("Hide or show the note list"), "Ctrl+Shift+L"),
             (N_("Hide or show the links panel"), "Ctrl+Shift+K"),
+            (
+                N_("Move between the page buttons, the note list, the note and the links panel"),
+                "F6 / Shift+F6",
+            ),
         ],
     ),
     (
@@ -522,11 +566,13 @@ SHORTCUTS = [
     (
         N_("Mind map"),
         [
-            (N_("Add child"), N_("Tab")),
+            (N_("Add child"), N_("Tab or Insert")),
             (N_("Add sibling"), N_("Enter")),
             (N_("Rename"), "F2"),
-            ("Delete", N_("Del")),
+            (N_("Delete"), N_("Del")),
             (N_("Move selection"), N_("Arrow keys")),
+            (N_("Leave the map for the note's next tab"), "Ctrl+Tab"),
+            (N_("Menu of the selected idea"), N_("Menu key")),
         ],
     ),
     (
@@ -534,6 +580,21 @@ SHORTCUTS = [
         [(N_("Show answer"), N_("Space")), (N_("Again / Hard / Good / Easy"), "1 / 2 / 3 / 4")],
     ),
 ]
+
+
+def shortcut_text(keys: str) -> str:
+    """A shortcut in the interface's language: a key name the catalogue translates as its
+    translator wrote it ("Entf"), and a key combination as Qt names it for the menus
+    (Strg+Umschalt+I in German), so the two match."""
+    shown = []
+    for part in keys.split(" / "):
+        translated = _(part)
+        sequence = QKeySequence.fromString(part, QKeySequence.SequenceFormat.PortableText)
+        known = [sequence[i].key() != Qt.Key.Key_unknown for i in range(sequence.count())]
+        if translated == part and known and all(known):
+            translated = sequence.toString(QKeySequence.SequenceFormat.NativeText)
+        shown.append(translated)
+    return " / ".join(shown)
 
 
 class ShortcutsDialog(QDialog):
@@ -544,6 +605,7 @@ class ShortcutsDialog(QDialog):
         layout = QVBoxLayout(self)
         table = QTableWidget(0, 2)
         table.setHorizontalHeaderLabels([_("Action"), _("Shortcut")])
+        table.setAccessibleName(_("Keyboard shortcuts"))
         table.verticalHeader().setVisible(False)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
@@ -560,7 +622,7 @@ class ShortcutsDialog(QDialog):
                 r = table.rowCount()
                 table.insertRow(r)
                 table.setItem(r, 0, QTableWidgetItem("    " + _(action)))
-                table.setItem(r, 1, QTableWidgetItem(_(keys)))
+                table.setItem(r, 1, QTableWidgetItem(shortcut_text(keys)))
         table.resizeColumnToContents(0)
         layout.addWidget(table)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
@@ -578,8 +640,10 @@ class TextPromptDialog(QDialog):
         self.setWindowTitle(_(title))
         self.setMinimumWidth(420)
         layout = QVBoxLayout(self)
-        layout.addWidget(label(prompt, "secondary", wrap=True))
+        question = label(prompt, "secondary", wrap=True)
+        layout.addWidget(question)
         self.edit = QLineEdit(text)
+        question.setBuddy(self.edit)  # a screen reader names the field after it
         layout.addWidget(self.edit)
         layout.addWidget(_buttons(self, ok_text))
 
@@ -674,7 +738,9 @@ class AlarmDialog(QDialog):
         layout.addWidget(
             label(
                 _(
-                    "ZettelApp shows a notification for this note at the time you choose. It has to be running (it can sit in the background) for the notification to appear."
+                    "ZettelApp shows a notification for this note at the time you "
+                    "choose. It has to be running (it can sit in the background) for the "
+                    "notification to appear."
                 ),
                 "secondary",
                 wrap=True,

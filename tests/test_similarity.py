@@ -66,7 +66,7 @@ def test_fallbacks_agree_with_rapidfuzz(monkeypatch):
     monkeypatch.setattr(similarity, "_RFLevenshtein", None)
     monkeypatch.setattr(similarity, "_RFJaroWinkler", None)
     slow = [(levenshtein_distance(a, b), jaro_winkler_similarity(a, b)) for a, b in pairs]
-    for (d1, j1), (d2, j2) in zip(fast, slow):
+    for (d1, j1), (d2, j2) in zip(fast, slow, strict=True):
         assert d1 == d2
         assert j1 == pytest.approx(j2, abs=1e-9)
 
@@ -87,3 +87,15 @@ def test_semantic_index_ranks_related_documents():
     assert lsa is not None
     assert lsa[index.position["b"]] > lsa[index.position["e"]]
     assert 0.0 <= index.pair_cosine(0, 1) <= 1.0
+
+
+def test_indel_ratio_fallback_agrees_with_rapidfuzz(monkeypatch):
+    from rapidfuzz import fuzz
+
+    rng = random.Random(7)
+    words = ["quantum", "quantom", "mechanics", "étranger", "etranger", "math", "path", ""]
+    words += ["".join(rng.choice("abcde") for _ in range(rng.randint(1, 12))) for _ in range(60)]
+    monkeypatch.setattr(similarity, "_RFIndel", None)
+    for a in words:
+        for b in words[:20]:
+            assert similarity.indel_ratio(a, b) == pytest.approx(fuzz.ratio(a, b))

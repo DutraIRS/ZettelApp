@@ -151,8 +151,8 @@ on in its *Settings ▸ Advanced*:
 
 ## 13. Ask your notes (optional)
 
-1. In *Tools ▸ Options ▸ AI assistant*, choose a provider (Anthropic, OpenAI or Z.ai), paste your API key
-   and click **Test connection**.
+1. In *Tools ▸ Options ▸ AI assistant*, choose a provider (Anthropic, OpenAI or Z.ai) and paste your API
+   key, or choose **Ollama (local)** for a model on your computer. Click **Test connection**.
 2. Open **Ask** (**Ctrl+5**) and ask: *How do spacing and retrieval work together?*
 
 **You should see** an answer that cites your notes as links, and the exact list of **sources sent**. Only

@@ -64,6 +64,14 @@
     <keyword>markdown</keyword>
   </keywords>
   <releases>
+    <release version="1.6.0" date="2026-12-08">
+      <description>
+        <p>Sync between devices through a synced folder or over Wi-Fi, a history of every change
+          with AI agents' edits held for approval, an Activity page, local models with Ollama, a
+          high-contrast theme, screen-reader, keyboard and interface-size improvements, and all ten
+          translations reviewed. ZettelApp is now considered complete: only bug fixes are planned.</p>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-11-25">
       <description>
         <p>Diffusion in the graph, network measures in Insights, arrow tips at both ends of a link,

@@ -2,13 +2,40 @@
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QFontMetrics, QPainter, QPalette, QPen
+from PySide6.QtCore import (
+    QAbstractListModel,
+    QEvent,
+    QModelIndex,
+    QObject,
+    QPoint,
+    QPointF,
+    QRect,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
+    Signal,
+)
+from PySide6.QtGui import (
+    QAccessible,
+    QAccessibleActionInterface,
+    QAccessibleAnnouncementEvent,
+    QAccessibleInterface,
+    QAction,
+    QFontMetrics,
+    QIcon,
+    QPainter,
+    QPalette,
+    QPen,
+)
 from PySide6.QtWidgets import (
     QAbstractButton,
+    QAccessibleWidget,
+    QBoxLayout,
     QComboBox,
     QCompleter,
     QDialog,
@@ -17,8 +44,11 @@ from PySide6.QtWidgets import (
     QLabel,
     QLayout,
     QLineEdit,
+    QListWidgetItem,
     QPushButton,
     QSpinBox,
+    QSplitter,
+    QStatusBar,
     QStyle,
     QStyleOptionComboBox,
     QStylePainter,
@@ -28,7 +58,8 @@ from PySide6.QtWidgets import (
     QWidgetItem,
 )
 
-from zettelapp.core.textutil import normalize_tag
+from zettelapp import platforms
+from zettelapp.core.textutil import fold, normalize_tag
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 
@@ -91,6 +122,35 @@ def remember_folder(path: str) -> None:
         from zettelapp import settings
 
         settings.store().setValue(_LAST_FOLDER_KEY, str(Path(path).parent))
+
+
+def place_dialog(dialog: QDialog, key: str, size: QSize) -> None:
+    """Put *dialog* where the user last left it, kept on a screen by Qt; the first time,
+    centred on its window at *size*, but never larger than that window's screen.
+
+    Call it once the dialog is built; save_dialog_place() keeps the place when it closes."""
+    from zettelapp import settings
+
+    saved = settings.store().value(key)
+    if saved and dialog.restoreGeometry(saved):
+        return
+    parent = dialog.parentWidget()
+    window = parent.window() if parent is not None else None
+    screen = (window.screen() if window is not None else dialog.screen()).availableGeometry()
+    width = min(size.width(), screen.width() - 40)
+    height = min(size.height(), screen.height() - 40)
+    centre = window.frameGeometry().center() if window is not None else screen.center()
+    rect = QRect(0, 0, width, height)
+    rect.moveCenter(centre)
+    rect.moveLeft(max(screen.left() + 20, min(rect.left(), screen.right() - 20 - width)))
+    rect.moveTop(max(screen.top() + 20, min(rect.top(), screen.bottom() - 20 - height)))
+    dialog.setGeometry(rect)
+
+
+def save_dialog_place(dialog: QDialog, key: str) -> None:
+    from zettelapp import settings
+
+    settings.put(key, dialog.saveGeometry())
 
 
 def run_dialog(dialog: QDialog) -> int:
@@ -227,6 +287,91 @@ class FlowLayout(QLayout):
         return y + line - rect.y()
 
 
+class ReflowRow(QWidget):
+    """Widgets side by side while they fit, one under another when they don't, so a page
+    still works in half a screen. Its minimum width is the widest child's, not their sum."""
+
+    def __init__(self, spacing: int = 12, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._box = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self._box.setContentsMargins(0, 0, 0, 0)
+        self._box.setSpacing(spacing)
+
+    def addWidget(self, widget: QWidget, stretch: int = 0) -> None:  # noqa: N802 - as Qt's
+        self._box.addWidget(widget, stretch)
+
+    def _children(self) -> list[QWidget]:
+        items = (self._box.itemAt(i).widget() for i in range(self._box.count()))
+        return [w for w in items if w is not None and not w.isHidden()]
+
+    def _side_by_side(self) -> int:
+        kids = self._children()
+        widths = sum(w.minimumSizeHint().expandedTo(w.minimumSize()).width() for w in kids)
+        return widths + self._box.spacing() * max(0, len(kids) - 1)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        kids = self._children()
+        width = max(
+            (w.minimumSizeHint().expandedTo(w.minimumSize()).width() for w in kids), default=0
+        )
+        return QSize(width, self._box.minimumSize().height())
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        fits = event.size().width() >= self._side_by_side()
+        direction = QBoxLayout.Direction.LeftToRight if fits else QBoxLayout.Direction.TopToBottom
+        if self._box.direction() != direction:
+            self._box.setDirection(direction)
+            self.updateGeometry()
+        super().resizeEvent(event)
+
+
+class FoldedTags(QAbstractListModel):
+    """The tag list behind TagCompleter: the display text is the tag itself, while the
+    completion role carries it folded, so matching needs no accents."""
+
+    FoldedRole = Qt.ItemDataRole.UserRole + 1
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._tags: list[str] = []
+
+    def set_tags(self, tags: list[str]) -> None:
+        self.beginResetModel()
+        self._tags = list(tags)
+        self.endResetModel()
+
+    def rowCount(self, parent: QModelIndex | None = None) -> int:  # noqa: N802 - Qt API
+        return 0 if parent is not None and parent.isValid() else len(self._tags)
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):  # noqa: N802 - Qt API
+        if not index.isValid():
+            return None
+        tag = self._tags[index.row()]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return tag
+        if role == self.FoldedRole:
+            return fold(tag)
+        return None
+
+
+class TagCompleter(QCompleter):
+    """Completes tags ignoring accents: what was typed and the candidates are compared
+    folded, so “acao” finds “Ação” and “ação” finds it too."""
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setModel(FoldedTags(self))
+        self.setCompletionRole(FoldedTags.FoldedRole)  # after setModel, which resets the role
+        self.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.setFilterMode(Qt.MatchFlag.MatchContains)
+
+    def set_tags(self, tags: list[str]) -> None:
+        self.model().set_tags(tags)
+
+    def splitPath(self, path: str) -> list[str]:  # noqa: N802 - Qt API
+        return [fold(path)]
+
+
 class TagEditor(QWidget):
     """Tag chips plus an inline field with completion. Emits the new tag list.
 
@@ -249,19 +394,18 @@ class TagEditor(QWidget):
             "QLineEdit { border: none; background: transparent; padding: 2px 4px; }"
         )
         self.input.returnPressed.connect(self._commit)
-        self.completer = QCompleter([])
-        self.completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        self.completer = TagCompleter(self)
         self.input.setCompleter(self.completer)
         self.completer.activated.connect(lambda _unused: QTimer.singleShot(0, self._commit))
         self.flow.addWidget(self.input)
 
     def set_known_tags(self, tags: list[str]) -> None:
-        self.completer.model().setStringList(tags)  # QCompleter(list) owns a QStringListModel
+        self.completer.set_tags(tags)
 
     def set_tags(self, tags: list[str], inline: list[str] | None = None) -> None:
         self._tags = list(tags)
         self._inline = [t for t in inline or [] if t not in self._tags]
+        self.input.clear()  # a tag typed but not entered belongs to the note it was typed on
         self._rebuild()
 
     def set_inline_tags(self, inline: list[str]) -> None:
@@ -319,17 +463,232 @@ class TagEditor(QWidget):
             self.tagsChanged.emit(self.tags())
 
 
-class SearchBox(QLineEdit):
-    def __init__(self, placeholder: str = "Search", parent: QWidget | None = None):
+CLEAR_ACTION = "_q_qlineeditclearaction"
+"""The name Qt gives the action behind a line edit's clear button."""
+
+
+def clear_button(edit: QLineEdit) -> None:
+    """Give a line edit its clear button, named: Qt leaves the name blank, and a screen reader
+    then announces a button without saying what it does. The button is named, not its action:
+    a change to the action shows the button even while the field is empty."""
+    edit.setClearButtonEnabled(True)
+    action = edit.findChild(QAction, CLEAR_ACTION)
+    for button in edit.findChildren(QToolButton):
+        if action is not None and button.defaultAction() is action:
+            button.setAccessibleName(_("Clear"))
+            button.setToolTip(_("Clear"))
+
+
+def count_unit(spin: QSpinBox, form: Callable[[int], str]) -> None:
+    """Write a count's unit around a spin box's number, in the plural form the number takes.
+    *form* gives the text for a count with {n} where the number goes, as
+    ``lambda n: n_("{n} note", "{n} notes", n)``. A form that spells its number out (Arabic
+    says "one note" and "two notes" in words) gives way to the form for many: the spin box
+    shows the number in figures."""
+
+    def update(value: int) -> None:
+        text = form(value)
+        if "{n}" not in text:
+            text = form(100)
+        before, _gap, after = text.partition("{n}")
+        spin.setPrefix(before)
+        spin.setSuffix(after)
+
+    spin.valueChanged.connect(update)
+    update(spin.value())
+
+
+ROLE_PROPERTY = "accessibleRole"
+"""The widget property read_as() keeps the role in."""
+DECORATIVE_PROPERTY = "accessibleDecorative"
+"""The widget property decorative() marks a picture with."""
+
+
+class _ReadAs(QAccessibleWidget):
+    """A widget as a screen reader gets it under the role read_as() gave it. A button keeps
+    what Qt's own interface gives it: its name, its checked state and its press action."""
+
+    def text(self, kind: QAccessible.Text) -> str:
+        widget = self.widget()
+        if kind == QAccessible.Text.Name and isinstance(widget, QAbstractButton):
+            mnemonic_free = widget.text().replace("&&", "\0").replace("&", "").replace("\0", "&")
+            return widget.accessibleName() or mnemonic_free
+        return super().text(kind)
+
+    def state(self) -> QAccessible.State:
+        state = super().state()
+        widget = self.widget()
+        if isinstance(widget, QAbstractButton) and widget.isCheckable():
+            if self.role() == QAccessible.Role.PageTab:  # a tab is selected, not checked
+                state.selectable = True
+                state.selected = widget.isChecked()
+            else:
+                state.checkable = True
+                state.checked = widget.isChecked()
+        return state
+
+    def actionNames(self) -> list[str]:  # noqa: N802 - Qt API
+        names = super().actionNames()
+        if isinstance(self.widget(), (QAbstractButton, ElidedLink)):
+            names = [QAccessibleActionInterface.pressAction(), *names]
+        return names
+
+    def doAction(self, name: str) -> None:  # noqa: N802 - Qt API
+        widget = self.widget()
+        if name != QAccessibleActionInterface.pressAction():
+            super().doAction(name)
+        elif isinstance(widget, QAbstractButton):
+            widget.click()
+        elif isinstance(widget, ElidedLink):
+            widget.activated.emit()
+
+
+class _Decorative(QAccessibleWidget):
+    """A picture that only decorates, as screen readers get it: invisible, which Narrator and
+    Orca skip (Qt leaves invisible elements out of the tree it gives UI Automation)."""
+
+    def state(self) -> QAccessible.State:
+        state = super().state()
+        state.invisible = True
+        return state
+
+
+def _read_as_factory(_class_name: str, obj: QObject) -> QAccessibleInterface | None:
+    if obj is None or not obj.isWidgetType():
+        return None
+    if obj.property(DECORATIVE_PROPERTY):
+        return _Decorative(obj, QAccessible.Role.Graphic)
+    role = obj.property(ROLE_PROPERTY)
+    return _ReadAs(obj, QAccessible.Role(role)) if role else None
+
+
+@functools.cache
+def _install_read_as() -> None:
+    QAccessible.installFactory(_read_as_factory)
+
+
+def read_as(widget: QWidget, role: QAccessible.Role) -> None:
+    """Have screen readers read *widget* as *role*; call it before the widget is first shown.
+    Qt reads every checkable button as a check box, even one of an exclusive group, where only
+    one can be on: give those QAccessible.Role.RadioButton, or PageTab when the button shows
+    one of several pages."""
+    _install_read_as()
+    widget.setProperty(ROLE_PROPERTY, role.value)
+
+
+def read_on_one_line(item: QListWidgetItem) -> QListWidgetItem:
+    """Have a screen reader read a row shown on two lines as one name, the lines in the order
+    they show with a comma between them: it reads a line break as nothing, so the end of one
+    line would run into the start of the next."""
+    item.setData(Qt.ItemDataRole.AccessibleTextRole, ", ".join(item.text().splitlines()))
+    return item
+
+
+def decorative(widget: QWidget) -> QWidget:
+    """Leave *widget*, an icon beside text that already says what it means, out of what screen
+    readers read, as the web's ``alt=""`` does: a picture without a name is otherwise announced
+    as just "image". Call it before the widget is first shown."""
+    _install_read_as()
+    widget.setProperty(DECORATIVE_PROPERTY, True)
+    return widget
+
+
+def readable_ms(timeout_ms: int) -> int:
+    """How long a message that goes away by itself stays: *timeout_ms*, or the system's own
+    notification time if that is longer (Windows' *Dismiss notifications after*, raised by
+    people who read slowly). 0 stays 0: the message stays until replaced."""
+    if not timeout_ms:
+        return 0
+    return max(timeout_ms, round(platforms.current().message_seconds() * 1000))
+
+
+class StatusBar(QStatusBar):
+    """The window's status bar. Its messages are spoken by the screen reader (they appear
+    without taking focus, so otherwise they are only seen) and stay at least as long as the
+    system's own notifications."""
+
+    def showMessage(self, text: str, timeout: int = 0) -> None:  # noqa: N802 - Qt API
+        super().showMessage(text, readable_ms(timeout))
+        if text:
+            announce(self, text)
+
+
+def announce(widget: QWidget, text: str, assertive: bool = False) -> None:
+    """Have the screen reader speak *text* while the focus stays put: what appears without
+    taking focus (an info bar, a toast, a picked idea, a revealed answer) is otherwise only
+    seen, never heard. Polite announcements wait for the reader to fall silent; assertive
+    ones (errors) interrupt it."""
+    event = QAccessibleAnnouncementEvent(widget, text)
+    event.setPoliteness(
+        QAccessible.AnnouncementPoliteness.Assertive
+        if assertive
+        else QAccessible.AnnouncementPoliteness.Polite
+    )
+    QAccessible.updateAccessibility(event)
+
+
+class Splitter(QSplitter):
+    """A QSplitter whose panes a screen reader reads in the order they show. QSplitter lowers
+    each pane it takes under its handles, which leaves its children, the order Narrator and
+    Orca read, the reverse of the panes'. The panes are put back in order, under the handles
+    still (a thin handle overlaps its neighbours to be easier to grab)."""
+
+    def addWidget(self, widget: QWidget) -> None:  # noqa: N802 - Qt API
+        super().addWidget(widget)
+        self._read_in_order()
+
+    def insertWidget(self, index: int, widget: QWidget) -> None:  # noqa: N802 - Qt API
+        super().insertWidget(index, widget)
+        self._read_in_order()
+
+    def _read_in_order(self) -> None:
+        for i in range(self.count()):
+            self.widget(i).raise_()
+        for i in range(self.count()):
+            self.handle(i).raise_()
+
+
+class IconLineEdit(QLineEdit):
+    """A line edit with an icon at its start, painted as Qt places a leading action's icon. An
+    icon added as an action becomes a button with no name that does nothing, which a screen
+    reader still announces."""
+
+    ICON = 16
+    ROOM = 26  # Qt's leading action: a 22-pixel button, 4 pixels in from the edge
+
+    def __init__(self, icon_name: str, parent: QWidget | None = None):
         super().__init__(parent)
+        self._icon_name = icon_name
+        self._fit_margins()
+
+    def _fit_margins(self) -> None:
+        if self.isRightToLeft():
+            self.setTextMargins(0, 0, self.ROOM, 0)
+        else:
+            self.setTextMargins(self.ROOM, 0, 0, 0)
+
+    def changeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.type() == QEvent.Type.LayoutDirectionChange:
+            self._fit_margins()
+        super().changeEvent(event)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().paintEvent(event)
+        size = self.ICON
+        x = self.width() - 7 - size if self.isRightToLeft() else 7
+        mode = QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled
+        icon = icons.icon(self._icon_name, theme.current().text_muted, size)
+        painter = QPainter(self)
+        icon.paint(painter, QRect(x, (self.height() - size) // 2, size, size), mode=mode)
+
+
+class SearchBox(IconLineEdit):
+    def __init__(self, placeholder: str = "Search", parent: QWidget | None = None):
+        super().__init__("search", parent)
         self.setObjectName("Search")
         self.setPlaceholderText(placeholder)
         self.setAccessibleName(placeholder)
-        self.setClearButtonEnabled(True)
-        self.addAction(
-            QAction(icons.icon("search", theme.current().text_muted, 16), "", self),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
+        clear_button(self)
         self.setStyleSheet("QLineEdit#Search { padding-left: 4px; }")
 
 
@@ -340,6 +699,32 @@ class ElidedLabel(QLabel):
         painter.setPen(self.palette().color(self.foregroundRole()))
         text = metrics.elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
         painter.drawText(self.rect(), int(self.alignment()), text)
+
+
+class ElidedLink(ElidedLabel):
+    """A title that opens what it names, ended with "…" when it is too long for its room: a
+    click opens it, and so do Enter and Space once Tab reaches it. Read as a link."""
+
+    activated = Signal()
+
+    def __init__(self, text: str, parent: QWidget | None = None):
+        super().__init__(text, parent)
+        self.setAccessibleName(text)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        read_as(self, QAccessible.Role.Link)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.activated.emit()
+        else:
+            super().mousePressEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.activated.emit()
+        else:
+            super().keyPressEvent(event)
 
 
 class ElidedComboBox(QComboBox):
@@ -372,7 +757,7 @@ class InfoBar(QFrame):
         self.setVisible(False)
         row = QHBoxLayout(self)
         row.setContentsMargins(12, 6, 6, 6)
-        self.icon = QLabel()
+        self.icon = decorative(QLabel())
         self.text = QLabel()
         self.text.setWordWrap(True)
         self.action = link_button("")
@@ -397,13 +782,14 @@ class InfoBar(QFrame):
         self._kind = kind
         self.refresh_style()
         self.text.setText(text)
+        announce(self, text, assertive=kind == "error")
         self.action.setVisible(bool(action))
         self.action.setText(action or "")
         self._callback = callback
         self.show()
         self._timer.stop()
         if timeout_ms:
-            self._timer.start(timeout_ms)
+            self._timer.start(readable_ms(timeout_ms))
 
     def refresh_style(self) -> None:
         """Colour the strip from the current theme (again after a theme switch)."""
@@ -442,6 +828,7 @@ class ScopePicker(QWidget):
         self.depth_spin.setRange(1, 6)
         self.depth_spin.setValue(2)
         self.depth_spin.setPrefix(_("Depth "))
+        self.depth_spin.setAccessibleName(_("Depth ").strip())
         self.depth_spin.setToolTip(_("How many links away from the current note to include"))
         self.tag = QComboBox()
         self.tag.setAccessibleName(_("Tag"))

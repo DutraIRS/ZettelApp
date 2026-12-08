@@ -13,7 +13,6 @@ import json
 import math
 import os
 import re
-import sys
 import zipfile
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
@@ -22,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from zettelapp import __version__
+from zettelapp import __version__, platforms
 from zettelapp.core.anki import anki_renderer, build_payloads, write_apkg
 from zettelapp.core.graph import force_layout
 from zettelapp.core.models import (
@@ -37,6 +36,7 @@ from zettelapp.core.render import NoteRenderer, mindmap_to_freemind, mindmap_to_
 from zettelapp.core.security import is_openable_url, safe_filename
 from zettelapp.core.storage import Vault
 from zettelapp.core.textutil import WIKILINK_RE, fold, snippet
+from zettelapp.i18n import N_, _
 
 ASSET_REF_RE = re.compile(r"asset:([0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp))")
 ARCHIVE_FORMAT = "zettelapp"
@@ -46,49 +46,55 @@ ARCHIVE_VERSION = 1
 @dataclass(frozen=True)
 class ExportFormat:
     key: str
-    label: str
+    label: str  # English, marked with N_(): shown through _()
     extension: str
-    description: str
+    description: str  # likewise
 
     @property
     def file_filter(self) -> str:
-        return f"{self.label} (*{self.extension})"
+        return f"{_(self.label)} (*{self.extension})"
 
 
 FORMATS = [
     ExportFormat(
         "archive",
-        "ZettelApp archive",
+        N_("ZettelApp archive"),
         ".zip",
-        "Everything, including images. Re-import it into ZettelApp on any computer.",
+        N_("Everything, including images. Re-import it into ZettelApp on any computer."),
     ),
     ExportFormat(
         "markdown",
-        "Markdown files",
+        N_("Markdown files"),
         ".zip",
-        "One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and other editors.",
+        N_(
+            "One .md file per note with front matter and [[wiki links]]. Opens in Obsidian and "
+            "other editors."
+        ),
     ),
     ExportFormat(
         "html",
-        "Website",
+        N_("Website"),
         ".zip",
-        "A self-contained static website with a graph overview. No scripts; open index.html.",
+        N_("A self-contained static website with a graph overview. No scripts; open index.html."),
     ),
     ExportFormat(
         "json",
         "JSON",
         ".json",
-        "Structured data for scripts and other tools (images not included).",
+        N_("Structured data for scripts and other tools (images not included)."),
     ),
     ExportFormat(
-        "graphml", "GraphML", ".graphml", "The link graph for Gephi, yEd, Cytoscape or NetworkX."
+        "graphml",
+        "GraphML",
+        ".graphml",
+        N_("The link graph for Gephi, yEd, Cytoscape or NetworkX."),
     ),
-    ExportFormat("dot", "Graphviz DOT", ".dot", "The link graph as a Graphviz diagram."),
+    ExportFormat("dot", "Graphviz DOT", ".dot", N_("The link graph as a Graphviz diagram.")),
     ExportFormat(
         "anki",
-        "Anki deck",
+        N_("Anki deck"),
         ".apkg",
-        "The flashcards of the exported notes, ready to import into Anki.",
+        N_("The flashcards of the exported notes, ready to import into Anki."),
     ),
 ]
 FORMATS_BY_KEY = {f.key: f for f in FORMATS}
@@ -325,6 +331,21 @@ def _markdown_for(
     body = ASSET_REF_RE.sub(lambda m: "assets/" + m.group(1), body)
 
     outgoing = [l for l in bundle.links if l.src == note.id]
+    parts = [_front_matter(note, outgoing, stems), body.rstrip() + "\n"]
+
+    manual = [l for l in outgoing if not l.from_text]
+    if manual:
+        lines = [f"- {l.type}:: [[{stems[l.dst]}]]" for l in manual]
+        parts.append("\n## Links\n\n" + "\n".join(lines) + "\n")
+    cards = [c for c in bundle.cards if c.note_id == note.id and c.source == "manual"]
+    if cards:
+        blocks = [c.front if c.kind == "cloze" else f"Q: {c.front}\nA: {c.back}" for c in cards]
+        parts.append("\n## Flashcards\n\n" + "\n\n".join(blocks) + "\n")
+    return "".join(parts)
+
+
+def _front_matter(note: Note, outgoing: list, stems: dict[str, str]) -> str:
+    """The note's details and outgoing links as the YAML block that opens its Markdown file."""
     grouped: dict[str, list[str]] = defaultdict(list)
     for l in outgoing:
         grouped[l.type].append(f"[[{stems[l.dst]}]]")
@@ -341,17 +362,7 @@ def _markdown_for(
         meta["mindmap"] = note.mindmap
     # JSON values are valid YAML, which keeps the front matter unambiguous.
     front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
-    parts = [f"---\n{front}\n---\n", body.rstrip() + "\n"]
-
-    manual = [l for l in outgoing if not l.from_text]
-    if manual:
-        lines = [f"- {l.type}:: [[{stems[l.dst]}]]" for l in manual]
-        parts.append("\n## Links\n\n" + "\n".join(lines) + "\n")
-    cards = [c for c in bundle.cards if c.note_id == note.id and c.source == "manual"]
-    if cards:
-        blocks = [c.front if c.kind == "cloze" else f"Q: {c.front}\nA: {c.back}" for c in cards]
-        parts.append("\n## Flashcards\n\n" + "\n\n".join(blocks) + "\n")
-    return "".join(parts)
+    return f"---\n{front}\n---\n"
 
 
 def _write_markdown(bundle: Bundle, vault: Vault, path: Path) -> None:
@@ -385,29 +396,35 @@ SITE_CSS = """
 body { margin: 0; background: var(--bg); color: var(--text);
        font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
 a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
-header.top { padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--surface); }
+header.top { padding: 14px 24px; border-bottom: 1px solid var(--border);
+    background: var(--surface); }
 header.top a { font-weight: 600; color: var(--text); }
 main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
 h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 6px; }
 .meta { color: var(--muted); font-size: .9rem; margin: 0 0 14px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; padding: 0; list-style: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; padding: 0;
+    list-style: none; }
 .chips a { background: var(--chip); padding: 2px 10px; border-radius: 999px; font-size: .85rem; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px 24px; }
 article img, .hero { max-width: 100%; border-radius: 8px; }
 .hero { display: block; max-height: 340px; margin: 6px 0 18px; }
 pre { background: rgba(127,127,127,.12); padding: 12px; border-radius: 8px; overflow-x: auto; }
 code { font-family: "Cascadia Code", Consolas, monospace; font-size: .9em; }
-blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--border); color: var(--muted); }
+blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--border);
+    color: var(--muted); }
 table { border-collapse: collapse; } td, th { border: 1px solid var(--border); padding: 4px 10px; }
 a.broken, a.new-note { color: var(--muted); pointer-events: none; }
 section { margin-top: 28px; } h2 { font-size: 1.15rem; margin: 0 0 10px; }
 .links { list-style: none; padding: 0; margin: 0; }
 .links li { padding: 6px 0; border-bottom: 1px solid var(--border); }
 .links .type { display: inline-block; min-width: 9em; color: var(--muted); font-size: .9rem; }
-details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px;
+details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    margin-bottom: 8px;
           background: var(--surface); }
 summary { cursor: pointer; font-weight: 600; }
-ul.mindmap, ul.mindmap ul { list-style: none; padding-left: 18px; border-left: 2px solid var(--border); }
+ul.mindmap, ul.mindmap ul { list-style: none; padding-left: 18px;
+    border-left: 2px solid var(--border); }
 ul.mindmap { padding-left: 0; border: none; }
 .graph { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border);
          border-radius: 10px; }
@@ -416,7 +433,8 @@ ul.mindmap { padding-left: 0; border: none; }
 .graph circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .graph text { fill: var(--muted); font-size: 11px; }
 .notes { list-style: none; padding: 0; display: grid; gap: 10px; }
-.notes li a { display: block; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border);
+.notes li a { display: block; padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--border);
               border-radius: 10px; color: var(--text); }
 .notes li a:hover { border-color: var(--accent); text-decoration: none; }
 .notes .snippet { color: var(--muted); font-size: .9rem; display: block; }
@@ -597,7 +615,8 @@ def _write_site(bundle: Bundle, vault: Vault, path: Path, title: str) -> None:
             for t, v in sorted(tag_index.items())
         )
         tag_sections = "".join(
-            f'<section id="tag-{html.escape(t, quote=True)}"><h2>#{html.escape(t)}</h2><ul class="links">'
+            f'<section id="tag-{html.escape(t, quote=True)}">'
+            f'<h2>#{html.escape(t)}</h2><ul class="links">'
             + "".join(
                 f'<li><a href="notes/{n.id}.html">{html.escape(n.display_title)}</a></li>'
                 for n in v
@@ -610,7 +629,8 @@ def _write_site(bundle: Bundle, vault: Vault, path: Path, title: str) -> None:
             f'<p class="meta">{len(bundle.notes)} notes · {len(bundle.links)} links · exported '
             f"{datetime.now():%d %b %Y}</p>{_svg_graph(bundle, types)}"
             + (f'<section><h2>Tags</h2><ul class="chips">{tags}</ul></section>' if tags else "")
-            + f'<section><h2>All notes</h2><ul class="notes">{items}</ul></section>{tag_sections}</main>'
+            + f'<section><h2>All notes</h2><ul class="notes">{items}</ul></section>'
+            f"{tag_sections}</main>"
         )
         zf.writestr("index.html", _page(title, body, ""))
 
@@ -623,7 +643,8 @@ def _note_page(
     parts = [
         f'<header class="top"><a href="../index.html">← {esc(site)}</a></header><main>',
         f"<h1>{esc(n.display_title)}</h1>",
-        f'<p class="meta">{esc(n.id)} · created {_fmt_date(n.created)} · edited {_fmt_date(n.modified)}</p>',
+        f'<p class="meta">{esc(n.id)} · created {_fmt_date(n.created)} · '
+        f"edited {_fmt_date(n.modified)}</p>",
     ]
     if n.tags:
         parts.append(
@@ -638,7 +659,8 @@ def _note_page(
         parts.append(f'<img class="hero" src="../assets/{n.image}" alt="">')
     if n.url and is_openable_url(n.url):
         parts.append(
-            f'<p>🔗 <a href="{esc(n.url, quote=True)}" rel="noopener noreferrer">{esc(n.url)}</a></p>'
+            f'<p>🔗 <a href="{esc(n.url, quote=True)}" rel="noopener noreferrer">'
+            f"{esc(n.url)}</a></p>"
         )
     parts.append(f'<article class="card">{renderer.render(n.body)}</article>')
     if n.mindmap:
@@ -745,16 +767,16 @@ def _dot_str(value: str) -> str:
 _DOT_STYLES = {"solid": "solid", "dotted": "dotted"}
 _DOT_ARROWS = {
     "triangle": "normal",
-    "open": "vee",
+    "triangle_hollow": "empty",
     "diamond": "diamond",
+    "diamond_hollow": "odiamond",
+    "open": "vee",
     "circle": "dot",
     "bar": "tee",
 }
 
 
-# Graphviz looks the font up where the diagram is drawn, and SVG viewers show a font they lack
-# in their default serif: without Segoe UI (Linux), fall back to the system's sans-serif.
-_DOT_FONT = "Segoe UI" if sys.platform == "win32" else "Segoe UI,sans-serif"
+_DOT_FONT = platforms.current().fonts().graph  # where the diagram is drawn: see Fonts.graph
 
 
 def _dot(bundle: Bundle, title: str) -> str:

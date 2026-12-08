@@ -27,14 +27,13 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp.core.cluster import cluster_notes
-from zettelapp.core.network import NetworkStats, network_stats
+from zettelapp.core.network import NetworkStats, degree_columns, network_stats
 from zettelapp.i18n import _, n_
 from zettelapp.ui import theme
 from zettelapp.ui.widgets import Card, label, tool_button
 from zettelapp.ui.workers import run_task
 
 BAR = 18.0  # bar thickness (capped below 24 px)
-DEGREE_COLUMNS = 15  # the degree distribution's last column gathers this many links and more
 
 
 def _ticks(value: float) -> tuple[float, float]:
@@ -244,7 +243,9 @@ class ColumnChart(QWidget):
             int((event.position().x() - plot.left()) / (plot.width() / len(self.rows))),
         )
         name, value = self.rows[i]
-        QToolTip.showText(event.globalPosition().toPoint(), f"{name}: {int(value)} notes", self)
+        QToolTip.showText(
+            event.globalPosition().toPoint(), f"{name}: {_counted('notes', value)}", self
+        )
 
 
 class ChartCard(Card):
@@ -262,6 +263,10 @@ class ChartCard(Card):
         self.stack = QStackedWidget()
         self.chart = chart
         self.table = QTableWidget(0, 2)
+        # Drawn charts say nothing to a screen reader: the table holds the same data.
+        chart.setAccessibleName(title)
+        chart.setAccessibleDescription(_("Show as table"))
+        self.table.setAccessibleName(title)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -440,26 +445,7 @@ class InsightsPage(QWidget):
         self.tiles["cards"].set(f"{len(cards):,}")
         self.tiles["due"].set(f"{len(due):,}", _("cards today"))
 
-        today = date.today()
-        months = []
-        y, m = today.year, today.month
-        for _unused in range(12):
-            months.append((y, m))
-            y, m = (y, m - 1) if m > 1 else (y - 1, 12)
-        months.reverse()
-        per_month: Counter[tuple[int, int]] = Counter()
-        for n in notes:
-            try:
-                when = datetime.fromisoformat(n.created).astimezone()
-            except ValueError:
-                continue
-            per_month[(when.year, when.month)] += 1
-        rows = [(date(yy, mm, 1).strftime("%b"), per_month[(yy, mm)]) for yy, mm in months]
-        self.timeline.set_rows(rows)
-        self.timeline_card.set_table(
-            ["Month", "Notes"],
-            [(date(yy, mm, 1).strftime("%B %Y"), per_month[(yy, mm)]) for yy, mm in months],
-        )
+        self._show_timeline(notes)
 
         top_tags = sorted(tags, key=lambda x: -x[1])[:10]
         self.tags_chart.set_rows([(f"#{name}", n, None, None) for name, n in top_tags])
@@ -516,6 +502,29 @@ class InsightsPage(QWidget):
 
         run_task(network_stats, [n.id for n in notes], links, on_done=network_done)
 
+    def _show_timeline(self, notes) -> None:
+        """How many notes were created in each of the last twelve months."""
+        today = date.today()
+        months = []
+        y, m = today.year, today.month
+        for _unused in range(12):
+            months.append((y, m))
+            y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+        months.reverse()
+        per_month: Counter[tuple[int, int]] = Counter()
+        for n in notes:
+            try:
+                when = datetime.fromisoformat(n.created).astimezone()
+            except ValueError:
+                continue
+            per_month[(when.year, when.month)] += 1
+        rows = [(date(yy, mm, 1).strftime("%b"), per_month[(yy, mm)]) for yy, mm in months]
+        self.timeline.set_rows(rows)
+        self.timeline_card.set_table(
+            [_("Month"), _("Notes")],
+            [(date(yy, mm, 1).strftime("%B %Y"), per_month[(yy, mm)]) for yy, mm in months],
+        )
+
     def _show_network(self, stats: NetworkStats, titles: dict[str, str]) -> None:
         notes = len(stats.degrees)
         parts = stats.components
@@ -537,13 +546,7 @@ class InsightsPage(QWidget):
                 f"α ≈ {fit.alpha:.2f}",
                 _("from {k} links on; distance {ks}").format(k=fit.k_min, ks=f"{fit.ks:.2f}"),
             )
-        top = max(stats.distribution, default=0)
-        last = min(top, DEGREE_COLUMNS)
-        columns = [
-            (str(k), stats.distribution.get(k, 0)) for k in range(0, last + (top <= DEGREE_COLUMNS))
-        ]
-        if top > DEGREE_COLUMNS:
-            columns.append((f"{last}+", sum(c for k, c in stats.distribution.items() if k >= last)))
+        columns = degree_columns(stats.distribution)
         self.degrees_chart.set_rows(columns)
         self.degrees_card.set_table([_("Linked notes"), _("Notes")], columns)
         for chart, card, values in (

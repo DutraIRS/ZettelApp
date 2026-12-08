@@ -19,6 +19,8 @@ separate files: libraries are dynamically linked, not merged into ZettelApp's co
 | PyYAML | MIT | https://github.com/yaml/pyyaml |
 | ONNX Runtime (semantic search) | MIT | https://github.com/microsoft/onnxruntime |
 | Tokenizers (semantic search) | Apache-2.0 | https://github.com/huggingface/tokenizers |
+| python-zeroconf (Wi-Fi sync discovery) | GNU LGPL v2.1 or later | https://github.com/python-zeroconf/python-zeroconf |
+| ifaddr (used by python-zeroconf) | MIT | https://github.com/pydron/ifaddr |
 | Anthropic Python SDK | MIT | https://github.com/anthropics/anthropic-sdk-python |
 | Fluent UI System Icons (icons where the Segoe icon fonts are missing; see below) | MIT | https://github.com/microsoft/fluentui-system-icons |
 | httpx2, httpcore2, h11, anyio, sniffio, idna, jiter, pydantic, pydantic-core, typing-extensions, typing-inspection, annotated-types, docstring-parser, opentelemetry-api (dependencies of the Anthropic SDK) | BSD / MIT / Apache-2.0 | see each project on https://pypi.org/ |
@@ -38,7 +40,8 @@ at the links above. The LGPL v3 text is at https://www.gnu.org/licenses/lgpl-3.0
 
 ## Fonts and icons
 
-ZettelApp does **not** bundle any fonts. On Windows it uses the fonts that come with Windows: Segoe UI
+The desktop app does **not** bundle any fonts (the Android app bundles one, below). On Windows
+it uses the fonts that come with Windows: Segoe UI
 Variable / Segoe UI for text, and Segoe Fluent Icons / Segoe MDL2 Assets for icons. These remain
 Microsoft's property and are not redistributed. On Linux it uses the desktop's own fonts, and the
 monochrome symbolic icons of the desktop's icon theme where one matches. The ZettelApp icon is original
@@ -73,6 +76,17 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Noto Sans Math (Android)
+
+The Android app draws formulas in the reading view with
+[Noto Sans Math](https://github.com/notofonts/math), release `NotoSansMath-v3.000`
+(`unhinted/otf/NotoSansMath-Regular.otf`, SHA-256
+`a3a3904ede36039d4ba8177ec0aa9cf90653e7c7927d74d766bf31ea26e2a7c1`), in
+`android/app/src/main/assets/fonts/`. Its OpenType MATH table lets the WebView stretch
+brackets, roots and big operators. Copyright 2022 The Noto Project Authors; it is used
+under the SIL Open Font License, Version 1.1, whose full text ships next to it as
+`NotoSansMath-OFL.txt` and is at https://openfontlicense.org.
 
 ## Installer
 

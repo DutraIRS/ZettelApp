@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The graph glyph of zettelapp/resources/icon.svg, inside the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.16" android:scaleY="0.16" android:translateX="12.240" android:translateY="13.520">
+        <path android:pathData="M161.792,190.0544L350.208,161.792M350.208,161.792L321.9456,354.9184M321.9456,354.9184L161.792,340.7872M161.792,340.7872L161.792,190.0544M161.792,190.0544L321.9456,354.9184" android:strokeColor="#FFFFFF" android:strokeWidth="25.6" android:strokeLineCap="round" />
+        <path android:pathData="M118.272,190.054a43.52,43.52 0 1,0 87.040,0a43.52,43.52 0 1,0 -87.040,0z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M296.448,161.792a53.76,53.76 0 1,0 107.520,0a53.76,53.76 0 1,0 -107.520,0z" android:fillColor="#FFD166" />
+        <path android:pathData="M278.426,354.918a43.52,43.52 0 1,0 87.040,0a43.52,43.52 0 1,0 -87.040,0z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M118.272,340.787a43.52,43.52 0 1,0 87.040,0a43.52,43.52 0 1,0 -87.040,0z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

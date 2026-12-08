@@ -79,7 +79,7 @@ Copia cualquier imagen (por ejemplo con *Win+Shift+S*), haz clic en el texto de 
 arrastrar un archivo de imagen o usar *Insertar ▸ Imagen…*.
 
 **Deberías ver** `![…](asset:…)` en el texto y la imagen en la vista previa. Como es la primera
-imagen de la nota, también se convierte en la **imagen de la nota**, que se muestra junto al título y dentro del círculo de la nota
+imagen de la nota, también se convierte en la **imagen del título**, que se muestra como miniatura en la lista de notas y dentro del círculo de la nota
 en el grafo.
 
 ## 8. Esboza un mapa mental
@@ -126,7 +126,7 @@ Abre **Grafo** (**Ctrl+2**).
 3. Establece **Colorear por** en **Grupos: k-means**. Las notas se agrupan por significado y la leyenda nombra cada
    grupo con sus palabras clave.
 4. Activa **Agrupar** para juntar cada grupo sobre un fondo sombreado.
-5. Haz clic en **3D**, arrastra para orbitar y prueba **Rotar automáticamente**.
+5. Haz clic en **3D**, arrastra para orbitar y prueba **Girar automáticamente**.
 
 ![El grafo, coloreado por etiqueta y agrupado](../website/assets/screenshots/graph-light.png)
 
@@ -139,7 +139,7 @@ de tabla.
 ## 12. Cita un elemento de Zotero y escribe una nota bibliográfica (opcional)
 
 Con Zotero 7+ abierto y *Permitir que otras aplicaciones de este equipo se comuniquen con Zotero* activado
-en su *Ajustes ▸ Avanzado*:
+en *Ajustes ▸ Avanzado*:
 
 1. Elige *Insertar ▸ Referencia de Zotero…*, busca un elemento y haz clic en **Insertar cita**: un enlace como
    *Ebbinghaus (1885)* que abre el elemento en Zotero.
@@ -150,8 +150,8 @@ secciones *Ideas clave* / *Mis ideas*, con la etiqueta `literature`. Consulta [Z
 
 ## 13. Pregunta a tus notas (opcional)
 
-1. En *Herramientas ▸ Opciones ▸ Asistente de IA*, elige un proveedor (Anthropic, OpenAI o Z.ai), pega tu clave de API
-   y haz clic en **Probar conexión**.
+1. En *Herramientas ▸ Opciones ▸ Asistente de IA*, elige un proveedor (Anthropic, OpenAI o Z.ai) y pega tu clave de
+   API, o elige **Ollama (local)** para un modelo en tu equipo. Haz clic en **Probar conexión**.
 2. Abre **Preguntar** (**Ctrl+5**) y pregunta: *¿Cómo trabajan juntos el espaciado y la recuperación?*
 
 **Deberías ver** una respuesta que cita tus notas como enlaces y la lista exacta de **fuentes enviadas**. Solo
@@ -167,7 +167,7 @@ esas notas y tu pregunta salen de tu equipo. Consulta [Pregunta a tus notas](ai-
 
 Consulta [Exportar e importar](export-import.md) y [Anki](review-and-anki.md#anki).
 
-## 15. Sabe dónde viven tus datos
+## 15. Conoce dónde viven tus datos
 
 - Tus notas viven en la carpeta de la bóveda (*Archivo ▸ Mostrar bóveda en el administrador de archivos*): `zettel.db` más `assets`.
 - Se hace una copia de seguridad automáticamente una vez al día, y *Archivo ▸ Hacer copia de seguridad ahora* hace una en cualquier momento.

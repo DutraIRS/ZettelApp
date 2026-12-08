@@ -32,10 +32,18 @@ from zettelapp.core.llm import (
     stream_answer,
 )
 from zettelapp.core.render import NoteRenderer
-from zettelapp.i18n import _
+from zettelapp.i18n import _, n_
 from zettelapp.ui import icons
 from zettelapp.ui.preview import NotePreview
-from zettelapp.ui.widgets import Card, ScopePicker, accent_button, label, link_button
+from zettelapp.ui.widgets import (
+    Card,
+    FlowLayout,
+    ScopePicker,
+    accent_button,
+    count_unit,
+    label,
+    link_button,
+)
 from zettelapp.ui.workers import StreamThread
 
 
@@ -113,7 +121,7 @@ class AskPage(QWidget):
         layout.setSpacing(12)
         head = QHBoxLayout()
         head.addWidget(label(_("Ask your notes"), "title"), 1)
-        self.provider_label = label("", "secondary")
+        self.provider_label = label("", "secondary", wrap=True)  # wraps in a narrow window
         head.addWidget(self.provider_label)
         head.addWidget(link_button(_("Change…"), self.configureRequested.emit))
         layout.addLayout(head)
@@ -135,7 +143,9 @@ class AskPage(QWidget):
         row.addWidget(self.scope, 1)
         ask.body.addLayout(row)
         row = QHBoxLayout()
-        row.addWidget(label(_("Send"), "secondary"))
+        options = QWidget()  # the choices wrap onto more lines in a narrow window
+        flow = FlowLayout(options, spacing=8)
+        flow.addWidget(label(_("Send"), "secondary"))
         self.send_mode = QComboBox()
         self.send_mode.setAccessibleName(_("Notes to send"))
         self.send_mode.addItem(_("The most relevant notes"), "relevant")
@@ -149,18 +159,19 @@ class AskPage(QWidget):
         self.send_mode.setCurrentIndex(
             max(0, self.send_mode.findData(settings.get(settings.LLM_CONTEXT_MODE)))
         )
-        row.addWidget(self.send_mode)
+        flow.addWidget(self.send_mode)
         self.limit = QSpinBox()
         self.limit.setRange(1, 40)
         self.limit.setValue(settings.get(settings.LLM_CONTEXT_NOTES))
-        self.limit.setSuffix(" notes")
+        count_unit(self.limit, lambda n: n_("{n} note", "{n} notes", n))
+        self.limit.setAccessibleName(_("Notes to send"))
         self.limit.setToolTip(_("How many of the most relevant notes to send with the question"))
-        row.addWidget(self.limit)
+        flow.addWidget(self.limit)
         self.review = QCheckBox(_("Review before sending"))
         self.review.setToolTip(_("See the notes about to be sent, and untick any to leave out"))
         self.review.setChecked(settings.get(settings.LLM_REVIEW_CONTEXT))
-        row.addWidget(self.review)
-        row.addStretch(1)
+        flow.addWidget(self.review)
+        row.addWidget(options, 1)
         self.send_mode.currentIndexChanged.connect(
             lambda: self.limit.setVisible(self.send_mode.currentData() == "relevant")
         )
@@ -188,11 +199,13 @@ class AskPage(QWidget):
         self.answer = NotePreview(
             lambda name: self.window.vault.asset_path(name) if self.window.vault else None
         )
+        self.answer.setAccessibleName(_("Answer"))
         self.answer.noteRequested.connect(self.openNote)
         answer_card.body.addWidget(self.answer, 1)
         body.addWidget(answer_card, 3)
         sources_card = Card()
-        sources_card.setFixedWidth(300)
+        sources_card.setMinimumWidth(200)  # narrower in half a screen
+        sources_card.setMaximumWidth(300)
         sources_card.body.addWidget(label(_("Sources sent"), "section"))
         self.sources_list = QListWidget()
         self.sources_list.setAccessibleName(_("Notes sent with the question"))
@@ -230,12 +243,15 @@ class AskPage(QWidget):
         )
         if secrets.secrets_available():
             privacy = _(
-                "Only your question and the notes listed above are sent to {label}. The model gets no tools and cannot change your notes. Your API key is kept in the system keyring."
+                "Only your question and the notes listed above are sent to {label}. The "
+                "model gets no tools and cannot change your notes. Your API key is kept "
+                "in the system keyring."
             )
         else:  # Linux without a Secret Service: keys live in memory only
             privacy = (
                 _(
-                    "Only your question and the notes listed above are sent to {label}. The model gets no tools and cannot change your notes."
+                    "Only your question and the notes listed above are sent to {label}. "
+                    "The model gets no tools and cannot change your notes."
                 )
                 + " "
                 + _("No system keyring was found, so keys are kept only until ZettelApp closes.")
@@ -263,49 +279,9 @@ class AskPage(QWidget):
             return
         cfg = current_llm_settings()
         info = cfg.info
-        try:
-            key = apikeys.active_secret(info.id)
-        except OSError as exc:  # the keyring answered with an error (locked, refused, timed out)
-            QMessageBox.warning(self, _("Connect an AI provider"), str(exc))
+        ready, key = self._api_key(info)
+        if not ready or not self._privacy_acknowledged(info):
             return
-        if info.requires_key and not key:
-            if (
-                QMessageBox.question(
-                    self,
-                    _("Connect an AI provider"),
-                    _(
-                        "Add your {label} API key in Options to ask questions about your notes. Open Options now?"
-                    ).format(label=info.label),
-                )
-                == QMessageBox.StandardButton.Yes
-            ):
-                self.configureRequested.emit()
-            return
-        if not settings.get(settings.LLM_PRIVACY_ACK):
-            sent = (
-                _(
-                    "Your question and the most relevant notes (up to {limit}) will be sent to "
-                    "{provider} using your API key. Nothing else leaves this computer."
-                )
-                if self.send_mode.currentData() == "relevant"
-                else _(
-                    "Your question and the notes in the chosen scope will be sent to {provider} "
-                    "using your API key. Nothing else leaves this computer."
-                )
-            )
-            box = QMessageBox(
-                QMessageBox.Icon.Information,
-                _("Before you ask"),
-                sent.format(limit=self.limit.value(), provider=info.label),
-                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel,
-                self,
-            )
-            dont = QCheckBox(_("Don't show this again"))
-            box.setCheckBox(dont)
-            if box.exec() != QMessageBox.StandardButton.Ok:
-                return
-            if dont.isChecked():
-                settings.put(settings.LLM_PRIVACY_ACK, True)
         settings.put(settings.LLM_CONTEXT_NOTES, self.limit.value())
         settings.put(settings.LLM_CONTEXT_MODE, self.send_mode.currentData())
         settings.put(settings.LLM_REVIEW_CONTEXT, self.review.isChecked())
@@ -316,14 +292,22 @@ class AskPage(QWidget):
         focus = [current] if mode == "subgraph" and current else []
         if self.send_mode.currentData() == "all":
             distances = hop_distances(focus, vault.all_links(), depth) if focus else None
-            context = scope_context(notes, question, distances)
+            context = scope_context(notes, question, distances, max_chars=info.max_context_chars)
         else:
-            context = retrieve_context(notes, question, self.limit.value(), focus_ids=focus)
+            context = retrieve_context(
+                notes,
+                question,
+                self.limit.value(),
+                focus_ids=focus,
+                max_chars=info.max_context_chars,
+            )
         if self.review.isChecked():
             kept = review_context(self, context, info.label)
             if not kept:
                 return
-            context = pack_context(notes, kept)  # left-out notes may leave room for cut ones
+            context = pack_context(
+                notes, kept, max_chars=info.max_context_chars
+            )  # left-out notes may leave room for cut ones
         self.show_sources(context)
         self.question_text = question
         self.answer_text = ""
@@ -343,6 +327,60 @@ class AskPage(QWidget):
         thread.finished.connect(self._cleanup)
         self.stream_thread = thread
         thread.start()
+
+    def _api_key(self, info) -> tuple[bool, str | None]:
+        """The provider's API key (None if it needs none), and False when there is none to ask
+        with: the keyring failed, or the key is missing (offering to open Options)."""
+        try:
+            key = apikeys.active_secret(info.id)
+        except OSError as exc:  # the keyring answered with an error (locked, refused, timed out)
+            QMessageBox.warning(self, _("Connect an AI provider"), str(exc))
+            return False, None
+        if info.requires_key and not key:
+            if (
+                QMessageBox.question(
+                    self,
+                    _("Connect an AI provider"),
+                    _(
+                        "Add your {label} API key in Options to ask questions about your "
+                        "notes. Open Options now?"
+                    ).format(label=info.label),
+                )
+                == QMessageBox.StandardButton.Yes
+            ):
+                self.configureRequested.emit()
+            return False, None
+        return True, key
+
+    def _privacy_acknowledged(self, info) -> bool:
+        """Whether the person agrees to what will be sent: once and for all, or this time."""
+        if settings.get(settings.LLM_PRIVACY_ACK):
+            return True
+        sent = (
+            _(
+                "Your question and the most relevant notes (up to {limit}) will be sent to "
+                "{provider} using your API key. Nothing else leaves this computer."
+            )
+            if self.send_mode.currentData() == "relevant"
+            else _(
+                "Your question and the notes in the chosen scope will be sent to {provider} "
+                "using your API key. Nothing else leaves this computer."
+            )
+        )
+        box = QMessageBox(
+            QMessageBox.Icon.Information,
+            _("Before you ask"),
+            sent.format(limit=self.limit.value(), provider=info.label),
+            QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel,
+            self,
+        )
+        dont = QCheckBox(_("Don't show this again"))
+        box.setCheckBox(dont)
+        if box.exec() != QMessageBox.StandardButton.Ok:
+            return False
+        if dont.isChecked():
+            settings.put(settings.LLM_PRIVACY_ACK, True)
+        return True
 
     def show_sources(self, notes: list) -> None:
         self.sources = notes

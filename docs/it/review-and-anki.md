@@ -1,11 +1,11 @@
 # Ripasso, quiz e Anki
 
-Le note servono per pensare, e ricordarle aiuta. ZettelApp trasforma le note in
-[flashcard](notes-and-links.md#flashcards) e ti permette di ripassarle nell'app o in Anki.
+Le note servono a pensare, e ricordarle aiuta. ZettelApp trasforma le note in
+[flashcard](notes-and-links.md#flashcard) e ti permette di ripassarle nell'app o in Anki.
 
 ## Ripetizione dilazionata
 
-La pagina **Ripasso** (Ctrl+4) mostra quante schede sono **da ripassare oggi**. **Inizia ripasso** le percorre:
+La pagina **Ripasso** (Ctrl+4) mostra quante schede sono **da ripassare oggi**. **Inizia ripasso** te le propone una dopo l'altra:
 
 1. Leggi la domanda e prova a ricordare la risposta.
 2. Premi **Space** (oppure *Mostra risposta*).
@@ -55,13 +55,13 @@ sono incluse come media.
    e riavvia Anki.
 2. Con Anki in esecuzione, apri **Ripasso** in ZettelApp, scegli il nome del mazzo (**Mazzo predefinito** in
    *Opzioni ▸ Anki*, inizialmente `ZettelApp`) e l'ambito, e premi
-   **Sincronizza con Anki** (oppure *Strumenti ▸ Sincronizza con Anki*). *Verifica connessione* mette alla prova il collegamento.
+   **Sincronizza con Anki** (oppure *Strumenti ▸ Sincronizza con Anki*). *Verifica connessione* controlla che Anki sia raggiungibile.
 
 ZettelApp ricorda quale nota di Anki appartiene a ciascuna scheda. Sincronizzare di nuovo **aggiorna** le schede invece di
-aggiungere duplicati, e una scheda può essere ritrovata tramite la sua *CardKey* anche se quella memoria è andata persa. Le schede
+aggiungere duplicati, e una scheda si può ritrovare tramite la sua *CardKey* anche se questa associazione è andata persa. Le schede
 che elimini in ZettelApp non vengono eliminate da Anki.
 
-ZettelApp parla solo con AnkiConnect su questo computer (`127.0.0.1`, porta 8765 per impostazione predefinita, modificabile in
+ZettelApp comunica solo con AnkiConnect su questo computer (`127.0.0.1`, porta 8765 per impostazione predefinita, modificabile in
 *Opzioni ▸ Anki*).
 
 ### Esporta un mazzo (.apkg)
@@ -73,6 +73,6 @@ stabili, quindi importare un'esportazione più recente **aggiorna** le schede im
 ### Da Anki alle tue note
 
 La **Source** di ogni scheda è un collegamento `zettelapp://note/<id>`. Cliccalo in Anki e la nota si apre in
-ZettelApp. Il programma di installazione lo configura. Con la versione portatile, usa *Opzioni ▸ Integrazione con il desktop ▸
-Registra collegamenti*. Il gestore dei collegamenti accetta solo collegamenti *apri nota*; vedi
+ZettelApp. Il programma di installazione configura tutto. Con la versione portatile, usa *Opzioni ▸ Integrazione con il desktop ▸
+Registra i collegamenti*. Il gestore dei collegamenti accetta solo collegamenti *apri nota*; vedi
 [Privacy e sicurezza](privacy-and-security.md).

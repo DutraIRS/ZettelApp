@@ -1,6 +1,6 @@
 # ZettelApp documentation
 
-ZettelApp is a Zettelkasten for Windows and Linux: a network of small notes, each holding one idea, connected by
+ZettelApp is a Zettelkasten for Windows, Linux and Android: a network of small notes, each holding one idea, connected by
 links that say *how* ideas relate. It suggests links while you write, draws your knowledge as a 2D or 3D
 graph, turns notes into flashcards and quizzes, and works with Anki, Zotero and AI assistants.
 
@@ -21,11 +21,13 @@ Everything stays on your computer unless you ask for something that needs the ne
 - [Graph and Insights](graph-and-insights.md): 2D and 3D graphs, clustering, grouping and charts
 - [Review, quizzes and Anki](review-and-anki.md): spaced repetition, quiz modes, Anki sync and decks
 - [Zotero](zotero.md): cite references and write literature notes
-- [Ask your notes (AI)](ai-assistant.md): answers from Claude, OpenAI or Z.ai, grounded in your notes
+- [Ask your notes (AI)](ai-assistant.md): answers from Claude, OpenAI, Z.ai or a local model with Ollama, grounded in your notes
 - [MCP server](mcp-server.md): let Claude Desktop, Claude Code and other MCP clients read your vault
 - [MCP API reference](mcp-reference.md): the protocol, tools and errors, for people building MCP clients
-- [Export and import](export-import.md): the whole collection or any subgraph, in seven formats
+- [Export and import](export-import.md): the whole collection or any subgraph, in seven formats,
+  and sync between devices
 - [Keyboard shortcuts](keyboard-shortcuts.md)
+- [Accessibility](accessibility.md): screen readers, the keyboard, text size and contrast
 - [Privacy and security](privacy-and-security.md): what leaves your computer, where data lives and
   how ZettelApp protects it
 - [Development](development.md): build from source, run the tests, package a release

@@ -19,6 +19,9 @@ def test_tabs_and_menu_fold_each_panel_and_the_choice_is_remembered(window):
 
     from zettelapp import settings
 
+    window.resize(1500, 800)  # narrower, the page folds the links panel for want of room
+    pump(50)
+    assert not window.side.isHidden()
     fold, sash, tab = window.folds["list"]
     assert fold.shown() and tab.isVisible() and sash.isVisible()
     QTest.mouseClick(tab, Qt.MouseButton.LeftButton)  # the tab folds the list away

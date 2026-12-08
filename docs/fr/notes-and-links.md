@@ -7,7 +7,7 @@ Les notes sont écrites en **Markdown** : `**gras**`, `*italique*`, `# titres`, 
 insère les éléments courants, et Ctrl+B / Ctrl+I fonctionnent comme d’habitude. Les listes continuent
 lorsque vous appuyez sur Entrée.
 
-L’éditeur propose trois modes (Ctrl+E permet de passer de l’un à l’autre) : **Édition**, **Split** (texte et
+L’éditeur propose trois modes (Ctrl+E permet de passer de l’un à l’autre) : **Modifier**, **Vue partagée** (texte et
 aperçu côte à côte) et **Mode lecture** : l’aperçu seul, en une colonne de largeur confortable, avec le
 titre et le lien source verrouillés pour que rien ne change par mégarde. L’onglet entre le texte et l’aperçu
 masque le texte pour lire et le fait revenir (faites-le glisser pour redimensionner). Le mode choisi est
@@ -16,13 +16,13 @@ conservé au prochain démarrage ; une nouvelle note s’ouvre toujours avec son
 *Options ▸ Général ▸ Aperçu et mode lecture* règle la mise en page de l’aperçu : un simple retour à la ligne commence une nouvelle ligne (comme dans l’éditeur) ou les lignes forment un seul paragraphe jusqu’à une ligne vide (Markdown standard), l’alignement au début ou justifié, l’interligne et l’espace entre les paragraphes.
 
 Par sécurité, le HTML brut d’une note est affiché comme texte et n’est jamais rendu. Dans l’aperçu, les liens
-ouvrent uniquement des pages Web (`http`, `https`), des e-mails (`mailto`), des notes, des éléments Zotero
-et des fichiers locaux (affichés dans votre gestionnaire de fichiers ; consultez [Liens vers des fichiers locaux](#links-to-local-files)). Consultez [Confidentialité et sécurité](privacy-and-security.md).
+ouvrent uniquement des pages web (`http`, `https`), des e-mails (`mailto`), des notes, des éléments Zotero
+et des fichiers locaux (affichés dans votre gestionnaire de fichiers ; consultez [Liens vers des fichiers locaux](#liens-vers-des-fichiers-locaux)). Consultez [Confidentialité et sécurité](privacy-and-security.md).
 
 ### Suivre des liens
 
 - **Dans l’éditeur**, **Ctrl+clic** suit un `[[lien vers une note]]` (et crée la note si elle n’existe pas encore),
-  un lien Web, e-mail ou Zotero, un lien vers un fichier local, ou un `#tag` (qui répertorie les notes portant ce tag).
+  un lien web, e-mail ou Zotero, un lien vers un fichier local, ou un `#tag` (qui répertorie les notes portant ce tag).
   Survolez le texte pour afficher une infobulle décrivant l’action du clic. Un simple clic place le curseur afin que
   vous puissiez modifier le texte du lien.
 - **Dans l’aperçu**, un clic normal suit les liens.
@@ -45,7 +45,7 @@ fichier, même si un autre gestionnaire est installé.
 Chaque note possède :
 
 - un **titre** (le grand champ en haut) ;
-- un **identifiant**, horodaté, par exemple `20261027153012`, affiché sous le titre (*Plus ▸ Copier note ID*) ;
+- un **identifiant**, horodaté, par exemple `20261027153012`, affiché sous le titre (*Plus ▸ Copier l’ID de la note*) ;
 - éventuellement des **tags**, un **lien source**, une **image**, une **carte mentale** et des **cartes mémoire**.
 
 ## Liens entre les notes
@@ -90,16 +90,18 @@ Types de liens intégrés :
 Voici les styles d’un nouveau coffre ; vous pouvez les modifier (voir ci-dessous). Un coffre créé avec une version
 antérieure conserve ses lignes.
 
-Un simple `[[lien]]` signifie *Lié à*.
+Un simple `[[lien]]` signifie *Lié à*. Au lieu de l’identifiant, vous pouvez écrire le nom du type, dans n’importe quelle langue utilisée par le coffre (`soutient::` aussi bien que `supports::`).
+
+Un type orienté peut aussi s’écrire depuis l’autre extrémité avec son **nom inverse** : dans la note B, `supported_by:: [[A]]` est le même lien que `supports:: [[B]]` écrit dans A. Ainsi, avec un type *Discute* / *Discuté par*, une note peut écrire `discute_par:: [[Gramsci]]`.
 
 ### Liens orientés et non orientés
 
-Un type **orienté** se lit différemment selon le côté. Si la note A *étaye* la note B, les rétroliens de B
+Un type **orienté** se lit différemment selon le côté. Si la note A *soutient* la note B, les rétroliens de B
 présentent A comme *Soutenu par*. Les liens orientés ont des pointes de flèche dans le graphe et restent orientés
 lors des exportations. Les types **non orientés**, comme *Lié à* et *Contredit*, se lisent de la même façon
 dans les deux sens. Quand les deux notes s’écrivent mutuellement un lien non orienté, il n’est affiché qu’une fois.
 
-Pour garder le texte des deux notes en accord, réglez *Outils ▸ Options ▸ Types de lien ▸ Quand une note en lie une autre dans son texte* pour écrire le lien à la fin ou au début de la note liée : écrire `discusses:: [[B]]` dans A ajoute alors `discussed_by:: [[A]]` à B (et `related:: [[A]]` pour un lien simple), et supprimer le lien du texte de A retire cette ligne de B. C’est désactivé par défaut.
+Pour garder le texte des deux notes en accord, réglez *Outils ▸ Options ▸ Types de lien ▸ Quand une note en lie une autre dans son texte* pour écrire le lien à la fin ou au début de la note liée : écrire `discute:: [[B]]` dans A ajoute alors `discute_par:: [[A]]` à B (et `related:: [[A]]` pour un lien simple), et supprimer le lien du texte de A retire cette ligne de B. C’est désactivé par défaut.
 
 Pour inverser un lien orienté dans le mauvais sens, faites un clic droit dessus dans le panneau latéral et choisissez
 **Inverser le sens**. Pour inverser un lien écrit dans le texte, modifiez le texte.
@@ -119,8 +121,8 @@ de son type.
 Ajoutez, renommez, redéfinissez le style ou supprimez des types de liens dans *Outils ▸ Options ▸ Types de lien*. Sélectionnez
 un type dans la liste et modifiez ses propriétés à côté :
 
-- **Nom** et **Nom inverse** : libellés du lien depuis sa source et sa cible. Le nom inverse ne s’utilise que pour
-  les types orientés.
+- **Nom** et **Nom inverse** : libellés du lien depuis sa source et sa cible. Le nom inverse (et la pointe de flèche) n’apparaissent que pour
+  les types orientés ; tant que vous n’en définissez pas un, il reprend le nom (« Nameon » se lit alors « Nameon (inverse) »). Dans le texte, `reverse_nameon::` fonctionne toujours pour le sens inverse, quel que soit le nom inverse.
 - **Orienté** : indique si le type se lit différemment dans les deux sens et possède une pointe de flèche.
 - **Couleur** : cliquez sur le bouton de couleur pour choisir une couleur.
 - **Ligne** : ligne continue, tiretée, pointillée, tiret-point, tiret-point-point ou à tirets longs.
@@ -128,12 +130,12 @@ un type dans la liste et modifiez ses propriétés à côté :
 
 L’aperçu montre deux notes reliées, le nom du lien et sa lecture depuis l’autre côté. Le style est utilisé partout où
 les liens apparaissent : dans le graphe, sa légende, le panneau latéral, le sélecteur de liens, ainsi que les
-exportations vers le site Web, GraphML et Graphviz. Attribuez à chaque type un style de ligne et une couleur propres
+exportations vers le site web, GraphML et Graphviz. Attribuez à chaque type un style de ligne et une couleur propres
 pour les distinguer facilement, y compris par les personnes daltoniennes et sur papier. Lors de la création d’un type,
 choisissez une couleur et une ligne peu utilisées par les autres.
 
 Dans le texte, utilisez l’identifiant du type affiché sous l’aperçu (par exemple, un type nommé « Inspiré par » devient
-`inspired_by::`). Cet identifiant est défini à la création ; renommer le type ne casse donc pas les liens déjà présents
+`inspire_par::`). Cet identifiant est défini à la création ; renommer le type ne casse donc pas les liens déjà présents
 dans vos notes. La suppression d’un type personnalisé transforme ses liens en liens *Lié à* : rien n’est perdu.
 Les types intégrés peuvent être renommés et redéfinis, mais pas supprimés.
 
@@ -144,7 +146,7 @@ un signe dièse, par exemple `#welcome` ou `#math/algebra`. Les tags sont en min
 avec une barre oblique, comme `math/algebra`. Un filtre sur `math` trouve également les notes portant `math/algebra`.
 Utilisez le filtre de tags au-dessus de la liste des notes ou saisissez `tag:name` dans le champ de recherche. Le nombre à côté de chaque tag indique les notes affichées par ce filtre.
 
-Les tags écrits dans le texte sont de vrais tags, affichés sous forme de **pastilles au contour** près du champ *Ajouter un tag*.
+Les tags écrits dans le texte sont de vrais tags, affichés sous forme de **pastilles à contour** près du champ *Ajouter un tag*.
 Ils disparaissent lorsque vous supprimez le `#tag` du texte. Un `#tag` est ignoré dans le code, les cibles de liens et
 les `[[#titres]]`. Les tags saisis dans le champ *Ajouter un tag* sont distincts : ils restent jusqu’à ce que vous les supprimiez
 avec leur ✕. Dans l’éditeur, faites Ctrl+clic sur un `#tag` pour répertorier les notes qui le portent.
@@ -162,8 +164,13 @@ des tags…*, ou le petit bouton à côté du filtre de tags, et ajoutez des rel
 
 Un tag d’une relation n’a pas besoin de figurer sur une note : `statistiques` peut exister uniquement pour
 rassembler d’autres tags. Les relations changent seulement ce que trouvent les filtres et les recherches : vos
-notes et leurs tags restent tels quels. Double-cliquez sur une relation pour voir les notes de son premier tag.
-Les archives ZettelApp contiennent l’ontologie, et les clients MCP peuvent la lire. L’onglet **Graphe** de la fenêtre dessine l’ontologie : les flèches vont des parents aux enfants, les tirets relient les synonymes et les pointillés les tags associés.
+notes et leurs tags restent tels quels. Les archives ZettelApp contiennent l’ontologie, et les clients MCP
+peuvent la lire.
+
+La fenêtre s’ouvre sur son **Graphe**, qui dessine toute l’ontologie : les flèches vont des parents aux
+enfants, les tirets relient les synonymes et les pointillés les tags associés. Double-cliquez sur un tag pour
+voir ses notes. L’onglet **Liste** énumère les relations, pour en retirer une ; double-cliquez sur une relation
+pour voir les notes de son premier tag.
 
 ## Lien source
 
@@ -189,9 +196,9 @@ la liste et dans le cercle de la note sur le graphe. Faites un clic droit sur un
 choisissez *Utiliser comme image du titre* pour en sélectionner une autre, ou *Retirer l’image du titre* pour n’en choisir aucune.
 Supprimer l’image du titre du texte de la note la retire aussi comme image du titre.
 
-## Listes de contrôle
+## Listes de tâches
 
-Commencez une ligne par `- [ ]` (ou cliquez sur le bouton de liste de contrôle de la barre d’outils) pour créer une tâche.
+Commencez une ligne par `- [ ]` (ou cliquez sur le bouton de liste de tâches de la barre d’outils) pour créer une tâche.
 `- [x]` indique une tâche terminée. Dans l’aperçu, cliquez sur la case pour la cocher ; appuyez sur Entrée à la fin d’une
 tâche pour en commencer une autre, ou sur Entrée dans une tâche vide pour terminer la liste.
 
@@ -206,7 +213,7 @@ supprimer l’alarme.
 ## Formules
 
 Écrivez du LaTeX entre signes dollar : `$E = mc^2$` pour une formule en ligne et `$$\int_0^1 x^2\,dx$$` pour une formule
-affichée. Le bouton de formule (*Insertion ▸ Insérer une formule*) ouvre une boîte de dialogue avec aperçu instantané. Les formules
+affichée. Le bouton de formule (*Insertion ▸ Formule…*) ouvre une boîte de dialogue avec aperçu instantané. Les formules
 s’affichent dans l’aperçu ; les exportations conservent le code source LaTeX.
 
 ## Cartes mentales
@@ -217,9 +224,9 @@ automatiquement.
 | Touche | Action |
 |---|---|
 | Tab | Ajouter une idée enfant |
-| Enter | Ajouter une idée sœur |
+| Entrée | Ajouter une idée sœur |
 | F2 ou double-clic | Renommer |
-| Del | Supprimer l’idée sélectionnée |
+| Suppr | Supprimer l’idée sélectionnée |
 | Touches fléchées | Déplacer la sélection |
 | Molette / glisser | Zoom / panoramique |
 
@@ -243,7 +250,7 @@ A: Hermann Ebbinghaus
 ```
 
 Une question peut s’étendre sur plusieurs lignes, jusqu’à la ligne `A:`. Tout paragraphe contenant `{{c1::…}}` devient une
-carte **à trous**, qui masque tour à tour chaque suppression. `{{c1::text::hint}}` affiche un indice au lieu de `[…]`.
+carte **à trous**, qui masque chaque trou tour à tour. `{{c1::text::hint}}` affiche un indice au lieu de `[…]`. En révision, le trou est en gras et la réponse vient le remplir sur place, ce qui fonctionne aussi pour les trous placés dans un tableau.
 
 **Dans l’onglet Cartes mémoire.** Utilisez *Insertion ▸ Carte mémoire…* (Ctrl+Shift+F) pour les cartes qui ne doivent pas apparaître
 dans la note. Les cartes provenant du texte portent la mention *depuis le texte de la note* et se modifient dans le texte.
@@ -254,7 +261,7 @@ Le champ de recherche (Ctrl+F) parcourt les titres, le texte et les tags, ignore
 préfixes de mots : `forget` trouve ainsi *forgetting*. Ajoutez `tag:name` pour ne garder que les notes portant un
 tag, par exemple `memory tag:psychology`. Les meilleures correspondances viennent en premier et chacune montre
 le passage de la note autour de votre mot ; sans requête, les notes suivent le tri choisi avec le bouton de tri, à côté du filtre de tags (*Dernière
-modification*, *Créée*, *Titre* ou *Les plus liées*).
+modification*, *Créée*, *Titre*, *Les plus liées*, *Les plus proches par le sens de la note ouverte* ou *Les plus proches par les liens de la note ouverte*). Les deux derniers placent la note ouverte en premier et la suivent quand vous passez d’une note à l’autre ; *Les plus proches par le sens*, l’ordre par défaut, compare les mots des notes (LSA) et se met à jour un instant après vos modifications.
 
 Plusieurs types de correspondance travaillent ensemble, et *Outils ▸ Options ▸ Recherche* règle le poids de chacun :
 
@@ -268,12 +275,10 @@ Plusieurs types de correspondance travaillent ensemble, et *Outils ▸ Options �
 
 La recherche sémantique trouve les notes d’après leur sens, même si elles n’ont aucun mot en commun avec votre
 recherche : *comment les plantes se nourrissent* peut trouver une note sur la photosynthèse, et cela fonctionne
-d’une langue à l’autre. Elle reste désactivée tant que vous ne l’avez pas configurée :
+d’une langue à l’autre. Elle reste désactivée tant que vous ne l’avez pas configurée, soit en cochant *Configurer la recherche sémantique* dans l’installateur (ZettelApp télécharge alors le modèle à son premier démarrage), soit ici :
 
 1. Dans *Outils ▸ Options ▸ Recherche*, cliquez sur **Télécharger le modèle** (135 Mo, une seule fois, depuis Hugging Face).
-2. Cochez **Utiliser la recherche sémantique** et validez.
-
-Vous pouvez aussi cocher *Configurer la recherche sémantique* dans le programme d’installation : ZettelApp télécharge alors le modèle à son premier démarrage et l’active.
+2. Cochez **Utiliser la recherche sémantique** et cliquez sur **OK**.
 
 ZettelApp indexe alors vos notes en arrière-plan et suit vos modifications. Les résultats pour les mots saisis
 apparaissent aussitôt ; les notes trouvées d’après leur sens les rejoignent un instant plus tard, avec la mention *≈ sens proche*. Le modèle
@@ -293,8 +298,8 @@ apprises** oublie tout.
 ## Sélectionner plusieurs notes
 
 Dans la liste des notes, Ctrl+clic, Shift+clic ou Shift+flèches sélectionnent plusieurs notes. Faites un clic
-droit sur la sélection pour les dupliquer ou les mettre à la Corbeille (dans la Corbeille, pour les restaurer ou
-les supprimer), ou appuyez sur Del pour les mettre à la Corbeille.
+droit sur la sélection pour les dupliquer ou les mettre à la corbeille (dans la corbeille, pour les restaurer ou
+les supprimer), ou appuyez sur Suppr pour les mettre à la corbeille.
 
 *Édition ▸ Dupliquer la note* (Ctrl+D) copie une note : son texte, ses tags, son lien source, son image, sa carte
 mentale, les liens qu’elle établit et les cartes mémoire écrites à la main. Les liens vers elle, son alarme et son
@@ -302,6 +307,16 @@ historique de révision ne sont pas copiés.
 
 ## Corbeille
 
-*Mettre à la corbeille* (Ctrl+Delete) masque une note sans la supprimer. Un bouton d’annulation apparaît immédiatement ; le bouton
+*Mettre à la corbeille* (Ctrl+Suppr) masque une note sans la supprimer. Un bouton d’annulation apparaît immédiatement ; le bouton
 **Corbeille** sous la liste des notes affiche les notes mises à la corbeille. Faites un clic droit pour **Restaurer** ou
-**Supprimer définitivement**. **Vider la corbeille** supprime tout le contenu après confirmation. Les liens vers les notes dans la Corbeille sont masqués et réapparaissent lorsque la note est restaurée.
+**Supprimer définitivement**. **Vider la corbeille** supprime tout le contenu après confirmation. Les liens vers les notes dans la corbeille sont masqués et réapparaissent lorsque la note est restaurée.
+
+## Historique d’une note
+
+ZettelApp conserve les versions antérieures de vos notes dans le coffre. *Édition ▸ Historique de la note…* ouvre l’historique de la note ouverte : chaque version, de la plus récente à la plus ancienne, avec sa date et son auteur (vous, un assistant IA via MCP, un autre appareil par synchronisation, ou une importation).
+
+Sélectionnez une version pour la comparer à la précédente : les modifications du titre et des tags sont résumées au-dessus, et le texte montre ce qui a été supprimé sous la forme `[-supprimé-]` et ce qui a été ajouté sous la forme `{+ajouté+}`, également en couleur. **Restaurer cette version** rétablit le texte, le titre, le lien source, l’image, la carte mentale et les tags de cette version. Une restauration est elle-même une modification : le texte qu’elle remplace reste donc dans l’historique.
+
+La saisie ne crée pas une version à chaque frappe : une séance d’édition devient une seule version. Chaque version est conservée pendant 30 jours ; ensuite, la première de chaque jour, et au-delà d’un an, la première de chaque semaine. Supprimer définitivement une note depuis la corbeille supprime aussi son historique, et *Options ▸ Sauvegardes ▸ Effacer l’historique…* oublie l’historique de toutes les notes.
+
+Pour l’historique de tout le coffre, et pour annuler d’un coup tout ce qu’une importation ou un assistant a fait, consultez la page **Activité** (Ctrl+6) dans [Bien démarrer](getting-started.md).

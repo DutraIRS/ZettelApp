@@ -174,6 +174,8 @@ def test_clicking_a_group_area_selects_it_and_dragging_moves_all_its_notes():
     view.resize(800, 600)
     view.show()
     view.set_graph(data, positions, show_groups=True, show_labels=False)
+    QApplication.processEvents()  # a resize while fitted fits again: let it happen first
+    view.zoom(1.0)  # as if the reader had zoomed, so nothing fits it again
     view.resetTransform()
     view.centerOn(30, 0)
     QApplication.processEvents()
@@ -313,3 +315,22 @@ def test_an_undirected_link_both_notes_write_is_drawn_once():
     ]
     kept = merge_reciprocal(links, {"related"})
     assert kept == [links[0], links[2], links[3]]
+
+
+def test_groups_of_and_members_cover_overlapping_clusters():
+    from zettelapp.ui.graph_common import MAX_GROUP_COLORS, GraphData
+
+    data = GraphData(
+        ["a", "b", "c", "d"],
+        {i: i for i in "abcd"},
+        [],
+        {},
+        group_of={"a": 0, "b": 0, "c": 1, "d": None},
+        group_names=["Grammar", "Latin"],
+        extra_groups={"a": {1}},  # a note of the grammar cluster is also Latin
+    )
+    assert data.groups_of("a") == [0, 1]  # its colour stays its own cluster
+    assert data.groups_of("b") == [0] and data.groups_of("d") == []
+    members = data.members()
+    assert members == {0: ["a", "b"], 1: ["a", "c"]}  # the note is in both hulls
+    assert max(members) < MAX_GROUP_COLORS

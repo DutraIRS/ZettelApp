@@ -223,3 +223,16 @@ def _note_questions(notes: dict[str, Note], count: int, rng: random.Random) -> l
             )
         )
     return questions
+
+
+def neighbourhood_quiz(
+    notes: dict[str, Note], cards: Sequence[Flashcard], count: int = 20
+) -> tuple[str, list[Question]]:
+    """A quiz on a few notes (a note's neighbourhood): multiple choice when the cards
+    give enough answers to choose from, typed answers when they don't, and naming the
+    notes when there are no cards. Returns the mode used and its questions."""
+    for mode in ("choice", "typed") if cards else ():
+        questions = build_quiz(mode, notes, cards, count=count)
+        if questions:
+            return mode, questions
+    return "notes", build_quiz("notes", notes, cards, count=count)

@@ -63,7 +63,7 @@ Escreva mais algumas notas sobre ideias relacionadas, por exemplo *Recordação 
 ou duas frases e a tag `learning`. Depois abra uma delas e olhe os **Links sugeridos** no
 painel lateral.
 
-- Clique em **Link** para aceitar uma sugestão. A pequena seta ao lado dele escolhe um tipo de link.
+- Clique em **Ligar** para aceitar uma sugestão. A pequena seta ao lado dele escolhe um tipo de link.
 - Clique em **✕** para dispensar uma que não serve.
 - Passe o mouse sobre uma sugestão para ver **por que** ela foi sugerida: a evidência de cada medida a favor ou contra.
 
@@ -79,7 +79,7 @@ Copie qualquer imagem (por exemplo com *Win+Shift+S*), clique no texto da nota e
 arrastar um arquivo de imagem para dentro ou usar *Inserir ▸ Imagem…*.
 
 **Você deve ver** `![…](asset:…)` no texto e a imagem na pré-visualização. Como é a primeira imagem da nota,
-ela também vira a **imagem da nota**, exibida ao lado do título e dentro do círculo da nota
+ela também vira a **imagem do título**, exibida como miniatura na lista de notas e dentro do círculo da nota
 no grafo.
 
 ## 8. Esboce um mapa mental
@@ -100,10 +100,10 @@ ou FreeMind.
 Adicione estas linhas ao texto de *Repetição espaçada*:
 
 ```markdown
-Q: Why space reviews out?
-A: Each effortful retrieval just before forgetting strengthens the memory.
+Q: Por que espaçar as revisões?
+A: Cada recuperação com esforço logo antes do esquecimento fortalece a memória.
 
-{{c1::Hermann Ebbinghaus}} described the forgetting curve.
+{{c1::Hermann Ebbinghaus}} descreveu a curva do esquecimento.
 ```
 
 **Você deve ver** **Flashcards (2)** na aba: um cartão de pergunta e um cartão de lacuna (cloze). Agora abra **Revisão**
@@ -112,8 +112,8 @@ A: Each effortful retrieval just before forgetting strengthens the memory.
 - Pressione **Espaço** para mostrar a resposta.
 - Avalie-se com **1–4** (*De novo, Difícil, Bom, Fácil*).
 
-O cronograma SM-2 decide quando cada cartão volta. Experimente também **Quiz de prática ▸ Múltipla escolha** ou **Dê um nome a
-essa nota**.
+O cronograma SM-2 decide quando cada cartão volta. Experimente também **Quiz de prática ▸ Múltipla escolha** ou **Adivinhe a
+nota**.
 
 ![Um quiz de múltipla escolha](../website/assets/screenshots/quiz-light.png)
 
@@ -123,7 +123,7 @@ Abra o **Grafo** (**Ctrl+2**).
 
 1. Arraste as notas, use a roda para dar zoom e passe o mouse sobre uma nota para destacar suas vizinhas.
 2. Selecione uma nota na página Notas, volte e clique em **Local**, depois mude a **Profundidade** para 1, 2 ou 3.
-3. Defina **Cor por** como **Grupos: k-means**. As notas são agrupadas por significado, e a legenda nomeia cada
+3. Defina **Colorir por** como **Clusters: k-means**. As notas são agrupadas por significado, e a legenda nomeia cada
    cluster por suas palavras-chave.
 4. Ative **Grupo** para juntar cada grupo sobre um fundo sombreado.
 5. Clique em **3D**, arraste para orbitar e experimente **Girar automaticamente**.
@@ -150,8 +150,8 @@ seções *Ideias-chave* / *Meus pensamentos*, com a tag `literature`. Veja [Zote
 
 ## 13. Pergunte às suas notas (opcional)
 
-1. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha um provedor (Anthropic, OpenAI ou Z.ai), cole sua chave de API
-   e clique em **Testar conexão**.
+1. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha um provedor (Anthropic, OpenAI ou Z.ai) e cole sua chave de
+   API, ou escolha **Ollama (local)** para um modelo no seu computador. Clique em **Testar conexão**.
 2. Abra **Perguntar** (**Ctrl+5**) e pergunte: *Como o espaçamento e a recordação funcionam juntos?*
 
 **Você deve ver** uma resposta que cita suas notas como links e a lista exata de **fontes enviadas**. Somente

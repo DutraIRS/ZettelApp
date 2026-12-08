@@ -47,7 +47,14 @@ from PySide6.QtWidgets import (
 from zettelapp import i18n
 from zettelapp.paths import resource_path
 from zettelapp.ui import icons, theme
-from zettelapp.ui.widgets import accent_button, label, link_button, tool_button
+from zettelapp.ui.widgets import (
+    accent_button,
+    announce,
+    decorative,
+    label,
+    link_button,
+    tool_button,
+)
 
 CARD_WIDTH = 384
 HERO_HEIGHT = 128  # illustrations are 3:1 (1200 x 400 px)
@@ -262,7 +269,7 @@ class QuestCard(QFrame):
         task_row = QHBoxLayout(self.task_box)
         task_row.setContentsMargins(10, 8, 10, 8)
         task_row.setSpacing(8)
-        self.task_icon = QLabel()
+        self.task_icon = decorative(QLabel())
         task_row.addWidget(self.task_icon, 0, Qt.AlignmentFlag.AlignTop)
         self.task = label("", None, wrap=True)
         task_row.addWidget(self.task, 1)
@@ -313,6 +320,7 @@ class QuestCard(QFrame):
         self.dots.set_states(c.progress or [])
         self.title.setText(c.title)
         self.setAccessibleName(c.title)
+        announce(self, c.title)
         self.story.setText(story_html(c.story))
         self.story.setVisible(bool(c.story))
         self.task.setText(c.task)
@@ -362,32 +370,37 @@ class QuestCard(QFrame):
             for f in w.findChildren(QFrame, "Toast", Qt.FindChildOption.FindDirectChildrenOnly)
             if f is not self and f.isVisible()
         ]
-
-        def place(x: int) -> QRect:
-            rect = QRect(QPoint(x, bottom - size.height()), size)
-            for other in others:  # stack above another notice in the same corner
-                if rect.intersects(other):
-                    rect.moveBottom(other.top() - 8)
-            bar = w.menuWidget()  # the menu bar, or on Windows the title bar holding it
-            top = bar.height() + 8 if bar is not None and bar.isVisible() else 8
-            if rect.top() < top:
-                rect.moveTop(top)
-            return rect
-
-        trailing = place(right_edge - size.width() - MARGIN)
-        leading = place(left_edge + MARGIN)
+        trailing = _corner(w, right_edge - size.width() - MARGIN, bottom, size, others)
+        leading = _corner(w, left_edge + MARGIN, bottom, size, others)
         candidates = [trailing, leading]
         if w.layoutDirection() == Qt.LayoutDirection.RightToLeft:
             candidates.reverse()
         if self.avoid is not None:
-
-            def overlap(rect: QRect) -> int:
-                common = rect.intersected(self.avoid)
-                return common.width() * common.height() if not common.isEmpty() else 0
-
-            candidates.sort(key=overlap)  # stable: the preferred corner wins a tie
+            avoid = self.avoid
+            # stable: the preferred corner wins a tie
+            candidates.sort(key=lambda rect: _overlap(rect, avoid))
         self.move(candidates[0].topLeft())
         self.raise_()
+
+
+def _corner(w: QMainWindow, x: int, bottom: int, size: QSize, others: list[QRect]) -> QRect:
+    """Where a notice of *size* sits at *x* with its bottom at *bottom*: above the other notices
+    there, and below the menu bar."""
+    rect = QRect(QPoint(x, bottom - size.height()), size)
+    for other in others:  # stack above another notice in the same corner
+        if rect.intersects(other):
+            rect.moveBottom(other.top() - 8)
+    bar = w.menuWidget()  # the menu bar, or on Windows the title bar holding it
+    top = bar.height() + 8 if bar is not None and bar.isVisible() else 8
+    if rect.top() < top:
+        rect.moveTop(top)
+    return rect
+
+
+def _overlap(rect: QRect, avoid: QRect) -> int:
+    """The area *rect* covers of *avoid*."""
+    common = rect.intersected(avoid)
+    return common.width() * common.height() if not common.isEmpty() else 0
 
 
 class Spotlight(QWidget):
@@ -427,6 +440,8 @@ class Spotlight(QWidget):
         self.hide()
 
     def pulsing(self) -> bool:
+        if theme.system_prefers_reduced_motion():  # the outline alone shows the way
+            return False
         return self.clock.isValid() and self.clock.elapsed() < self.PULSE_MS * self.PULSES
 
     def tick(self) -> None:

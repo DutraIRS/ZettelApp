@@ -1,6 +1,6 @@
 # ZettelApp-Dokumentation
 
-ZettelApp ist ein Zettelkasten für Windows und Linux: ein Netzwerk aus kleinen Notizen, die jeweils eine Idee enthalten und durch Links verbunden sind, die erklären, *wie* die Ideen zusammenhängen. Beim Schreiben schlägt die App Links vor, stellt Ihr Wissen als 2D- oder 3D-Graph dar, macht aus Notizen Lernkarten und Quizfragen und funktioniert mit Anki, Zotero und KI-Assistenten.
+ZettelApp ist ein Zettelkasten für Windows, Linux und Android: ein Netzwerk aus kleinen Notizen, die jeweils eine Idee enthalten und durch Links verbunden sind, die erklären, *wie* die Ideen zusammenhängen. Beim Schreiben schlägt die App Links vor, stellt Ihr Wissen als 2D- oder 3D-Graph dar, macht aus Notizen Lernkarten und Quizfragen und funktioniert mit Anki, Zotero und KI-Assistenten.
 
 Alles bleibt auf Ihrem Computer, außer wenn Sie etwas anfordern, das eine Netzwerkverbindung benötigt.
 
@@ -16,19 +16,21 @@ Alles bleibt auf Ihrem Computer, außer wenn Sie etwas anfordern, das eine Netzw
 - [Linkvorschläge](link-suggestions.md): wie der Naive-Bayes-Vorschlag funktioniert und wie Sie ihn abstimmen
 - [Graph und Einblicke](graph-and-insights.md): 2D- und 3D-Graphen, Clustering, Gruppierung und Diagramme
 - [Wiederholung, Quizfragen und Anki](review-and-anki.md): verteiltes Wiederholen, Quizmodi, Anki-Synchronisierung und Decks
-- [Zotero](zotero.md): Referenzen zitieren und Literatur-Notizen schreiben
-- [Fragen Sie Ihre Notizen (KI)](ai-assistant.md): Antworten von Claude, OpenAI oder Z.ai, gestützt auf Ihre Notizen
+- [Zotero](zotero.md): Referenzen zitieren und Literaturnotizen schreiben
+- [Ihre Notizen befragen (KI)](ai-assistant.md): Antworten von Claude, OpenAI, Z.ai oder einem lokalen Modell mit Ollama, gestützt auf Ihre Notizen
 - [MCP-Server](mcp-server.md): Claude Desktop, Claude Code und andere MCP-Clients den Tresor lesen lassen
 - [MCP-API-Referenz](mcp-reference.md): Protokoll, Tools und Fehler – für Entwickler von MCP-Clients
-- [Export und Import](export-import.md): die gesamte Sammlung oder einen beliebigen Teilgraphen in sieben Formaten
-- [Tastenkombinationen](keyboard-shortcuts.md)
+- [Export und Import](export-import.md): die gesamte Sammlung oder einen beliebigen Teilgraphen in sieben Formaten,
+  und die Synchronisation zwischen Geräten
+- [Tastenkürzel](keyboard-shortcuts.md)
+- [Barrierefreiheit](accessibility.md): Screenreader, die Tastatur, Textgröße und Kontrast
 - [Datenschutz und Sicherheit](privacy-and-security.md): was Ihren Computer verlässt, wo Ihre Daten liegen und wie ZettelApp sie schützt
 - [Entwicklung](development.md): aus dem Quellcode erstellen, Tests ausführen und eine Version paketieren
 - [FAQ](faq.md)
 
 ## Die Ideen dahinter
 
-Ein **Zettelkasten** (deutsch für „slip box“, etwa „Zettelbox“) ist eine Notizmethode, die durch den Soziologen Niklas Luhmann bekannt wurde. Jede Notiz ist *atomar* (eine Idee, in eigenen Worten) und hat eine dauerhafte ID. Der Wert entsteht durch die Verbindungen: Wenn Sie eine neue Notiz mit vorhandenen verknüpfen, müssen Sie darüber nachdenken, wie die Ideen zusammenhängen. Später können Sie diesen Links folgen und unerwartete Kombinationen entdecken.
+Ein **Zettelkasten** ist eine Notizmethode, die durch den Soziologen Niklas Luhmann bekannt wurde. Jede Notiz ist *atomar* (eine Idee, in eigenen Worten) und hat eine dauerhafte ID. Der Wert entsteht durch die Verbindungen: Wenn Sie eine neue Notiz mit vorhandenen verknüpfen, müssen Sie darüber nachdenken, wie die Ideen zusammenhängen. Später können Sie diesen Links folgen und unerwartete Kombinationen entdecken.
 
 ZettelApp bewahrt diese Disziplin und beseitigt zugleich unnötige Hürden:
 

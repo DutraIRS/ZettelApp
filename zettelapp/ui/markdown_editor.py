@@ -29,26 +29,29 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QCompleter, QPlainTextEdit, QTextEdit, QToolTip
 
+from zettelapp import settings
 from zettelapp.core.security import file_url, local_file_path
 from zettelapp.core.textutil import (
+    ASSET_IMAGE_RE,
     HASHTAG_RE,
     MATH_RE,
     emphasis_spans,
     find_wikilinks,
     fold,
     normalize_tag,
+    picture_names,
 )
 from zettelapp.i18n import _
 from zettelapp.ui import theme
 
 _IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 MAX_COMPLETIONS = 100
-_ASSET_IMAGE_RE = re.compile(r"!\[[^\]\n]*\]\(asset:([^)\s]+)\)")
+_ASSET_IMAGE_RE = ASSET_IMAGE_RE
 
 
 def referenced_assets(text: str) -> set[str]:
     """Every asset name a ![image](asset:…) in *text* points at."""
-    return set(_ASSET_IMAGE_RE.findall(text))
+    return set(picture_names(text))
 
 
 # Quote, list, checklist, heading and flashcard marks, which bold and italics leave outside.
@@ -210,6 +213,59 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             i = j
 
 
+def _link_in_line(text: str, col: int) -> tuple[str, str] | None:
+    """The link at *col* in a line: ("note", title), ("url", href) or ("tag", tag)."""
+    for wl in find_wikilinks(text):
+        if wl.start <= col < wl.end:
+            return "note", wl.target
+    for m in _MD_LINK_RE.finditer(text):
+        if m.start() <= col < m.end():
+            return "url", m.group(1) or m.group(2)
+    for pattern in (_URL_RE, _PATH_RE):
+        for m in pattern.finditer(text):
+            if m.start() <= col < m.end():
+                return "url", m.group(0)
+    for m in HASHTAG_RE.finditer(text):
+        if m.start() <= col < m.end():
+            return "tag", normalize_tag(m.group(1))
+    return None
+
+
+def _apply_emphasis(cursor: QTextCursor, parts: list, marker: str) -> list:
+    """Add the markers to every part, or take them off every part if each already has them;
+    where each part's text now is, last line first."""
+    size = len(marker)
+    remove = all(found is not None or inside for *_unused, found, inside in parts)
+    selected = []
+    cursor.beginEditBlock()
+    for block, a, b, found, inside in reversed(parts):  # later lines first
+        at = block.position()
+        if remove and found is None:
+            s, e = inside
+            new, sel_start, sel_end = _split_emphasis(block.text(), s, e, a, b, size)
+            cursor.setPosition(at + s)
+            cursor.setPosition(at + e, QTextCursor.MoveMode.KeepAnchor)
+            cursor.insertText(new)
+            selected.append((block, s + sel_start, s + sel_end))
+        elif remove:
+            text_start, text_end = found
+            for pos in (text_end, text_start - size):  # the markers nearest the text
+                cursor.setPosition(at + pos)
+                cursor.setPosition(at + pos + size, QTextCursor.MoveMode.KeepAnchor)
+                cursor.removeSelectedText()
+            selected.append((block, text_start - size, text_end - size))
+        elif found is None:
+            cursor.setPosition(at + b)
+            cursor.insertText(marker)
+            cursor.setPosition(at + a)
+            cursor.insertText(marker)
+            selected.append((block, a + size, b + size))
+        else:
+            selected.append((block, *found))
+    cursor.endEditBlock()
+    return selected
+
+
 class MarkdownEditor(QPlainTextEdit):
     """Plain-text Markdown editor.
 
@@ -225,6 +281,7 @@ class MarkdownEditor(QPlainTextEdit):
     imageError = Signal(str)
     fileLinkError = Signal(str)
     linkActivated = Signal(str, str)  # kind ("note", "url" or "tag"), target
+    caretPlaced = Signal()  # a click or drag (mouse) moved the caret
 
     def __init__(self, store_image: Callable[[bytes, str], str], parent=None):
         super().__init__(parent)
@@ -243,7 +300,8 @@ class MarkdownEditor(QPlainTextEdit):
         self.setPlaceholderText(
             _("Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.")
         )
-        self.setTabChangesFocus(False)
+        # Tab indents, unless Options ▸ Accessibility says it moves on (settings_changed).
+        self.setTabChangesFocus(settings.get(settings.TAB_MOVES_FOCUS))
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
         self.setViewportMargins(0, 0, 0, 0)
         self.document().setDocumentMargin(4)
@@ -396,16 +454,7 @@ class MarkdownEditor(QPlainTextEdit):
         )
         main.beginEditBlock()  # one undo for the edit at every caret
         for cursor in cursors:
-            if key in self._MOVES:
-                cursor.movePosition(self._MOVES[key], keep)
-            elif key == Qt.Key.Key_Backspace:
-                cursor.deletePreviousChar()
-            elif key == Qt.Key.Key_Delete:
-                cursor.deleteChar()
-            elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                cursor.insertText("\n")
-            else:
-                cursor.insertText(text)
+            self._caret_key(cursor, key, text, keep)
         main.endEditBlock()
         self.setTextCursor(main)
         seen = {main.position()}
@@ -417,6 +466,19 @@ class MarkdownEditor(QPlainTextEdit):
         self._show_extra_cursors()
         self.ensureCursorVisible()
         return True
+
+    def _caret_key(self, cursor: QTextCursor, key, text: str, keep) -> None:
+        """One caret's part of a key press: move, delete or type."""
+        if key in self._MOVES:
+            cursor.movePosition(self._MOVES[key], keep)
+        elif key == Qt.Key.Key_Backspace:
+            cursor.deletePreviousChar()
+        elif key == Qt.Key.Key_Delete:
+            cursor.deleteChar()
+        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            cursor.insertText("\n")
+        else:
+            cursor.insertText(text)
 
     def paintEvent(self, event) -> None:  # noqa: N802
         super().paintEvent(event)
@@ -441,11 +503,16 @@ class MarkdownEditor(QPlainTextEdit):
         ):
             event.ignore()
             return
-        if event.matches(QKeySequence.StandardKey.Bold):
-            self.toggle_emphasis("**")
+        if self._editing_key(event):
             return
-        if event.matches(QKeySequence.StandardKey.Italic):
-            self.toggle_emphasis("*")
+        if (
+            event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
+            and not self.extra_cursors
+            and not event.modifiers()
+            & ~(Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.KeypadModifier)
+            and self._snap_line_edge(event.key() == Qt.Key.Key_Down, event.modifiers())
+        ):
+            event.accept()
             return
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not event.modifiers():
             self._continue_list()
@@ -453,6 +520,27 @@ class MarkdownEditor(QPlainTextEdit):
         if event.key() == Qt.Key.Key_Control:
             self._update_link_cursor(Qt.KeyboardModifier.ControlModifier)
         super().keyPressEvent(event)
+
+    def _editing_key(self, event) -> bool:
+        """Bold, italics, indenting and moving lines; True if *event* was one of them."""
+        if event.matches(QKeySequence.StandardKey.Bold):
+            self.toggle_emphasis("**")
+        elif event.matches(QKeySequence.StandardKey.Italic):
+            self.toggle_emphasis("*")
+        elif event.text() in ("*", "_") and self.textCursor().hasSelection():
+            self.toggle_emphasis(event.text())  # Shift+8 and Shift+_ wrap the selection
+        elif event.key() == Qt.Key.Key_Tab and self.textCursor().hasSelection():
+            self.prefix_lines("    ")  # Tab indents the selected lines one level
+        elif event.key() == Qt.Key.Key_Backtab:
+            self.outdent_lines()
+        elif (
+            event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down)
+            and event.modifiers() == Qt.KeyboardModifier.AltModifier
+        ):
+            self.move_lines(event.key() == Qt.Key.Key_Up)
+        else:
+            return False
+        return True
 
     def keyReleaseEvent(self, event) -> None:  # noqa: N802
         if event.key() == Qt.Key.Key_Control:
@@ -473,20 +561,7 @@ class MarkdownEditor(QPlainTextEdit):
             col -= 1  # the caret snaps to the nearest gap; the character left of it is hovered
         if not 0 <= col < len(text):
             return None
-        for wl in find_wikilinks(text):
-            if wl.start <= col < wl.end:
-                return "note", wl.target
-        for m in _MD_LINK_RE.finditer(text):
-            if m.start() <= col < m.end():
-                return "url", m.group(1) or m.group(2)
-        for pattern in (_URL_RE, _PATH_RE):
-            for m in pattern.finditer(text):
-                if m.start() <= col < m.end():
-                    return "url", m.group(0)
-        for m in HASHTAG_RE.finditer(text):
-            if m.start() <= col < m.end():
-                return "tag", normalize_tag(m.group(1))
-        return None
+        return _link_in_line(text, col)
 
     def _link_tip(self, kind: str, target: str) -> str:
         if kind == "note":
@@ -543,6 +618,8 @@ class MarkdownEditor(QPlainTextEdit):
             event.accept()
             return
         super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.caretPlaced.emit()
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         super().mouseMoveEvent(event)
@@ -558,6 +635,30 @@ class MarkdownEditor(QPlainTextEdit):
                 QToolTip.showText(event.globalPos(), self._link_tip(*link), self.viewport())
             return True
         return super().viewportEvent(event)
+
+    def _snap_line_edge(self, down: bool, modifiers) -> bool:
+        """Down on the last line puts the caret at the end of the line, Up on the first one
+        at its start (Qt leaves the caret where it is; a wrapped line counts visual lines,
+        so only its true edge snaps). True when the press was handled."""
+        probe = QTextCursor(self.textCursor())
+        probe.movePosition(
+            QTextCursor.MoveOperation.Down if down else QTextCursor.MoveOperation.Up,
+            QTextCursor.MoveMode.KeepAnchor
+            if modifiers & Qt.KeyboardModifier.ShiftModifier
+            else QTextCursor.MoveMode.MoveAnchor,
+        )
+        if probe.position() != self.textCursor().position():
+            return False
+        cursor = self.textCursor()
+        cursor.movePosition(
+            QTextCursor.MoveOperation.EndOfLine if down else QTextCursor.MoveOperation.StartOfLine,
+            QTextCursor.MoveMode.KeepAnchor
+            if modifiers & Qt.KeyboardModifier.ShiftModifier
+            else QTextCursor.MoveMode.MoveAnchor,
+        )
+        self.setTextCursor(cursor)
+        self.ensureCursorVisible()
+        return True
 
     def _continue_list(self) -> None:
         cursor = self.textCursor()
@@ -611,19 +712,36 @@ class MarkdownEditor(QPlainTextEdit):
         start, end = cursor.selectionStart(), cursor.selectionEnd()
         size = len(marker)
         if start == end:
-            text, col = cursor.block().text(), cursor.positionInBlock()
-            if col >= size and text[col - size : col + size] == marker * 2:
-                cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
-                cursor.movePosition(
-                    QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 2 * size
-                )
-                cursor.removeSelectedText()  # pressed twice: take the empty markers back out
-            else:
-                cursor.insertText(marker * 2)
-                cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
-            self.setTextCursor(cursor)
+            self._toggle_empty_emphasis(cursor, marker)
             return
-        parts = []  # (block, start, end in the block, how the markers sit there)
+        parts = self._emphasis_parts(start, end, size)
+        if not parts:
+            return
+        selected = _apply_emphasis(cursor, parts, marker)
+        last, first = selected[0], selected[-1]
+        cursor.setPosition(first[0].position() + first[1])
+        cursor.setPosition(last[0].position() + last[2], QTextCursor.MoveMode.KeepAnchor)
+        self.setTextCursor(cursor)
+
+    def _toggle_empty_emphasis(self, cursor: QTextCursor, marker: str) -> None:
+        """With nothing selected: a pair of markers to type between, or the pair taken out."""
+        size = len(marker)
+        text, col = cursor.block().text(), cursor.positionInBlock()
+        if col >= size and text[col - size : col + size] == marker * 2:
+            cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
+            cursor.movePosition(
+                QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 2 * size
+            )
+            cursor.removeSelectedText()  # pressed twice: take the empty markers back out
+        else:
+            cursor.insertText(marker * 2)
+            cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
+        self.setTextCursor(cursor)
+
+    def _emphasis_parts(self, start: int, end: int, size: int) -> list:
+        """For each line of the selection with text in it: (block, start, end in the block, the
+        emphasis right around it, the longer emphasis it is part of)."""
+        parts = []
         block = self.document().findBlock(start)
         while block.isValid() and block.position() <= end:
             text = block.text()
@@ -640,40 +758,7 @@ class MarkdownEditor(QPlainTextEdit):
                 inside = None if found else _enclosing_emphasis(text, a, b, size)
                 parts.append((block, a, b, found, inside))
             block = block.next()
-        if not parts:
-            return
-        remove = all(found is not None or inside for *_unused, found, inside in parts)
-        selected = []
-        cursor.beginEditBlock()
-        for block, a, b, found, inside in reversed(parts):  # later lines first
-            at = block.position()
-            if remove and found is None:
-                s, e = inside
-                new, sel_start, sel_end = _split_emphasis(block.text(), s, e, a, b, size)
-                cursor.setPosition(at + s)
-                cursor.setPosition(at + e, QTextCursor.MoveMode.KeepAnchor)
-                cursor.insertText(new)
-                selected.append((block, s + sel_start, s + sel_end))
-            elif remove:
-                text_start, text_end = found
-                for pos in (text_end, text_start - size):  # the markers nearest the text
-                    cursor.setPosition(at + pos)
-                    cursor.setPosition(at + pos + size, QTextCursor.MoveMode.KeepAnchor)
-                    cursor.removeSelectedText()
-                selected.append((block, text_start - size, text_end - size))
-            elif found is None:
-                cursor.setPosition(at + b)
-                cursor.insertText(marker)
-                cursor.setPosition(at + a)
-                cursor.insertText(marker)
-                selected.append((block, a + size, b + size))
-            else:
-                selected.append((block, *found))
-        cursor.endEditBlock()
-        last, first = selected[0], selected[-1]
-        cursor.setPosition(first[0].position() + first[1])
-        cursor.setPosition(last[0].position() + last[2], QTextCursor.MoveMode.KeepAnchor)
-        self.setTextCursor(cursor)
+        return parts
 
     def wrap_selection(self, before: str, after: str | None = None) -> None:
         after = before if after is None else after
@@ -699,6 +784,72 @@ class MarkdownEditor(QPlainTextEdit):
             ):
                 break
         cursor.endEditBlock()
+
+    def outdent_lines(self) -> None:
+        """Shift+Tab: take one indent level (a tab or up to four spaces) off every line
+        the selection touches."""
+        cursor = self.textCursor()
+        start, end = sorted((cursor.selectionStart(), cursor.selectionEnd()))
+        last_number = self.document().findBlock(end).blockNumber()
+        cursor.beginEditBlock()
+        block = self.document().findBlock(start)
+        while block.isValid() and block.blockNumber() <= last_number:
+            m = re.match(r"\t| {1,4}", block.text())
+            if m:
+                cursor.setPosition(block.position())
+                cursor.setPosition(block.position() + m.end(), QTextCursor.MoveMode.KeepAnchor)
+                cursor.removeSelectedText()
+            block = block.next()
+        cursor.endEditBlock()
+
+    def move_lines(self, up: bool) -> None:
+        """Alt+Up / Alt+Down: carry the caret's line — or the selected lines — past the
+        neighbouring line, the caret and any selection going with them."""
+        cursor = self.textCursor()
+        start, end = sorted((cursor.selectionStart(), cursor.selectionEnd()))
+        first, last = self.document().findBlock(start), self.document().findBlock(end)
+        neighbour = first.previous() if up else last.next()
+        if not neighbour.isValid():
+            return
+        lines = [
+            self.document().findBlockByNumber(n)
+            for n in range(first.blockNumber(), last.blockNumber() + 1)
+        ]
+        before = [b.position() for b in lines]
+        edited = QTextCursor(self.document())
+        edited.beginEditBlock()
+
+        def swap(above, below):
+            # In-block text replacement only: no block is ever split, so both handles
+            # keep pointing at their lines and their lengths stay readable.
+            for block, text in ((above, below.text()), (below, above.text())):
+                edited.setPosition(block.position())
+                edited.setPosition(
+                    block.position() + block.length() - 1, QTextCursor.MoveMode.KeepAnchor
+                )
+                edited.insertText(text)
+
+        if up:  # the neighbour's text bubbles down; each selected line goes one up
+            swap(neighbour, lines[0])
+            for k in range(len(lines) - 1):
+                swap(lines[k], lines[k + 1])
+        else:  # it bubbles up; each selected line goes one down
+            swap(lines[-1], neighbour)
+            for k in range(len(lines) - 1, 0, -1):
+                swap(lines[k - 1], lines[k])
+        edited.endEditBlock()
+
+        def moved(pos: int, k: int) -> int:  # where that column sits after the exchange
+            if up:
+                to = neighbour if k == 0 else lines[k - 1]
+            else:
+                to = neighbour if k + 1 == len(lines) else lines[k + 1]
+            return to.position() + (pos - before[k])
+
+        cursor.setPosition(moved(start, 0))
+        cursor.setPosition(moved(end, len(lines) - 1), QTextCursor.MoveMode.KeepAnchor)
+        self.setTextCursor(cursor)
+        self.ensureCursorVisible()
 
     def insert_block(self, text: str) -> None:
         cursor = self.textCursor()

@@ -2,15 +2,14 @@
 
 ### O ZettelApp é gratuito?
 
-Sim. É gratuito e de código aberto, liberado para o domínio público sob
+Sim. É gratuito e de código aberto, lançado em domínio público sob
 [The Unlicense](https://github.com/DutraIRS/ZettelApp/blob/main/LICENSE). O recurso opcional de IA usa
 a sua própria chave de API, então o provedor cobra diretamente de você.
 
 ### Como posso apoiar o ZettelApp?
 
-Obrigado por perguntar! Você pode apoiar o desenvolvimento no [Ko-fi](https://ko-fi.com/dutrairs). Empresas podem
-patrocinar um item específico do [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md); entre em
-contato pelo [GitHub](https://github.com/DutraIRS/ZettelApp). Os patrocinadores são agradecidos nas notas de versão.
+Obrigado por perguntar! Você pode apoiar o ZettelApp no [Ko-fi](https://ko-fi.com/dutrairs). Os patrocinadores são
+agradecidos nas notas de versão.
 Relatar bugs, melhorar a documentação e divulgar o ZettelApp também ajudam.
 
 ### Precisa de internet?
@@ -23,8 +22,8 @@ desativar), quando você faz uma pergunta na página **Perguntar** e quando voc�
 
 Sim, uma vez na inicialização: uma requisição para um pequeno arquivo no site do projeto, sem nada sobre você ou
 suas notas. Se existir uma versão mais nova, um aviso aparece no canto inferior direito. Desative-o em
-*Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações quando o ZettelApp iniciar*, ou com **Não verificar atualizações**
-no aviso. Veja [Primeiros passos](getting-started.md#updates).
+*Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*, ou com **Não verificar atualizações**
+no aviso. Veja [Primeiros passos](getting-started.md#atualizações).
 
 ### O que é o interruptor MCP na barra de status?
 
@@ -35,9 +34,10 @@ reinicie o cliente).
 
 ### Posso usar um modelo no meu próprio computador?
 
-Sim. Em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha **OpenAI** e defina o **Endpoint** com o seu servidor local, por
-exemplo `http://localhost:11434/v1` (Ollama) ou `http://localhost:1234/v1` (LM Studio). Nenhuma chave de API é
-necessária para `localhost`. Veja [Traga seu próprio LLM](ai-assistant.md#bring-your-own-llm).
+Sim. Instale o [Ollama](https://ollama.com) e um modelo e, em *Ferramentas ▸ Opções ▸ Assistente de IA*, escolha
+**Ollama (local)**: nenhuma chave de API é necessária, e a lista de modelos mostra os modelos que você tem instalados. Para
+outro servidor local, como o LM Studio, escolha **OpenAI** e defina o **Endpoint** com o endereço dele, por exemplo
+`http://localhost:1234/v1`. Veja [Traga seu próprio LLM](ai-assistant.md#traga-seu-próprio-llm).
 
 ### Onde estão minhas notas?
 
@@ -46,13 +46,17 @@ Na pasta do seu cofre, por padrão **Documentos\ZettelApp**: um banco de dados `
 
 ### Posso usar com OneDrive, Dropbox ou Google Drive?
 
-Sim. Coloque o cofre em uma pasta sincronizada (*Arquivo ▸ Novo cofre…*). Feche o ZettelApp em um computador antes de
-abrir o mesmo cofre em outro, porque dois computadores gravando ao mesmo tempo podem causar conflitos.
+Sim. Para usar as mesmas notas em vários computadores, dê a cada um a sua própria cópia do cofre e sincronize-as
+pela pasta sincronizada com *Ferramentas ▸ Sincronizar com pasta sincronizada…*: veja
+[Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos). Você também pode manter o próprio cofre em uma pasta sincronizada
+(*Arquivo ▸ Novo cofre…*), desde que o ZettelApp esteja fechado em um computador antes de o cofre ser aberto em
+outro: dois computadores gravando o mesmo banco de dados ao mesmo tempo podem causar conflitos.
 
 ### Como mudo para outro computador?
 
 Copie a pasta do cofre, ou use *Arquivo ▸ Exportar…* ▸ **Arquivo do ZettelApp** e importe-o no outro
-computador.
+computador. Para continuar trabalhando nos dois, copie a pasta e [sincronize-os](export-import.md#sincronizar-entre-dispositivos): um arquivo
+importado vira um cofre separado.
 
 ### Posso usar meu cofre do Obsidian?
 
@@ -81,8 +85,12 @@ a maioria dos pares de notas não tem relação, então até boas sugestões com
 ### Funciona no macOS ou no Linux?
 
 Linux, sim: desktops de 64 bits (X11 ou Wayland) têm um `.deb` para Debian, Ubuntu e Mint e um `.tar.gz`
-portátil para qualquer outra distribuição; veja [Primeiros passos](getting-started.md). O macOS ainda não é
-suportado; está no [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+portátil para qualquer outra distribuição; veja [Primeiros passos](getting-started.md). O macOS não é suportado.
+
+### Existe um aplicativo para celular?
+
+Sim, para Android 8.0 ou posterior, no [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Ele sincroniza com o desktop por uma pasta
+compartilhada ou pelo Wi-Fi; veja [ZettelApp no Android](android.md). Não há aplicativo para iPhone.
 
 ### O aplicativo está disponível em outros idiomas?
 
@@ -92,10 +100,11 @@ altere-o em *Opções*. Textos ausentes recorrem ao inglês.
 
 ### Como desinstalo, e o que acontece com meus dados?
 
-*Configurações ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*. O desinstalador oferece uma opção desmarcada **Excluir
+No Windows, use *Configurações ▸ Aplicativos ▸ Aplicativos instalados ▸ ZettelApp ▸ Desinstalar*. O desinstalador oferece uma opção desmarcada **Apagar
 também minhas configurações e dados do ZettelApp** que remove preferências, chaves de API salvas, logs, cache e
-backups automáticos, **e todas as suas notas** (bancos de dados e anexos dos cofres). Desmarcada, suas notas são mantidas. Na
-versão portátil, exclua a pasta dela; as preferências ficam no registro em
+backups automáticos, **e todas as suas notas** (bancos de dados e anexos dos cofres). Desmarcada, suas notas são mantidas. No Linux, remova o pacote (`sudo apt remove zettelapp`, ou desinstale
+pelo seu centro de aplicativos); suas notas e suas configurações em `~/.config/ZettelApp` permanecem, a menos que você
+as exclua. Na versão portátil, exclua a pasta dela; as preferências ficam no registro em
 `HKEY_CURRENT_USER\Software\ZettelApp` no Windows, ou em `~/.config/ZettelApp/ZettelApp.conf` no Linux; os
 logs e backups em `%LOCALAPPDATA%\ZettelApp` no Windows, ou `~/.local/share/ZettelApp` no Linux.
 

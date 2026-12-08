@@ -118,6 +118,27 @@ def test_the_tag_options_menu_opens_the_ontology_and_toggles_related_tags(window
     assert [row["title"] for row in panel.model.rows] == ["Near"]
 
 
+def test_the_options_page_holds_the_tag_ontology_panel_itself(window):
+    from zettelapp.ui.dialogs import TagOntologyPanel
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    window.vault.create_note("Near", tags=["near"])
+    options = OptionsDialog(window, "Tag ontology")
+    panel = options.pages.currentWidget().findChild(TagOntologyPanel)
+    assert panel is not None and panel.vault is window.vault
+    changes = []
+    panel.changed.connect(lambda: changes.append(True))
+    panel.source.setEditText("parent")
+    panel.target.setEditText("near")
+    panel.relation.setCurrentIndex(panel.relation.findData("parent"))
+    panel._add()
+    assert window.vault.tag_graph().descendants("parent") == {"near"}
+    assert changes == [True]  # the main window hears ontology edits made in Options
+    panel.graph.nodeActivated.emit("near")
+    assert window.list.tag_filter.currentData() == "near"  # the tag gets shown
+    options.close()
+
+
 def test_a_semantic_weight_of_zero_does_not_run_the_model(window):
     from zettelapp import settings
 
@@ -131,10 +152,19 @@ def test_a_semantic_weight_of_zero_does_not_run_the_model(window):
 
 
 def test_tag_ontology_dialog_edits_relationships(window):
+    from PySide6.QtWidgets import QPushButton
+
     from zettelapp.ui.dialogs import TagOntologyDialog
 
     window.vault.create_note("Child", tags=["child"])
     dialog = TagOntologyDialog(window.vault, window)
+    tabs = dialog.panel.tabs
+    assert tabs.tabText(tabs.currentIndex()) == "Graph"  # it opens on the graph
+    buttons = dialog.panel.findChildren(QPushButton)
+    remove = next(b for b in buttons if b.text() == "Remove selected")
+    assert remove.isHidden()  # it acts on the list
+    tabs.setCurrentIndex(1)
+    assert not remove.isHidden()
     dialog.source.setEditText("parent")
     dialog.target.setEditText("child")
     dialog._add()
@@ -318,7 +348,7 @@ def test_a_new_vault_never_uses_the_previous_ones_semantic_scores(window, tmp_pa
 
 def test_notes_changing_schedule_indexing_only_when_semantic_search_is_on(window, monkeypatch):
     from zettelapp import settings
-    from zettelapp.ui import main_window
+    from zettelapp.ui.window import semantic as semantic_part
 
     synced = []
     monkeypatch.setattr(window.semantic, "sync", synced.append)
@@ -327,7 +357,7 @@ def test_notes_changing_schedule_indexing_only_when_semantic_search_is_on(window
     window._sync_semantic_index()
     assert synced == []  # off by default: nothing runs, nothing loads
 
-    monkeypatch.setattr(main_window, "model_installed", lambda _root: True)
+    monkeypatch.setattr(semantic_part, "model_installed", lambda _root: True)
     settings.put(settings.SEARCH_SEMANTIC_ENABLED, True)
     window._sync_semantic_index()
     assert synced == [window.vault.folder]
@@ -373,8 +403,9 @@ def test_options_with_the_model_installed_can_remove_it(window, monkeypatch):
 
     from zettelapp import settings
     from zettelapp.ui import settings_dialog
+    from zettelapp.ui.options import search
 
-    monkeypatch.setattr(settings_dialog, "model_installed", lambda _root: True)
+    monkeypatch.setattr(search, "model_installed", lambda _root: True)
     removed = []
     monkeypatch.setattr(window.semantic, "remove_data", lambda: removed.append(True))
     monkeypatch.setattr(QMessageBox, "question", lambda *_a, **_k: QMessageBox.StandardButton.Yes)
@@ -382,7 +413,7 @@ def test_options_with_the_model_installed_can_remove_it(window, monkeypatch):
     options = settings_dialog.OptionsDialog(window, "Search")
     assert options.semantic_on.isVisibleTo(options) and options.semantic_on.isChecked()
     assert not options.semantic_download.isVisibleTo(options)
-    monkeypatch.setattr(settings_dialog, "model_installed", lambda _root: False)
+    monkeypatch.setattr(search, "model_installed", lambda _root: False)
     options.semantic_remove.click()
     assert removed == [True]
     assert not settings.get(settings.SEARCH_SEMANTIC_ENABLED)
@@ -491,6 +522,13 @@ def test_options_page_edits_link_types_and_their_styles(window, monkeypatch):
         True,
     )
     assert (inspired.line_style, inspired.directed, inspired.tip) == ("dotted", False, None)
+    # a directed type may have no tip at all: a bare end on a one-way link
+    dialog.types_list.setCurrentRow(ids.index("supports"))
+    dialog.type_arrow.setCurrentIndex(dialog.type_arrow.findData("none"))
+    assert dialog.apply()
+    backs = vault.link_type_map()["supports"]
+    assert (backs.arrow, backs.tip) == ("none", None)
+    dialog.types_list.setCurrentRow(dialog.types_list.count() - 1)  # back to the new type
     assert dialog._types[-1].id == "inspired_by"  # applying twice doesn't add it again
     assert dialog.apply() and len(vault.link_types()) == len(ids) + 1
 
@@ -750,7 +788,7 @@ def test_update_notice_is_quiet_and_shown_once_per_version(window, monkeypatch):
     window.update_notice._silence()  # "Don't check for updates"
     assert settings.get(settings.UPDATE_CHECK) is False
     calls = []
-    monkeypatch.setattr("zettelapp.ui.main_window.run_task", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr("zettelapp.ui.window.updates.run_task", lambda *a, **k: calls.append(a))
     window.check_for_updates()
     assert calls == []  # silenced for good
 
@@ -797,7 +835,7 @@ def test_the_installer_option_downloads_the_model_then_turns_semantic_search_on(
     window, monkeypatch
 ):
     from zettelapp import settings
-    from zettelapp.ui import main_window
+    from zettelapp.ui.window import semantic as semantic_part
 
     started = []
     monkeypatch.setattr(window.semantic, "download", lambda: started.append(True))
@@ -811,7 +849,7 @@ def test_the_installer_option_downloads_the_model_then_turns_semantic_search_on(
     window._semantic_downloaded("network down")
     assert settings.get(settings.SEARCH_SEMANTIC_SET_UP)  # tried again next time
 
-    monkeypatch.setattr(main_window, "model_installed", lambda _root: True)
+    monkeypatch.setattr(semantic_part, "model_installed", lambda _root: True)
     window._semantic_downloaded("")
     assert settings.get(settings.SEARCH_SEMANTIC_ENABLED)
     assert not settings.get(settings.SEARCH_SEMANTIC_SET_UP)
@@ -834,11 +872,11 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
 
     graph._fill_types()
     item = next(
-        graph.types_list.item(i)
-        for i in range(graph.types_list.count())
-        if graph.types_list.item(i).data(Qt.ItemDataRole.UserRole) == "supports"
+        graph.types_list.topLevelItem(i)
+        for i in range(graph.types_list.topLevelItemCount())
+        if graph.types_list.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole) == "supports"
     )
-    item.setCheckState(Qt.CheckState.Unchecked)
+    item.setCheckState(1, Qt.CheckState.Unchecked)
     graph.refresh()
     pump(400)
     assert {l.type for l in graph.view2d.data.links} == {"related"}
@@ -861,6 +899,87 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
     graph.refresh()
     pump(400)
     assert set(graph.view2d.data.ids) == {a.id, b.id}
+
+
+def test_the_graph_filter_popups_have_all_none_and_centered_boxes(window):
+    from PySide6.QtCore import Qt
+
+    from zettelapp import settings
+
+    vault = window.vault
+    vault.create_note("One", "supports::[[Two]]", ["alpha", "beta"])
+    vault.create_note("Two", "", ["beta"])
+    window.show_page(1)
+    pump(400)
+    graph = window.graph
+
+    # Link types: All and None are the first two rows, styled like any other row.
+    graph._fill_types()
+    rows = {
+        graph.types_list.topLevelItem(i).data(
+            0, Qt.ItemDataRole.UserRole
+        ): graph.types_list.topLevelItem(i)
+        for i in range(graph.types_list.topLevelItemCount())
+    }
+    assert list(rows)[:2] == ["__all__", "__none__"]
+    assert rows["__all__"].text(0) == "All" and rows["__none__"].text(0) == "None"
+    all_row, none_row = rows["__all__"], rows["__none__"]
+    assert all_row.checkState(1) == Qt.CheckState.Checked  # everything starts shown
+    assert none_row.checkState(1) == Qt.CheckState.Unchecked
+    assert rows["supports"].textAlignment(1) == int(Qt.AlignmentFlag.AlignCenter)
+    rows["supports"].setCheckState(1, Qt.CheckState.Unchecked)
+    assert all_row.checkState(1) == Qt.CheckState.Unchecked  # one box off unticks All
+    none_row.setCheckState(1, Qt.CheckState.Checked)
+    assert all(
+        rows[key].checkState(1) == Qt.CheckState.Unchecked
+        for key in rows
+        if not key.startswith("__")
+    )
+    assert none_row.checkState(1) == Qt.CheckState.Checked
+    assert settings.get_list(settings.GRAPH_HIDDEN_TYPES) == sorted(
+        key for key in rows if not key.startswith("__")
+    )
+    all_row.setCheckState(1, Qt.CheckState.Checked)
+    assert all(
+        rows[key].checkState(1) == Qt.CheckState.Checked for key in rows if not key.startswith("__")
+    )
+    assert settings.get_list(settings.GRAPH_HIDDEN_TYPES) == []
+
+    # Tags: All and None carry a box for each column, Show and Group.
+    graph._fill_tags()
+    trows = {
+        graph.tags_tree.topLevelItem(i).data(
+            0, Qt.ItemDataRole.UserRole
+        ): graph.tags_tree.topLevelItem(i)
+        for i in range(graph.tags_tree.topLevelItemCount())
+    }
+    t_all, t_none = trows["__all__"], trows["__none__"]
+    assert list(trows)[:2] == ["__all__", "__none__"]
+    assert t_all.checkState(1) == Qt.CheckState.Checked
+    assert t_all.checkState(2) == Qt.CheckState.Checked
+    assert t_none.checkState(1) == Qt.CheckState.Unchecked
+    assert t_none.checkState(2) == Qt.CheckState.Unchecked
+    for column in (1, 2):
+        assert trows["alpha"].textAlignment(column) == int(Qt.AlignmentFlag.AlignCenter)
+    trows["beta"].setCheckState(2, Qt.CheckState.Unchecked)
+    assert t_all.checkState(2) == Qt.CheckState.Unchecked  # the Group column unticks its All
+    t_none.setCheckState(1, Qt.CheckState.Checked)  # None's Show box clears every Show
+    assert all(
+        trows[key].checkState(1) == Qt.CheckState.Unchecked
+        for key in trows
+        if not key.startswith("__")
+    )
+    assert settings.get_list(settings.GRAPH_HIDDEN_TAGS) == ["alpha", "beta"]
+    assert settings.get_list(settings.GRAPH_UNGROUPED_TAGS) == ["beta"]  # only Show ran
+    t_all.setCheckState(2, Qt.CheckState.Checked)  # All's Group box checks every Group back
+    assert all(
+        trows[key].checkState(2) == Qt.CheckState.Checked
+        for key in trows
+        if not key.startswith("__")
+    )
+    assert settings.get_list(settings.GRAPH_UNGROUPED_TAGS) == []
+    assert t_none.checkState(1) == Qt.CheckState.Checked  # Show is still all-unticked
+    assert t_none.checkState(2) == Qt.CheckState.Unchecked
 
 
 def test_note_list_orders_by_closeness_to_the_open_note(window):
@@ -1039,3 +1158,105 @@ def test_mindmap_starts_with_nothing_selected_and_a_click_on_the_canvas_clears_i
     QTest.keyClick(view, Qt.Key.Key_Right)
     assert view.selected_id == child["id"]
     view.close()
+
+
+def test_the_mind_map_has_a_way_out_and_its_menu_by_keyboard(window):
+    """Tab adds an idea in the map, so Ctrl+Tab leaves it for the note's next tab (it added an
+    idea too); the menu key opens the selected idea's menu, Link to note… and all, which only a
+    right-click reached."""
+    from PySide6.QtCore import QPoint, Qt, QTimer
+    from PySide6.QtGui import QContextMenuEvent
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    note = window.vault.create_note("Mapped", "text")
+    window.list.refresh()
+    window.open_note(note.id)
+    tabs, view = window.editor.tabs, window.editor.mindmap
+    tabs.setCurrentIndex(1)
+    view.ensure_root("Mapped")
+    view.setFocus()
+    pump(50)
+    QTest.keyClick(view, Qt.Key.Key_Tab, Qt.KeyboardModifier.ControlModifier)
+    assert tabs.currentIndex() == 2 and not view.hasFocus()
+    assert view._count() == 1  # no idea added on the way out
+    tabs.setCurrentIndex(1)
+    view.setFocus()
+    back = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+    QTest.keyClick(view, Qt.Key.Key_Backtab, back)
+    assert tabs.currentIndex() == 0
+
+    tabs.setCurrentIndex(1)
+    view.setFocus()
+    view.select(view.root["id"])
+    shown = []
+
+    def read_and_close() -> None:
+        menu = QApplication.activePopupWidget()
+        shown.extend(action.text() for action in menu.actions())
+        menu.close()
+
+    QTimer.singleShot(0, read_and_close)
+    corner = QPoint(0, 0)  # where the menu key puts the event: no idea there
+    key = QContextMenuEvent(QContextMenuEvent.Reason.Keyboard, corner, view.mapToGlobal(corner))
+    QApplication.sendEvent(view, key)
+    assert "Link to note…" in shown
+
+
+def test_options_open_where_they_were_left(window):
+    from zettelapp import settings
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    screen = window.screen().availableGeometry()
+    first = OptionsDialog(window)
+    assert screen.contains(first.geometry().topLeft())  # the first time: on the screen
+    first.move(first.x() + 13, first.y() + 17)
+    first.reject()
+    assert settings.store().value(settings.OPTIONS_GEOMETRY)  # kept for next time
+    again = OptionsDialog(window)
+    assert screen.contains(again.geometry().topLeft())  # restored, and kept on a screen
+    again.reject()
+
+
+def test_the_status_bar_counts_follow_every_change(window):
+    """Notes and links made without the window's doing (an MCP client, a [[link]] typed in a
+    note's text) show in the status bar's counts once the burst of changes is over."""
+    pump()
+    assert window.status_counts.text() == "0 notes  ·  0 links"
+    window.vault.create_note("A", "")
+    window.vault.create_note("B", "See [[A]].")
+    pump(600)
+    assert window.status_counts.text() == "2 notes  ·  1 link"
+
+
+def test_f6_moves_between_the_panes_and_back_to_where_the_focus_was(window):
+    """F6 and Shift+F6 go round the page buttons, the note list, the note and the links panel, as
+    in other Windows apps, coming back to where the focus was and passing a folded pane over."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    window.resize(1500, 800)  # room for the links panel, which a narrow window folds away
+    note = window.vault.create_note("A note", "text")
+    window.list.refresh()
+    window.open_note(note.id)
+    pump(50)
+    assert not window.side.isHidden()
+    panes = {"rail": window.nav, "list": window.list, "note": window.editor, "links": window.side}
+
+    def press(shift: bool = False) -> str:
+        held = Qt.KeyboardModifier.ShiftModifier if shift else Qt.KeyboardModifier.NoModifier
+        QTest.keyClick(QApplication.focusWidget(), Qt.Key.Key_F6, held)
+        focus = QApplication.focusWidget()
+        return next(name for name, pane in panes.items() if pane.isAncestorOf(focus))
+
+    window.list.view.setFocus()
+    assert [press() for _ in range(4)] == ["note", "links", "rail", "list"]
+    assert QApplication.focusWidget() is window.list.view
+    assert [press(shift=True) for _ in range(2)] == ["rail", "links"]
+    window.editor.title.setFocus()
+    press()
+    press(shift=True)
+    assert QApplication.focusWidget() is window.editor.title  # back where it was in the note
+    window.toggle_panel("links", False)
+    assert press() == "rail"  # the folded links panel is passed over

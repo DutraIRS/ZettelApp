@@ -68,6 +68,7 @@ first, and reconnect the server (in Claude Code, `/mcp`) if you switch it on aft
 | `list_link_types` | The link types in the vault, such as *supports*, *contradicts* and *part of*. |
 | `create_note` | *(write)* Create a note. `[[Title]]` in the body links to existing notes. |
 | `add_link` | *(write)* Add a typed link from one note to another. |
+| `list_my_changes` | The notes and links the assistant proposed, and whether you approved or rejected them (offered with the write tools). |
 
 ## Read-only by default
 
@@ -81,6 +82,24 @@ are true:
 The setting is checked again on every write, so unticking it takes effect immediately. Turning it on
 needs the MCP client to restart the server.
 
+## Changes wait for your approval
+
+Under that option, **Hold their changes for my approval** is ticked by default. While it is, a note or
+link an assistant creates changes nothing yet: it waits on the **Activity** page (Ctrl+6), under
+*To approve*, and a count appears in the status bar. There you see each proposal (a new note as it
+would read, a link with both notes' titles), grouped by the session that made it, and you can:
+
+- **Approve Ticked**: the changes are made, recorded as the assistant's, approved by you;
+- **Reject Ticked…**: nothing changes. You can give a reason, which the assistant can read;
+- **Edit Before Approving…**: fix a proposed note's title, tags or text first.
+
+The assistant is told its change is waiting. A proposed note already has its id, so the assistant can
+link to it and read it back, and `list_my_changes` tells it what you approved or rejected, and why.
+Nothing an assistant sends can approve its own changes: approval happens only in ZettelApp.
+
+Untick the option and changes are made at once. They still appear on the Activity page's *History*
+tab, where **Undo This Batch…** takes back everything an assistant did in one session.
+
 Note contents are passed to the assistant as data, and the server tells the assistant not to treat them
 as instructions. Inputs are validated (IDs, sizes and limits), and the server never touches files
 outside the vault.
@@ -93,3 +112,5 @@ outside the vault.
   Run the command yourself in a terminal: it reports what's wrong (for example "No ZettelApp vault
   found") on standard error.
 - **Write tools are missing.** Tick the option *and* add `--allow-writes`, then restart the client.
+- **The assistant's notes don't appear.** They are waiting for your approval on the Activity page
+  (*To approve*), or untick *Hold their changes for my approval*.

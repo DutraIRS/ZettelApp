@@ -286,7 +286,8 @@ def test_the_story_reads_as_justified_escaped_paragraphs():
 
 
 def test_chinese_and_japanese_stories_are_not_justified(monkeypatch):
-    """Qt justifies at spaces only: in Chinese or Japanese the gaps around a Latin word stretched."""
+    """Qt justifies at spaces only: in Chinese or Japanese the gaps around a Latin word
+    stretched."""
     from zettelapp import i18n
     from zettelapp.ui.quest_card import story_html
 

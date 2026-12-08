@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import base64
 import re
-import sys
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QPointF, Qt
@@ -24,26 +23,13 @@ from PySide6.QtGui import (
     QPen,
 )
 
+from zettelapp import platforms
+
 MAX_LATEX = 2000
 MAX_DEPTH = 24
 SCALE = 2  # drawn at twice the size so it stays sharp on high-DPI screens
-FAMILIES = {
-    "win32": ["Cambria Math", "STIX Two Math", "Times New Roman", "Segoe UI Symbol", "Segoe UI"],
-}.get(
-    sys.platform,
-    # A serif with real italics for letters and digits, close to Cambria; then a maths font
-    # (fonts-stix, fonts-lmodern or fonts-noto-core) for all the symbols the serif lacks.
-    [
-        "Noto Serif",
-        "STIX Two Math",
-        "Latin Modern Math",
-        "Noto Sans Math",
-        "DejaVu Serif",
-        "Liberation Serif",
-        "DejaVu Sans",
-        "Symbola",
-    ],
-)
+FAMILIES = platforms.current().fonts().math
+_CODE_FAMILIES = platforms.current().fonts().math_code  # \texttt; None: the code fonts
 AXIS = 0.25  # height of the fraction bar and minus sign above the baseline, in em
 
 GREEK = {
@@ -119,11 +105,9 @@ def decode(text: str) -> str | None:
 
 
 def _code_families() -> list[str]:
-    if sys.platform == "win32":
-        return ["Consolas"]
     from zettelapp.ui import theme
 
-    return theme.CODE_FONTS
+    return _CODE_FAMILIES or theme.CODE_FONTS  # the desktop's, on Linux (adopt_desktop_fonts)
 
 
 @dataclass(frozen=True)
@@ -397,55 +381,7 @@ class Delimited(Box):
             return
         s = self.size
         top, bot = y - self.top, y - self.bottom
-        mid = (top + bot) / 2
-        h = bot - top
-        left, right = x + w * 0.18, x + w * 0.82
-        near, far = (right, left) if opening else (left, right)  # far = the bulge side
-        path = QPainterPath()
-        if ch in "()":
-            path.moveTo(near, top)
-            path.cubicTo(far, top + h * 0.25, far, bot - h * 0.25, near, bot)
-        elif ch in "[]":
-            path.moveTo(near, top)
-            path.lineTo(far, top)
-            path.lineTo(far, bot)
-            path.lineTo(near, bot)
-        elif ch in "⌈⌉":
-            path.moveTo(near, top)
-            path.lineTo(far, top)
-            path.lineTo(far, bot)
-        elif ch in "⌊⌋":
-            path.moveTo(far, top)
-            path.lineTo(far, bot)
-            path.lineTo(near, bot)
-        elif ch in "{}":
-            tip = x + (w * 0.1 if opening else w * 0.9)
-            out = x + (w * 0.9 if opening else w * 0.1)
-            c = x + w / 2
-            path.moveTo(out, top)
-            path.cubicTo(c, top, c, top, c, top + h * 0.15)
-            path.lineTo(c, mid - h * 0.07)
-            path.cubicTo(c, mid, tip + (c - tip) * 0.4, mid, tip, mid)
-            path.cubicTo(tip + (c - tip) * 0.4, mid, c, mid, c, mid + h * 0.07)
-            path.lineTo(c, bot - h * 0.15)
-            path.cubicTo(c, bot, c, bot, out, bot)
-        elif ch in "⟨⟩":
-            path.moveTo(near, top)
-            path.lineTo(far, mid)
-            path.lineTo(near, bot)
-        elif ch == "‖":
-            for dx in (w * 0.3, w * 0.7):
-                path.moveTo(x + dx, top)
-                path.lineTo(x + dx, bot)
-        elif ch == "/":
-            path.moveTo(right, top)
-            path.lineTo(left, bot)
-        elif ch == "\\":
-            path.moveTo(left, top)
-            path.lineTo(right, bot)
-        else:  # | and anything else
-            path.moveTo(x + w / 2, top)
-            path.lineTo(x + w / 2, bot)
+        path = _delimiter_path(ch, x, w, top, bot, opening)
         pen = QPen(p.pen())
         pen.setWidthF(max(s * 0.06, 1.0))
         pen.setCapStyle(Qt.PenCapStyle.FlatCap)
@@ -454,6 +390,80 @@ class Delimited(Box):
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawPath(path)
         p.restore()
+
+
+def _delimiter_path(
+    ch: str, x: float, w: float, top: float, bot: float, opening: bool
+) -> QPainterPath:
+    """The outline of a stretchy delimiter *ch*, *w* wide from *x*, between *top* and *bot*."""
+    if ch in "{}":
+        return _brace_path(x, w, top, bot, opening)
+    h = bot - top
+    mid = (top + bot) / 2
+    left, right = x + w * 0.18, x + w * 0.82
+    near, far = (right, left) if opening else (left, right)  # far = the bulge side
+    path = QPainterPath()
+    if ch in "()":
+        path.moveTo(near, top)
+        path.cubicTo(far, top + h * 0.25, far, bot - h * 0.25, near, bot)
+    elif ch in "[]":
+        path.moveTo(near, top)
+        path.lineTo(far, top)
+        path.lineTo(far, bot)
+        path.lineTo(near, bot)
+    elif ch in "⌈⌉":
+        path.moveTo(near, top)
+        path.lineTo(far, top)
+        path.lineTo(far, bot)
+    elif ch in "⌊⌋":
+        path.moveTo(far, top)
+        path.lineTo(far, bot)
+        path.lineTo(near, bot)
+    elif ch in "⟨⟩":
+        path.moveTo(near, top)
+        path.lineTo(far, mid)
+        path.lineTo(near, bot)
+    else:
+        _straight_strokes(path, ch, x, w, top, bot)
+    return path
+
+
+def _straight_strokes(
+    path: QPainterPath, ch: str, x: float, w: float, top: float, bot: float
+) -> None:
+    """The strokes of ‖, / and the backslash, and the single bar of | (and anything else)."""
+    left, right = x + w * 0.18, x + w * 0.82
+    if ch == "‖":
+        for dx in (w * 0.3, w * 0.7):
+            path.moveTo(x + dx, top)
+            path.lineTo(x + dx, bot)
+    elif ch == "/":
+        path.moveTo(right, top)
+        path.lineTo(left, bot)
+    elif ch == "\\":
+        path.moveTo(left, top)
+        path.lineTo(right, bot)
+    else:  # | and anything else
+        path.moveTo(x + w / 2, top)
+        path.lineTo(x + w / 2, bot)
+
+
+def _brace_path(x: float, w: float, top: float, bot: float, opening: bool) -> QPainterPath:
+    """A curly brace: its tip points out of the bracketed text at mid-height."""
+    h = bot - top
+    mid = (top + bot) / 2
+    path = QPainterPath()
+    tip = x + (w * 0.1 if opening else w * 0.9)
+    out = x + (w * 0.9 if opening else w * 0.1)
+    c = x + w / 2
+    path.moveTo(out, top)
+    path.cubicTo(c, top, c, top, c, top + h * 0.15)
+    path.lineTo(c, mid - h * 0.07)
+    path.cubicTo(c, mid, tip + (c - tip) * 0.4, mid, tip, mid)
+    path.cubicTo(tip + (c - tip) * 0.4, mid, c, mid, c, mid + h * 0.07)
+    path.lineTo(c, bot - h * 0.15)
+    path.cubicTo(c, bot, c, bot, out, bot)
+    return path
 
 
 class Grid(Box):
@@ -496,6 +506,39 @@ class Grid(Box):
 
 class MathError(ValueError):
     pass
+
+
+# Commands that set the font of their argument, and the kind of letters they give.
+FONT_COMMANDS = {
+    **dict.fromkeys(("mathrm", "textrm", "operatorname", "mathop"), "rm"),
+    **dict.fromkeys(("mathbf", "boldsymbol", "bm", "textbf", "mathbfit"), "bf"),
+    **dict.fromkeys(("mathit", "textit", "mathnormal"), "it"),
+    **dict.fromkeys(("mathbb", "Bbb"), "bb"),
+    **dict.fromkeys(("mathcal", "mathscr", "mathfrak"), "cal"),
+}
+# Commands whose argument is text, spaces kept.
+TEXT_COMMANDS = {"mathtt": "tt", "texttt": "tt", "text": "rm", "mbox": "rm", "hbox": "rm"}
+IGNORED_COMMANDS = ("displaystyle", "limits", "nolimits", "relax", "ensuremath")
+SIZED_DELIMITERS = ("right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr")
+# Commands for one character, and the kind of atom it is.
+NAMED_CHARACTERS = {
+    "lbrack": ("[", "ord"),
+    "rbrack": ("]", "ord"),
+    "lt": ("<", "rel"),
+    "gt": (">", "rel"),
+    "{": ("{", "ord"),
+    "}": ("}", "ord"),
+}
+
+
+# Characters typed as themselves: what each draws and how it is spaced.
+_TYPED_SIGNS = {
+    "-": ("−", "bin"), "+": ("+", "bin"), "*": ("∗", "bin"),
+    "=": ("=", "rel"), "<": ("<", "rel"), ">": (">", "rel"), ":": (":", "rel"),
+    ",": (",", "punct"), ";": (";", "punct"), "!": ("!", "ord"), "'": ("′", "ord"),
+    "(": ("(", "ord"), "[": ("[", "ord"), "|": ("|", "ord"), ")": (")", "ord"),
+    "]": ("]", "ord"), "/": ("/", "ord"),
+}  # fmt: skip
 
 
 class Parser:
@@ -652,22 +695,9 @@ class Parser:
             return box, "ord"
         if ch in "}&^_":
             raise MathError("Unexpected " + ch)
-        if ch == "-":
-            return Text("−", st, "rm"), "bin"
-        if ch in "+*":
-            return Text("∗" if ch == "*" else "+", st, "rm"), "bin"
-        if ch in "=<>":
-            return Text(ch, st, "rm"), "rel"
-        if ch == ":":
-            return Text(":", st, "rm"), "rel"
-        if ch in ",;":
-            return Text(ch, st, "rm"), "punct"
-        if ch == "!":
-            return Text("!", st, "rm"), "ord"
-        if ch == "'":
-            return Text("′", st, "rm"), "ord"
-        if ch in "([|)]/":
-            return Text(ch, st, "rm"), "ord"
+        if ch in _TYPED_SIGNS:
+            text, kind = _TYPED_SIGNS[ch]
+            return Text(text, st, "rm"), kind
         if ch.isalpha():
             return self.letter(ch, st), "ord"
         return Text(ch, st, "rm"), "ord"
@@ -681,7 +711,13 @@ class Parser:
         return Text(ch, st, kind)
 
     def command(self, name: str, st: Style) -> tuple[Box, str]:
-        size = st.size
+        found = self._symbol(name, st) or self._structure(name, st) or self._other(name, st)
+        if found is None:
+            raise MathError(f"Unknown command \\{name}")
+        return found
+
+    def _symbol(self, name: str, st: Style) -> tuple[Box, str] | None:
+        """Letters, operators, relations, functions and spaces from the tables."""
         if name in GREEK:
             kind = "rm" if name[0].isupper() or st.kind == "rm" else st.kind
             return Text(GREEK[name], st, "it" if kind == "it" else kind), "ord"
@@ -692,22 +728,30 @@ class Parser:
         if name in ORDINARY:
             return Text(ORDINARY[name], st, "rm"), "ord"
         if name in BIG:
-            integral = name in INTEGRALS
-            glyph = Text(BIG[name], st, "rm", 1.35 if st.display or integral else 1.0)
-            glyph.limits = st.display and not integral  # type: ignore[attr-defined]
-            # centre the tall glyph on the axis
-            shift = (glyph.a - glyph.d) / 2 - size * AXIS
-            glyph.a, glyph.d = glyph.a - shift, glyph.d + shift
-            return Raised(glyph, shift), "big"
+            return self._big_operator(name, st), "big"
         if name in FUNCTIONS:
-            row = Row([Text(name, st, "rm"), Glue(size * 0.12)])
+            row = Row([Text(name, st, "rm"), Glue(st.size * 0.12)])
             row.limits = name in LIMITS_ABOVE and st.display  # type: ignore[attr-defined]
             return row, "big" if name in LIMITS_ABOVE else "ord"
         if name in SPACES:
-            return Glue(size * SPACES[name]), "ord"
+            return Glue(st.size * SPACES[name]), "ord"
+        return None
+
+    def _big_operator(self, name: str, st: Style) -> Box:
+        integral = name in INTEGRALS
+        glyph = Text(BIG[name], st, "rm", 1.35 if st.display or integral else 1.0)
+        glyph.limits = st.display and not integral  # type: ignore[attr-defined]
+        # centre the tall glyph on the axis
+        shift = (glyph.a - glyph.d) / 2 - st.size * AXIS
+        glyph.a, glyph.d = glyph.a - shift, glyph.d + shift
+        return Raised(glyph, shift)
+
+    def _structure(self, name: str, st: Style) -> tuple[Box, str] | None:
+        """Fractions, roots, fonts, text and accents: commands that take arguments."""
+        size = st.size
         if name == "\\":
             raise MathError("Line breaks only work in matrices and aligned equations")
-        if name == "frac" or name == "dfrac" or name == "tfrac" or name == "cfrac":
+        if name in ("frac", "dfrac", "tfrac", "cfrac"):
             return self._fraction(st), "ord"
         if name == "binom":
             a = self.argument(st.script())
@@ -716,45 +760,32 @@ class Parser:
         if name == "sqrt":
             index = self.optional(st.script().script())
             return Sqrt(self.argument(st), index, size), "ord"
-        if name in ("mathrm", "textrm", "operatorname", "mathop"):
-            return self.argument(replace(st, kind="rm")), "ord"
-        if name in ("mathbf", "boldsymbol", "bm", "textbf", "mathbfit"):
-            return self.argument(replace(st, kind="bf")), "ord"
-        if name in ("mathit", "textit", "mathnormal"):
-            return self.argument(replace(st, kind="it")), "ord"
-        if name in ("mathbb", "Bbb"):
-            return self.argument(replace(st, kind="bb")), "ord"
-        if name in ("mathcal", "mathscr", "mathfrak"):
-            return self.argument(replace(st, kind="cal")), "ord"
-        if name in ("mathtt", "texttt"):
-            return self.text_group(st, "tt"), "ord"
-        if name in ("text", "mbox", "hbox"):
-            return self.text_group(st, "rm"), "ord"
+        if name in FONT_COMMANDS:
+            return self.argument(replace(st, kind=FONT_COMMANDS[name])), "ord"
+        if name in TEXT_COMMANDS:
+            return self.text_group(st, TEXT_COMMANDS[name]), "ord"
         if name in ACCENTS or name in ("underline", "overbrace", "underbrace"):
             kind = {"widehat": "hat", "widetilde": "tilde"}.get(name, name)
             if name in ("overbrace", "underbrace"):
                 kind = "overline" if name == "overbrace" else "underline"
             return Decorated(self.argument(st), kind, size), "ord"
-        if name in ("displaystyle",):
+        return None
+
+    def _other(self, name: str, st: Style) -> tuple[Box, str] | None:
+        """Delimiters, environments, and commands that only change spacing or nothing."""
+        if name in IGNORED_COMMANDS:
             return Glue(0), "ord"
-        if name in ("left",):
+        if name == "left":
             return self.left_right(st), "ord"
-        if name in ("right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr"):
+        if name in SIZED_DELIMITERS:
             tok, is_cmd = self.next()
             return Text(tok if not is_cmd else ORDINARY.get(tok, ""), st, "rm"), "ord"
         if name == "begin":
             return self.environment(st), "ord"
-        if name in ("limits", "nolimits", "relax", "ensuremath"):
-            return Glue(0), "ord"
-        if name in ("lbrack",):
-            return Text("[", st, "rm"), "ord"
-        if name in ("rbrack",):
-            return Text("]", st, "rm"), "ord"
-        if name in ("lt", "gt"):
-            return Text("<" if name == "lt" else ">", st, "rm"), "rel"
-        if name in ("{", "}"):
-            return Text(name, st, "rm"), "ord"
-        raise MathError(f"Unknown command \\{name}")
+        if name in NAMED_CHARACTERS:
+            text, atom = NAMED_CHARACTERS[name]
+            return Text(text, st, "rm"), atom
+        return None
 
     def _fraction(self, st: Style) -> Box:
         # In display style the parts keep the full size; inside text they shrink.
@@ -797,6 +828,23 @@ class Parser:
             self.skip_space()
             if self.at("{"):
                 self.raw_group()
+        rows = self._environment_rows(name, cell_style)
+        if rows and len(rows[-1]) == 1 and not rows[-1][0].w:
+            rows.pop()  # a trailing \\
+        if name == "cases":
+            aligns = ["l", "l"]
+        elif name in ("aligned", "align", "align*", "split"):
+            aligns = ["r", "l"]
+        else:
+            aligns = ["c"]
+        tight = name in ("aligned", "align", "align*", "split")
+        grid = Grid(rows, aligns, st.size, gap=0.0 if tight else 1.0)
+        if left or right:
+            return Delimited(left, grid, right, st.size)
+        return grid
+
+    def _environment_rows(self, name: str, cell_style: Style) -> list[list[Box]]:
+        """The cells of each row, up to and including the end of the environment."""
         rows: list[list[Box]] = [[]]
         while True:
             cell = self.row(cell_style, stop=("&", "\\\\", "\\end"))
@@ -811,22 +859,9 @@ class Parser:
                 self.next()
                 if self.raw_group() != name:
                     raise MathError("Mismatched \\end")
-                break
+                return rows
             else:
                 raise MathError("Missing \\end{" + name + "}")
-        if rows and len(rows[-1]) == 1 and not rows[-1][0].w:
-            rows.pop()  # a trailing \\
-        if name == "cases":
-            aligns = ["l", "l"]
-        elif name in ("aligned", "align", "align*", "split"):
-            aligns = ["r", "l"]
-        else:
-            aligns = ["c"]
-        tight = name in ("aligned", "align", "align*", "split")
-        grid = Grid(rows, aligns, st.size, gap=0.0 if tight else 1.0)
-        if left or right:
-            return Delimited(left, grid, right, st.size)
-        return grid
 
 
 class Raised(Box):

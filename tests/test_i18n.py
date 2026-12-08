@@ -25,6 +25,31 @@ def test_resolves_settings_installer_names_and_windows_languages():
     assert i18n.resolve("dutch", "nl_NL") == "en"  # an installer language with no translation
 
 
+@pytest.mark.parametrize(
+    ("language", "system", "expected", "short_date"),
+    [
+        ("en", "pt_BR", "en_150", "10/05/2026"),  # no English for Brazil: day first, not 5/10/26
+        ("en", "de_DE", "en_DE", "10/05/2026"),
+        ("en", "en_US", "en_US", "5/10/26"),  # the system's own, regional settings and all
+        ("es", "en_US", "es_US", "10/5/2026"),
+        ("pt_BR", "pt_PT", "pt_PT", "10/05/26"),
+        ("fr", "ja_JP", "fr_FR", "10/05/2026"),
+    ],
+)
+def test_dates_follow_the_interface_language_and_the_system_country(
+    language, system, expected, short_date
+):
+    pytest.importorskip("PySide6.QtCore")
+    from PySide6.QtCore import QDate, QLocale
+
+    locale = i18n.formats_locale(language, QLocale(system))
+    assert locale.name() == expected
+    may = QDate(2026, 5, 10)
+    assert locale.toString(may, QLocale.FormatType.ShortFormat) == short_date
+    if language == "en":  # the complaint: "10 mai 2026" in an English interface
+        assert locale.toString(may, "d MMM yyyy") == "10 May 2026"
+
+
 def test_options_shows_the_installer_choice_as_a_language_or_windows():
     assert i18n.setting_code("ko") == "ko"
     assert i18n.setting_code("brazilianportuguese") == "pt_BR"

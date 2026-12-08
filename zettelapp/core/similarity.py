@@ -14,14 +14,41 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 try:  # pragma: no cover - exercised implicitly
+    from rapidfuzz.distance import Indel as _RFIndel
     from rapidfuzz.distance import JaroWinkler as _RFJaroWinkler
     from rapidfuzz.distance import Levenshtein as _RFLevenshtein
 except ImportError:  # pragma: no cover
+    _RFIndel = None
     _RFLevenshtein = None
     _RFJaroWinkler = None
 
 
 # --- edit distances ---------------------------------------------------------
+
+
+def _lcs_length(a: str, b: str) -> int:
+    """Length of the longest common subsequence (Hyyrö's bit-parallel algorithm)."""
+    if not a or not b:
+        return 0
+    full = (1 << len(b)) - 1
+    peq: dict[str, int] = {}
+    for i, ch in enumerate(b):
+        peq[ch] = peq.get(ch, 0) | (1 << i)
+    v = full
+    for ch in a:
+        u = v & peq.get(ch, 0)
+        v = ((v + u) | (v - u)) & full
+    return len(b) - v.bit_count()
+
+
+def indel_ratio(a: str, b: str) -> float:
+    """How alike two strings are, 0 to 100: RapidFuzz's fuzz.ratio, 2·LCS / (len a + len b)."""
+    if _RFIndel is not None:
+        return _RFIndel.normalized_similarity(a, b) * 100
+    total = len(a) + len(b)
+    if not total:
+        return 100.0
+    return 200.0 * _lcs_length(a, b) / total
 
 
 def _levenshtein_bitparallel(text: str, pattern: str) -> int:
@@ -75,6 +102,24 @@ def _jaro_winkler_python(a: str, b: str, prefix_weight: float = 0.1) -> float:
     la, lb = len(a), len(b)
     if not la or not lb:
         return 0.0
+    a_flags, b_flags, matches = _jaro_matches(a, b)
+    if not matches:
+        return 0.0
+    t = _transpositions(a, b, a_flags, b_flags) / 2
+    jaro = (matches / la + matches / lb + (matches - t) / matches) / 3
+    if jaro <= 0.7:  # Winkler's boost threshold
+        return jaro
+    prefix = 0
+    for ca, cb in zip(a[:4], b[:4], strict=False):
+        if ca != cb:
+            break
+        prefix += 1
+    return jaro + prefix * prefix_weight * (1 - jaro)
+
+
+def _jaro_matches(a: str, b: str) -> tuple[list[bool], list[bool], int]:
+    """Which characters of *a* and *b* match one in the other near enough, and how many."""
+    la, lb = len(a), len(b)
     window = max(max(la, lb) // 2 - 1, 0)
     a_flags = [False] * la
     b_flags = [False] * lb
@@ -86,26 +131,20 @@ def _jaro_winkler_python(a: str, b: str, prefix_weight: float = 0.1) -> float:
                 a_flags[i] = b_flags[j] = True
                 matches += 1
                 break
-    if not matches:
-        return 0.0
+    return a_flags, b_flags, matches
+
+
+def _transpositions(a: str, b: str, a_flags: list[bool], b_flags: list[bool]) -> int:
+    """How many matched characters come in a different order in *b* than in *a*."""
     transpositions, j = 0, 0
-    for i in range(la):
+    for i in range(len(a)):
         if a_flags[i]:
             while not b_flags[j]:
                 j += 1
             if a[i] != b[j]:
                 transpositions += 1
             j += 1
-    t = transpositions / 2
-    jaro = (matches / la + matches / lb + (matches - t) / matches) / 3
-    if jaro <= 0.7:  # Winkler's boost threshold
-        return jaro
-    prefix = 0
-    for ca, cb in zip(a[:4], b[:4]):
-        if ca != cb:
-            break
-        prefix += 1
-    return jaro + prefix * prefix_weight * (1 - jaro)
+    return transpositions
 
 
 def jaro_winkler_similarity(a: str, b: str) -> float:

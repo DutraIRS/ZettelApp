@@ -36,9 +36,11 @@ depois a letra sublinhada.
 | Insights | Ctrl+3 |
 | Revisão | Ctrl+4 |
 | Pergunte às suas notas | Ctrl+5 |
+| Atividade | Ctrl+6 |
 | Tela cheia | F11 |
 | Ocultar ou mostrar a lista de notas | Ctrl+Shift+L, ou clique na aba da borda (arraste a borda para redimensionar) |
 | Ocultar ou mostrar o painel de links | Ctrl+Shift+K, ou clique na aba da borda |
+| Mover entre os botões das páginas, a lista de notas, a nota e o painel de links | F6 (Shift+F6: no sentido contrário), voltando aonde você estava em cada um |
 | Ocultar o texto da nota para ler, ou mostrá-lo de novo | clique na aba entre o texto e a pré-visualização |
 
 ## Arquivos e aplicativo
@@ -55,11 +57,13 @@ depois a letra sublinhada.
 
 | Ação | Atalho |
 |---|---|
-| Adicionar filho | Tab |
+| Adicionar filho | Tab ou Insert |
 | Adicionar irmão | Enter |
 | Renomear | F2 ou clique duplo |
 | Excluir | Del |
 | Mover seleção | Setas do teclado |
+| Sair do mapa para a próxima aba da nota | Ctrl+Tab (Ctrl+Shift+Tab: a anterior) |
+| Menu da ideia selecionada (ligá-la a uma nota…) | Tecla de menu, ou clique com o botão direito |
 | Zoom / deslocar | Roda do mouse / arrastar |
 
 ## Revisão e quizzes

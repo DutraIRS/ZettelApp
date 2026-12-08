@@ -4,24 +4,24 @@
 
 Notizen werden in **Markdown** geschrieben: `**fett**`, `*kursiv*`, `# Überschriften`, Listen, `> Zitate`,
 `` `Code` ``, Codeblöcke, Tabellen und `~~durchgestrichen~~`. Die Symbolleiste über dem Editor fügt häufig
-verwendete Elemente ein; Ctrl+B und Ctrl+I funktionieren wie gewohnt. Listen werden bei Enter fortgesetzt.
+verwendete Elemente ein; Strg+B und Strg+I funktionieren wie gewohnt. Listen werden fortgesetzt, wenn Sie Eingabe drücken.
 
-Der Editor hat drei Modi (Ctrl+E wechselt zwischen ihnen): **Bearbeiten**, **Geteilte Ansicht** (Text und
+Der Editor hat drei Modi (Strg+E wechselt zwischen ihnen): **Bearbeiten**, **Geteilte Ansicht** (Text und
 Vorschau nebeneinander) und **Leseansicht**: nur die Vorschau, als Spalte in angenehmer Breite, Titel und
 Quelllink gesperrt, damit sich nichts versehentlich ändert. Die Lasche zwischen Text und Vorschau blendet
 den Text zum Lesen aus und wieder ein (ziehen ändert die Größe). Der gewählte Modus bleibt beim nächsten
 Start erhalten; eine neue Notiz öffnet sich immer mit ihrem Text, bereit zum Schreiben.
 
-*Optionen ▸ Allgemein ▸ Vorschau und Leseansicht* legt fest, wie die Vorschau den Text setzt: ob ein einfacher Zeilenumbruch eine neue Zeile beginnt (wie im Editor) oder Zeilen bis zu einer Leerzeile zu einem Absatz verbunden werden (Standard-Markdown), Ausrichtung am Anfang oder Blocksatz, Zeilenabstand und Abstand zwischen Absätzen.
+*Optionen ▸ Allgemein ▸ Vorschau und Leseansicht* legt fest, wie die Vorschau den Text setzt: ob ein einfacher Zeilenumbruch eine neue Zeile beginnt (wie im Editor) oder Zeilen bis zu einer Leerzeile zu einem Absatz verbunden werden (Standard-Markdown), Ausrichtung im Flattersatz oder Blocksatz, Zeilenabstand und Abstand zwischen Absätzen.
 
 Aus Sicherheitsgründen wird rohes HTML in einer Notiz als Text angezeigt und nie dargestellt. Links in der
 Vorschau öffnen nur Webseiten (`http`, `https`), E-Mail-Adressen (`mailto`), Notizen, Zotero-Einträge und
-lokale Dateien (werden in Ihrem Dateimanager angezeigt, siehe [Links zu lokalen Dateien](#links-to-local-files)).
+lokale Dateien (werden in Ihrem Dateimanager angezeigt, siehe [Links zu lokalen Dateien](#links-zu-lokalen-dateien)).
 Siehe [Datenschutz und Sicherheit](privacy-and-security.md).
 
 ### Links folgen
 
-- **Im Editor** folgt **Ctrl+Klick** einem `[[Notizlink]]` (und erstellt die Notiz, falls sie noch nicht existiert), einem Web-, E-Mail- oder Zotero-Link, einem Link zu einer lokalen Datei oder einem `#tag` (und listet Notizen mit diesem Tag auf). Wenn Sie auf den Text zeigen, erklärt ein Tooltip, was beim Klicken geschieht. Ein normaler Klick setzt nur den Cursor, sodass Sie den Linktext weiterhin bearbeiten können.
+- **Im Editor** folgt **Strg+Klick** einem `[[Notizlink]]` (und erstellt die Notiz, falls sie noch nicht existiert), einem Web-, E-Mail- oder Zotero-Link, einem Link zu einer lokalen Datei oder einem `#tag` (und listet Notizen mit diesem Tag auf). Wenn Sie auf den Text zeigen, erklärt ein Tooltip, was beim Klicken geschieht. Ein normaler Klick setzt nur den Cursor, sodass Sie den Linktext weiterhin bearbeiten können.
 - **In der Vorschau** folgen Sie Links mit einem normalen Klick.
 
 ### Links zu lokalen Dateien
@@ -31,8 +31,8 @@ Datei aus und fügen einen Link wie `[report.pdf](file:///C:/Users/me/Documents/
 eine Datei, die kein Bild ist, in den Notiztext ziehen, passiert dasselbe. Die Datei bleibt an ihrem
 Speicherort; in den Tresor wird keine Kopie eingefügt.
 
-Wenn Sie in der Vorschau auf den Link oder im Editor bei gedrückter Ctrl-Taste darauf klicken, wird **der
-Ihr Dateimanager mit ausgewählter Datei geöffnet**. Die Datei selbst wird weder geöffnet noch ausgeführt.
+Wenn Sie in der Vorschau auf den Link oder im Editor bei gedrückter Strg-Taste darauf klicken, wird **Ihr
+Dateimanager mit ausgewählter Datei geöffnet**. Die Datei selbst wird weder geöffnet noch ausgeführt.
 Erlaubt sind nur Pfade auf einem lokalen Laufwerk: Netzwerkpfade (UNC) wie `\\server\share\file.pdf` werden
 abgelehnt, denn deren Abfrage könnte Ihre Netzwerk-Anmeldedaten an den Server senden.
 
@@ -53,12 +53,12 @@ Tippen Sie `[[` und beginnen Sie mit der Eingabe eines Titels: ZettelApp vervoll
 Notizen. Innerhalb einer Notiz funktionieren alle diese Links:
 
 ```markdown
-See [[Forgetting curve]].
-See [[20261027153012]].              (by ID)
-See [[Forgetting curve|the curve]].  (custom link text)
+Siehe [[Vergessenskurve]].
+Siehe [[20261027153012]].            (über die ID)
+Siehe [[Vergessenskurve|die Kurve]]. (eigener Linktext)
 ```
 
-Ctrl+K (*Einfügen ▸ Link zu Notiz…*) öffnet eine Auswahlliste, die Titel und Text durchsucht und Sie den
+Strg+K (*Einfügen ▸ Link zu Notiz…*) öffnet eine Auswahlliste, die Titel und Text durchsucht und Sie den
 Linktyp auswählen lässt. Ein Link zu einem Titel, der noch nicht existiert, wird in der Vorschau grau
 angezeigt; klicken Sie darauf, um die Notiz zu erstellen. Wenn Sie später eine Notiz erstellen oder
 umbenennen, werden Links, die ihren Titel enthalten, aktualisiert.
@@ -68,36 +68,41 @@ umbenennen, werden Links, die ihren Titel enthalten, aktualisiert.
 Links können beschreiben, **wie** zwei Notizen zusammenhängen. Setzen Sie den Linktyp mit `::` vor den Link:
 
 ```markdown
-supports:: [[Forgetting curve]]
-contradicts:: [[Rereading notes]]
-part_of:: [[Zettelkasten method]]
+supports:: [[Vergessenskurve]]
+contradicts:: [[Notizen erneut lesen]]
+part_of:: [[Zettelkasten-Methode]]
 ```
 
 Die integrierten Linktypen sind:
 
-| Typ | Name | Gegenrichtung | Gerichteter Link | Linie | Pfeilspitze |
+| Typ | Name | Name in Gegenrichtung | Gerichtet | Linie | Pfeilspitze |
 |---|---|---|---|---|---|
-| `related` | Steht in Beziehung zu | Steht in Beziehung zu | nein | durchgezogen, grau | keine |
-| `supports` | Unterstützt | Wird unterstützt von | ja | gestrichelt, grün | ausgefülltes Dreieck |
+| `related` | Verwandt mit | Verwandt mit | nein | durchgezogen, grau | keine |
+| `supports` | Unterstützt | Unterstützt durch | ja | gestrichelt, grün | ausgefülltes Dreieck |
 | `contradicts` | Widerspricht | Widerspricht | nein | gepunktet, rot | keine |
-| `extends` | Erweitert | Wird erweitert von | ja | Strich-Punkt, blau | ausgefülltes Dreieck |
-| `example` | Beispiel für | Hat als Beispiel | ja | Strich-Punkt-Punkt, bernsteinfarben | Kreis |
+| `extends` | Erweitert | Erweitert durch | ja | Strich-Punkt, blau | ausgefülltes Dreieck |
+| `example` | Beispiel für | Hat Beispiel | ja | Strich-Punkt-Punkt, bernsteinfarben | Kreis |
 | `part_of` | Teil von | Enthält | ja | langer Strich, violett | Raute |
-| `cites` | Zitiert | Wird zitiert von | ja | durchgezogen, türkis | offener Pfeil |
+| `cites` | Zitiert | Zitiert von | ja | durchgezogen, türkis | offener Pfeil |
 
 Dies sind die Voreinstellungen eines neuen Tresors; Sie können sie ändern (siehe unten). Ein Tresor aus
 einer älteren Version behält seine bisherigen Linien bei.
 
-Ein einfacher `[[Link]]` bedeutet *Steht in Beziehung zu*.
+Ein einfacher `[[Link]]` bedeutet *Verwandt mit*. Statt der ID können Sie auch den Namen des Typs schreiben,
+in jeder Sprache, die der Tresor verwendet (`unterstützt::` ebenso wie `supports::`).
+
+Ein gerichteter Typ lässt sich mit seinem **Namen in Gegenrichtung** auch vom anderen Ende aus schreiben:
+In Notiz B ist `supported_by:: [[A]]` derselbe Link wie `supports:: [[B]]` in Notiz A. Mit einem Typ
+*Diskutiert* / *Diskutiert von* kann eine Notiz also `diskutiert_von:: [[Gramsci]]` schreiben.
 
 ### Gerichtete und ungerichtete Links
 
 Ein **gerichteter** Linktyp wird von jeder Seite anders gelesen. Wenn Notiz A Notiz B *unterstützt*, zeigen
-B's Backlinks A als *Wird unterstützt von* an. Gerichtete Links erhalten Pfeilspitzen im Graph und bleiben
-beim Export gerichtet. **Ungerichtete** Typen wie *Steht in Beziehung zu* und *Widerspricht* lesen sich in
+die Rückverweise von B die Notiz A als *Unterstützt durch* an. Gerichtete Links erhalten Pfeilspitzen im Graphen und bleiben
+beim Export gerichtet. **Ungerichtete** Typen wie *Verwandt mit* und *Widerspricht* lesen sich in
 beide Richtungen gleich. Schreiben beide Notizen einen ungerichteten Link aufeinander, wird er nur einmal angezeigt.
 
-Damit der Text beider Notizen übereinstimmt, stellen Sie *Extras ▸ Optionen ▸ Linktypen ▸ Wenn eine Notiz im Text auf eine andere verlinkt* so ein, dass der Link am Ende oder am Anfang der verlinkten Notiz geschrieben wird: Wenn Sie in A `discusses:: [[B]]` schreiben, erhält B dann `discussed_by:: [[A]]` (und `related:: [[A]]` bei einem einfachen Link), und wenn Sie den Link aus dem Text von A löschen, verschwindet diese Zeile wieder aus B. Standardmäßig ist das ausgeschaltet.
+Damit der Text beider Notizen übereinstimmt, stellen Sie *Extras ▸ Optionen ▸ Linktypen ▸ Wenn eine Notiz im Text auf eine andere verlinkt* so ein, dass der Link am Ende oder am Anfang der verlinkten Notiz geschrieben wird: Wenn Sie in A `diskutiert:: [[B]]` schreiben, erhält B dann `diskutiert_von:: [[A]]` (und `related:: [[A]]` bei einem einfachen Link), und wenn Sie den Link aus dem Text von A löschen, verschwindet diese Zeile wieder aus B. Standardmäßig ist das ausgeschaltet.
 
 Um die Richtung eines falsch herum angelegten gerichteten Links umzukehren, klicken Sie in der Seitenleiste
 mit der rechten Maustaste darauf und wählen **Richtung umkehren**. Links im Text kehren Sie um, indem Sie
@@ -105,7 +110,7 @@ den Text bearbeiten.
 
 ### Links in der Seitenleiste
 
-Die Seitenleiste listet die **Links** (ausgehend) und **Backlinks** (eingehend) der Notiz jeweils mit ihrem Typ auf.
+Die Seitenleiste listet die **Links** (ausgehend) und **Rückverweise** (eingehend) der Notiz jeweils mit ihrem Typ auf.
 
 - **Link hinzufügen…** erstellt einen Link, ohne ihn in den Text zu schreiben.
 - Mit der rechten Maustaste auf einen Link können Sie die andere Notiz öffnen, den Linktyp ändern, seine Richtung umkehren oder ihn entfernen. Links im Text entfernen Sie durch Bearbeiten des Textes.
@@ -113,45 +118,45 @@ Die Seitenleiste listet die **Links** (ausgehend) und **Backlinks** (eingehend) 
 
 ### Eigene Linktypen
 
-Unter *Werkzeuge ▸ Optionen ▸ Linktypen* können Sie Linktypen hinzufügen, umbenennen, neu gestalten oder
+Unter *Extras ▸ Optionen ▸ Linktypen* können Sie Linktypen hinzufügen, umbenennen, neu gestalten oder
 entfernen. Wählen Sie einen Typ in der Liste aus und ändern Sie die Einstellungen daneben:
 
-- **Name** und **Gegenrichtung**: So wird der Link von der Quelle bzw. vom Ziel aus gelesen. Der Name der Gegenrichtung wird nur bei gerichteten Typen verwendet.
+- **Name** und **Name in Gegenrichtung**: So wird der Link von der Quelle bzw. vom Ziel aus gelesen. Der Name in Gegenrichtung (und die Pfeilspitze) erscheinen nur bei gerichteten Typen; solange Sie keinen festlegen, richtet er sich nach dem Namen („Nameon“ wird zu „Nameon (umgekehrt)“). Im Text funktioniert `reverse_nameon::` immer für die Gegenrichtung, unabhängig vom Namen in Gegenrichtung.
 - **Gerichtet**: Legt fest, ob der Typ von jeder Seite aus anders gelesen wird und eine Pfeilspitze erhält.
 - **Farbe**: Klicken Sie auf die Farbschaltfläche, um eine beliebige Farbe zu wählen.
 - **Linie**: durchgezogen, gestrichelt, gepunktet, Strich-Punkt, Strich-Punkt-Punkt oder langer Strich.
 - **Pfeilspitze**: Die Spitze am Ziel eines gerichteten Links: ausgefülltes Dreieck, offener Pfeil, Raute, Kreis oder Balken.
 
 Die Vorschau zeigt zwei Notizen, die durch einen Link verbunden sind, mit seinem Namen und der Bezeichnung
-von der anderen Seite. Der Stil wird überall verwendet, wo Links angezeigt werden: im Graph, seiner Legende,
+von der anderen Seite. Der Stil wird überall verwendet, wo Links angezeigt werden: im Graphen, seiner Legende,
 der Seitenleiste, der Linkauswahl sowie in den Exporten Website, GraphML und Graphviz. Geben Sie jedem Typ
 eine eigene Linie und Farbe, damit die Typen für farbenblinde Leser und auf Papier unterscheidbar bleiben.
 Ein neuer Typ erhält zunächst eine Farbe und Linie, die nur wenige andere Typen verwenden.
 
 Verwenden Sie im Text die ID des Typs, die unter der Vorschau angezeigt wird (zum Beispiel wird aus einem
-Typ namens „Inspiriert von“ `inspired_by::`). Die ID wird beim Anlegen festgelegt; durch Umbenennen eines
+Typ namens „Inspiriert von“ `inspiriert_von::`). Die ID wird beim Anlegen festgelegt; durch Umbenennen eines
 Typs werden Links im Text also nicht ungültig. Wenn Sie einen eigenen Typ entfernen, werden seine Links zu
-Links vom Typ *Steht in Beziehung zu*; es geht nichts verloren. Integrierte Typen können umbenannt und neu
+Links vom Typ *Verwandt mit*; es geht nichts verloren. Integrierte Typen können umbenannt und neu
 gestaltet, aber nicht entfernt werden.
 
 ## Tags
 
-Fügen Sie Tags in das Tagfeld unter dem Titel ein (drücken Sie nach jedem Tag Enter) oder schreiben Sie sie
+Fügen Sie Tags in das Tag-Feld unter dem Titel ein (drücken Sie nach jedem Tag Eingabe) oder schreiben Sie sie
 **im Text** mit einem Rautezeichen, etwa `#welcome` oder `#math/algebra`. Tags werden kleingeschrieben und
-können mit einem Schrägstrich verschachtelt werden, zum Beispiel `math/algebra`. Eine Suche nach `math`
+können mit einem Schrägstrich verschachtelt werden, zum Beispiel `math/algebra`. Ein Filter auf `math`
 findet auch Notizen mit dem Tag `math/algebra`.
-Verwenden Sie den Tagfilter über der Notizliste oder geben Sie `tag:name` in das Suchfeld ein. Die Zahl neben jedem Tag gibt an, wie viele Notizen dieser Filter zeigt.
+Verwenden Sie den Tag-Filter über der Notizliste oder geben Sie `tag:name` in das Suchfeld ein. Die Zahl neben jedem Tag gibt an, wie viele Notizen dieser Filter zeigt.
 
 Im Text geschriebene Tags sind echte Tags und erscheinen als **umrandete Chips** neben dem Feld *Tag
 hinzufügen*. Wenn Sie `#tag` aus dem Text löschen, verschwinden sie. Ein `#tag` wird innerhalb von Code,
 in Linkzielen und in `[[#headings]]` ignoriert. Tags aus dem Feld *Tag hinzufügen* sind davon unabhängig:
-Sie bleiben erhalten, bis Sie sie mit ✕ entfernen. Mit Ctrl+Klick auf ein `#tag` im Editor listen Sie die
+Sie bleiben erhalten, bis Sie sie mit ✕ entfernen. Mit Strg+Klick auf ein `#tag` im Editor listen Sie die
 Notizen mit diesem Tag auf.
 
 ### Tag-Ontologie
 
 Sie können auch festlegen, wie Tags zueinander stehen, ohne sie umzubenennen. Öffnen Sie *Extras ▸ Tag-Ontologie…*
-oder die kleine Schaltfläche neben dem Tagfilter und fügen Sie Beziehungen hinzu:
+oder die kleine Schaltfläche neben dem Tag-Filter und fügen Sie Beziehungen hinzu:
 
 | Beziehung | Beispiel | Ein Filter auf den ersten Tag findet auch … |
 |---|---|---|
@@ -161,8 +166,12 @@ oder die kleine Schaltfläche neben dem Tagfilter und fügen Sie Beziehungen hin
 
 Ein Tag in einer Beziehung muss an keiner Notiz hängen, `statistik` kann also nur dazu dienen, andere Tags zu
 bündeln. Beziehungen ändern nur, was Filter und Suchen finden: Ihre Notizen und deren Tags bleiben, wie sie sind.
-Doppelklicken Sie auf eine Beziehung, um die Notizen ihres ersten Tags zu sehen. ZettelApp-Archive enthalten die
-Ontologie, und MCP-Clients können sie lesen. Der Reiter **Graph** im Dialog zeichnet die Ontologie: Pfeile führen von übergeordneten zu untergeordneten Tags, gestrichelte Linien verbinden Synonyme und gepunktete verwandte Tags.
+ZettelApp-Archive enthalten die Ontologie, und MCP-Clients können sie lesen.
+
+Der Dialog öffnet sich mit seinem **Graph**, der die ganze Ontologie zeichnet: Pfeile führen von übergeordneten
+zu untergeordneten Tags, gestrichelte Linien verbinden Synonyme und gepunktete verwandte Tags. Doppelklicken Sie
+auf einen Tag, um seine Notizen zu sehen. Der Reiter **Liste** listet die Beziehungen auf, um eine zu entfernen;
+doppelklicken Sie auf eine Beziehung, um die Notizen ihres ersten Tags zu sehen.
 
 ## Quellenlink
 
@@ -173,7 +182,7 @@ direkt aus Ihrer Zotero-Bibliothek erstellen.
 
 ## Bilder
 
-Fügen Sie Bilder über *Einfügen ▸ Bild…* (Ctrl+Shift+I), durch **Einfügen** aus der Zwischenablage oder
+Fügen Sie Bilder über *Einfügen ▸ Bild…* (Strg+Umschalt+I), durch **Einfügen** aus der Zwischenablage oder
 indem Sie Bilddateien auf den Editor **ziehen** ein. Unterstützte Formate: PNG, JPEG, GIF, WebP und BMP,
 bis zu 25 MB. SVG wird absichtlich abgelehnt, da SVG-Dateien Skripte enthalten können.
 
@@ -185,7 +194,7 @@ unter einem aus ihrem Inhalt abgeleiteten Namen gespeichert und wie folgt refere
 ```
 
 Das erste Bild, das Sie zu einer Notiz hinzufügen, wird zum **Titelbild**. Es wird als kleines abgerundetes
-Vorschaubild in der Notizliste und im Kreis der Notiz im Graph angezeigt. Klicken Sie im Editor oder in
+Vorschaubild in der Notizliste und im Kreis der Notiz im Graphen angezeigt. Klicken Sie im Editor oder in
 der Vorschau mit der rechten Maustaste auf ein beliebiges Bild und wählen Sie *Als Titelbild verwenden*,
 um ein anderes auszuwählen, oder *Titelbild entfernen*, um keins festzulegen. Löschen Sie das Titelbild aus
 dem Notiztext, wird es ebenfalls als Titelbild entfernt.
@@ -194,15 +203,15 @@ dem Notiztext, wird es ebenfalls als Titelbild entfernt.
 
 Beginnen Sie eine Zeile mit `- [ ]` (oder klicken Sie in der Symbolleiste auf die Schaltfläche **Checkliste**),
 um eine Aufgabe zu erstellen. `- [x]` kennzeichnet eine erledigte Aufgabe. Klicken Sie in der Vorschau auf
-das Kästchen, um es anzukreuzen. Wenn Sie am Ende einer Aufgabe Enter drücken, wird die nächste begonnen;
-Enter bei einer leeren Aufgabe beendet die Liste.
+das Kästchen, um es anzukreuzen. Wenn Sie am Ende einer Aufgabe Eingabe drücken, wird die nächste begonnen;
+Eingabe bei einer leeren Aufgabe beendet die Liste.
 
 ## Alarme
 
 Klicken Sie auf die Alarm-Schaltfläche (oder wählen Sie *Einfügen ▸ Alarm…*), um für eine Notiz ein Datum
 und optional eine Uhrzeit festzulegen. Wenn der Alarm fällig ist, zeigt ZettelApp eine Benachrichtigung;
 klicken Sie darauf, um die Notiz zu öffnen. ZettelApp muss laufen, damit Sie benachrichtigt werden. Alarme,
-die während der Schließzeit fällig wurden, werden kurz nach dem Öffnen des Tresors ausgelöst. Notizen mit
+die fällig wurden, während ZettelApp geschlossen war, werden kurz nach dem Öffnen des Tresors ausgelöst. Notizen mit
 Alarm sind in der Notizliste mit einer Glocke markiert. Wählen Sie im selben Dialog *Alarm entfernen*, um
 den Alarm zu löschen.
 
@@ -220,15 +229,15 @@ werden automatisch eingefärbt.
 
 | Taste | Aktion |
 |---|---|
-| Tab | Untergeordnete Idee hinzufügen |
-| Enter | Gleichrangige Idee hinzufügen |
+| Tab | Unteridee hinzufügen |
+| Eingabe | Gleichrangige Idee hinzufügen |
 | F2 oder Doppelklick | Umbenennen |
-| Del | Ausgewählte Idee löschen |
+| Entf | Ausgewählte Idee löschen |
 | Pfeiltasten | Auswahl verschieben |
 | Mausrad / Ziehen | Zoomen / verschieben |
 
-Klicken Sie mit der rechten Maustaste auf eine Idee, um sie **mit einer Notiz zu verknüpfen**; ein
-verknüpfter Gedanke zeigt ein Linksymbol und öffnet die Notiz. **Aus Links erstellen** erstellt eine
+Klicken Sie mit der rechten Maustaste auf eine Idee, um sie **mit einer Notiz zu verknüpfen**; eine
+verknüpfte Idee zeigt ein Linksymbol und öffnet die Notiz. **Aus Links** erstellt eine
 Mindmap aus den Links der Notiz, nach Linktyp gruppiert, mit den eigenen Links der verknüpften Notizen eine
 Ebene tiefer. **Exportieren** speichert die Map als PNG- oder SVG-Bild oder als FreeMind-Datei (`.mm`), die
 FreeMind, Freeplane und XMind öffnen können.
@@ -241,26 +250,29 @@ Es gibt zwei Möglichkeiten, sie zu erstellen:
 **Im Notiztext.** Diese Karten werden automatisch erstellt und beim Bearbeiten aktualisiert:
 
 ```markdown
-Q: Who described the forgetting curve?
+Q: Wer hat die Vergessenskurve beschrieben?
 A: Hermann Ebbinghaus
 
-{{c1::Retrieval practice}} is also called active recall.
+{{c1::Abrufübung}} wird auch aktives Abrufen genannt.
 ```
 
 Eine Frage kann sich über mehrere Zeilen erstrecken, bis die Zeile `A:` beginnt. Jeder Absatz mit
 `{{c1::…}}` wird zu einer **Lückentextkarte**, die jede Lücke nacheinander ausblendet. `{{c1::text::hint}}`
-zeigt einen Hinweis statt `[…]`.
+zeigt einen Hinweis statt `[…]`. Bei der Wiederholung ist die Lücke fett, und beim Aufdecken wird sie an Ort
+und Stelle ausgefüllt; das funktioniert auch bei Lückentexten in einer Tabelle.
 
-**Auf der Registerkarte „Lernkarten“.** Verwenden Sie *Einfügen ▸ Lernkarte…* (Ctrl+Shift+F) für Karten,
+**Auf der Registerkarte „Lernkarten“.** Verwenden Sie *Einfügen ▸ Lernkarte…* (Strg+Umschalt+F) für Karten,
 die nicht in der Notiz erscheinen sollen. Karten aus dem Text sind mit *aus Notiztext* gekennzeichnet und
 werden im Text bearbeitet.
 
 ## Suche
 
-Das Suchfeld (Ctrl+F) durchsucht Titel, Text und Tags, ignoriert Akzente und findet Wortanfänge: `forget` findet
+Das Suchfeld (Strg+F) durchsucht Titel, Text und Tags, ignoriert Akzente und findet Wortanfänge: `forget` findet
 also *forgetting*. Mit `tag:name` behalten Sie nur Notizen mit diesem Tag, zum Beispiel `memory tag:psychology`.
 Die besten Treffer stehen oben, und jeder zeigt die Stelle der Notiz rund um Ihr Wort; ohne Suchbegriff folgen
-die Notizen der Sortierung, die Sie mit der Sortier-Schaltfläche neben dem Tag-Filter wählen (*Zuletzt bearbeitet*, *Erstellt*, *Titel* oder *Am stärksten verknüpft*).
+die Notizen der Sortierung, die Sie mit der Sortier-Schaltfläche neben dem Tag-Filter wählen (*Zuletzt bearbeitet*, *Erstellt*, *Titel*, *Meistverlinkt*, *Inhaltlich der geöffneten Notiz am nächsten* oder *Über Links der geöffneten Notiz am nächsten*). Die letzten beiden stellen
+die geöffnete Notiz an den Anfang und folgen ihr, wenn Sie zwischen Notizen wechseln; *Inhaltlich der geöffneten Notiz am
+nächsten* ist die Voreinstellung, vergleicht die Wörter der Notizen (LSA) und zieht kurz nach einer Bearbeitung nach.
 
 Mehrere Arten von Treffern arbeiten zusammen, und unter *Extras ▸ Optionen ▸ Suche* legen Sie fest, wie viel jede zählt:
 
@@ -298,20 +310,40 @@ vergisst alles.
 
 ## Mehrere Notizen auswählen
 
-In der Notizliste wählen Sie mit Ctrl+Klick, Shift+Klick oder Shift+Pfeiltasten mehrere Notizen aus. Klicken Sie
+In der Notizliste wählen Sie mit Strg+Klick, Umschalt+Klick oder Umschalt+Pfeiltasten mehrere Notizen aus. Klicken Sie
 mit der rechten Maustaste auf die Auswahl, um sie zu duplizieren oder in den Papierkorb zu verschieben (im
-Papierkorb, um sie wiederherzustellen oder zu löschen), oder drücken Sie Del, um sie in den Papierkorb zu
+Papierkorb, um sie wiederherzustellen oder zu löschen), oder drücken Sie Entf, um sie in den Papierkorb zu
 verschieben.
 
-*Bearbeiten ▸ Notiz duplizieren* (Ctrl+D) kopiert eine Notiz: Text, Tags, Quellenlink, Bild, Mindmap, die von ihr
+*Bearbeiten ▸ Notiz duplizieren* (Strg+D) kopiert eine Notiz: Text, Tags, Quellenlink, Bild, Mindmap, die von ihr
 ausgehenden Links und die von Hand geschriebenen Lernkarten. Links auf sie, ihr Alarm und ihr Wiederholungsverlauf
 werden nicht kopiert.
 
 ## Papierkorb
 
-*In den Papierkorb verschieben* (Ctrl+Delete) blendet eine Notiz aus, ohne sie zu löschen. Sofort erscheint
+*In den Papierkorb verschieben* (Strg+Entf) blendet eine Notiz aus, ohne sie zu löschen. Sofort erscheint
 eine Schaltfläche zum Rückgängigmachen. Über die Schaltfläche **Papierkorb** unter der Notizliste sehen Sie
-gelöschte Notizen: Klicken Sie mit der rechten Maustaste auf eine Notiz, um sie **wiederherzustellen** oder
+die Notizen im Papierkorb: Klicken Sie mit der rechten Maustaste auf eine Notiz, um sie **wiederherzustellen** oder
 **endgültig zu löschen**. **Papierkorb leeren** löscht alle darin enthaltenen Notizen nach einer
 Bestätigung. Links zu Notizen im Papierkorb werden ausgeblendet und sind nach dem Wiederherstellen wieder
 sichtbar.
+
+## Der Verlauf einer Notiz
+
+ZettelApp bewahrt die früheren Versionen Ihrer Notizen im Tresor auf. *Bearbeiten ▸ Notizverlauf…* öffnet
+den Verlauf der geöffneten Notiz: jede Version, die neueste zuerst, mit Zeitpunkt und Urheber (Sie, ein
+KI-Assistent über MCP, ein anderes Gerät per Synchronisierung oder ein Import).
+
+Wählen Sie eine Version aus, um sie mit der vorherigen zu vergleichen: Änderungen an Titel und Tags werden
+oben zusammengefasst, und der Text zeigt Entferntes als `[-entfernt-]` und Hinzugefügtes als
+`{+hinzugefügt+}`, zusätzlich farbig. **Diese Version wiederherstellen** stellt Text, Titel, Quellenlink,
+Bild, Mindmap und Tags dieser Version wieder her. Das Wiederherstellen ist selbst eine Bearbeitung, der
+ersetzte Text bleibt also im Verlauf.
+
+Beim Tippen entsteht nicht für jeden Tastenanschlag eine Version: Eine Bearbeitungssitzung ergibt eine
+Version. Jede Version wird 30 Tage lang aufbewahrt, danach die erste jedes Tages und nach einem Jahr die
+erste jeder Woche. Wird eine Notiz endgültig aus dem Papierkorb gelöscht, wird auch ihr Verlauf gelöscht,
+und *Optionen ▸ Sicherungen ▸ Verlauf löschen…* vergisst den Verlauf aller Notizen.
+
+Den Verlauf des ganzen Tresors und wie Sie alles, was ein Import oder ein Assistent getan hat, auf einmal
+rückgängig machen, finden Sie auf der Seite **Aktivität** (Strg+6) unter [Erste Schritte](getting-started.md).

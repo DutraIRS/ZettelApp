@@ -11,7 +11,7 @@ Novo no método? Leia esta página e depois experimente o [tutorial](tutorial.md
 
 O método está intimamente associado a **Niklas Luhmann (1927–1998)**, sociólogo alemão mais conhecido por
 sua teoria dos sistemas sociais. Ao longo de cerca de quatro décadas, ele manteve uma caixa de fichas com aproximadamente **90.000
-fichas de índice**. Duas características a tornavam mais do que um simples fichário:
+fichas**. Duas características a tornavam mais do que um simples fichário:
 
 - **Toda ficha tinha um endereço fixo**, como `21/3d7a`. Uma nova ficha sobre um pensamento existente era arquivada
   logo depois dele, com um endereço ramificado (`21/3d7a` → `21/3d7a1`), de modo que linhas de pensamento podiam crescer em
@@ -74,9 +74,9 @@ Ahrens descreve três tipos de notas, cada um com uma vida útil diferente:
 
 | Princípio | No ZettelApp |
 |---|---|
-| IDs únicos e permanentes | Cada nota recebe automaticamente um ID de data e hora (como `20261027153012`). Ligue por título ou por ID: os [links wiki](notes-and-links.md#wiki-links) continuam funcionando quando os títulos mudam. |
+| IDs únicos e permanentes | Cada nota recebe automaticamente um ID de data e hora (como `20261027153012`). Ligue por título ou por ID: os [links wiki](notes-and-links.md#links-wiki) continuam funcionando quando os títulos mudam. |
 | Notas atômicas | Criação rápida de notas (Ctrl+N), salvamento automático e notas pequenas que ficam bem na pré-visualização. |
-| Link com um motivo | [Links tipados](notes-and-links.md#typed-links): `supports:: [[…]]`, *contradiz*, *estende*, *exemplo de*, *parte de*, *cita*, ou os seus. Tipos direcionados se leem naturalmente dos dois lados (*Apoiada por*). |
+| Link com um motivo | [Links tipados](notes-and-links.md#links-tipados): `supports:: [[…]]`, *contradiz*, *estende*, *exemplo de*, *parte de*, *cita*, ou os seus. Tipos direcionados se leem naturalmente dos dois lados (*Apoiada por*). |
 | Nunca perca uma conexão | Os [links sugeridos](link-suggestions.md) comparam cada nota com seu cofre e aprendem com o que você aceita e dispensa. Os **backlinks** mostram quem liga a uma nota. |
 | Deixe a estrutura emergir | O [grafo](graph-and-insights.md): um **grafo local** ao redor de qualquer nota e **clusters** que revelam assuntos que você nunca arquivou. O *Insights* lista as **notas sem links** a corrigir. |
 | Notas de estrutura | Mapas mentais dentro das notas, ligados às notas que organizam, e links *parte de*. |

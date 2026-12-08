@@ -4,7 +4,7 @@
 
 <h1 align="center">ZettelApp</h1>
 
-<p align="center"><b>A Zettelkasten for Windows and Linux that helps you connect ideas.</b><br>
+<p align="center"><b>A Zettelkasten for Windows, Linux and Android that helps you connect ideas.</b><br>
 Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and link suggestions that learn from you.</p>
 
 <p align="center">
@@ -39,9 +39,9 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
   multiple choice, typed answers and *Name that note*.
 - **Anki**: sync through AnkiConnect or export `.apkg` decks; links on cards open the note.
 - **Zotero**: cite references and create literature notes linked to the item and its PDF.
-- **Ask your notes**: answers with citations from Anthropic Claude, OpenAI or Z.ai, using your own key,
-  stored in the system keyring (Windows Credential Manager, or GNOME Keyring / KWallet through the
-  Secret Service on Linux).
+- **Ask your notes**: answers with citations from Anthropic Claude, OpenAI or Z.ai using your own key, or
+  from a local model with Ollama. Keys are stored in the system keyring (Windows Credential Manager, or
+  GNOME Keyring / KWallet through the Secret Service on Linux; the Android Keystore on a phone).
 - **MCP server**: let Claude Desktop, Claude Code and other MCP clients search and read your vault, only
   while ZettelApp is open with its status-bar MCP switch on (read-only by default).
 - **Learn by doing** with *The Lost Prince of the Archive*, an optional first-run adventure that guides
@@ -52,7 +52,7 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
   KDE), or a black theme for OLED screens and colours of your own, with standard menus and shortcuts,
   per-user installers and daily backups.
 - **Private and safe by design**: works offline; nothing leaves your computer unless you ask for it, apart
-  from one small, optional update check at start-up. Notes can't run scripts, imports are sandboxed, and
+  from one small, optional update check at start-up. Notes can't run scripts, imports are checked and size-limited, and
   API keys never touch disk in plain text.
 
 ## Install
@@ -125,7 +125,8 @@ QT_QPA_PLATFORM=offscreen pytest             # test
 bash packaging/build-linux.sh                # build dist/ (app folder, portable tar.gz, .deb)
 ```
 
-More in [docs/development.md](docs/development.md).
+A copy run from the checkout keeps its settings, data and default vault in `.dev-profile/`, so it
+never touches the vault of an installed ZettelApp. More in [docs/development.md](docs/development.md).
 
 ## Documentation
 
@@ -134,6 +135,7 @@ New to the method? Start with **[What is a Zettelkasten?](docs/what-is-zettelkas
 **[tutorial: your first 30 minutes](docs/tutorial.md)**.
 
 - [Getting started](docs/getting-started.md)
+- [ZettelApp on Android](docs/android.md)
 - [Notes and links](docs/notes-and-links.md)
 - [Link suggestions](docs/link-suggestions.md)
 - [Graph and Insights](docs/graph-and-insights.md)
@@ -147,15 +149,15 @@ New to the method? Start with **[What is a Zettelkasten?](docs/what-is-zettelkas
 - [Privacy and security](docs/privacy-and-security.md)
 - [FAQ](docs/faq.md)
 
-What's next: see the [roadmap](ROADMAP.md), including signed Windows builds and macOS.
+**No new features are planned**: ZettelApp is considered functional and complete as of version 1.6.0. Found a bug? Have a cool feature idea? Please report it
+in [GitHub issues](https://github.com/DutraIRS/ZettelApp/issues).
 
 ## Sponsor
 
-ZettelApp is free, public-domain software built in the open. If it saves you time, or you want to see the
-roadmap happen sooner, please consider sponsoring:
+ZettelApp is free, public-domain software built in the open. If it saves you time, please consider
+sponsoring:
 
 - **Ko-fi:** https://ko-fi.com/dutrairs
-- **Companies:** sponsorship can fund a specific roadmap item. Get in touch through GitHub.
 
 Sponsors are thanked in the release notes. Thank you! ❤️
 

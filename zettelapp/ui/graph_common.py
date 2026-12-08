@@ -19,11 +19,12 @@ from PySide6.QtGui import (
     QPolygonF,
 )
 
+from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Link, LinkType
+from zettelapp.i18n import _
 from zettelapp.ui import theme
 from zettelapp.ui.link_style import ARROW_SIZE, tip_shape
 
-MAX_GROUP_COLORS = 8  # categorical palette size; further groups fold into "Other"
 # A diffusion's ramp (a little influence, the most): vivid at both ends, the most standing out
 # from the surface (darker on light, brighter on dark).
 HEAT_LIGHT = ("#fed976", "#b30018")
@@ -43,6 +44,9 @@ class GraphData:
     focus: str | None = None
     # While a diffusion plays: each reached note's share of the influence (0-1].
     heat: dict[str, float] | None = None
+    # Overlapping clusters: further groups a note belongs to, besides its own (the one
+    # its colour follows). Empty unless overlapping clusters are on.
+    extra_groups: dict[str, set[int]] = field(default_factory=dict)
 
     def node_color(self, node: str) -> QColor:
         """A note's fill: its group's colour, or during a diffusion a saturated warm ramp
@@ -69,7 +73,7 @@ class GraphData:
         return t.category(group)
 
     def group_label(self, group: int) -> str:
-        return self.group_names[group] if group < len(self.group_names) else "Other"
+        return self.group_names[group] if group < len(self.group_names) else _("Other")
 
     def link_color(self, link: Link) -> QColor:
         lt = self.types.get(link.type)
@@ -106,11 +110,18 @@ class GraphData:
                     out[other].append(text)
         return {other: " · ".join(texts) for other, texts in out.items()}
 
+    def groups_of(self, note: str) -> list[int]:
+        """Every group the note belongs to: its own, then any further ones from
+        overlapping clusters."""
+        main = self.group_of.get(note)
+        return ([] if main is None else [main]) + sorted(self.extra_groups.get(note, ()))
+
     def members(self) -> dict[int, list[str]]:
         out: dict[int, list[str]] = {}
-        for node, g in self.group_of.items():
-            if g is not None and g < MAX_GROUP_COLORS:
-                out.setdefault(g, []).append(node)
+        for node in self.ids:
+            for g in self.groups_of(node):
+                if g < MAX_GROUP_COLORS:
+                    out.setdefault(g, []).append(node)
         return out
 
 

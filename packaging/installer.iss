@@ -11,7 +11,7 @@
 ;   notes are never removed.
 
 #ifndef AppVersion
-  #define AppVersion "1.5.0"
+  #define AppVersion "1.6.0"
 #endif
 
 [Setup]
@@ -89,7 +89,7 @@ brazilianportuguese.SemanticSearch=Configurar a busca semântica (baixa um model
 portuguese.SemanticSearch=Configurar a pesquisa semântica (transfere um modelo de linguagem de 135 MB do Hugging Face na primeira vez que o ZettelApp abrir)
 spanish.SemanticSearch=Configurar la búsqueda semántica (descarga un modelo de lenguaje de 135 MB desde Hugging Face la primera vez que se abra ZettelApp)
 french.SemanticSearch=Configurer la recherche sémantique (télécharge un modèle de langue de 135 Mo depuis Hugging Face au premier démarrage de ZettelApp)
-german.SemanticSearch=Semantische Suche einrichten (lädt beim ersten Start von ZettelApp ein Sprachmodell von 135 MB von Hugging Face herunter)
+german.SemanticSearch=Semantische Suche einrichten (lädt beim ersten Start von ZettelApp ein 135 MB großes Sprachmodell von Hugging Face herunter)
 italian.SemanticSearch=Configura la ricerca semantica (scarica un modello linguistico di 135 MB da Hugging Face al primo avvio di ZettelApp)
 dutch.SemanticSearch=Semantisch zoeken instellen (downloadt bij de eerste start van ZettelApp een taalmodel van 135 MB van Hugging Face)
 russian.SemanticSearch=Настроить семантический поиск (при первом запуске ZettelApp скачивает языковую модель 135 МБ с Hugging Face)

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MCP API reference – ZettelApp documentation</title><meta name="description" content="This page describes exactly what ZettelApp&#x27;s MCP server accepts and returns, for people who build or debug MCP clients. To connect Claude Desktop or Claude Code, see MCP server."><meta name="color-scheme" content="light dark"><link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css"><script src="../assets/lang.js" defer></script><script src="../assets/download.js" defer></script><script src="../assets/site.js" defer></script></head><body><div><a class="skip" href="#content">Skip to content</a><header class="site-header"><div class="wrap header-row"><a class="brand" href="../"><img src="../assets/favicon.png" alt="" width="28" height="28"> <span class="brand-name">ZettelApp</span></a><nav class="nav-wide" aria-label="Main"><ul class="nav"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li><li><a class="nav-donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Donate</a></li><li><a class="nav-cta" href="../#download">Download</a></li></ul></nav><details class="lang-switch"><summary><svg class="globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></svg><span class="sr-only">Languages</span></summary><ul class="lang-switch-panel" aria-label="Languages"><li><a href="mcp-reference.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/" lang="ar" hreflang="ar">العربية</a></li></ul></details><div class="header-actions"><a class="hbtn donate" href="https://ko-fi.com/dutrairs" rel="noopener" aria-label="Donate"><span aria-hidden="true">♥</span><span class="hbtn-text" aria-hidden="true">Donate</span></a><a class="hbtn cta" href="../#download">Download</a><details class="menu"><summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary><ul class="menu-panel"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li></ul></details></div></div></header><div class="wrap docs-layout"><nav class="docs-nav" aria-label="Documentation"><details class="docs-menu"><summary><span class="docs-menu-text"><span class="docs-menu-label">Documentation</span><span class="docs-menu-current">MCP API reference</span></span></summary><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html" aria-current="page">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></details><div class="docs-list"><h2>Documentation</h2><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html" aria-current="page">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></div></nav><main class="doc" id="content"><h1 id="mcp-api-reference">MCP API reference</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MCP API reference – ZettelApp documentation</title><meta name="description" content="This page describes exactly what ZettelApp&#x27;s MCP server accepts and returns, for people who build or debug MCP clients. To connect Claude Desktop or Claude Code, see MCP server."><meta name="color-scheme" content="light dark"><link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css"><script src="../assets/lang.js" defer></script><script src="../assets/download.js" defer></script><script src="../assets/site.js" defer></script></head><body><div><a class="skip" href="#content">Skip to content</a><header class="site-header"><div class="wrap header-row"><a class="brand" href="../"><img src="../assets/favicon.png" alt="" width="28" height="28"> <span class="brand-name">ZettelApp</span></a><nav class="nav-wide" aria-label="Main"><ul class="nav"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li><li><a class="nav-donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Donate</a></li><li><a class="nav-cta" href="../#download">Download</a></li></ul></nav><details class="lang-switch"><summary><svg class="globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></svg><span class="sr-only">Languages</span></summary><ul class="lang-switch-panel" aria-label="Languages"><li><a href="mcp-reference.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/" lang="ar" hreflang="ar">العربية</a></li></ul></details><div class="header-actions"><a class="hbtn donate" href="https://ko-fi.com/dutrairs" rel="noopener" aria-label="Donate"><span aria-hidden="true">♥</span><span class="hbtn-text" aria-hidden="true">Donate</span></a><a class="hbtn cta" href="../#download">Download</a><details class="menu"><summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary><ul class="menu-panel"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li></ul></details></div></div></header><div class="wrap docs-layout"><nav class="docs-nav" aria-label="Documentation"><details class="docs-menu"><summary><span class="docs-menu-text"><span class="docs-menu-label">Documentation</span><span class="docs-menu-current">MCP API reference</span></span></summary><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="android.html">ZettelApp on Android</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html" aria-current="page">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></details><div class="docs-list"><h2>Documentation</h2><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="android.html">ZettelApp on Android</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html" aria-current="page">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></div></nav><main class="doc" id="content"><h1 id="mcp-api-reference">MCP API reference</h1>
 <p>This page describes exactly what ZettelApp's MCP server accepts and returns, for people who build or
 debug MCP clients. To connect Claude Desktop or Claude Code, see <a href="mcp-server.html">MCP server</a>.</p>
 <h2 id="transport">Transport</h2>
@@ -249,6 +249,13 @@ to four digits after them). Anything else is refused: <em>'id' must be a note id
 <td><code>false</code></td>
 </tr>
 <tr>
+<td><code>list_my_changes</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
 <td><code>create_note</code>, <code>add_link</code></td>
 <td><code>false</code></td>
 <td><code>false</code></td>
@@ -341,6 +348,9 @@ outgoing <em>supports</em> link reads <em>Supports</em>, an incoming one <em>Sup
 <li><code>mindmap</code>: only when the note has a mind map, as an indented Markdown list. Ideas linked to a note
 appear as <code>[[id|text]]</code>.</li>
 </ul>
+<p>A note proposed with <code>create_note</code> and still waiting for the user's approval (see
+<a href="#review">Review</a>) gives a shorter result: <code>id</code>, <code>status: &quot;pending_review&quot;</code>, <code>change</code>, <code>title</code>, <code>tags</code>
+and <code>body</code>.</p>
 <h3 id="list_tags"><code>list_tags</code></h3>
 <p><strong>List tags.</strong> Every tag in the vault, in alphabetical order, with the number of notes that use it, and
 the vault's tag ontology. No arguments.</p>
@@ -495,7 +505,11 @@ notes, <code>#tags</code> become tags, and <code>Q:</code>/<code>A:</code> lines
 </table></div>
 <p>Tags are stored in lower case and cut to 60 characters: spaces become hyphens, and characters other than
 letters, digits, <code>_</code>, <code>-</code> and <code>/</code> are removed.</p>
-<p>Result: <code>id</code>, <code>title</code> and <code>tags</code> of the new note. <code>tags</code> includes the <code>#tags</code> found in the text.</p>
+<p>Result: <code>status: &quot;created&quot;</code>, with the <code>id</code>, <code>title</code> and <code>tags</code> of the new note. <code>tags</code> includes the
+<code>#tags</code> found in the text.</p>
+<p>While the user reviews changes (see <a href="#review">Review</a>), nothing is created yet. The result is
+<code>status: &quot;pending_review&quot;</code>, the proposal's <code>change</code> number, and the <code>id</code>, <code>title</code> and <code>tags</code> the note
+will have. The id is reserved for it.</p>
 <h3 id="add_link"><code>add_link</code></h3>
 <p><strong>Link two notes.</strong> <em>Write tool, see <a href="#write-tools">Write tools</a>.</em> Adds a typed link from one note to
 another, like <em>Add link…</em> in the side panel: it isn't written into either note's text.</p>
@@ -535,8 +549,38 @@ another, like <em>Add link…</em> in the side panel: it isn't written into eith
 </table></div>
 <p>An unknown type is refused: <em>Unknown link type 'x'; see list_link_types.</em> An empty type means
 <code>related</code>.</p>
-<p>Result: <code>added</code> (<code>true</code>, or <code>false</code> if that link already exists or both ids are the same note), with the
-<code>src</code>, <code>dst</code> and <code>type</code> used.</p>
+<p>Result: <code>added</code> (<code>true</code>, or <code>false</code> if that link already exists), with the <code>src</code>, <code>dst</code> and <code>type</code>
+used. Linking a note to itself is refused: <em>A note can't link to itself.</em></p>
+<p>While the user reviews changes (see <a href="#review">Review</a>), the link isn't added yet. The result is
+<code>status: &quot;pending_review&quot;</code> and the proposal's <code>change</code> number, with <code>src</code>, <code>dst</code> and <code>type</code>. Either end
+may be a note that is itself waiting for approval. With review off, such a note is refused: <em>Note … is
+waiting for the user's approval; link it once approved.</em></p>
+<h3 id="list_my_changes"><code>list_my_changes</code></h3>
+<p><strong>List my changes.</strong> Offered together with the write tools, but changes nothing. The notes and links
+this client proposed for review, newest first.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>limit</code></td>
+<td>integer</td>
+<td>no</td>
+<td>30</td>
+<td>1 to 100</td>
+</tr>
+</tbody>
+</table></div>
+<p>Result: <code>changes</code>, each with <code>change</code> (its number), <code>tool</code> (<code>create_note</code> or <code>add_link</code>), <code>status</code>
+(<code>pending</code>, <code>approved</code> or <code>rejected</code>) and <code>proposed</code> (when). A note adds <code>id</code> and <code>title</code>; a link adds
+<code>src</code>, <code>dst</code> and <code>type</code>. A rejection the user explained adds <code>reason</code>.</p>
 <h2 id="write-tools">Write tools</h2>
 <p><code>create_note</code> and <code>add_link</code> exist only when <strong>all</strong> of these are true:</p>
 <ol>
@@ -546,8 +590,23 @@ server started (otherwise it opens the vault read-only);</li>
 <li>that option is still ticked. It is read again on every <code>tools/list</code> and <code>tools/call</code>.</li>
 </ol>
 <p>Otherwise they are missing from <code>tools/list</code>, and calling them gives error <code>-32602</code> <em>Unknown tool: …</em>.
-Unticking the option removes them at once; ticking it takes effect when the client restarts the server.
-The server sends no notification when this changes, so clients see it the next time they list the tools.</p>
+The same goes for <code>list_my_changes</code>. Unticking the option removes them at once; ticking it takes effect
+when the client restarts the server. The server sends no notification when this changes, so clients see
+it the next time they list the tools.</p>
+<h3 id="review">Review</h3>
+<p><strong>Hold their changes for my approval</strong>, under that option, is ticked by default and read again on every
+write. While it is ticked, <code>create_note</code> and <code>add_link</code> change nothing: they record a proposal and answer
+<code>status: &quot;pending_review&quot;</code>. The user approves or rejects it on ZettelApp's Activity page, and may edit a
+proposed note first. No tool approves anything. If the server can't read ZettelApp's settings, it holds
+changes for review.</p>
+<ul>
+<li>A proposed note's id is reserved: <code>add_link</code> accepts it, and <code>get_note</code> returns the proposal.</li>
+<li>Rejecting a note rejects the proposed links to or from it. Approving such a link approves its note
+first. If the note's id was taken in the meantime, the note is approved under a new id.</li>
+<li><code>list_my_changes</code> reports each proposal's outcome, and the user's reason for a rejection.</li>
+</ul>
+<p>With the option unticked, changes are made at once, as before; the user can still undo an MCP session's
+changes from the Activity page.</p>
 <h2 id="example">Example</h2>
 <p>A client starts the server, initialises it and searches for a note. Each message travels as one line;
 replies are spread over several lines here for reading.</p>

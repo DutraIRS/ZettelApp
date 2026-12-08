@@ -5,7 +5,15 @@ from __future__ import annotations
 import copy
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFontMetricsF, QImage, QPainter, QPainterPath, QPen
+from PySide6.QtGui import (
+    QColor,
+    QContextMenuEvent,
+    QFontMetricsF,
+    QImage,
+    QPainter,
+    QPainterPath,
+    QPen,
+)
 from PySide6.QtWidgets import (
     QGraphicsItem,
     QGraphicsPathItem,
@@ -15,6 +23,7 @@ from PySide6.QtWidgets import (
     QMenu,
 )
 
+from zettelapp import settings
 from zettelapp.core.models import (
     MAX_MINDMAP_DEPTH,
     MAX_MINDMAP_NODES,
@@ -24,6 +33,7 @@ from zettelapp.core.models import (
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 from zettelapp.ui.graph_common import render_scene
+from zettelapp.ui.widgets import announce
 
 H_GAP = 56
 V_GAP = 12
@@ -243,6 +253,10 @@ class MindMapView(QGraphicsView):
     def select(self, node_id: str | None) -> None:
         self.selected_id = node_id
         self.scene().update()
+        if node_id is not None:  # a screen reader hears the idea the focus never reaches
+            node, _unused = _find(self.root, node_id)
+            if node is not None:
+                announce(self, node.get("text", ""))
 
     def _count(self) -> int:
         return sum(1 for _unused in mindmap_nodes(self.root)) if self.root else 0
@@ -340,7 +354,10 @@ class MindMapView(QGraphicsView):
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
         key = event.key()
-        if key == Qt.Key.Key_Tab:
+        ctrl = event.modifiers() & Qt.KeyboardModifier.ControlModifier
+        if key in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab) and ctrl:
+            event.ignore()  # the note's tabs take it: the way out, since Tab adds an idea
+        elif key in (Qt.Key.Key_Tab, Qt.Key.Key_Insert):
             self.add_child()
         elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self.add_sibling()
@@ -355,7 +372,11 @@ class MindMapView(QGraphicsView):
         else:
             super().keyPressEvent(event)
 
-    def focusNextPrevChild(self, forward: bool) -> bool:  # noqa: N802 - keep Tab for "add child"
+    def focusNextPrevChild(self, forward: bool) -> bool:  # noqa: N802 - Qt API
+        if settings.get(settings.TAB_MOVES_FOCUS):  # Options ▸ Accessibility; Insert adds
+            return super().focusNextPrevChild(forward)
+        # Keep Tab for "add child". Shift+Tab still leaves: the key goes on to the parent,
+        # which moves the focus.
         return False
 
     def _navigate(self, key) -> None:
@@ -388,9 +409,18 @@ class MindMapView(QGraphicsView):
         self.scale(factor, factor)
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802
-        item = self.itemAt(event.pos())
-        while item is not None and not isinstance(item, _NodeItem):
-            item = item.parentItem()
+        if event.reason() == QContextMenuEvent.Reason.Keyboard:  # the menu key: the picked idea's
+            item = self.node_items.get(self.selected_id)
+            spot = self.viewport().rect().center()
+            if item is not None:
+                self.ensureVisible(item.rect)
+                spot = self.mapFromScene(item.rect.center())
+            at = self.viewport().mapToGlobal(spot)
+        else:
+            item = self.itemAt(event.pos())
+            while item is not None and not isinstance(item, _NodeItem):
+                item = item.parentItem()
+            at = event.globalPos()
         menu = QMenu(self)
         if isinstance(item, _NodeItem):
             self.select(item.node["id"])
@@ -415,7 +445,7 @@ class MindMapView(QGraphicsView):
         else:
             menu.addAction(icons.icon("add"), _("Add idea"), self.add_child)
             menu.addAction(icons.icon("fit"), _("Fit to window"), self.fit)
-        menu.exec(event.globalPos())
+        menu.exec(at)
 
     # --- export -------------------------------------------------------------
 

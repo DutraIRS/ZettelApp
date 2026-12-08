@@ -8,9 +8,8 @@ tu propia clave de API, así que el proveedor te factura directamente.
 
 ### ¿Cómo puedo apoyar ZettelApp?
 
-¡Gracias por preguntar! Puedes apoyar el desarrollo en [Ko-fi](https://ko-fi.com/dutrairs). Las empresas pueden
-patrocinar un punto concreto de la [hoja de ruta](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md); ponte en
-contacto a través de [GitHub](https://github.com/DutraIRS/ZettelApp). Los patrocinadores reciben agradecimientos en las notas de la versión.
+¡Gracias por preguntar! Puedes apoyar ZettelApp en [Ko-fi](https://ko-fi.com/dutrairs). Los patrocinadores reciben
+agradecimientos en las notas de la versión.
 Informar de errores, mejorar la documentación y compartir ZettelApp también ayudan.
 
 ### ¿Necesita internet?
@@ -24,7 +23,7 @@ desactivar), cuando haces una pregunta en la página **Preguntar** y cuando abre
 Sí, una vez al iniciar: una solicitud de un pequeño archivo en el sitio web del proyecto, sin nada sobre ti ni
 tus notas. Si existe una versión más nueva, aparece un aviso en la esquina inferior derecha. Desactívalo con
 *Herramientas ▸ Opciones ▸ General ▸ Buscar actualizaciones al iniciar ZettelApp*, o con **No buscar actualizaciones**
-en el aviso. Consulta [Primeros pasos](getting-started.md#updates).
+en el aviso. Consulta [Primeros pasos](getting-started.md#actualizaciones).
 
 ### ¿Qué es el interruptor MCP de la barra de estado?
 
@@ -35,9 +34,10 @@ reinicia el cliente).
 
 ### ¿Puedo usar un modelo en mi propio equipo?
 
-Sí. En *Herramientas ▸ Opciones ▸ Asistente de IA*, elige **OpenAI** y establece **Punto de acceso** con tu servidor local, por
-ejemplo `http://localhost:11434/v1` (Ollama) o `http://localhost:1234/v1` (LM Studio). No se necesita clave de API
-para `localhost`. Consulta [Trae tu propio LLM](ai-assistant.md#bring-your-own-llm).
+Sí. Instala [Ollama](https://ollama.com) y un modelo, y luego en *Herramientas ▸ Opciones ▸ Asistente de IA* elige
+**Ollama (local)**: no se necesita clave de API, y la lista de modelos muestra los modelos que tienes instalados. Para
+otro servidor local, como LM Studio, elige **OpenAI** y establece **Punto de acceso** con su dirección, por ejemplo
+`http://localhost:1234/v1`. Consulta [Trae tu propio LLM](ai-assistant.md#trae-tu-propio-llm).
 
 ### ¿Dónde están mis notas?
 
@@ -46,13 +46,17 @@ En la carpeta de tu bóveda, por defecto **Documentos\ZettelApp**: una base de d
 
 ### ¿Puedo usarlo con OneDrive, Dropbox o Google Drive?
 
-Sí. Pon la bóveda en una carpeta sincronizada (*Archivo ▸ Nueva bóveda…*). Cierra ZettelApp en un equipo antes de
-abrir la misma bóveda en otro, porque dos equipos escribiendo a la vez pueden provocar conflictos.
+Sí. Para usar las mismas notas en varios equipos, da a cada uno su propia copia de la bóveda y sincronízalas
+a través de la carpeta sincronizada con *Herramientas ▸ Sincronizar con una carpeta sincronizada…*: consulta
+[Sincronizar entre dispositivos](export-import.md#sincronizar-entre-dispositivos). También puedes guardar la propia bóveda en una carpeta
+sincronizada (*Archivo ▸ Nueva bóveda…*), siempre que ZettelApp esté cerrado en un equipo antes de abrir la bóveda en
+otro: dos equipos escribiendo la misma base de datos a la vez pueden provocar conflictos.
 
 ### ¿Cómo me paso a otro equipo?
 
 Copia la carpeta de la bóveda, o usa *Archivo ▸ Exportar…* ▸ **Archivo de ZettelApp** e impórtalo en el otro
-equipo.
+equipo. Para seguir trabajando en ambos, copia la carpeta y [sincronízalos](export-import.md#sincronizar-entre-dispositivos): un archivo
+importado se convierte en una bóveda aparte.
 
 ### ¿Puedo usar mi bóveda de Obsidian?
 
@@ -81,8 +85,12 @@ es lo que más importa, y las estimaciones mejoran a medida que enlazas y descar
 ### ¿Funciona en macOS o Linux?
 
 Linux, sí: los escritorios de 64 bits (X11 o Wayland) tienen un `.deb` para Debian, Ubuntu y Mint y un
-`.tar.gz` portátil para cualquier otra distribución; consulta [Primeros pasos](getting-started.md). macOS
-aún no es compatible; está en la [hoja de ruta](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+`.tar.gz` portátil para cualquier otra distribución; consulta [Primeros pasos](getting-started.md). macOS no es compatible.
+
+### ¿Hay una aplicación para el móvil?
+
+Sí, para Android 8.0 o posterior, en [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Se sincroniza con el escritorio a través de una
+carpeta compartida o por Wi-Fi; consulta [ZettelApp en Android](android.md). No hay aplicación para iPhone.
 
 ### ¿Está disponible la aplicación en otros idiomas?
 
@@ -92,10 +100,11 @@ cámbialo en *Opciones*. El texto que falte recurre al inglés.
 
 ### ¿Cómo desinstalo y qué pasa con mis datos?
 
-*Configuración ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar*. El desinstalador ofrece una opción sin marcar **Eliminar
-también mi configuración y mis datos de ZettelApp** que elimina las preferencias, las claves de API guardadas, los registros, la caché y las
-copias de seguridad automáticas, **y todas tus notas** (bases de datos de bóvedas y adjuntos). Sin marcar, tus notas se conservan. En la
-versión portable, elimina su carpeta; sus preferencias viven en el registro, en
+En Windows, usa *Configuración ▸ Aplicaciones ▸ Aplicaciones instaladas ▸ ZettelApp ▸ Desinstalar*. El desinstalador ofrece una opción sin marcar **Eliminar
+también mi configuración y datos de ZettelApp** que elimina las preferencias, las claves de API guardadas, los registros, la caché y las
+copias de seguridad automáticas, **y todas tus notas** (bases de datos de bóvedas y adjuntos). Sin marcar, tus notas se conservan. En Linux, elimina el paquete (`sudo apt remove zettelapp`, o desinstálalo
+desde tu centro de software); tus notas y tu configuración en `~/.config/ZettelApp` se conservan salvo que las borres
+tú. En la versión portátil, elimina su carpeta; sus preferencias viven en el registro, en
 `HKEY_CURRENT_USER\Software\ZettelApp` en Windows, o en `~/.config/ZettelApp/ZettelApp.conf` en Linux; los
 registros y copias de seguridad en `%LOCALAPPDATA%\ZettelApp` en Windows, o `~/.local/share/ZettelApp` en Linux.
 

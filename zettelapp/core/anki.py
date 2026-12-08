@@ -22,7 +22,7 @@ from pathlib import Path
 from zettelapp import androidintegration
 from zettelapp.core.models import Flashcard, Note
 from zettelapp.core.render import NoteRenderer
-from zettelapp.core.security import app_url, is_valid_asset_name
+from zettelapp.core.security import app_url, is_valid_asset_name, loopback_http
 from zettelapp.i18n import _
 
 IS_ANDROID = androidintegration.IS_ANDROID
@@ -91,7 +91,11 @@ def build_payloads(
         note = notes.get(card.note_id)
         if note is None:
             continue
-        source = f'<a href="{html.escape(app_url(note.id), quote=True)}">{html.escape(note.display_title)}</a>'
+        source = (
+            f"<a "
+            f'href="{html.escape(app_url(note.id), quote=True)}">'
+            f"{html.escape(note.display_title)}</a>"
+        )
         front_html = renderer.render(card.front)
         if card.kind == "cloze":
             model = CLOZE_MODEL_NAME
@@ -191,12 +195,8 @@ class AnkiConnect:
     """Minimal AnkiConnect client. Only talks to the local machine."""
 
     def __init__(self, port: int = 8765, timeout: float = 8.0):
-        if not 1 <= int(port) <= 65535:
-            raise ValueError("Invalid port")
-        self.url = f"http://127.0.0.1:{int(port)}"
+        self.url, self._opener = loopback_http(port)
         self.timeout = timeout
-        # No proxy: requests must never leave this computer.
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def invoke(self, action: str, **params):
         payload = json.dumps({"action": action, "version": 6, "params": params}).encode("utf-8")
@@ -209,7 +209,8 @@ class AnkiConnect:
         except (urllib.error.URLError, OSError) as exc:
             raise AnkiConnectError(
                 _(
-                    "Could not reach Anki. Make sure Anki is running with the AnkiConnect add-on installed."
+                    "Could not reach Anki. Make sure Anki is running with the "
+                    "AnkiConnect add-on installed."
                 )
             ) from exc
         except ValueError as exc:
@@ -267,46 +268,12 @@ class AnkiConnect:
         report = SyncReport()
         self.invoke("createDeck", deck=deck_name)
         self.ensure_models()
-        known = [p.card.anki_note_id for p in payloads if p.card.anki_note_id]
-        alive = set()
-        if known:
-            for info in self.invoke("notesInfo", notes=known):
-                if isinstance(info, dict) and info.get("noteId"):
-                    alive.add(int(info["noteId"]))
+        alive = self._alive_notes([p.card.anki_note_id for p in payloads if p.card.anki_note_id])
         stored_media: set[str] = set()
         for n, p in enumerate(payloads, 1):
             try:
-                for name in p.media:
-                    path = asset_path(name)
-                    if path is not None and name not in stored_media:
-                        self.invoke(
-                            "storeMediaFile",
-                            filename=name,
-                            data=base64.b64encode(path.read_bytes()).decode("ascii"),
-                        )
-                        stored_media.add(name)
-                anki_id = p.card.anki_note_id
-                if anki_id is None or anki_id not in alive:
-                    found = self.invoke("findNotes", query=f"CardKey:{p.fields['CardKey']}")
-                    anki_id = int(found[0]) if found else None
-                if anki_id is not None:
-                    self.invoke("updateNoteFields", note={"id": anki_id, "fields": p.fields})
-                    self.invoke("addTags", notes=[anki_id], tags=" ".join(p.tags))
-                    report.updated += 1
-                else:
-                    anki_id = int(
-                        self.invoke(
-                            "addNote",
-                            note={
-                                "deckName": deck_name,
-                                "modelName": p.model,
-                                "fields": p.fields,
-                                "tags": p.tags,
-                                "options": {"allowDuplicate": False, "duplicateScope": "deck"},
-                            },
-                        )
-                    )
-                    report.added += 1
+                self._store_media(p.media, asset_path, stored_media)
+                anki_id = self._push_note(p, deck_name, alive, report)
                 if anki_id != p.card.anki_note_id:
                     assert p.card.id is not None  # payloads come from stored cards
                     remember_id(p.card.id, anki_id)
@@ -317,3 +284,146 @@ class AnkiConnect:
             if progress:
                 progress(n, len(payloads))
         return report
+
+    def _alive_notes(self, known: list[int]) -> set[int]:
+        """Which of the Anki notes the cards remember are still in Anki."""
+        alive = set()
+        if known:
+            for info in self.invoke("notesInfo", notes=known):
+                if isinstance(info, dict) and info.get("noteId"):
+                    alive.add(int(info["noteId"]))
+        return alive
+
+    def _store_media(
+        self, media: list[str], asset_path: Callable[[str], Path | None], stored: set[str]
+    ) -> None:
+        """Send Anki the pictures a card shows, each once per sync."""
+        for name in media:
+            path = asset_path(name)
+            if path is not None and name not in stored:
+                self.invoke(
+                    "storeMediaFile",
+                    filename=name,
+                    data=base64.b64encode(path.read_bytes()).decode("ascii"),
+                )
+                stored.add(name)
+
+    def _push_note(self, p: CardPayload, deck_name: str, alive: set[int], report: SyncReport):
+        """Update the card's Anki note, found by id or by its key, or add one; its id."""
+        anki_id = p.card.anki_note_id
+        if anki_id is None or anki_id not in alive:
+            found = self.invoke("findNotes", query=f"CardKey:{p.fields['CardKey']}")
+            anki_id = int(found[0]) if found else None
+        if anki_id is not None:
+            self.invoke("updateNoteFields", note={"id": anki_id, "fields": p.fields})
+            self.invoke("addTags", notes=[anki_id], tags=" ".join(p.tags))
+            report.updated += 1
+        else:
+            anki_id = int(
+                self.invoke(
+                    "addNote",
+                    note={
+                        "deckName": deck_name,
+                        "modelName": p.model,
+                        "fields": p.fields,
+                        "tags": p.tags,
+                        "options": {"allowDuplicate": False, "duplicateScope": "deck"},
+                    },
+                )
+            )
+            report.added += 1
+        return anki_id
+
+
+# --- AnkiDroid ----------------------------------------------------------------
+
+
+class AnkiDroidSync:
+    """Cards sent to AnkiDroid on the same phone, as AnkiConnect sends them to Anki.
+
+    *bridge* is the app's AnkiDroid object (core/AnkiDroid.kt, through Chaquopy), which talks to
+    AnkiDroid's content provider: deck(name) and model(...) find or create, find(query) runs an
+    Anki search, exists/add/update work on notes, and media(path, name) stores a picture under
+    the name AnkiDroid gives it. Fields go joined by \x1f and tags by spaces, as Anki keeps them.
+    """
+
+    def __init__(self, bridge) -> None:
+        self.bridge = bridge
+
+    def sync(
+        self,
+        payloads: Sequence[CardPayload],
+        deck_name: str,
+        asset_path: Callable[[str], Path | None],
+        remember_id: Callable[[int, int | None], None],
+    ) -> SyncReport:
+        report = SyncReport()
+        deck = int(self.bridge.deck(deck_name))
+        models = {
+            BASIC_MODEL_NAME: self._model(BASIC_MODEL_NAME, FIELDS, BASIC_TEMPLATE, cloze=False),
+            CLOZE_MODEL_NAME: self._model(
+                CLOZE_MODEL_NAME, CLOZE_FIELDS, CLOZE_TEMPLATE, cloze=True
+            ),
+        }
+        stored: dict[str, str] = {}  # vault picture -> its name in AnkiDroid
+        for p in payloads:
+            try:
+                anki_id = self._push_note(p, models[p.model], deck, asset_path, stored, report)
+                if anki_id != p.card.anki_note_id:
+                    assert p.card.id is not None  # payloads come from stored cards
+                    remember_id(p.card.id, anki_id)
+            except Exception as exc:  # AnkiDroid's errors come as Java exceptions
+                report.failed += 1
+                if len(report.errors) < 20:
+                    report.errors.append(f"{p.fields.get('ZettelID')}: {exc}")
+        return report
+
+    def _model(self, name: str, fields: list[str], template: dict, cloze: bool) -> int:
+        model = int(
+            self.bridge.model(
+                name,
+                "\x1f".join(fields),
+                CARD_CSS,
+                template["name"],
+                template["qfmt"],
+                template["afmt"],
+                cloze,
+            )
+        )
+        if model < 0:
+            raise AnkiConnectError(_("AnkiDroid did not accept the ZettelApp note types."))
+        return model
+
+    def _push_note(
+        self,
+        p: CardPayload,
+        model: int,
+        deck: int,
+        asset_path: Callable[[str], Path | None],
+        stored: dict[str, str],
+        report: SyncReport,
+    ) -> int:
+        """Update the card's AnkiDroid note, found by id or by its key, or add one; its id."""
+        fields = dict(p.fields)
+        for name in p.media:
+            path = asset_path(name)
+            if path is not None and name not in stored:
+                stored[name] = str(self.bridge.media(str(path), name)) or name
+            if stored.get(name, name) != name:
+                for key, value in fields.items():
+                    fields[key] = value.replace(f'src="{name}"', f'src="{stored[name]}"')
+        order = CLOZE_FIELDS if p.model == CLOZE_MODEL_NAME else FIELDS
+        flds = "\x1f".join(fields.get(f, "") for f in order)
+        tags = " ".join(p.tags)
+        anki_id = p.card.anki_note_id
+        if anki_id is None or not self.bridge.exists(anki_id):
+            found = int(self.bridge.find(f'"CardKey:{p.fields["CardKey"]}"'))
+            anki_id = found if found >= 0 else None
+        if anki_id is not None and self.bridge.update(anki_id, flds, tags):
+            report.updated += 1
+            return anki_id
+        added = int(self.bridge.add(model, deck, flds, tags))
+        if added < 0:
+            raise AnkiConnectError(_("AnkiDroid did not add the card."))
+        report.added += 1
+        return added

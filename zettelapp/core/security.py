@@ -12,6 +12,7 @@ import posixpath
 import re
 import sys
 import unicodedata
+import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 from typing import TypeGuard
@@ -44,6 +45,15 @@ class UnsafeInputError(ValueError):
     """Raised when input fails validation."""
 
 
+def loopback_http(port: int, path: str = "") -> tuple[str, urllib.request.OpenerDirector]:
+    """The URL http://127.0.0.1:<port><path> and an opener that never uses a proxy, so requests
+    to a local app (Anki, Zotero) can't leave this computer. ValueError for an invalid port."""
+    if not 1 <= int(port) <= 65535:
+        raise ValueError("Invalid port")
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return f"http://127.0.0.1:{int(port)}{path}", opener
+
+
 def is_valid_note_id(value: object) -> TypeGuard[str]:
     return isinstance(value, str) and bool(NOTE_ID_RE.match(value))
 
@@ -72,7 +82,8 @@ def is_safe_web_url(url: str) -> bool:
 
 ZOTERO_KEY_RE = re.compile(r"[A-Z0-9]{8}")
 _ZOTERO_URL_RE = re.compile(
-    r"^zotero://(?:select|open-pdf)/(?:library|groups/\d{1,12})/items/[A-Z0-9]{8}(?:\?page=\d{1,5})?$"
+    r"^zotero://(?:select|open-pdf)/(?:library|groups/\d{1,12})/items/"
+    r"[A-Z0-9]{8}(?:\?page=\d{1,5})?$"
 )
 
 
@@ -105,17 +116,9 @@ def local_file_path(target: object) -> str | None:
     if _CONTROL_CHARS.search(text):
         return None  # before urlsplit, which silently drops tabs and line breaks
     if text[:5].lower() == "file:":
-        parts = urlsplit(text)
-        if parts.query or parts.fragment:
+        text = _file_url_path(text)
+        if text is None:
             return None
-        if re.fullmatch(r"[A-Za-z]:", parts.netloc):  # file://C:/… (two slashes)
-            text = parts.netloc + unquote(parts.path)
-        elif parts.netloc.lower() in ("", "localhost"):
-            text = unquote(parts.path)
-            if re.match(r"^/[A-Za-z]:", text):
-                text = text[1:]
-        else:
-            return None  # file://server/share: never looked up
     if not IS_POSIX:
         if not _DRIVE_PATH_RE.match(text) or _CONTROL_CHARS.search(text):
             return None
@@ -126,6 +129,21 @@ def local_file_path(target: object) -> str | None:
     if text.startswith("//"):
         return None  # POSIX network paths may reach out to a server when looked up
     return posixpath.normpath(text)  # a string operation: nothing is looked up
+
+
+def _file_url_path(text: str) -> str | None:
+    """The path in a file: URL, not yet checked; None for a server's or one with a query."""
+    parts = urlsplit(text)
+    if parts.query or parts.fragment:
+        return None
+    if re.fullmatch(r"[A-Za-z]:", parts.netloc):  # file://C:/… (two slashes)
+        return parts.netloc + unquote(parts.path)
+    if parts.netloc.lower() in ("", "localhost"):
+        text = unquote(parts.path)
+        if re.match(r"^/[A-Za-z]:", text):
+            text = text[1:]
+        return text
+    return None  # file://server/share: never looked up
 
 
 def file_url(path: str) -> str:

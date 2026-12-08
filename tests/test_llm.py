@@ -16,11 +16,13 @@ from zettelapp.core.llm import (
     LLMError,
     LLMSettings,
     build_prompt,
+    pack_context,
     parse_sse,
     retrieve_context,
     stream_answer,
     validate_base_url,
 )
+from zettelapp.core.models import Note
 from zettelapp.core.secrets import delete_secret, get_secret, set_secret
 from zettelapp.ui.workers import StreamThread
 
@@ -30,7 +32,7 @@ NOTE = ContextNote(
 
 
 def test_registry():
-    assert set(PROVIDERS) == {"anthropic", "openai", "zai"}
+    assert set(PROVIDERS) == {"anthropic", "openai", "zai", "ollama"}
     for p in PROVIDERS.values():
         assert validate_base_url(p.base_url) == p.base_url
         assert p.default_model in p.suggested_models
@@ -42,13 +44,15 @@ def test_registry():
     assert zai.effective_base_url() == "https://api.z.ai/api/coding/paas/v4"
     assert LLMSettings(effort="bogus").effective_effort() == "medium"
     with pytest.raises(LLMError):
-        LLMSettings(provider="nope").info
+        _ = LLMSettings(provider="nope").info
 
 
 @pytest.mark.parametrize(
     "url",
     [
         "http://example.com/v1",
+        "http://8.8.8.8:11434/v1",
+        "http://ollama.example.com/v1",
         "ftp://example.com",
         "https://user:pw@example.com/v1",
         "https://example.com/v1?key=1",
@@ -69,10 +73,24 @@ def test_base_url_rejected(url):
         "http://localhost:11434/v1",
         "http://127.0.0.1:1234/v1",
         "http://[::1]:8080/v1",
+        "http://192.168.1.20:11434/v1",
+        "http://10.0.2.2:11434/v1",
+        "http://[fd12:3456::1]:11434/v1",
+        "http://desktop.local:11434/v1",
     ],
 )
 def test_base_url_accepted(url):
     assert validate_base_url(url + "/") == url
+
+
+def test_errors_say_where_the_key_is_set(monkeypatch):
+    """The desktop's options dialog, or on a phone the provider settings in Ask itself."""
+    adapter = llm.OpenAICompatibleAdapter()
+    with pytest.raises(LLMError, match="Tools ▸ Options ▸ AI assistant"):
+        adapter._request(LLMSettings(provider="openai"), None, "/chat/completions")
+    monkeypatch.setattr(llm, "IS_ANDROID", True)
+    with pytest.raises(LLMError, match="Change… in Ask"):
+        adapter._request(LLMSettings(provider="openai"), None, "/chat/completions")
 
 
 def test_retrieval_prefers_relevant_notes(vault, sample):
@@ -182,6 +200,46 @@ def test_openai_models_and_local_endpoint_without_key(monkeypatch):
     assert "Connected" in llm.test_connection(local, None)
     with pytest.raises(LLMError):
         llm.list_models(LLMSettings(provider="openai"), None)  # cloud endpoint needs a key
+
+
+def test_ollama_preset(monkeypatch):
+    seen = {}
+
+    def fake_urlopen(request, timeout):
+        seen.update(url=request.full_url, auth=request.get_header("Authorization"), timeout=timeout)
+        return io.BytesIO(b'{"data":[{"id":"llama3.2"},{"id":"qwen3"}]}')
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    cfg = LLMSettings(provider="ollama")
+    assert cfg.info.base_url == "http://localhost:11434/v1"
+    assert not cfg.info.requires_key
+    assert llm.list_models(cfg, None, timeout=3.0) == ["llama3.2", "qwen3"]
+    assert seen["url"] == "http://localhost:11434/v1/models"
+    assert seen["auth"] == "Bearer zettelapp-local"  # a placeholder, no key needed locally
+    assert seen["timeout"] == 3.0  # the liveness check gives up fast
+
+
+def test_local_models_short_timeout(monkeypatch):
+    seen = {}
+
+    def fake_urlopen(request, timeout):
+        seen["timeout"] = timeout
+        return io.BytesIO(b'{"data":[]}')
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    local = LLMSettings(provider="openai", base_url="http://localhost:11434/v1", model="m")
+    assert llm.list_models(local, None, timeout=3.0) == []
+    assert seen["timeout"] == 3.0
+
+
+def test_context_is_bounded_per_provider():
+    body = "x" * 30_000
+    note = Note(id="20261027120000", title="Big", body=body)
+    small = llm.PROVIDERS["ollama"].max_context_chars
+    assert small < len(body)
+    context = pack_context([note], [note.id], max_chars=small)
+    assert len(context) == 1 and len(context[0].body) <= small
+    assert context[0].body.endswith(llm.TRUNCATED_MARKER)
 
 
 @pytest.mark.parametrize(
@@ -313,6 +371,105 @@ def test_anthropic_refusal_and_errors(fake_anthropic):
     fake_anthropic.error = server
     with pytest.raises(LLMError, match="trouble"):
         list(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+
+
+def _sse(*events: dict) -> io.BytesIO:
+    lines = [f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events]
+    return io.BytesIO("".join(lines).encode("utf-8"))
+
+
+def _text(text: str) -> dict:
+    return {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {"type": "text_delta", "text": text},
+    }
+
+
+def _stop(reason: str) -> dict:
+    return {"type": "message_delta", "delta": {"stop_reason": reason}, "usage": {}}
+
+
+@pytest.fixture
+def no_sdk(monkeypatch):
+    """As on Android, where the Anthropic SDK has no build: Claude goes over plain HTTP."""
+    monkeypatch.setitem(sys.modules, "anthropic", None)
+
+
+def test_claude_over_plain_http_without_the_sdk(no_sdk, monkeypatch):
+    seen = []
+
+    def fake_urlopen(request, timeout):
+        seen.append(request)
+        return _sse(
+            {"type": "message_start", "message": {"id": "msg_1"}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "text"}},
+            {"type": "ping"},
+            _text("An"),
+            _text("swer"),
+            _stop("end_turn"),
+            {"type": "message_stop"},
+        )
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    answer = "".join(stream_answer(LLMSettings(), "sk-ant-test", "What is it?", [NOTE]))
+    assert answer == "Answer"
+    request = seen[-1]
+    body = json.loads(request.data)
+    assert request.full_url == "https://api.anthropic.com/v1/messages"
+    assert request.get_header("X-api-key") == "sk-ant-test"
+    assert request.get_header("Anthropic-version") == "2026-10-21"
+    assert request.get_header("Anthropic-beta") == "server-side-fallback-2026-07-01"
+    assert body["model"] == "claude-opus-5-5" and body["stream"] is True
+    assert body["fallbacks"] == "default" and "betas" not in body  # the beta is a header
+    assert body["output_config"] == {"effort": "medium"}
+    assert [m["role"] for m in body["messages"]] == ["user"] and body["system"]
+
+    "".join(stream_answer(LLMSettings(model="claude-haiku-5-5"), "k", "q", [NOTE]))
+    assert seen[-1].get_header("Anthropic-beta") is None
+    assert "fallbacks" not in json.loads(seen[-1].data)
+
+
+def test_claude_over_http_stops_errors_and_keys(no_sdk, monkeypatch):
+    replies = []
+    monkeypatch.setattr(llm, "_urlopen", lambda request, timeout: replies.pop(0))
+    replies.append(_sse(_text("No"), _stop("refusal")))
+    with pytest.raises(LLMError, match="declined"):
+        list(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+    replies.append(_sse(_text("Long"), _stop("max_tokens")))
+    assert "cut off" in "".join(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+    replies.append(_sse({"type": "error", "error": {"type": "overloaded_error", "message": "x"}}))
+    with pytest.raises(LLMError, match="trouble"):
+        list(stream_answer(LLMSettings(), "k", "q", [NOTE]))
+    with pytest.raises(LLMError, match="API key"):
+        list(stream_answer(LLMSettings(), None, "q", [NOTE]))
+
+    def rejected(request, timeout):
+        raise urllib.error.HTTPError(
+            request.full_url, 401, "err", {}, io.BytesIO(b'{"error":{"message":"bad k-secret"}}')
+        )
+
+    monkeypatch.setattr(llm, "_urlopen", rejected)
+    with pytest.raises(LLMError, match="rejected the API key") as err:
+        list(stream_answer(LLMSettings(), "k-secret", "q", [NOTE]))
+    assert "k-secret" not in str(err.value)
+
+
+def test_claude_models_over_http_follow_the_pages(no_sdk, monkeypatch):
+    pages = {
+        "": {"data": [{"id": "claude-opus-5-5"}], "has_more": True, "last_id": "claude-opus-5-5"},
+        "claude-opus-5-5": {"data": [{"id": "claude-haiku-5-5"}], "has_more": False},
+    }
+    asked = []
+
+    def fake_urlopen(request, timeout):
+        after = request.full_url.partition("after_id=")[2]
+        asked.append(request.full_url)
+        return io.BytesIO(json.dumps(pages[after]).encode())
+
+    monkeypatch.setattr(llm, "_urlopen", fake_urlopen)
+    assert llm.list_models(LLMSettings(), "k") == ["claude-haiku-5-5", "claude-opus-5-5"]
+    assert asked[0] == "https://api.anthropic.com/v1/models?limit=1000"
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows Credential Manager only")

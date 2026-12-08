@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 VERSION = "1.1.345"
-INTEGRITY = "sha512-Mz5e5BFKtvRN5Yiwrs5JqZRKgd8Rt8S3YiCAuwOWudmm7NA14Y8Ijr8QzMrE6gtNdoUP6/om7ue0lBQJLL57Mw=="
+INTEGRITY = "sha512-Mz5e5BFKtvRN5Yiwrs5JqZRKgd8Rt8S3YiCAuwOWudmm7NA14Y8Ijr8QzMrE6gtNdoUP6/om7ue0lBQJLL57Mw=="  # noqa: E501
 COMMIT = "73ec879377b1f412f33aca4a128aa967e6c238f0"  # the release's gitHead on npm
 TARBALL = f"https://registry.npmjs.org/@fluentui/svg-icons/-/svg-icons-{VERSION}.tgz"
 REPO = f"https://raw.githubusercontent.com/microsoft/fluentui-system-icons/{COMMIT}/"
@@ -97,6 +97,23 @@ def small(name: str) -> str:
 def main() -> None:
     files = sorted(set(wanted().values()))
     print(f"Fluent UI System Icons {VERSION}: {len(files)} icons, in 20 and 16 px designs")
+    icons = package_icons(files)
+    for name in files:
+        if "." in name:
+            stem, locale = name.split(".", 1)
+            for variant in (stem, small(stem)):
+                icons[f"{variant}.{locale}"] = minify(
+                    download(localized_url(variant, locale)), f"{variant}.{locale}"
+                )
+    licence = download(REPO + "LICENSE").decode("utf-8").replace("\r\n", "\n").strip()
+    if "MIT License" not in licence:
+        raise SystemExit("unexpected licence text")
+    write(icons, licence)
+    print(f"Wrote {len(icons)} icons to {OUT.relative_to(ROOT)}")
+
+
+def package_icons(files: list[str]) -> dict[str, str]:
+    """The icons in the npm package, each in its 20 and (where there is one) 16 px design."""
     tarball = download(TARBALL)
     digest = "sha512-" + base64.b64encode(hashlib.sha512(tarball).digest()).decode()
     if digest != INTEGRITY:
@@ -117,17 +134,11 @@ def main() -> None:
                 member = archive.extractfile(path)  # read, never unpacked
                 assert member is not None
                 icons[variant] = minify(member.read(), variant)
-    for name in files:
-        if "." in name:
-            stem, locale = name.split(".", 1)
-            for variant in (stem, small(stem)):
-                icons[f"{variant}.{locale}"] = minify(
-                    download(localized_url(variant, locale)), f"{variant}.{locale}"
-                )
-    licence = download(REPO + "LICENSE").decode("utf-8").replace("\r\n", "\n").strip()
-    if "MIT License" not in licence:
-        raise SystemExit("unexpected licence text")
+    return icons
 
+
+def write(icons: dict[str, str], licence: str) -> None:
+    """The icons and the licence in OUT, and no icon that is no longer used."""
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.svg"):
         if old.stem not in icons:
@@ -141,7 +152,6 @@ def main() -> None:
         encoding="utf-8",
         newline="\n",
     )
-    print(f"Wrote {len(icons)} icons to {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

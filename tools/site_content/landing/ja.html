@@ -2,20 +2,31 @@
     <div class="wrap hero-inner">
       <img class="hero-icon" src="../assets/icon-512.png" alt="" width="96" height="96">
       <h1>アイデアをつなげよう。</h1>
-      <p class="lead">ZettelApp は Windows と Linux 向けの Zettelkasten です。小さなノートを書き、意味を持たせてリンクし、見逃したつながりは
+      <p class="lead">ZettelApp は Windows、Linux、Android 向けの Zettelkasten です。小さなノートを書き、意味を持たせてリンクし、見逃したつながりは
         ZettelApp に提案してもらいましょう。知識を 2D または 3D のグラフとして探索し、フラッシュカードに変えられます。</p>
       <div class="actions" data-os="windows">
         <a class="button primary" href="https://apps.microsoft.com/detail/9PB0HCDXF63D">Microsoft Store で入手</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">インストーラー (.exe)</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">ポータブル .zip</a>
-        <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux（.deb · .tar.gz）</a>
+        <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <div class="actions" data-os="linux" hidden>
         <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Linux (.deb) 版をダウンロード</a>
         <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">ポータブル .tar.gz</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Windows 用インストーラー</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
-      <p class="fine">無料・オープンソース · Windows 10 &amp; 11 と Linux、64 ビット ·
+      <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
+      <div class="actions" data-os="android" hidden>
+        <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Google Play で手に入れよう</a>
+      </div>
+      <!-- /google-play -->
+      <p class="fine">無料・オープンソース · Windows 10 &amp; 11、64 ビット Linux、Android 8.0 以降 ·
         <a href="https://github.com/DutraIRS/ZettelApp/releases/latest">すべてのリリースとチェックサム</a></p>
     </div>
     <div class="wrap">
@@ -33,13 +44,13 @@
 
   <section id="start" class="section">
     <div class="wrap">
-      <h2 class="section-title">Zettelkasten は初めてですか?</h2>
+      <h2 class="section-title">Zettelkasten は初めてですか？</h2>
       <p class="section-lead">5 分でこの手法を学び、そのあと実際に試してみましょう。</p>
       <ul class="cards duo">
         <li class="card feature-link">
-          <p class="eyebrow">その方法</p>
-          <h3><a href="docs/what-is-zettelkasten.html">Zettelkasten とは?</a></h3>
-          <p>スリップボックスの由来、その原則 (アトミックなノート、理由付きのリンク、自然に現れる構造)、3 種類のノート、よくある落とし穴を解説します。</p>
+          <p class="eyebrow">方法</p>
+          <h3><a href="docs/what-is-zettelkasten.html">Zettelkasten とは？</a></h3>
+          <p>「紙片の箱」の由来、その原則 (アトミックなノート、理由付きのリンク、自然に現れる構造)、3 種類のノート、よくある落とし穴を解説します。</p>
         </li>
         <li class="card feature-link">
           <p class="eyebrow">実践</p>
@@ -47,6 +58,71 @@
           <p>最初の 30 分: ノートを書いてリンクし、種類付きリンク、リンク候補、マインドマップ、フラッシュカード、2D / 3D グラフを体験します。</p>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section id="android" class="section tinted">
+    <div class="wrap">
+      <p class="eyebrow center">Android</p>
+      <h2 class="section-title">ポケットに Zettelkasten を</h2>
+      <p class="section-lead">スマートフォンでノートを読み、書き、リンクし、指でグラフを探り、どこでもフラッシュカードを復習できます。コンピューターとは共有フォルダーまたは Wi-Fi で同期します。</p>
+      <div class="phones">
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-notes-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-notes-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-notes-light.png" width="540" height="1200" loading="lazy"
+                   alt="Android のノート一覧。タイトル、タグ、下部のナビゲーション バーが表示されています。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-note-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-note-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-note-light.png" width="540" height="1200" loading="lazy"
+                   alt="Android のノート。表示された Markdown、タグ、リンクとバックリンクが見えます。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-graph-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-graph-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-graph-light.png" width="540" height="1200" loading="lazy"
+                   alt="スマートフォンのグラフ。ノートがタグごとに色付きの背景でまとめられ、タイトルが表示されています。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-mindmap-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-mindmap-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-mindmap-light.png" width="540" height="1200" loading="lazy"
+                   alt="スマートフォンのマインドマップ。枝が色分けされています。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-review-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-review-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-review-light.png" width="540" height="1200" loading="lazy"
+                   alt="スマートフォンで復習中のフラッシュカード。答えを評価するボタンがあります。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-insights-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-insights-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-insights-light.png" width="540" height="1200" loading="lazy"
+                   alt="スマートフォンのインサイト画面。ノート、リンク、タグの数とグラフが表示されています。">
+            </picture>
+          </a>
+        </figure>
+      </div>
+      <p class="center"><a class="more" href="docs/android.html">Android 版 ZettelApp</a></p>
     </div>
   </section>
 
@@ -61,21 +137,21 @@
         </li>
         <li class="card">
           <h3>種類付きの有向リンク</h3>
-          <p><code>supports:: [[Claim]]</code> のように書きます。<em>矛盾</em>、<em>拡張</em>、
-            <em>の例</em>、<em>の一部</em>、<em>引用</em>、または独自の種類も使えます。バックリンクは自然に読めます:
-            <em>提供元</em>。</p>
+          <p><code>supports:: [[Claim]]</code> のように書きます。<em>矛盾する</em>、<em>拡張する</em>、
+            <em>の例</em>、<em>の一部</em>、<em>引用する</em>、または独自の種類も使えます。バックリンクも自然に読めます:
+            <em>裏付けられる</em>。</p>
         </li>
         <li class="card">
           <h3>学習するリンク候補</h3>
-          <p>ナイーブベイズモデルが、意味、キーワード、文字列の類似度、共通タグ、共通リンクを重み付けし、承認または非表示にした候補ごとに学習します。</p>
+          <p>ナイーブベイズモデルが、意味、キーワード、文字列の類似度、共通のタグ、共通のリンクを重み付けし、受け入れた候補や非表示にした候補から 1 つずつ学習します。</p>
         </li>
         <li class="card">
           <h3>2D と 3D のグラフ</h3>
-          <p>タグ、または k-means や階層的な意味のクラスターでノートを色分けし、網掛けの背景の上にグループをまとめます。</p>
+          <p>タグ、または意味に基づく k 平均法や階層的クラスタリングのクラスターでノートを色分けし、網掛けの背景の上にグループをまとめます。</p>
         </li>
         <li class="card">
           <h3>マインドマップ</h3>
-          <p>ノートのアイデアを、キーボード操作でマインドマップとして描き、アイデアをノートにリンクし、PNG、SVG、FreeMind としてエクスポートできます。</p>
+          <p>ノートのアイデアをキーボードでマインドマップとして描き、アイデアをノートにリンクし、PNG、SVG、FreeMind としてエクスポートできます。</p>
         </li>
         <li class="card">
           <h3>復習とクイズ</h3>
@@ -106,7 +182,7 @@
           <picture>
             <source srcset="../assets/screenshots/graph-dark.png" media="(prefers-color-scheme: dark)">
             <img src="../assets/screenshots/graph-light.png" width="1440" height="900" loading="lazy"
-                 alt="2D の知識グラフ。ノートがタグごとに色付きの背景でグループ化され、種類付きリンクが色付き、破線、または矢印付きの線で描かれ、凡例が表示されています。">
+                 alt="2D のナレッジグラフ。ノートがタグごとに色付きの背景でグループ化され、種類付きリンクが色付き、破線、または矢印付きの線で描かれ、凡例が表示されています。">
           </picture>
         </a>
       </figure>
@@ -120,11 +196,11 @@
         <h2>あなたの知識を 2D と 3D で</h2>
         <p>コレクション全体や、1 つのノートの周辺を探索できます。ノートをタグで色分けするか、クラスタリングにトピックを見つけてもらいましょう。</p>
         <ul class="ticks">
-          <li>ノートの意味の <b>k-means</b> または<b>階層的</b>クラスタリング</li>
-          <li>シルエットスコアで選ばれるクラスター数</li>
+          <li>ノートの意味に基づく <b>k 平均法</b> または <b>階層的</b> クラスタリング</li>
+          <li>シルエット スコアで選ばれるクラスター数</li>
           <li>キーワードで名付けられるクラスター</li>
         </ul>
-        <p><b>グループ</b>をオンにすると、関連するノートが網掛けの背景の上にまとまります。色は、色覚特性があっても区別しやすいように選ばれています。</p>
+        <p><b>グループ化</b> をオンにすると、関連するノートが網掛けの背景の上にまとまります。色は、色覚特性があっても区別しやすいように選ばれています。</p>
         <p><a class="more" href="docs/graph-and-insights.html">グラフとインサイト</a></p>
       </div>
       <figure class="shot">
@@ -132,7 +208,7 @@
           <picture>
             <source srcset="../assets/screenshots/graph-3d-dark.png" media="(prefers-color-scheme: dark)">
             <img src="../assets/screenshots/graph-3d-light.png" width="1440" height="900" loading="lazy"
-                 alt="3D グラフ。ノートが k-means クラスターごとに色分けされて柔らかなハローで囲まれ、各クラスターをキーワードで名付けた凡例が表示されています。">
+                 alt="3D グラフ。ノートが k 平均法のクラスターごとに色分けされて柔らかな光の輪に包まれ、各クラスターをキーワードで名付けた凡例が表示されています。">
           </picture>
         </a>
       </figure>
@@ -151,7 +227,7 @@
           <li>ワンクリックでノートのリンクからマップを作成</li>
           <li>PNG、SVG、FreeMind としてエクスポート</li>
         </ul>
-        <p><a class="more" href="docs/notes-and-links.html#mind-maps">マインドマップ</a></p>
+        <p><a class="more" href="docs/notes-and-links.html">マインドマップ</a></p>
       </div>
       <figure class="shot">
         <a class="shot-link" href="../assets/screenshots/mindmap-light.png">
@@ -176,7 +252,7 @@
           <li>誤字に寛容な答えの入力</li>
           <li><em>そのノートに名前を付けましょう</em>。誤った選択肢は最も似ているノートです。</li>
         </ul>
-        <p>Anki がお好みですか? AnkiConnect で同期するか、デッキをエクスポートできます。すべてのカードは元のノートにリンクしています。</p>
+        <p>Anki がお好みですか？AnkiConnect で同期するか、デッキをエクスポートできます。すべてのカードは元のノートにリンクしています。</p>
         <p><a class="more" href="docs/review-and-anki.html">復習、クイズ、Anki</a></p>
       </div>
       <figure class="shot">
@@ -196,12 +272,12 @@
       <div class="split-text">
         <p class="eyebrow">ノートに質問</p>
         <h2>あなた自身のノートに基づいた回答</h2>
-        <p><b>Anthropic Claude</b>、<b>OpenAI</b>、<b>Z.ai</b> のご自身のキーを接続して、質問できます。</p>
+        <p><b>Anthropic Claude</b>、<b>OpenAI</b>、<b>Z.ai</b> のご自身のキーを接続するか、<b>Ollama</b> でお使いのコンピューター上のモデルを動かして、質問できます。</p>
         <ul class="ticks">
           <li>最も関連性の高いノートは、お使いのコンピューター上で見つけます。</li>
-          <li>送信されるのはそれらのノートだけで、どれかが正確にわかります。</li>
+          <li>送信されるのはそれらのノートだけで、どのノートが送られたかも正確にわかります。</li>
           <li>回答は、クリックできるリンクでノートを引用します。</li>
-          <li>キーは Windows 資格情報マネージャーに保管されます。</li>
+          <li>キーはシステムの安全な保管場所に保管されます。</li>
         </ul>
         <p><a class="more" href="docs/ai-assistant.html">ノートに質問</a></p>
       </div>
@@ -248,8 +324,8 @@
           <a class="more" href="docs/export-import.html">エクスポート</a>
         </li>
         <li class="card">
-          <h3>Windows になじむ</h3>
-          <p>ライトまたはダークのテーマとアクセントカラーに従います。標準的なメニューとショートカット、ユーザーごとのインストーラー、毎日のバックアップを備えています。</p>
+          <h3>デスクトップにもスマートフォンにもなじむ</h3>
+          <p>ライトまたはダークのテーマに従います。Windows と Linux では標準的なメニューとショートカットを備え、それらと同期する Android アプリもあります。</p>
           <a class="more" href="docs/getting-started.html">はじめに</a>
         </li>
       </ul>
@@ -262,10 +338,10 @@
       <p class="section-lead">ノートはあなたのものです。ZettelApp はオフラインで動作します。起動時の新しいバージョンの静かな確認 (オフにできます) を除き、ネットワークを使うのは、あなたが依頼したときだけです。</p>
       <ul class="cards compact">
         <li class="card"><h3>オフライン優先</h3><p>アカウントなし、テレメトリなし、トラッキングなし。ノートは、あなたが選んだフォルダーに保存されます。</p></li>
-        <li class="card"><h3>アクティブコンテンツなし</h3><p>ノートがスクリプトを実行したり、Web から何かを読み込んだりすることはありません。
+        <li class="card"><h3>アクティブ コンテンツなし</h3><p>ノートがスクリプトを実行したり、Web から何かを読み込んだりすることはありません。
           インポートは、パスを悪用した手口と解凍爆弾について検査されます。</p></li>
-        <li class="card"><h3>キーは秘密のまま</h3><p>API キーは Windows 資格情報マネージャーに保存され、ファイルやログに書き込まれることはありません。</p></li>
-        <li class="card"><h3>セーフティネット</h3><p>自動保存、復元できるごみ箱、開いたすべての保管庫の毎日のバックアップ。</p></li>
+        <li class="card"><h3>キーは秘密のまま</h3><p>API キーはシステムの安全な保管場所 (Windows 資格情報マネージャー、Linux のキーリング、Android Keystore) に保存され、ファイルやログに書き込まれることはありません。</p></li>
+        <li class="card"><h3>セーフティ ネット</h3><p>自動保存、復元できるごみ箱、開いたすべての保管庫の毎日のバックアップ。</p></li>
       </ul>
       <p class="center"><a class="more" href="docs/privacy-and-security.html">プライバシーとセキュリティの詳細</a></p>
     </div>
@@ -275,18 +351,29 @@
     <div class="wrap download">
       <div>
         <h2>ZettelApp をダウンロード</h2>
-        <p>無料のオープンソースで、パブリックドメインとして公開されています。</p>
+        <p>無料のオープンソースで、パブリック ドメインとして公開されています。</p>
         <div class="actions" data-os="windows">
           <a class="button primary" href="https://apps.microsoft.com/detail/9PB0HCDXF63D">Microsoft Store で入手</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">インストーラー (.exe)</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">ポータブル .zip</a>
-          <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux（.deb · .tar.gz）</a>
+          <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <div class="actions" data-os="linux" hidden>
           <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Linux (.deb) 版をダウンロード</a>
           <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">ポータブル .tar.gz</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Windows 用インストーラー</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
+        <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
+        <div class="actions" data-os="android" hidden>
+          <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Google Play で手に入れよう</a>
+        </div>
+        <!-- /google-play -->
         <p class="store-badge"><a href="https://snapcraft.io/zettelapp">
           <picture>
             <source srcset="../assets/badges/snap-store-ja-white.svg" media="(prefers-color-scheme: dark)">
@@ -297,9 +384,10 @@
           SHA-256 チェックサム</a></p>
       </div>
       <dl class="specs">
-        <dt>システム</dt><dd>Windows 10 (21H2 以降)、Windows 11、または 64 ビットの Linux（X11 または Wayland）</dd>
+        <dt>システム</dt><dd>Windows 10 (21H2 以降)、Windows 11、64 ビットの Linux (X11 または Wayland)、または
+          Android 8.0 以降</dd>
         <dt>インストール</dt><dd>ユーザーごと。管理者権限は不要です。最初にインストーラーの言語を選べます。</dd>
-        <dt>SmartScreen</dt><dd>ビルドにはまだコード署名がありません。Windows が警告を表示した場合は、チェックサムを確認してから<i>詳細情報 ▸ 実行</i>を選んでください。</dd>
+        <dt>SmartScreen</dt><dd>ビルドにはまだコード署名がありません。Windows が警告を表示した場合は、チェックサムを確認してから <i>詳細情報 ▸ 実行</i> を選んでください。</dd>
         <dt>ソース</dt><dd><a href="https://github.com/DutraIRS/ZettelApp">github.com/DutraIRS/ZettelApp</a></dd>
       </dl>
     </div>
@@ -307,24 +395,19 @@
 
   <section class="section tinted">
     <div class="wrap">
-      <h2 class="section-title">今後の予定</h2>
-      <ul class="cards compact">
-        <li class="card"><h3>さらに多くの言語</h3><p>アプリとこれらのページは 11 言語で利用できます。さらなる言語も歓迎します。</p></li>
-        <li class="card"><h3>署名付きビルド</h3><p>SmartScreen の警告がなくなります。</p></li>
-        <li class="card"><h3>オフライン AI</h3><p>さらに優れた候補のための、ローカルの埋め込みモデル。</p></li>
-      </ul>
-      <p class="center"><a class="more" href="https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md">ロードマップを読む</a></p>
+      <h2 class="section-title">今後について</h2>
+      <p class="center">新しい機能の追加は予定していません。ZettelApp はバージョン 1.6.0 をもって、機能的に完成したものと考えています。バグを見つけたら、またはすてきな機能のアイデアがあれば、
+        <a href="https://github.com/DutraIRS/ZettelApp/issues">GitHub でお知らせください</a>。</p>
     </div>
   </section>
 
   <section id="support" class="section">
     <div class="wrap support">
       <h2>ZettelApp を支援する</h2>
-      <p>ZettelApp は、オープンに開発されている無料のパブリックドメインのソフトウェアです。時間の節約になったとき、またはロードマップをより早く実現したいときは、ぜひスポンサーをご検討ください。</p>
+      <p>ZettelApp は、オープンに開発されている無料のパブリック ドメイン ソフトウェアです。時間の節約に役立ったら、ぜひスポンサーをご検討ください。</p>
       <div class="actions">
         <a class="button donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Ko-fi で寄付</a>
       </div>
-      <p class="fine">企業の方へ: スポンサーシップで、特定のロードマップ項目の開発を支援できます。
-        <a href="https://github.com/DutraIRS/ZettelApp">GitHub からご連絡ください</a>。スポンサーの方には、リリースノートで感謝を表します。</p>
+      <p class="fine">スポンサーの方には、リリースノートで感謝を表します。</p>
     </div>
   </section>

@@ -8,24 +8,22 @@ rechnet der Anbieter direkt mit Ihnen ab.
 
 ### Wie kann ich ZettelApp unterstützen?
 
-Vielen Dank für Ihr Interesse! Sie können die Entwicklung auf [Ko-fi](https://ko-fi.com/dutrairs)
-unterstützen. Unternehmen können einen bestimmten Punkt der [Roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md)
-sponsern; wenden Sie sich über [GitHub](https://github.com/DutraIRS/ZettelApp) an uns. Sponsoren werden
-in den Versionshinweisen erwähnt. Auch Fehlermeldungen, Verbesserungen an der Dokumentation und das
-Weiterempfehlen von ZettelApp helfen.
+Vielen Dank für Ihr Interesse! Sie können ZettelApp auf [Ko-fi](https://ko-fi.com/dutrairs)
+unterstützen. Sponsoren werden in den Versionshinweisen erwähnt. Auch Fehlermeldungen,
+Verbesserungen an der Dokumentation und das Weiterempfehlen von ZettelApp helfen.
 
 ### Benötigt die App eine Internetverbindung?
 
-Nein. Alles funktioniert offline. Das Internet wird nur für eine kleine Aktualisierungsprüfung beim Start
+Nein. Alles funktioniert offline. Das Internet wird nur für eine kleine Update-Prüfung beim Start
 (die Sie deaktivieren können), beim Stellen einer Frage auf der Seite **Fragen** und beim Öffnen eines
 Links verwendet. Siehe [Datenschutz und Sicherheit](privacy-and-security.md).
 
-### Sucht ZettelApp nach Aktualisierungen?
+### Sucht ZettelApp nach Updates?
 
 Ja, einmal beim Start: Die App fragt eine kleine Datei auf der Projektwebsite ab und übermittelt keine
 Informationen über Sie oder Ihre Notizen. Wenn eine neuere Version verfügbar ist, erscheint unten rechts
-ein Hinweis. Sie können die Suche unter *Werkzeuge ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach
-Aktualisierungen suchen* oder über **Nicht nach Aktualisierungen suchen** im Hinweis ausschalten. Siehe
+ein Hinweis. Sie können die Suche unter *Extras ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach
+Updates suchen* oder über **Nicht nach Updates suchen** im Hinweis ausschalten. Siehe
 [Erste Schritte](getting-started.md#updates).
 
 ### Was bedeutet der MCP-Schalter in der Statusleiste?
@@ -37,10 +35,11 @@ aktiviert haben, verbinden Sie ZettelApp in Ihrem MCP-Client erneut (oder starte
 
 ### Kann ich ein Modell auf meinem eigenen Computer verwenden?
 
-Ja. Wählen Sie unter *Werkzeuge ▸ Optionen ▸ KI-Assistent* **OpenAI** und geben Sie unter **Endpunkt**
-Ihren lokalen Server an, zum Beispiel `http://localhost:11434/v1` (Ollama) oder
-`http://localhost:1234/v1` (LM Studio). Für `localhost` ist kein API-Schlüssel erforderlich. Siehe
-[Eigenes LLM verwenden](ai-assistant.md#bring-your-own-llm).
+Ja. Installieren Sie [Ollama](https://ollama.com) und ein Modell und wählen Sie dann unter *Extras ▸
+Optionen ▸ KI-Assistent* **Ollama (local)**: Es ist kein API-Schlüssel nötig, und die Modellliste zeigt die
+Modelle, die Sie installiert haben. Für einen anderen lokalen Server wie LM Studio wählen Sie **OpenAI** und
+geben unter **Endpunkt** seine Adresse an, zum Beispiel `http://localhost:1234/v1`. Siehe
+[Eigenes LLM verwenden](ai-assistant.md#eigenes-llm-verwenden).
 
 ### Wo sind meine Notizen gespeichert?
 
@@ -49,14 +48,19 @@ Im Tresorordner, standardmäßig **Documents\ZettelApp**: in einer Datenbank `ze
 
 ### Kann ich ZettelApp mit OneDrive, Dropbox oder Google Drive verwenden?
 
-Ja. Legen Sie den Tresor in einem synchronisierten Ordner ab (*Datei ▸ Neuen Tresor…*). Schließen Sie
-ZettelApp auf einem Computer, bevor Sie denselben Tresor auf einem anderen Computer öffnen, da gleichzeitige
-Änderungen zu Konflikten führen können.
+Ja. Um dieselben Notizen auf mehreren Computern zu verwenden, geben Sie jedem eine eigene Kopie des
+Tresors und gleichen Sie sie mit *Extras ▸ Mit synchronisiertem Ordner abgleichen…* über den
+synchronisierten Ordner ab: siehe [Synchronisation](export-import.md#synchronisation). Sie können auch den Tresor selbst in
+einem synchronisierten Ordner ablegen (*Datei ▸ Neuer Tresor…*), sofern ZettelApp auf einem Computer
+geschlossen ist, bevor der Tresor auf einem anderen geöffnet wird: Wenn zwei Computer gleichzeitig in
+dieselbe Datenbank schreiben, kann es zu Konflikten kommen.
 
 ### Wie übertrage ich meine Daten auf einen anderen Computer?
 
 Kopieren Sie den Tresorordner oder verwenden Sie *Datei ▸ Exportieren…* ▸ **ZettelApp-Archiv** und
-importieren Sie das Archiv auf dem anderen Computer.
+importieren Sie das Archiv auf dem anderen Computer. Um auf beiden weiterzuarbeiten, kopieren Sie den
+Ordner und [synchronisieren Sie die beiden](export-import.md#synchronisation): Ein importiertes Archiv wird zu einem eigenen
+Tresor.
 
 ### Kann ich meinen Obsidian-Tresor verwenden?
 
@@ -81,14 +85,18 @@ nicht im Text. Sie können deren Typ und Richtung in der Seitenleiste ändern od
 Die Zahl ist die ehrliche Schätzung des Modells, wie wahrscheinlich Sie die beiden Notizen verknüpfen
 würden. In einem neuen oder dünn gefüllten Tresor sind die meisten Notizpaare nicht miteinander verwandt,
 daher fallen auch gute Vorschläge zunächst niedrig aus. Am wichtigsten ist die Reihenfolge der Vorschläge;
-die Schätzungen werden besser, wenn Sie Links annehmen und Vorschläge ablehnen. Siehe
+die Schätzungen werden besser, wenn Sie Notizen verknüpfen und Vorschläge verwerfen. Siehe
 [Linkvorschläge](link-suggestions.md).
 
 ### Funktioniert die App unter macOS oder Linux?
 
 Linux ja: 64-Bit-Desktops (X11 oder Wayland) erhalten ein `.deb` für Debian, Ubuntu und Mint und ein
-portables `.tar.gz` für jede andere Distribution; siehe [Erste Schritte](getting-started.md). macOS wird
-noch nicht unterstützt; es steht auf der [Roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+portables `.tar.gz` für jede andere Distribution; siehe [Erste Schritte](getting-started.md). macOS wird nicht unterstützt.
+
+### Gibt es eine App für das Smartphone?
+
+Ja, für Android 8.0 oder höher, bei [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Sie synchronisiert sich mit dem Desktop über einen
+gemeinsamen Ordner oder per WLAN; siehe [ZettelApp unter Android](android.md). Eine iPhone-App gibt es nicht.
 
 ### Ist die App in weiteren Sprachen verfügbar?
 
@@ -99,17 +107,19 @@ werden auf Englisch angezeigt.
 
 ### Wie deinstalliere ich die App und was geschieht mit meinen Daten?
 
-*Einstellungen ▸ Apps ▸ Installierte Apps ▸ ZettelApp ▸ Deinstallieren*. Das Deinstallationsprogramm
+Verwenden Sie unter Windows *Einstellungen ▸ Apps ▸ Installierte Apps ▸ ZettelApp ▸ Deinstallieren*. Das Deinstallationsprogramm
 bietet die standardmäßig deaktivierte Option **Auch meine ZettelApp-Einstellungen und -Daten löschen** an.
 Wenn Sie sie aktivieren, werden Einstellungen, gespeicherte API-Schlüssel, Protokolle, Cache und
 automatische Sicherungen **sowie alle Ihre Notizen** (Datenbanken und Anhänge Ihrer Tresore) entfernt.
-Wenn Sie die Option nicht aktivieren, bleiben Ihre Notizen erhalten. Bei der portablen Version löschen Sie
+Wenn Sie die Option nicht aktivieren, bleiben Ihre Notizen erhalten. Unter Linux entfernen Sie das Paket
+(`sudo apt remove zettelapp`, oder deinstallieren es in Ihrem Software-Center); Ihre Notizen und Ihre
+Einstellungen in `~/.config/ZettelApp` bleiben erhalten, wenn Sie sie nicht selbst löschen. Bei der portablen Version löschen Sie
 deren Ordner; ihre Einstellungen liegen in der Registrierung unter `HKEY_CURRENT_USER\Software\ZettelApp` (unter Windows)
 bzw. in `~/.config/ZettelApp/ZettelApp.conf` (unter Linux); Protokolle und Sicherungen liegen unter
 `%LOCALAPPDATA%\ZettelApp` (unter Windows) bzw. `~/.local/share/ZettelApp` (unter Linux).
 
 ### Es ist ein Fehler aufgetreten. Wo finde ich die Protokolle?
 
-Unter `%LOCALAPPDATA%\ZettelApp\Logs` unter Windows, bzw. `~/.local/share/ZettelApp/Logs` unter Linux. Fügen Sie dem
+Unter Windows in `%LOCALAPPDATA%\ZettelApp\Logs`, unter Linux in `~/.local/share/ZettelApp/Logs`. Fügen Sie dem
 [Fehlerbericht](https://github.com/DutraIRS/ZettelApp/issues) bitte den relevanten Abschnitt bei. Prüfen
 Sie vorher, dass er keine privaten Informationen enthält.

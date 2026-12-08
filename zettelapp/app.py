@@ -20,10 +20,10 @@ from PySide6.QtGui import QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from zettelapp import APP_NAME, DESKTOP_ID, ORG_NAME, __version__, i18n, settings, winintegration
+from zettelapp import APP_NAME, ORG_NAME, __version__, i18n, platforms, settings
 from zettelapp.core.security import parse_app_url
 from zettelapp.i18n import _
-from zettelapp.paths import ensure_dir, logs_dir, make_private_dirs, resource_path, runtime_dir
+from zettelapp.paths import ensure_dir, logs_dir, make_private_dirs, resource_path
 from zettelapp.ui import theme
 
 log = logging.getLogger("zettelapp")
@@ -53,9 +53,8 @@ def _server_name() -> str:
     socket goes in the user's private runtime folder rather than the shared /tmp, where another
     account could take the name first."""
     name = f"{APP_NAME}-{hashlib.sha256(getpass.getuser().encode('utf-8')).hexdigest()[:16]}"
-    runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if sys.platform.startswith("linux") and runtime and os.path.isdir(runtime):
-        folder = runtime_dir()
+    folder = platforms.current().single_instance_dir()
+    if folder is not None:
         try:
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
             return str(folder / name)
@@ -84,7 +83,7 @@ def _send_to_running_instance(message: dict) -> bool:
     socket.connectToServer(_server_name())
     if not socket.waitForConnected(400):
         return False
-    winintegration.allow_foreground_switch()
+    platforms.current().allow_foreground_switch()
     socket.write(QByteArray(json.dumps(message).encode("utf-8")))
     socket.flush()
     socket.waitForBytesWritten(1000)
@@ -129,7 +128,8 @@ def _install_excepthook() -> None:
             QMessageBox.Icon.Critical,
             APP_NAME,
             _(
-                "Something went wrong. Your notes are saved automatically, so nothing should be lost."
+                "Something went wrong. Your notes are saved automatically, so nothing "
+                "should be lost."
             )
             + f"\n\n{exc_type.__name__}: {exc}",
         )
@@ -143,10 +143,14 @@ def _install_excepthook() -> None:
 
 
 def _self_test(argv: list[str]) -> int:
-    """Check that a packaged build is complete: import every module and build the window offscreen."""
+    """Check that a packaged build is complete: import every module and build the window
+    offscreen."""
     import zettelapp
 
     for module in pkgutil.walk_packages(zettelapp.__path__, "zettelapp."):
+        # It binds Windows' own library as it loads, and only Windows' secret store loads it.
+        if module.name == "zettelapp.platforms.windows_credentials" and sys.platform != "win32":
+            continue
         importlib.import_module(module.name)
     for module in ("onnxruntime", "tokenizers"):  # imported only when semantic search runs
         importlib.import_module(module)
@@ -208,7 +212,8 @@ def _delete_vault(folder: Path) -> None:
 def remove_user_data() -> int:
     """Run by the uninstaller when the user ticks "Also delete my ZettelApp settings and data":
     removes settings, saved API keys, logs, cache, automatic backups, the semantic search
-    model and index, and the notes of every vault the app has used (its database and images; other files in those folders are kept)."""
+    model and index, and the notes of every vault the app has used (its database and images; other
+    files in those folders are kept)."""
     from zettelapp.core import secrets
     from zettelapp.paths import local_data_dir
 
@@ -231,6 +236,26 @@ def _option(argv: list[str], name: str) -> str | None:
     return None
 
 
+def interface_scale() -> float:
+    """The factor the whole interface is drawn at: Options ▸ Accessibility ▸ Interface
+    size, or the system's text size while that is on *Use system setting*."""
+    percent = settings.get(settings.UI_SCALE)
+    if percent:
+        return min(max(percent, 100), 200) / 100
+    return platforms.current().text_scale()
+
+
+def apply_interface_scale() -> None:
+    """Scale text, icons and click targets alike through Qt's scale factor, which must be
+    set before the QApplication exists. Scaling only the text would clip it: the
+    stylesheet and the painted widgets give their sizes in points and pixels."""
+    if "QT_SCALE_FACTOR" in os.environ:  # set by hand: it wins
+        return
+    scale = interface_scale()
+    if scale != 1.0:
+        os.environ["QT_SCALE_FACTOR"] = f"{scale:g}"
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     if "--self-test" in argv:
@@ -238,25 +263,10 @@ def main(argv: list[str] | None = None) -> int:
     if "--remove-user-data" in argv:  # no window, no log file: the uninstaller is waiting
         return remove_user_data()
     vault_arg = _option(argv, "--vault")
-    winintegration.set_app_user_model_id()
+    platforms.current().set_app_id()
     configure_logging()
-    QApplication.setHighDpiScaleFactorRoundingPolicy(
-        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
-    )
-    with theme.kde_file_dialogs():
-        app = QApplication(argv)
-    app.setApplicationName(APP_NAME)
-    app.setOrganizationName(ORG_NAME)
-    app.setApplicationVersion(__version__)
-    if sys.platform.startswith("linux"):
-        # The Wayland app id and X11's _GTK_APPLICATION_ID: desktops find the window's desktop
-        # entry (name, icon, taskbar grouping) by it. WM_CLASS stays "ZettelApp".
-        app.setDesktopFileName(DESKTOP_ID)
-    icon_file = resource_path("icon-256.png")
-    if not icon_file.exists():  # the Windows build keeps the multi-resolution .ico
-        icon_file = resource_path("icon.ico")
-    if icon_file.exists():
-        app.setWindowIcon(QIcon(str(icon_file)))
+    apply_interface_scale()
+    app = _application(argv)
 
     message = _message_from_args(argv)
     if _send_to_running_instance(message):
@@ -266,8 +276,10 @@ def main(argv: list[str] | None = None) -> int:
     i18n.install(app, settings.get(settings.UI_LANGUAGE))
     theme.apply_theme(app, settings.get(settings.THEME), colours=settings.theme_colours())
 
+    from zettelapp.ui import focus_ring
     from zettelapp.ui.main_window import MainWindow
 
+    focus_ring.install(app)
     window = MainWindow()
     server = _listen(window)
     window.show()
@@ -280,6 +292,35 @@ def main(argv: list[str] | None = None) -> int:
     # Look for a newer version once start-up has settled; it never interrupts anything.
     QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.check_for_updates)
     QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.set_up_semantic_search)
+    hints = _follow_desktop_theme(app, window)  # noqa: F841 - held while the app runs
+    log.info("%s %s started", APP_NAME, __version__)
+    code = app.exec()
+    server.close()
+    return code
+
+
+def _application(argv: list[str]) -> QApplication:
+    """The QApplication, named and with ZettelApp's icon."""
+    QApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
+    with theme.kde_file_dialogs():
+        app = QApplication(argv)
+    app.setApplicationName(APP_NAME)
+    app.setOrganizationName(ORG_NAME)
+    app.setApplicationVersion(__version__)
+    icon_file = resource_path("icon-256.png")
+    if not icon_file.exists():  # the Windows build keeps the multi-resolution .ico
+        icon_file = resource_path("icon.ico")
+    if icon_file.exists():
+        app.setWindowIcon(QIcon(str(icon_file)))
+    return app
+
+
+def _follow_desktop_theme(app: QApplication, window):
+    """Re-theme *window* when the system's colour scheme, contrast theme or accent changes.
+    Returns the style hints, which the caller holds while the app runs."""
+    hints = None
 
     def follow_system_theme() -> None:
         if settings.get(settings.THEME) == "system":
@@ -292,6 +333,11 @@ def main(argv: list[str] | None = None) -> int:
         app.styleHints().colorSchemeChanged.connect(lambda *_args: theme_switch.start())
     except AttributeError:  # pragma: no cover - Qt < 6.5
         pass
+    try:  # turning a contrast theme on or off
+        hints = app.styleHints()  # held: a temporary is deleted under its child
+        hints.accessibility().contrastPreferenceChanged.connect(lambda *_args: theme_switch.start())
+    except AttributeError:  # pragma: no cover - Qt < 6.10
+        pass
     theme.watch_gnome_dark_style(theme_switch.start, window)
 
     def follow_desktop_accent() -> None:
@@ -301,7 +347,4 @@ def main(argv: list[str] | None = None) -> int:
     accent_switch = QTimer(window, singleShot=True, interval=150, timeout=follow_desktop_accent)
     theme.watch_desktop_accent(accent_switch.start, window)
     window.desktopThemeChanged.connect(accent_switch.start)
-    log.info("%s %s started", APP_NAME, __version__)
-    code = app.exec()
-    server.close()
-    return code
+    return hints

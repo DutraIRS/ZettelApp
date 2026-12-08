@@ -36,9 +36,11 @@ then the underlined letter.
 | Insights | Ctrl+3 |
 | Review | Ctrl+4 |
 | Ask your notes | Ctrl+5 |
+| Activity | Ctrl+6 |
 | Full screen | F11 |
 | Hide or show the note list | Ctrl+Shift+L, or click the tab on its edge (drag the edge to resize) |
 | Hide or show the links panel | Ctrl+Shift+K, or click the tab on its edge |
+| Move between the page buttons, the note list, the note and the links panel | F6 (Shift+F6: the other way), back to where you were in each |
 | Fold the note text away to read, or bring it back | click the tab between the text and the preview |
 
 ## Files and app
@@ -55,11 +57,13 @@ then the underlined letter.
 
 | Action | Shortcut |
 |---|---|
-| Add child | Tab |
+| Add child | Tab or Insert |
 | Add sibling | Enter |
 | Rename | F2 or double-click |
 | Delete | Del |
 | Move selection | Arrow keys |
+| Leave the map for the note's next tab | Ctrl+Tab (Ctrl+Shift+Tab: the previous one) |
+| Menu of the selected idea (link it to a note…) | Menu key, or right-click |
 | Zoom / pan | Mouse wheel / drag |
 
 ## Review and quizzes

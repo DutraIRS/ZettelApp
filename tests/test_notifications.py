@@ -2,16 +2,32 @@
 
 # ruff: noqa: F811  (the `window` fixture is imported, then used as a test argument)
 
+import json
 import os
-import sys
+from pathlib import Path
 
 import pytest
+
+from zettelapp import platforms
+from zettelapp.platforms.linux import Linux
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
 from tests.test_ui_smoke import window  # noqa: E402, F401
+
+
+def _alarm(title="t", body="b", note_id="k", icon=None) -> platforms.Alarm:
+    return platforms.Alarm(
+        note_id=note_id,
+        title=title,
+        body=body,
+        open="Open note",
+        dismiss="Dismiss",
+        caption="ZettelApp · Alarm",
+        icon=icon,
+    )
 
 
 def test_notifier_sends_a_typed_gdbus_call(monkeypatch):
@@ -22,19 +38,21 @@ def test_notifier_sends_a_typed_gdbus_call(monkeypatch):
         "zettelapp.ui.notifications.QProcess.start", lambda self: started.append(self.arguments())
     )
     monkeypatch.setattr(DesktopNotifier, "_listen", lambda self: None)
-    notifier = DesktopNotifier(lambda key: None, "/icon.png")
+    notifier = DesktopNotifier(lambda key: None)
     notifier.gdbus = "/usr/bin/gdbus"
     notifier._server = "Xfce Notify Daemon"  # draws "default" as the Open note button
-    assert notifier.notify('Say "hi"', "line\nbreak", "20260101120000", "Open note", lambda: None)
+    body = 'line\nbreak <a href="https://x">&</a>'
+    icon = Path("/usr/share/icons/zettelapp.png")
+    assert notifier.notify(_alarm('Say "hi"', body, "20260101120000", icon), lambda: None)
     args = started[0]
     assert args[args.index("--method") + 1] == "org.freedesktop.Notifications.Notify"
     # GVariant text: strings quoted and escaped, the id a plain 0 typed by gdbus as uint32.
     assert args[-8:] == [
         '"ZettelApp"',
         "0",
-        '"/icon.png"',
+        json.dumps(str(icon)),
         '"Say \\"hi\\""',
-        '"line\\nbreak"',
+        '"line\\nbreak &lt;a href=\\"https://x\\"&gt;&amp;&lt;/a&gt;"',  # markup escaped
         '["default", "Open note"]',
         '{"desktop-entry": <"io.github.dutrairs.zettelapp">}',
         "15000",
@@ -58,7 +76,7 @@ def test_plasma_and_gnome_get_an_open_note_button(monkeypatch):
     for server in ("Plasma", "gnome-shell", ""):
         notifier._server = server
         assert notifier.actions("Open note") == ["default", "Open note", "open", "Open note"]
-    assert notifier.notify("t", "b", "k", "Open note", lambda: None)
+    assert notifier.notify(_alarm(), lambda: None)
     assert '["default", "Open note", "open", "Open note"]' in started[0]
     notifier._keys[7] = "20260101120000"
     notifier._invoked(7, "open")  # the button
@@ -72,7 +90,7 @@ def test_notifier_without_gdbus_declines():
 
     notifier = DesktopNotifier(lambda key: None)
     notifier.gdbus = None
-    assert not notifier.notify("t", "b", "k", "Open note", lambda: None)
+    assert not notifier.notify(_alarm(), lambda: None)
 
 
 def test_clicking_a_notification_calls_back_once():
@@ -94,10 +112,9 @@ def test_clicking_a_notification_calls_back_once():
 def test_the_click_passes_its_activation_token_on(monkeypatch):
     """GNOME and KWin bring a window forward only with the click's activation token, which
     the desktop sends just before ActionInvoked."""
-    from zettelapp.ui import notifications
     from zettelapp.ui.notifications import DesktopNotifier
 
-    monkeypatch.setattr(notifications.sys, "platform", "linux")
+    monkeypatch.setattr(platforms, "_current", Linux())
     monkeypatch.delenv("XDG_ACTIVATION_TOKEN", raising=False)
     seen = []
     notifier = DesktopNotifier(lambda key: seen.append(os.environ.get("XDG_ACTIVATION_TOKEN")))
@@ -115,12 +132,17 @@ def test_the_click_passes_its_activation_token_on(monkeypatch):
 
 
 def test_alarm_uses_the_notification_service_on_linux(window, monkeypatch):
-    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(platforms, "_current", Linux())
     note = window.vault.create_note("Call Ana", "about the **project**")
     other = window.vault.create_note("Other")
-    notifier = window._desktop_notifier()
+    notifier = window._alarm_notifier()
     sent = []
-    monkeypatch.setattr(notifier, "notify", lambda *args: sent.append(args[:3]) or True)
+
+    def notify(alarm, on_error):
+        sent.append((alarm.title, alarm.body, alarm.note_id))
+        return True
+
+    monkeypatch.setattr(notifier, "notify", notify)
     window._notify_alarm(note)
     assert sent == [("Call Ana", "about the project", note.id)]
     window.open_note(other.id)
@@ -130,13 +152,13 @@ def test_alarm_uses_the_notification_service_on_linux(window, monkeypatch):
 
 
 def test_alarm_falls_back_to_the_tray_without_gdbus(window, monkeypatch):
-    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(platforms, "_current", Linux())
     note = window.vault.create_note("Tray", "")
-    window._desktop_notifier().gdbus = None
+    window._alarm_notifier().gdbus = None
     shown = []
     monkeypatch.setattr(window, "_tray_message", lambda *args: shown.append(args))
     window._notify_alarm(note)
-    assert shown and shown[0][0] == note.id
+    assert shown and shown[0][0].note_id == note.id
 
 
 def test_ask_page_says_when_keys_are_memory_only(window, monkeypatch):

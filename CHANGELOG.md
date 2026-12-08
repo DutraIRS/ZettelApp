@@ -6,10 +6,376 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-08
+
+### Added
+
+- **Options ▸ Sync**: the synced folder and Wi-Fi sync have a page in the Options window. It
+  shows the folder chosen last, syncs with it in one click, changes or forgets it, turns Wi-Fi
+  sync on or off and opens the paired devices. *Tools ▸ Sync with a Synced Folder…* now starts
+  in the folder chosen last.
+- **Android: the graph, rebuilt**: flat or in 3D, picked with a 2D | 3D switch (drag to turn
+  it, pinch to zoom, or let it turn by itself), coloured by tag or by clusters with a legend,
+  each group inside a frontier with its name, as on the desktop, and the desktop's graph
+  options in a sheet: the number of clusters and their quality, overlapping groups, pull groups
+  together, labels, link types, which tags to show and group. A tapped note can be opened,
+  centred on or used as a diffusion source; Find in graph, Recompute layout and Save as image
+  are there too.
+- **Android: the tag ontology as a graph**: *Tags and concepts* opens on a graph of the tags
+  and their relations; tags only in the ontology are grey, and tapping a tag shows its notes.
+- **Android: source link, reversing a link, flashcards by hand**: the editor has a *Source
+  link* chip (http(s), mailto or zotero:// links, checked as on the desktop, and opened from
+  the note); a link of a directed type can be reversed from its menu; and *Flashcards* adds,
+  edits and deletes question-and-answer or cloze cards beside those written in the text.
+- **Android: sync over Wi-Fi**: *Settings ▸ Sync over Wi-Fi* pairs the phone with the
+  computer through a nine-digit code, typed on either side, and the phone joins the computer's
+  vault (merging its notes in, or replacing them after a backup). Paired devices sync by
+  themselves when they come into reach and shortly after an edit; the phone can also pair with
+  a computer at an address typed by hand, for networks that block discovery.
+- **Wi-Fi sync: known devices**: once two devices have paired they keep each other's name and
+  the address they were last reached at, and choosing one in the list of paired devices (*Sync
+  now*, or a double-click; a tap on Android) syncs with it then, even when discovery does not
+  list it. The desktop's dialog shows its own address for devices that cannot find it.
+- **Android: quiz scope and length**: *Review ▸ Practise* draws on the entire collection, a
+  tag's notes or the note opened last and those up to N links away, and asks the number of
+  questions chosen; a note's menu has *Quiz on this note's neighbourhood*; *Settings ▸ Anki deck
+  name* sets the deck the flashcards go to, as on the desktop.
+- **Android: every export format, and backups**: *Settings ▸ Export…* writes a ZettelApp
+  archive, Markdown files, a website, JSON, GraphML, Graphviz DOT or an Anki deck, of the
+  entire collection, a tag's notes or the note opened last and its links. The vault is backed
+  up once a day when the app opens it, keeping the newest few (*Settings ▸ Backups*, with *Back
+  up now*), and *Clear History…* forgets every note's history, as on the desktop.
+- **Android: suggestion tuning and search ranking**: *Settings ▸ Link suggestions* picks the
+  features the suggester weighs, how many it shows, the minimum match and the prior strength,
+  and forgets dismissed suggestions; *Settings ▸ Search ▸ Ranking* sets what fuzzy, full-text,
+  semantic and tag matches count for. Both are the desktop's settings.
+- **Android: line and paragraph spacing**: *Settings ▸ Reading* sets the reading view's line
+  spacing and the space between paragraphs, as the desktop's General page does.
+- **Android: custom colours**: *Settings ▸ Appearance* chooses the primary, secondary (links),
+  highlight (selected text) and text colours over any theme, from a palette or as #RRGGBB, as
+  on the desktop.
+- **Android: autosave delay**: *Settings ▸ Reading ▸ Save after typing stops for* sets how long
+  after the last keystroke a note is saved, from 300 ms to 10 s.
+- **Android: Ask settings**: *Connect an AI provider* keeps several API keys by name (add,
+  rename, delete, pick the one used), sets Claude's effort and how many notes go with a
+  question, and has *Test connection*, as the desktop's AI page.
+- **Android: find and replace, web links, formulas, title image**: while editing, the search
+  icon opens a find bar that highlights every match, steps through them, matches case and
+  replaces one or all (undone in one step); the format bar inserts a web link and a LaTeX
+  formula, inline or on its own line, with a live preview; and *Title image* in a note's menu
+  picks which of its pictures is shown at its top, or none.
+- **Android: Insights as on the desktop**: Topics (the notes grouped by meaning), and a Network
+  section with connected parts, clustering, the power-law fit, the degree distribution, bridges
+  (betweenness) and central notes (PageRank); each chart has *Show as table*, which a screen
+  reader reads out in full.
+- **Android: picking several notes**: a long press on a note in the list or in the trash
+  starts picking; then each tap picks or drops one, and the bar on top duplicates them, moves
+  them to the trash, restores them or deletes them for good, or picks them all.
+- **Android: alarms**: *Alarm* in a note's menu sets a day, and a time of day if wanted, at which
+  the phone shows a notification for the note, even with the app closed; the note shows its
+  alarm, and the list marks notes that have one. Alarms set on the desktop come with a sync.
+- **Android: drawn mind maps**: a mind map shows as an outline or drawn as on the desktop
+  (pinch to zoom, drag to move, tap to pick an idea, tap it again to rename it); *From links*
+  builds one from the note's links, asking before it replaces a map; and the map exports as a
+  PNG or SVG picture or as a FreeMind file (FreeMind, Freeplane, XMind).
+- **Android: search feedback, Markdown folders and help**: with *Settings ▸ Search ▸ Improve
+  ranking from my explicit feedback* on, picking search results offers *Relevant result* and
+  *Not a relevant result*, and the kinds of match you prefer count for more (*Reset learned
+  preferences* forgets them); *Import Markdown Folder…* imports an Obsidian vault or a Notion
+  export; and *About ZettelApp* links to the documentation, updates and the issue tracker.
+- **Android: several vaults**: *Settings ▸ Vault ▸ Change* lists the vaults on the phone, opens
+  another one, or makes a new one with the starter notes. A synced folder belongs to the vault it
+  was chosen in.
+- **Android: the adventure**: *The Lost Prince of the Archive* comes to the phone, with the same
+  chapters and the tasks and hints said for touch. It is offered once, notices what you do as
+  on the desktop, and can be resumed or restarted from *About ZettelApp*; the starter notes
+  point to it.
+- **Android: a note picked in the graph** also starts a quiz on its neighbourhood or exports it
+  with its linked notes, as the desktop's graph menu does.
+- **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
+  list* (off by default).
+- **Status messages are announced and wait for slow readers**: the status bar's messages go
+  to the screen reader like the info bar's, and every message that goes away by itself
+  stays at least as long as Windows' *Dismiss notifications after*. With the system asking
+  for less motion (Windows' *Animation effects* off), the adventure's outline stays still
+  instead of pulsing.
+- **Android: formulas in a math font**: the reading view draws formulas with Noto Sans
+  Math (SIL OFL, 480 KB, served from the APK to the WebView and nothing else), whose
+  OpenType MATH table makes brackets, braces, roots and big operators stretch to fit what
+  they hold; the device's fonts have none, so they stayed one size before.
+- **Android: History and Activity**: *History* in a note's menu lists its versions from the
+  change journal, each compared word by word with the one before, and *Restore this
+  version* puts one back (the open editor reloads). *Activity*, in the notes list's menu,
+  is the vault's history, by everyone or by you, AI agents, other devices or imports, with
+  *Undo this batch*, a copy as text and the sync conflicts to settle; on a tablet the
+  versions and the diff sit side by side. Approving an AI agent's changes stays on the
+  desktop, where the MCP server runs.
+- **Android: Ask your notes**: in the notes list's menu, or *Ask about this note…* in a
+  note's, a question goes to Anthropic, OpenAI or Z.ai, or to Ollama on a computer of the
+  same network, with the notes that bear on it, and the answer streams in, its sources a tap
+  away; *Copy* it, or *Save as note* (tagged `#ai-answer`, its sources cited). The same
+  privacy notice and optional review of the notes as on the desktop come first. Claude is reached over plain HTTP where the Anthropic SDK
+  can't be installed, and API keys are kept encrypted with a key in the Android Keystore,
+  left out of backups.
+- **Android: flashcards to AnkiDroid**: *Send flashcards to AnkiDroid* in Settings adds the
+  vault's cards to AnkiDroid on the same phone, in the deck and note types the desktop uses
+  with AnkiConnect, pictures included, and updates the ones sent before instead of adding them
+  again. AnkiDroid's permission is asked for the first time.
+- **Pictures travel through the synced folder**: *Sync with a Synced Folder…* now carries the
+  pictures notes show, in the folder's `.zettelapp-sync/assets`; each device copies in the ones it
+  lacks, so they no longer have to be copied by hand. Pictures are named after their content, so a
+  copy never replaces a different one.
+- **Android: sync with the desktop through a synced folder**: *Settings ▸ Sync* picks a folder
+  the devices keep synchronised (Syncthing, Nextcloud, Drive…), the one the desktop's *Sync with a
+  Synced Folder…* uses. Rounds run when the app starts, when you leave it and from *Sync now*, and
+  carry pictures too. The first time, the phone joins the desktop's vault and asks what becomes of
+  its own notes: merged in, or replaced after a backup; the starter notes nobody changed stay
+  behind, and a note whose id the desktop already uses gets a new one.
+- **Android: starter notes for touch**: a new vault on the phone starts with the same ten
+  notes, worded for the app: tap a link, the links button, the menus, the mind map's buttons;
+  the desktop's keys, side panel and adventure stay on the desktop.
+- **Plain http to a model on the local network**: an AI endpoint may now use `http://` on a
+  private address (192.168.x.x, 10.x.x.x, fd00::/8…) or a `.local` name, not only `localhost`,
+  so Ollama can run on another computer at home; anywhere else it must be `https://`. Provider
+  errors point to where the key is set on each platform.
+- **Android: search and sort by meaning**: a search also finds notes close in meaning to it
+  (LSA, built on the device), and a note found that way alone says *≈ similar meaning*. The
+  list sorts by closeness in meaning to the note opened last, or by how few links away from
+  it, as the desktop sorts around the open note.
+- **Android: import and export**: Settings' *Import and export* saves the vault as a zip of
+  Markdown files, or its flashcards as an Anki deck, wherever the system's *Save* dialog
+  points (Downloads, Drive, another app), and *Import notes* opens ZettelApp archives,
+  Markdown files and zips of them, and Evernote exports from anywhere the system's picker
+  reaches. A Markdown file opened or shared from another app comes in as a new note and
+  opens. The history names each import after its file, as on the desktop.
+- **High contrast follows the system**: with *App theme* on *Use system setting*, turning on
+  a contrast theme (Windows' *Aquatic*, *Desert*, *Dusk*, *Night sky*, or another system's
+  high contrast) switches ZettelApp to high contrast, and back when it is turned off. On
+  Windows it takes the contrast theme's own colours (`GetSysColor`), light or dark, over
+  any custom colours; elsewhere the built-in High contrast. *Options ▸ Accessibility ▸
+  High contrast colours* is a switch for *App theme ▸ High contrast*, and turning it off
+  returns to the theme before.
+- **Options ▸ Accessibility ▸ Tab moves to the next control**: Tab and Shift+Tab then
+  leave the note text and the mind map like any other control, instead of indenting
+  and adding an idea (off by default). **Insert** now adds an idea to the mind map
+  too, so the map keeps a key for it.
+- **Options ▸ Accessibility ▸ Interface size**: 100–200 %, or *Use system setting*,
+  which follows Windows' *Text size* (Qt doesn't). It scales everything together
+  (text, icons, click targets) through Qt's scale factor, set before the app starts,
+  so nothing clips; a `QT_SCALE_FACTOR` set by hand still wins. Resizing and moving
+  the frameless window by its edges and title bar were checked at 150 %.
+- **Android: mind maps and formulas**: *Mind map* in a note's menu edits its map as an outline —
+  add ideas and sibling ideas, rename, delete, indent, move, link an idea to a note, undo and redo,
+  and *Turn ideas into notes* — with the desktop map's keys on a keyboard. Formulas (`$…$` and
+  `$$…$$`) show in the reading view as MathML, which the WebView lays out itself with JavaScript
+  still off; `core.mathml` reads the LaTeX the desktop draws.
+- **Android: Markdown colouring as you type**: the note editor colours headings, list and
+  checklist marks, `[[links]]`, tags, flashcard lines and clozes, formulas, code, quotes, bold and
+  italics the way the desktop's editor does. Enter in a list starts the next item (the next number,
+  an empty box) and an empty item ends the list; *Increase indent* and *Decrease indent* in the
+  toolbar, or Tab and Shift+Tab on a keyboard, move lines a level in or out. Compose moves to 1.9,
+  whose text fields can style their text.
+- **Sync over Wi-Fi** (*Tools ▸ Sync over Wi-Fi…* and *Sync Now over Wi-Fi*): the devices on one
+  local network move the sync logs to each other, no synced folder needed. The vault announces
+  itself under a hash of its id (the network learns no names); devices pair once through a
+  nine-digit code shown on one and typed on the other — the code never travels, it becomes the key
+  both keep, and only paired devices are answered over the encrypted connection. A round runs when
+  the vault opens, shortly after each edit and from *Sync now*: each side says how far it has read
+  every log and receives only what it lacks, then the folder sync's own merge applies. Devices
+  relay, so a note reaches the third device through the second, and both ways (folder and Wi-Fi)
+  work together. TLS-PSK needs Python 3.13+; the 20 new strings are translated in all ten
+  languages.
+- **What appears without taking focus is announced**: messages in the info bar, the update notice
+  and the teaching tips, the mind-map idea you pick, and the review answer when it is revealed go
+  through `QAccessibleAnnouncementEvent` (Qt 6.8+), so the screen reader speaks them. Errors
+  interrupt the reader; everything else waits its turn.
+- **An *Accessibility* docs page** (docs/accessibility.md, in all 11 languages on the site): screen
+  readers, the keyboard, and the *Options ▸ General* settings for text size, spacing and contrast.
+- **A focus ring when moving by keyboard**: once Tab, Ctrl+Tab, F6 or an access key moves the
+  focus, a ring shows where it is, in every window and theme (the theme's text colour with a line
+  of the background inside it, Windows' two-tone focus visual, so one of the two always stands
+  out). It follows the focus until the next click, so the mouse never brings it up; menus and
+  lists that drop down show their own highlight. Before, only the text fields showed the focus,
+  with a thin accent line.
+- **F6 moves between the panes**, as in other Windows apps: the page buttons, the note list, the
+  note and the links panel (on the other pages, the buttons and the page), landing where the focus
+  last was in each and passing a folded pane over; Shift+F6 goes the other way.
+
+- **Renaming writes through to the references**: changing a note's title rewrites `[[old title]]`
+  in every other note's text (anchors and aliases kept), so the links other notes declare survive
+  the rename. A title that wouldn't sit safely inside `[[…]]` is replaced by the note id, which
+  resolves just as well.
+- **Duplicate links are a choice**: adding a link that is already there — same notes, same type,
+  same direction, either end of an undirected one — achieves nothing, as before. A new checkbox in
+  Options ▸ Links, *Allow the same link more than once*, lets the repeated link be created.
+- **Text and reading view keep each other in view**: clicking or selecting text in the editor
+  centres the same word in the preview, and clicking a word in the preview moves the caret and the
+  editor's scroll to it (in the text-and-preview mode). Clicking the word already in view again
+  does nothing.
+- **The tag ontology reaches the graph**: colouring by tags groups synonyms and child tags with
+  their root tag (the ontology's first ancestor), and the graph says so in the quality line.
+- **A tag-filter rule you can pick**: the Tags popup states its rule and carries a checkbox —
+  hide a note when any of its tags is unticked (the old behaviour), or only when every tag of the
+  note is unticked.
+- **Local models with Ollama** (*Options ▸ AI assistant*): a local provider preset whose endpoint
+  defaults to `http://localhost:11434/v1`, no API key (a placeholder goes on the wire instead),
+  a three-second liveness check that fills the model box with the server's installed models from
+  `/v1/models`, and Ask-your-notes note chunks bounded to the provider's context window. When the
+  daemon is unreachable, the suggested model names stay and retrieval keeps running on LSA.
+- **Mind map to notes** (mind-map tab ▸ *To notes*): every idea without a note becomes one,
+  linked to its parent's note in one step; the notes' ids are written onto the nodes, so running
+  it again creates nothing twice.
+- **A high-contrast theme** (*Options ▸ App theme ▸ High contrast*): pure black under pure white,
+  borders that state themselves and one loud accent, for low vision.
+- **Sync with a synced folder** (*Tools ▸ Sync with a Synced Folder…*): point at a folder your
+  devices keep synchronised (a cloud folder, a network drive, a USB stick) and each device keeps
+  its own append-only log there, HLC-stamped (hybrid logical clocks). The greatest stamp per note
+  wins, so concurrent edits converge to the same state everywhere without a server. Notes travel
+  whole: text, source, picture reference, tags (with which were added by hand), mind map, alarm
+  and deletion. Picture files stay out (copy the vault's `assets` folder across), and the links
+  table, like the review history, stays behind (links written in the text come back with the
+  text). The user guide explains it under *Export and import ▸ Sync between devices*.
+
+- **A history of every change**, kept inside the vault: notes created, edited, trashed, restored
+  and purged, and links added, removed, re-typed and reversed, each with who made it (you, an MCP
+  client by name, a synced device, an import) and what was there before. Typing folds into editing
+  sessions; every version stays for 30 days, then the first of each day, and past a year the first
+  of each week. Deleting a note for good deletes its history.
+- **A note's history** (*Edit ▸ Note History…*): every version of the open note, with who made it
+  and when, each compared with the one before — title and tags summed up, the text as a word diff
+  marked `[-removed-]` and `{+added+}` (in colour too, but never only in colour) — and *Restore
+  This Version*, which puts back the text, title, source, picture, mind map and tags. Restoring is
+  an edit of its own, so the text it replaces stays in the history. *Options ▸ Backups ▸ Clear
+  History…* forgets the history of every note.
+- **AI agents' changes wait for your approval** (*Options ▸ MCP server ▸ Hold their changes for my
+  approval*, on by default): a note or link an MCP client creates is held as a proposal, with a count
+  in the status bar, until you approve it, edit it first, or reject it with a reason the agent can
+  read. The agent gets the note's id at once, can link to it and read it back, and a new
+  `list_my_changes` tool tells it what you decided. No tool can approve anything.
+- **The Activity page** (Ctrl+6): changes to approve, sync conflicts, and the history of the whole
+  vault — who changed what and when, filtered by you, AI agents, other devices or imports — with
+  *Undo This Batch…* for an agent's session, an import or a sync round, and *Copy as Text*.
+- **Sync says when it replaced your edit**: when another device's later edit wins over an edit made
+  here that hadn't been synced yet, the round says so and the note appears under *Activity ▸
+  Conflicts*, compared with your version: *Keep Mine* puts yours back everywhere, *Keep Theirs*
+  leaves it.
+- **A Google Play button on the website** (all 11 languages), shown to Android visitors in place
+  of the desktop downloads. It stays out of the site until the app is listed: then set
+  `GOOGLE_PLAY_LISTED` in `tools/website.py` and rebuild.
+
 ### Changed
 
+- **Android: New note in the bottom bar**: on phones New note is a "+" docked in a cradle in
+  the bottom bar; the bar hides on screens opened over the tabs, such as the editor.
+
+- **Android: the notes list's sort menu**: each way to order the list has an icon that tells it
+  apart, and the two that order the list around the note opened last say so in a line under
+  their names instead of in a sentence that wrapped.
+- **No new features are planned**: ZettelApp is considered functional and complete as of 1.6.0,
+  and gets bug fixes from here on. The README, the website and the FAQ say so in every language
+  and ask for bug reports and ideas in GitHub issues; the roadmap is gone.
+- **For contributors: a copy run from a checkout keeps to itself**: `python -m zettelapp`, the tests
+  and the tools keep their settings, logs, backups, caches and default vault in the checkout's
+  `.dev-profile/` folder, whatever the shell sets, so they never open, migrate or rewrite the
+  vault and settings of a ZettelApp installed on the same computer (a source run had moved an
+  installed 1.5.0's vault to the new schema, which 1.5.0 then refused).
+- **For contributors: no function is more complex than 10** (ruff's C901, checked in CI). The
+  functions that were over it are split into named steps, each shown to behave as before.
+- **The tag ontology opens on its graph**: the whole ontology at a glance, with the List tab
+  beside it for removing relationships (*Remove selected* shows with the list only).
 - **The Snap Store's badge** on the website's Download section (in each language Snapcraft offers)
   and in the README, which now also lists the Microsoft Store, the Snap and the Flatpak bundle.
+- **Down at the last line of the editor puts the caret at the end of the line, and Up at the
+  first one at its start** (Qt used to leave the caret where it was). A wrapped line counts its
+  visual lines: only the true edge snaps.
+- **The graph's k number owns up to what it does**: it steers only the two cluster modes, so the
+  spin is disabled while colouring by tags or nothing, and its tooltip says so.
+- **MCP**: `create_note` answers `status: "created"` (or `"pending_review"`), and `add_link` refuses a
+  link from a note to itself instead of answering `added: false`.
+- **Sync logs** record, with each change, the version it was made on (`base`), which is how a round
+  tells a conflict from an edit that built on the other device's. Older logs still import.
+- **Disabled checkboxes look disabled**: a greyed box and muted text, in every theme.
+- **All ten translations were read through in full**
+  and corrected: the app with its starter notes and the adventure, the user guide with the
+  tutorial, and the website. The tutorial's examples are now in the reader's language, and every
+  website language says ZettelApp runs on Windows and Linux.
+- Docs: 1.6.x is the supported version in SECURITY.md; the README says imports are checked and
+  size-limited (not "sandboxed"); and the MCP switch is described as a consent switch for
+  ZettelApp's server, not a lock against other programs (all 11 languages).
+
+### Fixed
+
+- **Release builds include zeroconf**, without which Wi-Fi sync could not find devices in the
+  installed app.
+- **Quiz on this note's neighbourhood** asks typed answers when the notes have too few
+  flashcards for multiple choice, instead of finding nothing to review.
+- **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
+- A cluster with no keywords is named "Cluster 1", not "Cluster 1:".
+- **Wi-Fi sync**: a round sends the edits made on this computer since the last one in the
+  same round, instead of the next; the round no longer reads the vault from a worker thread;
+  and opening or closing the dialog on a computer with Wi-Fi sync on no longer fails to update
+  what the network is told.
+- **Android**: filtering the notes by a tag that no note has (one only in the ontology) shows
+  the tag above the list, so the filter can be cleared.
+- **The focus ring no longer fails on a page itself**: with the keyboard focus on one of the
+  pages (Ask, Activity, Graph…), placing the ring raised an error, because the pages keep the
+  main window in an attribute named like Qt's `window()`.
+- **Links to a heading work in every language on the website**: the site built its anchors
+  without accents, Japanese voiced marks or composed Korean syllables, unlike GitHub, so a link
+  written for one missed on the other. Anchors now keep them, as GitHub does.
+- **Android: *Share* in a note's menu** shared its string with the Insights column for a share
+  of the paths, so most languages showed the word for *proportion*; it has its own string now.
+- **Screen readers can name and place every control**: Narrator and Orca read a name for each
+  button, field, list and table (icon-only buttons used to read out an icon-font glyph or nothing,
+  and the search fields' clear buttons had no name). They read the panes in the order they show
+  (the note list came after the note), the page rail as tabs and the view, scope and 2D/3D buttons
+  as radio buttons, not check boxes. A note in the list is named by its title, with the rest of
+  its row after it, rather than by its title and the start of its text. A test walks every page
+  and dialog for all of it.
+- **What Narrator gets, checked on Windows itself** (its UI Automation tree, read natively): a link
+  in the side panel is read on one line, *Linking notes, Supports*, adding *from a [[link]] in the
+  text* when the text made it; a suggested link is named by its note and says why in plain words
+  (its tooltip's table used to be read out tag by tag); the note's picture has a name; decorative
+  icons (the light bulb, the icons of the info bar, the update notice and the adventure's task, the
+  window's own icon, the About logo) are skipped rather than read as "image"; and the rows of Note
+  History and *Activity ▸ Conflicts* are read on one line. The audit test now also catches a row
+  named over two lines, markup in a description and a picture without a name.
+- **The status bar's counts follow every change** the vault makes, however it is made: removing
+  a link from the side panel, for one, left *N notes · N links* as it was.
+- **The mind map has a way out by keyboard**: Tab adds an idea there, and so did Ctrl+Tab, which
+  now leaves the map for the note's next tab, as it does from the note's text. The menu key opens
+  the selected idea's menu (*Link to note…*, *Open linked note*), which only a right-click reached:
+  it opened the empty canvas's menu.
+- **A suggested note opens from the keyboard**: its title in the side panel answered only a click;
+  it is now a link Tab reaches and Enter or Space opens, read as a link a screen reader can press.
+- **Strings that stayed in English**: the review grades (*Again / Hard / Good / Easy*), the export
+  formats, the AI effort levels, *Other* in the charts, the count of replacements, *No tip* for a
+  link type's arrow, and the key names in the Keyboard Shortcuts window (now *Strg*, *Umschalt*,
+  *Maj*… as the interface's language writes them).
+- **Options opens where you left it**, at the size you left it; the first time, centred on the main
+  window and fitted to its screen. It used to open wherever the system put it.
+- **MCP in the Flatpak and the Snap**: *Options ▸ MCP server* now points clients at
+  `flatpak run` or `snap run`, which reach the app's MCP switch, and *Add to Claude Desktop*
+  writes Claude Desktop's real configuration file instead of one inside the sandbox.
+- `SHA256SUMS.txt` on the release page also lists the `.flatpak` and `.snap` downloads.
+- **Dates in an English interface are written in English**: with the interface in English on a
+  Windows in another language, dates came out in the system's language (*10 mai 2026*). They
+  now read *10 May 2026*, in the order the system's country writes them (day first in Germany,
+  month first in the US); where Qt has no English for that country, day first with a 24-hour
+  clock. Other languages also follow the system's country (Spanish on a US Windows writes
+  *10/5/2026*), and keep the system's own formats when it speaks the same language.
+
+### Security
+
+- **Windows alarm toasts no longer build PowerShell from note text.** A title or text with a
+  typographic quote (‘ ’ ‚ ‛) could end PowerShell's string and run commands, from a note
+  imported from someone else's archive or synced into a shared vault. The toast's text now reaches
+  PowerShell in base64. The same bug kept alarms such as “Don’t forget” from showing at all.
+- Imported alarms whose time has passed come in as already announced.
+- **Linux alarm notifications** show the note's text as plain text: markup such as links or
+  images in a note is no longer drawn by GNOME Shell or KDE Plasma.
+- **Releases**: the signing certificate and the Snap Store credentials are given only to the steps
+  that use them, and third-party actions are pinned to commits.
 
 ## [1.5.0] - 2026-11-25
 

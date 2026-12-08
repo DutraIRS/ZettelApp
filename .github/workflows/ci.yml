@@ -106,13 +106,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      # The version Chaquopy ships in the app, to install its Python dependencies with.
+      - uses: actions/setup-python@v7
         with:
-          gradle-version: "8.9"
+          python-version: "3.13"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          gradle-version: "8.11.1"
       # The Android SDK ships with the ubuntu runners; Chaquopy pip-installs the
       # pure-Python core dependencies during the build.
       - name: Build the Android app

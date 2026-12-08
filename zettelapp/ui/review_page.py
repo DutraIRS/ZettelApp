@@ -18,12 +18,28 @@ from PySide6.QtWidgets import (
 
 from zettelapp import settings
 from zettelapp.core.anki import AnkiConnect, anki_renderer, build_payloads
-from zettelapp.core.quiz import MODES, Question, build_quiz, grade_typed, schedule
+from zettelapp.core.quiz import (
+    MODES,
+    Question,
+    build_quiz,
+    grade_typed,
+    neighbourhood_quiz,
+    schedule,
+)
 from zettelapp.core.render import NoteRenderer
-from zettelapp.i18n import _, n_
+from zettelapp.i18n import N_, _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.preview import NotePreview
-from zettelapp.ui.widgets import Card, ScopePicker, accent_button, label, link_button
+from zettelapp.ui.widgets import (
+    Card,
+    ReflowRow,
+    ScopePicker,
+    accent_button,
+    announce,
+    count_unit,
+    label,
+    link_button,
+)
 from zettelapp.ui.workers import run_task
 
 
@@ -55,8 +71,7 @@ class ReviewPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(14)
         layout.addWidget(label(_("Review"), "title"))
-        row = QHBoxLayout()
-        row.setSpacing(14)
+        row = ReflowRow(14)  # side by side, or one under the other in a narrow window
 
         due = Card()
         due.body.addWidget(label(_("Due today"), "secondary"))
@@ -81,14 +96,15 @@ class ReviewPage(QWidget):
         self.count = QSpinBox()
         self.count.setRange(3, 100)
         self.count.setValue(15)
-        self.count.setSuffix(" questions")
+        count_unit(self.count, lambda n: n_("{n} question", "{n} questions", n))
+        self.count.setAccessibleName(_("Number of questions"))
         line.addWidget(self.mode_combo, 1)
         line.addWidget(self.count)
         quiz.body.addLayout(line)
         quiz.body.addStretch(1)
         quiz.body.addWidget(accent_button(_("Start quiz"), self.start_quiz, "review"))
         row.addWidget(quiz, 2)
-        layout.addLayout(row)
+        layout.addWidget(row)
 
         anki = Card()
         head = QHBoxLayout()
@@ -100,8 +116,10 @@ class ReviewPage(QWidget):
         anki.body.addWidget(
             label(
                 _(
-                    "Sync the flashcards in the chosen scope to Anki through the AnkiConnect add-on (code 2055492159), or "
-                    "export a deck file. Each card links back to its note with a zettelapp:// link, and syncing again "
+                    "Sync the flashcards in the chosen scope to Anki through the "
+                    "AnkiConnect add-on (code 2055492159), or "
+                    "export a deck file. Each card links back to its note with a "
+                    "zettelapp:// link, and syncing again "
                     "updates cards instead of duplicating them."
                 ),
                 "caption",
@@ -137,7 +155,8 @@ class ReviewPage(QWidget):
             n_("of {n} flashcard", "of {n} flashcards", total).format(n=total)
             if total
             else _(
-                "No flashcards yet. Add some from a note's Flashcards tab, or write Q:/A: in a note."
+                "No flashcards yet. Add some from a note's Flashcards tab, or write "
+                "Q:/A: in a note."
             )
         )
         self.scope.set_tags(vault.all_tags())
@@ -165,10 +184,12 @@ class ReviewPage(QWidget):
         # The prompt and answer share the card's height: a capped prompt hid the blank of a
         # cloze in a table below its fold.
         self.prompt.setMinimumHeight(110)
+        self.prompt.setAccessibleName(_("Question"))
         self.prompt.noteRequested.connect(self.openNote)
         card.body.addWidget(self.prompt, 3)
         self.answer = NotePreview(self._asset_path)
         self.answer.document().setDefaultFont(theme.ui_font(12))
+        self.answer.setAccessibleName(_("Answer"))
         self.answer.noteRequested.connect(self.openNote)
         card.body.addWidget(self.answer, 2)
         self.source = link_button("")
@@ -180,6 +201,7 @@ class ReviewPage(QWidget):
         card.body.addWidget(self.feedback)
         self.typed = QLineEdit()
         self.typed.setPlaceholderText(_("Type your answer and press Enter"))
+        self.typed.setAccessibleName(_("Type your answer and press Enter"))
         self.typed.returnPressed.connect(self._check_typed)
         card.body.addWidget(self.typed)
         self.choices_row = QVBoxLayout()
@@ -191,9 +213,15 @@ class ReviewPage(QWidget):
         buttons.addWidget(self.show_button)
         self.grade_buttons = []
         for i, (grade, text) in enumerate(
-            (("again", "Again"), ("hard", "Hard"), ("good", "Good"), ("easy", "Easy")), 1
+            (
+                ("again", N_("Again")),
+                ("hard", N_("Hard")),
+                ("good", N_("Good")),
+                ("easy", N_("Easy")),
+            ),
+            1,
         ):
-            b = QPushButton(f"{text}  ({i})")
+            b = QPushButton(f"{_(text)}  ({i})")
             b.clicked.connect(lambda _unused=False, g=grade: self._grade(g))
             if grade == "good":
                 b.setProperty("accent", True)
@@ -201,6 +229,8 @@ class ReviewPage(QWidget):
             buttons.addWidget(b)
         self.next_button = accent_button(_("Next  (Enter)"), self._next)
         buttons.addWidget(self.next_button)
+        for b in (*self.grade_buttons, self.next_button):  # each question shows its own
+            b.hide()  # and the page asks no more room than the widest set of them
         buttons.addStretch(1)
         layout.addLayout(buttons)
         QShortcut(QKeySequence(Qt.Key.Key_Space), page, self._space)
@@ -254,9 +284,8 @@ class ReviewPage(QWidget):
         """Start a quiz on a given set of notes (e.g. a note's neighbourhood)."""
         vault = self.window.vault
         notes = {n.id: n for n in vault.all_notes() if n.id in note_ids}
-        cards = vault.cards_for_notes(note_ids)
-        mode = "choice" if cards else "notes"
-        self._start(build_quiz(mode, notes, cards, count=20), mode)
+        mode, questions = neighbourhood_quiz(notes, vault.cards_for_notes(note_ids))
+        self._start(questions, mode)
 
     def _start(self, questions: list[Question], mode: str) -> None:
         if not questions:
@@ -340,9 +369,10 @@ class ReviewPage(QWidget):
             self.answer.setVisible(True)
         self.source.setVisible(True)
         self.show_button.setVisible(False)
+        announce(self.prompt if q.in_place else self.answer, q.answer)
         if q.kind == "flashcard":
             state = self.window.vault.review_state(q.card_id)
-            for b, grade in zip(self.grade_buttons, ("again", "hard", "good", "easy")):
+            for b, grade in zip(self.grade_buttons, ("again", "hard", "good", "easy"), strict=True):
                 days = schedule(state, grade).interval
                 b.setToolTip(
                     n_("Next review in {n} day", "Next review in {n} days", days).format(n=days)
@@ -369,11 +399,13 @@ class ReviewPage(QWidget):
         for i, b in enumerate(self.choice_buttons):
             if i == q.correct:
                 b.setStyleSheet(
-                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px solid {t.success}; }}"
+                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px "
+                    f"solid {t.success}; }}"
                 )
             elif i == index:
                 b.setStyleSheet(
-                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px solid {t.danger}; }}"
+                    f"QPushButton {{ text-align: left; padding: 9px 14px; border: 2px "
+                    f"solid {t.danger}; }}"
                 )
         self.feedback.setText(
             _("✓ Correct") if correct else _("✗ Not quite. The correct answer is highlighted.")

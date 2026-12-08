@@ -7,9 +7,9 @@ from zettelapp.core.starter import HUB, TITLES, create_starter_notes
 from zettelapp.core.textutil import find_wikilinks
 
 
-@pytest.fixture
-def starter(vault):
-    return create_starter_notes(vault)
+@pytest.fixture(params=[False, True], ids=["desktop", "touch"])
+def starter(vault, request):
+    return create_starter_notes(vault, touch=request.param)
 
 
 def test_the_hub_links_every_note_in_reading_order(vault, starter):
@@ -79,3 +79,25 @@ def test_starter_notes_are_written_in_the_interface_language(vault, monkeypatch)
     assert "Próxima: [[Link with a reason]]" in vault.get_note(ids["atomic"]).body
     assert "escrita" in dict(vault.all_tags())
     assert vault.cards_for(ids["flashcards"])[0].front == "O que uma nota deve conter?"
+
+
+DESKTOP_WORDS = ("Ctrl", "click", "hover", "**Space**", "**Enter**", "F2", "Help ▸", "Tools ▸")
+
+
+def test_touch_notes_speak_of_taps_and_the_app_s_menus(vault):
+    ids = create_starter_notes(vault, touch=True)
+    for note in vault.all_notes():
+        text = note.body + str(note.mindmap or "")
+        for word in DESKTOP_WORDS:
+            assert word not in text, (note.title, word)
+    hub = vault.get_note(ids[HUB]).body
+    assert "**To follow a link, tap it.**" in hub
+    assert "**⋮ ▸ About ZettelApp ▸ The Lost Prince of the Archive**" in hub  # the phone's way in
+    assert "**links** button" in vault.get_note(ids["zettelkasten"]).body
+
+
+def test_the_desktop_wording_is_the_default_off_android(vault):
+    ids = create_starter_notes(vault)
+    hub = vault.get_note(ids[HUB]).body
+    assert "hold Ctrl and click" in hub
+    assert "Help ▸ The Lost Prince of the Archive" in hub

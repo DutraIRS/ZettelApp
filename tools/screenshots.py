@@ -145,10 +145,13 @@ def main() -> None:
         )
         window.ask.show_sources([window.vault.get_note(ids[title]) for title in sources])
         window.ask.answer.show_markdown(
-            "Spacing and retrieval reinforce each other. **Spaced repetition** schedules reviews just before "
-            f"forgetting [[{ids['Spaced repetition']}]], and each review is an act of **active recall** "
+            "Spacing and retrieval reinforce each other. **Spaced repetition** schedules "
+            "reviews just before "
+            f"forgetting [[{ids['Spaced repetition']}]], and each review is an act of "
+            f"**active recall** "
             f"[[{ids['Active recall']}]], which strengthens memory more than rereading "
-            f"[[{ids['Illusion of competence']}]]. The forgetting curve flattens after each successful "
+            f"[[{ids['Illusion of competence']}]]. The forgetting curve flattens after "
+            f"each successful "
             f"retrieval [[{ids['Forgetting curve']}]]."
         )
         window.ask.copy_button.setEnabled(True)  # as after a real answer

@@ -9,7 +9,7 @@ requests it can make:
 | When… | ZettelApp contacts | What is sent |
 |---|---|---|
 | About 4 seconds after ZettelApp starts (can be turned off) | `https://dutrairs.github.io/ZettelApp/version.json` | One HTTPS request for that file, with the header `User-Agent: ZettelApp/<version>`. Nothing else: no notes, settings or identifiers. Any failure is silent. See [Updates](getting-started.md#updates). |
-| You ask a question on the **Ask** page | The AI provider you configured (Anthropic, OpenAI, Z.ai or your own endpoint) | Your question and the notes listed under *Sources sent* |
+| You ask a question on the **Ask** page | The AI provider you configured (Anthropic, OpenAI, Z.ai or your own endpoint); with Ollama on this computer, nothing leaves it | Your question and the notes listed under *Sources sent* |
 | You test the AI connection or refresh the model list | The same provider | Your API key, to authenticate |
 | You click **Download model** in *Tools ▸ Options ▸ Search* and confirm (or ticked *Set up semantic search* in the installer: then at the first start) | `huggingface.co`, which may redirect to its download servers | One HTTPS request per file of the semantic search model, with the header `User-Agent: ZettelApp/<version>`. Nothing about your notes. Each file is checked against a fixed SHA-256 before it is used. See [Semantic search](notes-and-links.md#semantic-search). |
 | You **Sync to Anki** | AnkiConnect on **this computer** (`127.0.0.1`) | The flashcards in the chosen scope |
@@ -29,7 +29,7 @@ The MCP server makes no network requests at all.
 | Notes, links, flashcards, review history | Your vault folder: `zettel.db` (SQLite). By default **Documents\ZettelApp**. |
 | Images | The vault's `assets` folder. |
 | Preferences | The registry, under `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| API keys | The system keyring — **Windows Credential Manager** (`ZettelApp/llm/…`) on Windows, the Secret Service (GNOME Keyring / KWallet) on Linux — never in files or the registry. |
+| API keys | The system keyring — **Windows Credential Manager** (`ZettelApp/llm/…`) on Windows, the Secret Service (GNOME Keyring / KWallet) on Linux, encrypted with a key in the Android Keystore on Android — never in files or the registry. |
 | Logs | `%LOCALAPPDATA%\ZettelApp\Logs` (rotated, at most a few MB). They record errors, not your notes, and never include API keys. |
 | Automatic backups | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Small UI cache | `%LOCALAPPDATA%\ZettelApp\Cache` |
@@ -41,7 +41,10 @@ small UI cache in `~/.cache/ZettelApp`.
 
 The vault is an ordinary folder: you can copy it, back it up or keep it in OneDrive. ZettelApp writes the
 database with full synchronisation, a setting chosen to suit synced folders. Avoid opening the same vault on two
-computers at the same time.
+computers at the same time. To use the same notes on several computers, [sync them through a synced
+folder](export-import.md#sync-between-devices) instead: ZettelApp writes each device's changes there as plain
+files, with the notes' text unencrypted like the vault itself, and your sync service carries them. Nothing
+goes through a ZettelApp server.
 
 ## Backups and undo
 
@@ -84,8 +87,9 @@ Notes can come from imports, the web or AI answers, so ZettelApp treats their co
 - **AI safety.** The AI model gets no tools, so instructions hidden in a note can't make it act, and its
   answer is rendered with the same safe renderer. API keys stay in the system keyring and are removed from
   error messages.
-- **MCP server and its switch.** MCP clients can reach your notes only while ZettelApp is open **and** the
-  MCP switch in its status bar is on. The switch is off every time ZettelApp starts and is never saved.
+- **MCP server and its switch.** ZettelApp's MCP server answers only while ZettelApp is open **and** the
+  MCP switch in its status bar is on. The switch is your consent, not a lock: any program running as
+  you, including an MCP client with its own file tools, can still read the vault's files directly. The switch is off every time ZettelApp starts and is never saved.
   The server is read-only by default, runs only when your MCP client starts it, and uses standard
   input/output with no network port. See [MCP server](mcp-server.md).
 

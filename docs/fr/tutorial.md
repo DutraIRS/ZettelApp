@@ -12,8 +12,8 @@ Vous découvrez la méthode ? Lisez d’abord [Qu’est-ce qu’un Zettelkasten 
 2. Démarrez ZettelApp.
 
 **Vous devriez voir** la page Notes avec onze notes de démarrage reliées dans un nouveau coffre situé dans
-*Documents\ZettelApp*. La note « Welcome to ZettelApp » est ouverte dans l’éditeur. Après quelques instants, ZettelApp propose
-également l’aventure facultative *Lost Prince of the Archive* ; choisissez **Pas maintenant** si vous préférez suivre ce guide écrit.
+*Documents\ZettelApp*. La note « Bienvenue dans ZettelApp » est ouverte dans l’éditeur. Après quelques instants, ZettelApp propose
+également l’aventure facultative *Le prince perdu des Archives* ; choisissez **Pas maintenant** si vous préférez suivre ce guide écrit.
 
 ## 2. Créer une note
 
@@ -29,40 +29,40 @@ la saisie. L’identifiant sous le titre (par exemple `20261027153012`) est l’
 
 Cliquez sur **Ajouter un tag** sous le titre, saisissez `learning` et appuyez sur **Entrée**. Ajoutez aussi `memory`.
 
-**Vous devriez voir** deux pastilles, *#learning* et *#mémoire*. Le filtre de tags au-dessus de la liste les propose désormais, et la
+**Vous devriez voir** deux pastilles, *#learning* et *#memory*. Le filtre de tags au-dessus de la liste les propose désormais, et la
 recherche `tag:memory` retrouve la note.
 
 ## 4. Relier une autre note
 
-1. Créez une deuxième note (**Ctrl+N**) intitulée *Forgetting curve*, avec une phrase : *La mémoire s’efface rapidement si l’on ne révise pas.*
-2. Revenez à *Répétition espacée* (cliquez dessus dans la liste). Dans le texte, saisissez `[[`, puis `Forg`.
-3. Choisissez **Forgetting curve** dans la liste de complétion et appuyez sur **Entrée**.
+1. Créez une deuxième note (**Ctrl+N**) intitulée *Courbe de l’oubli*, avec une phrase : *La mémoire s’efface rapidement si l’on ne révise pas.*
+2. Revenez à *Répétition espacée* (cliquez dessus dans la liste). Dans le texte, saisissez `[[`, puis `Cour`.
+3. Choisissez **Courbe de l’oubli** dans la liste de complétion et appuyez sur **Entrée**.
 
-**Vous devriez voir** `[[Forgetting curve]]` souligné dans le texte. Dans le panneau latéral, *Forgetting curve* apparaît sous **Liens**.
-Cliquez sur le bouton en forme d’œil (**Split**) de la barre d’outils : l’aperçu affiche un lien cliquable.
+**Vous devriez voir** `[[Courbe de l’oubli]]` souligné dans le texte. Dans le panneau latéral, *Courbe de l’oubli* apparaît sous **Liens**.
+Cliquez sur le bouton en forme d’œil (**Vue partagée**) de la barre d’outils : l’aperçu affiche un lien cliquable.
 
 ## 5. Préciser *comment* les notes sont liées
 
 Transformez le lien en lien typé en ajoutant `supports::` devant :
 
 ```markdown
-supports:: [[Forgetting curve]]
+supports:: [[Courbe de l’oubli]]
 ```
 
-**Vous devriez voir** le lien répertorié sous *Soutient* dans le panneau latéral. Ouvrez *Forgetting curve* : ses **Rétroliens** affichent
+**Vous devriez voir** le lien répertorié sous *Soutient* dans le panneau latéral. Ouvrez *Courbe de l’oubli* : ses **Rétroliens** affichent
 *Répétition espacée : **Soutenu par***, car *supports* est un type de lien orienté. Un simple `[[lien]]` signifie *Lié à*.
 
 ## 6. Utiliser une suggestion de lien
 
 Rédigez quelques autres notes sur des idées apparentées, par exemple *Active recall* et *Interleaving*, avec une ou deux phrases et le tag
-`learning`. Ouvrez ensuite l’une d’elles et consultez les **Suggestions de liens** dans le panneau latéral.
+`learning`. Ouvrez ensuite l’une d’elles et consultez les **Liens suggérés** dans le panneau latéral.
 
 - Cliquez sur **Lier** pour accepter une suggestion. La petite flèche voisine permet de choisir un type de lien.
-- Cliquez sur **✕** pour rejeter une suggestion inadaptée.
+- Cliquez sur **✕** pour ignorer une suggestion inadaptée.
 - Survolez une suggestion pour comprendre **pourquoi** elle a été proposée : chaque mesure fournit des indices pour ou contre le lien.
 
 **Ce qu’apprend le modèle :** les suggestions acceptées deviennent des liens et entraînent le classificateur comme exemples positifs. Les
-suggestions rejetées sont mémorisées comme exemples négatifs et ne sont plus proposées pour cette paire. Les suggestions s’améliorent à
+suggestions ignorées sont mémorisées comme exemples négatifs et ne sont plus proposées pour cette paire. Les suggestions s’améliorent à
 mesure que vous utilisez cette fonction. Consultez [Suggestions de liens](link-suggestions.md).
 
 ![Notes avec des suggestions de liens](../website/assets/screenshots/notes-light.png)
@@ -73,14 +73,14 @@ Copiez une image (par exemple avec *Win+Shift+S*), cliquez dans le texte de la n
 glisser un fichier image dans la note ou utiliser *Insertion ▸ Image…*.
 
 **Vous devriez voir** `![…](asset:…)` dans le texte et l’image dans l’aperçu. Comme il s’agit de la première image de la note, elle devient
-aussi son **image de titre**, affichée près du titre et dans le cercle de la note sur le graphe.
+aussi son **image de titre**, affichée en vignette dans la liste des notes et dans le cercle de la note sur le graphe.
 
 ## 8. Esquisser une carte mentale
 
 1. Ouvrez l’onglet **Carte mentale** et cliquez sur **Ajouter une idée**.
 2. Appuyez sur **Tab** pour ajouter une idée enfant, sur **Entrée** pour une idée sœur, sur **F2** pour renommer et sur **Suppr** pour supprimer.
    Les touches fléchées permettent de passer d’une idée à l’autre.
-3. Cliquez maintenant sur **À partir des liens** et confirmez que la carte que vous venez de dessiner peut être remplacée.
+3. Cliquez maintenant sur **Depuis les liens** et confirmez que la carte que vous venez de dessiner peut être remplacée.
 
 **Vous devriez voir** une carte mentale construite à partir des liens de la note, regroupés par type, avec un niveau supplémentaire
 correspondant aux liens propres à chaque note liée. Faites un clic droit sur une idée pour la relier à une note. Le bouton d’exportation
@@ -93,19 +93,19 @@ permet d’enregistrer la carte en PNG, SVG ou FreeMind.
 Ajoutez ces lignes au texte de *Répétition espacée* :
 
 ```markdown
-Q: Why space reviews out?
-A: Each effortful retrieval just before forgetting strengthens the memory.
+Q: Pourquoi espacer les révisions ?
+A: Chaque rappel qui demande un effort juste avant l’oubli renforce la mémoire.
 
-{{c1::Hermann Ebbinghaus}} described the forgetting curve.
+{{c1::Hermann Ebbinghaus}} a décrit la courbe de l’oubli.
 ```
 
 **Vous devriez voir** **Cartes mémoire (2)** dans l’onglet : une carte question-réponse et une carte à trous. Ouvrez ensuite **Révision**
 (**Ctrl+4**) et cliquez sur **Commencer la révision**.
 
 - Appuyez sur **Espace** pour afficher la réponse.
-- Évaluez votre réponse avec **1–4** (*Encore, Difficile, Bien, Facile*).
+- Évaluez votre réponse avec **1–4** (*À revoir, Difficile, Bien, Facile*).
 
-Le calendrier SM-2 détermine quand chaque carte revient. Essayez aussi **Quiz d’entraînement ▸ Choix multiple** ou **Nommez cette note**.
+Le calendrier SM-2 détermine quand chaque carte revient. Essayez aussi **Quiz d’entraînement ▸ Choix multiple** ou **Devinez la note**.
 
 ![Un quiz à choix multiple](../website/assets/screenshots/quiz-light.png)
 
@@ -115,34 +115,34 @@ Ouvrez **Graphe** (**Ctrl+2**).
 
 1. Déplacez les notes par glisser-déposer, utilisez la molette pour zoomer et survolez une note pour mettre ses voisines en évidence.
 2. Sélectionnez une note sur la page Notes, revenez au graphe et cliquez sur **Local**, puis réglez **Profondeur** sur 1, 2 ou 3.
-3. Réglez **Couleur by** sur **Groupes : k-moyennes**. Les notes sont regroupées par sens, et la légende nomme chaque cluster à partir de ses mots-clés.
+3. Réglez **Colorer selon** sur **Clusters : k-means**. Les notes sont regroupées par sens, et la légende nomme chaque cluster à partir de ses mots-clés.
 4. Activez **Regrouper** pour rapprocher les éléments de chaque groupe sur un fond ombré.
-5. Cliquez sur **3D**, faites glisser pour pivoter et essayez **Rotate automatically**.
+5. Cliquez sur **3D**, faites glisser pour pivoter et essayez **Rotation automatique**.
 
 ![Le graphe, coloré par tag et regroupé](../website/assets/screenshots/graph-light.png)
 
 ## 11. Consulter Insights
 
 Ouvrez **Insights** (**Ctrl+3**) pour voir le nombre de notes, les notes par mois, les tags principaux, les liens par type et les notes les
-plus connectées. **Notes sans lien** constitue votre liste de tâches : reliez ces notes à d’autres. Chaque graphique dispose d’une vue en tableau.
+plus connectées. **Notes non liées** constitue votre liste de tâches : reliez ces notes à d’autres. Chaque graphique dispose d’une vue en tableau.
 
 ## 12. Citer un élément Zotero et rédiger une note de lecture (facultatif)
 
 Zotero 7 ou une version ultérieure doit être ouvert, et l’option *Autoriser les autres applications de cet ordinateur à communiquer avec Zotero*
 doit être activée dans *Paramètres ▸ Avancé* :
 
-1. Choisissez *Insertion ▸ Référence Zotero…*, recherchez un élément et cliquez sur **Insertion citation** : un lien tel que *Ebbinghaus (1885)*
+1. Choisissez *Insertion ▸ Référence Zotero…*, recherchez un élément et cliquez sur **Insérer une citation** : un lien tel que *Ebbinghaus (1885)*
    qui ouvre l’élément dans Zotero est ajouté.
-2. Recommencez et cliquez sur **Nouvelle literature note**.
+2. Recommencez et cliquez sur **Nouvelle note de lecture**.
 
-**Vous devriez voir** une nouvelle note contenant la référence, les liens *Ouvrir in Zotero* et *Ouvrir PDF*, le résumé, les sections
+**Vous devriez voir** une nouvelle note contenant la référence, les liens *Ouvrir dans Zotero* et *Ouvrir le PDF*, le résumé, les sections
 *Idées clés* / *Mes réflexions* et le tag `literature`. Consultez [Zotero](zotero.md).
 
 ## 13. Interroger vos notes (facultatif)
 
-1. Dans *Outils ▸ Options ▸ Assistant IA*, choisissez un fournisseur (Anthropic, OpenAI ou Z.ai), collez votre clé API et cliquez sur
-   **Tester la connexion**.
-2. Ouvrez **Ask** (**Ctrl+5**) et posez la question : *Comment l’espacement et la récupération en mémoire agissent-ils ensemble ?*
+1. Dans *Outils ▸ Options ▸ Assistant IA*, choisissez un fournisseur (Anthropic, OpenAI ou Z.ai) et collez votre clé
+   d’API, ou choisissez **Ollama (local)** pour un modèle sur votre ordinateur. Cliquez sur **Tester la connexion**.
+2. Ouvrez **Demander** (**Ctrl+5**) et posez la question : *Comment l’espacement et la récupération en mémoire agissent-ils ensemble ?*
 
 **Vous devriez voir** une réponse citant vos notes sous forme de liens, ainsi que la liste exacte des **sources envoyées**. Seules ces
 notes et votre question quittent votre ordinateur. Consultez [Interroger vos notes](ai-assistant.md).
@@ -150,8 +150,8 @@ notes et votre question quittent votre ordinateur. Consultez [Interroger vos not
 ## 14. Exporter un sous-graphe et synchroniser avec Anki (facultatif)
 
 1. Ouvrez une note, choisissez *Fichier ▸ Exporter…* (**Ctrl+Shift+E**), sélectionnez **Note actuelle et notes liées**, définissez la
-   profondeur sur 2 et choisissez le format **Website**.
-2. Ouvrez le fichier `index.html` de l’archive zip dans votre navigateur : il présente une petite partie de votre Zettelkasten.
+   profondeur sur 2 et choisissez le format **Site web**.
+2. Ouvrez le fichier `index.html` de l’archive zip dans votre navigateur : vous obtenez un petit site web de cette partie de votre Zettelkasten.
 3. Avec Anki ouvert et l’extension AnkiConnect (code `2055492159`) installée, ouvrez **Révision** et cliquez sur **Synchroniser avec Anki**.
    Le lien source de chaque carte ouvre la note dans ZettelApp.
 

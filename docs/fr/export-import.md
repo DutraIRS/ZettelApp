@@ -4,13 +4,13 @@
 
 *Fichier ▸ Exporter…* (Ctrl+Shift+E) exporte **toute la collection ou une partie de celle-ci** :
 
-| Périmètre | Contenu exporté |
+| Portée | Contenu exporté |
 |---|---|
-| **Collection entière** | Toutes les notes (sauf celles de la Corbeille). |
+| **Collection entière** | Toutes les notes (sauf celles de la corbeille). |
 | **Note actuelle et notes liées** | La note ouverte et les notes situées à **Profondeur** liens ou moins, en suivant les liens dans les deux sens : un *sous-graphe*. |
-| **Notes avec un tag** | Les notes portant le tag, y compris les tags imbriqués (`math` inclut `math/algebra`). |
+| **Notes avec le tag** | Les notes portant le tag, y compris les tags imbriqués (`math` inclut `math/algebra`). |
 
-La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire dans le périmètre. Vous pouvez aussi exporter depuis la liste des notes (clic droit ▸ *Exporter with linked notes…*), le menu ⋯ d’une note, le graphe (le bouton d’exportation inclut les notes affichées) ou le menu d’un nœud du graphe.
+La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire dans la portée. Vous pouvez aussi exporter depuis la liste des notes (clic droit ▸ *Exporter avec les notes liées…*), le menu ⋯ d’une note, le graphe (le bouton d’exportation inclut les notes affichées) ou le menu d’un nœud du graphe.
 
 ### Formats
 
@@ -18,7 +18,7 @@ La boîte de dialogue indique le nombre de notes, de liens et de cartes mémoire
 |---|---|---|
 | **Archive ZettelApp** | `.zip` | Tout, y compris les images : notes, liens typés, types de liens (avec leurs couleurs, styles de ligne et pointes de flèche), cartes mémoire, cartes mentales et l’ontologie des tags. Réimportez-la dans ZettelApp sur n’importe quel ordinateur. Idéale pour les sauvegardes et le transfert de coffres. |
 | **Fichiers Markdown** | `.zip` | Un fichier `.md` par note, avec front matter YAML (id, titre, tags, lien source, dates, liens typés, carte mentale) et des `[[liens wiki]]` entre fichiers. Les liens absents du texte sont répertoriés sous *Liens* sous la forme `type:: [[Note]]`, et les cartes mémoire manuelles sous *Cartes mémoire* au format `Q:`/`A:`. Les images se trouvent dans `assets/`. Ouvrable dans Obsidian et d’autres éditeurs Markdown. |
-| **Site Web** | `.zip` | Un site statique autonome : un index avec un aperçu du graphe, un index des tags et une page par note. Les liens y sont dessinés avec les couleurs et styles de ligne de leur type ; le site comprend aussi les cartes mentales et cartes mémoire (réponses révélées au clic). Aucun script : il fonctionne hors ligne en ouvrant `index.html`. Thèmes clair et sombre. |
+| **Site web** | `.zip` | Un site statique autonome : un index avec un aperçu du graphe, un index des tags et une page par note. Les liens y sont dessinés avec les couleurs et styles de ligne de leur type ; le site comprend aussi les cartes mentales et cartes mémoire (réponses révélées au clic). Aucun script : il fonctionne hors ligne en ouvrant `index.html`. Thèmes clair et sombre. |
 | **JSON** | `.json` | Données structurées destinées aux scripts et autres outils (les images sont référencées, mais pas incluses). |
 | **GraphML** | `.graphml` | Le graphe des liens pour Gephi, yEd, Cytoscape ou NetworkX, avec titres, tags et dates sur les nœuds, types de liens sur les arêtes (orientées ou non), et couleur, style de ligne et pointe de flèche pour chaque type. |
 | **Graphviz DOT** | `.dot` | Le graphe sous forme de diagramme Graphviz, avec des types de liens colorés, nommés et stylisés : lignes pleines, tiretées ou pointillées (Graphviz représente les lignes tiret-point et tirets longs par des tirets), ainsi que la pointe de flèche de chaque type ; les types non orientés n’ont pas de flèche. |
@@ -68,3 +68,31 @@ Les fichiers importés sont considérés comme non fiables :
 - les images distantes et les liens vers d’autres emplacements du disque ne sont pas importés.
 
 Une sauvegarde quotidienne est créée à l’ouverture d’un coffre. Vous pouvez aussi en créer une à tout moment avec *Fichier ▸ Sauvegarder le coffre maintenant*. Consultez [Confidentialité et sécurité](privacy-and-security.md).
+
+## Synchroniser entre appareils
+
+*Outils ▸ Synchroniser avec un dossier synchronisé…* garde un coffre identique sur plusieurs ordinateurs grâce à n’importe quel dossier qu’ils maintiennent tous synchronisé : OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing, un lecteur réseau ou une clé USB. Il n’y a ni compte ni serveur : ZettelApp écrit des fichiers dans ce dossier, et votre service de synchronisation les transporte.
+
+1. **Partez sur chaque appareil d’une copie du même coffre.** Fermez ZettelApp, copiez le dossier du coffre sur l’autre ordinateur et ouvrez-le avec *Fichier ▸ Ouvrir un coffre…*. Gardez chaque copie hors du dossier synchronisé, pour que le service de synchronisation ne copie pas la base de données elle-même. Un coffre reconstruit à partir d’une archive avec *Fichier ▸ Importer…* est un autre coffre et ne se synchronise pas avec l’original.
+2. **Synchronisez sur chaque appareil** : choisissez *Outils ▸ Synchroniser avec un dossier synchronisé…* et sélectionnez le dossier synchronisé, le même sur chaque appareil, à chaque fois. Une synchronisation envoie ce qui a changé sur cet appareil depuis sa dernière synchronisation, puis récupère ce que les autres appareils ont envoyé. La barre d’état indique combien de notes sont parties et arrivées.
+3. **Respectez l’ordre.** Les modifications d’un appareil atteignent les autres une fois que le service de synchronisation les a copiées : synchronisez sur l’ordinateur où vous avez travaillé, laissez le dossier se mettre à jour, puis synchronisez sur le suivant.
+
+Dans le dossier synchronisé, ZettelApp écrit dans un dossier masqué `.zettelapp-sync`, un journal par appareil et par coffre. Chaque appareil n’écrit que son propre journal : le service de synchronisation n’a donc jamais deux appareils qui modifient le même fichier. Les images affichées par vos notes vont dans son dossier `assets`, et chaque appareil y copie celles qui lui manquent ; les images sont nommées d’après leur contenu, une copie ne remplace donc jamais une image différente.
+
+### Synchroniser en Wi-Fi
+
+*Outils ▸ Synchroniser en Wi-Fi…* transporte les mêmes journaux sans aucun dossier : les appareils d’un même réseau local se les transmettent directement. Un coffre dont la synchronisation Wi-Fi est activée s’annonce sur le réseau sous une empreinte de l’identifiant du coffre (le réseau n’apprend aucun nom) et trouve les appareils qui annoncent la même empreinte.
+
+L’appairage se fait une seule fois pour chaque paire d’appareils : avec la boîte de dialogue ouverte sur les deux, l’un affiche un code à neuf chiffres et l’autre le saisit. Le code ne circule jamais ; il est dérivé en une clé que les deux appareils conservent, et dès lors ils ne communiquent que par une connexion chiffrée qui exige cette clé — un appareil non appairé ne reçoit aucune réponse. *Oublier* met fin à un appairage.
+
+Une synchronisation a lieu à l’ouverture du coffre, de nouveau peu après chaque modification, et via *Outils ▸ Synchroniser maintenant en Wi-Fi* : chaque côté indique jusqu’où il a lu les journaux de l’autre et ne reçoit que ce qui lui manque, puis la même fusion que celle du dossier synchronisé l’applique. Les appareils se relaient : une note peut atteindre le troisième appareil en passant par le deuxième. La même règle de *Quand une note a changé sur deux appareils* désigne la gagnante, et les mêmes éléments voyagent ou non. Les deux à la fois ne posent pas de problème : si le dossier du coffre se trouve lui-même dans un dossier synchronisé, la synchronisation par dossier et la synchronisation Wi-Fi transportent les mêmes journaux.
+
+### Quand une note a changé sur deux appareils
+
+La modification la plus récente d’une note l’emporte, sur tous les appareils. Si la modification perdante a été faite sur cet ordinateur, elle n’est pas jetée : elle attend dans la page **Activité** (Ctrl+6), sous *Conflits*, avec une comparaison allant de votre modification à la sienne. *Conserver l’autre* règle le conflit ; *Conserver la mienne* remet votre modification, et la synchronisation suivante l’envoie aux autres appareils.
+
+### Ce qui voyage
+
+- **Synchronisé :** le titre, le texte, les tags, le lien source, l’image, la carte mentale et l’alarme de chaque note ; les nouvelles notes ; les notes mises à la corbeille ou restaurées depuis celle-ci. Les liens et cartes mémoire écrits dans le texte d’une note l’accompagnent.
+- **Images :** via le dossier synchronisé, les images affichées par les notes voyagent avec elles. En Wi-Fi, non : copiez-les dans le dossier `assets` des coffres des autres appareils, ou synchronisez aussi via un dossier.
+- **Non synchronisé :** les liens ajoutés uniquement dans le panneau *Liens* et les cartes mémoire ajoutées uniquement dans l’onglet *Cartes mémoire* ; le vidage de la corbeille ; les types de liens, l’ontologie des tags et l’historique des révisions ; vos options.

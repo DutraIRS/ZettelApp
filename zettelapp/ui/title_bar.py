@@ -11,7 +11,6 @@ caption and edges are (``WM_NCHITTEST``). Elsewhere the desktop draws its own ti
 from __future__ import annotations
 
 import ctypes
-import sys
 from ctypes import wintypes
 from typing import Any
 
@@ -31,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from zettelapp.i18n import _
 from zettelapp.ui import icons
+from zettelapp.ui.widgets import decorative
 
 HEIGHT = 32
 """The row's height in pixels, as Windows' own caption."""
@@ -65,8 +65,9 @@ _SM_CXSIZEFRAME, _SM_CXPADDEDBORDER = 32, 92
 
 
 def wanted() -> bool:
-    """Whether to draw the window's own title bar: on Windows' own platform, not offscreen."""
-    return sys.platform == "win32" and QGuiApplication.platformName() == "windows"
+    """Whether to draw the window's own title bar: on Windows' own platform, not offscreen
+    (Qt's "windows" platform exists only on Windows)."""
+    return QGuiApplication.platformName() == "windows"
 
 
 class MenuBar(QMenuBar):
@@ -116,7 +117,7 @@ class TitleBar(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(10, 0, 0, 0)
         row.setSpacing(4)
-        self._icon = QLabel()
+        self._icon = decorative(QLabel())
         self._icon.setPixmap(window.windowIcon().pixmap(16, 16))
         self._title = QLabel(window.windowTitle())
         self._title.setObjectName("TitleText")
@@ -164,11 +165,17 @@ class TitleBar(QWidget):
         """Show the window's state: Maximise, or Restore once maximised."""
         maximised = self._window.isMaximized()
         self.buttons["minimise"].setText(self._glyph("minimise"))
-        self.buttons["minimise"].setToolTip(_("Minimise"))
+        names = {
+            "minimise": _("Minimise"),
+            "maximise": _("Restore Down") if maximised else _("Maximise"),
+            "close": _("Close"),
+        }
         self.buttons["maximise"].setText(self._glyph("restore" if maximised else "maximise"))
-        self.buttons["maximise"].setToolTip(_("Restore Down") if maximised else _("Maximise"))
         self.buttons["close"].setText(self._glyph("close"))
-        self.buttons["close"].setToolTip(_("Close"))
+        for name, text in names.items():
+            # The text is an icon-font glyph: a screen reader reads the name instead.
+            self.buttons[name].setToolTip(text)
+            self.buttons[name].setAccessibleName(text)
 
     def is_caption(self, point: QPoint) -> bool:
         """Whether a point of the row (in its own pixels) drags the window: not a menu or button."""

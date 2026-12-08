@@ -6,7 +6,8 @@ resize cursor and a highlighted hover. Dragging it resizes the panel; a double-c
 shows it. Halfway down, a tab pops out of the sash into the editor: a rounded rectangle in the
 accent colour, square where it grows out of the sash, with a chevron pointing where the panel
 will go (the grip dots are the sash's own, halfway down). A click (or Space when it has the
-keyboard focus) folds the panel away or brings it back; dragging the tab resizes like the sash. With the panel hidden the
+keyboard focus) folds the panel away or brings it back; dragging the tab resizes like the sash.
+With the panel hidden the
 sash and the tab stay at the editor's edge, to bring it back. Everything follows the layout
 direction, so in Arabic the note list folds to the right.
 """
@@ -296,3 +297,47 @@ class CollapseButton(QToolButton):
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt API
         self._pressed_at, self._dragging = None, False
         super().mouseReleaseEvent(event)
+
+
+class FoldingPage(QWidget):
+    """The Notes page. When the window is too narrow for the note list, the note and the
+    links panel side by side (half a screen, say), the panels fold away, the links panel
+    first, and come back once there is room. Folded this way they are not remembered as
+    hidden, and a panel the reader folded or opened stays as they left it."""
+
+    ROOM = 12  # a splitter handle and the sash on it, per panel
+    SPARE = 32  # how much wider than just enough the window must be before a panel returns
+
+    def __init__(
+        self, editor: QWidget, panels: list[tuple[str, QWidget]], fold: Callable[[str, bool], None]
+    ):
+        super().__init__()
+        self.editor = editor
+        self.panels = panels  # in the order they fold away
+        self.fold = fold
+        self.auto: set[str] = set()  # folded here, for want of room
+
+    def _need(self, shown: list[QWidget]) -> int:
+        editor = self.editor.minimumSizeHint().expandedTo(self.editor.minimumSize()).width()
+        return editor + sum(p.minimumWidth() + self.ROOM for p in shown)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return QSize(self._need([]), super().minimumSizeHint().height())
+
+    def forget(self, key: str) -> None:
+        """The reader folded or opened *key* themselves."""
+        self.auto.discard(key)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        width = event.size().width()
+        for key, panel in self.panels:
+            shown = [p for _k, p in self.panels if not p.isHidden()]
+            if not panel.isHidden() and width < self._need(shown):
+                self.auto.add(key)
+                self.fold(key, False)
+        for key, panel in reversed(self.panels):
+            shown = [p for _k, p in self.panels if not p.isHidden()]
+            if key in self.auto and width >= self._need([*shown, panel]) + self.SPARE:
+                self.auto.discard(key)
+                self.fold(key, True)

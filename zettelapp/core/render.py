@@ -16,6 +16,7 @@ from urllib.parse import quote, unquote
 from xml.etree import ElementTree as ET
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 from zettelapp.core.models import LinkType, link_type_tokens, mindmap_nodes
 from zettelapp.core.security import (
@@ -26,6 +27,7 @@ from zettelapp.core.security import (
     is_zotero_url,
     local_file_path,
 )
+from zettelapp.core.sourcemap import anchor_name
 from zettelapp.core.textutil import CLOZE_RE, MATH_RE, WIKILINK_RE, find_tasks, slugify_type
 
 NOTE_SCHEME = "zettel:"
@@ -39,9 +41,13 @@ CHECKED_BOX, UNCHECKED_BOX = "\u2611", "\u2610"
 _CODE_SPLIT = re.compile(r"(```[\s\S]*?(?:```|$)|`[^`\n]*`)")
 _MD_ESCAPE = re.compile(r"([\\`*_\[\]<>()#!|])")
 _QA_PREFIX = re.compile(r"^(\s*)(Q|A|Question|Answer)\s*:", re.I | re.M)
-_DISPLAY_ALONE = re.compile(r'<p>\s*<span class="math-display">(<img [^>]*>)</span>\s*</p>')
+# The source-line anchors (render(..., source_lines=True)) may sit around a picture alone.
+_ANCHORS = r'((?:\s*<a name="zl-\d+"></a>)*)'
+_DISPLAY_ALONE = re.compile(
+    rf'<p>{_ANCHORS}\s*<span class="math-display">(<img [^>]*>)</span>{_ANCHORS}\s*</p>'
+)
 _DISPLAY_SPAN = re.compile(r'<span class="math-display">(<img [^>]*>)</span>')
-_PICTURE_ALONE = re.compile(r"<p>\s*(<img [^>]*>)\s*</p>")
+_PICTURE_ALONE = re.compile(rf"<p>{_ANCHORS}\s*(<img [^>]*>){_ANCHORS}\s*</p>")
 
 
 def _escape_md(text: str) -> str:
@@ -57,7 +63,8 @@ class NoteRenderer:
     files are only made clickable with *allow_file_links* (the app's own preview);
     exports and Anki cards show them as plain text. Checklist boxes only become clickable
     (*task_links*) in the app's preview, and LaTeX formulas become pictures only where
-    *math_href* turns a formula into an image address; elsewhere the formula stays as text.
+    *math_href* turns a formula into an image address, or *math_markup* writes it as markup
+    (MathML) for a page that lays it out itself; elsewhere the formula stays as text.
     """
 
     def __init__(
@@ -72,6 +79,7 @@ class NoteRenderer:
         allow_file_links: bool = False,
         task_links: bool = False,
         math_href: Callable[[str, bool], str | None] | None = None,
+        math_markup: Callable[[str, bool], str | None] | None = None,
     ):
         self.resolve = resolve
         self.keep_cloze = keep_cloze
@@ -84,6 +92,7 @@ class NoteRenderer:
         self.allow_file_links = allow_file_links
         self.task_links = task_links
         self.math_href = math_href
+        self.math_markup = math_markup
         self.md = MarkdownIt("commonmark", {"html": False, "breaks": True, "typographer": False})
         self.md.enable(["table", "strikethrough"])
         # Read the text the way the editor shows it: a line of --- is always a rule (not an
@@ -97,6 +106,8 @@ class NoteRenderer:
         # markdown-it binds rule functions to its renderer, so pass plain functions.
         self.md.add_render_rule("link_open", lambda r, *args: self._render_link_open(r, *args))
         self.md.add_render_rule("image", lambda r, *args: self._render_image(r, *args))
+        self._fence = self.md.renderer.rules["fence"]
+        self.md.add_render_rule("fence", lambda r, *args: self._render_fence(r, *args))
 
     # --- pre-processing -----------------------------------------------------
 
@@ -133,10 +144,14 @@ class NoteRenderer:
         latex = (m.group("display") if display else m.group("inline")).strip()
         if not latex:
             return m.group(0)
-        if self.math_href is None:  # shown as the source, which MathJax or LaTeX readers know
+        if self.math_href is None and self.math_markup is None:
+            # shown as the source, which MathJax or LaTeX readers know
             return "`" + m.group(0).replace("`", "'") + "`"
         scheme = MATH_DISPLAY_SCHEME if display else MATH_SCHEME
-        return f"![math]({scheme}{quote(latex, safe='')})"
+        # The alt text is never shown: it keeps the formula's line breaks, so every later
+        # line keeps its number (the preview maps lines between the text and itself).
+        alt = "math" + "\nmath" * m.group(0).count("\n")
+        return f"![{alt}]({scheme}{quote(latex, safe='')})"
 
     def _prepare(self, text: str) -> str:
         parts = _CODE_SPLIT.split(self._tasks(text or ""))
@@ -203,9 +218,26 @@ class NoteRenderer:
             return f'<span class="missing-image">[{html.escape(alt or "image")}]</span>'
         return f'<img src="{html.escape(url, quote=True)}" alt="{html.escape(alt, quote=True)}">'
 
+    def _render_fence(self, renderer, tokens, idx, options, env):
+        out = self._fence(tokens, idx, options, env)
+        first = (tokens[idx].meta or {}).get("source_line")
+        if first is None:
+            return out
+        start = out.index(">", out.index("<code")) + 1
+        end = out.rindex("</code>")
+        lines = out[start:end].split("\n")
+        marked = [
+            f'<a name="{anchor_name(first + i)}"></a>{line}' if line else line
+            for i, line in enumerate(lines)
+        ]
+        return out[:start] + "\n".join(marked) + out[end:]
+
     def _render_math(self, src: str) -> str:
         display = src.startswith(MATH_DISPLAY_SCHEME)
         latex = unquote(src[len(MATH_DISPLAY_SCHEME if display else MATH_SCHEME) :])
+        markup = self.math_markup(latex, display) if self.math_markup else None
+        if markup is not None:
+            return markup
         url = self.math_href(latex, display) if self.math_href else None
         if url is None:
             return f"<code>{html.escape(latex)}</code>"
@@ -220,13 +252,44 @@ class NoteRenderer:
         it) or lines join into one paragraph until a blank line (standard Markdown)."""
         self.md.options["breaks"] = on
 
-    def render(self, text: str) -> str:
-        out = self.md.render(self._prepare(text))
+    def render(self, text: str, source_lines: bool = False) -> str:
+        """The note as HTML. With *source_lines*, an invisible anchor (``<a name="zl-N">``)
+        marks where each source line N starts to show (core.sourcemap), for the preview."""
+        tokens = self.md.parse(self._prepare(text))
+        if source_lines:
+            _mark_source_lines(tokens)
+        out = self.md.renderer.render(tokens, self.md.options, {})
         # A formula alone in its paragraph is centred; one inside a sentence stays inline.
-        out = _DISPLAY_ALONE.sub(r'<p align="center" class="picture">\1</p>', out)
+        out = _DISPLAY_ALONE.sub(r'<p align="center" class="picture">\1\2\3</p>', out)
         # A picture alone in its paragraph is not a line of text: no line spacing under it.
-        out = _PICTURE_ALONE.sub(r'<p class="picture">\1</p>', out)
+        out = _PICTURE_ALONE.sub(r'<p class="picture">\1\2\3</p>', out)
         return _DISPLAY_SPAN.sub(r"\1", out)
+
+
+def _line_anchor(line: int) -> Token:
+    token = Token("html_inline", "", 0)
+    token.content = f'<a name="{anchor_name(line)}"></a>'
+    return token
+
+
+def _mark_source_lines(tokens: list[Token]) -> None:
+    """Put a source-line anchor before each line of text (and each line of fenced code)."""
+    for token in tokens:
+        if token.type == "fence" and token.map:
+            token.meta = {**(token.meta or {}), "source_line": token.map[0] + 1}
+        if token.type != "inline" or not token.map:
+            continue
+        line = token.map[0]
+        children = [_line_anchor(line)]
+        for child in token.children or []:
+            children.append(child)
+            if child.type in ("softbreak", "hardbreak"):
+                line += 1
+                children.append(_line_anchor(line))
+            elif child.type == "image" and "\n" in child.content:  # a formula over lines
+                line += child.content.count("\n")
+                children.append(_line_anchor(line))
+        token.children = children
 
 
 def new_note_title(href: str) -> str | None:

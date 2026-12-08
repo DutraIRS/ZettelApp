@@ -30,6 +30,7 @@ dependencies = [
     "anthropic>=2.0",
     "onnxruntime>=1.24",
     "tokenizers>=0.21",
+    "zeroconf>=0.146",
 ]
 
 [project.optional-dependencies]
@@ -39,7 +40,7 @@ dev = [
     "pyinstaller>=6.10",
     "pip-audit>=2.10",
     "ruff>=0.17",
-    "rational==0.4.0a2",
+    "rational==0.5.1a1",
 ]
 
 [project.urls]
@@ -79,10 +80,14 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "UP"]
+select = ["B", "C901", "E4", "E501", "E7", "E9", "F", "I", "UP"]
 ignore = [
     "E741",  # `l` is established locally as a short name for a Link.
 ]
+
+[tool.ruff.lint.mccabe]
+# Every function stays at 10 or under: split one that grows rather than raise this.
+max-complexity = 10
 
 [tool.coverage.run]
 branch = true

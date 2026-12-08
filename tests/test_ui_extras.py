@@ -378,7 +378,7 @@ def test_file_dialogs_open_the_last_folder_or_documents_never_the_working_folder
 def test_every_menu_item_has_its_own_access_key(window):
     from PySide6.QtGui import QAction
 
-    from zettelapp.ui.main_window import _access_key, unique_access_keys
+    from zettelapp.ui.window.menus import _access_key, unique_access_keys
 
     actions = [QAction(t) for t in ("&Save", "&Search", "Cu&t", "&Trash", "Save &&&Quit")]
     unique_access_keys(actions)
@@ -422,17 +422,21 @@ def test_the_main_window_passes_theme_changes_on(window):
 
 
 def test_the_store_package_uses_its_mcp_alias_and_skips_the_update_check(window, monkeypatch):
-    from zettelapp import settings, winintegration
-    from zettelapp.ui import main_window, settings_dialog
+    from zettelapp import platforms, settings
+    from zettelapp.platforms.windows import Windows
+    from zettelapp.ui import settings_dialog
+    from zettelapp.ui.window import updates
 
-    assert winintegration.is_packaged() is False  # tests never run from a package
-    monkeypatch.setattr(winintegration, "is_packaged", lambda: True)
+    assert platforms.current().packaged() is False  # tests never run from a package
+    assert platforms.current().mcp_alias() is None
+    monkeypatch.setattr(platforms, "_current", Windows())
+    monkeypatch.setattr(platforms.current(), "packaged", lambda: True)
     command, args, env = settings_dialog.mcp_command(None, False)
     assert command.endswith(r"WindowsApps\zettelapp-mcp.exe") or command.endswith(
         "WindowsApps/zettelapp-mcp.exe"
     )
     asked = []
-    monkeypatch.setattr(main_window, "run_task", lambda *a, **k: asked.append(a))
+    monkeypatch.setattr(updates, "run_task", lambda *a, **k: asked.append(a))
     settings.put(settings.UPDATE_CHECK, True)
     window.check_for_updates()
     assert asked == []  # the Store updates it
@@ -486,3 +490,92 @@ def test_the_first_window_fits_the_screen():
     laptop = first_window_size(QSize(1366, 740), minimum)
     assert laptop.width() <= 1366 - 40 and laptop.height() <= 740 - 60
     assert first_window_size(QSize(800, 560), minimum) == minimum  # never below the minimum
+
+
+# --- the tag field ------------------------------------------------------------------------
+
+
+def test_a_half_typed_tag_is_not_carried_to_the_next_note(window):
+    from PySide6.QtTest import QTest
+
+    note = window.vault.create_note("First", "")
+    window.open_note(note.id)
+    window.editor.tags.input.setFocus()
+    QTest.keyClicks(window.editor.tags.input, " draft")
+    other = window.vault.create_note("Second", "")
+    window.open_note(other.id)
+    assert window.editor.tags.input.text() == ""
+    assert window.editor.tags.tags() == []
+
+
+def test_tag_suggestions_ignore_accents(window):
+    from PySide6.QtTest import QTest
+
+    window.vault.create_note("One", "", tags=["Ação"])
+    tags = window.editor.tags
+    tags.set_known_tags(["Ação", "livro", "Informação"])
+    tags.input.setFocus()
+    QTest.keyClicks(tags.input, "acao")
+    popup = tags.completer.popup().model()
+    shown = [popup.index(i, 0).data() for i in range(popup.rowCount())]
+    assert shown == ["Ação", "Informação"]  # folded matching, the real accents displayed
+    tags.input.clear()
+    QTest.keyClicks(tags.input, "l")
+    popup = tags.completer.popup().model()
+    shown = [popup.index(i, 0).data() for i in range(popup.rowCount())]
+    assert shown == ["livro"]
+
+
+def test_a_source_checkout_starts_the_mcp_server_from_its_own_folder(monkeypatch):
+    from pathlib import Path
+
+    import zettelapp
+    from zettelapp.ui import settings_dialog
+
+    for name in ("FLATPAK_ID", "SNAP"):
+        monkeypatch.delenv(name, raising=False)
+    command, args, env = settings_dialog.mcp_command(None, False)
+    assert args[:2] == ["-m", "zettelapp.mcp_main"]
+    assert Path(env["PYTHONPATH"]) == Path(zettelapp.__file__).resolve().parents[1]
+
+
+def test_flatpak_and_snap_builds_start_the_mcp_server_through_their_sandbox(monkeypatch):
+    from pathlib import Path
+
+    from zettelapp import platforms
+    from zettelapp.platforms.linux import Linux
+    from zettelapp.ui import settings_dialog
+
+    for name in ("FLATPAK_ID", "SNAP", "SNAP_NAME", "SNAP_INSTANCE_NAME", "SNAP_REAL_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(platforms, "_current", Linux())
+    vault = Path("/home/u/Documents/ZettelApp")
+
+    monkeypatch.setenv("FLATPAK_ID", "io.github.dutrairs.zettelapp")
+    monkeypatch.setenv("HOME", "/home/u")
+    monkeypatch.setenv("USERPROFILE", "/home/u")  # what Path.home() reads on Windows
+    monkeypatch.setenv("XDG_CONFIG_HOME", "/home/u/.var/app/io.github.dutrairs.zettelapp/config")
+    monkeypatch.delenv("HOST_XDG_CONFIG_HOME", raising=False)
+    assert settings_dialog.mcp_command(vault, True) == (
+        "flatpak",
+        ["run", "--command=zettelapp-mcp", "io.github.dutrairs.zettelapp"]
+        + ["--vault", str(vault), "--allow-writes"],
+        {},
+    )
+    assert settings_dialog.claude_desktop_config_path() == Path(
+        "/home/u/.config/Claude/claude_desktop_config.json"
+    )
+
+    monkeypatch.delenv("FLATPAK_ID")
+    monkeypatch.setenv("SNAP", "/snap/zettelapp/12")
+    monkeypatch.setenv("SNAP_NAME", "zettelapp")
+    monkeypatch.setenv("HOME", "/home/u/snap/zettelapp/12")
+    monkeypatch.setenv("SNAP_REAL_HOME", "/home/u")
+    assert settings_dialog.mcp_command(None, False) == (
+        "snap",
+        ["run", "zettelapp.zettelapp-mcp"],
+        {},
+    )
+    assert settings_dialog.claude_desktop_config_path() == Path(
+        "/home/u/.config/Claude/claude_desktop_config.json"
+    )

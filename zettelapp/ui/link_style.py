@@ -25,8 +25,10 @@ LINE_STYLE_NAMES = {
 }
 ARROW_TIP_NAMES = {
     "triangle": N_("Filled triangle"),
+    "triangle_hollow": N_("Hollow triangle"),
+    "diamond": N_("Filled diamond"),
+    "diamond_hollow": N_("Hollow diamond"),
     "open": N_("Open arrow"),
-    "diamond": N_("Diamond"),
     "circle": N_("Circle"),
     "bar": N_("Bar"),
 }
@@ -72,7 +74,7 @@ def tip_shape(point: QPointF, ux: float, uy: float, arrow: str, size: float = AR
         radius = size * 0.45
         path.addEllipse(at(radius, 0), radius, radius)
         return Tip(path, True, radius * 2)
-    if arrow == "diamond":
+    if arrow.startswith("diamond"):  # filled (composition) or hollow (aggregation)
         corners = [
             point,
             at(size * 0.8, size * 0.5),
@@ -80,14 +82,19 @@ def tip_shape(point: QPointF, ux: float, uy: float, arrow: str, size: float = AR
             at(size * 0.8, -size * 0.5),
         ]
         length = size * 1.6
-    else:  # filled triangle
-        corners = [point, at(size, size * 0.55), at(size, -size * 0.55)]
-        length = size
+        path.moveTo(corners[0])
+        for corner in corners[1:]:
+            path.lineTo(corner)
+        path.closeSubpath()
+        return Tip(path, arrow == "diamond", length)
+    # triangle, filled or hollow (generalisation is the hollow one in UML)
+    corners = [point, at(size, size * 0.55), at(size, -size * 0.55)]
+    length = size
     path.moveTo(corners[0])
     for corner in corners[1:]:
         path.lineTo(corner)
     path.closeSubpath()
-    return Tip(path, True, length)
+    return Tip(path, arrow == "triangle", length)
 
 
 def tip_pen(color: QColor, width: float, filled: bool) -> QPen:

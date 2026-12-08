@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from PySide6.QtCore import QLocale, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QGuiApplication, QPixmap, QTextCursor
+from PySide6.QtGui import QAccessible, QDesktopServices, QGuiApplication, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QMessageBox,
-    QSplitter,
     QStackedWidget,
     QTabWidget,
     QToolButton,
@@ -27,7 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp import i18n, settings
-from zettelapp.core.models import Flashcard, Note, new_mindmap_node
+from zettelapp.core.models import Flashcard, Note
 from zettelapp.core.security import (
     UnsafeInputError,
     is_openable_url,
@@ -35,6 +34,7 @@ from zettelapp.core.security import (
     normalize_source_url,
     normalize_web_url,
 )
+from zettelapp.core.sourcemap import matching_offset, word_span
 from zettelapp.core.textutil import extract_hashtags, strip_markdown, task_edit
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
@@ -45,10 +45,14 @@ from zettelapp.ui.mindmap import MindMapView
 from zettelapp.ui.preview import NotePreview
 from zettelapp.ui.widgets import (
     FlowLayout,
+    IconLineEdit,
+    Splitter,
     TagEditor,
     accent_button,
+    decorative,
     dialog_start,
     label,
+    read_as,
     remember_folder,
     run_dialog,
     tool_button,
@@ -104,10 +108,37 @@ class NoteEditor(QWidget):
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
+        self._build_empty()
+
+        self.content = QWidget()
+        layout = QVBoxLayout(self.content)
+        layout.setContentsMargins(28, 14, 28, 10)
+        layout.setSpacing(6)
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self.empty)
+        self.stack.addWidget(self.content)
+        outer.addWidget(self.stack)
+
+        self._build_toolbar(layout)
+        self._build_header(layout)
+        self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
+        self._build_note_tab()
+        self._build_mindmap_tab()
+        self._build_cards_tab()
+        layout.addWidget(self.tabs, 1)
+
+        self._split_to_write = ""  # the new note Split view was chosen for, to write it
+        self._build_text_fold()
+        self._build_more_menu()
+        self.set_view_mode(settings.get(settings.EDITOR_VIEW_MODE), remember=False)
+
+    def _build_empty(self) -> None:
+        """What shows when no note is open."""
         self.empty = QWidget()
         empty_layout = QVBoxLayout(self.empty)
         empty_layout.addStretch(1)
-        icon = QLabel()
+        icon = decorative(QLabel())
         icon.setPixmap(icons.icon("notes", theme.current().text_muted, 48).pixmap(48, 48))
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty_layout.addWidget(icon)
@@ -128,16 +159,7 @@ class NoteEditor(QWidget):
         empty_layout.addLayout(button_row)
         empty_layout.addStretch(2)
 
-        self.content = QWidget()
-        layout = QVBoxLayout(self.content)
-        layout.setContentsMargins(28, 14, 28, 10)
-        layout.setSpacing(6)
-        self.stack = QStackedWidget()
-        self.stack.addWidget(self.empty)
-        self.stack.addWidget(self.content)
-        outer.addWidget(self.stack)
-
-        # Toolbar --------------------------------------------------------
+    def _build_toolbar(self, layout: QVBoxLayout) -> None:
         # The tools wrap onto another line in a narrow window instead of setting the whole
         # window's minimum width; the view modes stay at the end of the first line.
         tools = QWidget()
@@ -185,12 +207,14 @@ class NoteEditor(QWidget):
             (("edit", _("Edit")), ("view", _("Split view")), ("document", _("Reading view")))
         ):
             b = tool_button(name, _("{tip} (Ctrl+E cycles)").format(tip=tip), checkable=True)
+            read_as(b, QAccessible.Role.RadioButton)  # one of three views, not a check box
             self.mode_group.addButton(b, i)
             bar.addWidget(b, 0, top)
         self.mode_group.idClicked.connect(self.set_view_mode)
         more = QToolButton()
         more.setIcon(icons.icon("more"))
         more.setToolTip(_("More"))
+        more.setAccessibleName(_("More"))
         more.setProperty("noindicator", True)
         more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.more_menu = QMenu(more)
@@ -198,7 +222,8 @@ class NoteEditor(QWidget):
         bar.addWidget(more, 0, top)
         layout.addLayout(bar)
 
-        # Title, metadata and picture ------------------------------------
+    def _build_header(self, layout: QVBoxLayout) -> None:
+        """Title, metadata and picture, then the tags and the source link."""
         head = QHBoxLayout()
         titles = QVBoxLayout()
         titles.setSpacing(2)
@@ -217,6 +242,7 @@ class NoteEditor(QWidget):
         self.picture.setFixedSize(QSize(120, 80))
         self.picture.setScaledContents(False)
         self.picture.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.picture.setAccessibleName(_("Note picture"))
         self.picture.setToolTip(_("Note picture (shown in the graph). Right-click to remove."))
         self.picture.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.picture.customContextMenuRequested.connect(self._picture_menu)
@@ -228,13 +254,9 @@ class NoteEditor(QWidget):
         layout.addWidget(self.tags)
 
         url_row = QHBoxLayout()
-        self.url = QLineEdit()
+        self.url = IconLineEdit("globe")
         self.url.setPlaceholderText(_("Source link (optional): https://… or a zotero:// item link"))
         self.url.setAccessibleName(_("Source link"))
-        self.url.addAction(
-            icons.icon("globe", theme.current().text_muted, 16),
-            QLineEdit.ActionPosition.LeadingPosition,
-        )
         self.url.editingFinished.connect(self._url_finished)
         self.url.textEdited.connect(self._edited)
         url_row.addWidget(self.url, 1)
@@ -242,9 +264,8 @@ class NoteEditor(QWidget):
         url_row.addWidget(self.open_url)
         layout.addLayout(url_row)
 
-        # Tabs -------------------------------------------------------------
-        self.tabs = QTabWidget()
-        self.tabs.setDocumentMode(True)
+    def _build_note_tab(self) -> None:
+        """The note text, its find bar and the preview, side by side."""
         self.body = MarkdownEditor(self._store_image)
         self.body.resolve_note = self._resolve
         self.body.linkActivated.connect(self._follow_link)
@@ -257,12 +278,16 @@ class NoteEditor(QWidget):
         self.preview = NotePreview(
             lambda name: self.window.vault.asset_path(name) if self.window.vault else None
         )
+        self.preview.setAccessibleName(_("Preview"))
         self.preview.noteRequested.connect(self.openNote)
         self.preview.newNoteRequested.connect(self.newNoteRequested)
         self.preview.fileRequested.connect(lambda path: self.window.reveal_file(path))
         self.preview.hovered.connect(self.statusMessage)
         self.preview.taskToggled.connect(self._toggle_task)
         self.preview.image_actions = self._image_actions
+        self.body.caretPlaced.connect(self._center_preview_on_caret)
+        self.preview.sourceClicked.connect(self._center_text_on_source)
+        self._syncing = False  # a panel the user just moved must not be moved again by the echo
         size = settings.get(settings.EDITOR_FONT_SIZE)  # Options ▸ General ▸ Editor text size
         self.body.set_font_size(size)
         self.preview.set_font_size(size)
@@ -275,12 +300,13 @@ class NoteEditor(QWidget):
         self.find_bar = FindBar(self.body)
         text_layout.addWidget(self.find_bar)
         text_layout.addWidget(self.body, 1)
-        self.split = QSplitter(Qt.Orientation.Horizontal)
+        self.split = Splitter(Qt.Orientation.Horizontal)
         self.split.addWidget(text_pane)
         self.split.addWidget(self.preview)
         self.split.setChildrenCollapsible(False)
         self.tabs.addTab(self.split, icons.icon("notes"), _("Note"))
 
+    def _build_mindmap_tab(self) -> None:
         mind = QWidget()
         mind_layout = QVBoxLayout(mind)
         mind_layout.setContentsMargins(0, 6, 0, 0)
@@ -303,6 +329,13 @@ class NoteEditor(QWidget):
             )
         )
         mind_bar.addWidget(
+            tool_button(
+                "note",
+                _("To notes: create a note for every idea without one, linked to its parent"),
+                self.mindmap_to_notes,
+            )
+        )
+        mind_bar.addWidget(
             tool_button("delete", _("Delete selected idea (Del)"), self.mindmap.delete_selected)
         )
         mind_bar.addStretch(1)
@@ -310,6 +343,7 @@ class NoteEditor(QWidget):
         export = QToolButton()
         export.setIcon(icons.icon("export"))
         export.setToolTip(_("Export mind map"))
+        export.setAccessibleName(_("Export mind map"))
         export.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         export_menu = QMenu(export)
         export_menu.addAction(_("PNG image…"), lambda: self._export_mindmap("png"))
@@ -319,18 +353,15 @@ class NoteEditor(QWidget):
         mind_bar.addWidget(export)
         mind_layout.addLayout(mind_bar)
         mind_layout.addWidget(self.mindmap, 1)
-        mind_layout.addWidget(
-            label(
-                _(
-                    "Tab adds a child, Enter a sibling, F2 renames, Del removes. "
-                    "Right-click an idea to link it to a note."
-                ),
-                "caption",
-                wrap=True,
-            )
+        keys = _(
+            "Tab adds a child, Enter a sibling, F2 renames, Del removes. "
+            "Right-click an idea to link it to a note."
         )
+        way_out = _("Ctrl+Tab leaves the map; the menu key opens the selected idea's menu.")
+        mind_layout.addWidget(label(f"{keys} {way_out}", "caption", wrap=True))
         self.tabs.addTab(mind, icons.icon("mindmap"), _("Mind map"))
 
+    def _build_cards_tab(self) -> None:
         cards = QWidget()
         cards_layout = QVBoxLayout(cards)
         cards_layout.setContentsMargins(0, 8, 0, 0)
@@ -358,12 +389,6 @@ class NoteEditor(QWidget):
             )
         )
         self.tabs.addTab(cards, icons.icon("cards"), _("Flashcards"))
-        layout.addWidget(self.tabs, 1)
-
-        self._split_to_write = ""  # the new note Split view was chosen for, to write it
-        self._build_text_fold()
-        self._build_more_menu()
-        self.set_view_mode(settings.get(settings.EDITOR_VIEW_MODE), remember=False)
 
     # --- loading and saving -------------------------------------------------
 
@@ -475,6 +500,50 @@ class NoteEditor(QWidget):
     def _refresh_preview(self) -> None:
         if self.note is not None and self.preview.isVisible():
             self.preview.show_markdown(self.body.toPlainText())
+
+    # --- the text and the preview keep each other in view --------------------------------
+
+    def _center_preview_on_caret(self) -> None:
+        """Clicking or selecting text in the text panel centers it in the reading panel."""
+        if self.mode_group.checkedId() != SPLIT or self._syncing:
+            return
+        cursor = self.body.textCursor()
+        self._syncing = True
+        try:
+            block = cursor.block()  # the editor's blocks are the source lines
+            self.preview.center_source(block.blockNumber(), block.text(), cursor.positionInBlock())
+        finally:
+            self._syncing = False
+
+    def _center_text_on_source(self, line: int, shown: str, offset: int) -> None:
+        """Clicking text in the reading panel centers the same word in the text panel."""
+        if self.mode_group.checkedId() != SPLIT or self._syncing:
+            return
+        block = self.body.document().findBlockByNumber(line)
+        if not block.isValid():
+            return
+        column = matching_offset(shown, offset, block.text())
+        caret = self.body.textCursor()
+        # The word the caret is already in, in view, is in focus: clicking it again changes
+        # nothing, or the text would jump about under a steady hand.
+        if (
+            not caret.hasSelection()
+            and caret.blockNumber() == line
+            and word_span(block.text(), caret.positionInBlock())
+            == word_span(block.text(), column)
+            != (column, column)
+            and self.body.viewport().rect().contains(self.body.cursorRect(caret).center())
+        ):
+            return
+        self._syncing = True
+        try:
+            cursor = self.body.textCursor()
+            cursor.setPosition(block.position() + column)
+            self.body.setTextCursor(cursor)
+            # QPlainTextEdit scrolls by lines, not pixels: let it do the centring.
+            self.body.centerCursor()
+        finally:
+            self._syncing = False
 
     def _refresh_inline_tags(self) -> None:
         if self.note is not None:
@@ -691,44 +760,10 @@ class NoteEditor(QWidget):
             return
         from zettelapp.core.models import MAX_MINDMAP_NODES
 
-        vault = self.window.vault
-        links = vault.links_from(self.note.id) + vault.links_to(self.note.id)
-        if not links:
+        root, left_out = self.window.vault.mindmap_from_links(self.note.id, self.title.text())
+        if root is None:
             self.statusMessage.emit(_("This note has no links yet. Link it to other notes first."))
             return
-        types = vault.link_type_map()
-        titles = vault.titles()
-        root = new_mindmap_node(self.title.text() or "Untitled", self.note.id)
-        groups: dict[str, dict] = {}
-        seen = {self.note.id}
-        # Storage refuses maps with more than MAX_MINDMAP_NODES nodes, so the root, the link
-        # types and every linked note get room first, then the notes those link to.
-        room = MAX_MINDMAP_NODES - 1
-        left_out = 0
-        linked: list[tuple[dict, list[str]]] = []
-        for link in links:
-            outgoing = link.src == self.note.id
-            other = link.dst if outgoing else link.src
-            lt = types.get(link.type)
-            verb = lt.label_for(outgoing) if lt else link.type
-            second_level = sorted(vault.neighbors(other) - seen - {other})[:6]
-            seen.add(other)
-            cost = 1 if verb in groups else 2  # a new link type needs its branch too
-            if cost > room:
-                left_out += 1 + len(second_level)
-                continue
-            room -= cost
-            branch = groups.setdefault(verb, new_mindmap_node(verb))
-            child = new_mindmap_node(titles.get(other) or "Untitled", other)
-            branch["children"].append(child)
-            linked.append((child, second_level))
-        for child, second_level in linked:
-            fit = second_level[:room]
-            for second in fit:
-                child["children"].append(new_mindmap_node(titles.get(second) or "Untitled", second))
-            room -= len(fit)
-            left_out += len(second_level) - len(fit)
-        root["children"] = list(groups.values())
         if (
             self.note.mindmap
             and QMessageBox.question(
@@ -756,6 +791,28 @@ class NoteEditor(QWidget):
             return
         self.note.mindmap = data
         self._edited()
+
+    def mindmap_to_notes(self) -> None:
+        """One step from mind map to Zettelkasten: ideas become notes linked parent→child."""
+        if self.note is None or not self.note.mindmap:
+            self.statusMessage.emit(_("This note has no mind map. Add ideas first."))
+            return
+        vault = self.window.vault
+        created, root = vault.notes_from_mindmap(self.note.mindmap)
+        if created:
+            self._mindmap_changed(root)  # the notes' ids are written onto the nodes
+            self.flush()
+            self.mindmap.set_mindmap(root)
+            self.statusMessage.emit(
+                n_(
+                    "{n} note created from the mind map.",
+                    "{n} notes created from the mind map.",
+                    len(created),
+                ).format(n=len(created))
+            )
+            self.openNote.emit(created[0].id)
+        else:
+            self.statusMessage.emit(_("Every idea in this mind map already has a note."))
 
     def _export_mindmap(self, kind: str) -> None:
         if self.note is None or not self.note.mindmap:

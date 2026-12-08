@@ -71,6 +71,23 @@ def hop_distances(
     return distance
 
 
+def _group_indices(nodes: Sequence[str], groups: Mapping[str, Hashable]) -> np.ndarray:
+    """Each node's group as a number (groups in sorted order), or -1 for a node in none."""
+    keys = {g: i for i, g in enumerate(sorted({str(g) for g in groups.values() if g is not None}))}
+    return np.array(
+        [keys.get(str(groups.get(node))) if groups.get(node) is not None else -1 for node in nodes]
+    )
+
+
+def _place(
+    pos: np.ndarray, index: dict[str, int], initial: Mapping[str, Sequence[float]], dims: int
+) -> None:
+    """Start the nodes *initial* gives a position (of the right size) there."""
+    for node, xy in initial.items():
+        if node in index and len(xy) == dims:
+            pos[index[node]] = xy
+
+
 def force_layout(
     nodes: Sequence[str],
     edges: Iterable[tuple[str, str]],
@@ -98,24 +115,14 @@ def force_layout(
     rng = np.random.default_rng(seed)
     pos = rng.uniform(-size / 2, size / 2, (n, dims)).astype(np.float32)
     if initial:
-        for node, xy in initial.items():
-            if node in index and len(xy) == dims:
-                pos[index[node]] = xy
+        _place(pos, index, initial, dims)
     pairs = np.array(
         [(index[a], index[b]) for a, b in edges if a in index and b in index and a != b],
         dtype=np.int64,
     ).reshape(-1, 2)
     group_of = None
     if groups and group_strength > 0:
-        keys = {
-            g: i for i, g in enumerate(sorted({str(g) for g in groups.values() if g is not None}))
-        }
-        group_of = np.array(
-            [
-                keys.get(str(groups.get(node))) if groups.get(node) is not None else -1
-                for node in nodes
-            ]
-        )
+        group_of = _group_indices(nodes, groups)
         grouped = group_of >= 0
     if iterations is None:
         iterations = 300 if n <= 300 else max(60, 90_000 // n)

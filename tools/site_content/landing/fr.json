@@ -1,6 +1,6 @@
 {
- "title": "ZettelApp – un Zettelkasten pour Windows",
- "description": "ZettelApp est une application Zettelkasten gratuite pour Windows : notes atomiques, liens typés, cartes mentales, cartes mémoire, graphe de connaissances 2D/3D et suggestions de liens qui apprennent de vos choix.",
+ "title": "ZettelApp – un Zettelkasten pour Windows, Linux et Android",
+ "description": "ZettelApp est une application Zettelkasten gratuite pour Windows, Linux et Android : notes atomiques, liens typés, cartes mentales, cartes mémoire, graphe de connaissances 2D/3D et suggestions de liens qui apprennent de vos choix.",
  "skip": "Aller au contenu",
  "nav_label": "Navigation principale",
  "features": "Fonctionnalités",
@@ -23,7 +23,7 @@
   ],
   [
    "https://github.com/DutraIRS/ZettelApp/issues",
-   "Problèmes",
+   "Tickets",
    ""
   ],
   [

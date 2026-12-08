@@ -5,20 +5,27 @@ from __future__ import annotations
 from collections import Counter
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PySide6.QtGui import QAccessible, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
+    QLabel,
     QListWidget,
     QListWidgetItem,
     QMenu,
     QSpinBox,
     QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
     QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
@@ -36,6 +43,7 @@ from zettelapp.core.diffusion import (
     weighted_frames,
 )
 from zettelapp.core.graph import force_layout, merge_reciprocal, subgraph
+from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_shown
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.graph2d import Graph2DView
@@ -48,6 +56,7 @@ from zettelapp.ui.widgets import (
     dialog_start,
     label,
     link_button,
+    read_as,
     remember_folder,
     tool_button,
 )
@@ -69,6 +78,29 @@ def _checked(on: bool) -> Qt.CheckState:
     return Qt.CheckState.Checked if on else Qt.CheckState.Unchecked
 
 
+class _CenteredCheckDelegate(QStyledItemDelegate):
+    """Draws the check box in the middle of its cell: Qt parks it at the left edge,
+    which reads badly under the centred Mostrar/Agrupar-style headers."""
+
+    def paint(self, painter, option, index) -> None:
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""  # these cells hold no text, only the check state
+        widget = opt.widget
+        style = QApplication.style() if widget is None else widget.style()
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_PanelItemViewItem, opt, painter, widget)
+        box = QStyleOptionButton()
+        box.state = QStyle.StateFlag.State_Enabled
+        # PySide6 hands the check state back as the enum or the bare int, depending on version.
+        if index.data(Qt.ItemDataRole.CheckStateRole) in (Qt.CheckState.Checked, 2):
+            box.state |= QStyle.StateFlag.State_On
+        if option.state & QStyle.StateFlag.State_MouseOver:
+            box.state |= QStyle.StateFlag.State_MouseOver
+        box.rect = style.subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, box, widget)
+        box.rect.moveCenter(option.rect.center())
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorCheckBox, box, painter, widget)
+
+
 def _popup_button(text: str, icon: str, widget: QWidget, fill) -> QToolButton:
     """A toolbar button opening *widget* (a list of checkboxes); unlike a menu of checkable
     actions it stays open while you tick several boxes. *fill* refreshes it on opening."""
@@ -81,9 +113,30 @@ def _popup_button(text: str, icon: str, widget: QWidget, fill) -> QToolButton:
     action = QWidgetAction(menu)
     action.setDefaultWidget(widget)
     menu.addAction(action)
-    menu.aboutToShow.connect(fill)
+
+    def _fill_and_size() -> None:
+        fill()
+        menu.adjustSize()  # the filled list changes the widget's size hint
+
+    menu.aboutToShow.connect(_fill_and_size)
     button.setMenu(menu)
     return button
+
+
+# The All and None options are ordinary rows at the top of the filter popups; their
+# boxes (one per column) apply to that column of every row below.
+ALL_KEY = "__all__"
+NONE_KEY = "__none__"
+
+
+def _add_master_row(tree: QTreeWidget, key: str, text: str, columns: tuple[int, ...]) -> None:
+    item = QTreeWidgetItem([text, *("" for _unused in columns)])
+    item.setData(0, Qt.ItemDataRole.UserRole, key)
+    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+    for column in columns:
+        item.setCheckState(column, Qt.CheckState.Unchecked)
+        item.setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
+    tree.addTopLevelItem(item)
 
 
 def _dot(color: QColor) -> QIcon:
@@ -99,10 +152,40 @@ def _dot(color: QColor) -> QIcon:
     return QIcon(px)
 
 
+def _graph_data(
+    vault, notes: dict, ids: list[str], links: list, type_map: dict, focus
+) -> GraphData:
+    """What the views draw: the notes' titles, links, degrees and pictures."""
+    degree: Counter[str] = Counter()
+    for l in links:
+        degree[l.src] += 1
+        degree[l.dst] += 1
+    images = {}
+    for i in ids:
+        if notes[i].image:
+            path = vault.asset_path(notes[i].image)
+            if path:
+                images[i] = path
+    return GraphData(
+        ids,
+        {i: notes[i].display_title for i in ids},
+        links,
+        dict(degree),
+        images=images,
+        types=type_map,
+        focus=focus,
+    )
+
+
+LEGEND_WIDTH = 250
+LEGEND_ROOM = 700  # the page width below which the legend folds away
+
+
 class GraphPage(QWidget):
     openNote = Signal(str)
     nodeMenuRequested = Signal(str, object)
     exportRequested = Signal(set)
+    quizRequested = Signal(set)
     status = Signal(str)
 
     def __init__(self, window):
@@ -111,6 +194,7 @@ class GraphPage(QWidget):
         self.setObjectName("Page")
         self.focus_id: str | None = None
         self._layouts: dict[tuple, dict] = {}
+        self._seed = 1  # Recompute layout starts the next one elsewhere
         self._clusters: dict[tuple, object] = {}
         self._request = 0
         self._computing = False
@@ -118,6 +202,7 @@ class GraphPage(QWidget):
         self.hidden_types = set(settings.get_list(settings.GRAPH_HIDDEN_TYPES))
         self.hidden_tags = set(settings.get_list(settings.GRAPH_HIDDEN_TAGS))
         self.ungrouped_tags = set(settings.get_list(settings.GRAPH_UNGROUPED_TAGS))
+        self.hidden_notes: set[str] = set()  # left out from a group's menu, until shown again
         # Ticking several boxes in a row redraws once.
         self._filter_timer = QTimer(self, singleShot=True, interval=250, timeout=self.refresh)
         layout = QVBoxLayout(self)
@@ -156,12 +241,14 @@ class GraphPage(QWidget):
             b.setText(text)
             b.setToolTip(tip)
             b.setCheckable(True)
+            read_as(b, QAccessible.Role.RadioButton)
             self.scope_group.addButton(b, i)
         self.scope_group.button(0).setChecked(True)
         self.depth_spin = QSpinBox()
         self.depth_spin.setRange(1, 5)
         self.depth_spin.setValue(2)
         self.depth_spin.setPrefix(_("Depth "))
+        self.depth_spin.setAccessibleName(_("Depth ").strip())
         self.depth_spin.setToolTip(_("Links away from the open note"))
         # Says which note the local graph is about; a click finds it in the graph.
         self.center_button = link_button("", self._find_center)
@@ -173,6 +260,7 @@ class GraphPage(QWidget):
             b.setText(text)
             b.setCheckable(True)
             b.setToolTip(tip)
+            read_as(b, QAccessible.Role.RadioButton)
             self.dim_group.addButton(b, i)
         self.dim_group.button(0).setChecked(True)
         group(*self.dim_group.buttons())
@@ -186,8 +274,23 @@ class GraphPage(QWidget):
         self.k.setRange(0, 20)
         self.k.setSpecialValueText(_("Auto k"))
         self.k.setPrefix("k = ")
-        self.k.setToolTip(_("Number of clusters. Auto picks k with the best silhouette score."))
-        group(label(_("Colour by"), "secondary"), self.color_by, self.k)
+        self.k.setAccessibleName(_("Clusters"))
+        self.k.setToolTip(
+            _(
+                "Number of clusters. Auto picks k with the best silhouette score. "
+                "It only applies when colouring by clusters."
+            )
+        )
+        self.overlap_box = QCheckBox(_("Overlapping groups"))
+        self.overlap_box.setToolTip(
+            _(
+                "Let a note belong to every group it matches: both clusters when it sits "
+                "between two, and all of its tags' groups. Colour and place still follow "
+                "its main one."
+            )
+        )
+        self.overlap_box.toggled.connect(lambda _unused: self.refresh())
+        group(label(_("Colour by"), "secondary"), self.color_by, self.k, self.overlap_box)
         self.group_box = QCheckBox(_("Group"))
         self.group_box.setChecked(True)
         self.group_box.setToolTip(
@@ -195,11 +298,23 @@ class GraphPage(QWidget):
         )
         self.labels_box = QCheckBox(_("Labels"))
         self.labels_box.setChecked(True)
-        self.types_list = QListWidget()
+
+        centered = Qt.AlignmentFlag.AlignCenter
+        self.types_list = QTreeWidget()
         self.types_list.setAccessibleName(_("Link types shown in the graph"))
+        self.types_list.setRootIsDecorated(False)
+        self.types_list.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.types_list.setIconSize(LIST_ICON)
+        self.types_list.setHeaderLabels([_("Link types"), _("Show")])
+        types_header = self.types_list.header()
+        types_header.setStretchLastSection(False)
+        types_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        types_header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.types_list.headerItem().setTextAlignment(1, centered)
+        self.types_list.headerItem().setToolTip(1, _("Choose which link types the graph shows"))
         self.types_list.ensurePolished()
         self.types_list.itemChanged.connect(self._type_ticked)
+        self.types_list.setItemDelegateForColumn(1, _CenteredCheckDelegate(self.types_list))
         self.types_button = _popup_button(
             _("Link types"), "filter", self.types_list, self._fill_types
         )
@@ -210,8 +325,17 @@ class GraphPage(QWidget):
         self.tags_tree.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.tags_tree.setHeaderLabels([_("Tag"), _("Show"), _("Group")])
         head = self.tags_tree.headerItem()
-        head.setToolTip(1, _("Show the notes with this tag"))
+        head.setToolTip(
+            1,
+            _(
+                "Show the notes with this tag. By default, unticking hides every note "
+                "that has the tag even when it has other tags still ticked; the checkbox "
+                "below switches to hiding a note only when all of its tags are unticked."
+            ),
+        )
         head.setToolTip(2, _("Let this tag form a group and count for clusters"))
+        for column in (1, 2):
+            head.setTextAlignment(column, centered)
         header = self.tags_tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -219,7 +343,48 @@ class GraphPage(QWidget):
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         self.tags_tree.ensurePolished()
         self.tags_tree.itemChanged.connect(self._tag_ticked)
-        self.tags_button = _popup_button(_("Tags"), "tag", self.tags_tree, self._fill_tags)
+        for column in (1, 2):
+            self.tags_tree.setItemDelegateForColumn(column, _CenteredCheckDelegate(self.tags_tree))
+        self.any_tag_box = QCheckBox()
+        self.any_tag_box.setAccessibleName(_("Tag filter rule"))
+        rule_label = QLabel(_("Hide a note when any of its tags is hidden"))
+        rule_label.setWordWrap(True)  # wrap to the popup's width; one long line would widen it
+        rule_label.setFixedWidth(272)  # the tree is 320 wide: 8px margins, the box, the spacing
+
+        def _click_label(event) -> None:
+            QLabel.mouseReleaseEvent(rule_label, event)  # like the checkbox itself: click to toggle
+            self.any_tag_box.toggle()
+
+        rule_label.mouseReleaseEvent = _click_label
+        self.any_tag_box.setToolTip(
+            _(
+                "Ticked: unticking one tag hides every note that has it, even when other "
+                "tags of the note are still shown. Unticked: a note only leaves the graph "
+                "when all of its tags are unticked."
+            )
+        )
+        self.any_tag_box.setChecked(bool(settings.get(settings.GRAPH_TAGS_HIDE_ANY, True)))
+        self.any_tag_box.toggled.connect(self._hide_rule_changed)
+        tags_popup = QWidget()
+        tags_lay = QVBoxLayout(tags_popup)
+        tags_lay.setContentsMargins(8, 4, 8, 8)
+        tags_lay.setSpacing(4)
+        tags_lay.addWidget(self.tags_tree)
+        rule_line = QFrame()
+        rule_line.setFrameShape(QFrame.Shape.HLine)
+        rule_line.setObjectName("ruleLine")
+        tags_lay.addWidget(rule_line)
+        rule_row = QHBoxLayout()
+        rule_row.setSpacing(8)
+        gutter = QWidget()
+        gutter.setFixedWidth(28)
+        gutter_lay = QHBoxLayout(gutter)
+        gutter_lay.setContentsMargins(0, 0, 0, 0)
+        gutter_lay.addWidget(self.any_tag_box)  # the box centres in the gutter, both axes
+        rule_row.addWidget(gutter, 0, Qt.AlignmentFlag.AlignCenter)
+        rule_row.addWidget(rule_label, 1)
+        tags_lay.addLayout(rule_row)
+        self.tags_button = _popup_button(_("Tags"), "tag", tags_popup, self._fill_tags)
         self.tags_button.setToolTip(
             _("Choose which tags the graph shows and which ones form groups")
         )
@@ -272,6 +437,7 @@ class GraphPage(QWidget):
         for view in (self.view2d, self.view3d):
             view.nodeActivated.connect(self.openNote)
             view.nodeMenu.connect(self.nodeMenuRequested)
+            view.groupMenu.connect(self._group_menu)
             view.nodeSelected.connect(self._selected)
         self.stack.addWidget(self.view2d)
         self.stack.addWidget(self.view3d)
@@ -280,6 +446,9 @@ class GraphPage(QWidget):
         tools.setContentsMargins(8, 4, 8, 6)
         self.info = label("", "caption")
         tools.addWidget(self.info, 1)
+        self.show_hidden = tool_button("view", _("Show hidden notes"), self._show_hidden)
+        self.show_hidden.setVisible(False)
+        tools.addWidget(self.show_hidden)
         self.spin = tool_button("rotate", _("Rotate automatically (3D)"), checkable=True)
         self.spin.toggled.connect(self.view3d.set_auto_rotate)
         tools.addWidget(self.spin)
@@ -298,9 +467,9 @@ class GraphPage(QWidget):
         canvas_layout.addLayout(tools)
         body.addWidget(canvas, 1)
 
-        legend = QWidget()
+        legend = self.legend_card = QWidget()
         legend.setObjectName("Card")
-        legend.setFixedWidth(250)
+        legend.setFixedWidth(LEGEND_WIDTH)
         legend_layout = QVBoxLayout(legend)
         legend_layout.setContentsMargins(12, 12, 12, 12)
         self.legend_title = label(_("Groups"), "section", wrap=True)  # a long note title wraps
@@ -326,6 +495,7 @@ class GraphPage(QWidget):
         self.depth_spin.valueChanged.connect(
             lambda _unused: self.refresh() if self.scope_group.checkedId() == 1 else None
         )
+        self.color_by.currentIndexChanged.connect(self._mode_changed)
         self.color_by.currentIndexChanged.connect(lambda _unused: self.refresh())
         self.k.valueChanged.connect(lambda _unused: self.refresh())
         self.group_box.toggled.connect(lambda _unused: self.refresh())
@@ -334,6 +504,13 @@ class GraphPage(QWidget):
         )  # layout comes from the cache
         self._ids: list[str] = []
         self._dims_changed(0)
+        self._mode_changed()
+
+    def _mode_changed(self, *_args) -> None:
+        # k only steers the cluster modes; colouring by tags (the default) ignores it,
+        # so the spin says so and stays out of the way instead of quietly doing nothing.
+        clustering = self.color_by.currentData() in ("kmeans", "hierarchical")
+        self.k.setEnabled(clustering)
 
     def _view(self):
         return self.view3d if self.dim_group.checkedId() == 1 else self.view2d
@@ -375,6 +552,7 @@ class GraphPage(QWidget):
         self.center_button.setVisible(True)
 
     def relayout(self) -> None:
+        self._seed += 1
         self._layouts.clear()
         self._clusters.clear()
         self.refresh()
@@ -390,10 +568,10 @@ class GraphPage(QWidget):
     # --- data --------------------------------------------------------------
 
     @staticmethod
-    def _fit_popup(view, rows: int, width: int) -> None:
+    def _fit_popup(view, rows: int, width: int, ceiling: int = 420) -> None:
         row = view.sizeHintForRow(0) if rows else 24
         header = view.header().sizeHint().height() if isinstance(view, QTreeWidget) else 0
-        view.setFixedSize(width, min(420, header + max(rows, 1) * row + 8))
+        view.setFixedSize(width, min(ceiling, header + max(rows, 1) * row + 8))
 
     def _fill_types(self) -> None:
         vault = self.window.vault
@@ -401,44 +579,118 @@ class GraphPage(QWidget):
         used = Counter(l.type for l in vault.all_links()) if vault else Counter()
         self.types_list.blockSignals(True)
         self.types_list.clear()
+        _add_master_row(self.types_list, ALL_KEY, _("All"), (1,))
+        _add_master_row(self.types_list, NONE_KEY, _("None"), (1,))
         for lt in types:
-            item = QListWidgetItem(type_icon(lt), f"{lt.label}  ({used.get(lt.id, 0)})")
-            item.setData(Qt.ItemDataRole.UserRole, lt.id)
+            item = QTreeWidgetItem([f"{lt.label}  ({used.get(lt.id, 0)})", ""])
+            item.setIcon(0, type_icon(lt))
+            item.setData(0, Qt.ItemDataRole.UserRole, lt.id)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(_checked(lt.id not in self.hidden_types))
-            self.types_list.addItem(item)
+            item.setCheckState(1, _checked(lt.id not in self.hidden_types))
+            item.setTextAlignment(1, Qt.AlignmentFlag.AlignCenter)
+            self.types_list.addTopLevelItem(item)
         self.types_list.blockSignals(False)
-        self._fit_popup(self.types_list, len(types), 260)
+        self._sync_type_masters()
+        self._fit_popup(self.types_list, len(types) + 2, 260)
 
-    def _type_ticked(self, item: QListWidgetItem) -> None:
-        type_id = item.data(Qt.ItemDataRole.UserRole)
-        shown = item.checkState() == Qt.CheckState.Checked
+    def _type_ticked(self, item: QTreeWidgetItem, column: int) -> None:
+        type_id = item.data(0, Qt.ItemDataRole.UserRole)
+        if column != 1:
+            return
+        if type_id in (ALL_KEY, NONE_KEY):  # the option applies to every type's box
+            state = item.checkState(1)
+            if state == Qt.CheckState.Checked:
+                self._tick_all_types(
+                    Qt.CheckState.Checked if type_id == ALL_KEY else Qt.CheckState.Unchecked
+                )
+            else:
+                self._sync_type_masters()  # unticking an option does nothing; it springs back
+            return
+        if not type_id:
+            return
+        shown = item.checkState(column) == Qt.CheckState.Checked
         (self.hidden_types.discard if shown else self.hidden_types.add)(type_id)
         settings.put(settings.GRAPH_HIDDEN_TYPES, sorted(self.hidden_types))
+        self._sync_type_masters()
         self._filter_timer.start()
+
+    def _tick_all_types(self, state: Qt.CheckState) -> None:
+        """All or None: tick or clear every link type's box at once."""
+        shown = state == Qt.CheckState.Checked
+        self.types_list.blockSignals(True)
+        ids = set()
+        for i in range(self.types_list.topLevelItemCount()):
+            item = self.types_list.topLevelItem(i)
+            if item.data(0, Qt.ItemDataRole.UserRole) in (ALL_KEY, NONE_KEY):
+                continue
+            item.setCheckState(1, state)
+            ids.add(item.data(0, Qt.ItemDataRole.UserRole))
+        self.types_list.blockSignals(False)
+        self.hidden_types = set() if shown else ids
+        settings.put(settings.GRAPH_HIDDEN_TYPES, sorted(self.hidden_types))
+        self._sync_type_masters()
+        self._filter_timer.start()
+
+    def _sync_type_masters(self) -> None:
+        """All is ticked only while every box is, None only while none of them is."""
+        states = [
+            self.types_list.topLevelItem(i).checkState(1) == Qt.CheckState.Checked
+            for i in range(self.types_list.topLevelItemCount())
+            if self.types_list.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole)
+            not in (ALL_KEY, NONE_KEY)
+        ]
+        if not states:
+            return
+        self.types_list.blockSignals(True)
+        for i in range(self.types_list.topLevelItemCount()):
+            item = self.types_list.topLevelItem(i)
+            key = item.data(0, Qt.ItemDataRole.UserRole)
+            if key == ALL_KEY:
+                item.setCheckState(1, _checked(all(states)))
+            elif key == NONE_KEY:
+                item.setCheckState(1, _checked(not any(states)))
+        self.types_list.blockSignals(False)
 
     def _fill_tags(self) -> None:
         vault = self.window.vault
         tags = vault.all_tags() if vault else []
         self.tags_tree.blockSignals(True)
         self.tags_tree.clear()
+        if tags:
+            _add_master_row(self.tags_tree, ALL_KEY, _("All"), (1, 2))
+            _add_master_row(self.tags_tree, NONE_KEY, _("None"), (1, 2))
         for tag, count in tags:
             item = QTreeWidgetItem([f"#{tag}  ({count})", "", ""])
             item.setData(0, Qt.ItemDataRole.UserRole, tag)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(1, _checked(tag not in self.hidden_tags))
             item.setCheckState(2, _checked(tag not in self.ungrouped_tags))
+            for column in (1, 2):
+                item.setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
             self.tags_tree.addTopLevelItem(item)
         if not tags:
             empty = QTreeWidgetItem([_("No tags yet"), "", ""])
             empty.setFlags(Qt.ItemFlag.NoItemFlags)
             self.tags_tree.addTopLevelItem(empty)
         self.tags_tree.blockSignals(False)
-        self._fit_popup(self.tags_tree, len(tags), 320)
+        self._sync_tag_masters()
+        self._fit_popup(self.tags_tree, len(tags) + 2 if tags else 1, 320, ceiling=340)
 
     def _tag_ticked(self, item: QTreeWidgetItem, column: int) -> None:
         tag = item.data(0, Qt.ItemDataRole.UserRole)
-        if not tag or column not in (1, 2):
+        if column not in (1, 2):
+            return
+        if tag in (ALL_KEY, NONE_KEY):  # the option applies to that column of every tag
+            state = item.checkState(column)
+            if state == Qt.CheckState.Checked:
+                self._apply_tag_column(
+                    column,
+                    Qt.CheckState.Checked if tag == ALL_KEY else Qt.CheckState.Unchecked,
+                )
+            else:
+                self._sync_tag_masters()  # unticking an option does nothing; it springs back
+            return
+        if not tag:
             return
         on = item.checkState(column) == Qt.CheckState.Checked
         chosen, key = (
@@ -448,7 +700,57 @@ class GraphPage(QWidget):
         )
         (chosen.discard if on else chosen.add)(tag)
         settings.put(key, sorted(chosen))
+        self._sync_tag_masters()
         self._filter_timer.start()
+
+    def _hide_rule_changed(self, on: bool) -> None:
+        settings.put(settings.GRAPH_TAGS_HIDE_ANY, on)
+        self._filter_timer.start()
+
+    def _apply_tag_column(self, column: int, state: Qt.CheckState) -> None:
+        """All or None on one column: tick or clear that column of every tag."""
+        on = state == Qt.CheckState.Checked
+        self.tags_tree.blockSignals(True)
+        tags = set()
+        for i in range(self.tags_tree.topLevelItemCount()):
+            item = self.tags_tree.topLevelItem(i)
+            if item.data(0, Qt.ItemDataRole.UserRole) in (ALL_KEY, NONE_KEY):
+                continue
+            item.setCheckState(column, state)
+            tags.add(item.data(0, Qt.ItemDataRole.UserRole))
+        self.tags_tree.blockSignals(False)
+        chosen = set() if on else tags
+        if column == 1:
+            self.hidden_tags = chosen
+            settings.put(settings.GRAPH_HIDDEN_TAGS, sorted(self.hidden_tags))
+        else:
+            self.ungrouped_tags = chosen
+            settings.put(settings.GRAPH_UNGROUPED_TAGS, sorted(self.ungrouped_tags))
+        self._sync_tag_masters()
+        self._filter_timer.start()
+
+    def _sync_tag_masters(self) -> None:
+        """All is ticked only while every box of a column is, None only while none is."""
+        states = {1: [], 2: []}
+        for i in range(self.tags_tree.topLevelItemCount()):
+            item = self.tags_tree.topLevelItem(i)
+            if item.data(0, Qt.ItemDataRole.UserRole) in (ALL_KEY, NONE_KEY):
+                continue
+            for column in (1, 2):
+                states[column].append(item.checkState(column) == Qt.CheckState.Checked)
+        if not states[1]:
+            return
+        self.tags_tree.blockSignals(True)
+        for i in range(self.tags_tree.topLevelItemCount()):
+            item = self.tags_tree.topLevelItem(i)
+            key = item.data(0, Qt.ItemDataRole.UserRole)
+            if key == ALL_KEY:
+                for column in (1, 2):
+                    item.setCheckState(column, _checked(all(states[column])))
+            elif key == NONE_KEY:
+                for column in (1, 2):
+                    item.setCheckState(column, _checked(not any(states[column])))
+        self.tags_tree.blockSignals(False)
 
     # --- diffusion ------------------------------------------------------------------------
 
@@ -572,11 +874,12 @@ class GraphPage(QWidget):
         self.stop_diffusion()
         types = vault.link_types()
         type_map = {lt.id: lt for lt in types}
-        # Notes with a hidden tag are left out, except the one a local graph is about.
+        any_rule = bool(settings.get(settings.GRAPH_TAGS_HIDE_ANY, True))
         notes = {
             n.id: n
             for n in vault.all_notes()
-            if n.id == self.focus_id or not self.hidden_tags.intersection(n.tags)
+            if n.id not in self.hidden_notes
+            and (n.id == self.focus_id or tag_shown(n, self.hidden_tags, any_rule))
         }
         links = merge_reciprocal(
             (l for l in vault.all_links() if l.type not in self.hidden_types),
@@ -592,25 +895,7 @@ class GraphPage(QWidget):
         id_set = set(ids)
         links = [l for l in links if l.src in id_set and l.dst in id_set]
         self._ids = ids
-        degree: Counter[str] = Counter()
-        for l in links:
-            degree[l.src] += 1
-            degree[l.dst] += 1
-        images = {}
-        for i in ids:
-            if notes[i].image:
-                path = vault.asset_path(notes[i].image)
-                if path:
-                    images[i] = path
-        data = GraphData(
-            ids,
-            {i: notes[i].display_title for i in ids},
-            links,
-            dict(degree),
-            images=images,
-            types=type_map,
-            focus=self.focus_id if local else None,
-        )
+        data = _graph_data(vault, notes, ids, links, type_map, self.focus_id if local else None)
         mode = self.color_by.currentData()
         dims = 3 if self.dim_group.checkedId() == 1 else 2
         grouping = self.group_box.isChecked() and mode != "none"
@@ -622,8 +907,20 @@ class GraphPage(QWidget):
 
         ungrouped = frozenset(self.ungrouped_tags)
         tag_counts = Counter(t for i in ids for t in notes[i].tags if t not in ungrouped)
+        # The ontology shapes tag groups: synonyms and child tags sit in their root tag's
+        # group (resolved here, on this thread; the worker only reads the mapping).
+        onto = vault.tag_graph()
+        canon = {t: onto.canonical(t) for t in tag_counts}
+        ontology_merges = any(c != t for t, c in canon.items())
         note_payload = [notes[i] for i in ids]
-        cluster_key = (mode, self.k.value(), tuple(ids), vault.generation, ungrouped)
+        cluster_key = (
+            mode,
+            self.k.value(),
+            tuple(ids),
+            vault.generation,
+            ungrouped,
+            self.overlap_box.isChecked(),
+        )
         layout_key = (
             dims,
             grouping,
@@ -633,54 +930,34 @@ class GraphPage(QWidget):
             tuple(sorted(self.hidden_types)),
             tuple(sorted(ungrouped)),
             vault.generation,
+            ontology_merges,
             tuple((link.src, link.dst, link.type) for link in links),
         )
         cached_clusters = self._clusters.get(cluster_key)
         cached_layout = self._layouts.get(layout_key)
+        seed = self._seed  # read here: work() runs on another thread
 
         def work():
             group_of: dict[str, int | None] = {}
             names: list[str] = []
             quality = ""
             cluster_result = None
+            extras: dict[str, set[int]] = {}
+            overlap = self.overlap_box.isChecked()
             if mode == "tag":
-                top = [t for t, _unused in tag_counts.most_common()]
-                rank = {t: r for r, t in enumerate(top)}
-                for i in ids:
-                    group_of[i] = min((rank[t] for t in notes[i].tags if t in rank), default=None)
-                names = [f"#{t}" for t in top]
-                quality = _("Each note takes the colour of its most common tag.")
+                group_of, names, quality, extras = tag_groups(
+                    ids, notes, canon, overlap, ontology_merges
+                )
             elif mode in ("kmeans", "hierarchical"):
                 cluster_result = cached_clusters or cluster_notes(
-                    note_payload, mode, self.k.value() or None, ignore_tags=ungrouped
+                    note_payload,
+                    mode,
+                    self.k.value() or None,
+                    ignore_tags=ungrouped,
+                    overlap=overlap,
                 )
                 if cluster_result is not None:
-                    label_of = cluster_result.label_of()
-                    group_of = {i: label_of.get(i) for i in ids}
-                    names = [
-                        _("Cluster {n}: {keywords}").format(
-                            n=c + 1, keywords=", ".join(cluster_result.keywords.get(c, [])[:3])
-                        )
-                        for c in range(cluster_result.k)
-                    ]
-                    k = cluster_result.k
-                    quality = (
-                        n_(
-                            "{n} cluster by k-means clustering of LSA embeddings.",
-                            "{n} clusters by k-means clustering of LSA embeddings.",
-                            k,
-                        )
-                        if cluster_result.method == "kmeans"
-                        else n_(
-                            "{n} cluster by average-linkage hierarchical clustering of LSA embeddings.",
-                            "{n} clusters by average-linkage hierarchical clustering of LSA embeddings.",
-                            k,
-                        )
-                    ).format(n=k)
-                    if cluster_result.silhouette is not None:
-                        quality += " " + _(
-                            "Silhouette score {score} (higher is better, max 1)."
-                        ).format(score=f"{cluster_result.silhouette:.2f}")
+                    group_of, names, quality, extras = cluster_groups(ids, cluster_result)
             positions = cached_layout or force_layout(
                 ids,
                 [(l.src, l.dst) for l in links],
@@ -689,19 +966,21 @@ class GraphPage(QWidget):
                 if grouping
                 else None,
                 group_strength=0.5 if grouping else 0.0,
+                seed=seed,
             )
-            return group_of, names, quality, positions, cluster_result
+            return group_of, names, quality, positions, cluster_result, extras
 
         def done(result) -> None:
             if request != self._request:
                 return
             self._computing = False
-            group_of, names, quality, positions, cluster_result = result
+            group_of, names, quality, positions, cluster_result, extras = result
             if mode in ("kmeans", "hierarchical"):
                 _remember(self._clusters, cluster_key, cluster_result)
             _remember(self._layouts, layout_key, positions)
             data.group_of = group_of
             data.group_names = names
+            data.extra_groups = extras
             self._view().set_graph(data, positions, grouping, self.labels_box.isChecked())
             self._fill_legend(data, types)
             self.quality.setText(quality)
@@ -724,7 +1003,14 @@ class GraphPage(QWidget):
 
     def _fill_legend(self, data: GraphData, types) -> None:
         self.legend.clear()
-        counts = Counter(g for g in data.group_of.values())
+        counts: Counter[int] = Counter()
+        alone = 0
+        for note_id in data.ids:
+            groups = data.groups_of(note_id)
+            if not groups:
+                alone += 1
+            for g in groups:
+                counts[g] += 1
         mode = self.color_by.currentData()
         self.legend_title.setText({"tag": _("Tags"), "none": _("Groups")}.get(mode, _("Clusters")))
         other = 0
@@ -737,10 +1023,10 @@ class GraphPage(QWidget):
             )
             item.setData(Qt.ItemDataRole.UserRole, g)
             self.legend.addItem(item)
-        if other or counts.get(None):
+        if other or alone:
             item = QListWidgetItem(
                 _dot(theme.current().q("text_muted")),
-                _("Other / untagged ({n})").format(n=other + counts.get(None, 0)),
+                _("Other / untagged ({n})").format(n=other + alone),
             )
             item.setData(Qt.ItemDataRole.UserRole, -1)
             self.legend.addItem(item)
@@ -757,7 +1043,9 @@ class GraphPage(QWidget):
         if group is None:  # the diffusion's key
             return
         view = self._view()
-        members = [n for n, g in view.data.group_of.items() if g == group] if group != -1 else []
+        members = (
+            [n for n in view.data.ids if group in view.data.groups_of(n)] if group != -1 else []
+        )
         if isinstance(view, Graph2DView):
             view.hover_set = set(members) or None
             view.scene().update()
@@ -767,6 +1055,62 @@ class GraphPage(QWidget):
                     n=len(members)
                 )
             )
+
+    def _group_menu(self, group, where) -> None:
+        """A click on a group's area: show or hide it, or work on its notes."""
+        data = self._view().data
+        members = {n for n in data.ids if group in data.groups_of(n)}
+        if not members:
+            return
+        menu = QMenu(self)
+        menu.addSection(data.group_label(group))
+        menu.addAction(icons.icon("view"), _("Hide this group"), lambda: self._hide(members))
+        if len(members) < len(data.ids):
+            menu.addAction(
+                icons.icon("filter"),
+                _("Show only this group"),
+                lambda: self._hide(set(data.ids) - members),
+            )
+        if self.hidden_notes:
+            menu.addAction(_("Show hidden notes"), self._show_hidden)
+        menu.addSeparator()
+        menu.addAction(
+            icons.icon("review"), _("Quiz on this group"), lambda: self.quizRequested.emit(members)
+        )
+        menu.addAction(
+            icons.icon("export"),
+            _("Export this group…"),
+            lambda: self.exportRequested.emit(members),
+        )
+        menu.exec(where)
+
+    def _hide(self, notes: set[str]) -> None:
+        self.hidden_notes |= notes
+        self._update_hidden()
+
+    def _show_hidden(self) -> None:
+        self.hidden_notes.clear()
+        self._update_hidden()
+
+    def _update_hidden(self) -> None:
+        count = len(self.hidden_notes)
+        self.show_hidden.setVisible(bool(count))
+        self.show_hidden.setToolTip(
+            n_("Show {n} hidden note", "Show {n} hidden notes", count).format(n=count)
+        )
+        self.refresh()
+
+    # In a narrow window (half a screen) the legend folds away and the graph keeps the room.
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        hint = super().minimumSizeHint()
+        if not self.legend_card.isHidden():
+            hint.setWidth(hint.width() - LEGEND_WIDTH - 12)
+        return hint
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self.legend_card.setVisible(event.size().width() >= LEGEND_ROOM)
 
     def _selected(self, note_id: str) -> None:
         self.status.emit(self._view().data.titles.get(note_id, ""))

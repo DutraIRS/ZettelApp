@@ -1,3 +1,6 @@
+# ZettelApp run from this checkout: its settings, data and default vault (zettelapp/__init__.py)
+.dev-profile/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -187,3 +190,6 @@ cython_debug/
 
 # Claude Code (local settings, worktrees)
 .claude/
+
+# The promo-video pipeline lives outside the repository
+/videos/

@@ -2,21 +2,32 @@
     <div class="wrap hero-inner">
       <img class="hero-icon" src="../assets/icon-512.png" alt="" width="96" height="96">
       <h1>Conecta tus ideas.</h1>
-      <p class="lead">ZettelApp es un Zettelkasten para Windows y Linux. Escribe notas pequeñas, enlázalas con significado y deja que
+      <p class="lead">ZettelApp es un Zettelkasten para Windows, Linux y Android. Escribe notas pequeñas, enlázalas con significado y deja que
         te sugiera las conexiones que se te pasaron. Explora tu conocimiento como un grafo 2D o 3D y conviértelo en
         tarjetas de estudio.</p>
       <div class="actions" data-os="windows">
         <a class="button primary" href="https://apps.microsoft.com/detail/9PB0HCDXF63D">Descargar de Microsoft Store</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador (.exe)</a>
-        <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">.zip portable</a>
+        <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">.zip portátil</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <div class="actions" data-os="linux" hidden>
         <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Descargar para Linux (.deb)</a>
-        <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">.tar.gz portable</a>
+        <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">.tar.gz portátil</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador para Windows</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
-      <p class="fine">Gratuito y de código abierto · Windows 10 &amp; 11 y Linux, 64 bits ·
+      <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
+      <div class="actions" data-os="android" hidden>
+        <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Disponible en Google Play</a>
+      </div>
+      <!-- /google-play -->
+      <p class="fine">Gratuito y de código abierto · Windows 10 y 11, Linux de 64 bits y Android 8.0 o posterior ·
         <a href="https://github.com/DutraIRS/ZettelApp/releases/latest">Todas las versiones y sumas de comprobación</a></p>
     </div>
     <div class="wrap">
@@ -53,6 +64,71 @@
     </div>
   </section>
 
+  <section id="android" class="section tinted">
+    <div class="wrap">
+      <p class="eyebrow center">Android</p>
+      <h2 class="section-title">Tu Zettelkasten en el bolsillo</h2>
+      <p class="section-lead">Lee, escribe y enlaza notas en el teléfono, explora el grafo con los dedos y repasa tus tarjetas en cualquier lugar. Sincroniza con tu ordenador a través de una carpeta compartida o por Wi-Fi.</p>
+      <div class="phones">
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-notes-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-notes-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-notes-light.png" width="540" height="1200" loading="lazy"
+                   alt="La lista de notas en Android, con títulos, etiquetas y la barra de navegación inferior.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-note-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-note-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-note-light.png" width="540" height="1200" loading="lazy"
+                   alt="Una nota en Android con su Markdown representado, sus etiquetas y sus enlaces y retroenlaces.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-graph-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-graph-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-graph-light.png" width="540" height="1200" loading="lazy"
+                   alt="El grafo en un teléfono: notas agrupadas por etiqueta sobre fondos de color, con sus títulos.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-mindmap-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-mindmap-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-mindmap-light.png" width="540" height="1200" loading="lazy"
+                   alt="Un mapa mental en un teléfono, con ramas de colores.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-review-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-review-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-review-light.png" width="540" height="1200" loading="lazy"
+                   alt="Una tarjeta en repaso en un teléfono, con botones para calificar la respuesta.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-insights-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-insights-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-insights-light.png" width="540" height="1200" loading="lazy"
+                   alt="La pantalla de Estadísticas en un teléfono: recuentos de notas, enlaces y etiquetas, y gráficos.">
+            </picture>
+          </a>
+        </figure>
+      </div>
+      <p class="center"><a class="more" href="docs/android.html">ZettelApp en Android</a></p>
+    </div>
+  </section>
+
   <section id="features" class="section">
     <div class="wrap">
       <h2 class="section-title">Todo lo que un Zettelkasten necesita</h2>
@@ -62,7 +138,7 @@
         <li class="card">
           <h3>Notas atómicas</h3>
           <p>Notas en Markdown con IDs de marca de tiempo automáticos, etiquetas (en el cuadro de etiquetas o como #etiquetas en el texto), un enlace
-            de fuente, imágenes que puedes pegar o soltar, enlaces a archivos de tu PC y guardado automático.</p>
+            de la fuente, imágenes que puedes pegar o soltar, enlaces a archivos de tu PC y guardado automático.</p>
         </li>
         <li class="card">
           <h3>Enlaces con tipo y dirigidos</h3>
@@ -99,7 +175,7 @@
       <div class="split-text">
         <p class="eyebrow">Sugerencias de enlaces</p>
         <h2>Descubre las conexiones que se te pasaron</h2>
-        <p>Mientras escribes, ZettelApp compara la nota con el resto de tu bóveda en ocho medidas:</p>
+        <p>Mientras escribes, ZettelApp compara la nota con el resto de tu bóveda según ocho medidas:</p>
         <ul class="ticks">
           <li>significado (análisis semántico latente);</li>
           <li>palabras clave compartidas (TF-IDF);</li>
@@ -163,7 +239,7 @@
           <li>crea un mapa a partir de los enlaces de una nota con un clic;</li>
           <li>exporta a PNG, SVG o FreeMind.</li>
         </ul>
-        <p><a class="more" href="docs/notes-and-links.html#mind-maps">Mapas mentales</a></p>
+        <p><a class="more" href="docs/notes-and-links.html#mapas-mentales">Mapas mentales</a></p>
       </div>
       <figure class="shot">
         <a class="shot-link" href="../assets/screenshots/mindmap-light.png">
@@ -208,12 +284,12 @@
       <div class="split-text">
         <p class="eyebrow">Pregunta a tus notas</p>
         <h2>Respuestas basadas en tus propias notas</h2>
-        <p>Conecta tu propia clave de <b>Anthropic Claude</b>, <b>OpenAI</b> o <b>Z.ai</b> y haz preguntas.</p>
+        <p>Conecta tu propia clave de <b>Anthropic Claude</b>, <b>OpenAI</b> o <b>Z.ai</b>, o ejecuta un modelo en tu equipo con <b>Ollama</b>, y haz preguntas.</p>
         <ul class="ticks">
           <li>Las notas más relevantes se encuentran en tu equipo.</li>
           <li>Solo se envían esas notas, y ves exactamente cuáles.</li>
           <li>Las respuestas las citan con enlaces en los que se puede hacer clic.</li>
-          <li>Las claves permanecen en el Administrador de credenciales de Windows.</li>
+          <li>Las claves permanecen en el almacén seguro de tu sistema.</li>
         </ul>
         <p><a class="more" href="docs/ai-assistant.html">Pregunta a tus notas</a></p>
       </div>
@@ -259,14 +335,14 @@
         </li>
         <li class="card">
           <h3>Exporta lo que quieras</h3>
-          <p>Exporta toda la colección o cualquier subgrafo como archivo, sitio web estático, JSON, GraphML,
+          <p>Exporta toda la colección o cualquier subgrafo como archivo de ZettelApp, sitio web estático, JSON, GraphML,
             Graphviz o mazo de Anki.</p>
           <a class="more" href="docs/export-import.html">Exportar</a>
         </li>
         <li class="card">
-          <h3>Como en casa en Windows</h3>
-          <p>Sigue tu tema claro u oscuro y tu color de énfasis. Menús y atajos estándar, un instalador por usuario
-            y copias de seguridad diarias.</p>
+          <h3>Como en casa en el escritorio y en el móvil</h3>
+          <p>Sigue tu tema claro u oscuro. Menús y atajos estándar en Windows y Linux, y una aplicación para Android
+            que se sincroniza con ellos.</p>
           <a class="more" href="docs/getting-started.html">Primeros pasos</a>
         </li>
       </ul>
@@ -283,8 +359,8 @@
           tú eliges.</p></li>
         <li class="card"><h3>Sin contenido activo</h3><p>Las notas no pueden ejecutar scripts ni cargar nada de la web.
           Las importaciones se comprueban para detectar trucos de rutas y bombas de descompresión.</p></li>
-        <li class="card"><h3>Las claves siguen siendo secretas</h3><p>Las claves de API viven en el Administrador de credenciales de Windows y nunca se
-          escriben en archivos ni registros.</p></li>
+        <li class="card"><h3>Las claves siguen siendo secretas</h3><p>Las claves de API viven en el almacén seguro de tu sistema (el Administrador de
+          credenciales de Windows, el llavero de Linux o el Android Keystore) y nunca se escriben en archivos ni registros.</p></li>
         <li class="card"><h3>Redes de seguridad</h3><p>Guardado automático, una papelera con restauración y una copia de seguridad diaria de cada bóveda que
           abres.</p></li>
       </ul>
@@ -300,14 +376,25 @@
         <div class="actions" data-os="windows">
           <a class="button primary" href="https://apps.microsoft.com/detail/9PB0HCDXF63D">Descargar de Microsoft Store</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador (.exe)</a>
-          <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">.zip portable</a>
+          <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">.zip portátil</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <div class="actions" data-os="linux" hidden>
           <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Descargar para Linux (.deb)</a>
-          <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">.tar.gz portable</a>
+          <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">.tar.gz portátil</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador para Windows</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
+        <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
+        <div class="actions" data-os="android" hidden>
+          <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Disponible en Google Play</a>
+        </div>
+        <!-- /google-play -->
         <p class="store-badge"><a href="https://snapcraft.io/zettelapp">
           <picture>
             <source srcset="../assets/badges/snap-store-es-white.svg" media="(prefers-color-scheme: dark)">
@@ -318,7 +405,8 @@
           sumas de comprobación SHA-256</a></p>
       </div>
       <dl class="specs">
-        <dt>Sistema</dt><dd>Windows 10 (21H2 o posterior), Windows 11 o un Linux de 64 bits (X11 o Wayland)</dd>
+        <dt>Sistema</dt><dd>Windows 10 (21H2 o posterior), Windows 11, un Linux de 64 bits (X11 o Wayland) o
+          Android 8.0 o posterior</dd>
         <dt>Instalación</dt><dd>Por usuario, sin necesidad de derechos de administrador. Elige el idioma del instalador al comenzar.</dd>
         <dt>SmartScreen</dt><dd>Las compilaciones aún no están firmadas digitalmente. Si Windows te avisa, elige <i>Más información ▸ Ejecutar de todas formas</i>
           tras comprobar la suma de comprobación.</dd>
@@ -329,28 +417,21 @@
 
   <section class="section tinted">
     <div class="wrap">
-      <h2 class="section-title">Próximamente</h2>
-      <ul class="cards compact">
-        <li class="card"><h3>Más idiomas</h3>        <p>La aplicación y estas páginas están disponibles en 11 idiomas; se
-                  aceptan más.</p></li>
-        <li class="card"><h3>Compilaciones firmadas</h3><p>Se acabaron las advertencias de SmartScreen.</p></li>
-        <li class="card"><h3>IA sin conexión</h3><p>Modelos de embeddings locales para sugerencias aún mejores.</p></li>
-      </ul>
-      <p class="center"><a class="more" href="https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md">Lee la
-        hoja de ruta</a></p>
+      <h2 class="section-title">¿Y ahora qué?</h2>
+      <p class="center">No hay funciones nuevas previstas: ZettelApp se considera funcional y completo desde la versión 1.6.0.
+        ¿Encontraste un error? ¿Tienes una buena idea para una función?
+        <a href="https://github.com/DutraIRS/ZettelApp/issues">Cuéntalo en GitHub</a>.</p>
     </div>
   </section>
 
   <section id="support" class="section">
     <div class="wrap support">
       <h2>Apoya ZettelApp</h2>
-      <p>ZettelApp es software gratuito de dominio público creado a la vista de todos. Si te ahorra tiempo, o quieres ver
-        cumplida antes la hoja de ruta, considera patrocinarlo.</p>
+      <p>ZettelApp es software gratuito de dominio público creado a la vista de todos. Si te ahorra tiempo, considera
+        patrocinarlo.</p>
       <div class="actions">
         <a class="button donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Donar en Ko-fi</a>
       </div>
-      <p class="fine">Empresas: el patrocinio puede financiar un punto concreto de la hoja de ruta.
-        <a href="https://github.com/DutraIRS/ZettelApp">Ponte en contacto a través de GitHub</a>. Los patrocinadores reciben agradecimientos en las
-        notas de la versión.</p>
+      <p class="fine">Los patrocinadores reciben agradecimientos en las notas de la versión.</p>
     </div>
   </section>

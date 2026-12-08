@@ -6,17 +6,17 @@ Las notas se escriben en **Markdown**: `**negrita**`, `*cursiva*`, `# encabezado
 `` `código` ``, bloques de código delimitados, tablas y `~~tachado~~`. La barra de herramientas sobre el editor inserta los
 más comunes, y Ctrl+B / Ctrl+I funcionan como siempre. Las listas continúan al pulsar Enter.
 
-El editor tiene tres modos (Ctrl+E alterna entre ellos): **Editar**, **Dividir** (texto y vista previa uno
+El editor tiene tres modos (Ctrl+E alterna entre ellos): **Editar**, **Vista dividida** (texto y vista previa uno
 junto al otro) y **Vista de lectura**: solo la vista previa, en una columna de ancho cómodo, con el título y
-el enlace de origen bloqueados para que nada cambie por accidente. La pestaña entre el texto y la vista
+el enlace de la fuente bloqueados para que nada cambie por accidente. La pestaña entre el texto y la vista
 previa oculta el texto para leer y lo vuelve a mostrar (arrástrala para cambiar el tamaño). El modo que
 elijas se recuerda en el próximo inicio; una nota nueva siempre se abre con su texto, lista para escribir.
 
 *Opciones ▸ General ▸ Vista previa y vista de lectura* define cómo la vista previa dispone el texto: si un solo salto de línea empieza una línea nueva (como en el editor) o las líneas se unen en un solo párrafo hasta una línea en blanco (Markdown estándar), la alineación al inicio o justificada, el interlineado y el espacio entre párrafos.
 
 Por seguridad, el HTML sin procesar de una nota se muestra como texto y nunca se renderiza. Los enlaces de la vista previa solo abren páginas
-web (`http`, `https`), correo electrónico (`mailto`), notas, elementos de Zotero y archivos locales (se muestran en tu gestor de archivos,
-consulta [Enlaces a archivos locales](#links-to-local-files)). Consulta [Privacidad y seguridad](privacy-and-security.md).
+web (`http`, `https`), correo electrónico (`mailto`), notas, elementos de Zotero y archivos locales (se muestran en tu administrador de archivos,
+consulta [Enlaces a archivos locales](#enlaces-a-archivos-locales)). Consulta [Privacidad y seguridad](privacy-and-security.md).
 
 ### Seguir enlaces
 
@@ -32,19 +32,19 @@ consulta [Enlaces a archivos locales](#links-to-local-files)). Consulta [Privaci
 como `[informe.pdf](file:///C:/Users/me/Documents/report.pdf)`. Arrastrar al texto de la nota un archivo que no sea una imagen
 hace lo mismo. El archivo se enlaza donde está; no se copia nada a la bóveda.
 
-Al hacer clic en el enlace en la vista previa, o Ctrl+clic en el editor, se abre **tu gestor de archivos con el archivo
+Al hacer clic en el enlace en la vista previa, o Ctrl+clic en el editor, se abre **tu administrador de archivos con el archivo
 seleccionado**. El archivo en sí nunca se abre ni se ejecuta. Solo se permiten rutas de una unidad local: las rutas de red
 (UNC) como `\\servidor\recurso\archivo.pdf` se rechazan, porque consultarlas puede enviar tus credenciales de red
 a ese servidor.
 
-En KDE Plasma, cuando Dolphin es tu gestor de archivos predeterminado, Dolphin muestra el archivo aunque
-haya otro gestor instalado.
+En KDE Plasma, cuando Dolphin es tu administrador de archivos predeterminado, Dolphin muestra el archivo aunque
+haya otro administrador de archivos instalado.
 
 Cada nota tiene:
 
 - un **título** (el campo grande de la parte superior);
 - un **ID**, una marca de tiempo como `20261027153012`, que se muestra bajo el título (*Más ▸ Copiar ID de la nota*);
-- opcionalmente **etiquetas**, un **enlace de fuente**, una **imagen**, un **mapa mental** y **tarjetas**.
+- opcionalmente **etiquetas**, un **enlace de la fuente**, una **imagen**, un **mapa mental** y **tarjetas**.
 
 ## Enlaces entre notas
 
@@ -87,7 +87,12 @@ Los tipos de enlace integrados son:
 Estos son los estilos de una bóveda nueva; puedes cambiarlos (ver más abajo). Una bóveda creada con una versión anterior
 conserva las líneas que tenía.
 
-Un `[[enlace]]` simple es *Relacionada con*.
+Un `[[enlace]]` simple es *Relacionada con*. En lugar del id puedes escribir el nombre del tipo, en cualquier idioma
+que use la bóveda (`apoia::` además de `supports::`).
+
+Un tipo dirigido también puede escribirse desde el otro extremo con su **nombre inverso**: en la nota B,
+`supported_by:: [[A]]` es el mismo enlace que `supports:: [[B]]` escrito en A. Así, con un tipo
+*Discusses* / *Discussed by*, una nota puede decir `discussed_by:: [[Gramsci]]`.
 
 ### Enlaces dirigidos y no dirigidos
 
@@ -107,7 +112,7 @@ El panel lateral enumera los **Enlaces** (salientes) de la nota y sus **Retroenl
 - **Añadir enlace…** crea un enlace sin escribirlo en el texto.
 - Haz clic derecho en un enlace para abrir la otra nota, cambiar el tipo de enlace, invertir su dirección o quitarlo.
   Los enlaces escritos en el texto se quitan editando el texto.
-- Desde la lista de notas, haz clic derecho en otra nota y elige **Enlace desde la nota abierta como**.
+- Desde la lista de notas, haz clic derecho en otra nota y elige **Enlazar desde la nota abierta como**.
 
 ### Tus propios tipos de enlace
 
@@ -115,7 +120,9 @@ Añade, renombra, cambia el estilo o elimina tipos de enlace en *Herramientas �
 cámbialo junto a la lista:
 
 - **Nombre** y **Nombre inverso**: cómo se lee el enlace desde su origen y desde su destino. El nombre
-  inverso solo lo usan los tipos dirigidos.
+  inverso (y la punta de flecha) solo aparecen en los tipos dirigidos; mientras no le des uno, sigue al nombre («Nameon» se lee
+  «Nameon (inverso)»). En el texto, `reverse_nameon::` siempre sirve para la dirección inversa, sea cual sea el
+  nombre inverso.
 - **Dirigido**: si el tipo se lee distinto desde cada lado y tiene punta de flecha.
 - **Color**: haz clic en el botón de color para elegir cualquier color.
 - **Línea**: continua, guiones, punteada, guion-punto, guion-punto-punto o guion largo.
@@ -158,8 +165,13 @@ También puedes indicar cómo se relacionan las etiquetas entre sí, sin cambiar
 
 Una etiqueta de una relación no tiene por qué estar en ninguna nota, así que `estadística` puede existir solo
 para reunir otras etiquetas. Las relaciones solo cambian lo que encuentran los filtros y las búsquedas: tus
-notas y sus etiquetas siguen como están. Haz doble clic en una relación para ver las notas de su primera
-etiqueta. Los archivos de ZettelApp incluyen la ontología y los clientes MCP pueden leerla. La pestaña **Gráfico** del cuadro dibuja la ontología: las flechas van de padres a hijas, las líneas discontinuas unen sinónimos y las punteadas, etiquetas relacionadas.
+notas y sus etiquetas siguen como están. Los archivos de ZettelApp incluyen la ontología y los clientes MCP
+pueden leerla.
+
+El cuadro se abre en su **Grafo**, que dibuja toda la ontología: las flechas van de padres a hijas, las líneas
+discontinuas unen sinónimos y las punteadas, etiquetas relacionadas. Haz doble clic en una etiqueta para ver sus
+notas. La pestaña **Lista** enumera las relaciones, para quitar una; haz doble clic en una relación para ver las
+notas de su primera etiqueta.
 
 ## Enlace de la fuente
 
@@ -237,7 +249,8 @@ A: Hermann Ebbinghaus
 ```
 
 Una pregunta puede ocupar varias líneas hasta la línea `A:`. Cualquier párrafo con `{{c1::…}}` se convierte en una
-tarjeta **cloze**, que oculta cada omisión por turno. `{{c1::texto::pista}}` muestra una pista en lugar de `[…]`.
+tarjeta **cloze**, que oculta cada omisión por turno. `{{c1::texto::pista}}` muestra una pista en lugar de `[…]`. En el repaso, el hueco va en negrita
+y al revelarlo se rellena en su sitio, lo que también funciona con los cloze dentro de una tabla.
 
 **En la pestaña Tarjetas.** Usa *Insertar ▸ Tarjeta de estudio…* (Ctrl+Shift+F) para tarjetas que no deban aparecer en
 la nota. Las tarjetas del texto se marcan como *del texto de la nota* y se editan en el texto.
@@ -248,7 +261,9 @@ El cuadro de búsqueda (Ctrl+F) busca en títulos, texto y etiquetas, ignora los
 prefijos de palabra, así que `olvid` encuentra *olvidando*. Añade `tag:name` para quedarte solo con las notas
 que tengan una etiqueta, por ejemplo `memoria tag:psicologia`. Las mejores coincidencias aparecen primero y
 cada una muestra la parte de la nota que rodea tu palabra; sin consulta, las notas siguen el orden elegido con el botón de ordenar, junto al filtro de etiquetas
-(*Última edición*, *Creada*, *Título* o *Más enlazadas*).
+(*Última edición*, *Creada*, *Título*, *Más enlazadas*, *Más cercanas en significado a la nota abierta* o *Más cercanas en enlaces a la nota abierta*). Las dos últimas ponen
+la nota abierta en primer lugar y la siguen mientras pasas de una nota a otra; *Más cercanas en significado*, el orden predeterminado, compara
+las palabras de las notas (LSA) y se pone al día un momento después de que edites.
 
 Varios tipos de coincidencia trabajan juntos, y *Herramientas ▸ Opciones ▸ Búsqueda* define cuánto cuenta cada uno:
 
@@ -262,12 +277,11 @@ Varios tipos de coincidencia trabajan juntos, y *Herramientas ▸ Opciones ▸ B
 
 La búsqueda semántica encuentra notas por lo que significan, aunque no compartan ninguna palabra con tu
 búsqueda: *cómo se alimentan las plantas* puede encontrar una nota sobre la fotosíntesis, y funciona entre
-idiomas. Está desactivada hasta que la configures:
+idiomas. Está desactivada hasta que la configures, ya sea marcando *Configurar la búsqueda semántica* en el instalador (ZettelApp
+descarga entonces el modelo la primera vez que se abre) o aquí:
 
-1. En *Herramientas ▸ Opciones ▸ Búsqueda*, pulsa **Descargar el modelo** (135 MB, una sola vez, desde Hugging Face).
-2. Marca **Usar la búsqueda semántica** y confirma.
-
-También puedes marcar *Configurar la búsqueda semántica* en el instalador: ZettelApp descarga entonces el modelo la primera vez que se abre y la activa.
+1. En *Herramientas ▸ Opciones ▸ Búsqueda*, haz clic en **Descargar el modelo** (135 MB, una sola vez, desde Hugging Face).
+2. Marca **Usar la búsqueda semántica** y haz clic en **Aceptar**.
 
 ZettelApp indexa entonces tus notas en segundo plano y se mantiene al día mientras las editas. Los resultados
 de las palabras que escribiste aparecen al instante; las notas encontradas por su significado se añaden un
@@ -296,6 +310,25 @@ historial de repaso.
 ## Papelera
 
 *Mover a la papelera* (Ctrl+Supr) oculta una nota sin eliminarla. Aparece de inmediato un botón de deshacer, y
-el botón **Papelera** bajo la lista de notas muestra las notas eliminadas: haz clic derecho para **Restaurar** o **Eliminar
+el botón **Papelera** bajo la lista de notas muestra las notas que están en ella: haz clic derecho para **Restaurar** o **Eliminar
 definitivamente**. **Vaciar papelera** elimina todo lo que contiene tras pedir confirmación. Los enlaces a notas en la papelera se ocultan
 y vuelven cuando se restaura la nota.
+
+## Historial de una nota
+
+ZettelApp conserva las versiones anteriores de tus notas dentro de la bóveda. *Editar ▸ Historial de la nota…* abre el
+historial de la nota abierta: todas sus versiones, de la más reciente a la más antigua, con cuándo se hizo cada una y quién la hizo (tú, un
+asistente de IA mediante MCP, otro dispositivo por sincronización o una importación).
+
+Selecciona una versión para compararla con la anterior: los cambios del título y de las etiquetas se resumen
+arriba, y el texto muestra lo quitado como `[-quitado-]` y lo añadido como `{+añadido+}`, también en
+color. **Restaurar esta versión** recupera el texto, el título, el enlace de la fuente, la imagen, el mapa mental y las
+etiquetas de esa versión. Restaurar es una edición más, así que el texto que reemplaza queda en el historial.
+
+Escribir no crea una versión por cada pulsación de tecla: una sesión de edición se convierte en una sola versión. Todas las
+versiones se conservan durante 30 días; después, la primera de cada día y, pasado un año, la primera de cada semana. Al eliminar
+una nota definitivamente desde la papelera, también se elimina su historial, y *Opciones ▸ Copias de seguridad ▸ Borrar historial…*
+olvida el historial de todas las notas.
+
+Para el historial de toda la bóveda, y para deshacer de una vez todo lo que hizo una importación o un asistente, consulta la
+página **Actividad** (Ctrl+6) en [Primeros pasos](getting-started.md).

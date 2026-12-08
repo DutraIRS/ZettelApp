@@ -2,20 +2,31 @@
     <div class="wrap hero-inner">
       <img class="hero-icon" src="../assets/icon-512.png" alt="" width="96" height="96">
       <h1>아이디어를 연결하세요.</h1>
-      <p class="lead">ZettelApp은 Windows와 Linux용 Zettelkasten이에요. 작은 노트를 쓰고, 의미를 담아 링크하고, 놓친 연결은
+      <p class="lead">ZettelApp은 Windows, Linux, Android용 Zettelkasten이에요. 작은 노트를 쓰고, 의미를 담아 링크하고, 놓친 연결은
         제안을 받아 보세요. 지식을 2D 또는 3D 그래프로 탐색하고 플래시카드로 바꿀 수 있어요.</p>
       <div class="actions" data-os="windows">
         <a class="button primary" href="https://apps.microsoft.com/detail/9PB0HCDXF63D">Microsoft Store에서 받기</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">설치 프로그램 (.exe)</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">포터블 .zip</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux(.deb · .tar.gz)</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <div class="actions" data-os="linux" hidden>
         <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Linux (.deb)용 다운로드</a>
         <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">포터블 .tar.gz</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Windows 설치 프로그램</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
-      <p class="fine">무료 오픈 소스 · Windows 10 &amp; 11 및 Linux, 64비트 ·
+      <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
+      <div class="actions" data-os="android" hidden>
+        <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Google Play에서 다운로드</a>
+      </div>
+      <!-- /google-play -->
+      <p class="fine">무료 오픈 소스 · Windows 10 &amp; 11, 64비트 Linux, Android 8.0 이상 ·
         <a href="https://github.com/DutraIRS/ZettelApp/releases/latest">모든 릴리스와 체크섬</a></p>
     </div>
     <div class="wrap">
@@ -24,7 +35,7 @@
           <picture>
             <source srcset="../assets/screenshots/notes-dark.png" media="(prefers-color-scheme: dark)">
             <img src="../assets/screenshots/notes-light.png" width="1440" height="900"
-                 alt="ZettelApp의 노트 페이지: 왼쪽에는 노트 목록, 가운데에는 간격 반복에 관한 노트의 Markdown 텍스트와 미리 보기, 오른쪽에는 일치 점수가 표시된 링크 제안이 있어요.">
+                 alt="ZettelApp의 노트 페이지: 왼쪽에는 노트 목록, 가운데에는 간격 반복에 관한 노트의 Markdown 텍스트와 미리 보기, 오른쪽에는 일치 점수가 표시된 제안된 링크가 있어요.">
           </picture>
         </a>
       </figure>
@@ -39,7 +50,7 @@
         <li class="card feature-link">
           <p class="eyebrow">방법</p>
           <h3><a href="docs/what-is-zettelkasten.html">Zettelkasten이란?</a></h3>
-          <p>슬립 박스의 유래, 원칙(원자적 노트, 이유가 있는 링크, 저절로 생기는 구조), 세 가지 종류의 노트,
+          <p>메모 상자의 유래, 원칙(원자적 노트, 이유가 있는 링크, 저절로 생기는 구조), 세 가지 종류의 노트,
             흔한 함정을 소개해요.</p>
         </li>
         <li class="card feature-link">
@@ -48,6 +59,71 @@
           <p>첫 30분: 노트 쓰기와 링크, 유형이 있는 링크, 제안, 마인드맵, 플래시카드, 2D·3D 그래프를 다뤄요.</p>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section id="android" class="section tinted">
+    <div class="wrap">
+      <p class="eyebrow center">Android</p>
+      <h2 class="section-title">주머니 속의 Zettelkasten</h2>
+      <p class="section-lead">휴대폰에서 노트를 읽고 쓰고 링크하고, 손가락으로 그래프를 탐색하고, 어디서나 플래시카드를 복습하세요. 컴퓨터와는 공유 폴더나 Wi-Fi로 동기화해요.</p>
+      <div class="phones">
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-notes-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-notes-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-notes-light.png" width="540" height="1200" loading="lazy"
+                   alt="Android의 노트 목록. 제목, 태그, 하단 탐색 표시줄이 보여요.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-note-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-note-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-note-light.png" width="540" height="1200" loading="lazy"
+                   alt="Android의 노트. 렌더링된 Markdown, 태그, 링크와 백링크가 보여요.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-graph-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-graph-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-graph-light.png" width="540" height="1200" loading="lazy"
+                   alt="휴대폰의 그래프. 노트가 태그별로 색이 있는 배경 위에 묶여 있고 제목이 표시돼요.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-mindmap-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-mindmap-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-mindmap-light.png" width="540" height="1200" loading="lazy"
+                   alt="휴대폰의 마인드맵. 가지마다 색이 달라요.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-review-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-review-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-review-light.png" width="540" height="1200" loading="lazy"
+                   alt="휴대폰에서 복습 중인 플래시카드. 답을 평가하는 버튼이 있어요.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-insights-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-insights-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-insights-light.png" width="540" height="1200" loading="lazy"
+                   alt="휴대폰의 인사이트 화면. 노트, 링크, 태그 수와 차트가 보여요.">
+            </picture>
+          </a>
+        </figure>
+      </div>
+      <p class="center"><a class="more" href="docs/android.html">Android용 ZettelApp</a></p>
     </div>
   </section>
 
@@ -70,7 +146,7 @@
         </li>
         <li class="card">
           <h3>배우는 제안</h3>
-          <p>나이브 베이즈 모델이 의미, 키워드, 문자열 유사도와 공유 태그, 공유 링크를 따져 보고, 수락하거나 닫은
+          <p>나이브 베이즈 모델이 의미, 키워드, 문자열 유사도와 공유 태그, 공유 링크를 따져 보고, 수락하거나 거절한
             모든 제안에서 배워요.</p>
         </li>
         <li class="card">
@@ -100,11 +176,11 @@
         <ul class="ticks">
           <li>의미(잠재 의미 분석)</li>
           <li>공유 키워드(TF-IDF)</li>
-          <li>제목과 본문의 Levenshtein 및 Jaro-Winkler 유사도</li>
+          <li>제목과 본문의 레벤슈타인 및 자로-윙클러 유사도</li>
           <li>공유 태그, 공유 링크, 본문에 언급된 제목</li>
         </ul>
         <p>나이브 베이즈 분류기가 그 근거를 확률로 바꾸고 각 제안을 설명해 줘요.</p>
-        <p>클릭 한 번으로 제안을 링크하고 링크 유형을 고르거나, 닫을 수 있어요. 어느 쪽이든 모델은 <em>내가</em> 아이디어를
+        <p>클릭 한 번으로 제안을 링크하고 링크 유형을 고르거나, 거절할 수 있어요. 어느 쪽이든 모델은 <em>내가</em> 아이디어를
           어떻게 연결하는지 배워요.</p>
         <p><a class="more" href="docs/link-suggestions.html">링크 제안이 동작하는 방식</a></p>
       </div>
@@ -125,13 +201,13 @@
       <div class="split-text">
         <p class="eyebrow">그래프</p>
         <h2>2D와 3D로 보는 나의 지식</h2>
-        <p>전체 컬렉션이나 노트 하나의 주변을 탐색하세요. 태그별로 색을 입히거나 클러스터링으로 주제를 찾아 보세요.</p>
+        <p>전체 컬렉션이나 노트 하나의 주변을 탐색하세요. 태그별로 색을 입히거나, 클러스터링으로 주제를 찾아 보세요.</p>
         <ul class="ticks">
           <li>노트 의미의 <b>k-평균</b> 또는 <b>계층적</b> 클러스터링</li>
           <li>실루엣 점수로 정해지는 클러스터 수</li>
           <li>키워드로 이름 붙은 클러스터</li>
         </ul>
-        <p><b>그룹</b>을 켜면 관련된 노트가 음영 배경 위에 모여요. 색각 이상이 있어도 구별할 수 있도록 색상을
+        <p><b>그룹화</b>를 켜면 관련된 노트가 음영 배경 위에 모여요. 색각 이상이 있어도 구별할 수 있도록 색을
           골랐어요.</p>
         <p><a class="more" href="docs/graph-and-insights.html">그래프와 인사이트</a></p>
       </div>
@@ -154,12 +230,12 @@
         <h2>가지로 생각하세요</h2>
         <p>모든 노트에 마인드맵을 담을 수 있어요.</p>
         <ul class="ticks">
-          <li><kbd>Tab</kbd>은 하위, <kbd>Enter</kbd>는 같은 단계 추가, <kbd>F2</kbd>는 이름 바꾸기</li>
+          <li><kbd>Tab</kbd>으로 하위 아이디어, <kbd>Enter</kbd>로 같은 단계 아이디어 추가, <kbd>F2</kbd>로 이름 바꾸기</li>
           <li>아이디어를 노트에 링크</li>
           <li>클릭 한 번으로 노트의 링크로 마인드맵 만들기</li>
           <li>PNG, SVG, FreeMind로 내보내기</li>
         </ul>
-        <p><a class="more" href="docs/notes-and-links.html#mind-maps">마인드맵</a></p>
+        <p><a class="more" href="docs/notes-and-links.html#마인드맵">마인드맵</a></p>
       </div>
       <figure class="shot">
         <a class="shot-link" href="../assets/screenshots/mindmap-light.png">
@@ -184,7 +260,7 @@
           <li>오타를 너그럽게 봐 주는 답 입력</li>
           <li><em>노트에 이름 붙이기</em>: 오답 선택지는 가장 비슷한 노트예요</li>
         </ul>
-        <p>Anki를 선호하세요? AnkiConnect로 동기화하거나 덱을 내보내세요. 모든 카드는 해당 노트로 다시 링크돼요.</p>
+        <p>Anki를 쓰시나요? AnkiConnect로 동기화하거나 덱을 내보내세요. 모든 카드는 해당 노트로 다시 링크돼요.</p>
         <p><a class="more" href="docs/review-and-anki.html">복습, 퀴즈, Anki</a></p>
       </div>
       <figure class="shot">
@@ -204,12 +280,12 @@
       <div class="split-text">
         <p class="eyebrow">노트에 질문하기</p>
         <h2>내 노트를 근거로 한 답변</h2>
-        <p><b>Anthropic Claude</b>, <b>OpenAI</b>, <b>Z.ai</b>의 본인 키를 연결하고 질문해 보세요.</p>
+        <p><b>Anthropic Claude</b>, <b>OpenAI</b>, <b>Z.ai</b>의 본인 키를 연결하거나, <b>Ollama</b>로 내 컴퓨터에서 모델을 실행해 질문해 보세요.</p>
         <ul class="ticks">
           <li>가장 관련 있는 노트는 내 컴퓨터에서 찾아요.</li>
           <li>그 노트만 전송되며, 정확히 어떤 노트인지 확인할 수 있어요.</li>
           <li>답변은 클릭할 수 있는 링크로 노트를 인용해요.</li>
-          <li>키는 Windows 자격 증명 관리자에 남아 있어요.</li>
+          <li>키는 시스템의 보안 저장소에 남아 있어요.</li>
         </ul>
         <p><a class="more" href="docs/ai-assistant.html">노트에 질문하기</a></p>
       </div>
@@ -259,9 +335,9 @@
           <a class="more" href="docs/export-import.html">내보내기</a>
         </li>
         <li class="card">
-          <h3>Windows에 잘 어울려요</h3>
-          <p>밝은 테마나 어두운 테마, 강조 색상을 따라가요. 표준 메뉴와 단축키, 사용자별 설치 프로그램,
-            매일 백업을 제공해요.</p>
+          <h3>데스크톱에도 휴대폰에도 잘 어울려요</h3>
+          <p>밝은 테마나 어두운 테마를 따라가요. Windows와 Linux에서는 표준 메뉴와 단축키를 제공하고,
+            이들과 동기화되는 Android 앱도 있어요.</p>
           <a class="more" href="docs/getting-started.html">시작하기</a>
         </li>
       </ul>
@@ -277,8 +353,8 @@
         <li class="card"><h3>오프라인 우선</h3><p>계정도, 원격 측정도, 추적도 없어요. 노트는 직접 고른 폴더에 있어요.</p></li>
         <li class="card"><h3>활성 콘텐츠 없음</h3><p>노트는 스크립트를 실행하거나 웹에서 무언가를 불러올 수 없어요.
           가져오기는 경로 조작과 압축 해제 폭탄을 검사해요.</p></li>
-        <li class="card"><h3>키는 비밀로</h3><p>API 키는 Windows 자격 증명 관리자에 있으며 파일이나 로그에는 절대
-          기록되지 않아요.</p></li>
+        <li class="card"><h3>키는 비밀로</h3><p>API 키는 시스템의 보안 저장소(Windows 자격 증명 관리자, Linux 키링 또는 Android Keystore)에
+          있으며 파일이나 로그에는 절대 기록되지 않아요.</p></li>
         <li class="card"><h3>안전망</h3><p>자동 저장, 복원할 수 있는 휴지통, 연 모든 볼트의 매일 백업을 제공해요.</p></li>
       </ul>
       <p class="center"><a class="more" href="docs/privacy-and-security.html">개인정보 보호와 보안 자세히 보기</a></p>
@@ -295,12 +371,23 @@
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">설치 프로그램 (.exe)</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">포터블 .zip</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux(.deb · .tar.gz)</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <div class="actions" data-os="linux" hidden>
           <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Linux (.deb)용 다운로드</a>
           <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">포터블 .tar.gz</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Windows 설치 프로그램</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
+        <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
+        <div class="actions" data-os="android" hidden>
+          <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Google Play에서 다운로드</a>
+        </div>
+        <!-- /google-play -->
         <p class="store-badge"><a href="https://snapcraft.io/zettelapp">
           <picture>
             <source srcset="../assets/badges/snap-store-en-white.svg" media="(prefers-color-scheme: dark)">
@@ -311,7 +398,8 @@
           SHA-256 체크섬</a></p>
       </div>
       <dl class="specs">
-        <dt>시스템</dt><dd>Windows 10(21H2 이상), Windows 11 또는 64비트 리눅스(X11 또는 Wayland)</dd>
+        <dt>시스템</dt><dd>Windows 10(21H2 이상), Windows 11, 64비트 Linux(X11 또는 Wayland) 또는
+          Android 8.0 이상</dd>
         <dt>설치</dt><dd>사용자별 설치이며 관리자 권한이 필요 없어요. 시작할 때 설치 프로그램의 언어를 고르세요.</dd>
         <dt>SmartScreen</dt><dd>빌드는 아직 코드 서명이 되어 있지 않아요. Windows가 경고하면 체크섬을 확인한 뒤
           <i>추가 정보 ▸ 실행</i>을 선택하세요.</dd>
@@ -322,27 +410,20 @@
 
   <section class="section tinted">
     <div class="wrap">
-      <h2 class="section-title">다음 계획</h2>
-      <ul class="cards compact">
-        <li class="card"><h3>더 많은 언어</h3><p>앱과 이 페이지는 11개 언어로 제공돼요. 더 많은 언어도 환영해요.</p></li>
-        <li class="card"><h3>서명된 빌드</h3><p>SmartScreen 경고가 더는 나타나지 않아요.</p></li>
-        <li class="card"><h3>오프라인 AI</h3><p>더 나은 제안을 위한 로컬 임베딩 모델.</p></li>
-      </ul>
-      <p class="center"><a class="more" href="https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md">로드맵
-        읽기</a></p>
+      <h2 class="section-title">앞으로의 방향</h2>
+      <p class="center">새 기능은 계획하고 있지 않아요. ZettelApp은 버전 1.6.0부터 기능적으로 완성된 것으로 보고 있어요. 버그를
+        찾으셨나요? 멋진 기능 아이디어가 있나요? <a href="https://github.com/DutraIRS/ZettelApp/issues">GitHub에 알려 주세요</a>.</p>
     </div>
   </section>
 
   <section id="support" class="section">
     <div class="wrap support">
       <h2>ZettelApp 후원하기</h2>
-      <p>ZettelApp은 공개적으로 만들어지는 무료 퍼블릭 도메인 소프트웨어예요. 시간을 아껴 주었거나 로드맵이 더 빨리
-        실현되기를 바란다면 후원을 고려해 주세요.</p>
+      <p>ZettelApp은 공개적으로 만들어지는 무료 퍼블릭 도메인 소프트웨어예요. 시간을 아껴 주었다면 후원을 고려해
+        주세요.</p>
       <div class="actions">
         <a class="button donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Ko-fi에서 후원</a>
       </div>
-      <p class="fine">기업: 후원으로 특정 로드맵 항목을 지원할 수 있어요.
-        <a href="https://github.com/DutraIRS/ZettelApp">GitHub를 통해 연락해 주세요</a>. 후원자는 릴리스 노트에서
-        감사 인사를 받아요.</p>
+      <p class="fine">후원자는 릴리스 노트에서 감사 인사를 받아요.</p>
     </div>
   </section>

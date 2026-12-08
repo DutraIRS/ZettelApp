@@ -8,7 +8,7 @@ mais comuns, e Ctrl+B / Ctrl+I funcionam como de costume. As listas continuam qu
 
 O editor tem três modos (Ctrl+E alterna entre eles): **Editar**, **Dividir** (texto e pré-visualização lado
 a lado) e **Modo leitura**: só a pré-visualização, numa coluna de largura confortável, com o título e o link
-de origem travados para nada mudar sem querer. A aba entre o texto e a pré-visualização esconde o texto para
+da fonte travados para nada mudar sem querer. A aba entre o texto e a pré-visualização esconde o texto para
 ler e o traz de volta (arraste-a para redimensionar). O modo escolhido é mantido na próxima abertura; uma
 nota nova sempre abre com o texto, pronta para escrever.
 
@@ -16,7 +16,7 @@ nota nova sempre abre com o texto, pronta para escrever.
 
 Por segurança, HTML bruto em uma nota é exibido como texto e nunca renderizado. Os links na pré-visualização abrem apenas páginas
 web (`http`, `https`), e-mail (`mailto`), notas, itens do Zotero e arquivos locais (mostrados no seu gerenciador de arquivos,
-veja [Links para arquivos locais](#links-to-local-files)). Veja [Privacidade e segurança](privacy-and-security.md).
+veja [Links para arquivos locais](#links-para-arquivos-locais)). Veja [Privacidade e segurança](privacy-and-security.md).
 
 ### Seguindo links
 
@@ -44,7 +44,7 @@ Toda nota tem:
 
 - um **título** (o campo grande no topo);
 - um **ID**, um carimbo de data e hora como `20261027153012`, exibido abaixo do título (*Mais ▸ Copiar ID da nota*);
-- opcionalmente **tags**, um **link de fonte**, uma **imagem**, um **mapa mental** e **flashcards**.
+- opcionalmente **tags**, um **link da fonte**, uma **imagem**, um **mapa mental** e **flashcards**.
 
 ## Links entre notas
 
@@ -72,7 +72,7 @@ contradicts:: [[Rereading notes]]
 part_of:: [[Zettelkasten method]]
 ```
 
-Os tipos de link embutidos são:
+Os tipos de link integrados são:
 
 | Tipo | Nome | Nome inverso | Direcionado | Linha | Ponta da seta |
 |---|---|---|---|---|---|
@@ -87,7 +87,12 @@ Os tipos de link embutidos são:
 Este é o visual de um cofre novo; você pode alterá-lo (veja abaixo). Um cofre criado com uma versão anterior
 mantém as linhas que tinha.
 
-Um `[[link]]` simples é *Relacionada a*.
+Um `[[link]]` simples é *Relacionada a*. Em vez do id, você pode escrever o nome do tipo, em qualquer idioma
+que o cofre use (`apoia::` tanto quanto `supports::`).
+
+Um tipo direcionado também pode ser escrito a partir da outra ponta com o seu **nome inverso**: na nota B,
+`supported_by:: [[A]]` é o mesmo link que `supports:: [[B]]` escrito em A. Assim, com um tipo
+*Discute* / *Discutida por*, uma nota pode dizer `discussed_by:: [[Gramsci]]`.
 
 ### Links direcionados e não direcionados
 
@@ -115,7 +120,9 @@ Adicione, renomeie, altere o estilo ou remova tipos de link em *Ferramentas ▸ 
 altere-o ao lado dela:
 
 - **Nome** e **Nome inverso**: como o link se lê a partir da origem e a partir do destino. O nome
-  inverso é usado apenas por tipos direcionados.
+  inverso (e a ponta da seta) só aparecem em tipos direcionados; até você dar um, ele segue o nome ("Nomeon" se lê
+  "Nomeon (inverso)"). No texto, `reverse_nomeon::` sempre funciona para a direção inversa, seja qual for o
+  nome inverso.
 - **Direcionado**: se o tipo se lê de forma diferente de cada lado e ganha uma ponta de seta.
 - **Cor**: clique no botão de cor para escolher qualquer cor.
 - **Linha**: sólida, tracejada, pontilhada, traço-ponto, traço-ponto-ponto ou traço longo.
@@ -131,7 +138,7 @@ cor e uma linha que poucos outros tipos usam.
 No texto, use o id do tipo, mostrado abaixo da pré-visualização (por exemplo, um tipo chamado "Inspirada por" vira
 `inspired_by::`). O id é definido quando o tipo é criado, então renomear um tipo não quebra os links
 escritos nas suas notas. Remover um dos seus próprios tipos transforma seus links em links *Relacionada a*, de modo que
-nada se perde. Os tipos embutidos podem ser renomeados e ter o estilo alterado, mas não removidos.
+nada se perde. Os tipos integrados podem ser renomeados e ter o estilo alterado, mas não removidos.
 
 ## Tags
 
@@ -158,8 +165,12 @@ tags…*, ou o pequeno botão ao lado do filtro de tags, e adicione relações:
 
 Uma tag em uma relação não precisa estar em nenhuma nota, então `estatística` pode existir só para reunir
 outras tags. As relações só mudam o que os filtros e as buscas encontram: suas notas e as tags delas continuam
-como estão. Clique duas vezes em uma relação para ver as notas da primeira tag. Os arquivos do ZettelApp levam
-a ontologia, e os clientes MCP podem lê-la. A aba **Gráfico** da janela desenha a ontologia: as setas vão dos pais às filhas, linhas tracejadas ligam sinônimos e pontilhadas, tags relacionadas.
+como estão. Os arquivos do ZettelApp levam a ontologia, e os clientes MCP podem lê-la.
+
+A janela abre no seu **Grafo**, que desenha a ontologia inteira: as setas vão dos pais às
+filhas, linhas tracejadas ligam sinônimos e pontilhadas, tags relacionadas. Clique duas vezes em uma tag para ver as
+notas dela. A aba **Lista** lista as relações, para remover uma; clique duas vezes em uma relação para ver
+as notas da primeira tag.
 
 ## Link da fonte
 
@@ -238,7 +249,8 @@ A: Hermann Ebbinghaus
 ```
 
 Uma pergunta pode ocupar várias linhas até a linha `A:`. Qualquer parágrafo com `{{c1::…}}` vira um cartão de
-**lacuna (cloze)**, que oculta cada omissão em sequência. `{{c1::texto::dica}}` mostra uma dica em vez de `[…]`.
+**lacuna (cloze)**, que oculta cada omissão em sequência. `{{c1::texto::dica}}` mostra uma dica em vez de `[…]`. Na revisão, a lacuna fica em negrito
+e, ao revelar, é preenchida onde está, o que também funciona para lacunas dentro de uma tabela.
 
 **Na aba Flashcards.** Use *Inserir ▸ Flashcard…* (Ctrl+Shift+F) para cartões que não devem aparecer na
 nota. Os cartões do texto são marcados como *do texto da nota* e são editados no texto.
@@ -249,7 +261,9 @@ A caixa de busca (Ctrl+F) procura em títulos, textos e tags, ignora acentos e c
 palavras, então `esquec` encontra *esquecimento*. Adicione `tag:nome` para manter só as notas com uma tag, por
 exemplo `memory tag:psychology`. As melhores correspondências vêm primeiro e cada uma mostra o trecho da nota em
 torno da sua palavra; sem uma consulta, as notas seguem a ordenação escolhida no botão de ordenar, ao lado do filtro de tags (*Última edição*, *Criada*,
-*Título* ou *Mais ligadas*).
+*Título*, *Mais ligadas*, *Mais próximas em significado da nota aberta* ou *Mais próximas em links da nota aberta*).
+As duas últimas põem a nota aberta em primeiro lugar e a acompanham conforme você passa de uma nota a outra; *Mais próximas em
+significado*, o padrão, compara as palavras das notas (LSA) e se atualiza um instante depois de você editar.
 
 Vários tipos de correspondência trabalham juntos, e *Ferramentas ▸ Opções ▸ Busca* define quanto cada um conta:
 
@@ -265,7 +279,7 @@ busca: *como as plantas se alimentam* pode encontrar uma nota sobre fotossíntes
 fica desligada até você configurá-la:
 
 1. Em *Ferramentas ▸ Opções ▸ Busca*, clique em **Baixar o modelo** (135 MB, uma única vez, do Hugging Face).
-2. Marque **Usar a busca semântica** e confirme.
+2. Marque **Usar a busca semântica** e clique em **OK**.
 
 Você também pode marcar *Configurar a busca semântica* no instalador: o ZettelApp baixa o modelo na primeira vez que abrir e a ativa.
 
@@ -298,3 +312,22 @@ copiados.
 o botão **Lixeira** abaixo da lista de notas mostra as notas na lixeira: clique com o botão direito para **Restaurar** ou **Excluir
 permanentemente**. **Esvaziar lixeira** exclui tudo o que há nela após pedir confirmação. Os links para notas na lixeira ficam ocultos
 e voltam quando a nota é restaurada.
+
+## Histórico de uma nota
+
+O ZettelApp guarda as versões anteriores das suas notas dentro do cofre. *Editar ▸ Histórico da nota…* abre o
+histórico da nota aberta: todas as versões, da mais recente para a mais antiga, com quando cada uma foi feita e por quem (você, um
+assistente de IA via MCP, outro dispositivo pela sincronização ou uma importação).
+
+Selecione uma versão para compará-la com a anterior: as alterações no título e nas tags são resumidas
+acima, e o texto mostra o que foi removido como `[-removido-]` e o que foi adicionado como `{+adicionado+}`, também
+em cores. **Restaurar esta versão** traz de volta o texto, o título, o link da fonte, a imagem, o mapa mental e as tags
+dessa versão. Restaurar é uma edição como qualquer outra, então o texto que ela substitui continua no histórico.
+
+Digitar não cria uma versão a cada tecla: uma sessão de edição vira uma única versão. Todas as versões são
+guardadas por 30 dias; depois disso, a primeira de cada dia e, passado um ano, a primeira de cada semana. Excluir uma
+nota de vez, pela lixeira, exclui também o histórico dela, e *Opções ▸ Backups ▸ Limpar histórico…* esquece
+o histórico de todas as notas.
+
+Para o histórico do cofre inteiro, e para desfazer de uma vez tudo o que uma importação ou um assistente fez, veja a
+página **Atividade** (Ctrl+6) em [Primeiros passos](getting-started.md).

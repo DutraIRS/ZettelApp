@@ -1,4 +1,5 @@
-"""Draw the ZettelApp icon and write the .ico/.png/.svg files used by the app, installer and website.
+"""Draw the ZettelApp icon and write the .ico/.png/.svg files used by the app, installer and
+website.
 
 The SVG describes the same shapes, gradients and colours that draw() paints, so it scales to any
 size: rendered by Qt at 512 px it is pixel-identical to icon-512.png (tests/test_app_icon.py).
@@ -142,7 +143,7 @@ def write_ico(path: Path, sizes: list[int]) -> None:
     header = struct.pack("<HHH", 0, 1, len(images))
     offset = 6 + 16 * len(images)
     entries, payload = b"", b""
-    for size, data in zip(sizes, images):
+    for size, data in zip(sizes, images, strict=True):
         dim = 0 if size >= 256 else size
         entries += struct.pack("<BBBBHHII", dim, dim, 0, 0, 1, 32, len(data), offset + len(payload))
         payload += data

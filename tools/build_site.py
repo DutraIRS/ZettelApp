@@ -23,10 +23,12 @@ from rational.export import export_site
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from website import (  # noqa: E402  (the site itself: data, components and the Rational app)
+    GOOGLE_PLAY_LISTED,
     LANGS,
     PAGES,
     TRANSLATED,
     Doc,
+    google_play_links,
     make_app,
 )
 
@@ -38,7 +40,7 @@ REPO = "https://github.com/DutraIRS/ZettelApp/blob/main/"
 
 def slugify(text: str) -> str:
     """GitHub-style heading anchors, so #links work on GitHub and on the site."""
-    text = unicodedata.normalize("NFKD", html.unescape(re.sub(r"<[^>]+>", "", text))).lower()
+    text = unicodedata.normalize("NFC", html.unescape(re.sub(r"<[^>]+>", "", text))).lower()
     text = re.sub(r"[^\w\- ]", "", text)
     return re.sub(r" ", "-", text.strip())
 
@@ -62,7 +64,7 @@ def rewrite_href(href: str, lang: str = "") -> str:
             path = f"{stem}.html"
         elif "/" not in path and stem in {p for p, _ in PAGES}:  # not translated: the English page
             path = f"{up}docs/{stem}.html"
-        else:  # a Markdown file outside docs/ (ROADMAP.md, …): link to it on GitHub
+        else:  # a Markdown file outside docs/ (CHANGELOG.md, …): link to it on GitHub
             path = REPO + path.lstrip("./").replace("../", "")
     elif path.startswith("../website/"):
         path = up + path[len("../website/") :]
@@ -87,7 +89,8 @@ def postprocess(body: str, lang: str = "") -> str:
     body = re.sub(
         r'(href|src)="([^"]*)"',
         lambda m: (
-            f'{m.group(1)}="{html.escape(rewrite_href(html.unescape(m.group(2)), lang), quote=True)}"'
+            f'{m.group(1)}="'
+            f'{html.escape(rewrite_href(html.unescape(m.group(2)), lang), quote=True)}"'
         ),
         body,
     )
@@ -206,7 +209,7 @@ def load_docs(md: MarkdownIt) -> dict[tuple[str, str], Doc]:
             source = DOCS / folder / f"{stem}.md"
             if not source.exists():
                 raise SystemExit(f"Missing documentation page: {source}")
-            texts[stem] = source.read_text(encoding="utf-8")
+            texts[stem] = google_play_links(source.read_text(encoding="utf-8"), GOOGLE_PLAY_LISTED)
             match = re.search(r"^#\s+(.+)$", texts[stem], re.M)
             titles[stem] = match.group(1).strip() if match else stem
         labels = dict(pages) if pages else titles  # English uses the sidebar names above

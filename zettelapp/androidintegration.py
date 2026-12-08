@@ -1,8 +1,6 @@
 """Android platform integration (no-ops or safe fallbacks elsewhere).
 
 - Android environment detection (`IS_ANDROID`);
-- the per-user `zettelapp://` URL scheme handling for Android Intents;
-- file manager and share intent launcher (`reveal_in_file_manager`);
 - AnkiDroid (`com.ichi2.anki`) integration helper;
 - Zotero mobile link (`zotero://`) URI launcher.
 
@@ -15,9 +13,6 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
-
-from zettelapp import URL_SCHEME
 
 IS_ANDROID = (
     sys.platform == "android"
@@ -40,32 +35,10 @@ def set_activity(activity: object | None) -> None:
 
 def bootstrap(base_dir: str, cache_dir: str, activity: object | None = None) -> None:
     """One call from the Android shell once Python is up: dirs + activity."""
-    from zettelapp import paths
+    from zettelapp.platforms import android
 
     set_activity(activity)
-    paths.set_android_dirs(base_dir, cache_dir)
-
-
-def launch_command() -> str:
-    """Command/action string for zettelapp:// protocol on Android."""
-    return f"{URL_SCHEME}://note/%s"
-
-
-def register_url_protocol() -> None:
-    """On Android, zettelapp:// protocol registration is handled in AndroidManifest.xml."""
-    pass
-
-
-def unregister_url_protocol() -> None:
-    """On Android, zettelapp:// protocol registration is handled in AndroidManifest.xml."""
-    pass
-
-
-def registered_command() -> str | None:
-    """The protocol scheme string registered on Android."""
-    if not IS_ANDROID:
-        return None
-    return launch_command()
+    android.set_dirs(base_dir, cache_dir)
 
 
 def _java_bridge() -> tuple[object, object, object] | None:
@@ -109,13 +82,6 @@ def _view_uri(uri: str, mime: str = "") -> bool:
         return True
     except Exception:
         return False
-
-
-def reveal_in_file_manager(path: str | Path) -> None:
-    """Show *path* in an Android file manager or trigger a system VIEW intent."""
-    if not IS_ANDROID:
-        return
-    _view_uri(Path(path).to_uri(), "*/*")
 
 
 def is_ankidroid_available() -> bool:

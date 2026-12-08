@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from zettelapp.core.textutil import slugify_type
+from zettelapp.core.textutil import fold, slugify_type
 from zettelapp.i18n import N_, _
 
 
@@ -59,6 +59,29 @@ TAG_RELATION_TYPES = ("parent", "related", "synonym")
 
 
 @dataclass(frozen=True)
+class Change:
+    """One row of the vault's change journal (see docs/change-journal.md). *before* is the
+    note or link as it was (None for a creation); *after* is stored for links and for
+    proposals only — a note's state after a change is the next row's *before*, or the note
+    as it is now."""
+
+    id: int
+    at: str
+    updated: str  # the last save folded into this row (an editing session)
+    actor: str  # user | mcp | sync | import
+    via: str  # the MCP client, the device, the file imported
+    batch: str
+    action: str  # note.create | note.edit | note.trash | note.restore | note.purge
+    #              link.add | link.remove | link.retype | link.reverse
+    target: str  # a note id, or src>dst:type for a link
+    status: str  # applied | reverted (undone) | pending | approved | rejected (proposals)
+    before: dict | None
+    after: dict | None
+    reason: str = ""
+    flag: str = ""  # conflict: a synced state replaced an edit made here | resolved
+
+
+@dataclass(frozen=True)
 class TagRelationship:
     source: str
     target: str
@@ -101,6 +124,29 @@ class TagGraph:
             found = self._reach(found | related, "parent", "synonym")
         return found
 
+    def canonical(self, tag: str) -> str:
+        """The tag that stands for *tag* when things are grouped: the synonym set's first
+        name (alphabetically, so every member agrees), then up the parent chain, so notes
+        tagged with a child or a synonym sit in the root tag's group."""
+        seen = {tag}
+        current = tag
+        while True:
+            closure = self._reach({current}, "synonym")
+            current = min(closure, key=fold)
+            parents = sorted(
+                {
+                    p
+                    for t in closure
+                    for p, children in self._edges["parent"].items()
+                    if t in children
+                },
+                key=fold,
+            )
+            if not parents or parents[0] in seen:
+                return current
+            seen.add(current)
+            current = parents[0]
+
 
 # How a link type is drawn. Dashes are a second cue besides colour (for colour-blind
 # readers and print), so the built-in types don't share one style.
@@ -115,9 +161,12 @@ DASH_PATTERNS: dict[str, tuple[float, ...]] = {
     "dash_dot_dot": (4, 2.5, 0, 2.5, 0, 2.5),
     "long_dash": (9, 3),
 }
-# The tip at the target end of a directed link; undirected links have none.
-ARROW_TIPS = ("triangle", "open", "diamond", "circle", "bar")
-# The tip at the start of a link: none, or one of the above. An undirected link draws it at
+# A tip drawn at one end of a link.
+ARROW_TIPS = ("triangle", "triangle_hollow", "diamond", "diamond_hollow", "open", "circle", "bar")
+# The tip at the target end of a directed link: a tip or "none" for a bare end. Undirected
+# links have no target tip; their start tip draws at both ends.
+TARGET_TIPS = ("none", *ARROW_TIPS)
+# The tip at the start of a link: none, or one of the tips. An undirected link draws it at
 # both ends, so it looks the same from either note.
 START_TIPS = ("none", *ARROW_TIPS)
 # Before schema 3 a type's dash followed its place in the list, cycling through these,
@@ -143,9 +192,10 @@ class LinkType:
 
     @property
     def tip(self) -> str | None:
-        """The arrow tip drawn at the target: *arrow* for a directed type; for an undirected
-        one, its start tip (the same at both ends), or None."""
-        return self.arrow if self.directed else self.start_tip
+        """The arrow tip drawn at the target: *arrow* for a directed type (None for a bare
+        end); for an undirected one, its start tip (the same at both ends), or None."""
+        value = self.arrow if self.directed else self.start_arrow
+        return value if value in ARROW_TIPS else None
 
     @property
     def start_tip(self) -> str | None:
@@ -310,6 +360,17 @@ def new_mindmap_node(text: str = "", note: str | None = None) -> dict[str, Any]:
     return node
 
 
+def _mindmap_problem(node: Any, depth: int, count: int) -> str | None:
+    """Why *node* can't go in a mind map at *depth*, after *count* nodes; None if it can."""
+    if not isinstance(node, dict):
+        return _("A mind map node must be an object.")
+    if depth > MAX_MINDMAP_DEPTH:
+        return _("A mind map cannot be deeper than {n} levels.").format(n=MAX_MINDMAP_DEPTH)
+    if count >= MAX_MINDMAP_NODES:
+        return _("A mind map cannot contain more than {n} nodes.").format(n=MAX_MINDMAP_NODES)
+    return None
+
+
 def sanitize_mindmap(data: Any, *, strict: bool = False) -> dict[str, Any] | None:
     """Return a clean copy of a mind map tree, or None if it is unusable."""
     from zettelapp.core.security import UnsafeInputError, is_valid_note_id
@@ -322,14 +383,9 @@ def sanitize_mindmap(data: Any, *, strict: bool = False) -> dict[str, Any] | Non
 
     def clean(node: Any, depth: int) -> dict[str, Any] | None:
         nonlocal count
-        if not isinstance(node, dict):
-            invalid(_("A mind map node must be an object."))
-            return None
-        if depth > MAX_MINDMAP_DEPTH:
-            invalid(_("A mind map cannot be deeper than {n} levels.").format(n=MAX_MINDMAP_DEPTH))
-            return None
-        if count >= MAX_MINDMAP_NODES:
-            invalid(_("A mind map cannot contain more than {n} nodes.").format(n=MAX_MINDMAP_NODES))
+        problem = _mindmap_problem(node, depth, count)
+        if problem:
+            invalid(problem)
             return None
         count += 1
         out = new_mindmap_node(str(node.get("text", ""))[:500])

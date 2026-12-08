@@ -13,6 +13,7 @@ and its strict Content-Security-Policy.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +23,11 @@ CONTENT = Path(__file__).resolve().parent / "site_content"
 GITHUB = "https://github.com/DutraIRS/ZettelApp"
 KOFI = "https://ko-fi.com/dutrairs"
 RATIONAL_WEB = "https://github.com/DutraIRS/Rational-Web"
+# The landing pages carry a Google Play button (between <!-- google-play --> comments) that
+# download.js shows to Android visitors. False leaves them out of the site, and leaves the docs'
+# links to Google Play as plain text, for as long as this page isn't live:
+# https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
+GOOGLE_PLAY_LISTED = False
 
 
 # Sidebar order (file stem, label).
@@ -30,6 +36,7 @@ PAGES = [
     ("what-is-zettelkasten", "What is a Zettelkasten?"),
     ("tutorial", "Tutorial: first 30 minutes"),
     ("getting-started", "Getting started"),
+    ("android", "ZettelApp on Android"),
     ("notes-and-links", "Notes and links"),
     ("link-suggestions", "Link suggestions"),
     ("graph-and-insights", "Graph and Insights"),
@@ -40,6 +47,7 @@ PAGES = [
     ("mcp-reference", "MCP API reference"),
     ("export-import", "Export and import"),
     ("keyboard-shortcuts", "Keyboard shortcuts"),
+    ("accessibility", "Accessibility"),
     ("privacy-and-security", "Privacy and security"),
     ("development", "Development"),
     ("faq", "FAQ"),
@@ -69,7 +77,8 @@ GLOBE_ICON = (
     'focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 '
     '3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></svg>'
 )
-# Translated pages: the user documentation (development and the MCP reference stay English).
+# Translated pages: the user documentation (development and the MCP reference, for programmers,
+# stay English).
 TRANSLATED = [p for p, _ in PAGES if p not in ("mcp-reference", "development")]
 
 # Page chrome per language: skip, features, tutorial, docs, donate, download, menu,
@@ -143,7 +152,7 @@ CHROME = {
         "Zum Inhalt springen",
         "Funktionen",
         "Tutorial",
-        "Doku",
+        "Dokumentation",
         "Spenden",
         "Herunterladen",
         "Menü",
@@ -469,7 +478,19 @@ def landing(folder: str) -> tuple[dict, str]:
     code = folder or "en"
     data = json.loads((CONTENT / "landing" / f"{code}.json").read_text(encoding="utf-8"))
     main = (CONTENT / "landing" / f"{code}.html").read_text(encoding="utf-8")
-    return data, main
+    return data, google_play(main, GOOGLE_PLAY_LISTED)
+
+
+def google_play(main: str, listed: bool) -> str:
+    """Keep the Google Play buttons (without their marker comments) or drop them."""
+    pattern = r"[ \t]*<!-- google-play\b.*?-->\n(.*?)[ \t]*<!-- /google-play -->\n"
+    return re.sub(pattern, (lambda m: m[1]) if listed else "", main, flags=re.S)
+
+
+def google_play_links(markdown: str, listed: bool) -> str:
+    """A documentation page's links to Google Play, kept or left as their text."""
+    pattern = r"\[([^\]]*)\]\(https://play\.google\.com/[^)]*\)"
+    return markdown if listed else re.sub(pattern, r"\1", markdown)
 
 
 def landing_body(folder: str):
@@ -602,6 +623,19 @@ def doc_body(doc: Doc):
 # --- the app ----------------------------------------------------------------------------------
 
 
+def _set_up_doc_page(page: Page, doc: Doc) -> None:
+    """A documentation page's title, description, language, direction and head."""
+    page.title = CHROME[doc.folder or "en"][12].format(t=doc.title)
+    page.description = doc.description
+    if doc.folder:
+        _name, page.lang, rtl, _prefixes = LANGS[doc.folder]
+        page.dir = "rtl" if rtl else None
+    else:
+        page.lang = "en"
+    page.head_start = head_start()
+    page.head_end = head_end("../../" if doc.folder else "../", landing=False)
+
+
 def make_app(docs: dict[tuple[str, str], Doc]) -> App:
     """Every page of the site: the landing pages and *docs*, keyed by (folder, stem)."""
     app = App(title="ZettelApp", theme=None, favicon=False)
@@ -631,24 +665,13 @@ def make_app(docs: dict[tuple[str, str], Doc]) -> App:
         def render(self):
             return landing_body(self.folder)
 
-    def setup(page: Page, doc: Doc) -> None:
-        page.title = CHROME[doc.folder or "en"][12].format(t=doc.title)
-        page.description = doc.description
-        if doc.folder:
-            _name, page.lang, rtl, _prefixes = LANGS[doc.folder]
-            page.dir = "rtl" if rtl else None
-        else:
-            page.lang = "en"
-        page.head_start = head_start()
-        page.head_end = head_end("../../" if doc.folder else "../", landing=False)
-
     @app.page("/docs/{stem}.html", paths=[{"stem": s} for (f, s) in docs if not f])
     class EnglishDoc(Page):
         stem: str
 
         def mount(self):
             self.doc = docs[("", self.stem)]
-            setup(self, self.doc)
+            _set_up_doc_page(self, self.doc)
 
         def render(self):
             return doc_body(self.doc)
@@ -663,7 +686,7 @@ def make_app(docs: dict[tuple[str, str], Doc]) -> App:
 
         def mount(self):
             self.doc = docs[(self.folder, self.stem)]
-            setup(self, self.doc)
+            _set_up_doc_page(self, self.doc)
 
         def render(self):
             return doc_body(self.doc)

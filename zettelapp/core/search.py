@@ -10,9 +10,13 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from rapidfuzz import fuzz, process
+try:
+    from rapidfuzz import fuzz, process
+except ImportError:  # Android has no RapidFuzz build: the same scores, in pure Python
+    fuzz = process = None
 
 from zettelapp.core.models import Note
+from zettelapp.core.similarity import indel_ratio
 from zettelapp.core.storage import Vault, split_query
 from zettelapp.core.textutil import tokenize
 
@@ -34,6 +38,26 @@ def _long_words(text: str) -> list[str]:
     return [word for word in tokenize(text) if len(word) >= MIN_FUZZY_LENGTH]
 
 
+def _near_words(word: str, choices: list[str]) -> list[tuple[str, float]]:
+    """The choices at least FUZZY_CUTOFF alike to *word*, with how alike (0 to 100)."""
+    if process is not None:
+        return [
+            (match, score)
+            for match, score, _index in process.extract(
+                word, choices, scorer=fuzz.ratio, score_cutoff=FUZZY_CUTOFF, limit=None
+            )
+        ]
+    found = []
+    for choice in choices:
+        # The ratio can't reach the cutoff when the lengths differ too much: skip those cheaply.
+        if 200.0 * min(len(word), len(choice)) < FUZZY_CUTOFF * (len(word) + len(choice)):
+            continue
+        score = indel_ratio(word, choice)
+        if score >= FUZZY_CUTOFF:
+            found.append((choice, score))
+    return found
+
+
 def fuzzy_scores(text: str, notes: Iterable[Note]) -> dict[str, float]:
     """Notes with every word of the text, or nearly, in their title or tags."""
     words = _long_words(text)
@@ -47,9 +71,7 @@ def fuzzy_scores(text: str, notes: Iterable[Note]) -> dict[str, float]:
     found: dict[str, float] = {}
     for position, word in enumerate(words):
         near: dict[str, float] = {}
-        for match, score, _index in process.extract(
-            word, known, scorer=fuzz.ratio, score_cutoff=FUZZY_CUTOFF, limit=None
-        ):
+        for match, score in _near_words(word, known):
             for note_id in vocabulary[match]:
                 near[note_id] = max(near.get(note_id, 0.0), score / 100)
         found = near if position == 0 else {i: found[i] + s for i, s in near.items() if i in found}
@@ -73,11 +95,9 @@ def ontology_scores(vault: Vault, text: str, include_related: bool = False) -> d
     scores: dict[str, float] = {}
     for name in names:
         parts = tokenize(name)
-        best = [
-            process.extractOne(word, parts, scorer=fuzz.ratio, score_cutoff=FUZZY_CUTOFF)
-            for word in words
-        ]
-        match = max((b[1] for b in best if b), default=0.0)
+        match = max(
+            (score for word in words for _part, score in _near_words(word, parts)), default=0.0
+        )
         if not match:
             continue
         for tag in graph.expand(name, include_related):

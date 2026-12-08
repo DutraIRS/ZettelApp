@@ -6,10 +6,6 @@ be closed or silenced for good ("Don't check for updates").
 
 from __future__ import annotations
 
-import os
-import sys
-from pathlib import Path
-
 from PySide6.QtCore import QEvent, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
@@ -22,35 +18,25 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from zettelapp import DESKTOP_ID, DOWNLOAD_URL, RELEASES_URL, REPO_URL, settings
+from zettelapp import platforms, settings
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
-from zettelapp.ui.widgets import accent_button, label, link_button, tool_button
+from zettelapp.ui.widgets import (
+    accent_button,
+    announce,
+    decorative,
+    label,
+    link_button,
+    tool_button,
+)
 
 MARGIN = 16
 
 
-DEB_INSTALL_DIR = Path("/usr/lib/ZettelApp")  # where the .deb puts the app (build-linux.sh)
-
-
 def download_url(version: str | None = None) -> str:
-    """The latest installer for an installed copy; a portable one, which has no uninstaller
-    beside it, gets the release page and its zip.
-
-    On Linux: *version*'s release .deb for the .deb install, its .tar.gz for the portable folder,
-    the software centre for Flatpak and Snap (they update from their store), and the release
-    page for a copy run from source."""
-    if not sys.platform.startswith("linux"):
-        installed = (Path(sys.executable).parent / "unins000.exe").exists()
-        return DOWNLOAD_URL if installed else RELEASES_URL
-    if os.environ.get("FLATPAK_ID") or os.environ.get("SNAP"):
-        return f"appstream://{DESKTOP_ID}"
-    if not getattr(sys, "frozen", False) or not version:
-        return RELEASES_URL
-    release = f"{REPO_URL}/releases/download/v{version}/"
-    if Path(sys.executable).resolve().parent == DEB_INSTALL_DIR:
-        return release + "ZettelApp-Linux-amd64.deb"
-    return release + "ZettelApp-Linux-x86_64.tar.gz"
+    """Where to get *version* (the latest when None) for this copy: an installer, a package,
+    the software centre or the release page, as the platform knows (Platform.download_url)."""
+    return platforms.current().download_url(version)
 
 
 class UpdateNotice(QFrame):
@@ -71,7 +57,7 @@ class UpdateNotice(QFrame):
         row = QHBoxLayout(self)
         row.setContentsMargins(14, 12, 6, 12)
         row.setSpacing(12)
-        glyph = QLabel()
+        glyph = decorative(QLabel())
         glyph.setPixmap(icons.icon("sync", theme.current().accent, 20).pixmap(20, 20))
         row.addWidget(glyph, 0, Qt.AlignmentFlag.AlignTop)
         text = QVBoxLayout()
@@ -95,6 +81,7 @@ class UpdateNotice(QFrame):
             button.setFocusPolicy(Qt.FocusPolicy.TabFocus)  # clicking never steals focus
         self.setFixedWidth(360)
         self.adjustSize()
+        announce(self, self.accessibleName())
         window.installEventFilter(self)
         self.reposition()
 

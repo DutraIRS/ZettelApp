@@ -77,3 +77,62 @@ Imported files are treated as untrusted:
 
 A daily backup is made when a vault is opened, and you can make one any time with *File ▸ Back Up Vault
 Now*. See [Privacy and security](privacy-and-security.md).
+
+## Sync between devices
+
+*Tools ▸ Sync with a Synced Folder…* keeps a vault the same on several computers through any folder
+they all keep synchronised: OneDrive, Dropbox, Google Drive, Nextcloud, Syncthing, a network drive or
+a USB stick. There is no account and no server: ZettelApp writes files in that folder, and your sync
+service carries them.
+
+1. **Start every device from a copy of the same vault.** Close ZettelApp, copy the vault folder to
+   the other computer and open it there with *File ▸ Open Vault…*. Keep each copy outside the synced
+   folder, so the sync service doesn't copy the database itself. A vault rebuilt from an archive with
+   *File ▸ Import…* is a different vault and doesn't sync with the original.
+2. **Sync on each device**: choose *Tools ▸ Sync with a Synced Folder…* and pick the synced folder,
+   the same one on every device, every time. A round sends what changed on this device since its
+   last round, then brings in what the other devices sent. The status bar says how many notes went
+   each way. ZettelApp remembers the folder: *Tools ▸ Options ▸ Sync* shows it, syncs with it in
+   one click (*Sync now*), changes it or forgets it, and has the switch for Wi-Fi sync below.
+3. **Mind the order.** A device's changes reach the others once the sync service has copied them:
+   sync on the computer you worked on, let the folder catch up, then sync on the next one.
+
+In the synced folder, ZettelApp writes to a hidden `.zettelapp-sync` folder, one log per device and
+vault. Each device writes only its own log, so the sync service never has two devices editing the same
+file. The pictures your notes show go in its `assets` folder, and each device copies in the ones it
+lacks; pictures are named after their content, so a copy never replaces a different picture.
+
+### Sync over Wi-Fi
+
+*Tools ▸ Sync over Wi-Fi…* moves the same logs without any folder: the devices on one local network
+deliver them to each other. A vault whose Wi-Fi sync is on announces itself on the network under a
+hash of its vault id (the network learns no names) and finds the devices announcing the same hash.
+
+Pairing happens once for each pair of devices: with the dialog open on both, one shows a nine-digit
+code and the other types it. The code never travels; it stretches into a key both devices keep, and
+from then on they talk only over an encrypted connection that requires that key — an unpaired device
+is answered with nothing. *Forget* ends a pairing.
+
+A round runs when the vault opens, again shortly after each edit, and from *Tools ▸ Sync Now over
+Wi-Fi*: each side says how far it has read the other's logs and receives only what it lacks, then the
+same merge as the synced folder's applies it. Devices relay: a note can reach the third device
+through the second. The same *When a note changed on two devices* rule decides the winner, and the
+same things travel and don't. Both ways at once are fine: if the vault folder itself sits in a synced
+folder, the folder sync and the Wi-Fi sync move the same logs.
+
+### When a note changed on two devices
+
+The later edit of a note wins, on every device. If the edit that lost was made on this computer, it
+isn't thrown away: it waits on the **Activity** page (Ctrl+6), under *Conflicts*, with a comparison
+from your edit to theirs. *Keep Theirs* settles it; *Keep Mine* puts your edit back, and the next
+round sends it to the other devices.
+
+### What travels
+
+- **Synced:** each note's title, text, tags, source link, picture, mind map and alarm; new notes;
+  notes moved to the Trash or restored from it. Links and flashcards written in a note's text come
+  with it.
+- **Pictures:** through the synced folder, the pictures notes show travel with them. Over Wi-Fi they
+  don't: copy them to the other devices' vaults' `assets` folders, or sync through a folder as well.
+- **Not synced:** links added only in the *Links* panel and flashcards added only in the *Flashcards* tab;
+  emptying the Trash; link types, the tag ontology and review history; your options.

@@ -8,9 +8,8 @@ your own API key, so the provider bills you directly.
 
 ### How can I support ZettelApp?
 
-Thank you for asking! You can support development on [Ko-fi](https://ko-fi.com/dutrairs). Companies can
-sponsor a specific [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md) item; get in
-touch through [GitHub](https://github.com/DutraIRS/ZettelApp). Sponsors are thanked in the release notes.
+Thank you for asking! You can support ZettelApp on [Ko-fi](https://ko-fi.com/dutrairs). Sponsors are
+thanked in the release notes.
 Reporting bugs, improving the docs and sharing ZettelApp help too.
 
 ### Does it need the internet?
@@ -35,9 +34,10 @@ restart the client).
 
 ### Can I use a model on my own computer?
 
-Yes. In *Tools ▸ Options ▸ AI assistant*, choose **OpenAI** and set **Endpoint** to your local server, for
-example `http://localhost:11434/v1` (Ollama) or `http://localhost:1234/v1` (LM Studio). No API key is
-needed for `localhost`. See [Bring your own LLM](ai-assistant.md#bring-your-own-llm).
+Yes. Install [Ollama](https://ollama.com) and a model, then in *Tools ▸ Options ▸ AI assistant* choose
+**Ollama (local)**: no API key is needed, and the model list shows the models you have installed. For
+another local server, such as LM Studio, choose **OpenAI** and set **Endpoint** to its address, for example
+`http://localhost:1234/v1`. See [Bring your own LLM](ai-assistant.md#bring-your-own-llm).
 
 ### Where are my notes?
 
@@ -46,13 +46,17 @@ In your vault folder, by default **Documents\ZettelApp**: a `zettel.db` database
 
 ### Can I use it with OneDrive, Dropbox or Google Drive?
 
-Yes. Put the vault in a synced folder (*File ▸ New Vault…*). Close ZettelApp on one computer before
-opening the same vault on another, because two computers writing at once can conflict.
+Yes. To use the same notes on several computers, give each one its own copy of the vault and sync
+them through the synced folder with *Tools ▸ Sync with a Synced Folder…*: see
+[Sync between devices](export-import.md#sync-between-devices). You can also keep the vault itself in a synced folder
+(*File ▸ New Vault…*), as long as ZettelApp is closed on one computer before the vault is opened on
+another: two computers writing the same database at once can conflict.
 
 ### How do I move to another computer?
 
 Copy the vault folder, or use *File ▸ Export…* ▸ **ZettelApp archive** and import it on the other
-computer.
+computer. To keep working on both, copy the folder and [sync them](export-import.md#sync-between-devices): an imported
+archive becomes a separate vault.
 
 ### Can I use my Obsidian vault?
 
@@ -81,8 +85,12 @@ matters most, and the estimates improve as you link and dismiss. See
 ### Does it work on macOS or Linux?
 
 Linux, yes: 64-bit desktops (X11 or Wayland) get a `.deb` for Debian, Ubuntu and Mint and a portable
-`.tar.gz` for any other distribution; see [Getting started](getting-started.md). macOS isn't supported
-yet; it is on the [roadmap](https://github.com/DutraIRS/ZettelApp/blob/main/ROADMAP.md).
+`.tar.gz` for any other distribution; see [Getting started](getting-started.md). macOS isn't supported.
+
+### Is there a phone app?
+
+Yes, for Android 8.0 or later, on [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). It syncs with the desktop through a
+shared folder or over Wi-Fi; see [ZettelApp on Android](android.md). There is no iPhone app.
 
 ### Is the app available in other languages?
 

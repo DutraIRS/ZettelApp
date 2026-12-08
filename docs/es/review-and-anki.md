@@ -1,7 +1,7 @@
 # Repaso, cuestionarios y Anki
 
 Las notas están hechas para pensar con ellas, y recordarlas ayuda. ZettelApp convierte las notas en
-[tarjetas](notes-and-links.md#flashcards) y te permite repasarlas dentro de la aplicación o en Anki.
+[tarjetas](notes-and-links.md#tarjetas) y te permite repasarlas dentro de la aplicación o en Anki.
 
 ## Repetición espaciada
 
@@ -51,7 +51,7 @@ se incluyen como medios.
 
 ### Sincronizar con AnkiConnect
 
-1. En Anki, instala el complemento **AnkiConnect** (*Tools ▸ Add-ons ▸ Get Add-ons…*, código **2055492159**)
+1. En Anki, instala el complemento **AnkiConnect** (*Herramientas ▸ Complementos ▸ Obtener complementos…*, código **2055492159**)
    y reinicia Anki.
 2. Con Anki abierto, abre **Repaso** en ZettelApp, elige el nombre del mazo (**Mazo predeterminado** en
    *Opciones ▸ Anki*, `ZettelApp` al principio) y el alcance, y pulsa
@@ -67,12 +67,12 @@ ZettelApp solo se comunica con AnkiConnect en este equipo (`127.0.0.1`, puerto 8
 ### Exportar un mazo (.apkg)
 
 **Exportar mazo (.apkg)…** (o *Archivo ▸ Exportar…* con el formato *Mazo de Anki*) escribe un paquete que
-importas con *File ▸ Import* en Anki. No se necesita ningún complemento. Los tipos de nota, el mazo y la identidad de cada tarjeta son
+importas con *Archivo ▸ Importar* en Anki. No se necesita ningún complemento. Los tipos de nota, el mazo y la identidad de cada tarjeta son
 estables, así que importar una exportación más reciente **actualiza** las tarjetas que importaste antes.
 
 ### De Anki de vuelta a tus notas
 
 El **Source** de cada tarjeta es un enlace `zettelapp://note/<id>`. Haz clic en él en Anki y la nota se abre en
-ZettelApp. El instalador lo configura. Con la versión portable, usa *Opciones ▸ Integración con el escritorio ▸
+ZettelApp. El instalador lo configura. Con la versión portátil, usa *Opciones ▸ Integración con el escritorio ▸
 Registrar enlaces*. El gestor de enlaces solo acepta enlaces de *abrir nota*; consulta
 [Privacidad y seguridad](privacy-and-security.md).

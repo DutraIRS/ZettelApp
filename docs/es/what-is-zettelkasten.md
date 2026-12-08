@@ -2,7 +2,7 @@
 
 Un **Zettelkasten** (en alemán, «caja de fichas») es una forma de tomar notas para que sigan trabajando a tu favor. No
 archivas las notas por tema. Escribes cada idea en su propia nota y **la enlazas** con las notas con las que
-se relaciona. Con el tiempo los enlaces forman una red, y seguirlos es cómo piensas, escribes y descubres
+se relaciona. Con el tiempo los enlaces forman una red, y al seguirlos piensas, escribes y descubres
 conexiones que no habías planeado.
 
 ¿Eres nuevo en el método? Lee esta página y luego prueba el [tutorial](tutorial.md).
@@ -74,9 +74,9 @@ Ahrens describe tres tipos de notas, cada uno con una vida útil distinta:
 
 | Principio | En ZettelApp |
 |---|---|
-| IDs únicos y permanentes | Cada nota recibe automáticamente un ID de marca de tiempo (como `20261027153012`). Enlaza por título o por ID: los [enlaces wiki](notes-and-links.md#wiki-links) siguen funcionando cuando cambian los títulos. |
+| IDs únicos y permanentes | Cada nota recibe automáticamente un ID de marca de tiempo (como `20261027153012`). Enlaza por título o por ID: los [enlaces wiki](notes-and-links.md#enlaces-wiki) siguen funcionando cuando cambian los títulos. |
 | Notas atómicas | Creación rápida de notas (Ctrl+N), guardado automático y notas pequeñas que se previsualizan bien. |
-| Enlaces con motivo | [Enlaces con tipo](notes-and-links.md#typed-links): `supports:: [[…]]`, *contradice a*, *amplía a*, *ejemplo de*, *parte de*, *cita a*, o los tuyos. Los tipos dirigidos se leen con naturalidad desde ambos lados (*Apoyada por*). |
+| Enlaces con motivo | [Enlaces con tipo](notes-and-links.md#enlaces-con-tipo): `supports:: [[…]]`, *contradice a*, *amplía a*, *ejemplo de*, *parte de*, *cita a*, o los tuyos. Los tipos dirigidos se leen con naturalidad desde ambos lados (*Apoyada por*). |
 | No perder ninguna conexión | Los [enlaces sugeridos](link-suggestions.md) comparan cada nota con tu bóveda y aprenden de lo que aceptas y descartas. Los **retroenlaces** muestran quién enlaza con una nota. |
 | Dejar que la estructura surja | El [grafo](graph-and-insights.md): un **grafo local** alrededor de cualquier nota y **grupos** que revelan temas que nunca archivaste. *Estadísticas* enumera las **notas sin enlazar** que conviene arreglar. |
 | Notas de estructura | Mapas mentales dentro de las notas, enlazados a las notas que organizan, y enlaces *parte de*. |

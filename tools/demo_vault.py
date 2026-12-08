@@ -12,39 +12,47 @@ NOTES = [
     (
         "Spaced repetition",
         ["learning", "memory"],
-        "Reviewing material at **increasing intervals** moves it into long-term memory with far less effort than "
+        "Reviewing material at **increasing intervals** moves it into long-term memory "
+        "with far less effort than "
         "massed practice. It works because each retrieval happens just before forgetting.\n\n"
-        "supports:: [[Forgetting curve]]\n\nQ: Why space reviews out?\nA: Each effortful retrieval just before "
+        "supports:: [[Forgetting curve]]\n\nQ: Why space reviews out?\nA: Each effortful "
+        "retrieval just before "
         "forgetting strengthens the memory more than an easy one.",
     ),
     (
         "Forgetting curve",
         ["memory", "psychology"],
-        "Ebbinghaus showed that retention decays roughly exponentially unless information is reviewed. The curve "
-        "flattens after every successful review.\n\n{{c1::Hermann Ebbinghaus}} measured it with nonsense syllables.",
+        "Ebbinghaus showed that retention decays roughly exponentially unless "
+        "information is reviewed. The curve "
+        "flattens after every successful review.\n\n{{c1::Hermann Ebbinghaus}} measured "
+        "it with nonsense syllables.",
     ),
     (
         "Active recall",
         ["learning", "memory"],
-        "Testing yourself (retrieval practice) produces stronger memories than rereading. Closing the book and "
+        "Testing yourself (retrieval practice) produces stronger memories than "
+        "rereading. Closing the book and "
         "explaining an idea is a test.\n\nextends:: [[Spaced repetition]]",
     ),
     (
         "Interleaving",
         ["learning"],
-        "Mixing different kinds of problems during practice feels harder but improves transfer, because the learner "
+        "Mixing different kinds of problems during practice feels harder but improves "
+        "transfer, because the learner "
         "must choose a strategy each time.\n\nsupports:: [[Desirable difficulties]]",
     ),
     (
         "Desirable difficulties",
         ["learning", "psychology"],
-        "Bjork's term for conditions that slow apparent progress but improve long-term retention: spacing, "
+        "Bjork's term for conditions that slow apparent progress but improve long-term "
+        "retention: spacing, "
         "interleaving, testing and varying conditions.",
     ),
     (
         "Illusion of competence",
         ["learning", "psychology"],
-        "Rereading and highlighting create fluency that we mistake for mastery. contradicts:: [[Rereading notes]]",
+        "Rereading and highlighting create fluency that we mistake for mastery. "
+        "contradicts:: [[Rereading notes]]",
     ),
     (
         "Rereading notes",
@@ -54,66 +62,78 @@ NOTES = [
     (
         "Elaborative interrogation",
         ["learning"],
-        "Asking *why* a fact is true connects it to prior knowledge and improves retention. example:: [[Feynman technique]]",
+        "Asking *why* a fact is true connects it to prior knowledge and improves "
+        "retention. example:: [[Feynman technique]]",
     ),
     (
         "Feynman technique",
         ["learning", "writing"],
-        "Explain the idea in plain words as if teaching a beginner; gaps in the explanation reveal gaps in understanding.",
+        "Explain the idea in plain words as if teaching a beginner; gaps in the "
+        "explanation reveal gaps in understanding.",
     ),
     (
         "Atomic notes",
         ["zettelkasten", "writing"],
-        "One idea per note. Atomic notes can be linked and reused in many contexts, which is what makes a "
+        "One idea per note. Atomic notes can be linked and reused in many contexts, "
+        "which is what makes a "
         "Zettelkasten generative.\n\npart_of:: [[Zettelkasten method]]",
     ),
     (
         "Zettelkasten method",
         ["zettelkasten"],
-        "Niklas Luhmann's slip-box: a network of small notes with unique IDs and explicit links. Thinking happens "
+        "Niklas Luhmann's slip-box: a network of small notes with unique IDs and "
+        "explicit links. Thinking happens "
         "by following and creating links.",
     ),
     (
         "Linking notes",
         ["zettelkasten", "writing"],
-        "A link should say *why* two ideas belong together. Typed links (supports, contradicts, extends) make that "
+        "A link should say *why* two ideas belong together. Typed links (supports, "
+        "contradicts, extends) make that "
         "explicit.\n\npart_of:: [[Zettelkasten method]]",
     ),
     (
         "Literature notes",
         ["zettelkasten", "reading"],
-        "Short notes in your own words about a source, written while reading. They feed permanent notes.\n\n"
+        "Short notes in your own words about a source, written while reading. They feed "
+        "permanent notes.\n\n"
         "part_of:: [[Zettelkasten method]]",
     ),
     (
         "Permanent notes",
         ["zettelkasten", "writing"],
-        "Self-contained notes written for your future self, linked into the network.\n\nextends:: [[Literature notes]]",
+        "Self-contained notes written for your future self, linked into the "
+        "network.\n\nextends:: [[Literature notes]]",
     ),
     (
         "Writing is thinking",
         ["writing"],
-        "Writing externalises thought, which lets us examine and improve it. supports:: [[Feynman technique]]",
+        "Writing externalises thought, which lets us examine and improve it. supports:: "
+        "[[Feynman technique]]",
     ),
     (
         "Progressive summarization",
         ["writing", "reading"],
-        "Highlight in layers: bold the key passages, then highlight the best of those, so notes stay skimmable.",
+        "Highlight in layers: bold the key passages, then highlight the best of those, "
+        "so notes stay skimmable.",
     ),
     (
         "Deep work",
         ["productivity"],
-        "Long stretches of distraction-free concentration produce more valuable output than fragmented time.",
+        "Long stretches of distraction-free concentration produce more valuable output "
+        "than fragmented time.",
     ),
     (
         "Attention residue",
         ["productivity", "psychology"],
-        "Switching tasks leaves part of attention on the previous task, which lowers performance. supports:: [[Deep work]]",
+        "Switching tasks leaves part of attention on the previous task, which lowers "
+        "performance. supports:: [[Deep work]]",
     ),
     (
         "Timeboxing",
         ["productivity"],
-        "Assign a fixed block of time to a task; the boundary limits perfectionism and protects focus.",
+        "Assign a fixed block of time to a task; the boundary limits perfectionism and "
+        "protects focus.",
     ),
     (
         "Pomodoro technique",
@@ -133,7 +153,8 @@ NOTES = [
     (
         "Confirmation bias",
         ["psychology", "science"],
-        "We favour evidence that confirms what we already believe. contradicts:: [[Falsifiability]]",
+        "We favour evidence that confirms what we already believe. contradicts:: "
+        "[[Falsifiability]]",
     ),
     (
         "Occam's razor",
@@ -143,23 +164,27 @@ NOTES = [
     (
         "Bayesian reasoning",
         ["science", "statistics"],
-        "Update beliefs in proportion to the evidence: posterior ∝ likelihood × prior. Naive Bayes classifiers "
+        "Update beliefs in proportion to the evidence: posterior ∝ likelihood × prior. "
+        "Naive Bayes classifiers "
         "assume features are independent given the class.",
     ),
     (
         "Base rate fallacy",
         ["statistics", "psychology"],
-        "Ignoring how common something is when judging probabilities. extends:: [[Bayesian reasoning]]",
+        "Ignoring how common something is when judging probabilities. extends:: "
+        "[[Bayesian reasoning]]",
     ),
     (
         "Levenshtein distance",
         ["statistics", "computing"],
-        "The minimum number of insertions, deletions and substitutions that turn one string into another.",
+        "The minimum number of insertions, deletions and substitutions that turn one "
+        "string into another.",
     ),
     (
         "Latent semantic analysis",
         ["computing", "statistics"],
-        "Truncated SVD of a term-document matrix: documents that use related words end up close together.",
+        "Truncated SVD of a term-document matrix: documents that use related words end "
+        "up close together.",
     ),
 ]
 
@@ -211,7 +236,7 @@ def build_demo(vault: Vault) -> dict[str, str]:
             created=when.astimezone(UTC).isoformat(timespec="seconds"),
         )
         ids[title] = note.id
-    for title, tags, body in NOTES:
+    for title, _tags, body in NOTES:
         note = vault.get_note(ids[title])
         note.body = body
         if title == "Spaced repetition":
