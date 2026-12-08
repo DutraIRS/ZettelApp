@@ -1311,3 +1311,34 @@ def test_a_review_ends_when_another_vault_opens(window, tmp_path):
     assert window.open_vault(tmp_path / "other")
     assert window.review.stack.currentIndex() == 0
     assert not window.review.questions
+
+
+def test_ctrl_and_shift_click_pick_several_notes_in_the_list(window):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    for title in ("One", "Two", "Three"):
+        window.vault.create_note(title)
+    window.vault_changed_elsewhere()
+    notes = window.list
+    view = notes.view
+    ids = [row["id"] for row in notes.model.rows]
+
+    def click(row, modifier=Qt.KeyboardModifier.NoModifier):
+        QApplication.processEvents()
+        place = view.visualRect(notes.model.index(row)).center()
+        QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, modifier, place)
+
+    click(0)
+    click(2, Qt.KeyboardModifier.ControlModifier)
+    assert notes.selected_ids() == [ids[0], ids[2]]
+    assert window.current_note_id() == ids[2]
+    click(1)
+    assert notes.selected_ids() == [ids[1]]
+    click(2, Qt.KeyboardModifier.ShiftModifier)
+    assert notes.selected_ids() == ids[1:3]
+    QTest.keyClick(view, Qt.Key.Key_Up, Qt.KeyboardModifier.ShiftModifier)
+    assert notes.selected_ids() == [ids[1]]
+    window.open_note(ids[0])  # from elsewhere: just that note
+    assert notes.selected_ids() == [ids[0]]

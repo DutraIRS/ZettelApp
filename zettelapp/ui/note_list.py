@@ -317,6 +317,7 @@ class NoteListPanel(QWidget):
         # Closeness to the open note: who it is (the anchor), the LSA index of the vault
         # (rebuilt in the background after edits) and the scores for the anchor.
         self.anchor: str | None = None
+        self._picked: str | None = None  # the note the list is opening right now
         self._meaning = None
         self._meaning_generation = -1
         self._meaning_busy = False
@@ -632,6 +633,8 @@ class NoteListPanel(QWidget):
         return index.data(Qt.ItemDataRole.UserRole)["id"] if index.isValid() else None
 
     def select(self, note_id: str | None, emit: bool = True) -> None:
+        if note_id is not None and note_id == self._picked == self.current_id():
+            return  # opening what was just picked here: Ctrl or Shift may be choosing several
         for row, data in enumerate(self.model.rows):
             if data["id"] == note_id:
                 index = self.model.index(row)
@@ -649,7 +652,11 @@ class NoteListPanel(QWidget):
 
     def _current_changed(self, current, _previous) -> None:
         if current.isValid():
-            self.noteSelected.emit(current.data(Qt.ItemDataRole.UserRole)["id"])
+            self._picked = current.data(Qt.ItemDataRole.UserRole)["id"]
+            try:
+                self.noteSelected.emit(self._picked)
+            finally:
+                self._picked = None
 
     def _menu(self, pos) -> None:
         index = self.view.indexAt(pos)
