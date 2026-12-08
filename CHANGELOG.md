@@ -6,6 +6,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-08
+
 ### Added
 
 - **Options ▸ Sync**: the synced folder and Wi-Fi sync have a page in the Options window. It
@@ -92,33 +94,6 @@ All notable changes to ZettelApp are documented here. The format follows
   with its linked notes, as the desktop's graph menu does.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
-
-### Changed
-
-- **Android: New note in the bottom bar**: on phones New note is a "+" docked in a cradle in
-  the bottom bar; the bar hides on screens opened over the tabs, such as the editor.
-
-- **Android: the notes list's sort menu**: each way to order the list has an icon that tells it
-  apart, and the two that order the list around the note opened last say so in a line under
-  their names instead of in a sentence that wrapped.
-
-### Fixed
-
-- **Quiz on this note's neighbourhood** asks typed answers when the notes have too few
-  flashcards for multiple choice, instead of finding nothing to review.
-- **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
-- A cluster with no keywords is named "Cluster 1", not "Cluster 1:".
-- **Wi-Fi sync**: a round sends the edits made on this computer since the last one in the
-  same round, instead of the next; the round no longer reads the vault from a worker thread;
-  and opening or closing the dialog on a computer with Wi-Fi sync on no longer fails to update
-  what the network is told.
-- **Android**: filtering the notes by a tag that no note has (one only in the ontology) shows
-  the tag above the list, so the filter can be cleared.
-
-## [1.6.0] - 2026-12-06
-
-### Added
-
 - **Status messages are announced and wait for slow readers**: the status bar's messages go
   to the screen reader like the info bar's, and every message that goes away by itself
   stays at least as long as Windows' *Dismiss notifications after*. With the system asking
@@ -290,6 +265,12 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Changed
 
+- **Android: New note in the bottom bar**: on phones New note is a "+" docked in a cradle in
+  the bottom bar; the bar hides on screens opened over the tabs, such as the editor.
+
+- **Android: the notes list's sort menu**: each way to order the list has an icon that tells it
+  apart, and the two that order the list around the note opened last say so in a line under
+  their names instead of in a sentence that wrapped.
 - **No new features are planned**: ZettelApp is considered functional and complete as of 1.6.0,
   and gets bug fixes from here on. The README, the website and the FAQ say so in every language
   and ask for bug reports and ideas in GitHub issues; the roadmap is gone.
@@ -324,6 +305,16 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ### Fixed
 
+- **Quiz on this note's neighbourhood** asks typed answers when the notes have too few
+  flashcards for multiple choice, instead of finding nothing to review.
+- **Graph ▸ Recompute layout** draws a new layout instead of the same one again.
+- A cluster with no keywords is named "Cluster 1", not "Cluster 1:".
+- **Wi-Fi sync**: a round sends the edits made on this computer since the last one in the
+  same round, instead of the next; the round no longer reads the vault from a worker thread;
+  and opening or closing the dialog on a computer with Wi-Fi sync on no longer fails to update
+  what the network is told.
+- **Android**: filtering the notes by a tag that no note has (one only in the ontology) shows
+  the tag above the list, so the filter can be cleared.
 - **The focus ring no longer fails on a page itself**: with the keyboard focus on one of the
   pages (Ask, Activity, Graph…), placing the ring raised an error, because the pages keep the
   main window in an attribute named like Qt's `window()`.
