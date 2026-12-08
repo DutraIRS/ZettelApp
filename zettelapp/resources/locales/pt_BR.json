@@ -1732,5 +1732,6 @@
  "Skipped {name}: {error}": "{name} ignorado: {error}",
  "The archive is password-protected.": "O arquivo compactado é protegido por senha.",
  "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} não é um texto UTF-8, então algumas letras podem estar erradas.",
- "Multiple choice needs at least two flashcards with different answers.": "A múltipla escolha precisa de pelo menos dois flashcards com respostas diferentes."
+ "Multiple choice needs at least two flashcards with different answers.": "A múltipla escolha precisa de pelo menos dois flashcards com respostas diferentes.",
+ "This picture is damaged or too large to show.": "Esta imagem está danificada ou é grande demais para ser exibida."
 }

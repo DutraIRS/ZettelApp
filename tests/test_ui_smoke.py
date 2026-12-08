@@ -1472,3 +1472,15 @@ def test_a_quiz_that_cannot_start_says_why(window, monkeypatch, body, mode, said
     window.review.mode_combo.setCurrentIndex(window.review.mode_combo.findData(mode))
     window.review.start_quiz()
     assert len(shown) == 1 and said in shown[0]
+
+
+def test_a_picture_that_would_not_show_is_not_added(window):
+    from tests.conftest import tiny_png
+    from zettelapp.core.security import UnsafeInputError
+
+    note = window.vault.create_note("Pictures")
+    window.open_note(note.id)
+    with pytest.raises(UnsafeInputError, match="damaged"):
+        window.editor._store_image(b"\x89PNG\r\n\x1a\n" + b"garbage" * 10, "broken.png")
+    assert list(window.vault.assets_dir.iterdir()) == []
+    assert window.editor._store_image(tiny_png(), "fine.png").endswith(".png")

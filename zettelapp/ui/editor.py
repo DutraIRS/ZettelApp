@@ -4,9 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 
 from PySide6.QtCore import QEvent, QLocale, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QAccessible, QDesktopServices, QGuiApplication, QPixmap, QTextCursor
+from PySide6.QtGui import (
+    QAccessible,
+    QDesktopServices,
+    QGuiApplication,
+    QImage,
+    QPixmap,
+    QTextCursor,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -28,11 +36,13 @@ from PySide6.QtWidgets import (
 from zettelapp import i18n, settings
 from zettelapp.core.models import Flashcard, Note
 from zettelapp.core.security import (
+    MAX_IMAGE_BYTES,
     UnsafeInputError,
     is_openable_url,
     local_file_path,
     normalize_source_url,
     normalize_web_url,
+    sniff_image_type,
 )
 from zettelapp.core.sourcemap import matching_offset, word_span
 from zettelapp.core.textutil import (
@@ -85,6 +95,13 @@ def friendly_time(iso: str) -> str:
 
 
 EDIT, SPLIT, READING = range(3)  # the editor's view modes
+
+
+def _check_showable(data: bytes) -> None:
+    """Refuse a picture that would not show: damaged, or with more pixels than Qt decodes.
+    What is not a picture at all, or too big a file, add_image() refuses in its own words."""
+    if len(data) <= MAX_IMAGE_BYTES and sniff_image_type(data) and QImage.fromData(data).isNull():
+        raise UnsafeInputError(_("This picture is damaged or too large to show."))
 
 
 class NoteEditor(QWidget):
@@ -679,6 +696,7 @@ class NoteEditor(QWidget):
     # --- insertions -----------------------------------------------------
 
     def _store_image(self, data: bytes, name: str) -> str:
+        _check_showable(data)
         asset = self.window.vault.add_image(data, name)
         if self.note is not None and not self.note.image:
             self.note.image = asset
@@ -699,6 +717,8 @@ class NoteEditor(QWidget):
             return
         remember_folder(path)
         try:
+            if Path(path).stat().st_size <= MAX_IMAGE_BYTES:  # a larger one is refused below
+                _check_showable(Path(path).read_bytes())
             asset = self.window.vault.add_image_file(path)
         except (UnsafeInputError, OSError) as exc:
             QMessageBox.warning(self, _("Image not added"), str(exc))
