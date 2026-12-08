@@ -1765,5 +1765,16 @@
  "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "Уведомления для ZettelApp отключены, поэтому его напоминания не могут быть показаны. Их можно включить в настройках системы.",
  "Reminders set on notes": "Напоминания, установленные для заметок",
  "Time": "Время",
- "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp показывает уведомление об этой заметке в выбранное время."
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp показывает уведомление об этой заметке в выбранное время.",
+ "Clear selection": "Отменить выбор",
+ "Marked as not relevant.": "Отмечено как неподходящее.",
+ "Marked as relevant.": "Отмечено как подходящее.",
+ "Select all": "Выбрать все",
+ "Selected": "Выбрана",
+ "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "Когда этот параметр включён, коснитесь результатов поиска и удерживайте их, чтобы отметить, подходят ли они, и предпочитаемые вами виды совпадений будут значить больше. Используются только эти отметки, и они остаются на этом устройстве: запросы не записываются, а просмотр заметок никогда не отслеживается.",
+ "{n} selected": [
+  "Выбрана {n} заметка",
+  "Выбраны {n} заметки",
+  "Выбрано {n} заметок"
+ ]
 }

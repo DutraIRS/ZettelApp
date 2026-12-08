@@ -108,3 +108,10 @@ fun tr(text: String, vararg args: Pair<String, Any?>): String = fill(Tr.lookup(t
 /** The form of a counted text that fits [n]; `{n}` is filled with [n]. */
 fun trn(singular: String, plural: String, n: Int, vararg args: Pair<String, Any?>): String =
     fill(Tr.lookupPlural(singular, plural, n), arrayOf("n" to n, *args))
+
+/** A desktop menu entry's text in the interface language, without its accelerator ("&File", "ファイル(&F)"). */
+fun trMenu(text: String): String =
+    tr(text).replace(MENU_KEY_SUFFIX, "").replace(MENU_KEY, "$1")
+
+private val MENU_KEY_SUFFIX = Regex("""\s*\(&\w\)""")
+private val MENU_KEY = Regex("""&(.)""")

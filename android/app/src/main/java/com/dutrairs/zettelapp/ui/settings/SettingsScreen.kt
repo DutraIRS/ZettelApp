@@ -43,6 +43,8 @@ import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.ThumbsUpDown
 import androidx.compose.material.icons.outlined.WrapText
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -72,12 +74,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.core.Core
+import com.dutrairs.zettelapp.core.Ok
 import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.asBoolOr
 import com.dutrairs.zettelapp.core.asStringOr
 import com.dutrairs.zettelapp.core.AnkiDroid
 import com.dutrairs.zettelapp.core.ExportRequest
 import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.core.trMenu
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.Keys
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
@@ -231,6 +235,27 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             SectionLabel(tr("Search"))
             Action(Icons.Outlined.Search, tr("Ranking"), tr("Only the proportions between the weights matter. A weight of 0 turns that kind of match off.")) {
                 choosing = "ranking"
+            }
+            Toggle(
+                Icons.Outlined.ThumbsUpDown,
+                tr("Improve ranking from my explicit feedback"),
+                tr("When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked."),
+                vm.adaptiveSearch,
+            ) {
+                vm.adaptiveSearch = it
+                vm.launchCore {
+                    Core.call<Ok>("put_setting", "key" to Keys.SEARCH_ADAPTIVE, "value" to it)
+                    vm.refreshNotes()
+                }
+            }
+            if (vm.adaptiveSearch) {
+                Action(Icons.Outlined.RestartAlt, tr("Reset learned preferences"), "") {
+                    vm.launchCore {
+                        Core.call<Ok>("put_setting", "key" to Keys.SEARCH_ADAPTIVE_STATE, "value" to "")
+                        vm.refreshNotes()
+                        vm.say(tr("Learned preferences reset."))
+                    }
+                }
             }
 
             SectionLabel(tr("Vault"))
@@ -386,7 +411,7 @@ fun Choice(icon: ImageVector, title: String, value: String, onClick: () -> Unit)
 fun Action(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(title) },
-        supportingContent = { Text(detail) },
+        supportingContent = if (detail.isNotEmpty()) ({ Text(detail) }) else null,
         leadingContent = { Icon(icon, null) },
         modifier = Modifier.clickable(onClick = onClick),
     )

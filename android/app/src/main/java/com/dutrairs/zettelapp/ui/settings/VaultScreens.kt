@@ -1,5 +1,23 @@
 package com.dutrairs.zettelapp.ui.settings
 
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Flag
+import com.dutrairs.zettelapp.core.trMenu
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import android.os.Build
+import android.content.Context
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.dutrairs.zettelapp.ui.components.Selection
+import com.dutrairs.zettelapp.ui.components.SelectionBar
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -98,13 +116,14 @@ internal fun SubScreen(
     onBack: () -> Unit,
     actions: @Composable () -> Unit = {},
     fab: @Composable () -> Unit = {},
+    replacedBar: (@Composable () -> Unit)? = null, // shown instead of the title bar, while notes are picked
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
+            if (replacedBar != null) replacedBar() else TopAppBar(
                 title = { Text(title) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) } },
                 actions = { actions() },
@@ -117,17 +136,21 @@ internal fun SubScreen(
 
 // --- the trash -------------------------------------------------------------
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
     var rows by remember { mutableStateOf<List<NoteRow>?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var confirmEmpty by remember { mutableStateOf(false) }
-    var confirmPurge by remember { mutableStateOf<NoteRow?>(null) }
+    var confirmPurge by remember { mutableStateOf<List<NoteRow>?>(null) }
+    val picking = remember { Selection() }
     LaunchedEffect(reload) {
         rows = try { Core.call("list_notes", "trash" to true) } catch (e: CoreException) { vm.say(e.message ?: ""); emptyList() }
+        picking.keepOnly(rows.orEmpty().map { it.id })
     }
-    fun act(method: String, id: String) = vm.launchCore {
-        Core.call<Ok>(method, "note_id" to id)
+    fun act(method: String, ids: List<String>) = vm.launchCore {
+        for (id in ids) Core.call<Ok>(method, "note_id" to id)
+        picking.clear()
         reload++
         vm.refreshAll()
     }
@@ -139,6 +162,19 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
                 TextButton(onClick = { confirmEmpty = true }) { Text(tr("Empty trash")) }
             }
         },
+        replacedBar = if (!picking.active) null else {
+            {
+                SelectionBar(picking, rows.orEmpty().map { it.id }) {
+                    val n = picking.ids.size
+                    IconButton(onClick = { act("restore_note", picking.ids.toList()) }) {
+                        Icon(Icons.Outlined.RestoreFromTrash, trn("Restore {n} note", "Restore {n} notes", n))
+                    }
+                    IconButton(onClick = { confirmPurge = rows.orEmpty().filter { it.id in picking } }) {
+                        Icon(Icons.Outlined.DeleteForever, trn("Delete {n} note permanently…", "Delete {n} notes permanently…", n))
+                    }
+                }
+            }
+        },
     ) { padding ->
         val list = rows
         when {
@@ -146,17 +182,37 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
             list.isEmpty() -> EmptyState(Icons.Outlined.Delete, tr("The trash is empty"), tr("Notes you delete wait here until you empty it."), Modifier.padding(padding))
             else -> LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(list, key = { it.id }) { row ->
+                    val picked = row.id in picking
+                    val pickedText = tr("Selected")
                     ListItem(
                         headlineContent = { Text(row.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(tr("Deleted {when}", "when" to friendlyDate(row.modified))) },
+                        leadingContent = if (!picking.active) null else {
+                            {
+                                Icon(
+                                    if (picked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                                    null,
+                                    tint = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                        },
                         trailingContent = {
-                            Row {
-                                IconButton(onClick = { act("restore_note", row.id) }) { Icon(Icons.Outlined.RestoreFromTrash, tr("Restore")) }
-                                IconButton(onClick = { confirmPurge = row }) {
-                                    Icon(Icons.Outlined.DeleteForever, tr("Delete forever"), tint = MaterialTheme.colorScheme.error)
+                            if (!picking.active) {
+                                Row {
+                                    IconButton(onClick = { act("restore_note", listOf(row.id)) }) { Icon(Icons.Outlined.RestoreFromTrash, tr("Restore")) }
+                                    IconButton(onClick = { confirmPurge = listOf(row) }) {
+                                        Icon(Icons.Outlined.DeleteForever, tr("Delete forever"), tint = MaterialTheme.colorScheme.error)
+                                    }
                                 }
                             }
                         },
+                        colors = if (picked) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
+                        modifier = Modifier
+                            .combinedClickable(
+                                onClick = { if (picking.active) picking.toggle(row.id) },
+                                onLongClick = { picking.toggle(row.id) },
+                            )
+                            .semantics { if (picking.active) { selected = picked; if (picked) stateDescription = pickedText } },
                     )
                 }
             }
@@ -172,13 +228,14 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
             onDismiss = { confirmEmpty = false },
         )
     }
-    confirmPurge?.let { row ->
+    confirmPurge?.let { doomed ->
         ConfirmDialog(
             tr("Delete forever?"),
-            tr("“{title}” will be deleted for good. This can't be undone.", "title" to row.title),
+            if (doomed.size == 1) tr("“{title}” will be deleted for good. This can't be undone.", "title" to doomed[0].title)
+            else trn("{n} note will be deleted for good. This can't be undone.", "{n} notes will be deleted for good. This can't be undone.", doomed.size),
             tr("Delete forever"),
             destructive = true,
-            onConfirm = { act("purge_note", row.id) },
+            onConfirm = { act("purge_note", doomed.map { it.id }) },
             onDismiss = { confirmPurge = null },
         )
     }

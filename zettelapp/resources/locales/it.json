@@ -1710,5 +1710,15 @@
  "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "Le notifiche di ZettelApp sono disattivate, quindi i suoi allarmi non possono essere mostrati. Si possono attivare nelle impostazioni di sistema.",
  "Reminders set on notes": "Promemoria impostati sulle note",
  "Time": "Ora",
- "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp mostra una notifica per questa nota all'ora che scegli."
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp mostra una notifica per questa nota all'ora che scegli.",
+ "Clear selection": "Cancella selezione",
+ "Marked as not relevant.": "Segnato come non pertinente.",
+ "Marked as relevant.": "Segnato come pertinente.",
+ "Select all": "Seleziona tutto",
+ "Selected": "Selezionata",
+ "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "Con questa opzione attiva, tieni premuti i risultati di ricerca per segnarli come pertinenti o no, e i tipi di corrispondenza che preferisci conteranno di più. Vengono usati solo quei contrassegni e restano su questo dispositivo: le ricerche non vengono registrate e la navigazione non viene mai tracciata.",
+ "{n} selected": [
+  "{n} selezionata",
+  "{n} selezionate"
+ ]
 }

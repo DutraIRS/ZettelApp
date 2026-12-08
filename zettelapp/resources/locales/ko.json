@@ -1655,5 +1655,14 @@
  "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "ZettelApp의 알림이 꺼져 있어 알람을 표시할 수 없어요. 시스템 설정에서 켤 수 있어요.",
  "Reminders set on notes": "노트에 설정한 리마인더",
  "Time": "시간",
- "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp은 선택한 시간에 이 노트의 알림을 표시해요."
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp은 선택한 시간에 이 노트의 알림을 표시해요.",
+ "Clear selection": "선택 해제",
+ "Marked as not relevant.": "관련 없음으로 표시했어요.",
+ "Marked as relevant.": "관련 있음으로 표시했어요.",
+ "Select all": "모두 선택",
+ "Selected": "선택됨",
+ "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "이 옵션을 켜면 검색 결과를 길게 눌러 관련 여부를 표시할 수 있고, 선호하는 유형의 일치가 더 중요해져요. 이 표시만 사용하며 이 기기 안에만 남아요. 검색은 기록되지 않고 탐색도 추적되지 않아요.",
+ "{n} selected": [
+  "{n}개 선택됨"
+ ]
 }

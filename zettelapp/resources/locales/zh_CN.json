@@ -1655,5 +1655,14 @@
  "Notifications are off for ZettelApp, so its alarms can't be shown. They can be turned on in the system's settings.": "ZettelApp 的通知已关闭，因此无法显示其闹钟。可以在系统设置中开启通知。",
  "Reminders set on notes": "为笔记设置的提醒",
  "Time": "时间",
- "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp 会在你选择的时间为这条笔记显示通知。"
+ "ZettelApp shows a notification for this note at the time you choose.": "ZettelApp 会在你选择的时间为这条笔记显示通知。",
+ "Clear selection": "清除选择",
+ "Marked as not relevant.": "已标记为不相关。",
+ "Marked as relevant.": "已标记为相关。",
+ "Select all": "全选",
+ "Selected": "已选择",
+ "When this is on, touch and hold search results to mark them as relevant or not, and the kinds of match you prefer count for more. Only those marks are used and they stay on this device: no searches are logged and browsing is never tracked.": "开启后，长按搜索结果可将其标记为相关或不相关，你偏好的匹配类型会更受重视。只使用这些标记，且它们只保留在这台设备上：不记录搜索，也绝不跟踪浏览行为。",
+ "{n} selected": [
+  "已选择 {n} 条"
+ ]
 }

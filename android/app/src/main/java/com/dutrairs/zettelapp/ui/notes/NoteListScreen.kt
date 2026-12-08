@@ -1,5 +1,7 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,10 +27,13 @@ import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeviceHub
 import androidx.compose.material.icons.outlined.History
@@ -40,6 +45,8 @@ import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -57,6 +64,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +73,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalConfiguration
@@ -81,6 +93,8 @@ import com.dutrairs.zettelapp.ui.NewNoteButton
 import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
+import com.dutrairs.zettelapp.ui.components.Selection
+import com.dutrairs.zettelapp.ui.components.SelectionBar
 import com.dutrairs.zettelapp.ui.components.TagLabel
 import com.dutrairs.zettelapp.ui.components.friendlyDate
 import com.dutrairs.zettelapp.ui.components.tagColor
@@ -100,11 +114,13 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, 
         docked && !vm.askButton -> 56.dp
         else -> 96.dp
     }
+    val picking = remember { Selection() }
+    LaunchedEffect(vm.notes) { picking.keepOnly(vm.notes.map { it.id }) }
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
-        topBar = { SearchHeader(vm) },
+        topBar = { if (picking.active) PickedBar(vm, picking) else SearchHeader(vm) },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!docked) NewNoteButton(vm, twoPane)
@@ -140,8 +156,14 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, 
                         )
                     }
                     items(vm.notes, key = { it.id }) { row ->
-                        NoteCard(row, selected = twoPane && vm.selectedNote == row.id, query = vm.query) {
-                            vm.openNote(row.id, twoPane)
+                        NoteCard(
+                            row,
+                            selected = twoPane && vm.selectedNote == row.id && !picking.active,
+                            query = vm.query,
+                            picked = if (picking.active) row.id in picking else null,
+                            onLongClick = { picking.toggle(row.id) },
+                        ) {
+                            if (picking.active) picking.toggle(row.id) else vm.openNote(row.id, twoPane)
                         }
                     }
                 }
@@ -185,6 +207,29 @@ private fun SearchHeader(vm: AppViewModel) {
             },
             modifier = Modifier.fillMaxWidth(),
         )
+        }
+    }
+}
+
+/** What can be done with the picked notes, as the desktop's menu for several: duplicate them or trash them. */
+@Composable
+private fun PickedBar(vm: AppViewModel, picking: Selection) {
+    SelectionBar(picking, vm.notes.map { it.id }) {
+        val n = picking.ids.size
+        // The desktop's Relevant result / Not a relevant result, on search results.
+        if (vm.adaptiveSearch && vm.query.isNotBlank()) {
+            IconButton(onClick = { vm.searchFeedback(picking.ids.toList(), true); picking.clear() }) {
+                Icon(Icons.Outlined.ThumbUp, tr("Relevant result"))
+            }
+            IconButton(onClick = { vm.searchFeedback(picking.ids.toList(), false); picking.clear() }) {
+                Icon(Icons.Outlined.ThumbDown, tr("Not a relevant result"))
+            }
+        }
+        IconButton(onClick = { vm.duplicateNotes(picking.ids.toList()); picking.clear() }) {
+            Icon(Icons.Outlined.ContentCopy, trn("Duplicate {n} note", "Duplicate {n} notes", n))
+        }
+        IconButton(onClick = { vm.trashNotes(picking.ids.toList()); picking.clear() }) {
+            Icon(Icons.Outlined.Delete, trn("Move {n} note to Trash", "Move {n} notes to Trash", n))
         }
     }
 }
@@ -333,22 +378,48 @@ private fun Dot(color: androidx.compose.ui.graphics.Color) {
     Surface(color = color, shape = RoundedCornerShape(50), modifier = Modifier.size(8.dp)) {}
 }
 
+/**
+ * A note in the list. [picked] is null unless notes are being picked for a bulk action; then
+ * it says whether this one is, and a tap picks or drops it. A long press calls [onLongClick].
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun NoteCard(row: NoteRow, selected: Boolean, query: String = "", onClick: () -> Unit) {
+fun NoteCard(
+    row: NoteRow,
+    selected: Boolean,
+    query: String = "",
+    picked: Boolean? = null,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    val highlighted = selected || picked == true
+    val pickedText = tr("Selected")
     Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = if (highlighted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().clip(shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { if (picked != null) { this.selected = picked; if (picked) stateDescription = pickedText } },
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(
-                row.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (picked != null) {
+                    Icon(
+                        if (picked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                        null,
+                        Modifier.padding(end = 12.dp).size(22.dp),
+                        tint = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    )
+                }
+                Text(
+                    row.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (row.snippet.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))
                 Text(

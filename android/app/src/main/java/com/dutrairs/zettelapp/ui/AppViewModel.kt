@@ -147,6 +147,8 @@ object Keys {
     const val SEARCH_LEXICAL_WEIGHT = "search/lexicalWeight"
     const val SEARCH_SEMANTIC_WEIGHT = "search/semanticWeight"
     const val SEARCH_ONTOLOGY_WEIGHT = "search/ontologyWeight"
+    const val SEARCH_ADAPTIVE = "search/adaptiveEnabled" // learn from Relevant / Not relevant marks
+    const val SEARCH_ADAPTIVE_STATE = "search/adaptiveState"
     const val MIRROR = "links/mirror"
     const val WALLPAPER = "android/wallpaperColors"
     const val TEXT_SIZE = "android/readingTextSize"
@@ -200,6 +202,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** How long after the last keystroke a note is saved, as the desktop's editor/autosaveMs. */
     var autosaveMs by mutableStateOf(800)
     var askButton by mutableStateOf(false)
+    var adaptiveSearch by mutableStateOf(false)
     var graphPrefs by mutableStateOf(GraphPrefs())
         private set
     var sort by mutableStateOf("modified")
@@ -282,7 +285,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 "get_settings",
                 "keys" to listOf(
                     Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
-                    Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.WIFI,
+                    Keys.SEARCH_ADAPTIVE, Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.WIFI,
                 ) + THEME_COLOURS.map { Keys.COLOUR + it },
             )
             themeMode = prefs[Keys.THEME].asStringOr("system")
@@ -292,6 +295,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
             autosaveMs = (prefs[Keys.AUTOSAVE].asStringOr("800").toIntOrNull() ?: 800).coerceIn(300, 10000)
             askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
+            adaptiveSearch = prefs[Keys.SEARCH_ADAPTIVE].asBoolOr(false)
             prefs[Keys.GRAPH]?.let { saved -> runCatching { graphPrefs = Core.json.decodeFromJsonElement<GraphPrefs>(saved) } }
             sort = prefs[Keys.SORT].asStringOr("modified").let { if (it in SORTS) it else "modified" }
             val language = prefs[Keys.LANGUAGE].asStringOr("system")
@@ -784,6 +788,35 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (selectedNote == id) selectedNote = null
         refreshAll()
         say(tr("Moved to the trash"))
+    }
+
+    /** Search results marked relevant or not: the kinds of match they were found by count for more or less. */
+    fun searchFeedback(ids: List<String>, relevant: Boolean) = launchCore {
+        for (id in ids) Core.call<Ok>("search_feedback", "note_id" to id, "relevant" to relevant)
+        refreshNotes()
+        say(if (relevant) tr("Marked as relevant.") else tr("Marked as not relevant."))
+    }
+
+    /** Trash several notes at once, picked in the list. */
+    fun trashNotes(ids: List<String>) = launchCore {
+        for (id in ids) {
+            editors[id]?.flush()
+            Core.call<Ok>("trash_note", "note_id" to id)
+            stack.removeAll { it is Route.Note && it.id == id }
+            editors.remove(id)?.close()
+            if (selectedNote == id) selectedNote = null
+        }
+        refreshAll()
+        say(tr("Moved to the trash"))
+    }
+
+    /** Copy several notes at once, picked in the list; the copies join the list. */
+    fun duplicateNotes(ids: List<String>) = launchCore {
+        for (id in ids) {
+            editors[id]?.flush()
+            Core.call<NoteDoc>("duplicate_note", "note_id" to id)
+        }
+        refreshAll()
     }
 
     fun duplicateNote(id: String, twoPane: Boolean) = launchCore {
