@@ -216,3 +216,11 @@ def test_an_earlier_time_still_gets_its_own_second(vault) -> None:
         vault.create_note(note_id=vault.new_note_id(when))
     assert vault.new_note_id(early) == "20200505080001"
     assert vault.new_note_id(late) == "20260101120002"
+
+
+def test_emptying_the_trash_writes_to_the_disk_once(vault) -> None:
+    for i in range(5):
+        vault.trash_note(vault.create_note(str(i)).id)
+    seen = _statements(vault, vault.empty_trash)
+    assert seen.count("COMMIT") == 1
+    assert vault.count_notes(deleted=True) == 0

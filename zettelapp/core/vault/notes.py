@@ -588,7 +588,8 @@ class NotesMixin(VaultBase):
         self._changed("notes")
 
     def empty_trash(self) -> int:
-        ids = [r["id"] for r in self.conn.execute("SELECT id FROM notes WHERE deleted = 1")]
-        for note_id in ids:
-            self.purge_note(note_id)
+        with self.transaction():  # one write to the disk, not one for every note
+            ids = [r["id"] for r in self.conn.execute("SELECT id FROM notes WHERE deleted = 1")]
+            for note_id in ids:
+                self.purge_note(note_id)
         return len(ids)
