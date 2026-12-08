@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QPainterPath, QPen, QRadialGradient
+from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QPen, QRadialGradient
 from PySide6.QtWidgets import QWidget
 
 from zettelapp.i18n import _
@@ -20,6 +20,7 @@ from zettelapp.ui.graph_common import (
     padded_hull,
     parallel_lanes,
 )
+from zettelapp.ui.graph_paint import draw_title
 from zettelapp.ui.link_style import draw_tip, link_pen
 
 
@@ -214,6 +215,11 @@ class Graph3DView(QWidget):
             color = QColor(self.data.link_color(link))
             alpha = 0.95 if highlighted else 0.12 + 0.45 * d
             color.setAlphaF(alpha * (0.35 if focus is not None and not highlighted else 1.0))
+            width = 2.4 if highlighted else 1.0 + d
+            painter.setPen(link_pen(color, width, self.data.link_style(link)))
+            if not highlighted and not self._lanes[i]:  # straight and without tips: a line
+                painter.drawLine(QPointF(*screen[a]), QPointF(*screen[b]))
+                continue
             radius = node_radius(self.data.degree.get(link.dst, 0)) * (0.55 + 0.6 * depth[b])
             tip = self.data.link_tip(link) if highlighted else None
             start = self.data.link_start_tip(link) if highlighted else None
@@ -229,8 +235,6 @@ class Graph3DView(QWidget):
                 source_radius=node_radius(self.data.degree.get(link.src, 0))
                 * (0.55 + 0.6 * depth[a]),
             )
-            width = 2.4 if highlighted else 1.0 + d
-            painter.setPen(link_pen(color, width, self.data.link_style(link)))
             painter.drawPath(shape.path)
             if shape.arrow is not None:
                 draw_tip(painter, shape.arrow, color, width, shape.filled)
@@ -291,7 +295,6 @@ class Graph3DView(QWidget):
         # without covering one another: the focused note's first, then by links (nearer
         # ones first among equals), so zooming in shows more.
         taken = Taken()
-        surface = t.q("surface")
         degree = self.data.degree
 
         def rank(c):
@@ -309,26 +312,10 @@ class Graph3DView(QWidget):
             if not is_focus and (len(taken) >= MAX_LABELS or taken.hits(box)):
                 continue
             taken.add(box)
-            path = QPainterPath()
-            path.addText(box.left() + 4, box.top() + metrics.ascent(), font, text)
-            halo = QColor(surface)
-            halo.setAlphaF(0.9)
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(
-                QPen(
-                    halo,
-                    3.2,
-                    Qt.PenStyle.SolidLine,
-                    Qt.PenCapStyle.RoundCap,
-                    Qt.PenJoinStyle.RoundJoin,
-                )
-            )
-            painter.drawPath(path)
-            fill = QColor(t.q("text") if is_focus else t.q("text_secondary"))
-            fill.setAlphaF(1.0 if is_focus else 0.55 + 0.45 * d)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(fill)
-            painter.drawPath(path)
+            ink = t.q("text") if is_focus else t.q("text_secondary")
+            alpha = 1.0 if is_focus else 0.55 + 0.45 * d
+            baseline = box.top() + metrics.ascent()
+            draw_title(painter, box.left() + 4, baseline, text, font, ink, alpha)
 
     def _paint_edge_labels(self, painter: QPainter, screen, focus) -> None:
         """The focused note's link names, beside its links."""

@@ -36,6 +36,7 @@ from zettelapp.ui.graph_common import (
     parallel_lanes,
     render_scene,
 )
+from zettelapp.ui.graph_paint import LinkLines, draw_title
 from zettelapp.ui.link_style import link_pen, tip_pen
 
 LANE_SPREAD = 20.0  # scene units between links that join the same two notes
@@ -137,20 +138,9 @@ class NodeLabel(QGraphicsItem):
         strong = note_id in (view.hovered, view.selected)
         dimmed = view.hover_set is not None and note_id not in view.hover_set
         painter.setOpacity(0.35 if dimmed else 1.0)
-        path = QPainterPath()
-        path.addText(-self.width / 2 + 4, self.ascent, view.label_font, self.text)
-        halo = QColor(t.q("surface"))
-        halo.setAlphaF(0.9)
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(
-            QPen(
-                halo, 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin
-            )
-        )
-        painter.drawPath(path)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(t.q("text") if strong else t.q("text_secondary"))
-        painter.drawPath(path)
+        ink = t.q("text") if strong else t.q("text_secondary")
+        left = -self.width / 2 + 4
+        draw_title(painter, left, self.ascent, self.text, view.label_font, ink)
 
 
 class NodeItem(QGraphicsObject):
@@ -267,10 +257,12 @@ class Graph2DView(QGraphicsView):
         self.data = GraphData([], {}, [], {})
         self.positions: dict[str, tuple[float, float]] = {}
         self.node_items: dict[str, NodeItem] = {}
-        self.edge_items: list[QGraphicsPathItem] = []
+        self.edge_items: list[QGraphicsItem] = []
         self.hull_items: list[QGraphicsItem] = []
         self.overlay_items: list[QGraphicsItem] = []
         self._lanes: list[float] = []
+        # Each link's shape with the ends it was made for: a drag redoes the moved ones only.
+        self._shapes: dict[int, tuple[tuple, EdgeShape]] = {}
         self.hovered: str | None = None
         self.selected: str | None = None
         self.selected_group: object = None  # a group picked by clicking its area
@@ -305,6 +297,7 @@ class Graph2DView(QGraphicsView):
             self._neighbors.setdefault(l.src, set()).add(l.dst)
             self._neighbors.setdefault(l.dst, set()).add(l.src)
         self._lanes = parallel_lanes(data.links)
+        self._shapes = {}
         scene = self.scene()
         scene.clear()
         self.node_items.clear()
@@ -385,18 +378,18 @@ class Graph2DView(QGraphicsView):
         t = theme.current()
         # One item for the lines of each link type and one for their tips, which are
         # drawn solid (and filled) whatever the line style.
-        lines: dict[str, QPainterPath] = {}
+        lines: dict[str, list[QPainterPath]] = {}
         tips: dict[tuple[str, bool], QPainterPath] = {}  # (type, filled) -> its tips
         for i, link in enumerate(self.data.links):
             shape = self._edge(i)
             if shape is None:
                 continue
-            lines.setdefault(link.type, QPainterPath()).addPath(shape.path)
+            lines.setdefault(link.type, []).append(shape.path)
             for tip, filled in _tips(shape):
                 tips.setdefault((link.type, filled), QPainterPath()).addPath(tip)
-        for type_id, path in lines.items():
-            own = [(p, f) for (t, f), p in tips.items() if t == type_id]
-            self.edge_items += self._edge_items(type_id, path, own, 1.6, 0.55, 1)
+        for type_id, paths in lines.items():
+            own = [(p, f) for (kind, f), p in tips.items() if kind == type_id]
+            self.edge_items += self._edge_items(type_id, paths, own, 1.6, 0.55, 1)
         if self.show_groups:
             for group, members in self.data.members().items():
                 pts = [self.positions[m] for m in members if m in self.positions]
@@ -433,11 +426,19 @@ class Graph2DView(QGraphicsView):
         link = self.data.links[i]
         if link.src not in self.positions or link.dst not in self.positions:
             return None
+        ends = (self.positions[link.src], self.positions[link.dst])
+        kept = self._shapes.get(i)
+        if kept is None or kept[0] != ends:
+            kept = self._shapes[i] = (ends, self._shape(i, *ends))
+        return kept[1]
+
+    def _shape(self, i: int, start: tuple, end: tuple) -> EdgeShape:
+        link = self.data.links[i]
         tip = self.data.link_tip(link)
         return edge_shape(
             link,
-            QPointF(*self.positions[link.src]),
-            QPointF(*self.positions[link.dst]),
+            QPointF(*start),
+            QPointF(*end),
             self._lanes[i] * LANE_SPREAD,
             node_radius(self.data.degree.get(link.dst, 0)),
             tip is not None,
@@ -449,20 +450,20 @@ class Graph2DView(QGraphicsView):
     def _edge_items(
         self,
         type_id: str,
-        lines: QPainterPath,
+        lines: list[QPainterPath],
         tips: list[tuple[QPainterPath, bool]],
         width: float,
         alpha: float,
         z: float,
-    ) -> list[QGraphicsPathItem]:
+    ) -> list[QGraphicsItem]:
         """Scene items drawing *lines* (and their *tips*) in the link type's style."""
         lt = self.data.types.get(type_id)
         t = theme.current()
         color = QColor(t.entity(lt.color) if lt else t.q("text_muted"))
         color.setAlphaF(alpha)
-        line = QGraphicsPathItem(lines)
-        line.setPen(link_pen(color, width, lt.line_style if lt else "solid"))
-        items = [line]
+        items: list[QGraphicsItem] = [
+            LinkLines(lines, link_pen(color, width, lt.line_style if lt else "solid"))
+        ]
         for path, filled in tips:
             tip = QGraphicsPathItem(path)
             tip.setPen(tip_pen(color, width, filled))
@@ -502,7 +503,7 @@ class Graph2DView(QGraphicsView):
             if shape is None:
                 continue
             self.overlay_items += self._edge_items(
-                link.type, shape.path, _tips(shape), 2.6, 1.0, 1.5
+                link.type, [shape.path], _tips(shape), 2.6, 1.0, 1.5
             )
         font = theme.ui_font(8)
         here = QPointF(*self.positions[focus])

@@ -2750,7 +2750,7 @@
  "Drag to orbit · Ctrl+drag a note to move it · wheel to zoom · double-click a note to open it": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph3d.py:349"
+   "zettelapp/ui/graph3d.py:336"
   ]
  },
  "Drag to resize, double-click to hide or show": {
@@ -4195,13 +4195,13 @@
  "Knowledge graph": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph2d.py:266"
+   "zettelapp/ui/graph2d.py:256"
   ]
  },
  "Knowledge graph in 3D": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph3d.py:34"
+   "zettelapp/ui/graph3d.py:35"
   ]
  },
  "Labels": {
@@ -5350,7 +5350,7 @@
  "No notes to show": {
   "plural": null,
   "where": [
-   "zettelapp/ui/graph3d.py:152"
+   "zettelapp/ui/graph3d.py:153"
   ]
  },
  "No notes yet": {
