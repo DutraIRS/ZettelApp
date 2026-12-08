@@ -567,6 +567,23 @@ fun AboutScreen(vm: AppViewModel, onBack: () -> Unit) {
                 )
             }
             ListItem(
+                headlineContent = { Text(trMenu("&Documentation")) },
+                supportingContent = { Text("dutrairs.github.io/ZettelApp/docs") },
+                leadingContent = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null) },
+                modifier = Modifier.clickable { open("https://dutrairs.github.io/ZettelApp/docs/") },
+            )
+            ListItem(
+                headlineContent = { Text(trMenu("Check for &Updates")) },
+                leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) },
+                modifier = Modifier.clickable { open(updatesUrl(context)) },
+            )
+            ListItem(
+                headlineContent = { Text(trMenu("Report an &Issue")) },
+                supportingContent = { Text("github.com/DutraIRS/ZettelApp/issues") },
+                leadingContent = { Icon(Icons.Outlined.BugReport, null) },
+                modifier = Modifier.clickable { open("https://github.com/DutraIRS/ZettelApp/issues") },
+            )
+            ListItem(
                 headlineContent = { Text(tr("Source code")) },
                 supportingContent = { Text("github.com/DutraIRS/ZettelApp") },
                 leadingContent = { Icon(Icons.Outlined.Code, null) },
@@ -591,4 +608,18 @@ fun AboutScreen(vm: AppViewModel, onBack: () -> Unit) {
             )
         }
     }
+}
+
+/** Where updates come from: the Play Store's page when it installed the app, else the latest release. */
+private fun updatesUrl(context: Context): String {
+    val installer = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getInstallerPackageName(context.packageName)
+        }
+    }.getOrNull()
+    return if (installer == "com.android.vending") "https://play.google.com/store/apps/details?id=${context.packageName}"
+    else "https://github.com/DutraIRS/ZettelApp/releases/latest"
 }
