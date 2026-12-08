@@ -56,6 +56,10 @@ Claude Desktop や Claude Code などの AI アシスタントが、[MCP](mcp-se
 
 Linux では動きます。64 ビットのデスクトップ (X11 または Wayland) 向けに、Debian・Ubuntu・Mint 用の `.deb` と、その他のディストリビューション用のポータブルな `.tar.gz` があります。[はじめに](getting-started.md) をご覧ください。macOS には対応していません。
 
+### スマートフォン用のアプリはありますか？
+
+はい。Android 8.0 以降向けのアプリが [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) にあります。デスクトップとは共有フォルダーまたは Wi-Fi で同期します。[Android 版 ZettelApp](android.md) を参照してください。iPhone 用のアプリはありません。
+
 ### アプリは他の言語でも使えますか？
 
 はい。インストーラーとアプリは、スペイン語、ポルトガル語 (ブラジル)、フランス語、ドイツ語、イタリア語、ロシア語、簡体字中国語、日本語、韓国語、アラビア語に翻訳されています。アプリは既定でシステムの言語に従います。*オプション* で変更できます。翻訳がないテキストは英語で表示されます。

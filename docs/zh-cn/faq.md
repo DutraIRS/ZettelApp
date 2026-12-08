@@ -56,6 +56,10 @@
 
 Linux 可以：64 位桌面（X11 或 Wayland）有适用于 Debian、Ubuntu 和 Mint 的 `.deb` 包，以及适用于其他发行版的便携 `.tar.gz`；参见[入门](getting-started.md)。不支持 macOS。
 
+### 有手机应用吗？
+
+有，适用于 Android 8.0 或更高版本，可在 [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) 获取。它通过共享文件夹或 Wi-Fi 与电脑同步；参见 [Android 版 ZettelApp](android.md)。没有 iPhone 应用。
+
 ### 应用提供其他语言吗？
 
 是的。安装程序和应用已翻译成西班牙语、葡萄牙语（巴西）、法语、德语、意大利语、俄语、简体中文、日语、韩语和阿拉伯语。应用默认跟随系统语言，可以在*选项*中更改。没有翻译的文字会显示为英文。

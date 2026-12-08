@@ -29,7 +29,7 @@ El servidor MCP no hace ninguna solicitud de red.
 | Notas, enlaces, tarjetas, historial de repaso | La carpeta de tu bóveda: `zettel.db` (SQLite). Por defecto **Documentos\ZettelApp**. |
 | Imágenes | La carpeta `assets` de la bóveda. |
 | Preferencias | El registro, en `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| Claves de API | **El llavero del sistema** — el **Administrador de credenciales de Windows** (`ZettelApp/llm/…`) en Windows, o el Servicio de secretos (GNOME Keyring o KWallet) en Linux —, nunca en archivos ni en el registro. |
+| Claves de API | **El llavero del sistema** — el **Administrador de credenciales de Windows** (`ZettelApp/llm/…`) en Windows, el Servicio de secretos (GNOME Keyring o KWallet) en Linux, o cifradas con una clave del Android Keystore en Android —, nunca en archivos ni en el registro. |
 | Registros | `%LOCALAPPDATA%\ZettelApp\Logs` (rotados, como máximo unos pocos MB). Registran errores, no tus notas, y nunca incluyen claves de API. |
 | Copias de seguridad automáticas | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Pequeña caché de la interfaz | `%LOCALAPPDATA%\ZettelApp\Cache` |

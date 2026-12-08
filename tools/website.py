@@ -24,10 +24,9 @@ GITHUB = "https://github.com/DutraIRS/ZettelApp"
 KOFI = "https://ko-fi.com/dutrairs"
 RATIONAL_WEB = "https://github.com/DutraIRS/Rational-Web"
 # The landing pages carry a Google Play button (between <!-- google-play --> comments) that
-# download.js shows to Android visitors. It stays out of the site until the app is listed:
-# set this to True and rebuild when this page is live:
-# https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
-GOOGLE_PLAY_LISTED = False
+# download.js shows to Android visitors. False leaves them out of the site, for as long as this
+# page isn't live: https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
+GOOGLE_PLAY_LISTED = True
 
 
 # Sidebar order (file stem, label).
@@ -36,6 +35,7 @@ PAGES = [
     ("what-is-zettelkasten", "What is a Zettelkasten?"),
     ("tutorial", "Tutorial: first 30 minutes"),
     ("getting-started", "Getting started"),
+    ("android", "ZettelApp on Android"),
     ("notes-and-links", "Notes and links"),
     ("link-suggestions", "Link suggestions"),
     ("graph-and-insights", "Graph and Insights"),

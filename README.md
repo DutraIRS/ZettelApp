@@ -4,7 +4,7 @@
 
 <h1 align="center">ZettelApp</h1>
 
-<p align="center"><b>A Zettelkasten for Windows and Linux that helps you connect ideas.</b><br>
+<p align="center"><b>A Zettelkasten for Windows, Linux and Android that helps you connect ideas.</b><br>
 Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and link suggestions that learn from you.</p>
 
 <p align="center">
@@ -41,7 +41,7 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
 - **Zotero**: cite references and create literature notes linked to the item and its PDF.
 - **Ask your notes**: answers with citations from Anthropic Claude, OpenAI or Z.ai using your own key, or
   from a local model with Ollama. Keys are stored in the system keyring (Windows Credential Manager, or
-  GNOME Keyring / KWallet through the Secret Service on Linux).
+  GNOME Keyring / KWallet through the Secret Service on Linux; the Android Keystore on a phone).
 - **MCP server**: let Claude Desktop, Claude Code and other MCP clients search and read your vault, only
   while ZettelApp is open with its status-bar MCP switch on (read-only by default).
 - **Learn by doing** with *The Lost Prince of the Archive*, an optional first-run adventure that guides
@@ -135,6 +135,7 @@ New to the method? Start with **[What is a Zettelkasten?](docs/what-is-zettelkas
 **[tutorial: your first 30 minutes](docs/tutorial.md)**.
 
 - [Getting started](docs/getting-started.md)
+- [ZettelApp on Android](docs/android.md)
 - [Notes and links](docs/notes-and-links.md)
 - [Link suggestions](docs/link-suggestions.md)
 - [Graph and Insights](docs/graph-and-insights.md)

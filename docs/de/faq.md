@@ -93,6 +93,11 @@ die Schätzungen werden besser, wenn Sie Notizen verknüpfen und Vorschläge ver
 Linux ja: 64-Bit-Desktops (X11 oder Wayland) erhalten ein `.deb` für Debian, Ubuntu und Mint und ein
 portables `.tar.gz` für jede andere Distribution; siehe [Erste Schritte](getting-started.md). macOS wird nicht unterstützt.
 
+### Gibt es eine App für das Smartphone?
+
+Ja, für Android 8.0 oder höher, bei [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Sie synchronisiert sich mit dem Desktop über einen
+gemeinsamen Ordner oder per WLAN; siehe [ZettelApp unter Android](android.md). Eine iPhone-App gibt es nicht.
+
 ### Ist die App in weiteren Sprachen verfügbar?
 
 Ja. Das Installationsprogramm und die App sind auf Spanisch, brasilianischem Portugiesisch, Französisch,

@@ -2,8 +2,9 @@
 
 ## Installieren
 
-ZettelApp läuft unter **Windows 10 (21H2 oder höher), Windows 11 und aktuellen 64-Bit-Linux-Desktops**. Laden Sie die App von der
-[neuesten Version](https://github.com/DutraIRS/ZettelApp/releases/latest) herunter:
+ZettelApp läuft unter **Windows 10 (21H2 oder höher), Windows 11, aktuellen 64-Bit-Linux-Desktops und Android 8.0
+oder höher**. Laden Sie die App von der [neuesten Version](https://github.com/DutraIRS/ZettelApp/releases/latest) herunter
+oder aus dem Microsoft Store, dem Snap Store oder von Google Play.
 
 ### Windows
 
@@ -44,7 +45,13 @@ Die App und ihre Dokumentation sind in 11 Sprachen übersetzt; die Sprache der A
 API-Schlüssel werden im Secret Service (GNOME Keyring oder KWallet) gespeichert; ohne Schlüsselbund
 liegen sie nur im Speicher. `zettelapp://`-Links aus Anki-Karten öffnen Notizen mit dem `.deb` ohne
 weitere Einrichtung; andere Installationen richten den Handler unter *Optionen ▸ Desktop-Integration* ein. Ein Flatpak-Manifest
-und ein Snap-Rezept liegen im Repository (`packaging/`); Einträge in den Stores sind geplant.
+und ein Snap-Rezept liegen im Repository (`packaging/`).
+
+### Android
+
+Installieren Sie ZettelApp über [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) (Android 8.0 oder höher). Um dieselben Notizen auf
+dem Smartphone und dem Computer zu nutzen, synchronisieren Sie sie über einen gemeinsamen Ordner oder per WLAN;
+siehe [ZettelApp unter Android](android.md).
 
 ### „Windows hat Ihren PC geschützt“
 

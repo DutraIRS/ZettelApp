@@ -43,7 +43,7 @@ costs more. The default is *medium*.
 
 Ask uses **your own account** with the provider you pick, so any usage is billed by that provider to you
 (a local model with Ollama costs nothing). ZettelApp has no AI service of its own. Your API key is saved in the **system keyring** (Windows
-Credential Manager, or the Secret Service — GNOME Keyring or KWallet — on Linux), never in settings files.
+Credential Manager, the Secret Service — GNOME Keyring or KWallet — on Linux, or the Android Keystore), never in settings files.
 
 - **Providers**: Anthropic Claude, OpenAI, Z.ai (GLM) and Ollama (local), in *Tools ▸ Options ▸ AI
   assistant ▸ Provider*.
@@ -86,8 +86,8 @@ links to its sources.
 
 - **Only what you ask is sent**: your question and the notes listed under *Sources sent*. A notice
   reminds you of this before you ask (tick *Don't show this again* to skip it).
-- **Your API key** is stored in the **system keyring** (Windows Credential Manager, or the Secret Service
-  on Linux; as `ZettelApp/llm/<provider>`, or `ZettelApp/llm/<provider>/<key id>` for further keys), never in
+- **Your API key** is stored in the **system keyring** (Windows Credential Manager, the Secret Service
+  on Linux, or the Android Keystore; as `ZettelApp/llm/<provider>`, or `ZettelApp/llm/<provider>/<key id>` for further keys), never in
   settings files or logs, and it is removed from any error message shown to you. *Delete* removes it from this computer.
 - **The model has no tools.** It can't search the web, run code or change your notes, so instructions
   hidden in a note (or an imported file) can't make it do anything. The answer is shown through the same

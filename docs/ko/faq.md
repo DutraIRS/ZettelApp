@@ -79,6 +79,11 @@ ID로 건 링크는 절대 깨지지 않습니다. ID를 직접 볼 일은 거�
 Linux는 지원합니다. 64비트 데스크톱(X11 또는 Wayland)용으로 Debian·Ubuntu·Mint를 위한 `.deb`와, 그 밖의 배포판을 위한
 포터블 `.tar.gz`가 있습니다. [시작하기](getting-started.md)를 참고하세요. macOS는 지원하지 않습니다.
 
+### 휴대폰 앱이 있나요?
+
+네, Android 8.0 이상용 앱이 [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp)에 있습니다. 데스크톱과는 공유 폴더나 Wi-Fi로
+동기화됩니다. [Android용 ZettelApp](android.md)을 참고하세요. iPhone 앱은 없습니다.
+
 ### 앱을 다른 언어로 쓸 수 있나요?
 
 네. 설치 프로그램과 앱은 스페인어, 포르투갈어(브라질), 프랑스어, 독일어, 이탈리아어, 러시아어, 중국어 간체, 일본어,

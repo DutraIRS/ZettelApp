@@ -2,8 +2,9 @@
 
 ## التثبيت
 
-يعمل ZettelApp على **Windows 10 (21H2 أو أحدث) وWindows 11 وأسطح مكتب Linux الحديثة بنظام 64 بت**.
-نزّله من [أحدث إصدار](https://github.com/DutraIRS/ZettelApp/releases/latest).
+يعمل ZettelApp على **Windows 10 (21H2 أو أحدث) وWindows 11 وأسطح مكتب Linux الحديثة بنظام 64 بت وAndroid 8.0
+أو أحدث**. نزّله من [أحدث إصدار](https://github.com/DutraIRS/ZettelApp/releases/latest)، أو من Microsoft Store
+أو Snap Store أو Google Play.
 
 ### Windows
 
@@ -43,7 +44,12 @@ sha256sum ZettelApp-Linux-amd64.deb
 تُحفظ مفاتيح API في Secret Service (‏GNOME Keyring أو KWallet)؛ ومن دون حلقة مفاتيح لا تُحفظ إلا في
 الذاكرة. تفتح روابط `zettelapp://` القادمة من بطاقات Anki الملاحظات مباشرةً مع حزمة `.deb`؛ أما طرق
 التثبيت الأخرى فتضبط معالج الروابط من *خيارات ▸ تكامل سطح المكتب*. ويوجد في المستودع ملف Flatpak
-ووصفة Snap (`packaging/`)، والنشر في متاجرهما مخطط له.
+ووصفة Snap (`packaging/`).
+
+### Android
+
+ثبّت ZettelApp من [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) (Android 8.0 أو أحدث). لاستخدام الملاحظات نفسها على الهاتف
+والحاسوب، زامنها عبر مجلد مشترك أو عبر Wi-Fi؛ راجع [ZettelApp على Android](android.md).
 
 ### «قام Windows بحماية الكمبيوتر»
 

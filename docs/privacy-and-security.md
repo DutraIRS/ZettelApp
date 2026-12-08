@@ -29,7 +29,7 @@ The MCP server makes no network requests at all.
 | Notes, links, flashcards, review history | Your vault folder: `zettel.db` (SQLite). By default **Documents\ZettelApp**. |
 | Images | The vault's `assets` folder. |
 | Preferences | The registry, under `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| API keys | The system keyring — **Windows Credential Manager** (`ZettelApp/llm/…`) on Windows, the Secret Service (GNOME Keyring / KWallet) on Linux — never in files or the registry. |
+| API keys | The system keyring — **Windows Credential Manager** (`ZettelApp/llm/…`) on Windows, the Secret Service (GNOME Keyring / KWallet) on Linux, encrypted with a key in the Android Keystore on Android — never in files or the registry. |
 | Logs | `%LOCALAPPDATA%\ZettelApp\Logs` (rotated, at most a few MB). They record errors, not your notes, and never include API keys. |
 | Automatic backups | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Small UI cache | `%LOCALAPPDATA%\ZettelApp\Cache` |

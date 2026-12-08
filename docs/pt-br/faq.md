@@ -87,6 +87,11 @@ a maioria dos pares de notas não tem relação, então até boas sugestões com
 Linux, sim: desktops de 64 bits (X11 ou Wayland) têm um `.deb` para Debian, Ubuntu e Mint e um `.tar.gz`
 portátil para qualquer outra distribuição; veja [Primeiros passos](getting-started.md). O macOS não é suportado.
 
+### Existe um aplicativo para celular?
+
+Sim, para Android 8.0 ou posterior, no [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Ele sincroniza com o desktop por uma pasta
+compartilhada ou pelo Wi-Fi; veja [ZettelApp no Android](android.md). Não há aplicativo para iPhone.
+
 ### O aplicativo está disponível em outros idiomas?
 
 Sim. O instalador e o aplicativo são traduzidos para espanhol, português (Brasil), francês, alemão, italiano,

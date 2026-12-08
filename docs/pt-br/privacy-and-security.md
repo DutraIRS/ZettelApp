@@ -29,7 +29,7 @@ O servidor MCP não faz nenhuma requisição de rede.
 | Notas, links, flashcards, histórico de revisão | A pasta do seu cofre: `zettel.db` (SQLite). Por padrão **Documentos\ZettelApp**. |
 | Imagens | A pasta `assets` do cofre. |
 | Preferências | O registro, em `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| Chaves de API | O chaveiro do sistema — o **Gerenciador de Credenciais do Windows** (`ZettelApp/llm/…`) no Windows, o Serviço de Segredos (GNOME Keyring / KWallet) no Linux —, nunca em arquivos nem no registro. |
+| Chaves de API | O chaveiro do sistema — o **Gerenciador de Credenciais do Windows** (`ZettelApp/llm/…`) no Windows, o Serviço de Segredos (GNOME Keyring / KWallet) no Linux, criptografadas com uma chave do Android Keystore no Android —, nunca em arquivos nem no registro. |
 | Logs | `%LOCALAPPDATA%\ZettelApp\Logs` (rotacionados, no máximo alguns MB). Registram erros, não suas notas, e nunca incluem chaves de API. |
 | Backups automáticos | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Pequeno cache da interface | `%LOCALAPPDATA%\ZettelApp\Cache` |

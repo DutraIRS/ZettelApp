@@ -25,7 +25,7 @@
 | 笔记、链接、闪卡、复习记录 | 你的库文件夹：`zettel.db`（SQLite）。默认位于 **Documents\ZettelApp**。 |
 | 图片 | 库的 `assets` 文件夹。 |
 | 偏好设置 | 注册表中的 `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`。 |
-| API 密钥 | 系统密钥环：Windows 上是 **Windows 凭据管理器**（`ZettelApp/llm/…`），Linux 上是 Secret Service（GNOME Keyring / KWallet）。绝不会存放在文件或注册表中。 |
+| API 密钥 | 系统密钥环：Windows 上是 **Windows 凭据管理器**（`ZettelApp/llm/…`），Linux 上是 Secret Service（GNOME Keyring / KWallet），Android 上则使用 Android Keystore 中的密钥加密。绝不会存放在文件或注册表中。 |
 | 日志 | `%LOCALAPPDATA%\ZettelApp\Logs`（会轮换，最多几 MB）。日志记录的是错误而不是你的笔记，并且绝不包含 API 密钥。 |
 | 自动备份 | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | 小型界面缓存 | `%LOCALAPPDATA%\ZettelApp\Cache` |

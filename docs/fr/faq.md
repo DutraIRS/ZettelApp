@@ -56,6 +56,10 @@ Il s’agit de l’estimation honnête du modèle concernant la probabilité que
 
 Linux, oui : les bureaux 64 bits (X11 ou Wayland) disposent d’un `.deb` pour Debian, Ubuntu et Mint et d’un `.tar.gz` portable pour toute autre distribution ; voir [Bien démarrer](getting-started.md). macOS n’est pas pris en charge.
 
+### Existe-t-il une application pour téléphone ?
+
+Oui, pour Android 8.0 ou version ultérieure, sur [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Elle se synchronise avec l’ordinateur via un dossier partagé ou en Wi-Fi ; voir [ZettelApp sur Android](android.md). Il n’existe pas d’application pour iPhone.
+
 ### L’application est-elle disponible dans d’autres langues ?
 
 Oui. L’installateur et l’application sont traduits en espagnol, portugais (Brésil), français, allemand, italien, russe, chinois simplifié, japonais, coréen et arabe. Par défaut, l’application suit la langue de votre système ; vous pouvez la modifier dans *Options*. Les textes non traduits s’affichent en anglais.

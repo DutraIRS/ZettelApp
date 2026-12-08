@@ -25,7 +25,7 @@ Les connexions locales à Anki et Zotero n’utilisent jamais de proxy et ne peu
 | Notes, liens, cartes mémoire, historique des révisions | Dossier du coffre : `zettel.db` (SQLite). Par défaut : **Documents\ZettelApp**. |
 | Images | Dossier `assets` du coffre. |
 | Préférences | Registre, sous `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| Clés d’API | **Le trousseau du système** — le Gestionnaire d’informations d’identification sous Windows, ou le Service de secrets (GNOME Keyring ou KWallet) sur Linux (`ZettelApp/llm/…`) —, jamais dans des fichiers ou le registre. |
+| Clés d’API | **Le trousseau du système** — le Gestionnaire d’informations d’identification sous Windows, le Service de secrets (GNOME Keyring ou KWallet) sur Linux (`ZettelApp/llm/…`), chiffrées avec une clé de l’Android Keystore sous Android —, jamais dans des fichiers ou le registre. |
 | Journaux | `%LOCALAPPDATA%\ZettelApp\Logs` (rotation, quelques Mo au maximum). Ils consignent les erreurs, pas vos notes, et ne contiennent jamais de clés d’API. |
 | Sauvegardes automatiques | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Petit cache de l’interface | `%LOCALAPPDATA%\ZettelApp\Cache` |

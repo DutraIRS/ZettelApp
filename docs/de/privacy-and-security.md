@@ -30,7 +30,7 @@ weggeleitet werden. Der MCP-Server stellt überhaupt keine Netzwerkanfragen.
 | Notizen, Links, Lernkarten, Wiederholungsverlauf | Ihr Tresorordner: `zettel.db` (SQLite). Standardmäßig **Documents\ZettelApp**. |
 | Bilder | Der Ordner `assets` im Tresor. |
 | Einstellungen | Die Registrierung unter `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| API-Schlüssel | **Der Schlüsselbund des Systems** — die Windows-Anmeldeinformationsverwaltung (`ZettelApp/llm/…`) unter Windows, der Secret Service (GNOME Keyring oder KWallet) unter Linux —, nie in Dateien oder der Registrierung. |
+| API-Schlüssel | **Der Schlüsselbund des Systems** — die Windows-Anmeldeinformationsverwaltung (`ZettelApp/llm/…`) unter Windows, der Secret Service (GNOME Keyring oder KWallet) unter Linux, unter Android verschlüsselt mit einem Schlüssel im Android Keystore —, nie in Dateien oder der Registrierung. |
 | Protokolle | `%LOCALAPPDATA%\ZettelApp\Logs` (rotierte Protokolle, höchstens einige MB). Sie enthalten Fehler, aber keine Notizen und niemals API-Schlüssel. |
 | Automatische Sicherungen | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Kleiner UI-Cache | `%LOCALAPPDATA%\ZettelApp\Cache` |

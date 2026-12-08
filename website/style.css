@@ -218,6 +218,14 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; }
   box-shadow: var(--shadow-lg); background: var(--surface);
 }
 .hero-shot { margin-top: 40px; }
+/* Phone screenshots side by side, scrolling sideways where they don't fit. */
+.phones {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 18px;
+  overflow-x: auto; padding: 4px 4px 16px; scroll-snap-type: x mandatory;
+}
+.shot.phone { scroll-snap-align: start; }
+.shot.phone img { border-radius: 22px; }
+.eyebrow.center { margin: 0 0 6px; }
 
 /* Sections ---------------------------------------------------------------- */
 .section { padding: 64px 0; }

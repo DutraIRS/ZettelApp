@@ -1,6 +1,6 @@
 # Documentazione di ZettelApp
 
-ZettelApp è uno Zettelkasten per Windows e Linux: una rete di piccole note, ciascuna con una sola idea, unite
+ZettelApp è uno Zettelkasten per Windows, Linux e Android: una rete di piccole note, ciascuna con una sola idea, unite
 da collegamenti che dicono *come* le idee sono in relazione. Suggerisce collegamenti mentre scrivi, disegna la tua conoscenza come un
 grafo 2D o 3D, trasforma le note in flashcard e quiz e funziona con Anki, Zotero e gli assistenti IA.
 

@@ -43,7 +43,7 @@ costa di più. Il valore predefinito è *medio*.
 
 Chiedi usa **il tuo account** presso il provider che scegli, quindi ogni utilizzo ti viene fatturato da quel provider
 (un modello locale con Ollama non costa nulla). ZettelApp non ha un servizio di IA proprio. La tua chiave API è salvata nel **portachiavi di sistema** (Gestione
-credenziali di Windows, o il Secret Service, cioè GNOME Keyring o KWallet, su Linux), mai nei file di impostazioni.
+credenziali di Windows, il Secret Service, cioè GNOME Keyring o KWallet, su Linux, o l'Android Keystore), mai nei file di impostazioni.
 
 - **Provider**: Anthropic Claude, OpenAI, Z.ai (GLM) e Ollama (local), in *Strumenti ▸ Opzioni ▸ Assistente
   IA ▸ Provider*.
@@ -86,8 +86,8 @@ alle sue fonti.
 
 - **Viene inviato solo ciò che chiedi**: la tua domanda e le note elencate in *Fonti inviate*. Un avviso
   te lo ricorda prima di chiedere (spunta *Non mostrare più* per saltarlo).
-- **La tua chiave API** è conservata nel **portachiavi di sistema** (Gestione credenziali di Windows, o il Secret Service
-  su Linux; come `ZettelApp/llm/<provider>`, o `ZettelApp/llm/<provider>/<id della chiave>` per le chiavi successive), mai nei
+- **La tua chiave API** è conservata nel **portachiavi di sistema** (Gestione credenziali di Windows, il Secret Service
+  su Linux o l'Android Keystore; come `ZettelApp/llm/<provider>`, o `ZettelApp/llm/<provider>/<id della chiave>` per le chiavi successive), mai nei
   file di impostazioni o nei log, e viene tolta da qualsiasi messaggio di errore che ti viene mostrato. *Elimina* la cancella da questo computer.
 - **Il modello non ha strumenti.** Non può cercare sul web, eseguire codice o modificare le tue note, quindi eventuali istruzioni
   nascoste in una nota (o in un file importato) non possono fargli fare nulla. La risposta viene mostrata con lo stesso

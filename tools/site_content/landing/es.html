@@ -2,7 +2,7 @@
     <div class="wrap hero-inner">
       <img class="hero-icon" src="../assets/icon-512.png" alt="" width="96" height="96">
       <h1>Conecta tus ideas.</h1>
-      <p class="lead">ZettelApp es un Zettelkasten para Windows y Linux. Escribe notas pequeñas, enlázalas con significado y deja que
+      <p class="lead">ZettelApp es un Zettelkasten para Windows, Linux y Android. Escribe notas pequeñas, enlázalas con significado y deja que
         te sugiera las conexiones que se te pasaron. Explora tu conocimiento como un grafo 2D o 3D y conviértelo en
         tarjetas de estudio.</p>
       <div class="actions" data-os="windows">
@@ -10,18 +10,24 @@
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador (.exe)</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">.zip portátil</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <div class="actions" data-os="linux" hidden>
         <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Descargar para Linux (.deb)</a>
         <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">.tar.gz portátil</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador para Windows</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
       <div class="actions" data-os="android" hidden>
         <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Disponible en Google Play</a>
       </div>
       <!-- /google-play -->
-      <p class="fine">Gratuito y de código abierto · Windows 10, Windows 11 y Linux, 64 bits ·
+      <p class="fine">Gratuito y de código abierto · Windows 10 y 11, Linux de 64 bits y Android 8.0 o posterior ·
         <a href="https://github.com/DutraIRS/ZettelApp/releases/latest">Todas las versiones y sumas de comprobación</a></p>
     </div>
     <div class="wrap">
@@ -55,6 +61,71 @@
             grafo 2D y 3D.</p>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section id="android" class="section tinted">
+    <div class="wrap">
+      <p class="eyebrow center">Android</p>
+      <h2 class="section-title">Tu Zettelkasten en el bolsillo</h2>
+      <p class="section-lead">Lee, escribe y enlaza notas en el teléfono, explora el grafo con los dedos y repasa tus tarjetas en cualquier lugar. Sincroniza con tu ordenador a través de una carpeta compartida o por Wi-Fi.</p>
+      <div class="phones">
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-notes-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-notes-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-notes-light.png" width="540" height="1200" loading="lazy"
+                   alt="La lista de notas en Android, con títulos, etiquetas y la barra de navegación inferior.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-note-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-note-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-note-light.png" width="540" height="1200" loading="lazy"
+                   alt="Una nota en Android con su Markdown representado, sus etiquetas y sus enlaces y retroenlaces.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-graph-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-graph-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-graph-light.png" width="540" height="1200" loading="lazy"
+                   alt="El grafo en un teléfono: notas agrupadas por etiqueta sobre fondos de color, con sus títulos.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-mindmap-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-mindmap-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-mindmap-light.png" width="540" height="1200" loading="lazy"
+                   alt="Un mapa mental en un teléfono, con ramas de colores.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-review-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-review-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-review-light.png" width="540" height="1200" loading="lazy"
+                   alt="Una tarjeta en repaso en un teléfono, con botones para calificar la respuesta.">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-insights-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-insights-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-insights-light.png" width="540" height="1200" loading="lazy"
+                   alt="La pantalla de Estadísticas en un teléfono: recuentos de notas, enlaces y etiquetas, y gráficos.">
+            </picture>
+          </a>
+        </figure>
+      </div>
+      <p class="center"><a class="more" href="docs/android.html">ZettelApp en Android</a></p>
     </div>
   </section>
 
@@ -218,7 +289,7 @@
           <li>Las notas más relevantes se encuentran en tu equipo.</li>
           <li>Solo se envían esas notas, y ves exactamente cuáles.</li>
           <li>Las respuestas las citan con enlaces en los que se puede hacer clic.</li>
-          <li>Las claves permanecen en el Administrador de credenciales de Windows.</li>
+          <li>Las claves permanecen en el almacén seguro de tu sistema.</li>
         </ul>
         <p><a class="more" href="docs/ai-assistant.html">Pregunta a tus notas</a></p>
       </div>
@@ -269,9 +340,9 @@
           <a class="more" href="docs/export-import.html">Exportar</a>
         </li>
         <li class="card">
-          <h3>Como en casa en Windows</h3>
-          <p>Sigue tu tema claro u oscuro y tu color de énfasis. Menús y atajos estándar, un instalador por usuario
-            y copias de seguridad diarias.</p>
+          <h3>Como en casa en el escritorio y en el móvil</h3>
+          <p>Sigue tu tema claro u oscuro. Menús y atajos estándar en Windows y Linux, y una aplicación para Android
+            que se sincroniza con ellos.</p>
           <a class="more" href="docs/getting-started.html">Primeros pasos</a>
         </li>
       </ul>
@@ -288,8 +359,8 @@
           tú eliges.</p></li>
         <li class="card"><h3>Sin contenido activo</h3><p>Las notas no pueden ejecutar scripts ni cargar nada de la web.
           Las importaciones se comprueban para detectar trucos de rutas y bombas de descompresión.</p></li>
-        <li class="card"><h3>Las claves siguen siendo secretas</h3><p>Las claves de API viven en el Administrador de credenciales de Windows y nunca se
-          escriben en archivos ni registros.</p></li>
+        <li class="card"><h3>Las claves siguen siendo secretas</h3><p>Las claves de API viven en el almacén seguro de tu sistema (el Administrador de
+          credenciales de Windows, el llavero de Linux o el Android Keystore) y nunca se escriben en archivos ni registros.</p></li>
         <li class="card"><h3>Redes de seguridad</h3><p>Guardado automático, una papelera con restauración y una copia de seguridad diaria de cada bóveda que
           abres.</p></li>
       </ul>
@@ -307,11 +378,17 @@
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador (.exe)</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">.zip portátil</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <div class="actions" data-os="linux" hidden>
           <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">Descargar para Linux (.deb)</a>
           <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">.tar.gz portátil</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Instalador para Windows</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
         <div class="actions" data-os="android" hidden>
@@ -328,7 +405,8 @@
           sumas de comprobación SHA-256</a></p>
       </div>
       <dl class="specs">
-        <dt>Sistema</dt><dd>Windows 10 (21H2 o posterior), Windows 11 o un Linux de 64 bits (X11 o Wayland)</dd>
+        <dt>Sistema</dt><dd>Windows 10 (21H2 o posterior), Windows 11, un Linux de 64 bits (X11 o Wayland) o
+          Android 8.0 o posterior</dd>
         <dt>Instalación</dt><dd>Por usuario, sin necesidad de derechos de administrador. Elige el idioma del instalador al comenzar.</dd>
         <dt>SmartScreen</dt><dd>Las compilaciones aún no están firmadas digitalmente. Si Windows te avisa, elige <i>Más información ▸ Ejecutar de todas formas</i>
           tras comprobar la suma de comprobación.</dd>

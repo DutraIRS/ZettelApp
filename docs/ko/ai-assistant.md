@@ -40,7 +40,7 @@ Claude에서는 **사고 수준**(낮음부터 최대까지)도 설정할 수 �
 
 질문은 선택한 공급자의 **내 계정**을 사용하므로, 사용량은 그 공급자가 나에게 청구합니다(Ollama의 로컬 모델은 비용이
 들지 않습니다). ZettelApp에는 자체 AI 서비스가 없습니다. API 키는 **시스템 키링**(Windows 자격 증명 관리자, Linux에서는
-Secret Service — GNOME Keyring 또는 KWallet)에 저장되며 설정 파일에는 절대 저장되지 않습니다.
+Secret Service — GNOME Keyring 또는 KWallet —, Android에서는 Android Keystore)에 저장되며 설정 파일에는 절대 저장되지 않습니다.
 
 - **공급자**: *도구 ▸ 옵션 ▸ AI 도우미 ▸ 공급자*에서 Anthropic Claude, OpenAI, Z.ai(GLM), Ollama(로컬) 중에서
   고릅니다. 목록에서 **모델**을 고르거나(*목록 새로 고침*은 내 키로 사용할 수 있는 모델을 공급자에게 물어봅니다) 키로
@@ -81,7 +81,7 @@ Secret Service — GNOME Keyring 또는 KWallet)에 저장되며 설정 파일�
 
 - **질문한 것만 전송됩니다**: 질문과 *전송된 출처*에 나열된 노트뿐입니다. 질문하기 전에 이를 알려 주는 안내가 표시됩니다
   (건너뛰려면 *다시 표시하지 않음*을 체크하세요).
-- **API 키**는 **시스템 키링**(Windows 자격 증명 관리자, Linux에서는 Secret Service)에 `ZettelApp/llm/<provider>`로,
+- **API 키**는 **시스템 키링**(Windows 자격 증명 관리자, Linux에서는 Secret Service, Android에서는 Android Keystore)에 `ZettelApp/llm/<provider>`로,
   추가 키는 `ZettelApp/llm/<provider>/<key id>`로 저장됩니다. 설정 파일이나 로그에는 절대 저장되지 않으며, 표시되는 오류
   메시지에서도 제거됩니다. *삭제*를 누르면 이 컴퓨터에서 키가 지워집니다.
 - **모델에는 도구가 없습니다.** 웹 검색, 코드 실행, 노트 변경을 할 수 없으므로 노트(또는 가져온 파일)에 숨겨진 지시로

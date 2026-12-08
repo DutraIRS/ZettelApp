@@ -129,6 +129,53 @@ flatpak-builder --force-clean --install-deps-from=flathub --install --user \
 snapcraft  # in packaging/snap/, or pass -d snapcraft.yaml; snap install --dangerous zettelapp_*.snap
 ```
 
+## Build the Android app
+
+The Android app runs the same Qt-free core through **Chaquopy**, which embeds Python inside a normal
+Android app: native Kotlin/Compose screens drive storage, models, search, Markdown rendering, sync,
+import and export, and security through the small [`zettelapp.mobile`](../zettelapp/mobile.py)
+facade. The desktop UI (PySide6) isn't shipped on Android. Both apps read the same translation
+catalogs. What the app does is in [ZettelApp on Android](android.md).
+
+### Building
+
+The Gradle project lives in `android/`:
+
+- Open the `android/` folder in Android Studio and let it sync, or run `./gradlew assembleDebug`
+  from `android/` with a JDK 17 and the Android SDK (API 36) installed.
+- The build bundles the repository's Python package (`zettelapp/…`) into the APK through
+  Chaquopy, without the desktop interface, and pip-installs the core's dependencies that exist for
+  Android: numpy (Chaquopy's own build), `markdown-it-py`, `PyYAML` and `genanki`. PySide6,
+  rapidfuzz (the core falls back to its own string distances), onnxruntime and tokenizers are
+  desktop-only.
+- Chaquopy needs a build Python of the app's version (3.13). If the default Python is another
+  version, name the right one in `android/local.properties` (`zettelapp.buildPython=…`).
+- `./gradlew testDebugUnitTest` runs the Kotlin unit tests (`android/app/src/test/`) on the JVM.
+- `adb install android/app/build/outputs/apk/debug/app-debug.apk` puts it on a device or
+  emulator; `adb shell am start -a android.intent.action.VIEW -d "zettelapp://note/<id>"` tests
+  a deep link.
+
+### Where the code lives
+
+| Piece | Location |
+|---|---|
+| Activity, deep links, start-up | `android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt` |
+| App state and the calls to the core | `android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt` |
+| Screens | `android/app/src/main/java/com/dutrairs/zettelapp/ui/` (`notes/`, `graph/`, `insights/`, `review/`, `ask/`, `settings/`) |
+| Qt-free core facade the screens call | `zettelapp/mobile.py` |
+| Editor colouring, list continuation, indentation | `ui/notes/MarkdownSyntax.kt` |
+| Mind maps: editing, layout, drawing and export | `ui/notes/MindTree.kt`, `MindMapScreen.kt`, `MindMapDrawing.kt` |
+| Alarms and their notifications | `android/app/src/main/java/com/dutrairs/zettelapp/core/Alarms.kt` |
+| The adventure | `zettelapp/core/quest.py` (story and probes, shared with the desktop), `ui/Quest.kt` |
+| Sync through a folder and over Wi-Fi | `core/SyncFolder.kt`, `core/WifiDiscovery.kt`, `ui/WifiSync.kt` |
+| Translations for the Kotlin screens | `core/Tr.kt`, reading `zettelapp/resources/locales/` |
+| Formulas as MathML | `zettelapp/core/mathml.py` (`tests/test_mathml.py`) |
+| Intents, AnkiDroid, `zettelapp://` | `zettelapp/androidintegration.py` |
+| Android path handling | `zettelapp/platforms/android.py` |
+| Secrets fallback | `zettelapp/core/secrets.py` (the Android platform has no store) |
+| Facade tests | `tests/test_mobile.py`, `tests/test_android_integration.py` |
+| Kotlin unit tests | `android/app/src/test/` |
+
 ## Release
 
 1. Update `__version__` in `zettelapp/__init__.py` and `CHANGELOG.md`, run `python tools/build_site.py`

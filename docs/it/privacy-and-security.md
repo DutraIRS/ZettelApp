@@ -29,7 +29,7 @@ Il server MCP non fa nessuna richiesta di rete.
 | Note, collegamenti, flashcard, cronologia dei ripassi | La cartella del tuo vault: `zettel.db` (SQLite). Per impostazione predefinita **Documenti\ZettelApp**. |
 | Immagini | La cartella `assets` del vault. |
 | Preferenze | Il registro di sistema, in `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| Chiavi API | Il portachiavi di sistema (**Gestione credenziali di Windows**, `ZettelApp/llm/…`, su Windows; il Secret Service, GNOME Keyring o KWallet, su Linux), mai in file o nel registro. |
+| Chiavi API | Il portachiavi di sistema (**Gestione credenziali di Windows**, `ZettelApp/llm/…`, su Windows; il Secret Service, GNOME Keyring o KWallet, su Linux; su Android, cifrate con una chiave dell'Android Keystore), mai in file o nel registro. |
 | Log | `%LOCALAPPDATA%\ZettelApp\Logs` (a rotazione, al massimo pochi MB). Registrano gli errori, non le tue note, e non contengono mai le chiavi API. |
 | Backup automatici | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Piccola cache dell'interfaccia | `%LOCALAPPDATA%\ZettelApp\Cache` |

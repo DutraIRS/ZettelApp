@@ -30,7 +30,7 @@ ZettelApp*; после этого ZettelApp не делает никаких з�
 | Заметки, связи, карточки, история повторений | Папка хранилища: `zettel.db` (SQLite). По умолчанию **Documents\ZettelApp**. |
 | Изображения | Папка `assets` хранилища. |
 | Настройки | Реестр, раздел `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| API-ключи | Системное хранилище ключей — **диспетчер учётных данных Windows** (`ZettelApp/llm/…`) в Windows, Secret Service (GNOME Keyring / KWallet) в Linux — и никогда не в файлах или реестре. |
+| API-ключи | Системное хранилище ключей — **диспетчер учётных данных Windows** (`ZettelApp/llm/…`) в Windows, Secret Service (GNOME Keyring / KWallet) в Linux, в Android они зашифрованы ключом из Android Keystore — и никогда не в файлах или реестре. |
 | Журналы | `%LOCALAPPDATA%\ZettelApp\Logs` (с ротацией, не больше нескольких МБ). В них записываются ошибки, а не ваши заметки, и никогда — API-ключи. |
 | Автоматические резервные копии | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | Небольшой кэш интерфейса | `%LOCALAPPDATA%\ZettelApp\Cache` |

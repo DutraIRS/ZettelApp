@@ -2,8 +2,9 @@
 
 ## 설치
 
-ZettelApp은 **Windows 10(21H2 이상), Windows 11, 최근 64비트 Linux 데스크톱**에서 실행됩니다.
-[최신 릴리스](https://github.com/DutraIRS/ZettelApp/releases/latest)에서 내려받으세요.
+ZettelApp은 **Windows 10(21H2 이상), Windows 11, 최근 64비트 Linux 데스크톱, Android 8.0 이상**에서 실행됩니다.
+[최신 릴리스](https://github.com/DutraIRS/ZettelApp/releases/latest)에서 내려받거나 Microsoft Store, Snap Store,
+Google Play에서 설치하세요.
 
 ### Windows
 
@@ -43,7 +44,12 @@ sha256sum ZettelApp-Linux-amd64.deb
 
 API 키는 Secret Service(GNOME Keyring 또는 KWallet)에 저장되며, 키링이 없으면 메모리에만 보관됩니다. Anki 카드의
 `zettelapp://` 링크는 `.deb`로 설치하면 바로 노트를 엽니다. 다른 방식으로 설치했다면 *옵션 ▸ 데스크톱 통합*에서 핸들러를
-설정하세요. Flatpak 매니페스트와 Snap 레시피는 저장소(`packaging/`)에 있으며, 스토어 등록도 계획되어 있습니다.
+설정하세요. Flatpak 매니페스트와 Snap 레시피는 저장소(`packaging/`)에 있습니다.
+
+### Android
+
+[Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp)에서 ZettelApp을 설치하세요(Android 8.0 이상). 휴대폰과 컴퓨터에서 같은 노트를
+쓰려면 공유 폴더나 Wi-Fi로 동기화하세요. [Android용 ZettelApp](android.md)을 참고하세요.
 
 ### "Windows의 PC 보호"
 

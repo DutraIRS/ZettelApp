@@ -28,7 +28,7 @@ Anki와 Zotero로의 로컬 연결은 프록시를 쓰지 않으므로 컴퓨터
 | 노트, 링크, 플래시카드, 복습 기록 | 볼트 폴더의 `zettel.db`(SQLite). 기본 위치는 **Documents\ZettelApp**입니다. |
 | 이미지 | 볼트의 `assets` 폴더. |
 | 환경설정 | 레지스트리의 `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| API 키 | 시스템 키링 — Windows에서는 **Windows 자격 증명 관리자**(`ZettelApp/llm/…`), Linux에서는 Secret Service(GNOME Keyring / KWallet). 파일이나 레지스트리에는 절대 저장되지 않습니다. |
+| API 키 | 시스템 키링 — Windows에서는 **Windows 자격 증명 관리자**(`ZettelApp/llm/…`), Linux에서는 Secret Service(GNOME Keyring / KWallet), Android에서는 Android Keystore의 키로 암호화. 파일이나 레지스트리에는 절대 저장되지 않습니다. |
 | 로그 | `%LOCALAPPDATA%\ZettelApp\Logs`(순환되며 최대 몇 MB). 노트가 아니라 오류를 기록하며, API 키는 절대 기록하지 않습니다. |
 | 자동 백업 | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | 작은 UI 캐시 | `%LOCALAPPDATA%\ZettelApp\Cache` |

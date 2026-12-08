@@ -216,7 +216,7 @@ def test_download_buttons_follow_the_visitors_system():
     assert _downloads_shown(windows, "Win32") == ["setup*"]
     assert _downloads_shown(ubuntu, "Linux x86_64") == ["deb*", "tar", "exe"]
     assert _downloads_shown(fedora, "Linux x86_64") == ["tar*", "deb", "exe"]
-    assert _downloads_shown(android, "Linux armv8l") == ["setup*"]  # not on Google Play yet
+    assert _downloads_shown(android, "Linux armv8l") == ["setup*"]  # a build without Google Play
     assert _downloads_shown(android, "Linux armv8l", play=True) == ["play*"]
     assert _downloads_shown(windows, "Win32", play=True) == ["setup*"]
     assert _downloads_shown(ubuntu, "Linux x86_64", play=True) == ["deb*", "tar", "exe"]
@@ -233,19 +233,20 @@ def test_landing_pages_link_the_linux_packages_by_their_fixed_names():
         assert "assets/download.js" in text
 
 
-def test_google_play_buttons_stay_out_of_the_site_until_the_app_is_listed():
+def test_google_play_buttons_are_in_the_site_only_while_the_app_is_listed():
     for folder in ["", *website.LANGS]:
         source = (website.CONTENT / "landing" / f"{folder or 'en'}.html").read_text(
             encoding="utf-8"
         )
         assert source.count('data-os="android" hidden') == 2, folder
-        assert source.count("details?id=com.dutrairs.zettelapp") == 2, folder
+        # The Android visitor's button twice, and one beside each of the four desktop blocks.
+        assert source.count("details?id=com.dutrairs.zettelapp") == 6, folder
         listed = website.google_play(source, listed=True)
         assert listed.count('data-os="android" hidden') == 2 and "google-play" not in listed
         unlisted = website.google_play(source, listed=False)
         assert 'data-os="android"' not in unlisted and "play.google.com" not in unlisted
         assert unlisted.count('data-os="linux" hidden') == 2
-    if not website.GOOGLE_PLAY_LISTED:
-        for folder in ["", *website.LANGS]:
-            page = build_site.ROOT / "website" / folder / "index.html"
-            assert "play.google.com" not in page.read_text(encoding="utf-8"), page
+    for folder in ["", *website.LANGS]:
+        page = build_site.ROOT / "website" / folder / "index.html"
+        text = page.read_text(encoding="utf-8")
+        assert ("play.google.com" in text) == website.GOOGLE_PLAY_LISTED, page

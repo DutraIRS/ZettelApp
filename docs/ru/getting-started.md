@@ -2,8 +2,9 @@
 
 ## Установка
 
-ZettelApp работает в **Windows 10 (21H2 или новее), Windows 11 и современных 64-разрядных дистрибутивах Linux с
-графическим окружением**. Скачайте его из [последнего выпуска](https://github.com/DutraIRS/ZettelApp/releases/latest).
+ZettelApp работает в **Windows 10 (21H2 или новее), Windows 11, современных 64-разрядных дистрибутивах Linux с
+графическим окружением и Android 8.0 или новее**. Скачайте его из [последнего выпуска](https://github.com/DutraIRS/ZettelApp/releases/latest)
+или из Microsoft Store, Snap Store или Google Play.
 
 ### Windows
 
@@ -43,7 +44,13 @@ sha256sum ZettelApp-Linux-amd64.deb
 API-ключи хранятся в Secret Service (GNOME Keyring или KWallet); если хранилища ключей нет, они остаются
 только в памяти. С пакетом `.deb` ссылки `zettelapp://` из карточек Anki открывают заметки сразу; при других способах
 установки обработчик настраивается в *Параметры ▸ Интеграция с рабочим столом*. Манифест Flatpak и рецепт Snap лежат
-в репозитории (`packaging/`), публикация в магазинах запланирована.
+в репозитории (`packaging/`).
+
+### Android
+
+Установите ZettelApp из [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) (Android 8.0 или новее). Чтобы пользоваться одними и теми же
+заметками на телефоне и компьютере, синхронизируйте их через общую папку или по Wi-Fi; см.
+[ZettelApp на Android](android.md).
 
 ### «Система Windows защитила ваш компьютер»
 

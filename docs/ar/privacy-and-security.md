@@ -28,7 +28,7 @@
 | الملاحظات والروابط والبطاقات التعليمية وسجل المراجعة | مجلد المستودع: `zettel.db` (‏SQLite). افتراضيًا **Documents\ZettelApp**. |
 | الصور | مجلد `assets` في المستودع. |
 | التفضيلات | سجل Windows، ضمن `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`. |
-| مفاتيح API | حلقة مفاتيح النظام — **مدير بيانات الاعتماد في Windows** (`ZettelApp/llm/…`) على Windows، وSecret Service (‏GNOME Keyring / KWallet) على Linux — ولا تُحفظ أبدًا في ملفات أو في السجل. |
+| مفاتيح API | حلقة مفاتيح النظام — **مدير بيانات الاعتماد في Windows** (`ZettelApp/llm/…`) على Windows، وSecret Service (‏GNOME Keyring / KWallet) على Linux، ومشفّرة بمفتاح في Android Keystore على Android — ولا تُحفظ أبدًا في ملفات أو في السجل. |
 | السجلات | `%LOCALAPPDATA%\ZettelApp\Logs` (تُدوَّر، ولا تتجاوز بضعة ميغابايت). تسجّل الأخطاء لا ملاحظاتك، ولا تتضمن مفاتيح API أبدًا. |
 | النسخ الاحتياطية التلقائية | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | ذاكرة تخزين مؤقت صغيرة للواجهة | `%LOCALAPPDATA%\ZettelApp\Cache` |

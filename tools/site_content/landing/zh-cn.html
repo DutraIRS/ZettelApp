@@ -2,25 +2,31 @@
     <div class="wrap hero-inner">
       <img class="hero-icon" src="../assets/icon-512.png" alt="" width="96" height="96">
       <h1>连接你的想法。</h1>
-      <p class="lead">ZettelApp 是一款适用于 Windows 和 Linux 的 Zettelkasten 应用。写下短小的笔记，用有意义的链接把它们连起来，
+      <p class="lead">ZettelApp 是一款适用于 Windows、Linux 和 Android 的 Zettelkasten 应用。写下短小的笔记，用有意义的链接把它们连起来，
         让它为你建议那些被你遗漏的联系。以 2D 或 3D 图谱探索你的知识，并把知识变成闪卡。</p>
       <div class="actions" data-os="windows">
         <a class="button primary" href="https://apps.microsoft.com/detail/9PB0HCDXF63D">从 Microsoft Store 获取</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">安装程序 (.exe)</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">便携版 .zip</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <div class="actions" data-os="linux" hidden>
         <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">下载 Linux 版 (.deb)</a>
         <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">便携版 .tar.gz</a>
         <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Windows 安装程序</a>
+        <!-- google-play -->
+        <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+        <!-- /google-play -->
       </div>
       <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
       <div class="actions" data-os="android" hidden>
         <a class="button primary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">在 Google Play 上获取</a>
       </div>
       <!-- /google-play -->
-      <p class="fine">免费开源 · Windows 10 &amp; 11 和 Linux，64 位 ·
+      <p class="fine">免费开源 · Windows 10 &amp; 11、64 位 Linux 和 Android 8.0 或更高版本 ·
         <a href="https://github.com/DutraIRS/ZettelApp/releases/latest">所有版本与校验和</a></p>
     </div>
     <div class="wrap">
@@ -52,6 +58,71 @@
           <p>你的前 30 分钟：撰写和链接笔记、带类型的链接、链接建议、思维导图、闪卡，以及 2D 和 3D 图谱。</p>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section id="android" class="section tinted">
+    <div class="wrap">
+      <p class="eyebrow center">Android</p>
+      <h2 class="section-title">装进口袋的 Zettelkasten</h2>
+      <p class="section-lead">在手机上阅读、撰写和链接笔记，用手指探索图谱，随时随地复习闪卡。通过共享文件夹或 Wi-Fi 与电脑同步。</p>
+      <div class="phones">
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-notes-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-notes-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-notes-light.png" width="540" height="1200" loading="lazy"
+                   alt="Android 上的笔记列表，显示标题、标签和底部导航栏。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-note-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-note-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-note-light.png" width="540" height="1200" loading="lazy"
+                   alt="Android 上的一条笔记，显示渲染后的 Markdown、标签以及它的链接和反向链接。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-graph-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-graph-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-graph-light.png" width="540" height="1200" loading="lazy"
+                   alt="手机上的图谱：笔记按标签分组，显示在彩色背景上，并带有标题。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-mindmap-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-mindmap-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-mindmap-light.png" width="540" height="1200" loading="lazy"
+                   alt="手机上的思维导图，分支带有颜色。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-review-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-review-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-review-light.png" width="540" height="1200" loading="lazy"
+                   alt="手机上正在复习的闪卡，带有为答案评分的按钮。">
+            </picture>
+          </a>
+        </figure>
+        <figure class="shot phone">
+          <a class="shot-link" href="../assets/screenshots/android-insights-light.png">
+            <picture>
+              <source srcset="../assets/screenshots/android-insights-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="../assets/screenshots/android-insights-light.png" width="540" height="1200" loading="lazy"
+                   alt="手机上的“洞察”屏幕：笔记、链接和标签的数量，以及图表。">
+            </picture>
+          </a>
+        </figure>
+      </div>
+      <p class="center"><a class="more" href="docs/android.html">Android 版 ZettelApp</a></p>
     </div>
   </section>
 
@@ -210,7 +281,7 @@
           <li>最相关的笔记在你的电脑上找出。</li>
           <li>只发送这些笔记，而且你能确切看到发送了哪些。</li>
           <li>回答会用可点击的链接引用它们。</li>
-          <li>密钥保存在 Windows 凭据管理器中。</li>
+          <li>密钥保存在系统的安全存储中。</li>
         </ul>
         <p><a class="more" href="docs/ai-assistant.html">询问你的笔记</a></p>
       </div>
@@ -260,9 +331,9 @@
           <a class="more" href="docs/export-import.html">导出</a>
         </li>
         <li class="card">
-          <h3>在 Windows 上得心应手</h3>
-          <p>跟随系统的浅色或深色主题以及强调色。标准的菜单和快捷键、按用户安装的安装程序，
-            以及每日备份。</p>
+          <h3>在电脑和手机上都得心应手</h3>
+          <p>跟随系统的浅色或深色主题。在 Windows 和 Linux 上提供标准的菜单和快捷键，
+            还有一款能与它们同步的 Android 应用。</p>
           <a class="more" href="docs/getting-started.html">入门</a>
         </li>
       </ul>
@@ -279,8 +350,8 @@
           选择的文件夹中。</p></li>
         <li class="card"><h3>没有活动内容</h3><p>笔记无法运行脚本，也无法从网络加载任何内容。
           导入时会检查路径欺骗和解压炸弹。</p></li>
-        <li class="card"><h3>密钥严格保密</h3><p>API 密钥保存在 Windows 凭据管理器中，绝不会
-          写入文件或日志。</p></li>
+        <li class="card"><h3>密钥严格保密</h3><p>API 密钥保存在系统的安全存储中（Windows 凭据管理器、Linux 密钥环或 Android Keystore），
+          绝不会写入文件或日志。</p></li>
         <li class="card"><h3>多重保障</h3><p>自动保存、可还原的回收站，并为你打开的每个库
           每日备份。</p></li>
       </ul>
@@ -298,11 +369,17 @@
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">安装程序 (.exe)</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Portable.zip">便携版 .zip</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest">Linux (.deb · .tar.gz)</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <div class="actions" data-os="linux" hidden>
           <a class="button primary" data-pkg="deb" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-amd64.deb">下载 Linux 版 (.deb)</a>
           <a class="button secondary" data-pkg="tar" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Linux-x86_64.tar.gz">便携版 .tar.gz</a>
           <a class="button secondary" href="https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe">Windows 安装程序</a>
+          <!-- google-play -->
+          <a class="button secondary" href="https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp">Android (Google Play)</a>
+          <!-- /google-play -->
         </div>
         <!-- google-play: left out of the site until GOOGLE_PLAY_LISTED in tools/website.py -->
         <div class="actions" data-os="android" hidden>
@@ -319,7 +396,8 @@
           SHA-256 校验和</a></p>
       </div>
       <dl class="specs">
-        <dt>系统</dt><dd>Windows 10（21H2 或更高版本）、Windows 11，或 64 位 Linux（X11 或 Wayland）</dd>
+        <dt>系统</dt><dd>Windows 10（21H2 或更高版本）、Windows 11、64 位 Linux（X11 或 Wayland），
+          或 Android 8.0 或更高版本</dd>
         <dt>安装</dt><dd>按用户安装，无需管理员权限。安装开始时可以选择安装程序的语言。</dd>
         <dt>SmartScreen</dt><dd>构建版本尚未进行代码签名。如果 Windows 发出警告，请在核对校验和之后选择<i>更多信息 ▸ 仍要运行</i>。</dd>
         <dt>源代码</dt><dd><a href="https://github.com/DutraIRS/ZettelApp">github.com/DutraIRS/ZettelApp</a></dd>

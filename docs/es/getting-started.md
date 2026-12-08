@@ -2,8 +2,9 @@
 
 ## Instalación
 
-ZettelApp funciona en **Windows 10 (21H2 o posterior), Windows 11 y escritorios Linux de 64 bits recientes**. Descárgalo desde la
-[última versión](https://github.com/DutraIRS/ZettelApp/releases/latest):
+ZettelApp funciona en **Windows 10 (21H2 o posterior), Windows 11, escritorios Linux de 64 bits recientes y Android 8.0
+o posterior**. Descárgalo desde la [última versión](https://github.com/DutraIRS/ZettelApp/releases/latest), o desde
+Microsoft Store, Snap Store o Google Play.
 
 ### Windows
 
@@ -43,7 +44,13 @@ La aplicación y su documentación están traducidas a 11 idiomas; cambia el idi
 Las claves de API se guardan en el Servicio de secretos (GNOME Keyring o KWallet); sin un llavero se
 mantienen solo en memoria. Los enlaces `zettelapp://` de las tarjetas de Anki abren notas desde el primer
 momento con el `.deb`; las demás instalaciones configuran el gestor en *Opciones ▸ Integración con el escritorio*. En el repositorio (`packaging/`)
-hay un manifiesto de Flatpak y una receta de Snap, y está prevista su publicación en las tiendas.
+hay un manifiesto de Flatpak y una receta de Snap.
+
+### Android
+
+Instala ZettelApp desde [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) (Android 8.0 o posterior). Para usar las mismas notas en
+el teléfono y en el ordenador, sincronízalas a través de una carpeta compartida o por Wi-Fi; consulta
+[ZettelApp en Android](android.md).
 
 ### «Windows protegió su PC»
 

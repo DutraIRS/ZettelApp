@@ -25,7 +25,7 @@ Anki と Zotero へのローカル接続はプロキシを使わないので、�
 | ノート、リンク、フラッシュカード、復習履歴 | 保管庫フォルダーの `zettel.db` (SQLite)。既定では **Documents\ZettelApp** です。 |
 | 画像 | 保管庫の `assets` フォルダー。 |
 | 設定 | レジストリの `HKEY_CURRENT_USER\Software\ZettelApp\ZettelApp`。 |
-| API キー | システムのキーリング (Windows では **Windows 資格情報マネージャー** (`ZettelApp/llm/…`)、Linux では Secret Service (GNOME Keyring / KWallet))。ファイルやレジストリには決して保存されません。 |
+| API キー | システムのキーリング (Windows では **Windows 資格情報マネージャー** (`ZettelApp/llm/…`)、Linux では Secret Service (GNOME Keyring / KWallet)、Android では Android Keystore の鍵で暗号化)。ファイルやレジストリには決して保存されません。 |
 | ログ | `%LOCALAPPDATA%\ZettelApp\Logs` (ローテーションされ、多くても数 MB)。記録されるのはエラーで、ノートは記録されず、API キーも含まれません。 |
 | 自動バックアップ | `%LOCALAPPDATA%\ZettelApp\Backups` |
 | 小さな UI キャッシュ | `%LOCALAPPDATA%\ZettelApp\Cache` |

@@ -2,7 +2,7 @@
 
 ## 安装
 
-ZettelApp 可在 **Windows 10（21H2 或更高版本）、Windows 11 以及较新的 64 位 Linux 桌面**上运行。请从[最新版本](https://github.com/DutraIRS/ZettelApp/releases/latest)下载。
+ZettelApp 可在 **Windows 10（21H2 或更高版本）、Windows 11、较新的 64 位 Linux 桌面以及 Android 8.0 或更高版本**上运行。请从[最新版本](https://github.com/DutraIRS/ZettelApp/releases/latest)下载，或者从 Microsoft Store、Snap Store 或 Google Play 获取。
 
 ### Windows
 
@@ -37,7 +37,11 @@ sha256sum ZettelApp-Linux-amd64.deb
 
 应用及其文档已翻译成 11 种语言；可以在*选项*中更改应用的语言。
 
-API 密钥存储在 Secret Service（GNOME Keyring 或 KWallet）中；没有密钥环时，密钥只保存在内存中。使用 `.deb` 安装时，Anki 卡片中的 `zettelapp://` 链接开箱即可打开笔记；其他安装方式请在 *选项 ▸ 桌面集成* 中设置链接处理程序。Flatpak 清单和 Snap 配方位于代码仓库中（`packaging/`），并计划上架相应的应用商店。
+API 密钥存储在 Secret Service（GNOME Keyring 或 KWallet）中；没有密钥环时，密钥只保存在内存中。使用 `.deb` 安装时，Anki 卡片中的 `zettelapp://` 链接开箱即可打开笔记；其他安装方式请在 *选项 ▸ 桌面集成* 中设置链接处理程序。Flatpak 清单和 Snap 配方位于代码仓库中（`packaging/`）。
+
+### Android
+
+从 [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) 安装 ZettelApp（Android 8.0 或更高版本）。要在手机和电脑上使用同一套笔记，请通过共享文件夹或 Wi-Fi 同步它们；参见 [Android 版 ZettelApp](android.md)。
 
 ### “Windows 已保护你的电脑”
 

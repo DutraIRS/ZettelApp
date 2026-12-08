@@ -83,6 +83,11 @@
 Linux نعم: لأسطح المكتب 64 بت (X11 أو Wayland) حزمة `.deb` لـ Debian وUbuntu وMint، وأرشيف `.tar.gz`
 محمول لأي توزيعة أخرى؛ راجع [البدء](getting-started.md). أما macOS فغير مدعوم.
 
+### هل يوجد تطبيق للهاتف؟
+
+نعم، لنظام Android 8.0 أو أحدث، على [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). يتزامن مع الحاسوب عبر مجلد مشترك أو عبر
+Wi-Fi؛ راجع [ZettelApp على Android](android.md). لا يوجد تطبيق لـ iPhone.
+
 ### هل التطبيق متاح بلغات أخرى؟
 
 نعم. المثبّت والتطبيق مترجمان إلى الإسبانية والبرتغالية (البرازيل) والفرنسية والألمانية والإيطالية

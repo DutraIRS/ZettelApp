@@ -87,6 +87,11 @@ es lo que más importa, y las estimaciones mejoran a medida que enlazas y descar
 Linux, sí: los escritorios de 64 bits (X11 o Wayland) tienen un `.deb` para Debian, Ubuntu y Mint y un
 `.tar.gz` portátil para cualquier otra distribución; consulta [Primeros pasos](getting-started.md). macOS no es compatible.
 
+### ¿Hay una aplicación para el móvil?
+
+Sí, para Android 8.0 o posterior, en [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp). Se sincroniza con el escritorio a través de una
+carpeta compartida o por Wi-Fi; consulta [ZettelApp en Android](android.md). No hay aplicación para iPhone.
+
 ### ¿Está disponible la aplicación en otros idiomas?
 
 Sí. El instalador y la aplicación están traducidos al español, portugués (Brasil), francés, alemán, italiano,

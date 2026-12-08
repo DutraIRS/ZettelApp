@@ -2,7 +2,7 @@
 
 ## インストール
 
-ZettelApp は **Windows 10 (21H2 以降)、Windows 11、最近の 64 ビット Linux デスクトップ** で動作します。[最新リリース](https://github.com/DutraIRS/ZettelApp/releases/latest) からダウンロードしてください。
+ZettelApp は **Windows 10 (21H2 以降)、Windows 11、最近の 64 ビット Linux デスクトップ、Android 8.0 以降** で動作します。[最新リリース](https://github.com/DutraIRS/ZettelApp/releases/latest)、または Microsoft Store、Snap Store、Google Play からダウンロードしてください。
 
 ### Windows
 
@@ -37,7 +37,11 @@ sha256sum ZettelApp-Linux-amd64.deb
 
 アプリとドキュメントは 11 言語に翻訳されています。アプリの言語は *オプション* で変更できます。
 
-API キーは Secret Service (GNOME Keyring または KWallet) に保存されます。キーリングがない場合は、メモリ上にだけ保持されます。Anki カードの `zettelapp://` リンクは、`.deb` なら追加設定なしでノートを開きます。それ以外のインストールでは、*オプション ▸ デスクトップ統合* からハンドラーを設定します。Flatpak のマニフェストと Snap のレシピはリポジトリ (`packaging/`) にあり、ストアへの掲載も予定しています。
+API キーは Secret Service (GNOME Keyring または KWallet) に保存されます。キーリングがない場合は、メモリ上にだけ保持されます。Anki カードの `zettelapp://` リンクは、`.deb` なら追加設定なしでノートを開きます。それ以外のインストールでは、*オプション ▸ デスクトップ統合* からハンドラーを設定します。Flatpak のマニフェストと Snap のレシピはリポジトリ (`packaging/`) にあります。
+
+### Android
+
+ZettelApp は [Google Play](https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp) からインストールします (Android 8.0 以降)。スマートフォンとコンピューターで同じノートを使うには、共有フォルダーまたは Wi-Fi で同期します。[Android 版 ZettelApp](android.md) を参照してください。
 
 ### 「Windows によって PC が保護されました」
 
