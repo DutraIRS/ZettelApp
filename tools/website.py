@@ -24,9 +24,10 @@ GITHUB = "https://github.com/DutraIRS/ZettelApp"
 KOFI = "https://ko-fi.com/dutrairs"
 RATIONAL_WEB = "https://github.com/DutraIRS/Rational-Web"
 # The landing pages carry a Google Play button (between <!-- google-play --> comments) that
-# download.js shows to Android visitors. False leaves them out of the site, for as long as this
-# page isn't live: https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
-GOOGLE_PLAY_LISTED = True
+# download.js shows to Android visitors. False leaves them out of the site, and leaves the docs'
+# links to Google Play as plain text, for as long as this page isn't live:
+# https://play.google.com/store/apps/details?id=com.dutrairs.zettelapp
+GOOGLE_PLAY_LISTED = False
 
 
 # Sidebar order (file stem, label).
@@ -484,6 +485,12 @@ def google_play(main: str, listed: bool) -> str:
     """Keep the Google Play buttons (without their marker comments) or drop them."""
     pattern = r"[ \t]*<!-- google-play\b.*?-->\n(.*?)[ \t]*<!-- /google-play -->\n"
     return re.sub(pattern, (lambda m: m[1]) if listed else "", main, flags=re.S)
+
+
+def google_play_links(markdown: str, listed: bool) -> str:
+    """A documentation page's links to Google Play, kept or left as their text."""
+    pattern = r"\[([^\]]*)\]\(https://play\.google\.com/[^)]*\)"
+    return markdown if listed else re.sub(pattern, r"\1", markdown)
 
 
 def landing_body(folder: str):

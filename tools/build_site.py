@@ -23,10 +23,12 @@ from rational.export import export_site
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from website import (  # noqa: E402  (the site itself: data, components and the Rational app)
+    GOOGLE_PLAY_LISTED,
     LANGS,
     PAGES,
     TRANSLATED,
     Doc,
+    google_play_links,
     make_app,
 )
 
@@ -207,7 +209,7 @@ def load_docs(md: MarkdownIt) -> dict[tuple[str, str], Doc]:
             source = DOCS / folder / f"{stem}.md"
             if not source.exists():
                 raise SystemExit(f"Missing documentation page: {source}")
-            texts[stem] = source.read_text(encoding="utf-8")
+            texts[stem] = google_play_links(source.read_text(encoding="utf-8"), GOOGLE_PLAY_LISTED)
             match = re.search(r"^#\s+(.+)$", texts[stem], re.M)
             titles[stem] = match.group(1).strip() if match else stem
         labels = dict(pages) if pages else titles  # English uses the sidebar names above

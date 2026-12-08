@@ -250,3 +250,9 @@ def test_google_play_buttons_are_in_the_site_only_while_the_app_is_listed():
         page = build_site.ROOT / "website" / folder / "index.html"
         text = page.read_text(encoding="utf-8")
         assert ("play.google.com" in text) == website.GOOGLE_PLAY_LISTED, page
+    link = "on [Google\nPlay](https://play.google.com/store/apps/details?id=x)."
+    assert website.google_play_links(link, listed=False) == "on Google\nPlay."
+    assert website.google_play_links(link, listed=True) == link
+    pages = (build_site.ROOT / "website").rglob("*.html")
+    linked = any("play.google.com" in page.read_text(encoding="utf-8") for page in pages)
+    assert linked == website.GOOGLE_PLAY_LISTED
