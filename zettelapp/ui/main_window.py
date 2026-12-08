@@ -502,6 +502,7 @@ class MainWindow(
         self.semantic.cancel_sync()
         self.list.set_vault(None)
         self.review.reset()
+        self.info.hide()  # its Undo is for this vault's notes
         self.vault.close()
         self.vault = None
 

@@ -4,6 +4,7 @@ what the user said about suggested links."""
 from datetime import date, timedelta
 
 from zettelapp.core.models import Flashcard, ReviewState
+from zettelapp.core.quiz import schedule
 
 
 def test_a_card_by_hand_is_saved_edited_and_deleted(vault):
@@ -79,3 +80,10 @@ def test_grading_a_card_that_is_gone_changes_nothing(vault):
     vault.save_review(ReviewState(card.id, reps=1, due="2026-01-01"))
     [new] = vault.cards_for(note.id)
     assert vault.review_state(new.id) == ReviewState(new.id)
+
+
+def test_a_card_found_easy_again_and_again_stays_schedulable():
+    state = ReviewState(1)
+    for _round in range(60):
+        state = schedule(state, "easy", today=date(2026, 12, 8))
+    assert state.interval == 36500 and state.due == "2126-11-14"

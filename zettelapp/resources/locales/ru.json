@@ -1787,5 +1787,6 @@
  "Show as outline": "Показать в виде структуры",
  "Skipped {name}: {error}": "{name} пропущен: {error}",
  "The archive is password-protected.": "Архив защищён паролем.",
- "{name} is not UTF-8 text, so some of its letters may be wrong.": "Текст в {name} не в кодировке UTF-8, поэтому некоторые буквы могут быть неверными."
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "Текст в {name} не в кодировке UTF-8, поэтому некоторые буквы могут быть неверными.",
+ "Multiple choice needs at least two flashcards with different answers.": "Для выбора из вариантов нужны хотя бы две карточки с разными ответами."
 }

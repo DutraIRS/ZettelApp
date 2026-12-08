@@ -1955,5 +1955,6 @@
  "Show as outline": "عرض كمخطط تفصيلي",
  "Skipped {name}: {error}": "تم تخطي {name}: {error}",
  "The archive is password-protected.": "الأرشيف محمي بكلمة مرور.",
- "{name} is not UTF-8 text, so some of its letters may be wrong.": "‏{name} ليس نصًا بترميز UTF-8، لذا قد تكون بعض حروفه خاطئة."
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "‏{name} ليس نصًا بترميز UTF-8، لذا قد تكون بعض حروفه خاطئة.",
+ "Multiple choice needs at least two flashcards with different answers.": "يحتاج الاختيار من متعدد إلى بطاقتين تعليميتين على الأقل بإجابتين مختلفتين."
 }

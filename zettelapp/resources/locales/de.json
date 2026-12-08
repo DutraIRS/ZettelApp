@@ -1731,5 +1731,6 @@
  "Show as outline": "Als Gliederung anzeigen",
  "Skipped {name}: {error}": "{name} übersprungen: {error}",
  "The archive is password-protected.": "Das Archiv ist passwortgeschützt.",
- "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} ist kein UTF-8-Text, daher können einige Zeichen falsch sein."
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} ist kein UTF-8-Text, daher können einige Zeichen falsch sein.",
+ "Multiple choice needs at least two flashcards with different answers.": "Multiple Choice braucht mindestens zwei Lernkarten mit unterschiedlichen Antworten."
 }

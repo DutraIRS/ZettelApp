@@ -1429,3 +1429,46 @@ def test_completion_and_copy_link_work_for_titles_a_link_cannot_name(window):
     window.open_note(target.id)
     window.editor._copy_link()
     assert QGuiApplication.clipboard().text() == f"[[{target.id}|C# tips]]"
+
+
+def test_an_endpoint_that_is_refused_saves_none_of_the_options(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    from zettelapp import settings
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
+    dialog = OptionsDialog(window)
+    before = settings.get(settings.AUTOSAVE_MS)
+    dialog.autosave.setValue(dialog.autosave.value() + 100)
+    dialog.base_url.setText("ftp://nowhere")
+    assert dialog.apply() is False
+    assert settings.get(settings.AUTOSAVE_MS) == before
+
+
+def test_the_undo_of_one_vault_is_not_offered_in_the_next(window, tmp_path):
+    note = window.vault.create_note("Gone")
+    window.trash_notes([note.id])
+    assert window.info.isVisible()
+    assert window.open_vault(tmp_path / "other")
+    assert not window.info.isVisible()
+
+
+@pytest.mark.parametrize(
+    "body, mode, said",
+    [
+        ("", "flashcards", "There are no flashcards"),
+        ("Q: one?\nA: 1", "choice", "at least two flashcards with different answers"),
+    ],
+)
+def test_a_quiz_that_cannot_start_says_why(window, monkeypatch, body, mode, said):
+    from PySide6.QtWidgets import QMessageBox
+
+    shown = []
+    monkeypatch.setattr(
+        QMessageBox, "information", lambda _parent, _title, text: shown.append(text)
+    )
+    window.vault.create_note("Only", body)
+    window.review.mode_combo.setCurrentIndex(window.review.mode_combo.findData(mode))
+    window.review.start_quiz()
+    assert len(shown) == 1 and said in shown[0]

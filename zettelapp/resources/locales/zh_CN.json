@@ -1675,5 +1675,6 @@
  "Show as outline": "以大纲显示",
  "Skipped {name}: {error}": "已跳过 {name}：{error}",
  "The archive is password-protected.": "压缩包受密码保护。",
- "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} 不是 UTF-8 文本，部分字符可能不正确。"
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} 不是 UTF-8 文本，部分字符可能不正确。",
+ "Multiple choice needs at least two flashcards with different answers.": "选择题至少需要两张答案不同的闪卡。"
 }

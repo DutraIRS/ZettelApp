@@ -1675,5 +1675,6 @@
  "Show as outline": "アウトラインとして表示",
  "Skipped {name}: {error}": "{name} をスキップしました: {error}",
  "The archive is password-protected.": "アーカイブはパスワードで保護されています。",
- "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} は UTF-8 のテキストではないため、一部の文字が正しくない可能性があります。"
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} は UTF-8 のテキストではないため、一部の文字が正しくない可能性があります。",
+ "Multiple choice needs at least two flashcards with different answers.": "多肢選択には、答えが異なるフラッシュカードが2枚以上必要です。"
 }

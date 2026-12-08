@@ -1731,5 +1731,6 @@
  "Show as outline": "Afficher sous forme de plan",
  "Skipped {name}: {error}": "{name} ignoré : {error}",
  "The archive is password-protected.": "L’archive est protégée par un mot de passe.",
- "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} n’est pas un texte UTF-8 : certaines lettres peuvent être erronées."
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} n’est pas un texte UTF-8 : certaines lettres peuvent être erronées.",
+ "Multiple choice needs at least two flashcards with different answers.": "Le choix multiple nécessite au moins deux cartes mémoire avec des réponses différentes."
 }

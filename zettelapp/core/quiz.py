@@ -25,6 +25,7 @@ from zettelapp.core.textutil import (
 from zettelapp.i18n import N_, _
 
 GRADES = {"again": 1, "hard": 3, "good": 4, "easy": 5}
+MAX_INTERVAL = 36500  # days; unbounded, a run of easy answers passes the last date there is
 
 MODES = {
     "flashcards": N_("Flashcards (spaced repetition)"),
@@ -55,6 +56,7 @@ def schedule(state: ReviewState, grade: str, today: date | None = None) -> Revie
         elif grade == "easy":
             s.interval = max(s.interval + 1, round(s.interval * 1.3))
         s.reps += 1
+    s.interval = min(s.interval, MAX_INTERVAL)
     s.ease = max(1.3, s.ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)))
     s.due = (today + timedelta(days=s.interval)).isoformat()
     return s
