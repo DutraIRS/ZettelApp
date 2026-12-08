@@ -192,6 +192,7 @@ class Graph2DView(QGraphicsView):
     nodeActivated = Signal(str)
     nodeSelected = Signal(str)
     nodeMenu = Signal(str, object)
+    groupMenu = Signal(object, object)  # a group's area clicked (not dragged): group, where
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -213,6 +214,7 @@ class Graph2DView(QGraphicsView):
         self.selected_group: object = None  # a group picked by clicking its area
         self._group_drag: tuple[object, QPointF] | None = None  # group, last scene point
         self._void_press: QPointF | None = None  # a press on empty space, to tell a click
+        self._group_press = QPointF()  # where a press on a group's area began
         self.hover_set: set[str] | None = None
         self.show_groups = True
         self.show_labels = True
@@ -424,6 +426,7 @@ class Graph2DView(QGraphicsView):
             self.hover_set = None
             self.select(None)
         self._group_drag = (group, self.mapToScene(event.position().toPoint()))
+        self._group_press = event.position()
         self.setCursor(Qt.CursorShape.ClosedHandCursor)
         self.schedule_edges()
         event.accept()
@@ -451,9 +454,12 @@ class Graph2DView(QGraphicsView):
                 self.hover_set = None
                 self.select(None)
             return
+        group = self._group_drag[0]
         self._group_drag = None
         self.unsetCursor()
         event.accept()
+        if (event.position() - self._group_press).manhattanLength() < 5:  # a click, not a drag
+            self.groupMenu.emit(group, event.globalPosition().toPoint())
 
     def select(self, note_id: str | None) -> None:
         self.selected = note_id

@@ -1641,5 +1641,13 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**试一试**：点按**✓**链接一条建议，或点按**✕**忽略它。点按建议本身可打开那条笔记。",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**试一试**：点按一条笔记查看其卡片，然后点按**打开**。双指缩放，拖动以移动视图，选择**⋮ ▸ 适应窗口**可重新查看全部内容。",
  "A vault with that name already exists.": "已存在同名的库。",
- "Enter a name for the vault.": "请输入库的名称。"
+ "Enter a name for the vault.": "请输入库的名称。",
+ "Export this group…": "导出此分组…",
+ "Hide this group": "隐藏此分组",
+ "Quiz on this group": "就此分组测验",
+ "Show hidden notes": "显示隐藏的笔记",
+ "Show only this group": "仅显示此分组",
+ "Show {n} hidden note": [
+  "显示 {n} 条隐藏的笔记"
+ ]
 }

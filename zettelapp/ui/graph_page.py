@@ -185,6 +185,7 @@ class GraphPage(QWidget):
     openNote = Signal(str)
     nodeMenuRequested = Signal(str, object)
     exportRequested = Signal(set)
+    quizRequested = Signal(set)
     status = Signal(str)
 
     def __init__(self, window):
@@ -201,6 +202,7 @@ class GraphPage(QWidget):
         self.hidden_types = set(settings.get_list(settings.GRAPH_HIDDEN_TYPES))
         self.hidden_tags = set(settings.get_list(settings.GRAPH_HIDDEN_TAGS))
         self.ungrouped_tags = set(settings.get_list(settings.GRAPH_UNGROUPED_TAGS))
+        self.hidden_notes: set[str] = set()  # left out from a group's menu, until shown again
         # Ticking several boxes in a row redraws once.
         self._filter_timer = QTimer(self, singleShot=True, interval=250, timeout=self.refresh)
         layout = QVBoxLayout(self)
@@ -435,6 +437,7 @@ class GraphPage(QWidget):
         for view in (self.view2d, self.view3d):
             view.nodeActivated.connect(self.openNote)
             view.nodeMenu.connect(self.nodeMenuRequested)
+            view.groupMenu.connect(self._group_menu)
             view.nodeSelected.connect(self._selected)
         self.stack.addWidget(self.view2d)
         self.stack.addWidget(self.view3d)
@@ -443,6 +446,9 @@ class GraphPage(QWidget):
         tools.setContentsMargins(8, 4, 8, 6)
         self.info = label("", "caption")
         tools.addWidget(self.info, 1)
+        self.show_hidden = tool_button("view", _("Show hidden notes"), self._show_hidden)
+        self.show_hidden.setVisible(False)
+        tools.addWidget(self.show_hidden)
         self.spin = tool_button("rotate", _("Rotate automatically (3D)"), checkable=True)
         self.spin.toggled.connect(self.view3d.set_auto_rotate)
         tools.addWidget(self.spin)
@@ -872,7 +878,8 @@ class GraphPage(QWidget):
         notes = {
             n.id: n
             for n in vault.all_notes()
-            if n.id == self.focus_id or tag_shown(n, self.hidden_tags, any_rule)
+            if n.id not in self.hidden_notes
+            and (n.id == self.focus_id or tag_shown(n, self.hidden_tags, any_rule))
         }
         links = merge_reciprocal(
             (l for l in vault.all_links() if l.type not in self.hidden_types),
@@ -1048,6 +1055,50 @@ class GraphPage(QWidget):
                     n=len(members)
                 )
             )
+
+    def _group_menu(self, group, where) -> None:
+        """A click on a group's area: show or hide it, or work on its notes."""
+        data = self._view().data
+        members = {n for n in data.ids if group in data.groups_of(n)}
+        if not members:
+            return
+        menu = QMenu(self)
+        menu.addSection(data.group_label(group))
+        menu.addAction(icons.icon("view"), _("Hide this group"), lambda: self._hide(members))
+        if len(members) < len(data.ids):
+            menu.addAction(
+                icons.icon("filter"),
+                _("Show only this group"),
+                lambda: self._hide(set(data.ids) - members),
+            )
+        if self.hidden_notes:
+            menu.addAction(_("Show hidden notes"), self._show_hidden)
+        menu.addSeparator()
+        menu.addAction(
+            icons.icon("review"), _("Quiz on this group"), lambda: self.quizRequested.emit(members)
+        )
+        menu.addAction(
+            icons.icon("export"),
+            _("Export this group…"),
+            lambda: self.exportRequested.emit(members),
+        )
+        menu.exec(where)
+
+    def _hide(self, notes: set[str]) -> None:
+        self.hidden_notes |= notes
+        self._update_hidden()
+
+    def _show_hidden(self) -> None:
+        self.hidden_notes.clear()
+        self._update_hidden()
+
+    def _update_hidden(self) -> None:
+        count = len(self.hidden_notes)
+        self.show_hidden.setVisible(bool(count))
+        self.show_hidden.setToolTip(
+            n_("Show {n} hidden note", "Show {n} hidden notes", count).format(n=count)
+        )
+        self.refresh()
 
     # In a narrow window (half a screen) the legend folds away and the graph keeps the room.
 

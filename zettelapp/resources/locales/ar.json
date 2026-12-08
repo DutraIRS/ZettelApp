@@ -1911,5 +1911,18 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**جرّب:** انقر **✓** لربط اقتراح، أو **✕** لتجاهله. وانقر على الاقتراح نفسه لفتح تلك الملاحظة.",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**جرّب:** انقر على ملاحظة لترى بطاقتها، ثم انقر **فتح**. باعد إصبعيك أو قرّبهما للتكبير والتصغير، واسحب للتنقل، واختر **⋮ ▸ ملاءمة النافذة** لترى كل شيء من جديد.",
  "A vault with that name already exists.": "يوجد مستودع بهذا الاسم بالفعل.",
- "Enter a name for the vault.": "أدخل اسمًا للمستودع."
+ "Enter a name for the vault.": "أدخل اسمًا للمستودع.",
+ "Export this group…": "تصدير هذه المجموعة…",
+ "Hide this group": "إخفاء هذه المجموعة",
+ "Quiz on this group": "اختبار على هذه المجموعة",
+ "Show hidden notes": "إظهار الملاحظات المخفية",
+ "Show only this group": "إظهار هذه المجموعة فقط",
+ "Show {n} hidden note": [
+  "إظهار الملاحظات المخفية",
+  "إظهار ملاحظة مخفية واحدة",
+  "إظهار ملاحظتين مخفيتين",
+  "إظهار {n} ملاحظات مخفية",
+  "إظهار {n} ملاحظة مخفية",
+  "إظهار {n} ملاحظة مخفية"
+ ]
 }

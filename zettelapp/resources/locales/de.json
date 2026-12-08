@@ -1695,5 +1695,14 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**Probieren Sie es aus:** Tippen Sie auf **✓**, um einen Vorschlag zu verknüpfen, oder auf **✕**, um ihn zu verwerfen. Tippen Sie auf den Vorschlag selbst, um diese Notiz zu öffnen.",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**Probieren Sie es aus:** Tippen Sie auf eine Notiz, um ihre Karte zu sehen, und dann auf **Öffnen**. Zoomen Sie mit zwei Fingern, verschieben Sie die Ansicht durch Ziehen, und wählen Sie **⋮ ▸ An Fenster anpassen**, um wieder alles zu sehen.",
  "A vault with that name already exists.": "Es gibt bereits einen Tresor mit diesem Namen.",
- "Enter a name for the vault.": "Geben Sie einen Namen für den Tresor ein."
+ "Enter a name for the vault.": "Geben Sie einen Namen für den Tresor ein.",
+ "Export this group…": "Diese Gruppe exportieren…",
+ "Hide this group": "Diese Gruppe ausblenden",
+ "Quiz on this group": "Quiz zu dieser Gruppe",
+ "Show hidden notes": "Ausgeblendete Notizen anzeigen",
+ "Show only this group": "Nur diese Gruppe anzeigen",
+ "Show {n} hidden note": [
+  "{n} ausgeblendete Notiz anzeigen",
+  "{n} ausgeblendete Notizen anzeigen"
+ ]
 }

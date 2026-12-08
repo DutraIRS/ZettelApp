@@ -1749,5 +1749,15 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**Попробуйте:** нажмите **✓**, чтобы связать подсказку, или **✕**, чтобы отклонить её. Нажмите на саму подсказку, чтобы открыть эту заметку.",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**Попробуйте:** нажмите на заметку, чтобы увидеть её карточку, затем нажмите **Открыть**. Сводите и разводите пальцы, чтобы менять масштаб, перетаскивайте, чтобы перемещаться, а **⋮ ▸ По размеру окна** снова покажет всё.",
  "A vault with that name already exists.": "Хранилище с таким названием уже существует.",
- "Enter a name for the vault.": "Введите название хранилища."
+ "Enter a name for the vault.": "Введите название хранилища.",
+ "Export this group…": "Экспортировать эту группу…",
+ "Hide this group": "Скрыть эту группу",
+ "Quiz on this group": "Викторина по этой группе",
+ "Show hidden notes": "Показать скрытые заметки",
+ "Show only this group": "Показать только эту группу",
+ "Show {n} hidden note": [
+  "Показать {n} скрытую заметку",
+  "Показать {n} скрытые заметки",
+  "Показать {n} скрытых заметок"
+ ]
 }

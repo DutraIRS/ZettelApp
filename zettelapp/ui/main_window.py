@@ -308,6 +308,7 @@ class MainWindow(
         self.graph.openNote.connect(self.open_note)
         self.graph.nodeMenuRequested.connect(self._graph_menu)
         self.graph.exportRequested.connect(lambda ids: self.export_dialog("all", preset=ids))
+        self.graph.quizRequested.connect(self.quiz_notes)
         self.graph.status.connect(lambda m: self.statusBar().showMessage(m, 5000))
         self.insights.openNote.connect(self.open_note)
         self.review.openNote.connect(self.open_note)
@@ -430,7 +431,10 @@ class MainWindow(
         if note_id is None:
             return
         self.editor.flush()
-        ids = subgraph([note_id], self.vault.all_links(), 2)
+        self.quiz_notes(subgraph([note_id], self.vault.all_links(), 2))
+
+    def quiz_notes(self, ids: set[str]) -> None:
+        """A quiz on *ids* (a note's neighbourhood, a group of the graph) on the Review page."""
         self.show_page(3)
         self.review.quiz_notes(ids)
 

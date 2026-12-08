@@ -1641,5 +1641,13 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**해 보기:** **✓**를 탭하면 제안을 연결하고, **✕**를 탭하면 제안을 닫아요. 제안 자체를 탭하면 그 노트가 열려요.",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**해 보기:** 노트를 탭해 카드를 확인한 다음 **열기**를 탭하세요. 두 손가락으로 확대/축소하고, 끌어서 이동하고, **⋮ ▸ 창에 맞추기**를 선택하면 다시 전체를 볼 수 있어요.",
  "A vault with that name already exists.": "같은 이름의 볼트가 이미 있어요.",
- "Enter a name for the vault.": "볼트 이름을 입력하세요."
+ "Enter a name for the vault.": "볼트 이름을 입력하세요.",
+ "Export this group…": "이 그룹 내보내기…",
+ "Hide this group": "이 그룹 숨기기",
+ "Quiz on this group": "이 그룹으로 퀴즈",
+ "Show hidden notes": "숨긴 노트 표시",
+ "Show only this group": "이 그룹만 표시",
+ "Show {n} hidden note": [
+  "숨긴 노트 {n}개 표시"
+ ]
 }

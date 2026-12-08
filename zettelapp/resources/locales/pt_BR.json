@@ -1695,5 +1695,14 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**Experimente:** toque em **✓** para ligar uma sugestão, ou em **✕** para dispensá-la. Toque na própria sugestão para abrir essa nota.",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**Experimente:** toque em uma nota para ver o cartão dela e depois em **Abrir**. Use dois dedos para dar zoom, arraste para se mover e escolha **⋮ ▸ Ajustar à janela** para ver tudo de novo.",
  "A vault with that name already exists.": "Já existe um cofre com esse nome.",
- "Enter a name for the vault.": "Digite um nome para o cofre."
+ "Enter a name for the vault.": "Digite um nome para o cofre.",
+ "Export this group…": "Exportar este grupo…",
+ "Hide this group": "Ocultar este grupo",
+ "Quiz on this group": "Quiz sobre este grupo",
+ "Show hidden notes": "Mostrar notas ocultas",
+ "Show only this group": "Mostrar apenas este grupo",
+ "Show {n} hidden note": [
+  "Mostrar {n} nota oculta",
+  "Mostrar {n} notas ocultas"
+ ]
 }

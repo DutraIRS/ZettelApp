@@ -1641,5 +1641,13 @@
  "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**試してみましょう:** **✓** をタップすると候補をリンクし、**✕** をタップすると候補を非表示にします。候補そのものをタップすると、そのノートが開きます。",
  "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**試してみましょう:** ノートをタップしてカードを表示し、**開く** をタップします。ピンチでズーム、ドラッグで移動し、**⋮ ▸ ウィンドウに合わせる** を選ぶと全体が再び表示されます。",
  "A vault with that name already exists.": "その名前の保管庫はすでに存在します。",
- "Enter a name for the vault.": "保管庫の名前を入力してください。"
+ "Enter a name for the vault.": "保管庫の名前を入力してください。",
+ "Export this group…": "このグループをエクスポート…",
+ "Hide this group": "このグループを非表示",
+ "Quiz on this group": "このグループでクイズ",
+ "Show hidden notes": "非表示のノートを表示",
+ "Show only this group": "このグループのみ表示",
+ "Show {n} hidden note": [
+  "非表示のノート {n} 件を表示"
+ ]
 }

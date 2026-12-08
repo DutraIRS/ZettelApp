@@ -27,6 +27,7 @@ class Graph3DView(QWidget):
     nodeActivated = Signal(str)
     nodeSelected = Signal(str)
     nodeMenu = Signal(str, object)
+    groupMenu = Signal(object, object)  # a group's area clicked (not dragged): group, where
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -410,6 +411,9 @@ class Graph3DView(QWidget):
             return
         if self._group_drag is not None:
             group, last = self._group_drag
+            if self._drag_from is not None:
+                moved = here - self._drag_from
+                self._dragged = self._dragged or abs(moved.x()) + abs(moved.y()) > 4
             members = self.data.members().get(group, ())
             self._move([self._index[m] for m in members if m in self._index], here - last)
             self._group_drag = (group, here)
@@ -437,6 +441,7 @@ class Graph3DView(QWidget):
             if self._group_drag is not None and not self._dragged:
                 self.selected = None  # a click on a group's area is a click off the note
                 self.update()
+                self.groupMenu.emit(self._group_drag[0], event.globalPosition().toPoint())
             self._group_drag = self._node_drag = None
             self._drag_from = None
             self.unsetCursor()
