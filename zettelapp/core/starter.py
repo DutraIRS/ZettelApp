@@ -64,7 +64,7 @@ TAGS: dict[str, list[str]] = {
     "ai": [TAG_AI],
 }
 EXAMPLE_TAG = N_("idea")  # written as a #tag in the text of "Tags gather notes"
-QUEST_TITLE = N_("The Lost Prince of the Archive")  # the adventure in zettelapp.ui.quest
+QUEST_TITLE = N_("The Lost Prince of the Archive")  # the adventure in zettelapp.core.quest
 # Meta key: the starter notes' ids and fingerprints, so joining a vault on another device
 # (core.sync_join) can leave behind the ones nobody has changed.
 STARTER_META = "starter_notes"
@@ -203,7 +203,10 @@ def _touch_texts(example: str, search: str) -> dict[str, str]:
     """The same sentences for a phone: taps, the links button and the menus of the Android app."""
     return {
         "follow": _("**To follow a link, tap it.** Start with the first one below."),
-        "quest": "",  # the adventure is the desktop app's
+        "quest": _(
+            "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short "
+            "adventure through these features."
+        ).format(adventure=_(QUEST_TITLE)),
         "trash": _(
             "When you no longer need these notes, open each one and choose **⋮ ▸ Move to trash**."
         ),

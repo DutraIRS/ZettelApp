@@ -14,9 +14,7 @@ them the card draws a tinted glyph.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QEvent, QObject, QTimer
@@ -24,9 +22,9 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMenu, QTabBar, QToolButton
 
 from zettelapp import settings
+from zettelapp.core.quest import CHAPTER_KEYS, CHAPTERS, FINALE, PROLOGUE, Chapter, example, lines
 from zettelapp.core.starter import QUEST_TITLE
-from zettelapp.core.starter import TITLES as STARTER_TITLES
-from zettelapp.i18n import N_, _, n_
+from zettelapp.i18n import _, n_
 from zettelapp.ui import icons
 from zettelapp.ui.quest_card import CardContent, QuestCard, Spotlight, Target
 
@@ -38,67 +36,11 @@ OFFER_DELAY_MS = 900
 # Pages of the main window's stack, in navigation order.
 NOTES_PAGE, GRAPH_PAGE, INSIGHTS_PAGE, REVIEW_PAGE = 0, 1, 2, 3
 
-_MEDIA_RE = re.compile(r"\]\(\s*<?((?:asset|file):[^)>\s]+)")
-
-
-# --- what the app looks like now (snapshots compared before and after) ------------------
-
-
-def _titled_notes(w: MainWindow) -> set[str]:
-    return {n.id for n in w.vault.all_notes() if n.title.strip()}
-
-
-def _links(w: MainWindow) -> set[tuple[str, str, str]]:
-    return {(link.src, link.dst, link.type) for link in w.vault.all_links()}
-
-
-def _typed_links(w: MainWindow) -> set[tuple[str, str, str]]:
-    return {key for key in _links(w) if key[2] != "related"}
-
-
-def _tags(w: MainWindow) -> set[tuple[str, str]]:
-    return {(n.id, tag) for n in w.vault.all_notes() for tag in n.tags}
-
-
-def _feedback(w: MainWindow) -> set[tuple[tuple[str, str], int]]:
-    return set(w.vault.feedback().items())
-
-
-def _mindmap_sizes(w: MainWindow) -> dict[str, int]:
-    def size(node: dict) -> int:
-        return 1 + sum(size(child) for child in node.get("children", []))
-
-    return {n.id: size(n.mindmap) for n in w.vault.all_notes() if n.mindmap}
-
-
-def _media(w: MainWindow) -> set[tuple[str, str]]:
-    found = set()
-    for note in w.vault.all_notes():
-        found.update((note.id, target) for target in _MEDIA_RE.findall(note.body))
-        if note.image:
-            found.add((note.id, "picture:" + note.image))
-    return found
-
-
-def _reviews(w: MainWindow) -> set[tuple]:
-    rows = w.vault.conn.execute("SELECT card_id, reps, lapses, interval, due FROM reviews")
-    return {tuple(row) for row in rows}
-
-
-def _new(before: set, now: set) -> bool:
-    return bool(now - before)
-
-
-def _mindmap_grew(before: dict[str, int], now: dict[str, int]) -> bool:
-    return any(size >= 2 and size > before.get(note, 0) for note, size in now.items())
+# --- the pages, which the core's chapters leave to the app ------------------------------
 
 
 def _page(index: int) -> Callable[[MainWindow], bool]:
     return lambda w: w.pages.currentIndex() == index
-
-
-def _shown(_before: bool, now: bool) -> bool:
-    return now
 
 
 # --- where to point -------------------------------------------------------------------------
@@ -152,283 +94,20 @@ def _review_target(w: MainWindow) -> Target:
     return review.due_count.parentWidget()  # the "Due today" card with Start review
 
 
-# --- the story ------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Chapter:
-    key: str  # also the illustration's file name: resources/quest/<key>.png
-    glyph: str  # shown when the illustration is missing
-    title: str
-    story: tuple[str, ...]
-    task: str
-    hint: str
-    clue: tuple[str, ...]
-    probe: Callable[[MainWindow], Any]
-    solved: Callable[[Any, Any], bool]
-    target: Callable[[MainWindow], Target | None]
-
-
-CHAPTERS: list[Chapter] = [
-    Chapter(
-        "journal",
-        "edit",
-        N_("The Archivist's Journal"),
-        (
-            N_(
-                "“Rule one of the Archive,” says Quill: “what isn't written down is lost "
-                "to the Fog.”"
-            ),
-            N_("“Start a journal of your search.”"),
-        ),
-        N_("Create a new note and give it a title, for example “The missing prince”."),
-        N_(
-            "Click New above the note list, or press Ctrl+N. The title goes at the top of the note."
-        ),
-        (
-            N_(
-                "Ink spreads across your note and forms words that aren't yours: “Follow "
-                "the silver threads. — Z.”"
-            ),
-        ),
-        _titled_notes,
-        _new,
-        lambda w: w.list.new_button if w.pages.currentIndex() == NOTES_PAGE else _nav(0)(w),
-    ),
-    Chapter(
-        "thread",
-        "link",
-        N_("The Silver Thread"),
-        (
-            N_("Silver threads are links: they tie one note to another."),
-            N_("The Fog can't swallow a note that is tied to others."),
-        ),
-        N_("Link a note to another one: in its text, type [[ and pick a title, such as {example}."),
-        N_(
-            "Type two square brackets, a few letters of a title, then press Enter. "
-            "Ctrl+K picks a note from a list."
-        ),
-        (
-            N_(
-                "The thread pulls tight. You follow it into the stacks, where every "
-                "shelf bears a mark."
-            ),
-            N_("One mark is scratched in silver: a #."),
-        ),
-        _links,
-        _new,
-        _in_note(lambda w: w.editor.body),
-    ),
-    Chapter(
-        "marks",
-        "tag",
-        N_("Marks on the Shelves"),
-        (
-            N_("Archivists mark their notes so they can gather them later."),
-            N_("Zetto marked every note he wrote."),
-        ),
-        N_("Give a note a tag."),
-        N_(
-            "Click Add tag under the title, type a word and press Enter. Or write a word "
-            "with # in front of it in the text."
-        ),
-        (
-            N_("Your mark glows, and the shelf slides aside."),
-            N_("Behind it is a card in Zetto's hand: “A thread is strongest when it says why.”"),
-        ),
-        _tags,
-        _new,
-        _in_note(lambda w: w.editor.tags.input),
-    ),
-    Chapter(
-        "reason",
-        "relationship",
-        N_("Threads That Say Why"),
-        (
-            N_("A plain thread only says that two notes are related."),
-            N_(
-                "Zetto's threads said how: one note supports another, extends it, or is part of it."
-            ),
-        ),
-        N_("Make a typed link: write a link type and two colons before a link, like {example}."),
-        N_(
-            "The types are supports, contradicts, extends, example, part_of and cites. "
-            "Add link… in the side panel lets you choose one too."
-        ),
-        (
-            N_("Your thread hums with meaning."),
-            N_("All around you, the shelves begin to whisper the names of notes…"),
-        ),
-        _typed_links,
-        _new,
-        _in_note(lambda w: w.editor.body),
-    ),
-    Chapter(
-        "whispers",
-        "lightbulb",
-        N_("The Whispering Shelves"),
-        (
-            N_(
-                "The Archive knows which notes belong together, and whispers them to "
-                "those who listen."
-            ),
-            N_("It learns from every answer you give."),
-        ),
-        N_(
-            "Under Suggested links on the right, click Link to accept a suggestion, or ✕ "
-            "to dismiss one."
-        ),
-        N_(
-            "Suggestions need a note with a few sentences. If none appear, open another "
-            "note or write a little more."
-        ),
-        (N_("The whispers fade, all but one: “Climb to the Map Room and see the Archive whole.”"),),
-        _feedback,
-        _new,
-        _in_note(_suggestion_target),
-    ),
-    Chapter(
-        "map",
-        "graph",
-        N_("The Map Room"),
-        (
-            N_("From the Map Room you can see the whole Archive at once."),
-            N_("Every note is a star, and every link a line between two stars."),
-        ),
-        N_("Open the Graph."),
-        N_("Click Graph in the bar on the left, or press Ctrl+2."),
-        (
-            N_(
-                "Near your notes, a tiny drawing flickers on the map: a branching tree "
-                "in Zetto's hand."
-            ),
-            N_("It's his plan!"),
-        ),
-        _page(GRAPH_PAGE),
-        _shown,
-        _nav(GRAPH_PAGE),
-    ),
-    Chapter(
-        "plan",
-        "mindmap",
-        N_("Zetto's Branching Plan"),
-        (
-            N_(
-                "Zetto sketched his plans as mind maps: one idea in the middle, branches "
-                "all around."
-            ),
-            N_("Add a branch of your own."),
-        ),
-        N_("Open a note's Mind map tab and add an idea."),
-        N_(
-            "Click Mind map above the note text, then Add idea. In the map, Tab adds a "
-            "child idea and Enter a sibling."
-        ),
-        (
-            N_(
-                "Your new branch points east, to the gallery where Zetto pinned his "
-                "evidence to the walls."
-            ),
-        ),
-        _mindmap_sizes,
-        _mindmap_grew,
-        _in_note(_mindmap_target),
-    ),
-    Chapter(
-        "evidence",
-        "image",
-        N_("Evidence on the Wall"),
-        (
-            N_("Pictures, documents and sources are evidence."),
-            N_("Pin them to your notes, and the Fog can't take them."),
-        ),
-        N_("Add a picture to a note, or link a file."),
-        N_(
-            "Copy an image and press Ctrl+V in the text, or use Insert image or Link to "
-            "a file on the toolbar above the note."
-        ),
-        (
-            N_("Behind your evidence, a stone door appears, carved with a riddle."),
-            N_("It opens only for those who remember."),
-        ),
-        _media,
-        _new,
-        _in_note(lambda w: w.editor.body),
-    ),
-    Chapter(
-        "riddle",
-        "review",
-        N_("The Riddle Door"),
-        (
-            N_("Forgetting is the Fog's only weapon."),
-            N_("Flashcards turn it back: every answer you recall makes a memory stronger."),
-        ),
-        N_(
-            "Review a flashcard: open Review, click Start review, show the answer and "
-            "grade yourself."
-        ),
-        N_(
-            "Space shows the answer, and keys 1 to 4 grade it. Nothing due? Write a Q: "
-            "line and an A: line in a note first."
-        ),
-        (N_("The door swings open onto a spiral stair. At the top shines the Tower of Insight."),),
-        _reviews,
-        _new,
-        _review_target,
-    ),
-    Chapter(
-        "tower",
-        "insights",
-        N_("The Tower of Insight"),
-        (
-            N_("From the tower, the whole Archive can be counted: every note, link and tag."),
-            N_("What is counted can't hide in the Fog."),
-        ),
-        N_("Open Insights."),
-        N_("Click Insights in the bar on the left, or press Ctrl+3."),
-        (),
-        _page(INSIGHTS_PAGE),
-        _shown,
-        _nav(INSIGHTS_PAGE),
-    ),
-]
-CHAPTER_KEYS = [c.key for c in CHAPTERS]
-
-PROLOGUE = (
-    N_(
-        "The Fog of Forgetting has crept into the Great Archive. Whatever isn't written "
-        "down and linked fades into grey."
-    ),
-    N_("Prince Zetto, keeper of the Archive, went in after it and hasn't come back."),
-    N_(
-        "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue "
-        "hides in a corner of this app. Will you help?”"
-    ),
-)
-FINALE = (
-    N_(
-        "Counted, linked and remembered, your Archive leaves the Fog nowhere to hide. It "
-        "thins and fades, and Prince Zetto steps out of the mist."
-    ),
-    N_(
-        "“You found me by following links,” he smiles. “Write one idea per note, link it "
-        "with a reason, and the Fog will never return.”"
-    ),
-    N_(
-        "Beyond the Archive's walls, Ask answers questions from your notes with an AI of "
-        "your choice, and MCP lets AI agents read them."
-    ),
-)
-
-
-def _example(key: str) -> str:
-    """A [[link]] to a starter note, in the reader's language, for the tasks' examples."""
-    title = _(STARTER_TITLES["atomic" if key == "reason" else "hub"])
-    return f"supports::[[{title}]]" if key == "reason" else f"[[{title}]]"
-
-
-def _lines(pieces: tuple[str, ...]) -> str:
-    return "\n".join(_(piece) for piece in pieces)
+# Where each chapter points, in the order of the core's CHAPTERS.
+TARGETS: dict[str, Callable[[MainWindow], Target | None]] = {
+    "journal": lambda w: w.list.new_button if w.pages.currentIndex() == NOTES_PAGE else _nav(0)(w),
+    "thread": _in_note(lambda w: w.editor.body),
+    "marks": _in_note(lambda w: w.editor.tags.input),
+    "reason": _in_note(lambda w: w.editor.body),
+    "whispers": _in_note(_suggestion_target),
+    "map": _nav(GRAPH_PAGE),
+    "plan": _in_note(_mindmap_target),
+    "evidence": _in_note(lambda w: w.editor.body),
+    "riddle": _review_target,
+    "tower": _nav(INSIGHTS_PAGE),
+}
+PAGES = {"graph": GRAPH_PAGE, "insights": INSIGHTS_PAGE}
 
 
 class Quest(QObject):
@@ -508,7 +187,7 @@ class Quest(QObject):
                 glyph="flag",
                 kicker=_("An optional adventure · about 10 minutes"),
                 title=_(QUEST_TITLE),
-                story=_lines(PROLOGUE),
+                story=lines(PROLOGUE),
                 primary=(_("Begin the adventure"), self.begin),
                 secondary=(_("Not now"), self.decline),
             ),
@@ -581,8 +260,8 @@ class Quest(QObject):
                 glyph=chapter.glyph,
                 kicker=_("Chapter {n} of {total}").format(n=index + 1, total=len(CHAPTERS)),
                 title=_(chapter.title),
-                story=_lines(chapter.story),
-                task=_(chapter.task).format(example=_example(chapter.key)),
+                story=lines(chapter.story),
+                task=_(chapter.task).format(example=example(chapter.key)),
                 hint=_(chapter.hint),
                 hint_label=_("Need a hint?"),
                 progress=self._progress(index),
@@ -600,7 +279,9 @@ class Quest(QObject):
         if self.window.vault is None:
             return None
         try:
-            return chapter.probe(self.window)
+            if chapter.probe is None:
+                return _page(PAGES[chapter.page])(self.window)
+            return chapter.probe(self.window.vault)
         except Exception:  # noqa: BLE001 - the adventure must never break the app
             return None
 
@@ -644,7 +325,7 @@ class Quest(QObject):
                 glyph="star",
                 kicker=_("Chapter {n} of {total}").format(n=index + 1, total=len(CHAPTERS)),
                 title=_("Clue found!"),
-                story=_lines(chapter.clue),
+                story=lines(chapter.clue),
                 progress=self._progress(index),
                 primary=(_("Follow the clue"), lambda: self._continue(nxt, baseline)),
             ),
@@ -667,7 +348,7 @@ class Quest(QObject):
                     "You found {n} clue of {total}", "You found {n} clues of {total}", found
                 ).format(n=found, total=len(CHAPTERS)),
                 title=_("The prince is free!"),
-                story=_lines(FINALE),
+                story=lines(FINALE),
                 progress=self._progress(len(CHAPTERS)),
                 primary=(_("The end"), self.hide),
             ),
@@ -689,7 +370,7 @@ class Quest(QObject):
 
     def _target(self, chapter: Chapter) -> Target | None:
         try:
-            return chapter.target(self.window)
+            return TARGETS[chapter.key](self.window)
         except Exception:  # noqa: BLE001
             return None
 

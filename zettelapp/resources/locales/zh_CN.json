@@ -1624,5 +1624,20 @@
  "Increase": "增加",
  "Last backup: {date}": "上次备份：{date}",
  "No backup yet": "还没有备份",
- "Month": "月份"
+ "Month": "月份",
+ "Add a picture to a note.": "为笔记添加图片。",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "在档案馆的围墙之外，“提问”用你选择的 AI 回答关于笔记的问题。",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "在笔记中点按“链接和建议”，然后在“建议”标签页中点按 ✓ 接受建议，或点按 ✕ 忽略建议。",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "在笔记中点按 ⋮，然后点按“思维导图”，再点按 + 按钮。每个新想法都从选中的想法分支出来。",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "没有到期的卡片？请先在笔记中写一行 Q: 和一行 A:。",
+ "Open a note's mind map and add an idea.": "打开笔记的思维导图并添加一个想法。",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "想要引导式游览？选择 **⋮ ▸ 关于 ZettelApp ▸ {adventure}**，通过一次小小的探险了解这些功能。",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "复习一张闪卡：打开“复习”，点按“开始复习”，显示答案并给自己评分。",
+ "Tap Graph in the navigation bar.": "点按导航栏中的“图谱”。",
+ "Tap Insights in the navigation bar.": "点按导航栏中的“洞察”。",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "点按屏幕底部的 + 按钮。标题写在笔记的第一行。",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "类型有 supports、contradicts、extends、example、part_of 和 cites。“链接和建议”中的“添加链接”也可以让你选择一种。",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "编辑笔记时，点按键盘上方工具栏中的“图片”。",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "编辑时，点按标题下方的“添加标签”并输入一个词。也可以在正文中的词前加 #。",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "编辑时，输入两个方括号和标题的几个字，然后点按列表中的标题。也可以点按顶部的“链接和建议”，再点按“添加链接”。"
 }

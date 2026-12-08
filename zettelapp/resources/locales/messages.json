@@ -231,7 +231,7 @@
  "**Ask your notes** (in the **⋮** menu of the note list) answers questions from your notes with an AI provider of your choice, and cites the notes it used. Choose the provider and add your API key there. Only your question and the notes listed as sources are sent.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:290"
+   "zettelapp/core/starter.py:293"
   ]
  },
  "**Ask** (**Ctrl+5**) answers questions from your notes with an AI provider of your choice, and cites the notes it used. Add your API key in **Tools ▸ Options ▸ AI assistant**. Only your question and the notes listed as sources are sent.": {
@@ -243,7 +243,7 @@
  "**Files:** a Markdown file shared to ZettelApp from another app comes in as a new note.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:250"
+   "zettelapp/core/starter.py:253"
   ]
  },
  "**Files:** click **Link to a file** (the folder button on the toolbar). The file stays where it is; Ctrl+click the link to show it in your file manager.": {
@@ -261,7 +261,7 @@
  "**Graph** shows your notes as a network: each circle is a note and each line a link, coloured by its type.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:265"
+   "zettelapp/core/starter.py:268"
   ]
  },
  "**Insights** (**Ctrl+3**) counts your notes, links and tags. Its **Unlinked notes** tile is a to-do list: link those notes to something.": {
@@ -273,7 +273,7 @@
  "**Insights** counts your notes, links and tags. Its **Unlinked notes** are a to-do list: link those notes to something.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:273"
+   "zettelapp/core/starter.py:276"
   ]
  },
  "**MCP** lets AI agents such as Claude Desktop search and read your notes while ZettelApp is open. Set it up in **Tools ▸ Options ▸ MCP server**, then turn on the **MCP** switch in the status bar.": {
@@ -285,7 +285,7 @@
  "**MCP** lets AI agents such as Claude Desktop search and read your notes. It runs in ZettelApp on a computer.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:297"
+   "zettelapp/core/starter.py:300"
   ]
  },
  "**Pictures:** copy an image and press **Ctrl+V** in the text, drag an image file in, or click **Insert image** on the toolbar (**Ctrl+Shift+I**). The first picture also appears next to the title and in the graph.": {
@@ -297,7 +297,7 @@
  "**Pictures:** while editing, tap **Picture** on the toolbar and choose one from your phone.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:240"
+   "zettelapp/core/starter.py:243"
   ]
  },
  "**Sources:** paste a web address or a Zotero item link into the **Source link** box under the tags. **Insert ▸ Zotero Reference…** cites an item from Zotero.": {
@@ -309,7 +309,7 @@
  "**Sources:** write a web address as a link, like {example}; tap it while reading to open it in your browser.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:245"
+   "zettelapp/core/starter.py:248"
   ]
  },
  "**To follow a link, hold Ctrl and click it.** Start with the first one below.": {
@@ -327,7 +327,7 @@
  "**Try it:** choose **⋮ ▸ Mind map** at the top of this note and tap an idea. **Add idea** grows a child idea, **Add sibling idea** one beside it, and **⋮ ▸ Turn ideas into notes** gives each idea a note of its own.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:256"
+   "zettelapp/core/starter.py:259"
   ]
  },
  "**Try it:** click **Add tag** under the title, type a word and press **Enter**. Or write a tag in the text with a hash sign, like {example}: it shows as an outlined chip and goes away when you delete it from the text.": {
@@ -363,7 +363,7 @@
  "**Try it:** open **Review** and tap **Start review**. Tap **Show answer**, then grade yourself from **Again** to **Easy**.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:261"
+   "zettelapp/core/starter.py:264"
   ]
  },
  "**Try it:** open **Review** on the left (**Ctrl+4**) and click **Start review**. Press **Space** to see the answer, then grade yourself from **1** (again) to **4** (easy).": {
@@ -375,25 +375,25 @@
  "**Try it:** tap **Edit**, type {brackets} and the first letters of a title, then tap the note you mean. **Link to a note** on the toolbar picks one from a list, and the **links** button adds a link with its type.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:224"
+   "zettelapp/core/starter.py:227"
   ]
  },
  "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:282"
+   "zettelapp/core/starter.py:285"
   ]
  },
  "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:269"
+   "zettelapp/core/starter.py:272"
   ]
  },
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:229"
+   "zettelapp/core/starter.py:232"
   ]
  },
  ", {failed} failed": {
@@ -456,7 +456,7 @@
  "A flashcard needs a front.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1200"
+   "zettelapp/mobile.py:1276"
   ]
  },
  "A line break starts a new line": {
@@ -500,7 +500,7 @@
  "A mind map lets one note grow branches without splitting its idea: a place to brainstorm before you write. This note has a small one.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:382"
+   "zettelapp/core/starter.py:385"
   ]
  },
  "A mind map node must be an object.": {
@@ -525,7 +525,7 @@
  "A note can carry more than text:": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:377"
+   "zettelapp/core/starter.py:380"
   ]
  },
  "A note this link needs no longer exists.": {
@@ -537,13 +537,13 @@
  "A plain link only says that two notes are related. Say *why* by writing a link type and two colons in front of the link:": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:358"
+   "zettelapp/core/starter.py:361"
   ]
  },
  "A plain thread only says that two notes are related.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:248"
+   "zettelapp/core/quest.py:189"
   ]
  },
  "A random walk with restart: influence flows along links in proportion to how alike the linked notes are (LSA embeddings), and a share returns to the start.": {
@@ -567,13 +567,13 @@
  "A sentence with a hidden part works too: {cloze} brings each card back just before you would forget it.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:403"
+   "zettelapp/core/starter.py:406"
   ]
  },
  "A short adventure through ZettelApp's features": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:729"
+   "zettelapp/ui/quest.py:410"
   ]
  },
  "A single line break starts a new line": {
@@ -585,7 +585,7 @@
  "A Zettelkasten (German for “slip box”) is a collection of short notes that link to each other. Knowledge grows by connection rather than by filing: a note can take part in many conversations instead of sitting in one folder.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:337"
+   "zettelapp/core/starter.py:340"
   ]
  },
  "A Zettelkasten for Windows and Linux: atomic notes, typed links, mind maps, flashcards and a knowledge graph, with link suggestions that learn from you.<br><br><a href=\"{HOMEPAGE_URL}\">Website</a> · <a href=\"{DOCS_URL}\">Documentation</a> · <a href=\"{REPO_URL}\">Source code</a><br><br>ZettelApp is free. If it helps you, please consider a donation.<br><br>Released into the public domain (The Unlicense). Built with Qt for Python (LGPLv3), NumPy, RapidFuzz, genanki, markdown-it-py, PyYAML and the Anthropic SDK; see THIRD_PARTY_NOTICES.md for licences.<br><br><span>Python {python_version} · {system} {release}</span>": {
@@ -653,13 +653,19 @@
  "Add a branch of your own.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:320"
+   "zettelapp/core/quest.py:268"
   ]
  },
  "Add a picture to a note, or link a file.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:345"
+   "zettelapp/core/quest.py:297"
+  ]
+ },
+ "Add a picture to a note.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:308"
   ]
  },
  "Add child": {
@@ -706,7 +712,7 @@
  "Add idea grows a child idea": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:438"
+   "zettelapp/core/starter.py:441"
   ]
  },
  "Add key": {
@@ -776,7 +782,7 @@
  "Add sibling idea adds one beside it": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:439"
+   "zettelapp/core/starter.py:442"
   ]
  },
  "Add tag": {
@@ -871,7 +877,7 @@
  "AI agent": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2166",
+   "zettelapp/mobile.py:2242",
    "zettelapp/ui/history_dialog.py:44"
   ]
  },
@@ -929,7 +935,7 @@
  "All around you, the shelves begin to whisper the names of notes…": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:260"
+   "zettelapp/core/quest.py:201"
   ]
  },
  "All done for today": {
@@ -996,7 +1002,7 @@
  "An optional adventure · about 10 minutes": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:509"
+   "zettelapp/ui/quest.py:188"
   ]
  },
  "Analysing…": {
@@ -1072,7 +1078,7 @@
  "Another device": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2168",
+   "zettelapp/mobile.py:2244",
    "zettelapp/ui/history_dialog.py:46"
   ]
  },
@@ -1170,7 +1176,7 @@
  "Archivists mark their notes so they can gather them later.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:227"
+   "zettelapp/core/quest.py:165"
   ]
  },
  "Around “{title}”": {
@@ -1242,7 +1248,7 @@
  "Ask is optional, and nothing leaves your phone until you set it up.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:286"
+   "zettelapp/core/starter.py:289"
   ]
  },
  "Ask your notes": {
@@ -1362,25 +1368,31 @@
  "Begin the adventure": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:512"
+   "zettelapp/ui/quest.py:191"
   ]
  },
  "Behind it is a card in Zetto's hand: “A thread is strongest when it says why.”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:237"
+   "zettelapp/core/quest.py:175"
   ]
  },
  "Behind your evidence, a stone door appears, carved with a riddle.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:351"
+   "zettelapp/core/quest.py:303"
   ]
  },
  "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice, and MCP lets AI agents read them.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:417"
+   "zettelapp/core/quest.py:374"
+  ]
+ },
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:382"
   ]
  },
  "Black (OLED)": {
@@ -1590,8 +1602,8 @@
  "Chapter {n} of {total}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:582",
-   "zettelapp/ui/quest.py:645"
+   "zettelapp/ui/quest.py:261",
+   "zettelapp/ui/quest.py:326"
   ]
  },
  "Chec&klist": {
@@ -1758,37 +1770,37 @@
  "Click Add tag under the title, type a word and press Enter. Or write a word with # in front of it in the text.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:231"
+   "zettelapp/core/quest.py:169"
   ]
  },
  "Click Graph in the bar on the left, or press Ctrl+2.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:299"
+   "zettelapp/core/quest.py:246"
   ]
  },
  "Click Insights in the bar on the left, or press Ctrl+3.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:388"
+   "zettelapp/core/quest.py:344"
   ]
  },
  "Click Mind map above the note text, then Add idea. In the map, Tab adds a child idea and Enter a sibling.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:323"
+   "zettelapp/core/quest.py:271"
   ]
  },
  "Click New above the note list, or press Ctrl+N. The title goes at the top of the note.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:185"
+   "zettelapp/core/quest.py:118"
   ]
  },
  "Close": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:681",
+   "zettelapp/ui/quest.py:362",
    "zettelapp/ui/title_bar.py:171",
    "zettelapp/ui/update_notice.py:79",
    "zettelapp/ui/wifi_sync.py:357",
@@ -1840,7 +1852,7 @@
  "Clue found!": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:646"
+   "zettelapp/ui/quest.py:327"
   ]
  },
  "Cluster": {
@@ -2033,7 +2045,7 @@
  "Copy an image and press Ctrl+V in the text, or use Insert image or Link to a file on the toolbar above the note.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:346"
+   "zettelapp/core/quest.py:298"
   ]
  },
  "Copy as Text": {
@@ -2102,7 +2114,7 @@
  "Could not pair: {reason}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1892"
+   "zettelapp/mobile.py:1968"
   ]
  },
  "Could not reach Anki. Make sure Anki is running with the AnkiConnect add-on installed.": {
@@ -2175,7 +2187,7 @@
  "Could not sync with {name}: {reason}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1987"
+   "zettelapp/mobile.py:2063"
   ]
  },
  "Could not talk to the system keyring.": {
@@ -2193,7 +2205,7 @@
  "Counted, linked and remembered, your Archive leaves the Fog nowhere to hide. It thins and fades, and Prince Zetto steps out of the mist.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:409"
+   "zettelapp/core/quest.py:366"
   ]
  },
  "CPU threads for indexing": {
@@ -2211,7 +2223,7 @@
  "Create a new note and give it a title, for example “The missing prince”.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:184"
+   "zettelapp/core/quest.py:117"
   ]
  },
  "Create vault": {
@@ -2243,7 +2255,7 @@
  "Created «{title}»": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2149",
+   "zettelapp/mobile.py:2225",
    "zettelapp/ui/activity_page.py:55"
   ]
  },
@@ -2498,7 +2510,7 @@
  "Deleted a note for good": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2153",
+   "zettelapp/mobile.py:2229",
    "zettelapp/ui/activity_page.py:59"
   ]
  },
@@ -2788,7 +2800,7 @@
  "Edited «{title}»": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2150",
+   "zettelapp/mobile.py:2226",
    "zettelapp/ui/activity_page.py:56"
   ]
  },
@@ -2858,7 +2870,7 @@
  "Enter adds a sibling": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:432"
+   "zettelapp/core/starter.py:435"
   ]
  },
  "Enter two different tags.": {
@@ -2904,7 +2916,7 @@
  "Every note is a star, and every link a line between two stars.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:296"
+   "zettelapp/core/quest.py:243"
   ]
  },
  "Every note is linked": {
@@ -2934,7 +2946,7 @@
  "Evidence on the Wall": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:340"
+   "zettelapp/core/quest.py:292"
   ]
  },
  "Example of": {
@@ -3053,14 +3065,14 @@
  "F2 renames an idea": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:433"
+   "zettelapp/core/starter.py:436"
   ]
  },
  "Failed: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2339",
-   "zettelapp/mobile.py:2260",
+   "zettelapp/mobile.py:2415",
+   "zettelapp/mobile.py:2336",
    "zettelapp/ui/options/ai.py:278",
    "zettelapp/ui/options/ai.py:300",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskSession.kt:109"
@@ -3218,13 +3230,13 @@
  "Flashcards turn it back: every answer you recall makes a memory stronger.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:364"
+   "zettelapp/core/quest.py:317"
   ]
  },
  "Follow the clue": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:649"
+   "zettelapp/ui/quest.py:330"
   ]
  },
  "Follow the system": {
@@ -3260,7 +3272,7 @@
  "Forgetting is the Fog's only weapon.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:363"
+   "zettelapp/core/quest.py:316"
   ]
  },
  "Format": {
@@ -3315,7 +3327,7 @@
  "From the Map Room you can see the whole Archive at once.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:295"
+   "zettelapp/core/quest.py:242"
   ]
  },
  "From the other note: {name}": {
@@ -3327,7 +3339,7 @@
  "From the tower, the whole Archive can be counted: every note, link and tag.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:384"
+   "zettelapp/core/quest.py:340"
   ]
  },
  "from {k} links on; distance {ks}": {
@@ -3390,13 +3402,13 @@
  "Give a note a tag.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:230"
+   "zettelapp/core/quest.py:168"
   ]
  },
  "Give each note one idea, in your own words, in a few sentences. Small notes are easy to link, reuse and review; long notes hide their ideas.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:349"
+   "zettelapp/core/starter.py:352"
   ]
  },
  "Give the link type a name.": {
@@ -3563,7 +3575,7 @@
  "His owl, Quill, lands on your desk: “Only a fox's nose can find him. Each clue hides in a corner of this app. Will you help?”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:403"
+   "zettelapp/core/quest.py:360"
   ]
  },
  "History": {
@@ -3745,7 +3757,7 @@
  "Import of {name}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2170",
+   "zettelapp/mobile.py:2246",
    "zettelapp/ui/history_dialog.py:48"
   ]
  },
@@ -3766,6 +3778,18 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/search.py:112"
+  ]
+ },
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:232"
+  ]
+ },
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:284"
   ]
  },
  "In a note, write {example}, or {reverse} for the other direction.": {
@@ -3824,7 +3848,7 @@
  "Ink spreads across your note and forms words that aren't yours: “Follow the silver threads. — Z.”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:189"
+   "zettelapp/core/quest.py:122"
   ]
  },
  "Inline, inside a sentence": {
@@ -3928,19 +3952,19 @@
  "It learns from every answer you give.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:275"
+   "zettelapp/core/quest.py:219"
   ]
  },
  "It opens only for those who remember.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:352"
+   "zettelapp/core/quest.py:304"
   ]
  },
  "It's his plan!": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:305"
+   "zettelapp/core/quest.py:252"
   ]
  },
  "Italic": {
@@ -4167,7 +4191,7 @@
  "Let the title state the idea, like the title of this note. When a note grows a second idea, split it: tap **New note** in the note list, move the text there and link the two.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:214"
+   "zettelapp/core/starter.py:217"
   ]
  },
  "Let this tag form a group and count for clusters": {
@@ -4249,7 +4273,7 @@
  "Link a note to another one: in its text, type [[ and pick a title, such as {example}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:206"
+   "zettelapp/core/quest.py:141"
   ]
  },
  "Link as “Related to”; use the arrow to choose another link type": {
@@ -4367,7 +4391,7 @@
  "Link to note… ties an idea to a note": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:440"
+   "zettelapp/core/starter.py:443"
   ]
  },
  "Link type": {
@@ -4446,7 +4470,7 @@
  "Linked «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2154",
+   "zettelapp/mobile.py:2230",
    "zettelapp/ui/activity_page.py:60"
   ]
  },
@@ -4561,14 +4585,14 @@
  "Made the link «{src}» → «{dst}» a {type} link": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2156",
+   "zettelapp/mobile.py:2232",
    "zettelapp/ui/activity_page.py:62"
   ]
  },
  "Make a typed link: write a link type and two colons before a link, like {example}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:253"
+   "zettelapp/core/quest.py:194"
   ]
  },
  "Makes text, icons and buttons larger together, so nothing is cut off": {
@@ -4600,7 +4624,7 @@
  "Marks on the Shelves": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:225"
+   "zettelapp/core/quest.py:163"
   ]
  },
  "Match case": {
@@ -4870,7 +4894,7 @@
  "Moved to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2145",
+   "zettelapp/mobile.py:2221",
    "zettelapp/ui/history_dialog.py:34",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:771"
   ]
@@ -4878,7 +4902,7 @@
  "Moved «{title}» to the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2151",
+   "zettelapp/mobile.py:2227",
    "zettelapp/ui/activity_page.py:57"
   ]
  },
@@ -4941,13 +4965,13 @@
  "Near your notes, a tiny drawing flickers on the map: a branching tree in Zetto's hand.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:301"
+   "zettelapp/core/quest.py:248"
   ]
  },
  "Need a hint?": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:587"
+   "zettelapp/ui/quest.py:266"
   ]
  },
  "Needs Zotero 7+ running, with Settings ▸ Advanced ▸ “Allow other applications on this computer to communicate with Zotero” turned on.": {
@@ -5073,7 +5097,7 @@
  "Next: {link}": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:313"
+   "zettelapp/core/starter.py:316"
   ]
  },
  "no API key": {
@@ -5315,7 +5339,7 @@
  "Not now": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:513",
+   "zettelapp/ui/quest.py:192",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SyncOfferDialog.kt:58",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/WifiSyncScreen.kt:289"
   ]
@@ -5348,7 +5372,7 @@
  "Not understood: {problem}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:520",
+   "zettelapp/mobile.py:596",
    "zettelapp/ui/dialogs.py:711"
   ]
  },
@@ -5387,14 +5411,14 @@
  "Note created": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2143",
+   "zettelapp/mobile.py:2219",
    "zettelapp/ui/history_dialog.py:32"
   ]
  },
  "Note edited": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2144",
+   "zettelapp/mobile.py:2220",
    "zettelapp/ui/history_dialog.py:33"
   ]
  },
@@ -5537,6 +5561,12 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:436"
   ]
  },
+ "Nothing due? Write a Q: line and an A: line in a note first.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:333"
+  ]
+ },
  "Nothing is waiting for your approval.": {
   "plural": null,
   "where": [
@@ -5650,13 +5680,13 @@
  "One idea, in your own words.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:402"
+   "zettelapp/core/starter.py:405"
   ]
  },
  "One mark is scratched in silver: a #.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:216"
+   "zettelapp/core/quest.py:151"
   ]
  },
  "Only a proposed note can be edited.": {
@@ -5674,7 +5704,7 @@
  "Only http(s) and mailto links are allowed.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:505",
+   "zettelapp/mobile.py:581",
    "zettelapp/ui/editor.py:741"
   ]
  },
@@ -5729,10 +5759,16 @@
    "zettelapp/ui/graph_page.py:541"
   ]
  },
+ "Open a note's mind map and add an idea.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:283"
+  ]
+ },
  "Open a note's Mind map tab and add an idea.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:322"
+   "zettelapp/core/quest.py:270"
   ]
  },
  "Open a vault to manage its tag ontology.": {
@@ -5763,7 +5799,7 @@
  "Open Insights.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:387"
+   "zettelapp/core/quest.py:343"
   ]
  },
  "Open linked note": {
@@ -5799,7 +5835,7 @@
  "Open the Graph.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:298"
+   "zettelapp/core/quest.py:245"
   ]
  },
  "Open the source link": {
@@ -5923,8 +5959,8 @@
  "Pair with the device again to join its vault.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1911",
-   "zettelapp/mobile.py:1926"
+   "zettelapp/mobile.py:1987",
+   "zettelapp/mobile.py:2002"
   ]
  },
  "Pair with {name}": {
@@ -5969,7 +6005,7 @@
  "Parent → child": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1048",
+   "zettelapp/mobile.py:1124",
    "zettelapp/ui/dialogs.py:118",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:343"
   ]
@@ -6033,7 +6069,7 @@
  "Pictures, documents and sources are evidence.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:342"
+   "zettelapp/core/quest.py:294"
   ]
  },
  "Pictures, files and sources": {
@@ -6045,7 +6081,7 @@
  "Pin them to your notes, and the Fog can't take them.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:343"
+   "zettelapp/core/quest.py:295"
   ]
  },
  "PNG image (*.png)": {
@@ -6091,6 +6127,12 @@
    "zettelapp/core/starter.py:89"
   ]
  },
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/starter.py:206"
+  ]
+ },
  "Preview": {
   "plural": null,
   "where": [
@@ -6129,7 +6171,7 @@
  "Prince Zetto, keeper of the Archive, went in after it and hasn't come back.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:402"
+   "zettelapp/core/quest.py:359"
   ]
  },
  "Prior strength": {
@@ -6383,7 +6425,7 @@
  "Related concept": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1070",
+   "zettelapp/mobile.py:1146",
    "zettelapp/ui/dialogs.py:80",
    "zettelapp/ui/dialogs.py:81",
    "zettelapp/ui/dialogs.py:120",
@@ -6495,7 +6537,7 @@
  "Removed the link «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2155",
+   "zettelapp/mobile.py:2231",
    "zettelapp/ui/activity_page.py:61"
   ]
  },
@@ -6579,7 +6621,7 @@
  "Restart the Adventure": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:717"
+   "zettelapp/ui/quest.py:398"
   ]
  },
  "Restart ZettelApp to apply the new interface size.": {
@@ -6638,21 +6680,21 @@
  "Restored from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2146",
+   "zettelapp/mobile.py:2222",
    "zettelapp/ui/history_dialog.py:35"
   ]
  },
  "Restored «{title}» from the trash": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2152",
+   "zettelapp/mobile.py:2228",
    "zettelapp/ui/activity_page.py:58"
   ]
  },
  "Resume the adventure where you left it": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:727"
+   "zettelapp/ui/quest.py:408"
   ]
  },
  "Reverse direction": {
@@ -6677,7 +6719,7 @@
  "Reversed the link «{src}» → «{dst}» ({type})": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2157",
+   "zettelapp/mobile.py:2233",
    "zettelapp/ui/activity_page.py:63"
   ]
  },
@@ -6695,7 +6737,13 @@
  "Review a flashcard: open Review, click Start review, show the answer and grade yourself.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:366"
+   "zettelapp/core/quest.py:319"
+  ]
+ },
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:330"
   ]
  },
  "Review before sending": {
@@ -6710,7 +6758,7 @@
  "Right-click links an idea to a note": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:434"
+   "zettelapp/core/starter.py:437"
   ]
  },
  "Rotate automatically (3D)": {
@@ -6873,7 +6921,7 @@
  "Select a note in the graph to start a diffusion from.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:994",
+   "zettelapp/mobile.py:1070",
    "zettelapp/ui/graph_page.py:782"
   ]
  },
@@ -7152,13 +7200,13 @@
  "Silver threads are links: they tie one note to another.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:203"
+   "zettelapp/core/quest.py:138"
   ]
  },
  "Skip this step": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:589"
+   "zettelapp/ui/quest.py:268"
   ]
  },
  "Skipped image {name}: {error}": {
@@ -7255,7 +7303,7 @@
  "Sources": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1710",
+   "zettelapp/mobile.py:1786",
    "zettelapp/ui/ask_page.py:435",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:248"
   ]
@@ -7282,13 +7330,13 @@
  "Space shows the answer, and keys 1 to 4 grade it. Nothing due? Write a Q: line and an A: line in a note first.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:370"
+   "zettelapp/core/quest.py:323"
   ]
  },
  "Spaced repetition": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:406"
+   "zettelapp/core/starter.py:409"
   ]
  },
  "Split view": {
@@ -7398,7 +7446,7 @@
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:281"
+   "zettelapp/core/quest.py:225"
   ]
  },
  "Support ZettelApp": {
@@ -7549,7 +7597,7 @@
  "Synonym / alias": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1059",
+   "zettelapp/mobile.py:1135",
    "zettelapp/ui/dialogs.py:72",
    "zettelapp/ui/dialogs.py:73",
    "zettelapp/ui/dialogs.py:119",
@@ -7559,7 +7607,7 @@
  "Tab adds a child idea": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:431"
+   "zettelapp/core/starter.py:434"
   ]
  },
  "Tab adds a child, Enter a sibling, F2 renames, Del removes. Right-click an idea to link it to a note.": {
@@ -7657,7 +7705,7 @@
  "Tags added: {tags}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1363",
+   "zettelapp/mobile.py:1439",
    "zettelapp/ui/history_dialog.py:158"
   ]
  },
@@ -7677,7 +7725,7 @@
  "Tags group notes by topic, project or status, while links say how ideas connect. A few broad tags are enough; let links do the rest.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:368"
+   "zettelapp/core/starter.py:371"
   ]
  },
  "Tags in the graph": {
@@ -7695,14 +7743,32 @@
  "Tags removed: {tags}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1365",
+   "zettelapp/mobile.py:1441",
    "zettelapp/ui/history_dialog.py:160"
   ]
  },
  "Tap an idea to pick it": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:437"
+   "zettelapp/core/starter.py:440"
+  ]
+ },
+ "Tap Graph in the navigation bar.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:257"
+  ]
+ },
+ "Tap Insights in the navigation bar.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:349"
+  ]
+ },
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:129"
   ]
  },
  "Test connection": {
@@ -7743,7 +7809,7 @@
  "Text unchanged.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1370",
+   "zettelapp/mobile.py:1446",
    "zettelapp/ui/history_dialog.py:166"
   ]
  },
@@ -7775,19 +7841,19 @@
  "That device is not paired.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1972"
+   "zettelapp/mobile.py:2048"
   ]
  },
  "That is not a vault in the synced folder.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1799"
+   "zettelapp/mobile.py:1875"
   ]
  },
  "That is the end of the tour. Happy writing!": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:425"
+   "zettelapp/core/starter.py:428"
   ]
  },
  "That note no longer exists.": {
@@ -7795,7 +7861,7 @@
   "where": [
    "zettelapp/core/vault/journal.py:288",
    "zettelapp/core/vault/notes.py:443",
-   "zettelapp/mobile.py:319",
+   "zettelapp/mobile.py:395",
    "zettelapp/ui/main_window.py:737",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:231"
   ]
@@ -7816,13 +7882,13 @@
   "plural": null,
   "where": [
    "zettelapp/core/vault/journal.py:280",
-   "zettelapp/mobile.py:1352"
+   "zettelapp/mobile.py:1428"
   ]
  },
  "The adventure is paused. Resume it any time from Help ▸ {title}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:540"
+   "zettelapp/ui/quest.py:219"
   ]
  },
  "The answer was cut off at the length limit.": {
@@ -7860,7 +7926,7 @@
  "The Archive knows which notes belong together, and whispers them to those who listen.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:271"
+   "zettelapp/core/quest.py:215"
   ]
  },
  "The archive manifest is too large.": {
@@ -7872,13 +7938,13 @@
  "The Archivist's Journal": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:176"
+   "zettelapp/core/quest.py:109"
   ]
  },
  "The code has nine digits.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1886"
+   "zettelapp/mobile.py:1962"
   ]
  },
  "The computer running Ollama on your network, e.g. http://192.168.1.20:11434/v1. Ollama must listen on the network there (OLLAMA_HOST=0.0.0.0).": {
@@ -7902,7 +7968,7 @@
  "The door swings open onto a spiral stair. At the top shines the Tower of Insight.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:374"
+   "zettelapp/core/quest.py:327"
   ]
  },
  "The download was cancelled.": {
@@ -7920,7 +7986,7 @@
  "The end": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:672"
+   "zettelapp/ui/quest.py:353"
   ]
  },
  "The existing 'mcpServers' configuration is not a JSON object.": {
@@ -7974,13 +8040,13 @@
  "The Fog can't swallow a note that is tied to others.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:204"
+   "zettelapp/core/quest.py:139"
   ]
  },
  "The Fog of Forgetting has crept into the Great Archive. Whatever isn't written down and linked fades into grey.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:398"
+   "zettelapp/core/quest.py:355"
   ]
  },
  "The folder contains too many Markdown files.": {
@@ -8088,7 +8154,7 @@
  "The Map Room": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:293"
+   "zettelapp/core/quest.py:240"
   ]
  },
  "The method": {
@@ -8139,7 +8205,7 @@
  "The other types are {types}. The **links** button at the top of a note lists each link with its type, and the note at the other end shows it under **Backlinks**, read the other way round.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:219"
+   "zettelapp/core/starter.py:222"
   ]
  },
  "The other types are {types}. The side panel on the right lists each link with its type, and the note at the other end shows it under **Backlinks**, read the other way round.": {
@@ -8157,7 +8223,7 @@
  "The prince is free!": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:669"
+   "zettelapp/ui/quest.py:350"
   ]
  },
  "The provider declined to answer this question.": {
@@ -8201,7 +8267,7 @@
  "The Riddle Door": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:361"
+   "zettelapp/core/quest.py:314"
   ]
  },
  "The same as App theme ▸ High contrast on the General page. On Use system setting, ZettelApp follows the system's contrast theme, in its colours.": {
@@ -8250,19 +8316,19 @@
  "The Silver Thread": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:201"
+   "zettelapp/core/quest.py:136"
   ]
  },
  "The sociologist Niklas Luhmann kept about 90,000 such notes and called his slip box a partner in thinking.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:342"
+   "zettelapp/core/starter.py:345"
   ]
  },
  "The source link, picture or mind map changed too.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1367",
+   "zettelapp/mobile.py:1443",
    "zettelapp/ui/history_dialog.py:162"
   ]
  },
@@ -8289,13 +8355,13 @@
  "The thread pulls tight. You follow it into the stacks, where every shelf bears a mark.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:212"
+   "zettelapp/core/quest.py:147"
   ]
  },
  "The Tower of Insight": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:382"
+   "zettelapp/core/quest.py:338"
   ]
  },
  "The trash is empty": {
@@ -8304,10 +8370,16 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:146"
   ]
  },
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:205"
+  ]
+ },
  "The types are supports, contradicts, extends, example, part_of and cites. Add link… in the side panel lets you choose one too.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:254"
+   "zettelapp/core/quest.py:195"
   ]
  },
  "The Unlicense: free and unencumbered software released into the public domain.": {
@@ -8319,13 +8391,13 @@
  "The Whispering Shelves": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:269"
+   "zettelapp/core/quest.py:213"
   ]
  },
  "The whispers fade, all but one: “Climb to the Map Room and see the Archive whole.”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:285"
+   "zettelapp/core/quest.py:229"
   ]
  },
  "The whole collection": {
@@ -8358,7 +8430,7 @@
  "There are no flashcards to send.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2004"
+   "zettelapp/mobile.py:2080"
   ]
  },
  "There are no questions to ask from these notes yet.": {
@@ -8376,7 +8448,7 @@
  "There is no answer to save yet.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1704"
+   "zettelapp/mobile.py:1780"
   ]
  },
  "These notes will be sent to {provider} with your question. Untick any to leave out.": {
@@ -8414,8 +8486,8 @@
  "This card comes from the note text (Q:/A: or {{c1::…}}). Edit it there.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1218",
-   "zettelapp/mobile.py:1205",
+   "zettelapp/mobile.py:1294",
+   "zettelapp/mobile.py:1281",
    "zettelapp/ui/editor.py:934"
   ]
  },
@@ -8441,7 +8513,7 @@
  "This habit is part of the method:": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:354"
+   "zettelapp/core/starter.py:357"
   ]
  },
  "This is not a readable Evernote export: {error}": {
@@ -8472,7 +8544,7 @@
  "This note has no links yet. Link it to other notes first.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:610",
+   "zettelapp/mobile.py:686",
    "zettelapp/ui/editor.py:765"
   ]
  },
@@ -8485,7 +8557,7 @@
  "This note has no mind map. Add ideas first.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:629",
+   "zettelapp/mobile.py:705",
    "zettelapp/ui/editor.py:798"
   ]
  },
@@ -8518,7 +8590,7 @@
  "Threads That Say Why": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:246"
+   "zettelapp/core/quest.py:187"
   ]
  },
  "Ticked: unticking one tag hides every note that has it, even when other tags of the note are still shown. Unticked: a note only leaves the graph when all of its tags are unticked.": {
@@ -8530,7 +8602,7 @@
  "Time for this note.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:483",
+   "zettelapp/mobile.py:559",
    "zettelapp/ui/window/alarms.py:38"
   ]
  },
@@ -8588,7 +8660,7 @@
  "Title: {old} → {new}": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1361",
+   "zettelapp/mobile.py:1437",
    "zettelapp/ui/history_dialog.py:156"
   ]
  },
@@ -8608,7 +8680,7 @@
  "To find tagged notes, tap a tag while reading a note, or type {search} in the search box of the note list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:233"
+   "zettelapp/core/starter.py:236"
   ]
  },
  "To find tagged notes, use the tag filter above the note list, type {search} in the search box, or **Ctrl+click** a tag in the text.": {
@@ -8695,7 +8767,7 @@
  "Turn on Wi-Fi sync first.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1963"
+   "zettelapp/mobile.py:2039"
   ]
  },
  "Two habits make it work. Both notes link here, so you find them under **Backlinks** in the panel on the right: click one to open it.": {
@@ -8707,7 +8779,7 @@
  "Two habits make it work. Both notes link here: tap the **links** button at the top of this note to find them under **Backlinks**, and tap one to open it.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:210"
+   "zettelapp/core/starter.py:213"
   ]
  },
  "Type": {
@@ -8743,7 +8815,7 @@
  "Type two square brackets, a few letters of a title, then press Enter. Ctrl+K picks a note from a list.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:207"
+   "zettelapp/core/quest.py:142"
   ]
  },
  "Type your answer and press Enter": {
@@ -8762,7 +8834,7 @@
  "Under Suggested links on the right, click Link to accept a suggestion, or ✕ to dismiss one.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:277"
+   "zettelapp/core/quest.py:221"
   ]
  },
  "Undo": {
@@ -8812,8 +8884,8 @@
   "plural": null,
   "where": [
    "zettelapp/core/llm.py:181",
-   "zettelapp/mobile.py:1544",
-   "zettelapp/mobile.py:1605"
+   "zettelapp/mobile.py:1620",
+   "zettelapp/mobile.py:1681"
   ]
  },
  "Unknown author": {
@@ -8861,16 +8933,16 @@
    "zettelapp/core/vault/notes.py:412",
    "zettelapp/core/vault/notes.py:430",
    "zettelapp/core/vault/notes.py:42",
-   "zettelapp/mobile.py:482",
-   "zettelapp/mobile.py:534",
-   "zettelapp/mobile.py:546",
-   "zettelapp/mobile.py:667",
-   "zettelapp/mobile.py:809",
-   "zettelapp/mobile.py:1421",
-   "zettelapp/mobile.py:1424",
-   "zettelapp/mobile.py:1658",
-   "zettelapp/mobile.py:1469",
-   "zettelapp/mobile.py:1707",
+   "zettelapp/mobile.py:558",
+   "zettelapp/mobile.py:610",
+   "zettelapp/mobile.py:622",
+   "zettelapp/mobile.py:743",
+   "zettelapp/mobile.py:885",
+   "zettelapp/mobile.py:1497",
+   "zettelapp/mobile.py:1500",
+   "zettelapp/mobile.py:1734",
+   "zettelapp/mobile.py:1545",
+   "zettelapp/mobile.py:1783",
    "zettelapp/ui/activity_page.py:106",
    "zettelapp/ui/activity_page.py:109",
    "zettelapp/ui/activity_page.py:187",
@@ -8903,8 +8975,8 @@
  "Use an http(s), mailto or zotero:// item link as the source link.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:387",
-   "zettelapp/mobile.py:363",
+   "zettelapp/mobile.py:463",
+   "zettelapp/mobile.py:439",
    "zettelapp/ui/editor.py:876"
   ]
  },
@@ -8999,7 +9071,7 @@
  "Welcome to ZettelApp! These notes are a small Zettelkasten about the app itself. Each one holds a single idea and links to the next, so you learn by following links.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:326"
+   "zettelapp/core/starter.py:329"
   ]
  },
  "What": {
@@ -9017,13 +9089,13 @@
  "What is counted can't hide in the Fog.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:385"
+   "zettelapp/core/quest.py:341"
   ]
  },
  "What should a single note contain?": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:400"
+   "zettelapp/core/starter.py:403"
   ]
  },
  "What this change did": {
@@ -9066,7 +9138,7 @@
  "When you no longer need these notes, open each one and choose **⋮ ▸ Move to trash**.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:207"
+   "zettelapp/core/starter.py:210"
   ]
  },
  "When you no longer need these notes, select each one and press **Ctrl+Delete** to move it to the Trash.": {
@@ -9081,6 +9153,24 @@
    "zettelapp/core/quiz.py:216"
   ]
  },
+ "While editing a note, tap Picture on the toolbar above the keyboard.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:309"
+  ]
+ },
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:179"
+  ]
+ },
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": {
+  "plural": null,
+  "where": [
+   "zettelapp/core/quest.py:155"
+  ]
+ },
  "While you write, **Suggested links** on the right lists notes that probably belong with this one. It compares the words, titles, tags and links of your notes, and learns from your choices.": {
   "plural": null,
   "where": [
@@ -9090,7 +9180,7 @@
  "While you write, the **links** button at the top of a note lists, under **Suggestions**, notes that probably belong with this one. It compares the words, titles, tags and links of your notes, and learns from your choices.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:277"
+   "zettelapp/core/starter.py:280"
   ]
  },
  "Who": {
@@ -9115,7 +9205,7 @@
  "Wi-Fi sync needs Python 3.13 or newer on this machine.": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:1836",
+   "zettelapp/mobile.py:1912",
    "zettelapp/ui/options/sync.py:39",
    "zettelapp/ui/wifi_sync.py:134",
    "zettelapp/ui/wifi_sync.py:356"
@@ -9155,7 +9245,7 @@
  "Write a question on a line that starts with {q} and the answer on the next line, starting with {a}, like this:": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:395"
+   "zettelapp/core/starter.py:398"
   ]
  },
  "Write it at the end of the linked note": {
@@ -9213,7 +9303,7 @@
  "Writing a note is not the same as remembering it. Flashcards bring ideas back just before you would forget them.": {
   "plural": null,
   "where": [
-   "zettelapp/core/starter.py:391"
+   "zettelapp/core/starter.py:394"
   ]
  },
  "Written in the note text. Delete “#{tag}” there to remove this tag.": {
@@ -9232,7 +9322,7 @@
  "You": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:2164",
+   "zettelapp/mobile.py:2240",
    "zettelapp/ui/activity_page.py:67",
    "zettelapp/ui/history_dialog.py:42"
   ]
@@ -9240,13 +9330,13 @@
  "You can start the adventure any time from Help ▸ {title}.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:534"
+   "zettelapp/ui/quest.py:213"
   ]
  },
  "You found {n} clue of {total}": {
   "plural": "You found {n} clues of {total}",
   "where": [
-   "zettelapp/ui/quest.py:666"
+   "zettelapp/ui/quest.py:347"
   ]
  },
  "Your answer": {
@@ -9264,13 +9354,13 @@
  "Your mark glows, and the shelf slides aside.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:236"
+   "zettelapp/core/quest.py:174"
   ]
  },
  "Your new branch points east, to the gallery where Zetto pinned his evidence to the walls.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:328"
+   "zettelapp/core/quest.py:276"
   ]
  },
  "Your notes are safe. Please report this, with the details below.": {
@@ -9306,7 +9396,7 @@
  "Your thread hums with meaning.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:259"
+   "zettelapp/core/quest.py:200"
   ]
  },
  "ZettelApp &Website": {
@@ -9404,25 +9494,25 @@
  "Zetto marked every note he wrote.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:228"
+   "zettelapp/core/quest.py:166"
   ]
  },
  "Zetto sketched his plans as mind maps: one idea in the middle, branches all around.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:316"
+   "zettelapp/core/quest.py:264"
   ]
  },
  "Zetto's Branching Plan": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:314"
+   "zettelapp/core/quest.py:262"
   ]
  },
  "Zetto's threads said how: one note supports another, extends it, or is part of it.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:249"
+   "zettelapp/core/quest.py:190"
   ]
  },
  "Zoom in": {
@@ -9833,7 +9923,7 @@
  "{title} (copy)": {
   "plural": null,
   "where": [
-   "zettelapp/mobile.py:399",
+   "zettelapp/mobile.py:475",
    "zettelapp/ui/main_window.py:921"
   ]
  },
@@ -9846,19 +9936,19 @@
  "“Rule one of the Archive,” says Quill: “what isn't written down is lost to the Fog.”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:178"
+   "zettelapp/core/quest.py:111"
   ]
  },
  "“Start a journal of your search.”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:182"
+   "zettelapp/core/quest.py:115"
   ]
  },
  "“You found me by following links,” he smiles. “Write one idea per note, link it with a reason, and the Fog will never return.”": {
   "plural": null,
   "where": [
-   "zettelapp/ui/quest.py:413"
+   "zettelapp/core/quest.py:370"
   ]
  },
  "“{title}” moved to the Trash.": {

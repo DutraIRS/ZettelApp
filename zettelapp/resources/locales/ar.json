@@ -1894,5 +1894,20 @@
  "Increase": "زيادة",
  "Last backup: {date}": "آخر نسخة احتياطية: {date}",
  "No backup yet": "لا توجد نسخة احتياطية بعد",
- "Month": "الشهر"
+ "Month": "الشهر",
+ "Add a picture to a note.": "أضف صورة إلى ملاحظة.",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "خارج جدران الأرشيف، يجيب «اسأل» عن أسئلتك من ملاحظاتك بذكاء اصطناعي من اختيارك.",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "في ملاحظة، انقر الروابط والاقتراحات، ثم ضمن الاقتراحات انقر ✓ لقبول اقتراح، أو ✕ لتجاهله.",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "في ملاحظة، انقر ⋮ ثم خريطة ذهنية، ثم الزر +. تتفرع كل فكرة جديدة من الفكرة المحددة.",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "لا شيء مستحق؟ اكتب أولًا سطر Q: وسطر A: في ملاحظة.",
+ "Open a note's mind map and add an idea.": "افتح الخريطة الذهنية لملاحظة وأضف فكرة.",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "تفضّل جولة إرشادية؟ اختر **⋮ ▸ حول ZettelApp ▸ {adventure}** لمغامرة قصيرة عبر هذه الميزات.",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "راجع بطاقة تعليمية: افتح المراجعة، وانقر بدء المراجعة، وأظهر الإجابة وقيّم نفسك.",
+ "Tap Graph in the navigation bar.": "انقر الرسم البياني في شريط التنقل.",
+ "Tap Insights in the navigation bar.": "انقر إحصاءات في شريط التنقل.",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "انقر الزر + أسفل الشاشة. يوضع العنوان أعلى الملاحظة.",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "الأنواع هي supports وcontradicts وextends وexample وpart_of وcites. كما يتيح «إضافة رابط» في «الروابط والاقتراحات» اختيار أحدها.",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "أثناء تحرير ملاحظة، انقر صورة في شريط الأدوات فوق لوحة المفاتيح.",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "أثناء التحرير، انقر إضافة وسم أسفل العنوان واكتب كلمة. أو اكتب كلمة يسبقها # في النص.",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "أثناء التحرير، اكتب قوسين مربعين وبضعة حروف من عنوان، ثم انقر العنوان في القائمة. أو انقر الروابط والاقتراحات في الأعلى، ثم إضافة رابط."
 }

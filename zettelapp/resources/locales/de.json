@@ -1678,5 +1678,20 @@
  "Increase": "Erhöhen",
  "Last backup: {date}": "Letzte Sicherung: {date}",
  "No backup yet": "Noch keine Sicherung",
- "Month": "Monat"
+ "Month": "Monat",
+ "Add a picture to a note.": "Fügen Sie einer Notiz ein Bild hinzu.",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "Jenseits der Archivmauern beantwortet „Fragen“ Ihre Fragen anhand Ihrer Notizen mit einer KI Ihrer Wahl.",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "Tippen Sie in einer Notiz auf „Links und Vorschläge“ und dann unter „Vorschläge“ auf ✓, um einen Vorschlag zu übernehmen, oder auf ✕, um ihn zu verwerfen.",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "Tippen Sie in einer Notiz auf ⋮ und dann auf Mindmap, danach auf die Schaltfläche +. Jede neue Idee zweigt von der ausgewählten ab.",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "Nichts fällig? Schreiben Sie zuerst eine Q:-Zeile und eine A:-Zeile in eine Notiz.",
+ "Open a note's mind map and add an idea.": "Öffnen Sie die Mindmap einer Notiz und fügen Sie eine Idee hinzu.",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "Lieber eine Führung? Wählen Sie **⋮ ▸ Über ZettelApp ▸ {adventure}** für ein kurzes Abenteuer durch diese Funktionen.",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "Eine Lernkarte wiederholen: Öffnen Sie „Lernen“, tippen Sie auf „Wiederholung starten“, zeigen Sie die Antwort und bewerten Sie sich.",
+ "Tap Graph in the navigation bar.": "Tippen Sie in der Navigationsleiste auf Graph.",
+ "Tap Insights in the navigation bar.": "Tippen Sie in der Navigationsleiste auf Einblicke.",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "Tippen Sie unten auf dem Bildschirm auf die Schaltfläche +. Der Titel steht oben in der Notiz.",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "Die Typen sind supports, contradicts, extends, example, part_of und cites. Auch über „Link hinzufügen“ in „Links und Vorschläge“ können Sie einen wählen.",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "Tippen Sie beim Bearbeiten einer Notiz in der Symbolleiste über der Tastatur auf Bild.",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "Tippen Sie beim Bearbeiten unter dem Titel auf Tag hinzufügen und geben Sie ein Wort ein. Oder schreiben Sie ein Wort mit vorangestelltem # in den Text.",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "Geben Sie beim Bearbeiten zwei eckige Klammern und ein paar Buchstaben eines Titels ein und tippen Sie dann in der Liste auf den Titel. Oder tippen Sie oben auf „Links und Vorschläge“ und dann auf „Link hinzufügen“."
 }

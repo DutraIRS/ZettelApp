@@ -1624,5 +1624,20 @@
  "Increase": "増やす",
  "Last backup: {date}": "最終バックアップ: {date}",
  "No backup yet": "バックアップはまだありません",
- "Month": "月"
+ "Month": "月",
+ "Add a picture to a note.": "ノートに画像を追加します。",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "アーカイブの壁の外では、質問がお好みの AI でノートから答えを導きます。",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "ノートで「リンクと候補」をタップし、「候補」タブで ✓ をタップして候補を受け入れるか、✕ をタップして非表示にします。",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "ノートで ⋮ をタップし、「マインドマップ」、続いて + ボタンをタップします。新しいアイデアは、選択したアイデアから枝分かれします。",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "期限のカードがない場合は、まずノートに Q: 行と A: 行を書いてください。",
+ "Open a note's mind map and add an idea.": "ノートのマインドマップを開き、アイデアを追加します。",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "ガイド付きツアーがお好みですか？ **⋮ ▸ ZettelApp について ▸ {adventure}** を選ぶと、これらの機能をめぐる短い冒険を楽しめます。",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "フラッシュカードを復習するには、復習を開き、「復習を開始」をタップして答えを表示し、自己採点します。",
+ "Tap Graph in the navigation bar.": "ナビゲーション バーの「グラフ」をタップします。",
+ "Tap Insights in the navigation bar.": "ナビゲーション バーの「インサイト」をタップします。",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "画面下部の + ボタンをタップします。タイトルはノートの先頭に入力します。",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "種類は supports、contradicts、extends、example、part_of、cites です。「リンクと候補」の「リンクを追加」からも選べます。",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "ノートの編集中に、キーボードの上のツールバーの「画像」をタップします。",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "編集中にタイトルの下の「タグを追加」をタップし、単語を入力します。または本文中で単語の前に # を付けて書きます。",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "編集中に角かっこを 2 つ入力し、タイトルの最初の数文字を入力して、一覧のタイトルをタップします。または上部の「リンクと候補」をタップし、「リンクを追加」をタップします。"
 }

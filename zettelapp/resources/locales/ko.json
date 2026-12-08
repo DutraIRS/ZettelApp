@@ -1624,5 +1624,20 @@
  "Increase": "늘리기",
  "Last backup: {date}": "마지막 백업: {date}",
  "No backup yet": "아직 백업이 없어요",
- "Month": "월"
+ "Month": "월",
+ "Add a picture to a note.": "노트에 그림을 추가하세요.",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "기록 보관소의 벽 너머에서는 ‘질문’이 선택한 AI로 노트에 관한 물음에 답해 줘요.",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "노트에서 링크와 제안을 탭한 다음 제안에서 ✓를 탭해 제안을 수락하거나 ✕를 탭해 거절하세요.",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "노트에서 ⋮, 마인드맵, + 버튼을 차례로 탭하세요. 새 아이디어는 선택한 아이디어에서 가지를 뻗어요.",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "복습할 항목이 없나요? 먼저 노트에 Q: 줄과 A: 줄을 쓰세요.",
+ "Open a note's mind map and add an idea.": "노트의 마인드맵을 열고 아이디어를 추가하세요.",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "안내를 받으며 둘러보고 싶나요? **⋮ ▸ ZettelApp 정보 ▸ {adventure}**를 선택하면 이 기능들을 둘러보는 짧은 모험을 할 수 있어요.",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "플래시카드 복습: 복습을 열고 복습 시작을 탭한 다음 답을 확인하고 스스로 평가하세요.",
+ "Tap Graph in the navigation bar.": "탐색 메뉴에서 그래프를 탭하세요.",
+ "Tap Insights in the navigation bar.": "탐색 메뉴에서 인사이트를 탭하세요.",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "화면 아래쪽의 + 버튼을 탭하세요. 제목은 노트 맨 위에 들어가요.",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "유형은 supports, contradicts, extends, example, part_of, cites예요. 링크와 제안의 링크 추가로도 고를 수 있어요.",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "노트를 편집하는 동안 키보드 위 도구 모음의 그림을 탭하세요.",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "편집하는 동안 제목 아래의 태그 추가를 탭하고 단어를 입력하세요. 또는 본문에서 단어 앞에 #을 붙여 쓰세요.",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "편집하는 동안 대괄호 두 개와 제목의 몇 글자를 입력한 다음 목록에서 제목을 탭하세요. 또는 위쪽의 링크와 제안을 탭한 다음 링크 추가를 탭하세요."
 }

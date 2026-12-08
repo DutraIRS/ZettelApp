@@ -1732,5 +1732,20 @@
  "Increase": "Увеличить",
  "Last backup: {date}": "Последняя резервная копия: {date}",
  "No backup yet": "Резервных копий пока нет",
- "Month": "Месяц"
+ "Month": "Месяц",
+ "Add a picture to a note.": "Добавьте картинку к заметке.",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "За стенами Архива «Спросить» отвечает на вопросы по вашим заметкам с помощью выбранного ИИ.",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "В заметке нажмите «Связи и подсказки», затем на вкладке «Подсказки» нажмите ✓, чтобы принять подсказку, или ✕, чтобы отклонить её.",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "В заметке нажмите ⋮, затем «Ментальная карта», а потом кнопку +. Каждая новая идея ответвляется от выбранной.",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "Нечего повторять? Сначала напишите в заметке строку Q: и строку A:.",
+ "Open a note's mind map and add an idea.": "Откройте ментальную карту заметки и добавьте идею.",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "Хотите экскурсию? Выберите **⋮ ▸ О программе ZettelApp ▸ {adventure}** — короткое приключение по этим возможностям.",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "Повторите карточку: откройте «Повторение», нажмите «Начать повторение», покажите ответ и оцените себя.",
+ "Tap Graph in the navigation bar.": "Нажмите «Граф» на панели навигации.",
+ "Tap Insights in the navigation bar.": "Нажмите «Статистика» на панели навигации.",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "Нажмите кнопку + внизу экрана. Заголовок пишется вверху заметки.",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "Типы: supports, contradicts, extends, example, part_of и cites. Выбрать тип можно и через «Добавить связь» в разделе «Связи и подсказки».",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "Во время редактирования заметки нажмите «Картинка» на панели инструментов над клавиатурой.",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "Во время редактирования нажмите «Добавить тег» под заголовком и введите слово. Или напишите в тексте слово со знаком # перед ним.",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "Во время редактирования введите две квадратные скобки и несколько букв заголовка, затем нажмите на заголовок в списке. Или нажмите «Связи и подсказки» вверху, затем «Добавить связь»."
 }

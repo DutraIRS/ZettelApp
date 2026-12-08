@@ -1678,5 +1678,20 @@
  "Increase": "Aumenta",
  "Last backup: {date}": "Ultimo backup: {date}",
  "No backup yet": "Ancora nessun backup",
- "Month": "Mese"
+ "Month": "Mese",
+ "Add a picture to a note.": "Aggiungi un'immagine a una nota.",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "Oltre le mura dell'Archivio, Chiedi risponde alle domande dalle tue note con un'IA a tua scelta.",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "In una nota, tocca Collegamenti e suggerimenti, poi in Suggerimenti tocca ✓ per accettare un suggerimento, o ✕ per scartarlo.",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "In una nota, tocca ⋮ e poi Mappa mentale, poi il pulsante +. Ogni nuova idea si dirama da quella scelta.",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "Niente da ripassare? Scrivi prima una riga Q: e una riga A: in una nota.",
+ "Open a note's mind map and add an idea.": "Apri la mappa mentale di una nota e aggiungi un'idea.",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "Preferisci una visita guidata? Scegli **⋮ ▸ Informazioni su ZettelApp ▸ {adventure}** per una breve avventura tra queste funzioni.",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "Ripassa una flashcard: apri Ripasso, tocca Inizia ripasso, mostra la risposta e valutati.",
+ "Tap Graph in the navigation bar.": "Tocca Grafo nella barra di navigazione.",
+ "Tap Insights in the navigation bar.": "Tocca Statistiche nella barra di navigazione.",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "Tocca il pulsante + in fondo allo schermo. Il titolo va in cima alla nota.",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "I tipi sono supports, contradicts, extends, example, part_of e cites. Anche «Aggiungi collegamento» in «Collegamenti e suggerimenti» permette di sceglierne uno.",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "Durante la modifica di una nota, tocca Immagine nella barra degli strumenti sopra la tastiera.",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "Durante la modifica, tocca Aggiungi tag sotto il titolo e scrivi una parola. Oppure scrivi nel testo una parola preceduta da #.",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "Durante la modifica, scrivi due parentesi quadre e qualche lettera di un titolo, poi tocca il titolo nell'elenco. Oppure tocca Collegamenti e suggerimenti in alto, poi Aggiungi collegamento."
 }

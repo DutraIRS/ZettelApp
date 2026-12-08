@@ -92,7 +92,7 @@ def test_touch_notes_speak_of_taps_and_the_app_s_menus(vault):
             assert word not in text, (note.title, word)
     hub = vault.get_note(ids[HUB]).body
     assert "**To follow a link, tap it.**" in hub
-    assert "The Lost Prince" not in hub  # the adventure is the desktop app's
+    assert "**⋮ ▸ About ZettelApp ▸ The Lost Prince of the Archive**" in hub  # the phone's way in
     assert "**links** button" in vault.get_note(ids["zettelkasten"]).body
 
 

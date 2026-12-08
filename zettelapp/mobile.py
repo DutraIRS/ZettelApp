@@ -142,6 +142,82 @@ class Session:
         self._layouts.clear()
         self._suggester = self._suggester_key = None
 
+    # --- the adventure --------------------------------------------------------
+
+    @api
+    def quest(self) -> dict:
+        """The Lost Prince of the Archive in the interface language, with the phone's tasks and
+        hints, its illustrations (paths, "" when missing) and where the reader is in it."""
+        from zettelapp.core import quest
+        from zettelapp.core.starter import QUEST_TITLE
+
+        pictures = Path(__file__).parent / "resources" / "quest"
+
+        def image(name: str) -> str:
+            path = pictures / f"{name}.png"
+            return str(path) if path.is_file() else ""
+
+        return {
+            "title": _(QUEST_TITLE),
+            "prologue": quest.lines(quest.PROLOGUE),
+            "prologue_image": image("prologue"),
+            "finale": quest.lines(quest.TOUCH_FINALE),
+            "finale_image": image("finale"),
+            "chapters": [
+                {
+                    "key": c.key,
+                    "title": _(c.title),
+                    "story": quest.lines(c.story),
+                    "task": _(c.touch_task or c.task).format(example=quest.example(c.key)),
+                    "hint": _(c.touch_hint or c.hint),
+                    "clue": quest.lines(c.clue),
+                    "page": c.page,
+                    "image": image(c.key),
+                }
+                for c in quest.CHAPTERS
+            ],
+            "state": settings.get(settings.QUEST_STATE) or "",
+            "chapter": settings.get(settings.QUEST_CHAPTER) or "",
+            "clues": [
+                k for k in settings.get_list(settings.QUEST_CLUES) if k in quest.CHAPTER_KEYS
+            ],
+        }
+
+    def _quest_probe(self, key: str) -> Any:
+        from zettelapp.core.quest import CHAPTERS
+
+        chapter = next((c for c in CHAPTERS if c.key == key), None)
+        if chapter is None:
+            raise ValueError(f"no chapter {key!r}")
+        if chapter.probe is None:
+            return None  # a page: the app sees it opened
+        try:
+            return chapter.probe(self.vault)
+        except Exception:  # noqa: BLE001 - the adventure must never break the app
+            return None
+
+    @api
+    def quest_begin(self, key: str) -> dict:
+        """Chapter *key* starts now: what the vault holds is what doing its task changes."""
+        self._quest = (key, self._quest_probe(key))
+        return {}
+
+    @api
+    def quest_check(self, key: str) -> dict:
+        """Has the reader done what chapter *key* asks since it began?"""
+        from zettelapp.core.quest import CHAPTERS
+
+        if self._quest is None or self._quest[0] != key or self._quest[1] is None:
+            self.quest_begin(key)  # the app started again since: from now on
+            return {"solved": False}
+        now = self._quest_probe(key)
+        chapter = next(c for c in CHAPTERS if c.key == key)
+        try:
+            solved = now is not None and bool(chapter.solved(self._quest[1], now))
+        except Exception:  # noqa: BLE001 - the adventure must never break the app
+            solved = False
+        return {"solved": solved}
+
     # --- start-up and preferences -------------------------------------------
 
     @api

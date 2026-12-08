@@ -1678,5 +1678,20 @@
  "Increase": "Augmenter",
  "Last backup: {date}": "Dernière sauvegarde : {date}",
  "No backup yet": "Pas encore de sauvegarde",
- "Month": "Mois"
+ "Month": "Mois",
+ "Add a picture to a note.": "Ajoutez une image à une note.",
+ "Beyond the Archive's walls, Ask answers questions from your notes with an AI of your choice.": "Au-delà des murs des Archives, la page Demander répond à vos questions à partir de vos notes avec l’IA de votre choix.",
+ "In a note, tap Links and suggestions, then on Suggestions tap ✓ to accept a suggestion, or ✕ to dismiss one.": "Dans une note, touchez Liens et suggestions, puis sous Suggestions, touchez ✓ pour accepter une suggestion, ou ✕ pour l’ignorer.",
+ "In a note, tap ⋮ and then Mind map, then the + button. Each new idea branches from the one picked.": "Dans une note, touchez ⋮ puis Carte mentale, puis le bouton +. Chaque nouvelle idée se ramifie à partir de celle qui est choisie.",
+ "Nothing due? Write a Q: line and an A: line in a note first.": "Rien à réviser ? Écrivez d’abord une ligne Q: et une ligne A: dans une note.",
+ "Open a note's mind map and add an idea.": "Ouvrez la carte mentale d’une note et ajoutez une idée.",
+ "Prefer a guided tour? Choose **⋮ ▸ About ZettelApp ▸ {adventure}** for a short adventure through these features.": "Vous préférez une visite guidée ? Choisissez **⋮ ▸ À propos de ZettelApp ▸ {adventure}** pour une courte aventure à travers ces fonctions.",
+ "Review a flashcard: open Review, tap Start review, show the answer and grade yourself.": "Réviser une carte mémoire : ouvrez Révision, touchez Commencer la révision, affichez la réponse et notez-vous.",
+ "Tap Graph in the navigation bar.": "Touchez Graphe dans la barre de navigation.",
+ "Tap Insights in the navigation bar.": "Touchez Insights dans la barre de navigation.",
+ "Tap the + button at the bottom of the screen. The title goes at the top of the note.": "Touchez le bouton + en bas de l’écran. Le titre se place en haut de la note.",
+ "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "Les types sont supports, contradicts, extends, example, part_of et cites. Ajouter un lien dans Liens et suggestions permet aussi d’en choisir un.",
+ "While editing a note, tap Picture on the toolbar above the keyboard.": "Pendant la modification d’une note, touchez Image dans la barre d’outils au-dessus du clavier.",
+ "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "Pendant la modification, touchez Ajouter un tag sous le titre et tapez un mot. Ou écrivez un mot précédé de # dans le texte.",
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "Pendant la modification, tapez deux crochets et quelques lettres d’un titre, puis touchez le titre dans la liste. Ou touchez Liens et suggestions en haut, puis Ajouter un lien."
 }

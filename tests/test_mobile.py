@@ -1076,3 +1076,19 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
     finally:
         s.wifi_stop()
         forget_peer("deskdev1")
+
+
+def test_the_adventure_has_phone_texts_and_notices_what_was_done(s: Session) -> None:
+    told = s.quest()
+    keys = [c["key"] for c in told["chapters"]]
+    assert keys[0] == "journal" and len(keys) == 10 and told["prologue"]
+    journal = told["chapters"][0]
+    assert "Ctrl" not in journal["hint"] and "+" in journal["hint"]  # the phone's hint
+    assert [c["page"] for c in told["chapters"] if c["page"]] == ["graph", "insights"]
+    assert s.quest_check("journal") == {"solved": False}  # begun now
+    s.create_note("The missing prince", "")
+    assert s.quest_check("journal") == {"solved": True}
+    s.quest_begin("thread")
+    assert s.quest_check("thread") == {"solved": False}
+    with pytest.raises(ValueError):
+        s.quest_begin("nowhere")
