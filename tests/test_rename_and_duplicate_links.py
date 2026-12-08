@@ -52,6 +52,29 @@ def test_rename_leaves_tags_and_own_text_alone(vault):
     assert a.tags == []
 
 
+def test_a_title_still_being_typed_leaves_other_notes_alone(vault):
+    a = vault.create_note("Alpha", "")
+    b = vault.create_note("B", "ref [[Alpha]]")
+    for typed in ("Al", "Alpha centauri"):
+        a.title = typed
+        vault.save_note(a, follow_rename=False)
+    assert vault.get_note(b.id).body == "ref [[Alpha]]"
+    assert vault.follow_rename(a.id, "Alpha")
+    assert vault.get_note(b.id).body == "ref [[Alpha centauri]]"
+    assert (b.id, a.id) in {(l.src, l.dst) for l in vault.links_from(b.id)}
+    assert not vault.follow_rename(a.id, "Alpha")  # nothing left to rewrite
+
+
+def test_a_rename_leaves_the_links_of_an_older_note_with_that_title(vault):
+    older = vault.create_note("Alpha", "")
+    newer = vault.create_note("Alpha", "")
+    b = vault.create_note("B", "ref [[Alpha]]")
+    newer.title = "Gamma"
+    vault.save_note(newer)
+    assert vault.get_note(b.id).body == "ref [[Alpha]]"
+    assert (b.id, older.id) in {(l.src, l.dst) for l in vault.links_from(b.id)}
+
+
 def test_same_link_twice_is_a_no_op(vault):
     a = vault.create_note("A", "")
     b = vault.create_note("B", "")

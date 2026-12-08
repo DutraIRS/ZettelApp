@@ -96,6 +96,7 @@ class NotesMixin(VaultBase):
         touch: bool = True,
         manual_tags: Iterable[str] | None = None,
         mirror: str = "",
+        follow_rename: bool = True,
     ) -> Note:
         """Save *note*. #tags in its text become tags; *manual_tags*, when given, are the
         tags added by hand (the editor knows them), otherwise they are inferred.
@@ -103,11 +104,30 @@ class NotesMixin(VaultBase):
         *mirror* ("top" or "bottom") also writes each [[link]] added to the text into the
         linked note's text, at that end, as that note would write it (B gets
         discussed_by::[[A]] when A writes discusses::[[B]]), and takes it out again when
-        the link leaves the text. Only edits made by hand ask for this."""
+        the link leaves the text. Only edits made by hand ask for this.
+
+        A new title is written into other notes' [[old title]] links at once. An editor that
+        saves while the title is still being typed passes *follow_rename*=False and calls
+        follow_rename() when the title is done."""
         with self.transaction():
-            self._write_note(note, touch, manual_tags, mirror)
+            self._write_note(note, touch, manual_tags, mirror, follow_rename)
         self._changed("notes")
         return note
+
+    def follow_rename(self, note_id: str, old_title: str) -> bool:
+        """Other notes' [[old_title]] links become the title the note has now. True when a
+        text changed."""
+        note = self.get_note(note_id)
+        if note is None or fold(old_title.strip()) == fold(note.title.strip()):
+            return False
+        with self.transaction():
+            rewritten = self._retarget_wikilinks(old_title, note)
+            for other, body in rewritten.items():  # their links were dropped meanwhile
+                self._sync_inline_links(Note(id=other, body=body))
+        if rewritten:
+            self._changed("notes")
+            self._changed("links")
+        return bool(rewritten)
 
     def apply_sync_note(
         self, note: Note, tags: list[str], manual: list[str], conflict: bool = False
@@ -173,6 +193,7 @@ class NotesMixin(VaultBase):
         touch: bool,
         manual_tags: Iterable[str] | None = None,
         mirror: str = "",
+        follow_rename: bool = True,
     ) -> None:
         before = self._note_snapshot(note.id)
         note.title = (note.title or "")[:MAX_TITLE]
@@ -236,7 +257,8 @@ class NotesMixin(VaultBase):
         self._sync_inline_links(note, mirror=mirror)
         self._sync_inline_cards(note)
         if fold(old_title.strip()) != fold(note.title.strip()):
-            self._retarget_wikilinks(old_title, note)
+            if follow_rename:
+                self._retarget_wikilinks(old_title, note)
             self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
         self._journal_note(note.id, before)
 
@@ -252,22 +274,24 @@ class NotesMixin(VaultBase):
             for r in rows:
                 self._sync_inline_links(Note(id=r["id"], body=r["body"]))
 
-    def _retarget_wikilinks(self, old_title: str, note: Note) -> None:
+    def _retarget_wikilinks(self, old_title: str, note: Note) -> dict[str, str]:
         """Write a rename through to the references: [[old]] in other notes' texts becomes
         [[new]], so the links they declare survive the rename. (Tags need none of this:
         they live on each note and nowhere else.) The new title is only written where it
         can't be confused with another note's; a title that wouldn't sit safely inside
-        [[…]] is replaced by the note id, which resolves just as well."""
+        [[…]] is replaced by the note id, which resolves just as well. Where an older note
+        has the old title too, [[old]] led to that one and stays. Returns the new texts."""
         new_title = (note.title or "").strip()
         target = new_title if not re.search(r"[\[\]|#\n]", new_title) else note.id
+        rewritten: dict[str, str] = {}
         if not target or not old_title.strip():
-            return
+            return rewritten
         wanted = fold(old_title.strip())
-        clash = any(
-            n.id != note.id and fold(n.title.strip()) == fold(new_title) for n in self.all_notes()
-        )
-        if clash:
-            return  # [[new]] would be ambiguous: leave the texts alone
+        others = [(n.id, fold(n.title.strip())) for n in self.all_notes() if n.id != note.id]
+        if any(title == fold(new_title) for _id, title in others):
+            return rewritten  # [[new]] would be ambiguous: leave the texts alone
+        if any(title == wanted and other < note.id for other, title in others):
+            return rewritten  # as resolve_title(): the oldest note of a title owns it
 
         def swap(m: re.Match) -> str:
             whole = m.group(0)
@@ -293,6 +317,8 @@ class NotesMixin(VaultBase):
                         (body, row["id"]),
                     )
                 self._journal_note(row["id"], before)
+                rewritten[row["id"]] = body
+        return rewritten
 
     def _row_to_note(self, row: sqlite3.Row, tags: list[str]) -> Note:
         mindmap = None

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from PySide6.QtCore import QLocale, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QEvent, QLocale, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAccessible, QDesktopServices, QGuiApplication, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
@@ -96,9 +96,10 @@ class NoteEditor(QWidget):
         self.note: Note | None = None
         self._loading = False
         self._dirty = False
+        self._title_before = ""  # the title other notes' [[links]] may still use
         self.setObjectName("EditorPane")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.autosave = QTimer(self, singleShot=True, timeout=self.flush)
+        self.autosave = QTimer(self, singleShot=True, timeout=lambda: self.flush(title_done=False))
         self.preview_timer = QTimer(
             self, singleShot=True, interval=350, timeout=self._refresh_preview
         )
@@ -233,6 +234,7 @@ class NoteEditor(QWidget):
         self.title.setAccessibleName(_("Title"))
         self.title.textEdited.connect(self._edited)
         self.title.returnPressed.connect(lambda: self.body.setFocus())
+        self.title.installEventFilter(self)  # leaving it finishes a rename
         titles.addWidget(self.title)
         self.meta = label("", "caption", wrap=True)
         self.meta.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -393,7 +395,10 @@ class NoteEditor(QWidget):
     # --- loading and saving -------------------------------------------------
 
     def load(self, note: Note | None) -> None:
-        self.flush()
+        reload = note is not None and self.note is not None and note.id == self.note.id
+        self.flush(title_done=not reload)  # a note reloaded may be mid-rename
+        if not reload or note.title != self.title.text().strip():
+            self._title_before = note.title if note else ""
         self.note = note
         self.stack.setCurrentIndex(1 if note else 0)
         if note is None:
@@ -458,18 +463,44 @@ class NoteEditor(QWidget):
         focus = QApplication.focusWidget()
         return focus is not None and (focus is self.body or self.find_bar.isAncestorOf(focus))
 
-    def flush(self) -> None:
+    def flush(self, title_done: bool = True) -> None:
+        """Save what changed. The autosave, which may catch a title half typed, passes
+        *title_done*=False: other notes' [[links]] follow a rename only once it is finished."""
         self.autosave.stop()
-        if not self._dirty or self.note is None or self.window.vault is None:
+        if self.note is None or self.window.vault is None:
             return
-        note = self.collect()
-        self.window.vault.save_note(
-            note, manual_tags=self.tags.tags(), mirror=settings.get(settings.LINK_MIRROR)
-        )
-        self._dirty = False
-        self._refresh_meta()
-        self._refresh_cards()
-        self.saved.emit(note.id)
+        if self._dirty:
+            note = self.collect()
+            self.window.vault.save_note(
+                note,
+                manual_tags=self.tags.tags(),
+                mirror=settings.get(settings.LINK_MIRROR),
+                follow_rename=False,
+            )
+            self._dirty = False
+            self._refresh_meta()
+            self._refresh_cards()
+            self.saved.emit(note.id)
+        if title_done:
+            self._follow_rename()
+
+    def _follow_rename(self) -> None:
+        if not self.note.title:
+            return  # between two names: the old one is still the one to follow
+        before, self._title_before = self._title_before, self.note.title
+        if before != self.note.title and self.window.vault.follow_rename(self.note.id, before):
+            self.saved.emit(self.note.id)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        # Not when another window or a menu takes the keyboard: the title may not be done.
+        if (
+            watched is self.title
+            and event.type() == QEvent.Type.FocusOut
+            and event.reason()
+            not in (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
+        ):
+            self.flush()
+        return super().eventFilter(watched, event)
 
     def _refresh_meta(self) -> None:
         n = self.note

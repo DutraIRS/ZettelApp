@@ -1116,3 +1116,13 @@ def test_the_adventure_has_phone_texts_and_notices_what_was_done(s: Session) -> 
     assert s.quest_check("thread") == {"solved": False}
     with pytest.raises(ValueError):
         s.quest_begin("nowhere")
+
+
+def test_a_title_still_being_typed_is_followed_when_done(s) -> None:
+    note = s.create_note("Subject")
+    other = s.create_note("Other", "see [[Subject]]")
+    s.save_note(note["id"], "Mat", "", follow_rename=False)
+    s.save_note(note["id"], "Matter", "", follow_rename=False)
+    assert s.read_note(other["id"])["body"] == "see [[Subject]]"
+    assert s.follow_rename(note["id"], "Subject") == {"changed": True}
+    assert s.read_note(other["id"])["body"] == "see [[Matter]]"

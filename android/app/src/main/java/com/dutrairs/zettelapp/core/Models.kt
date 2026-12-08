@@ -270,6 +270,10 @@ data class ImageAdded(val name: String, val markdown: String)
 @Serializable
 data class Ok(val ok: Boolean = true)
 
+/** Whether finishing a rename rewrote any other note's [[link]]. */
+@Serializable
+data class Followed(val changed: Boolean = false)
+
 @Serializable
 data class Exported(val notes: Int = 0, val links: Int = 0, val cards: Int = 0, val images: Int = 0)
 

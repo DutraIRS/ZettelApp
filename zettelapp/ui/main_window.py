@@ -744,6 +744,7 @@ class MainWindow(
     def open_note(self, note_id: str) -> None:
         if self.vault is None or not is_valid_note_id(note_id):
             return
+        self.editor.flush()  # first: finishing a rename may rewrite the note about to be read
         note = self.vault.get_note(note_id)
         if note is None:
             self.statusBar().showMessage(_("That note no longer exists."), 5000)
@@ -753,7 +754,6 @@ class MainWindow(
         if note.deleted and not self.list.trash_mode:
             self.list.trash_button.setChecked(True)
             self.list.toggle_trash()
-        self.editor.flush()
         self.vault.end_editing_session()  # its saves start a new row in the history
         self.editor.load(note)
         self.list.set_anchor(note_id)  # the list may be ordered by closeness to it

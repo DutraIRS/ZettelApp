@@ -579,3 +579,68 @@ def test_flatpak_and_snap_builds_start_the_mcp_server_through_their_sandbox(monk
     assert settings_dialog.claude_desktop_config_path() == Path(
         "/home/u/.config/Claude/claude_desktop_config.json"
     )
+
+
+def _title_then_pause(editor, typed):
+    """Type into the title field, then stop long enough for the autosave."""
+    from PySide6.QtTest import QTest
+
+    QTest.keyClicks(editor.title, typed)
+    editor.autosave.timeout.emit()
+
+
+def test_a_new_notes_half_typed_title_takes_no_links_with_it(window):
+    other = window.vault.create_note("Reading", "see [[Graph]]")
+    window.new_note()
+    _title_then_pause(window.editor, "Graph")
+    _title_then_pause(window.editor, " theory")
+    window.editor.flush()
+    assert window.vault.get_note(other.id).body == "see [[Graph]]"
+
+
+def test_a_rename_reaches_other_notes_once_the_title_is_done(window):
+    note = _new_note(window)
+    other = window.vault.create_note("Other", "see [[Subject]]")
+    editor = window.editor
+    editor.title.selectAll()
+    _title_then_pause(editor, "Mat")
+    editor.load(window.vault.get_note(note.id))  # a refresh must not end the rename
+    editor.title.end(False)
+    _title_then_pause(editor, "ter")
+    assert window.vault.get_note(other.id).body == "see [[Subject]]"
+    window.open_note(other.id)  # leaving the note ends it
+    assert window.vault.get_note(other.id).body == "see [[Matter]]"
+    assert editor.body.toPlainText() == "see [[Matter]]"
+
+
+@pytest.mark.parametrize(
+    "reason, body",
+    [("TabFocusReason", "see [[Matter]]"), ("ActiveWindowFocusReason", "see [[Subject]]")],
+)
+def test_leaving_the_title_field_ends_a_rename(window, reason, body):
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QFocusEvent
+    from PySide6.QtWidgets import QApplication
+
+    _new_note(window)
+    other = window.vault.create_note("Other", "see [[Subject]]")
+    window.editor.title.selectAll()
+    _title_then_pause(window.editor, "Matter")
+    out = QFocusEvent(QEvent.Type.FocusOut, getattr(Qt.FocusReason, reason))
+    QApplication.sendEvent(window.editor.title, out)
+    assert window.vault.get_note(other.id).body == body
+
+
+def test_a_title_emptied_on_the_way_to_a_new_one_still_follows(window):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    _new_note(window)
+    other = window.vault.create_note("Other", "see [[Subject]]")
+    title = window.editor.title
+    title.selectAll()
+    QTest.keyClick(title, Qt.Key.Key_Delete)
+    window.editor.flush()
+    QTest.keyClicks(title, "Matter")
+    window.editor.flush()
+    assert window.vault.get_note(other.id).body == "see [[Matter]]"

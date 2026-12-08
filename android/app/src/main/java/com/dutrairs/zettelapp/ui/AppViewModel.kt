@@ -45,6 +45,7 @@ import com.dutrairs.zettelapp.core.NoteDetails
 import com.dutrairs.zettelapp.core.NoteDoc
 import com.dutrairs.zettelapp.core.NoteRow
 import com.dutrairs.zettelapp.core.Ok
+import com.dutrairs.zettelapp.core.Followed
 import com.dutrairs.zettelapp.core.Rendered
 import com.dutrairs.zettelapp.core.ResolvedLink
 import com.dutrairs.zettelapp.core.StartInfo
@@ -890,13 +891,25 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         editors.remove(id)?.close()
     }
 
-    /** Save every open note now (the app is going to the background). */
+    /** Save every open note now (before a sync round, or a rotation). */
     fun flushAll() {
         editors.values.forEach { it.flush() }
     }
 
+    /** The app is leaving the screen and may be killed: save, and finish any rename. */
+    fun finishTitles() {
+        editors.values.toList().forEach { it.finishTitle() }
+    }
+
+    /** A rename was written into other notes' texts: show those as they are now. */
+    internal fun linksRewritten(renamed: String) {
+        editors.values.filter { it.id != renamed }.forEach { it.reload() }
+        editors[renamed]?.refreshDerived()
+        noteSaved()
+    }
+
     fun trashNote(id: String) = launchCore {
-        editors[id]?.flush()
+        editors[id]?.let { it.finishTitle(); it.settle() }
         Core.call<Ok>("trash_note", "note_id" to id)
         stack.removeAll { it is Route.Note && it.id == id }
         editors.remove(id)?.close()
@@ -915,7 +928,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Trash several notes at once, picked in the list. */
     fun trashNotes(ids: List<String>) = launchCore {
         for (id in ids) {
-            editors[id]?.flush()
+            editors[id]?.let { it.finishTitle(); it.settle() }
             Core.call<Ok>("trash_note", "note_id" to id)
             stack.removeAll { it is Route.Note && it.id == id }
             editors.remove(id)?.close()
@@ -1001,6 +1014,9 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         private set
     private var saving: Job? = null
     private var dirty = false
+
+    /** The title other notes' [[links]] may still use while a rename is being typed. */
+    private var titleBefore = ""
     private val watchers = mutableListOf<Job>()
 
     fun load(initial: NoteDoc? = null) {
@@ -1019,6 +1035,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
 
     @OptIn(ExperimentalFoundationApi::class) // the undo history
     private fun setFrom(fresh: NoteDoc) {
+        if (fresh.title.trim() != title.text.toString().trim()) titleBefore = fresh.title
         doc = fresh
         title.edit { replace(0, length, fresh.title) }
         body.edit { replace(0, length, fresh.body) }
@@ -1046,9 +1063,29 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving?.join()
     }
 
+    /**
+     * The title is done (its field or the note was left): save, and write the new title into
+     * other notes' [[old title]] links. The autosave, which may catch a title half typed,
+     * never does this.
+     */
+    fun finishTitle() {
+        flush()
+        val before = titleBefore
+        val now = title.text.toString()
+        if (now.isBlank() || now.trim() == before.trim()) return // between two names, or unchanged
+        titleBefore = now
+        if (before.isBlank()) return // a note getting its first title
+        val save = saving
+        saving = vm.launchCore {
+            save?.join()
+            val done: Followed = Core.call("follow_rename", "note_id" to id, "old_title" to before)
+            if (done.changed) vm.linksRewritten(id)
+        }
+    }
+
     /** The note was closed: save what is pending and stop watching its text. */
     fun close() {
-        flush()
+        finishTitle()
         watchers.forEach { it.cancel() }
         watchers.clear()
     }
@@ -1064,6 +1101,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving = vm.launchCore {
             val saved: NoteDoc = Core.call(
                 "save_note", "note_id" to id, "title" to t, "body" to b, "tags" to tags, "url" to u,
+                "follow_rename" to false, // finishTitle does it, once the title is done
             )
             if (saved.modified != current.modified || saved.tags != current.tags) {
                 doc = saved
@@ -1098,6 +1136,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
 
     fun showReading() {
         editing = false
+        finishTitle()
         vm.launchCore {
             saving?.join()
             if (dirty) save()

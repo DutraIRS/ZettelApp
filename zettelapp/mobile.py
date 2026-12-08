@@ -494,8 +494,11 @@ class Session:
         body: str,
         tags: list[str] | None = None,
         url: str | None = None,
+        follow_rename: bool = True,
     ) -> dict:
-        """Save an edit. *tags* are the tags added by hand (#tags in the text count too)."""
+        """Save an edit. *tags* are the tags added by hand (#tags in the text count too).
+        The editor saves while a title is being typed with *follow_rename*=False and calls
+        follow_rename when it is done."""
         vault = self.vault
         note = self._note(note_id)
         same_text = note.title == title and note.body == body
@@ -516,8 +519,13 @@ class Session:
         if url is not None:
             note.url = url
         mirror = settings.get(settings.LINK_MIRROR, "") or ""
-        vault.save_note(note, manual_tags=tags, mirror=mirror)
+        vault.save_note(note, manual_tags=tags, mirror=mirror, follow_rename=follow_rename)
         return self.read_note(note_id)
+
+    @api
+    def follow_rename(self, note_id: str, old_title: str) -> dict:
+        """A note's new title is finished: other notes' [[old_title]] links become it."""
+        return {"changed": self.vault.follow_rename(note_id, old_title)}
 
     @api
     def check_source_url(self, text: str) -> dict:

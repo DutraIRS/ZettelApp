@@ -85,6 +85,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -131,11 +132,16 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 .wrapContentWidth().widthIn(max = 760.dp).padding(horizontal = 20.dp), // a readable line on a tablet
         ) {
             Spacer(Modifier.height(8.dp))
+            var titleFocused by remember(editor) { mutableStateOf(false) }
             PlainField(
                 state = editor.title,
                 placeholder = tr("Title"),
                 style = MaterialTheme.typography.headlineSmall,
                 singleLine = true,
+                modifier = Modifier.fillMaxWidth().onFocusChanged {
+                    if (titleFocused && !it.isFocused) editor.finishTitle()
+                    titleFocused = it.isFocused
+                },
             )
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
