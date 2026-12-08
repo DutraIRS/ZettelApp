@@ -17,6 +17,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -198,6 +199,7 @@ fun GraphCanvas(
         ) {
             drawRect(colors.surface) // a saved picture has the screen's background
             val palette = graph.nodes.filter { it.group != null }
+            val taken = mutableListOf<Rect>() // what the titles may not cover: group names, other titles
             // Each group's frontier, as on the desktop: a rounded hull around its notes, washed in
             // its colour, outlined, and named above. The farthest groups first in 3D.
             if (groups && heat == null) {
@@ -226,7 +228,10 @@ fun GraphCanvas(
                     )
                     val top = outline.minBy { it.y }
                     val cx = (outline.minOf { it.x } + outline.maxOf { it.x }) / 2
-                    drawText(text, topLeft = Offset(cx - text.size.width / 2f, top.y - text.size.height - 2.dp.toPx()))
+                    val left = (cx - text.size.width / 2f).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
+                    val y = top.y - text.size.height - 2.dp.toPx()
+                    taken += Rect(left, y, left + text.size.width, y + text.size.height)
+                    drawText(text, topLeft = Offset(left, y))
                 }
             }
             // Links first, under the notes; in 3D, the farther ones fainter.
@@ -265,29 +270,46 @@ fun GraphCanvas(
                 }
                 if (node.id == selected) drawCircle(colors.primary, r + 4.dp.toPx(), p.at, style = Stroke(2.5.dp.toPx()))
             }
-            // Titles where they can be read: zoomed in, or the chosen note and its neighbours.
-            graph.nodes.forEach { node ->
-                val focus = node.id == selected || node.id in neighbours || (highlight != null && node.id in highlight)
-                if (!labels && !focus) return@forEach
-                if (!(scale > 0.9f || focus || graph.nodes.size <= 25)) return@forEach
-                if (selected != null && !focus && scale < 1.4f) return@forEach
-                val p = placed[node.id] ?: return@forEach
-                if (p.at.x < -200 || p.at.y < -50 || p.at.x > size.width + 200 || p.at.y > size.height + 50) return@forEach
-                val text = measurer.measure(
-                    node.title,
-                    style = labelStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    constraints = Constraints(maxWidth = 160.dp.roundToPx()),
+            // Titles as on the desktop: as many as fit without covering one another, the chosen
+            // note and its neighbours first, then by links (the nearer first in 3D), at one size
+            // on screen; so zooming in shows more. Drawn after every note, so none covers a title.
+            val gap = 2.dp.toPx()
+            var labelled = 0
+            graph.nodes
+                .filter { node -> labels || node.id == selected || node.id in neighbours || (highlight != null && node.id in highlight) }
+                .sortedWith(
+                    compareBy<GraphNode> { node -> if (node.id == selected) 0 else if (node.id in neighbours) 1 else 2 }
+                        .thenByDescending { node -> (node.degree + 1) * (placed[node.id]?.grow ?: 1f) },
                 )
-                val at = Offset(p.at.x - text.size.width / 2f, p.at.y + radius(node) + 3.dp.toPx())
-                // A halo of the background under the title keeps it legible across the links.
-                drawText(text, color = colors.surface, topLeft = at, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
-                drawText(text, topLeft = at, drawStyle = Fill) // explicit: the stroke above would carry over
-            }
+                .forEach { node ->
+                    val focus = node.id == selected || node.id in neighbours || (highlight != null && node.id in highlight)
+                    if (selected != null && !focus && scale < 1.4f) return@forEach
+                    if (!focus && labelled >= MAX_LABELS) return@forEach
+                    val p = placed[node.id] ?: return@forEach
+                    if (p.at.x < 0f || p.at.y < 0f || p.at.x > size.width || p.at.y > size.height) return@forEach
+                    val text = measurer.measure(
+                        node.title,
+                        style = labelStyle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        constraints = Constraints(maxWidth = 160.dp.roundToPx()),
+                    )
+                    val maxLeft = (size.width - text.size.width).coerceAtLeast(0f)
+                    val at = Offset((p.at.x - text.size.width / 2f).coerceIn(0f, maxLeft), p.at.y + radius(node) + 3.dp.toPx())
+                    val box = Rect(at.x - gap, at.y - gap, at.x + text.size.width + gap, at.y + text.size.height + gap)
+                    if (!focus && taken.any { it.overlaps(box) }) return@forEach
+                    taken += box
+                    labelled++
+                    // A halo of the background under the title keeps it legible across the links.
+                    drawText(text, color = colors.surface, topLeft = at, drawStyle = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
+                    drawText(text, topLeft = at, drawStyle = Fill) // explicit: the stroke above would carry over
+                }
         }
     }
 }
+
+/** The most titles placed at once, whatever fits: placing them stays quick. */
+private const val MAX_LABELS = 200
 
 private fun Color.luminance(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
