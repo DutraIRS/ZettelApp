@@ -123,6 +123,22 @@ def test_the_list_sorts_filters_by_tag_and_searches_with_typos(s: Session) -> No
     assert found[0]["id"] == b["id"] and "posteriors" in found[0]["snippet"]
 
 
+def test_search_feedback_counts_the_kinds_of_match_of_a_result(s: Session) -> None:
+    from zettelapp import settings
+    from zettelapp.core.adaptive import FeedbackModel
+
+    b = s.create_note("Bayesian inference", "Priors and posteriors.")
+    settings.put(settings.SEARCH_ADAPTIVE_ENABLED, True)
+    settings.put(settings.SEARCH_ADAPTIVE_STATE, "")
+    with pytest.raises(ValueError):
+        s.search_feedback(b["id"], True)  # not found by a search yet
+    assert [r["id"] for r in s.list_notes(query="posteriors")] == [b["id"]]
+    s.search_feedback(b["id"], True)
+    model = FeedbackModel.from_json(settings.get(settings.SEARCH_ADAPTIVE_STATE))
+    assert model.relevant["lexical"] > 0 and not any(model.irrelevant.values())
+    assert [r["id"] for r in s.list_notes(query="posteriors")] == [b["id"]]  # ranked with it
+
+
 def _garden(s: Session) -> dict[str, str]:
     """Notes on two subjects: plants (some never say "garden") and the sea."""
     texts = {

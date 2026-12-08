@@ -29,6 +29,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
+from zettelapp.core.adaptive import FeedbackModel
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
@@ -93,6 +94,10 @@ class Session:
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
+        self._signals: dict[
+            str, dict[str, float]
+        ] = {}  # why each result of the last search was found
+        self._quest: tuple[str, Any] | None = None  # the chapter being played and its first probe
         self._asks: dict[str, _Ask] = {}
         self._wifi: _Wifi | None = None
 
@@ -257,11 +262,16 @@ class Session:
         from zettelapp.core.search import hybrid_search
 
         weights = settings.search_weights()
+        if settings.get(settings.SEARCH_ADAPTIVE_ENABLED):
+            weights = FeedbackModel.from_json(settings.get(settings.SEARCH_ADAPTIVE_STATE)).adjust(
+                weights
+            )
         words = split_query(query)[0]
         semantic = None
         if words and not trash and weights.get("semantic", 0) > 0:
             semantic = self._meaning_index().search(words)
         ranked = hybrid_search(self.vault, query, notes, weights, semantic, include_deleted=trash)
+        self._signals = {r.note_id: r.signals for r in ranked}
         by_id = {n.id: n for n in notes}
         rows = []
         for r in ranked:
@@ -270,6 +280,19 @@ class Session:
                 row["meaning"] = set(r.signals) == {"semantic"}
                 rows.append(row)
         return rows
+
+    @api
+    def search_feedback(self, note_id: str, relevant: bool) -> dict:
+        """The desktop's *Relevant result* / *Not a relevant result* on a result of the last
+        search: the kinds of match it was found by count for more, or less. Only running
+        totals per kind of match are kept, never what was searched or which note."""
+        signals = self._signals.get(note_id)
+        if signals is None:
+            raise ValueError("not a result of the last search")
+        model = FeedbackModel.from_json(settings.get(settings.SEARCH_ADAPTIVE_STATE))
+        model.update(signals, relevant)
+        settings.put(settings.SEARCH_ADAPTIVE_STATE, model.to_json())
+        return {"ok": True}
 
     def _closeness(self, sort: str, anchor: str) -> dict[str, float]:
         """How close each note is to *anchor* for the sort: in meaning or in links."""
