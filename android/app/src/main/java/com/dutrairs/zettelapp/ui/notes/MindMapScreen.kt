@@ -1,6 +1,26 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.asAndroidBitmap
+import com.dutrairs.zettelapp.core.FreeMindText
+import com.dutrairs.zettelapp.core.MindMapFromLinks
+import com.dutrairs.zettelapp.ui.components.ConfirmDialog
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -293,6 +313,31 @@ class MindMapState(val noteId: String, private val vm: AppViewModel) {
         else vm.say(trn("{n} note created from the mind map.", "{n} notes created from the mind map.", made.created.size))
     }
 
+    /** A map from the note's links waiting for *Replace* to be confirmed, as the desktop asks. */
+    var fromLinks by mutableStateOf<MindMapFromLinks?>(null)
+
+    /** The desktop's *From links*: the note's links, and theirs, as a map; undoable. */
+    fun buildFromLinks() = vm.launchCore {
+        val built: MindMapFromLinks = Core.call("mindmap_from_links", "note_id" to noteId)
+        if (root == null) useLinks(built) else fromLinks = built
+    }
+
+    fun useLinks(built: MindMapFromLinks) {
+        fromLinks = null
+        change(built.root)
+        selected = built.root.id
+        if (built.leftOut > 0) {
+            vm.say(
+                trn(
+                    "Left out {n} link: a mind map holds at most {limit} ideas.",
+                    "Left out {n} links: a mind map holds at most {limit} ideas.",
+                    built.leftOut,
+                    "limit" to built.limit,
+                ),
+            )
+        }
+    }
+
     companion object {
         const val SAVE_MS = 600L
     }
@@ -312,6 +357,36 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
     val root = state.root
     val lines = remember(root) { MindTree.lines(root) }
     val picked = lines.firstOrNull { it.node.id == state.selected }
+    val look = rememberMindLook()
+    val exportName = mapFileName(state.title)
+    // The system's save pickers; the file is made only once the user has picked where.
+    val png = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        val tree = state.root
+        if (uri != null && tree != null) {
+            val image = look.image(look.layout(tree)).asAndroidBitmap()
+            vm.saveFile(uri, tr("Mind map exported")) {
+                withContext(Dispatchers.Default) {
+                    ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+                }
+            }
+        }
+    }
+    val svg = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/svg+xml")) { uri ->
+        val tree = state.root
+        if (uri != null && tree != null) {
+            val text = look.svg(look.layout(tree), state.title.ifBlank { tr("Mind map") })
+            vm.saveFile(uri, tr("Mind map exported")) { text.toByteArray() }
+        }
+    }
+    val freemind = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-freemind")) { uri ->
+        val tree = state.root
+        if (uri != null && tree != null) {
+            vm.saveFile(uri, tr("Mind map exported")) {
+                val json = Core.json.encodeToJsonElement(MindNode.serializer(), tree)
+                Core.call<FreeMindText>("mindmap_freemind", "root" to json).text.toByteArray()
+            }
+        }
+    }
 
     fun openNote(id: String) {
         state.flush()
@@ -322,7 +397,7 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
     LaunchedEffect(state.loaded) { if (state.loaded) runCatching { keys.requestFocus() } }
     LaunchedEffect(state.selected) {
         val at = lines.indexOfFirst { it.node.id == state.selected }
-        if (at >= 0) list.animateScrollToItem(at)
+        if (at >= 0 && !vm.mindMapDrawn) list.animateScrollToItem(at)
     }
 
     Scaffold(
@@ -346,6 +421,13 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) } },
                 actions = {
+                    if (vm.mindMapDrawn) {
+                        IconButton(onClick = { vm.mindMapDrawn = false }) {
+                            Icon(Icons.AutoMirrored.Outlined.List, tr("Show as outline"))
+                        }
+                    } else {
+                        IconButton(onClick = { vm.mindMapDrawn = true }) { Icon(Icons.Outlined.Hub, tr("Show as map")) }
+                    }
                     IconButton(onClick = state::undo, enabled = state.canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, tr("Undo")) }
                     IconButton(onClick = state::redo, enabled = state.canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, tr("Redo")) }
                     Box {
@@ -356,6 +438,36 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
                                 leadingIcon = { Icon(Icons.AutoMirrored.Outlined.NoteAdd, null) },
                                 enabled = root != null,
                                 onClick = { menu = false; state.toNotes() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("From links")) },
+                                leadingIcon = { Icon(Icons.Outlined.Link, null) },
+                                onClick = { menu = false; state.buildFromLinks() },
+                            )
+                            HorizontalDivider()
+                            Text(
+                                tr("Export mind map"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("PNG image…")) },
+                                leadingIcon = { Icon(Icons.Outlined.Image, null) },
+                                enabled = root != null,
+                                onClick = { menu = false; png.launch("$exportName.png") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("SVG image…")) },
+                                leadingIcon = { Icon(Icons.Outlined.Draw, null) },
+                                enabled = root != null,
+                                onClick = { menu = false; svg.launch("$exportName.svg") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("FreeMind / XMind (.mm)…")) },
+                                leadingIcon = { Icon(Icons.Outlined.AccountTree, null) },
+                                enabled = root != null,
+                                onClick = { menu = false; freemind.launch("$exportName.mm") },
                             )
                         }
                     }
@@ -456,6 +568,14 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
                     tr("No mind map yet"),
                     tr("Start with the note's central idea, then branch out from it."),
                 )
+                vm.mindMapDrawn -> MindMapCanvas(
+                    root = root,
+                    selected = state.selected,
+                    onTap = { id ->
+                        if (id != null && id == state.selected) state.editing = id else state.selected = id
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
                 else -> LazyColumn(
                     state = list,
                     contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
@@ -488,11 +608,65 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
         }
     }
 
+    state.fromLinks?.let { built ->
+        ConfirmDialog(
+            title = tr("Replace mind map"),
+            text = tr("Replace the current mind map with one built from this note's links?"),
+            confirm = tr("Replace"),
+            onConfirm = { state.useLinks(built) },
+            onDismiss = { state.fromLinks = null },
+        )
+    }
+
+    // The drawn map has no row to type in: its ideas are renamed in a dialog.
+    val renaming = state.editing?.takeIf { vm.mindMapDrawn }?.let { MindTree.find(root, it) }
+    if (renaming != null) {
+        RenameIdeaDialog(
+            text = renaming.node.text,
+            onDismiss = { state.editing = null },
+            onDone = { state.rename(renaming.node.id, it) },
+        )
+    }
+
     linking?.let { id ->
         NotePickerDialog(tr("Link to note…"), noteId, onDismiss = { linking = null }) { match ->
             state.link(id, match.id)
         }
     }
+}
+
+/** A file name for the map's exports, made as the desktop's safe_filename makes it. */
+private fun mapFileName(title: String): String =
+    title.ifBlank { tr("Mind map") }
+        .replace(Regex("\\p{Cntrl}"), "")
+        .replace(Regex("[<>:\"/\\\\|?*]"), "-")
+        .replace(Regex("\\s+"), " ")
+        .trim(' ', '.')
+        .take(80)
+        .trimEnd(' ', '.')
+        .ifBlank { "untitled" }
+
+@Composable
+private fun RenameIdeaDialog(text: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
+    var field by remember { mutableStateOf(TextFieldValue(text, TextRange(0, text.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Rename")) },
+        text = {
+            OutlinedTextField(
+                value = field,
+                onValueChange = { field = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onDone(field.text) }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onDone(field.text) }) { Text(tr("Rename")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+    )
 }
 
 private val ARROWS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)

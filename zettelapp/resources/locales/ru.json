@@ -1782,5 +1782,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "Приключение приостановлено. Продолжите его в любой момент через меню ⋮ ▸ О программе ZettelApp.",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "Начать приключение можно в любой момент через меню ⋮ ▸ О программе ZettelApp.",
  "Change": "Сменить",
- "Opened {name}.": "Хранилище {name} открыто."
+ "Opened {name}.": "Хранилище {name} открыто.",
+ "Show as map": "Показать в виде карты",
+ "Show as outline": "Показать в виде структуры"
 }

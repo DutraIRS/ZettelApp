@@ -1726,5 +1726,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "Das Abenteuer ist pausiert. Setzen Sie es jederzeit über ⋮ ▸ Über ZettelApp fort.",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "Sie können das Abenteuer jederzeit über ⋮ ▸ Über ZettelApp starten.",
  "Change": "Ändern",
- "Opened {name}.": "Tresor {name} geöffnet."
+ "Opened {name}.": "Tresor {name} geöffnet.",
+ "Show as map": "Als Karte anzeigen",
+ "Show as outline": "Als Gliederung anzeigen"
 }

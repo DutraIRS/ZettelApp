@@ -1670,5 +1670,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "冒険は一時停止中です。⋮ ▸ ZettelApp について からいつでも再開できます。",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "冒険は、⋮ ▸ ZettelApp について からいつでも始められます。",
  "Change": "変更",
- "Opened {name}.": "{name} を開きました。"
+ "Opened {name}.": "{name} を開きました。",
+ "Show as map": "マップとして表示",
+ "Show as outline": "アウトラインとして表示"
 }

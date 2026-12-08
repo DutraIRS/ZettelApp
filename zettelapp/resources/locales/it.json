@@ -1726,5 +1726,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "L'avventura è in pausa. Riprendila quando vuoi da ⋮ ▸ Informazioni su ZettelApp.",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "Puoi iniziare l'avventura quando vuoi da ⋮ ▸ Informazioni su ZettelApp.",
  "Change": "Cambia",
- "Opened {name}.": "Vault {name} aperto."
+ "Opened {name}.": "Vault {name} aperto.",
+ "Show as map": "Mostra come mappa",
+ "Show as outline": "Mostra come struttura"
 }

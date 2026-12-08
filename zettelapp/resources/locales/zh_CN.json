@@ -1670,5 +1670,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "探险已暂停。随时可通过“⋮ ▸ 关于 ZettelApp”继续。",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "你可以随时通过“⋮ ▸ 关于 ZettelApp”开始探险。",
  "Change": "更改",
- "Opened {name}.": "已打开 {name}。"
+ "Opened {name}.": "已打开 {name}。",
+ "Show as map": "以导图显示",
+ "Show as outline": "以大纲显示"
 }

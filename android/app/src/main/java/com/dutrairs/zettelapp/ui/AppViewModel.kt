@@ -505,6 +505,26 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     // --- import and export ---------------------------------------------------
 
+    /** Whether mind maps open drawn rather than as an outline, for the rest of the session. */
+    var mindMapDrawn by mutableStateOf(false)
+
+    /** What a screen makes (a picture, a map) written to the document the user created. */
+    fun saveFile(target: Uri, done: String, bytes: suspend () -> ByteArray) = launchCore {
+        val context = getApplication<Application>()
+        val data = bytes()
+        withContext(Dispatchers.IO) {
+            try {
+                context.contentResolver.openOutputStream(target, "wt")?.use { it.write(data) }
+                    ?: throw CoreException(tr("The file could not be saved."))
+            } catch (e: java.io.IOException) {
+                throw CoreException(tr("The file could not be saved."))
+            } catch (e: SecurityException) {
+                throw CoreException(tr("The file could not be saved."))
+            }
+        }
+        say(done)
+    }
+
     /** Export the notes in [request]'s format and scope to the document the user created. */
     fun exportVault(request: ExportRequest, target: Uri) = launchCore {
         val context = getApplication<Application>()

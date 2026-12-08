@@ -1670,5 +1670,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "모험이 일시 중지되었어요. ⋮ ▸ ZettelApp 정보에서 언제든 이어서 할 수 있어요.",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "⋮ ▸ ZettelApp 정보에서 언제든 모험을 시작할 수 있어요.",
  "Change": "변경",
- "Opened {name}.": "{name} 볼트를 열었어요."
+ "Opened {name}.": "{name} 볼트를 열었어요.",
+ "Show as map": "맵으로 보기",
+ "Show as outline": "개요로 보기"
 }

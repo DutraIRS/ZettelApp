@@ -319,6 +319,17 @@ data class MindMapInfo(
 @Serializable
 data class MindMapSaved(val root: MindNode? = null)
 
+/** A map built from a note's links, not saved yet; [leftOut] links found no room in it. */
+@Serializable
+data class MindMapFromLinks(
+    val root: MindNode,
+    @SerialName("left_out") val leftOut: Int = 0,
+    val limit: Int = 2000,
+)
+
+@Serializable
+data class FreeMindText(val text: String)
+
 @Serializable
 data class MindMapNotes(val created: List<String> = emptyList(), val root: MindNode? = null)
 

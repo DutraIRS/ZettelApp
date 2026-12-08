@@ -1950,5 +1950,7 @@
  "The adventure is paused. Resume it any time from ⋮ ▸ About ZettelApp.": "المغامرة متوقفة مؤقتًا. استأنفها في أي وقت من ⋮ ▸ حول ZettelApp.",
  "You can start the adventure any time from ⋮ ▸ About ZettelApp.": "يمكنك بدء المغامرة في أي وقت من ⋮ ▸ حول ZettelApp.",
  "Change": "تغيير",
- "Opened {name}.": "تم فتح {name}."
+ "Opened {name}.": "تم فتح {name}.",
+ "Show as map": "عرض كخريطة",
+ "Show as outline": "عرض كمخطط تفصيلي"
 }
