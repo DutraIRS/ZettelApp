@@ -288,6 +288,7 @@ class WifiSync(QObject):
         vault, device = self.vault, self.device
         folder, vault_id = vault.folder, vault.vault_id  # read here: the worker has no database
         # This machine's edits into its log first, so they travel in this very round.
+        self.window.editor.flush(title_done=False)
         before = sync_folder(vault, folder, device=device, state="sync-wifi")
         self._busy = True
 
@@ -303,6 +304,8 @@ class WifiSync(QObject):
                     address=found["address"],
                     port=found["port"],
                 )
+            if self.window.vault is vault:  # typed meanwhile: save it before theirs is weighed
+                self.window.editor.flush(title_done=False)
             after = sync_folder(vault, folder, device=device, state="sync-wifi")
             result = {key: before[key] + after[key] for key in ("exported", "imported")}
             self.roundDone.emit(results)

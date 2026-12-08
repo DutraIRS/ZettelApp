@@ -103,6 +103,7 @@ class Session:
         self._quest: tuple[str, Any] | None = None  # the chapter being played and its first probe
         self._asks: dict[str, _Ask] = {}
         self._wifi: _Wifi | None = None
+        self._wifi_exchanged: tuple[dict, str] = ({}, "")  # for wifi_merge
 
     # --- the vault ----------------------------------------------------------
 
@@ -2109,16 +2110,32 @@ class Session:
     def wifi_round(self, device: str, host: str, port: int) -> dict:
         """One round with a paired device: the entries each side lacks travel, then the
         merge runs here."""
+        self.wifi_exchange(device, host, port)
+        return self.wifi_merge()
+
+    @api
+    def wifi_exchange(self, device: str, host: str, port: int) -> dict:
+        """The first half of wifi_round, which takes as long as the network does. The app
+        saves what was typed meanwhile before it asks for wifi_merge."""
+        self.vault.end_editing_session()
+        before = self._wifi_sync_logs()  # this phone's edits go too
+        found = self._exchange(device, host, port, self.vault.vault_id)
+        self._wifi_exchanged = (before, found["name"])
+        return {"ok": True}
+
+    @api
+    def wifi_merge(self) -> dict:
+        """Apply what the last wifi_exchange brought; the counts are those of both halves."""
+        before, name = self._wifi_exchanged
+        after = self._wifi_sync_logs()
+        counts = {key: before[key] + after[key] for key in ("exported", "imported", "conflicts")}
+        return {**after, **counts, "name": name}
+
+    def _wifi_sync_logs(self) -> dict:
         from zettelapp.core.sync import sync_folder
 
-        self.vault.end_editing_session()
-        wifi = self._running_wifi()
-        merge = {"device": wifi.device, "state": "sync-wifi"}
-        before = sync_folder(self.vault, self.vault.folder, **merge)  # this phone's edits go too
-        found = self._exchange(device, host, port, self.vault.vault_id)
-        after = sync_folder(self.vault, self.vault.folder, **merge)
-        counts = {key: before[key] + after[key] for key in ("exported", "imported", "conflicts")}
-        return {**after, **counts, "name": found["name"]}
+        device = self._running_wifi().device
+        return sync_folder(self.vault, self.vault.folder, device=device, state="sync-wifi")
 
     @api
     def wifi_forget(self, device: str) -> dict:

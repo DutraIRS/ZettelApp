@@ -655,3 +655,41 @@ def test_a_failed_import_leaves_no_wait_cursor(window, monkeypatch, tmp_path):
     broken.write_bytes(b"not a zip")
     window._import(str(broken))
     assert told and QApplication.overrideCursor() is None
+
+
+def test_a_sync_round_does_not_silently_drop_the_other_devices_edit(window, tmp_path):
+    """The round must see what was typed: otherwise the next autosave wrote the old text, and
+    the typing, over what had just arrived, and on to the other device."""
+    import time
+
+    from PySide6.QtTest import QTest
+
+    from zettelapp.core.storage import Vault
+    from zettelapp.core.sync import sync_folder
+
+    folder = tmp_path / "synced"
+    note = _new_note(window, "start\n")
+    window.sync_with_folder(folder)
+    (tmp_path / "peer").mkdir()
+    copy = window.vault.backup(tmp_path / "copy")  # the same vault on a second device
+    copy.replace(tmp_path / "peer" / Vault.DB_NAME)
+    peer = Vault.open(tmp_path / "peer")
+    try:
+        time.sleep(0.002)
+        theirs = peer.get_note(note.id)
+        theirs.body = "start\ntheirs\n"
+        peer.save_note(theirs)
+        sync_folder(peer, folder, device="peer")
+        window.editor.body.moveCursor(window.editor.body.textCursor().MoveOperation.End)
+        QTest.keyClicks(window.editor.body, "mine")  # not yet autosaved
+        window.sync_with_folder(folder)
+        window.editor.flush()  # the autosave
+        time.sleep(0.002)
+        window.sync_with_folder(folder)
+        sync_folder(peer, folder, device="peer")
+        # each edit is either the note's text or a conflict to choose from, on some device
+        texts = [peer.get_note(note.id).body, window.vault.get_note(note.id).body]
+        texts += [c.before["body"] for v in (peer, window.vault) for c in v.conflicts()]
+        assert any("theirs" in t for t in texts) and any("mine" in t for t in texts)
+    finally:
+        peer.close()

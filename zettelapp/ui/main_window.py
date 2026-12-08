@@ -560,6 +560,7 @@ class MainWindow(
             return
         from zettelapp.core.sync import sync_folder
 
+        self.editor.flush()  # the round must weigh what was typed, not overwrite it later
         result = sync_folder(self.vault, folder, pictures=True)
         self.vault_changed_elsewhere()
         message = _(
