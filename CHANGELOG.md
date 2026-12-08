@@ -62,6 +62,34 @@ All notable changes to ZettelApp are documented here. The format follows
   replaces one or all (undone in one step); the format bar inserts a web link and a LaTeX
   formula, inline or on its own line, with a live preview; and *Title image* in a note's menu
   picks which of its pictures is shown at its top, or none.
+- **Android: Insights as on the desktop**: Topics (the notes grouped by meaning), and a Network
+  section with connected parts, clustering, the power-law fit, the degree distribution, bridges
+  (betweenness) and central notes (PageRank); each chart has *Show as table*, which a screen
+  reader reads out in full.
+- **Android: picking several notes**: a long press on a note in the list or in the trash
+  starts picking; then each tap picks or drops one, and the bar on top duplicates them, moves
+  them to the trash, restores them or deletes them for good, or picks them all.
+- **Android: alarms**: *Alarm* in a note's menu sets a day, and a time of day if wanted, at which
+  the phone shows a notification for the note, even with the app closed; the note shows its
+  alarm, and the list marks notes that have one. Alarms set on the desktop come with a sync.
+- **Android: drawn mind maps**: a mind map shows as an outline or drawn as on the desktop
+  (pinch to zoom, drag to move, tap to pick an idea, tap it again to rename it); *From links*
+  builds one from the note's links, asking before it replaces a map; and the map exports as a
+  PNG or SVG picture or as a FreeMind file (FreeMind, Freeplane, XMind).
+- **Android: search feedback, Markdown folders and help**: with *Settings ▸ Search ▸ Improve
+  ranking from my explicit feedback* on, picking search results offers *Relevant result* and
+  *Not a relevant result*, and the kinds of match you prefer count for more (*Reset learned
+  preferences* forgets them); *Import Markdown Folder…* imports an Obsidian vault or a Notion
+  export; and *About ZettelApp* links to the documentation, updates and the issue tracker.
+- **Android: several vaults**: *Settings ▸ Vault ▸ Change* lists the vaults on the phone, opens
+  another one, or makes a new one with the starter notes. A synced folder belongs to the vault it
+  was chosen in.
+- **Android: the adventure**: *The Lost Prince of the Archive* comes to the phone, with the same
+  chapters and the tasks and hints said for touch. It is offered once, notices what you do as
+  on the desktop, and can be resumed or restarted from *About ZettelApp*; the starter notes
+  point to it.
+- **Android: a note picked in the graph** also starts a quiz on its neighbourhood or exports it
+  with its linked notes, as the desktop's graph menu does.
 - **Android: Ask AI button**: *Settings ▸ Ask your notes ▸ Show a button for it on the notes
   list* (off by default).
 
