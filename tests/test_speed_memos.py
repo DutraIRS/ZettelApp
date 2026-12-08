@@ -248,3 +248,25 @@ def test_emptying_the_trash_writes_to_the_disk_once(vault) -> None:
 def test_links_are_found_line_by_line_as_in_the_whole_text(text) -> None:
     whole = [(m.group("target").strip(), m.start(), m.end()) for m in WIKILINK_RE.finditer(text)]
     assert [(w.target, w.start, w.end) for w in find_wikilinks(text)] == whole
+
+
+def test_the_phone_works_insights_out_again_only_after_a_change(tmp_path, monkeypatch) -> None:
+    from zettelapp import mobile
+    from zettelapp.core import network
+
+    monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
+    worked = []
+    original = network.network_stats
+    monkeypatch.setattr(
+        network, "network_stats", lambda *a, **k: worked.append(a) or original(*a, **k)
+    )
+    session = mobile.Session(tmp_path / "vault")
+    try:
+        one = session.create_note("One", "text")
+        two = session.create_note("Two", "text")
+        assert session.insights_network()["parts"] == 2
+        assert session.insights_network()["parts"] == 2 and len(worked) == 1
+        session.add_link(one["id"], two["id"])
+        assert session.insights_network()["parts"] == 1 and len(worked) == 2
+    finally:
+        session.close()

@@ -101,6 +101,7 @@ class Session:
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
+        self._analyses: dict[str, tuple] = {}  # see _until_changed
         # Remembered per note, so that a reload of the list works out only what changed.
         self._snippets = Snippets()
         self._words: dict = {}  # embed_notes()'s memory for the meaning index
@@ -1464,10 +1465,22 @@ class Session:
             "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
         }
 
+    def _until_changed(self, name: str, work: Callable[[], Any]) -> Any:
+        """*work*()'s answer, kept until the vault changes: Insights asks again every time it
+        is opened, and grouping a large vault takes seconds."""
+        key = (self.vault, self.vault.generation)
+        kept = self._analyses.get(name)
+        if kept is None or kept[0] != key:
+            kept = self._analyses[name] = (key, work())
+        return kept[1]
+
     @api
     def insights_topics(self) -> list[dict]:
         """The notes grouped by meaning, as the desktop's Topics (k-means clusters): each
         cluster's number and first keywords, and how many notes it holds."""
+        return self._until_changed("topics", self._topics)
+
+    def _topics(self) -> list[dict]:
         from zettelapp.core.cluster import cluster_notes
 
         result = cluster_notes(self.vault.all_notes(), "kmeans", None)
@@ -1485,6 +1498,9 @@ class Session:
     def insights_network(self) -> dict:
         """The desktop's Network section: connected parts, clustering, the power-law fit,
         the degree distribution and the notes that bridge or centre the graph."""
+        return self._until_changed("network", self._network)
+
+    def _network(self) -> dict:
         from zettelapp.core.network import degree_columns, network_stats
 
         notes = self.vault.all_notes()
