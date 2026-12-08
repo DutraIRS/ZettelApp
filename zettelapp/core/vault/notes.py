@@ -39,6 +39,19 @@ from zettelapp.i18n import _
 MAX_TITLE = 500
 MAX_BODY = 5_000_000
 
+_ID_FORMAT = "%Y%m%d%H%M%S"
+
+# Temporary, so they live with the connection and not in the vault's file.
+_TITLE_TRIGGERS = """
+CREATE TEMP TRIGGER titles_note_added AFTER INSERT ON notes
+BEGIN SELECT forget_titles(); END;
+CREATE TEMP TRIGGER titles_note_gone AFTER DELETE ON notes
+BEGIN SELECT forget_titles(); END;
+CREATE TEMP TRIGGER titles_note_changed AFTER UPDATE OF id, title, deleted ON notes
+WHEN old.id IS NOT new.id OR old.title IS NOT new.title OR old.deleted IS NOT new.deleted
+BEGIN SELECT forget_titles(); END;
+"""
+
 
 def _second_level(linked: list[tuple[dict, list[str]]], titles: dict[str, str], room: int) -> int:
     """Hang each linked note's own links under it while there is room; how many didn't fit."""
@@ -58,11 +71,19 @@ class NotesMixin(VaultBase):
     def new_note_id(self, when: datetime | None = None) -> str:
         """Timestamp id (YYYYMMDDHHMMSS); on collision the next free second is used."""
         when = (when or datetime.now()).replace(microsecond=0)
+        first = when.strftime(_ID_FORMAT)
+        # An import asks for the same second thousands of times: start where the last search
+        # ended, not at the beginning of the seconds it found taken.
+        if self._ids_taken and self._ids_taken[0] <= first:
+            asked, reached = self._ids_taken
+            if first <= reached.strftime(_ID_FORMAT):
+                first, when = asked, reached
         while True:
-            candidate = when.strftime("%Y%m%d%H%M%S")
+            candidate = when.strftime(_ID_FORMAT)
             if not self.conn.execute(
                 "SELECT 1 FROM notes WHERE id = ?", (candidate,)
             ).fetchone() and not self._reserved(candidate):
+                self._ids_taken = (first, when)
                 return candidate
             when += timedelta(seconds=1)
 
@@ -408,11 +429,28 @@ class NotesMixin(VaultBase):
         target = target.strip()
         if is_valid_note_id(target) and self.note_exists(target):
             return target
-        wanted = fold(target)
-        for r in self.conn.execute("SELECT id, title FROM notes WHERE deleted = 0 ORDER BY id"):
-            if fold(r["title"].strip()) == wanted:
-                return r["id"]
-        return None
+        return self._title_owners().get(fold(target))
+
+    def _title_owners(self) -> dict[str, str]:
+        """Folded title -> the note a [[title]] leads to: the oldest of that title, none from
+        the Trash. Read once and kept until a title changes, for a preview asks once per link
+        and an import once per note."""
+        # Changes by other programs; this connection's own are caught by _watch_titles().
+        version = self.conn.execute("PRAGMA data_version").fetchone()[0]
+        if self._owners is None or self._owners[0] != version:
+            owners: dict[str, str] = {}
+            for r in self.conn.execute("SELECT id, title FROM notes WHERE deleted = 0 ORDER BY id"):
+                owners.setdefault(fold(r["title"].strip()), r["id"])
+            self._owners = (version, owners)
+        return self._owners[1]
+
+    def _watch_titles(self) -> None:
+        """Forget what _title_owners() read as soon as this connection changes a title."""
+        self.conn.create_function("forget_titles", 0, self._forget_titles)
+        self.conn.executescript(_TITLE_TRIGGERS)
+
+    def _forget_titles(self) -> None:
+        self._owners = None
 
     def notes_from_mindmap(self, root: dict, link_type: str = "related") -> tuple[list[Note], dict]:
         """Turn a mind map's ideas into notes in one step: every node without a note gets

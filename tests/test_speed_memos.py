@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import dataclasses
 import unicodedata
+from datetime import datetime
 
 import numpy as np
+import pytest
 
 from zettelapp.core import cluster, textutil
+from zettelapp.core.importer import import_data
 from zettelapp.core.models import Note
 from zettelapp.core.proximity import MeaningIndex
+from zettelapp.core.storage import Vault
 from zettelapp.core.textutil import Snippets, fold, snippet_around
 
 
@@ -97,3 +101,118 @@ def test_the_phone_lays_the_graph_out_again_only_when_it_must(tmp_path, monkeypa
         assert len(laid_out) == 4
     finally:
         session.close()
+
+
+# --- the titles, read once -----------------------------------------------------------
+
+
+def _statements(vault: Vault, work) -> list[str]:
+    seen: list[str] = []
+    vault.conn.set_trace_callback(seen.append)
+    try:
+        work()
+    finally:
+        vault.conn.set_trace_callback(None)
+    return seen
+
+
+def _title_reads(statements: list[str]) -> int:
+    return sum(s.startswith("SELECT id, title FROM notes WHERE deleted = 0") for s in statements)
+
+
+def test_many_links_read_the_titles_once(vault) -> None:
+    notes = [vault.create_note(f"Idea {i}") for i in range(30)]
+    found: list[str | None] = []
+    seen = _statements(
+        vault, lambda: found.extend(vault.resolve_title(f"idea {i}") for i in range(30))
+    )
+    assert found == [n.id for n in notes]
+    assert _title_reads(seen) == 1
+
+
+def test_an_import_reads_the_titles_once_it_has_made_the_notes(vault) -> None:
+    data = {
+        "format": "zettelapp",
+        "version": 1,
+        "notes": [
+            {"id": f"202401010000{i:02}", "title": f"N{i}", "body": f"[[N{(i + 1) % 20}]]"}
+            for i in range(20)
+        ],
+    }
+    seen = _statements(vault, lambda: import_data(vault, data))
+    assert len(vault.all_links()) == 20
+    assert _title_reads(seen) == 1
+
+
+def test_a_title_leads_where_the_notes_now_are(vault) -> None:
+    first = vault.create_note("Tide")
+    assert vault.resolve_title("TIDE ") == first.id
+    second = vault.create_note("tide")
+    assert vault.resolve_title("Tide") == first.id  # the oldest owns the title
+    vault.trash_note(first.id)
+    assert vault.resolve_title("Tide") == second.id
+    vault.restore_note(first.id)
+    assert vault.resolve_title("Tide") == first.id
+    first.title = "Moon"
+    vault.save_note(first)
+    assert vault.resolve_title("Moon") == first.id
+    assert vault.resolve_title("Tide") == second.id
+    vault.purge_note(second.id)
+    assert vault.resolve_title("Tide") is None
+
+
+def test_a_title_undone_by_a_rollback_is_forgotten(vault) -> None:
+    kept = vault.create_note("Kept")
+    with pytest.raises(RuntimeError), vault.transaction():
+        vault.create_note("Never was")
+        assert vault.resolve_title("Never was")
+        raise RuntimeError
+    assert vault.resolve_title("Never was") is None
+    assert vault.resolve_title("Kept") == kept.id
+
+
+def test_a_title_written_by_another_program_is_seen(vault) -> None:
+    note = vault.create_note("Here")
+    assert vault.resolve_title("There") is None
+    other = Vault.open(vault.folder)
+    try:
+        theirs = other.create_note("There")
+        assert vault.resolve_title("There") == theirs.id
+        other.trash_note(note.id)
+        assert vault.resolve_title("Here") is None
+    finally:
+        other.close()
+
+
+def test_a_read_only_vault_finds_titles(vault) -> None:
+    note = vault.create_note("Seen")
+    reader = Vault.open(vault.folder, readonly=True)
+    try:
+        assert reader.resolve_title("seen") == note.id
+    finally:
+        reader.close()
+
+
+def test_creating_many_notes_looks_for_each_free_id_once(vault) -> None:
+    made: list[str] = []
+    seen = _statements(vault, lambda: made.extend(vault.create_note(str(i)).id for i in range(60)))
+    assert made == sorted(set(made))
+    looked = sum(s.startswith("SELECT 1 FROM notes WHERE id = ") for s in seen)
+    assert looked < 60 * 4  # one by one from the clock's second would be some 1 800
+
+
+def test_an_id_freed_by_a_rollback_is_used_again(vault) -> None:
+    when = datetime(2026, 1, 1, 12, 0, 0)
+    with pytest.raises(RuntimeError), vault.transaction():
+        for _ in range(3):
+            vault.create_note(note_id=vault.new_note_id(when))
+        raise RuntimeError
+    assert vault.new_note_id(when) == "20260101120000"
+
+
+def test_an_earlier_time_still_gets_its_own_second(vault) -> None:
+    late, early = datetime(2026, 1, 1, 12, 0, 0), datetime(2020, 5, 5, 8, 0, 0)
+    for when in (late, late, early):
+        vault.create_note(note_id=vault.new_note_id(when))
+    assert vault.new_note_id(early) == "20200505080001"
+    assert vault.new_note_id(late) == "20260101120002"

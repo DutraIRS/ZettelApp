@@ -327,11 +327,7 @@ class LinksMixin(VaultBase):
         wikilinks = find_wikilinks(note.body)
         if not wikilinks:
             return outgoing, incoming
-        by_title: dict[str, str] = {}
-        for r in self.conn.execute(
-            "SELECT id, title FROM notes WHERE deleted = 0 ORDER BY id DESC"
-        ):
-            by_title[fold(r["title"].strip())] = r["id"]
+        by_title = self._title_owners()
         tokens = link_type_tokens(self.link_types())
         for wl in wikilinks:
             other = (

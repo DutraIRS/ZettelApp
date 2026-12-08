@@ -4034,7 +4034,7 @@
  "Invalid note id: “{id}”": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/notes.py:79"
+   "zettelapp/core/vault/notes.py:100"
   ]
  },
  "Invalid secret name.": {
@@ -5436,7 +5436,7 @@
  "No vault found in {folder}": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:97"
+   "zettelapp/core/storage.py:100"
   ]
  },
  "None": {
@@ -8096,7 +8096,7 @@
   "plural": null,
   "where": [
    "zettelapp/core/vault/journal.py:288",
-   "zettelapp/core/vault/notes.py:490",
+   "zettelapp/core/vault/notes.py:528",
    "zettelapp/mobile.py:469",
    "zettelapp/ui/main_window.py:755",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:250"
@@ -9203,10 +9203,10 @@
  "Untitled": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/notes.py:431",
-   "zettelapp/core/vault/notes.py:459",
-   "zettelapp/core/vault/notes.py:477",
-   "zettelapp/core/vault/notes.py:49",
+   "zettelapp/core/vault/notes.py:469",
+   "zettelapp/core/vault/notes.py:497",
+   "zettelapp/core/vault/notes.py:515",
+   "zettelapp/core/vault/notes.py:62",
    "zettelapp/mobile.py:646",
    "zettelapp/mobile.py:701",
    "zettelapp/mobile.py:717",
