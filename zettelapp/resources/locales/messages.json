@@ -7324,7 +7324,7 @@
  "Show in file manager: {path}": {
   "plural": null,
   "where": [
-   "zettelapp/ui/preview.py:323"
+   "zettelapp/ui/preview.py:336"
   ]
  },
  "Show in folder": {

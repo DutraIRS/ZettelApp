@@ -8,11 +8,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtGui import QTextBlockFormat  # noqa: E402
+from PySide6.QtCore import QUrl  # noqa: E402
+from PySide6.QtGui import QTextBlockFormat, QTextDocument  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
+from tests.conftest import tiny_png  # noqa: E402
 from zettelapp import settings  # noqa: E402
-from zettelapp.core.render import NoteRenderer  # noqa: E402
+from zettelapp.core.render import ASSET_SCHEME, NoteRenderer  # noqa: E402
 
 TEXT = "One line\nthe next line\n\n- an item\n\n$$x^2$$"
 
@@ -135,3 +137,24 @@ def test_pictures_follow_the_columns_width(tmp_path, monkeypatch):
     shown.document().adjustSize()
     assert width() == shown.column_width() > 600
     shown.deleteLater()
+
+
+def test_a_picture_is_read_again_only_when_it_or_the_column_changes(preview, tmp_path):
+    name = "0123456789abcdef0123.png"
+    path = tmp_path / name
+    path.write_bytes(tiny_png())
+    preview.asset_path = lambda asked: path
+
+    def shown():
+        url = QUrl(ASSET_SCHEME + name)
+        preview.show_markdown(f"![a](asset:{name})")
+        return preview.loadResource(QTextDocument.ResourceType.ImageResource.value, url)
+
+    first = shown()
+    assert not first.isNull()
+    assert shown().cacheKey() == shown().cacheKey() == first.cacheKey()
+    os.utime(path, ns=(1, 1))
+    assert shown().cacheKey() != first.cacheKey()
+    preview.show_markdown("no picture")
+    preview.show_markdown("nor here")
+    assert not preview._pictures and not preview._last_pictures  # none are held on to
