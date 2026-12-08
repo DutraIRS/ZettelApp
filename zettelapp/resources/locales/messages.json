@@ -8476,8 +8476,8 @@
  "The picture could not be read.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1246",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1249"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1259",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1262"
   ]
  },
  "The prince is free!": {

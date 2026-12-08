@@ -1044,6 +1044,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         private set
     private var saving: Job? = null
     private var dirty = false
+    private var closed = false
 
     /** The title other notes' [[links]] may still use while a rename is being typed. */
     private var titleBefore = ""
@@ -1058,6 +1059,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
                 throw e
             }
             setFrom(fresh)
+            if (closed) return@launchCore // left before it had loaded: nothing to watch
             watch()
             refreshDerived()
         }
@@ -1076,9 +1078,11 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         url = fresh.url
     }
 
+    /** What the editor holds that a save writes. */
+    private fun fields() = listOf(title.text.toString(), body.text.toString(), manualTags.toList(), url)
+
     private fun watch() {
-        val changes = snapshotFlow { listOf(title.text.toString(), body.text.toString(), manualTags.toList(), url) }
-            .drop(1)
+        val changes = snapshotFlow { fields() }.drop(1)
         watchers += vm.viewModelScope.launch { changes.collect { dirty = true } }
         watchers += vm.viewModelScope.launch { changes.debounce { vm.autosaveMs.toLong() }.collect { save() } }
     }
@@ -1115,6 +1119,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
 
     /** The note was closed: save what is pending and stop watching its text. */
     fun close() {
+        closed = true
         finishTitle()
         watchers.forEach { it.cancel() }
         watchers.clear()
@@ -1129,10 +1134,15 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         val tags = manualTags.toList()
         val u = url
         saving = vm.launchCore {
-            val saved: NoteDoc = Core.call(
-                "save_note", "note_id" to id, "title" to t, "body" to b, "tags" to tags, "url" to u,
-                "follow_rename" to false, // finishTitle does it, once the title is done
-            )
+            val saved: NoteDoc = try {
+                Core.call(
+                    "save_note", "note_id" to id, "title" to t, "body" to b, "tags" to tags, "url" to u,
+                    "follow_rename" to false, // finishTitle does it, once the title is done
+                )
+            } catch (e: CoreException) {
+                dirty = true // still to be saved: tried again when the note or the app is left
+                throw e
+            }
             if (saved.modified != current.modified || saved.tags != current.tags) {
                 doc = saved
                 vm.noteSaved()
@@ -1146,13 +1156,16 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving?.join()
         if (dirty) save()
         saving?.join()
+        val shown = fields()
         val fresh: NoteDoc = try {
             Core.call("read_note", "note_id" to id)
         } catch (e: CoreException) {
             missing = true
             return@launchCore
         }
-        setFrom(fresh)
+        if (fields() != shown) return@launchCore // typed meanwhile: that stays, and is saved
+        // Only a note that did change is put in anew, which forgets its undo history.
+        if (listOf(fresh.title, fresh.body, fresh.manualTags, fresh.url) != shown) setFrom(fresh) else doc = fresh
         dirty = false
         refreshDerived()
     }
