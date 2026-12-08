@@ -2,7 +2,7 @@
   "use strict";
   var KEY = "zettelapp-lang";
   var PREFIXES = {"": ["en"], "es": ["es"], "pt-br": ["pt"], "fr": ["fr"], "de": ["de"], "it": ["it"], "ru": ["ru"], "zh-cn": ["zh"], "ja": ["ja"], "ko": ["ko"], "ar": ["ar"]};
-  var TRANSLATED = ["index", "what-is-zettelkasten", "tutorial", "getting-started", "notes-and-links", "link-suggestions", "graph-and-insights", "review-and-anki", "zotero", "ai-assistant", "mcp-server", "export-import", "keyboard-shortcuts", "accessibility", "privacy-and-security", "faq"];
+  var TRANSLATED = ["index", "what-is-zettelkasten", "tutorial", "getting-started", "android", "notes-and-links", "link-suggestions", "graph-and-insights", "review-and-anki", "zotero", "ai-assistant", "mcp-server", "export-import", "keyboard-shortcuts", "accessibility", "privacy-and-security", "faq"];
   var FOLDERS = "es|pt\-br|fr|de|it|ru|zh\-cn|ja|ko|ar";
 
   function currentFolder(path) {

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Development – ZettelApp documentation</title><meta name="description" content="ZettelApp is written in Python with Qt for Python ."><meta name="color-scheme" content="light dark"><link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css"><script src="../assets/lang.js" defer></script><script src="../assets/download.js" defer></script><script src="../assets/site.js" defer></script></head><body><div><a class="skip" href="#content">Skip to content</a><header class="site-header"><div class="wrap header-row"><a class="brand" href="../"><img src="../assets/favicon.png" alt="" width="28" height="28"> <span class="brand-name">ZettelApp</span></a><nav class="nav-wide" aria-label="Main"><ul class="nav"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li><li><a class="nav-donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Donate</a></li><li><a class="nav-cta" href="../#download">Download</a></li></ul></nav><details class="lang-switch"><summary><svg class="globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></svg><span class="sr-only">Languages</span></summary><ul class="lang-switch-panel" aria-label="Languages"><li><a href="development.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/" lang="ar" hreflang="ar">العربية</a></li></ul></details><div class="header-actions"><a class="hbtn donate" href="https://ko-fi.com/dutrairs" rel="noopener" aria-label="Donate"><span aria-hidden="true">♥</span><span class="hbtn-text" aria-hidden="true">Donate</span></a><a class="hbtn cta" href="../#download">Download</a><details class="menu"><summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary><ul class="menu-panel"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li></ul></details></div></div></header><div class="wrap docs-layout"><nav class="docs-nav" aria-label="Documentation"><details class="docs-menu"><summary><span class="docs-menu-text"><span class="docs-menu-label">Documentation</span><span class="docs-menu-current">Development</span></span></summary><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html" aria-current="page">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></details><div class="docs-list"><h2>Documentation</h2><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html" aria-current="page">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></div></nav><main class="doc" id="content"><h1 id="development">Development</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Development – ZettelApp documentation</title><meta name="description" content="ZettelApp is written in Python with Qt for Python ."><meta name="color-scheme" content="light dark"><link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css"><script src="../assets/lang.js" defer></script><script src="../assets/download.js" defer></script><script src="../assets/site.js" defer></script></head><body><div><a class="skip" href="#content">Skip to content</a><header class="site-header"><div class="wrap header-row"><a class="brand" href="../"><img src="../assets/favicon.png" alt="" width="28" height="28"> <span class="brand-name">ZettelApp</span></a><nav class="nav-wide" aria-label="Main"><ul class="nav"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li><li><a class="nav-donate" href="https://ko-fi.com/dutrairs" rel="noopener"><span aria-hidden="true">♥</span> Donate</a></li><li><a class="nav-cta" href="../#download">Download</a></li></ul></nav><details class="lang-switch"><summary><svg class="globe" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z"/></svg><span class="sr-only">Languages</span></summary><ul class="lang-switch-panel" aria-label="Languages"><li><a href="development.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="../es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="../pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="../ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh-cn/docs/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="../ar/docs/" lang="ar" hreflang="ar">العربية</a></li></ul></details><div class="header-actions"><a class="hbtn donate" href="https://ko-fi.com/dutrairs" rel="noopener" aria-label="Donate"><span aria-hidden="true">♥</span><span class="hbtn-text" aria-hidden="true">Donate</span></a><a class="hbtn cta" href="../#download">Download</a><details class="menu"><summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary><ul class="menu-panel"><li><a href="../#features">Features</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="./">Docs</a></li><li><a href="https://github.com/DutraIRS/ZettelApp">GitHub</a></li></ul></details></div></div></header><div class="wrap docs-layout"><nav class="docs-nav" aria-label="Documentation"><details class="docs-menu"><summary><span class="docs-menu-text"><span class="docs-menu-label">Documentation</span><span class="docs-menu-current">Development</span></span></summary><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="android.html">ZettelApp on Android</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html" aria-current="page">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></details><div class="docs-list"><h2>Documentation</h2><ul><li><a href="index.html">Overview</a></li><li><a href="what-is-zettelkasten.html">What is a Zettelkasten?</a></li><li><a href="tutorial.html">Tutorial: first 30 minutes</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="android.html">ZettelApp on Android</a></li><li><a href="notes-and-links.html">Notes and links</a></li><li><a href="link-suggestions.html">Link suggestions</a></li><li><a href="graph-and-insights.html">Graph and Insights</a></li><li><a href="review-and-anki.html">Review, quizzes and Anki</a></li><li><a href="zotero.html">Zotero</a></li><li><a href="ai-assistant.html">Ask your notes (AI)</a></li><li><a href="mcp-server.html">MCP server</a></li><li><a href="mcp-reference.html">MCP API reference</a></li><li><a href="export-import.html">Export and import</a></li><li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="privacy-and-security.html">Privacy and security</a></li><li><a href="development.html" aria-current="page">Development</a></li><li><a href="faq.html">FAQ</a></li></ul></div></nav><main class="doc" id="content"><h1 id="development">Development</h1>
 <p>ZettelApp is written in Python with <a href="https://doc.qt.io/qtforpython-6/">Qt for Python (PySide6)</a>.</p>
 <h2 id="set-up">Set up</h2>
 <p>You need Python 3.12 or later on Windows or Linux, and Git.</p>
@@ -118,6 +118,104 @@ the Flatpak manifest (<code>packaging/flatpak/</code>) and the Snap recipe (<cod
     build/flatpak packaging/flatpak/io.github.DutraIRS.ZettelApp.yml
 snapcraft  # in packaging/snap/, or pass -d snapcraft.yaml; snap install --dangerous zettelapp_*.snap
 </code></pre>
+<h2 id="build-the-android-app">Build the Android app</h2>
+<p>The Android app runs the same Qt-free core through <strong>Chaquopy</strong>, which embeds Python inside a normal
+Android app: native Kotlin/Compose screens drive storage, models, search, Markdown rendering, sync,
+import and export, and security through the small <a href="https://github.com/DutraIRS/ZettelApp/blob/main/zettelapp/mobile.py"><code>zettelapp.mobile</code></a>
+facade. The desktop UI (PySide6) isn't shipped on Android. Both apps read the same translation
+catalogs. What the app does is in <a href="android.html">ZettelApp on Android</a>.</p>
+<h3 id="building">Building</h3>
+<p>The Gradle project lives in <code>android/</code>:</p>
+<ul>
+<li>Open the <code>android/</code> folder in Android Studio and let it sync, or run <code>./gradlew assembleDebug</code>
+from <code>android/</code> with a JDK 17 and the Android SDK (API 36) installed.</li>
+<li>The build bundles the repository's Python package (<code>zettelapp/…</code>) into the APK through
+Chaquopy, without the desktop interface, and pip-installs the core's dependencies that exist for
+Android: numpy (Chaquopy's own build), <code>markdown-it-py</code>, <code>PyYAML</code> and <code>genanki</code>. PySide6,
+rapidfuzz (the core falls back to its own string distances), onnxruntime and tokenizers are
+desktop-only.</li>
+<li>Chaquopy needs a build Python of the app's version (3.13). If the default Python is another
+version, name the right one in <code>android/local.properties</code> (<code>zettelapp.buildPython=…</code>).</li>
+<li><code>./gradlew testDebugUnitTest</code> runs the Kotlin unit tests (<code>android/app/src/test/</code>) on the JVM.</li>
+<li><code>adb install android/app/build/outputs/apk/debug/app-debug.apk</code> puts it on a device or
+emulator; <code>adb shell am start -a android.intent.action.VIEW -d &quot;zettelapp://note/&lt;id&gt;&quot;</code> tests
+a deep link.</li>
+</ul>
+<h3 id="where-the-code-lives">Where the code lives</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activity, deep links, start-up</td>
+<td><code>android/app/src/main/java/com/dutrairs/zettelapp/MainActivity.kt</code></td>
+</tr>
+<tr>
+<td>App state and the calls to the core</td>
+<td><code>android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt</code></td>
+</tr>
+<tr>
+<td>Screens</td>
+<td><code>android/app/src/main/java/com/dutrairs/zettelapp/ui/</code> (<code>notes/</code>, <code>graph/</code>, <code>insights/</code>, <code>review/</code>, <code>ask/</code>, <code>settings/</code>)</td>
+</tr>
+<tr>
+<td>Qt-free core facade the screens call</td>
+<td><code>zettelapp/mobile.py</code></td>
+</tr>
+<tr>
+<td>Editor colouring, list continuation, indentation</td>
+<td><code>ui/notes/MarkdownSyntax.kt</code></td>
+</tr>
+<tr>
+<td>Mind maps: editing, layout, drawing and export</td>
+<td><code>ui/notes/MindTree.kt</code>, <code>MindMapScreen.kt</code>, <code>MindMapDrawing.kt</code></td>
+</tr>
+<tr>
+<td>Alarms and their notifications</td>
+<td><code>android/app/src/main/java/com/dutrairs/zettelapp/core/Alarms.kt</code></td>
+</tr>
+<tr>
+<td>The adventure</td>
+<td><code>zettelapp/core/quest.py</code> (story and probes, shared with the desktop), <code>ui/Quest.kt</code></td>
+</tr>
+<tr>
+<td>Sync through a folder and over Wi-Fi</td>
+<td><code>core/SyncFolder.kt</code>, <code>core/WifiDiscovery.kt</code>, <code>ui/WifiSync.kt</code></td>
+</tr>
+<tr>
+<td>Translations for the Kotlin screens</td>
+<td><code>core/Tr.kt</code>, reading <code>zettelapp/resources/locales/</code></td>
+</tr>
+<tr>
+<td>Formulas as MathML</td>
+<td><code>zettelapp/core/mathml.py</code> (<code>tests/test_mathml.py</code>)</td>
+</tr>
+<tr>
+<td>Intents, AnkiDroid, <code>zettelapp://</code></td>
+<td><code>zettelapp/androidintegration.py</code></td>
+</tr>
+<tr>
+<td>Android path handling</td>
+<td><code>zettelapp/platforms/android.py</code></td>
+</tr>
+<tr>
+<td>Secrets fallback</td>
+<td><code>zettelapp/core/secrets.py</code> (the Android platform has no store)</td>
+</tr>
+<tr>
+<td>Facade tests</td>
+<td><code>tests/test_mobile.py</code>, <code>tests/test_android_integration.py</code></td>
+</tr>
+<tr>
+<td>Kotlin unit tests</td>
+<td><code>android/app/src/test/</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="release">Release</h2>
 <ol>
 <li>Update <code>__version__</code> in <code>zettelapp/__init__.py</code> and <code>CHANGELOG.md</code>, run <code>python tools/build_site.py</code>
