@@ -37,6 +37,7 @@ from zettelapp.core.textutil import (
     Snippets,
     fold,
     link_target,
+    normalize_tag,
     picture_names,
     strip_markdown,
 )
@@ -516,7 +517,8 @@ class Session:
                 )
             url = (normalize_source_url(url) or "") if url else ""
         same_url = url is None or note.url == url
-        same_tags = tags is None or sorted(tags) == sorted(vault.manual_tags(note_id))
+        stored = None if tags is None else {normalize_tag(t) for t in tags} - {""}
+        same_tags = stored is None or stored == set(vault.manual_tags(note_id))
         if same_text and same_url and same_tags:
             return self.read_note(note_id)  # nothing changed: keep the date as it is
         note.title, note.body = title, body
@@ -532,6 +534,11 @@ class Session:
     def follow_rename(self, note_id: str, old_title: str) -> dict:
         """A note's new title is finished: other notes' [[old_title]] links become it."""
         return {"changed": self.vault.follow_rename(note_id, old_title)}
+
+    @api
+    def normalize_tag(self, text: str) -> dict:
+        """A typed tag as it will be stored ("C++" is "c"); "" when nothing of it can be."""
+        return {"tag": normalize_tag(text)}
 
     @api
     def check_source_url(self, text: str) -> dict:

@@ -270,6 +270,10 @@ data class ImageAdded(val name: String, val markdown: String)
 @Serializable
 data class Ok(val ok: Boolean = true)
 
+/** A typed tag as the vault will store it. */
+@Serializable
+data class TagName(val tag: String = "")
+
 /** Whether finishing a rename rewrote any other note's [[link]]. */
 @Serializable
 data class Followed(val changed: Boolean = false)

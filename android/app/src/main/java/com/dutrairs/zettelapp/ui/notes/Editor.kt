@@ -93,6 +93,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dutrairs.zettelapp.core.Core
+import com.dutrairs.zettelapp.core.TagName
 import com.dutrairs.zettelapp.core.TitleMatch
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.AppViewModel
@@ -185,8 +186,11 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     }
 
     if (addingTag) {
-        AddTagDialog(vm, onDismiss = { addingTag = false }) { tag ->
-            if (tag !in editor.manualTags) editor.manualTags.add(tag)
+        AddTagDialog(vm, onDismiss = { addingTag = false }) { typed ->
+            vm.launchCore {
+                val tag = Core.call<TagName>("normalize_tag", "text" to typed).tag
+                if (tag.isNotEmpty() && tag !in editor.manualTags) editor.manualTags.add(tag)
+            }
         }
     }
     if (webLink) WebLinkDialog(onDismiss = { webLink = false }) { editor.insertWebLink(it) }

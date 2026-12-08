@@ -1145,3 +1145,12 @@ def test_title_matches_say_what_to_write_in_a_link(s: Session) -> None:
         plain["id"]: "Plain",
         untitled["id"]: untitled["id"],
     }
+
+
+def test_a_tag_typed_otherwise_than_stored_is_no_change(s: Session) -> None:
+    note = s.create_note("Tagged")
+    assert s.save_note(note["id"], "Tagged", "", tags=["C++"])["manual_tags"] == ["c"]
+    long_ago = "2000-01-01T00:00:00+00:00"
+    s.vault.conn.execute("UPDATE notes SET modified = ?", (long_ago,))
+    assert s.save_note(note["id"], "Tagged", "", tags=["C++"])["modified"] == long_ago
+    assert s.normalize_tag(" #Data Science ") == {"tag": "data-science"}
