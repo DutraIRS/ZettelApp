@@ -223,6 +223,8 @@ jobs:
         run: |
           gh release download "${{ github.ref_name }}" --pattern SHA256SUMS.txt
           sed -i 's/\r$//' SHA256SUMS.txt  # written on Windows
+          # a re-run of this job replaces its two lines rather than adding them again
+          sed -i '/ZettelApp-Linux-amd64\.snap$/d; /ZettelApp-Linux-x86_64\.flatpak$/d' SHA256SUMS.txt
           sha256sum ZettelApp-Linux-amd64.snap ZettelApp-Linux-x86_64.flatpak >> SHA256SUMS.txt
           gh release upload "${{ github.ref_name }}" ZettelApp-Linux-amd64.snap             ZettelApp-Linux-x86_64.flatpak SHA256SUMS.txt --clobber
       - name: Publish to the Snap Store
