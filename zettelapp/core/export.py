@@ -33,7 +33,7 @@ from zettelapp.core.models import (
     stroke_dashes,
 )
 from zettelapp.core.render import NoteRenderer, mindmap_to_freemind, mindmap_to_html
-from zettelapp.core.security import is_openable_url, safe_filename
+from zettelapp.core.security import clip_bytes, is_openable_url, safe_filename
 from zettelapp.core.storage import Vault
 from zettelapp.core.textutil import WIKILINK_RE, fold, snippet
 from zettelapp.i18n import N_, _
@@ -295,7 +295,8 @@ def _unique_stems(notes: list[Note]) -> dict[str, str]:
     for n in notes:
         stem = safe_filename(n.display_title, default=n.id)
         if fold(stem) in used:  # Windows file names are case-insensitive
-            stem = f"{stem} ({n.id})"
+            tail = f" ({n.id})"  # 252 bytes and ".md" are the most a name may be
+            stem = clip_bytes(stem, 252 - len(tail.encode())) + tail
         used.add(fold(stem))
         stems[n.id] = stem
     return stems

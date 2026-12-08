@@ -450,7 +450,7 @@
  "A file in the archive is too large to import.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:251"
+   "zettelapp/core/security.py:258"
   ]
  },
  "A flashcard needs a front.": {
@@ -2875,7 +2875,7 @@
  "Empty or invalid path in archive.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:264"
+   "zettelapp/core/security.py:271"
   ]
  },
  "Empty the trash?": {
@@ -6173,7 +6173,7 @@
  "Path escapes its folder: {relative!r}": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:278"
+   "zettelapp/core/security.py:285"
   ]
  },
  "Permanently delete everything in the Trash": {
@@ -7698,7 +7698,7 @@
  "Suspicious compression ratio in {filename!r}.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:255"
+   "zettelapp/core/security.py:262"
   ]
  },
  "SVG image (*.svg)": {
@@ -8145,13 +8145,13 @@
  "The archive contains too many files.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:245"
+   "zettelapp/core/security.py:252"
   ]
  },
  "The archive is too large to import.": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:258"
+   "zettelapp/core/security.py:265"
   ]
  },
  "The Archive knows which notes belong together, and whispers them to those who listen.": {
@@ -9160,8 +9160,8 @@
  "Unsafe path in archive: {name!r}": {
   "plural": null,
   "where": [
-   "zettelapp/core/security.py:267",
-   "zettelapp/core/security.py:269"
+   "zettelapp/core/security.py:274",
+   "zettelapp/core/security.py:276"
   ]
  },
  "Unsupported file type: {name}": {

@@ -117,6 +117,9 @@ def test_filenames_and_paths():
     assert safe_filename("CON") == "untitled"
     assert safe_filename('a<b>:"c"/d\\e|f?*') == "a-b---c--d-e-f--"
     assert safe_filename("  trailing. ") == "trailing"
+    # Linux and Android count in bytes; only names that would not fit are cut shorter
+    assert safe_filename("笔" * 100) == "笔" * 80
+    assert safe_filename("😀" * 100) == "😀" * 61
     for bad in ("../x", "/abs", "C:/x", "a/../../b"):
         with pytest.raises(UnsafeInputError):
             safe_member_path(bad)

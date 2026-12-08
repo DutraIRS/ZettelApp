@@ -176,13 +176,20 @@ def normalize_web_url(text: str) -> str | None:
     return text if is_safe_web_url(text) else None
 
 
+def clip_bytes(text: str, max_bytes: int) -> str:
+    """*text* cut to *max_bytes* of UTF-8, between two characters."""
+    return text.encode("utf-8", "ignore")[:max_bytes].decode("utf-8", "ignore")
+
+
 def safe_filename(name: str, default: str = "untitled", max_length: int = 80) -> str:
-    """A file name that is valid on Windows and cannot escape its directory."""
+    """A file name that is valid on Windows, Linux and Android and cannot escape its
+    directory."""
     name = unicodedata.normalize("NFC", name or "")
     name = _CONTROL_CHARS.sub("", name)
     name = re.sub(r'[<>:"/\\|?*]', "-", name)
     name = re.sub(r"\s+", " ", name).strip().strip(".")
-    name = name[:max_length].rstrip(" .")
+    # Linux and Android count a name's 255 in bytes; 246 leaves room for what is added.
+    name = clip_bytes(name[:max_length], 246).rstrip(" .")
     if not name or name.upper().split(".")[0] in _WINDOWS_RESERVED:
         name = default
     return name

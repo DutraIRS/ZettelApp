@@ -247,6 +247,17 @@ def test_markdown_roundtrip(vault, sample, tmp_path):
     other.close()
 
 
+def test_markdown_names_fit_in_255_bytes(vault, tmp_path):
+    ids = [vault.create_note(title=t, body="x").id for t in ("笔" * 80, "笔" * 80, "😀" * 80)]
+    dest = tmp_path / "md.zip"
+    ex.export(vault, "markdown", ids, dest)
+    with zipfile.ZipFile(dest) as zf:
+        names = zf.namelist()
+    assert len(set(names)) == 3
+    assert all(len(name.encode("utf-8")) <= 255 for name in names)
+    assert "笔" * 80 + ".md" in names  # a name that fits is not cut
+
+
 def test_html_export_is_script_free(vault, sample, tmp_path):
     sample[
         "d"
