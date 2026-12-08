@@ -67,3 +67,33 @@ def test_a_remembered_meaning_index_equals_a_fresh_one(monkeypatch) -> None:
     fresh = MeaningIndex(notes)
     np.testing.assert_array_equal(again.vectors, fresh.vectors)
     assert again.closeness("n03") == fresh.closeness("n03")
+
+
+def test_the_phone_lays_the_graph_out_again_only_when_it_must(tmp_path, monkeypatch) -> None:
+    from zettelapp import mobile
+    from zettelapp.core import graph
+
+    monkeypatch.setattr(mobile, "seed_new_vault", lambda vault: None)
+    laid_out = []
+    original = graph.force_layout
+    monkeypatch.setattr(
+        graph, "force_layout", lambda *a, **k: laid_out.append(a) or original(*a, **k)
+    )
+    session = mobile.Session(tmp_path / "vault")
+    try:
+        one = session.create_note("One", "text", tags=["a"])
+        two = session.create_note("Two", "text", tags=["a"])
+        first = session.graph()
+        session.save_note(one["id"], "One", "other words")
+        assert session.graph()["nodes"][0]["x"] == first["nodes"][0]["x"] and len(laid_out) == 1
+        session.graph(dims=3)
+        session.graph()
+        assert len(laid_out) == 2  # 2D was still at hand
+        session.add_link(one["id"], two["id"])
+        session.graph()
+        assert len(laid_out) == 3
+        session.relayout()
+        session.graph()
+        assert len(laid_out) == 4
+    finally:
+        session.close()

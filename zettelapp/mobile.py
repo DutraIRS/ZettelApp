@@ -90,6 +90,7 @@ class Session:
         self.folder = folder
         self._vault: Vault | None = None
         self._layouts: dict[tuple, dict[str, tuple[float, ...]]] = {}
+        self._groups: tuple | None = None  # (what they are of, the graph's groups)
         self._seed = 1  # Recompute layout starts the next one elsewhere
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
@@ -143,6 +144,7 @@ class Session:
             self._vault.close()
             self._vault = None
         self._layouts.clear()
+        self._groups = None
         self._suggester = self._suggester_key = None
 
     # --- the adventure --------------------------------------------------------
@@ -1036,12 +1038,8 @@ class Session:
             3 if dims == 3 else 2,
             frozenset(ungrouped_tags or ()),
         )
-        key = (vault.generation, tuple(ids), tuple(sorted(hidden_types or ())), options)
-        cached = self._layouts.get(key)
-        if cached is None:
-            cached = self._lay_out_graph(ids, notes, links, options)
-            self._layouts = {key: cached}  # the latest layout is the one worth keeping
-        positions, (group_of, names, quality, extras) = cached
+        group_of, names, quality, extras = self._groups_for(ids, notes, options)
+        positions = self._positions_for(ids, links, group_of, options)
         return {
             "nodes": _graph_nodes(ids, notes, links, positions, group_of, extras),
             "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
@@ -1094,29 +1092,50 @@ class Session:
                 return cluster_groups(ids, result)
         return {}, [], "", {}
 
-    def _lay_out_graph(self, ids: list[str], notes: dict, links: list, options) -> tuple:
+    def _groups_for(self, ids: list[str], notes: dict, options: GraphOptions) -> tuple:
+        """The groups, worked out again once the vault or what is shown has changed."""
+        key = (self.vault.generation, tuple(ids), options)
+        if self._groups is None or self._groups[0] != key:
+            self._groups = (key, self._graph_groups(ids, notes, options))
+        return self._groups[1]
+
+    def _positions_for(
+        self, ids: list[str], links: list, group_of: dict, options: GraphOptions
+    ) -> dict:
+        """The layout, kept by all that shapes it, so an edit that changes none of that (to a
+        note's text, say) shows the graph at once."""
         from zettelapp.core.graph import force_layout
 
-        groups = self._graph_groups(ids, notes, options)
-        group_of = groups[0]
-        pull = options.group and options.color_by != "none"
-        positions = force_layout(
-            ids,
-            [(l.src, l.dst) for l in links],
-            dims=options.dims,
-            groups={i: g for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS}
-            if pull
-            else None,
-            group_strength=0.5 if pull else 0.0,
-            seed=self._seed,
-        )
-        return _unit_box(positions), groups
+        pull = None
+        if options.group and options.color_by != "none":
+            pull = tuple(
+                (i, g) for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS
+            )
+        edges = tuple((l.src, l.dst) for l in links)
+        key = (options.dims, self._seed, tuple(ids), edges, pull)
+        positions = self._layouts.get(key)
+        if positions is None:
+            positions = _unit_box(
+                force_layout(
+                    ids,
+                    edges,
+                    dims=options.dims,
+                    groups=None if pull is None else dict(pull),
+                    group_strength=0.0 if pull is None else 0.5,
+                    seed=self._seed,
+                )
+            )
+            self._layouts[key] = positions
+            while len(self._layouts) > 4:  # such as 2D and 3D, and the graph around one note
+                del self._layouts[next(iter(self._layouts))]
+        return positions
 
     @api
     def relayout(self) -> dict:
         """Forget the graph's layout, so the next one is computed afresh (Recompute layout)."""
         self._seed += 1
         self._layouts.clear()
+        self._groups = None
         return {"ok": True}
 
     @api
@@ -2075,6 +2094,7 @@ class Session:
         joined = join_vault(self.vault, vault_id, self.vault.folder, replace)
         wifi.vaults.pop(device, None)
         self._layouts.clear()
+        self._groups = None
         started = self.wifi_start(wifi.name)  # the vault has a new id: serve and announce that
         return {**joined, "backup": backup, **self.wifi_round(device, host, port), **started}
 

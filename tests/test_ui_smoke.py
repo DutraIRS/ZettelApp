@@ -482,6 +482,32 @@ def test_graph_starts_over_when_the_data_changes_during_a_layout(window, monkeyp
     assert len(pending) == 2  # asked again, so the page doesn't stay on "Computing layout…"
 
 
+def test_the_graph_is_laid_out_again_only_when_what_shapes_it_changes(window, monkeypatch):
+    from zettelapp.ui import graph_page
+
+    one = window.vault.create_note("One", "text", tags=["a"])
+    two = window.vault.create_note("Two", "text", tags=["a"])
+    laid_out = []
+    original = graph_page.force_layout
+    monkeypatch.setattr(
+        graph_page,
+        "force_layout",
+        lambda *args, **kwargs: laid_out.append(args) or original(*args, **kwargs),
+    )
+    window.show_page(1)
+    pump()
+    assert len(laid_out) == 1
+    one.body = "other words"
+    window.vault.save_note(one)
+    window.graph.refresh()
+    pump()
+    assert len(laid_out) == 1  # the text doesn't move anything
+    window.vault.add_link(one.id, two.id, "related")
+    window.graph.refresh()
+    pump()
+    assert len(laid_out) == 2  # a link does
+
+
 def test_suggestions_are_asked_for_again_when_another_program_changed_the_vault(window):
     window.vault.create_note("One", "text")
     window.suggest_timer.stop()
