@@ -131,6 +131,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
     var selected by remember { mutableStateOf<String?>(null) }
     var fitRequest by remember { mutableIntStateOf(0) }
     var relayout by remember { mutableIntStateOf(0) }
+    var relaidOut by remember { mutableIntStateOf(0) }
     var options by remember { mutableStateOf(false) }
     var finding by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -155,7 +156,10 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
         frames = emptyList()
         diffusionFrom = null
         data = try {
-            if (relayout > 0) Core.call<Ok>("relayout")
+            if (relayout > relaidOut) { // once for each Recompute layout, not on every change after it
+                Core.call<Ok>("relayout")
+                relaidOut = relayout
+            }
             Core.call(
                 "graph",
                 "center" to (center ?: ""), "depth" to depth,

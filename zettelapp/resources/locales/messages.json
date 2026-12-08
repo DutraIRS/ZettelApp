@@ -419,14 +419,14 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:279",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:320"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:324"
   ]
  },
  "3D view": {
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:279",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:320"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:324"
   ]
  },
  "[encrypted text]": {
@@ -1201,7 +1201,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:566",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:230"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:234"
   ]
  },
  "Arrow keys": {
@@ -1297,7 +1297,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:296",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:494"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:498"
   ]
  },
  "Back": {
@@ -1490,14 +1490,14 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:427",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:542"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:546"
   ]
  },
  "By links weighted by similarity": {
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:428",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:542"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:546"
   ]
  },
  "Cancel": {
@@ -1584,7 +1584,7 @@
  "Centre here": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:442"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:446"
   ]
  },
  "Change": {
@@ -1844,8 +1844,8 @@
    "zettelapp/ui/title_bar.py:171",
    "zettelapp/ui/update_notice.py:85",
    "zettelapp/ui/wifi_sync.py:360",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:356",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:424",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:360",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:428",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:222",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/FindBar.kt:175",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:329",
@@ -1928,21 +1928,21 @@
   "where": [
    "zettelapp/ui/graph_page.py:298",
    "zettelapp/ui/graph_page.py:1015",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:490"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:494"
   ]
  },
  "Clusters: hierarchical": {
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:292",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:474"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:478"
   ]
  },
  "Clusters: k-means": {
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:291",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:474"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:478"
   ]
  },
  "Code": {
@@ -1970,7 +1970,7 @@
   "where": [
    "zettelapp/ui/graph_page.py:289",
    "zettelapp/ui/graph_page.py:314",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:472"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:476"
   ]
  },
  "Colour the app from your wallpaper, like the rest of Android.": {
@@ -2616,15 +2616,15 @@
   "where": [
    "zettelapp/ui/graph_page.py:414",
    "zettelapp/ui/graph_page.py:797",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:448",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:540"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:452",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:544"
   ]
  },
  "Diffusion from “{title}”": {
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:862",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:394"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:398"
   ]
  },
  "Diffusion measure": {
@@ -3081,7 +3081,7 @@
   "where": [
    "zettelapp/ui/main_window.py:1084",
    "zettelapp/ui/note_list.py:720",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:459"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:463"
   ]
  },
  "Exported {items}": {
@@ -3215,8 +3215,8 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:443",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:317",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:361"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:321",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:365"
   ]
  },
  "Find in note": {
@@ -3245,7 +3245,7 @@
    "zettelapp/ui/editor.py:367",
    "zettelapp/ui/graph_page.py:478",
    "zettelapp/ui/mindmap.py:447",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:334"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:338"
   ]
  },
  "Flashcard": {
@@ -3516,7 +3516,7 @@
    "zettelapp/ui/dialogs.py:542",
    "zettelapp/ui/graph_page.py:246",
    "zettelapp/ui/window/__init__.py:7",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:304",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:308",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:133",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:411"
   ]
@@ -3544,8 +3544,8 @@
   "where": [
    "zettelapp/ui/graph_page.py:315",
    "zettelapp/ui/graph_page.py:347",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:500",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:534"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:504",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:538"
   ]
  },
  "Groups": {
@@ -3597,7 +3597,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:371",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:518"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:522"
   ]
  },
  "Hide or show the links panel": {
@@ -4208,7 +4208,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:320",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:502"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:506"
   ]
  },
  "Language": {
@@ -4522,7 +4522,7 @@
    "zettelapp/ui/options/__init__.py:11",
    "zettelapp/ui/options/link_types.py:136",
    "zettelapp/ui/options/link_types.py:410",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:504",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:508",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:290",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:251"
   ]
@@ -4918,7 +4918,7 @@
    "zettelapp/ui/editor.py:240",
    "zettelapp/ui/editor.py:241",
    "zettelapp/ui/window/menus.py:103",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:332",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:336",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:357",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt:416",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:434",
@@ -5479,7 +5479,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:869",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:396"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:400"
   ]
  },
  "Not registered.": {
@@ -5616,7 +5616,7 @@
  "Notes appear here once you write them, and links join them.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:248"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:252"
   ]
  },
  "Notes are saved automatically. Your vault is a folder with a SQLite database and an assets folder; open another one from File ▸ Open Vault.": {
@@ -5696,7 +5696,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:293",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:474"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:478"
   ]
  },
  "Nothing due? Write a Q: line and an A: line in a note first.": {
@@ -5734,7 +5734,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/insights.py:126",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:248",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:252",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:516"
   ]
  },
@@ -5890,7 +5890,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/note_list.py:711",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:436"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:440"
   ]
  },
  "Open &Recent": {
@@ -6024,7 +6024,7 @@
    "zettelapp/ui/main_window.py:111",
    "zettelapp/ui/settings_dialog.py:66",
    "zettelapp/ui/settings_dialog.py:149",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:330"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:334"
   ]
  },
  "Options (Ctrl+,)": {
@@ -6079,7 +6079,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:305",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:499"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:503"
   ]
  },
  "Pair": {
@@ -6360,7 +6360,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:318",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:500"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:504"
   ]
  },
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": {
@@ -6407,7 +6407,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/main_window.py:1079",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:454"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:458"
   ]
  },
  "Quiz on this note's neighbourhood": {
@@ -6508,7 +6508,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:479",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:335"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:339"
   ]
  },
  "Redo": {
@@ -6945,7 +6945,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:473",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:338"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:342"
   ]
  },
  "Rounds run when the app starts, when you leave it and from Sync now.": {
@@ -6980,8 +6980,8 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:480",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:343",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:576"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:347",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:580"
   ]
  },
  "Save as note": {
@@ -7403,7 +7403,7 @@
  "Show the whole graph": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:231"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:235"
   ]
  },
  "Show Vault in File &Manager": {
@@ -7622,8 +7622,8 @@
    "zettelapp/ui/ask_page.py:179",
    "zettelapp/ui/graph_page.py:835",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:215",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:401",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:448"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:405",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:452"
   ]
  },
  "Stop syncing": {
@@ -7932,8 +7932,8 @@
    "zettelapp/ui/graph_page.py:408",
    "zettelapp/ui/graph_page.py:1015",
    "zettelapp/ui/insights.py:335",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:474",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:517",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:478",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:521",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:128",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:419"
   ]
@@ -8437,7 +8437,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/graph_page.py:866",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:398"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:402"
   ]
  },
  "The most relevant notes": {
@@ -10022,8 +10022,8 @@
    "zettelapp/ui/window/transfer.py:138",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:550",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:820",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:309",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:426",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:313",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:430",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:446",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:324",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:275"
@@ -10065,7 +10065,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:549",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:819",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:183",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:308",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:312",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:152"
   ]
  },
@@ -10144,7 +10144,7 @@
  "{n} step": {
   "plural": "{n} steps",
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:235"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:239"
   ]
  },
  "{n} unchanged note was skipped.": {
