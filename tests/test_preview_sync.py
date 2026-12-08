@@ -166,3 +166,16 @@ def test_a_blank_line_follows_the_line_before_it(window):
     body.setTextCursor(QTextCursor(body.document().findBlockByNumber(60)))
     editor._center_preview_on_caret()
     assert abs(editor.preview.verticalScrollBar().value() - first) < 40
+
+
+def test_a_click_after_emoji_still_puts_the_caret_on_that_word(window):
+    lead = "\U0001f600" * 12  # two units each to Qt, one character each to Python
+    body = _open_split(window, "intro\n\n" + f"{lead} alpha beta gamma\n" * 5)
+    preview = window.editor.preview
+    clicked = preview.document().find("gamma").selectionStart() + 1  # Qt's own position
+    spot = preview.source_spot(clicked)
+    assert spot is not None and spot[1][spot[2] :].startswith("amma")
+    preview.sourceClicked.emit(*spot)
+    caret = body.textCursor()
+    caret.select(caret.SelectionType.WordUnderCursor)
+    assert caret.selectedText() == "gamma"

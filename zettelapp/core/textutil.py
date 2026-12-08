@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_right
+from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import accumulate
 
 _STOPWORDS_EN = """
 a about above after again against all am an and any are as at be because been
@@ -452,3 +455,16 @@ def extract_hashtags(text: str) -> list[str]:
     text = _LINK_TARGET_RE.sub("]", text)
     tags = {normalize_tag(m).strip("/-") for m in HASHTAG_RE.findall(text)}
     return sorted(t for t in tags if t)
+
+
+def utf16_offsets(text: str) -> Sequence[int]:
+    """Where each character of *text*, and its end, falls when counting UTF-16 units, as Qt
+    does (an emoji takes two): offsets[i] is where text[i] starts."""
+    if max(text, default="") <= "\uffff":
+        return range(len(text) + 1)
+    return list(accumulate((2 if c > "\uffff" else 1 for c in text), initial=0))
+
+
+def index_at_utf16(offsets: Sequence[int], position: int) -> int:
+    """The index of the character at UTF-16 *position*, within 0 to the text's length."""
+    return max(0, bisect_right(offsets, position) - 1)

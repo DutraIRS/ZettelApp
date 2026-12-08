@@ -29,6 +29,7 @@ from zettelapp.core.security import (
     local_file_path,
 )
 from zettelapp.core.sourcemap import anchor_line, matching_offset
+from zettelapp.core.textutil import index_at_utf16, utf16_offsets
 from zettelapp.i18n import _
 from zettelapp.ui import mathrender, theme
 
@@ -234,7 +235,9 @@ class NotePreview(QTextBrowser):
         if index < 0:
             return None
         start, end = self._line_extent(index)
-        return self._line_starts[index][1], self._shown_text(start, end), position - start
+        shown = self._shown_text(start, end)
+        offset = index_at_utf16(utf16_offsets(shown), position - start)
+        return self._line_starts[index][1], shown, offset
 
     def center_source(self, line: int, text: str, column: int) -> None:
         """Scroll so the spot at *column* of source line *line* (whose text is *text*) sits
@@ -248,7 +251,8 @@ class NotePreview(QTextBrowser):
         start, end = self._line_extent(index)
         position = start
         if self._line_starts[index][1] == line:
-            position += matching_offset(text, column, self._shown_text(start, end))
+            shown = self._shown_text(start, end)
+            position += utf16_offsets(shown)[matching_offset(text, column, shown)]
         cursor = QTextCursor(self.document())
         cursor.setPosition(min(position, max(self.document().characterCount() - 1, 0)))
         rect = self.cursorRect(cursor)

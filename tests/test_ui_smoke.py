@@ -1342,3 +1342,73 @@ def test_ctrl_and_shift_click_pick_several_notes_in_the_list(window):
     assert notes.selected_ids() == [ids[1]]
     window.open_note(ids[0])  # from elsewhere: just that note
     assert notes.selected_ids() == [ids[0]]
+
+
+@pytest.mark.parametrize("lead", ["plain", "\U0001f600\U0001f600 go", "مرحبا"])
+def test_editor_commands_count_text_as_qt_does(window, lead):
+    """After an emoji (two units to Qt, one character to Python) and in right-to-left text."""
+    from PySide6.QtGui import QTextCursor
+
+    body = window.editor.body
+    body.set_titles(["Target note", "\U0001f600 smile"])
+
+    def text_with_caret(text):
+        body.setPlainText(text)
+        body.moveCursor(QTextCursor.MoveOperation.End)
+
+    for typed, title in (("Tar", "Target note"), ("\U0001f600 sm", "\U0001f600 smile")):
+        text_with_caret(f"{lead} [[{typed}")
+        assert body._link_prefix() == typed
+        body._insert_completion(title)
+        assert body.toPlainText() == f"{lead} [[{title}]]"
+
+    text_with_caret(f"{lead} word end")
+    body.setTextCursor(body.document().find("word"))
+    body.toggle_emphasis("**")
+    assert body.toPlainText() == f"{lead} **word** end"
+    assert body.textCursor().selectedText() == "word"
+    body.toggle_emphasis("**")
+    assert body.toPlainText() == f"{lead} word end"
+    assert body.textCursor().selectedText() == "word"
+
+    text_with_caret(f"{lead} ")
+    body.toggle_emphasis("**")
+    body.toggle_emphasis("**")  # twice: the empty markers are taken out again
+    assert body.toPlainText() == f"{lead} "
+    body.toggle_emphasis("**")
+    body.insertPlainText("x")
+    assert body.toPlainText() == f"{lead} **x**"
+
+    text_with_caret(f"{lead} ")
+    body.wrap_selection("`")
+    body.insertPlainText("x")
+    assert body.toPlainText() == f"{lead} `x`"
+
+
+@pytest.mark.parametrize("lead", ["plain", "\U0001f600\U0001f600 go", "مرحبا"])
+def test_links_are_found_and_marked_where_they_show(window, lead):
+    from PySide6.QtCore import QPoint
+
+    body = window.editor.body
+    body.setPlainText(f"{lead} [[Target]] #tag and more words")
+    body.highlighter.rehighlight()
+
+    def middle(word):
+        cursor = body.document().find(word)
+        left, right = body.textCursor(), body.textCursor()
+        left.setPosition(cursor.selectionStart())
+        right.setPosition(cursor.selectionStart() + 1)
+        a, b = body.cursorRect(left).center(), body.cursorRect(right).center()
+        return QPoint((a.x() + b.x()) // 2, a.y())
+
+    assert body.link_at(middle("Target")) == ("note", "Target")
+    assert body.link_at(middle("#tag")) == ("tag", "tag")
+    assert body.link_at(middle("words")) is None
+
+    link = body.document().find("[[Target]]")
+    marked = [
+        (r.start, r.length)
+        for r in body.document().firstBlock().layout().formats()
+        if r.format.fontUnderline()
+    ]
+    assert marked == [(link.selectionStart(), link.selectionEnd() - link.selectionStart())]

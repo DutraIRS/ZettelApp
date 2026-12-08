@@ -35,7 +35,13 @@ from zettelapp.core.security import (
     normalize_web_url,
 )
 from zettelapp.core.sourcemap import matching_offset, word_span
-from zettelapp.core.textutil import extract_hashtags, strip_markdown, task_edit
+from zettelapp.core.textutil import (
+    extract_hashtags,
+    index_at_utf16,
+    strip_markdown,
+    task_edit,
+    utf16_offsets,
+)
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.dialogs import AlarmDialog, CardDialog, FormulaDialog, TextPromptDialog
@@ -542,7 +548,9 @@ class NoteEditor(QWidget):
         self._syncing = True
         try:
             block = cursor.block()  # the editor's blocks are the source lines
-            self.preview.center_source(block.blockNumber(), block.text(), cursor.positionInBlock())
+            text = block.text()
+            column = index_at_utf16(utf16_offsets(text), cursor.positionInBlock())
+            self.preview.center_source(block.blockNumber(), text, column)
         finally:
             self._syncing = False
 
@@ -554,13 +562,14 @@ class NoteEditor(QWidget):
         if not block.isValid():
             return
         column = matching_offset(shown, offset, block.text())
+        qt = utf16_offsets(block.text())
         caret = self.body.textCursor()
         # The word the caret is already in, in view, is in focus: clicking it again changes
         # nothing, or the text would jump about under a steady hand.
         if (
             not caret.hasSelection()
             and caret.blockNumber() == line
-            and word_span(block.text(), caret.positionInBlock())
+            and word_span(block.text(), index_at_utf16(qt, caret.positionInBlock()))
             == word_span(block.text(), column)
             != (column, column)
             and self.body.viewport().rect().contains(self.body.cursorRect(caret).center())
@@ -569,7 +578,7 @@ class NoteEditor(QWidget):
         self._syncing = True
         try:
             cursor = self.body.textCursor()
-            cursor.setPosition(block.position() + column)
+            cursor.setPosition(block.position() + qt[column])
             self.body.setTextCursor(cursor)
             # QPlainTextEdit scrolls by lines, not pixels: let it do the centring.
             self.body.centerCursor()

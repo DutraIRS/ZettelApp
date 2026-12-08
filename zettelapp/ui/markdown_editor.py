@@ -38,8 +38,10 @@ from zettelapp.core.textutil import (
     emphasis_spans,
     find_wikilinks,
     fold,
+    index_at_utf16,
     normalize_tag,
     picture_names,
+    utf16_offsets,
 )
 from zettelapp.i18n import _
 from zettelapp.ui import theme
@@ -173,22 +175,23 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         self.rehighlight()
 
     def highlightBlock(self, text: str) -> None:  # noqa: N802 - Qt API
+        at = utf16_offsets(text)  # where Qt has each of Python's characters
         in_code = self.previousBlockState() == 1
         if text.lstrip().startswith("```"):
-            self.setFormat(0, len(text), self.code_format)
+            self.setFormat(0, at[-1], self.code_format)
             self.setCurrentBlockState(0 if in_code else 1)
             return
         if in_code:
-            self.setFormat(0, len(text), self.code_format)
+            self.setFormat(0, at[-1], self.code_format)
             self.setCurrentBlockState(1)
             return
         self.setCurrentBlockState(0)
         for pattern, fmt in self.rules:
             for m in pattern.finditer(text):
-                self.setFormat(m.start(), m.end() - m.start(), fmt)
-        self._emphasis(text)
+                self.setFormat(at[m.start()], at[m.end()] - at[m.start()], fmt)
+        self._emphasis(text, at)
 
-    def _emphasis(self, text: str) -> None:
+    def _emphasis(self, text: str, at) -> None:
         """Bold and italics are added to what the rules above set, so they nest
         (*a **b** c*) and also show in headings, quotes and links."""
         style = [0] * len(text)  # 1 bold, 2 italic
@@ -200,8 +203,8 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             if not style[i]:
                 i += 1
                 continue
-            base, j = self.format(i), i + 1
-            while j < len(text) and style[j] == style[i] and self.format(j) == base:
+            base, j = self.format(at[i]), i + 1
+            while j < len(text) and style[j] == style[i] and self.format(at[j]) == base:
                 j += 1
             fmt = QTextCharFormat(base)
             if style[i] & 1 and fmt.fontWeight() < QFont.Weight.DemiBold.value:
@@ -209,7 +212,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             if style[i] & 2:
                 fmt.setFontItalic(True)
                 fmt.setFontFamilies(theme.ITALIC_FONTS)
-            self.setFormat(i, j - i, fmt)
+            self.setFormat(at[i], at[j] - at[i], fmt)
             i = j
 
 
@@ -239,25 +242,25 @@ def _apply_emphasis(cursor: QTextCursor, parts: list, marker: str) -> list:
     selected = []
     cursor.beginEditBlock()
     for block, a, b, found, inside in reversed(parts):  # later lines first
-        at = block.position()
+        at, qt = block.position(), utf16_offsets(block.text())
         if remove and found is None:
             s, e = inside
             new, sel_start, sel_end = _split_emphasis(block.text(), s, e, a, b, size)
-            cursor.setPosition(at + s)
-            cursor.setPosition(at + e, QTextCursor.MoveMode.KeepAnchor)
+            cursor.setPosition(at + qt[s])
+            cursor.setPosition(at + qt[e], QTextCursor.MoveMode.KeepAnchor)
             cursor.insertText(new)
             selected.append((block, s + sel_start, s + sel_end))
         elif remove:
             text_start, text_end = found
             for pos in (text_end, text_start - size):  # the markers nearest the text
-                cursor.setPosition(at + pos)
-                cursor.setPosition(at + pos + size, QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(at + qt[pos])
+                cursor.setPosition(at + qt[pos] + size, QTextCursor.MoveMode.KeepAnchor)
                 cursor.removeSelectedText()
             selected.append((block, text_start - size, text_end - size))
         elif found is None:
-            cursor.setPosition(at + b)
+            cursor.setPosition(at + qt[b])
             cursor.insertText(marker)
-            cursor.setPosition(at + a)
+            cursor.setPosition(at + qt[a])
             cursor.insertText(marker)
             selected.append((block, a + size, b + size))
         else:
@@ -333,7 +336,8 @@ class MarkdownEditor(QPlainTextEdit):
 
     def _link_prefix(self) -> str | None:
         cursor = self.textCursor()
-        block = cursor.block().text()[: cursor.positionInBlock()]
+        line = cursor.block().text()
+        block = line[: index_at_utf16(utf16_offsets(line), cursor.positionInBlock())]
         start = block.rfind("[[")
         if start < 0 or "]]" in block[start:]:
             return None
@@ -372,9 +376,8 @@ class MarkdownEditor(QPlainTextEdit):
     def _insert_completion(self, title: str) -> None:
         prefix = self._link_prefix() or ""
         cursor = self.textCursor()
-        cursor.movePosition(
-            QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor, len(prefix)
-        )
+        start = cursor.position() - utf16_offsets(prefix)[-1]
+        cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(title + "]]")
         self.setTextCursor(cursor)
 
@@ -555,13 +558,29 @@ class MarkdownEditor(QPlainTextEdit):
         rect = self.cursorRect(cursor)
         if not rect.top() <= pos.y() <= rect.bottom():
             return None  # below the last line
-        text = cursor.block().text()
-        col = cursor.positionInBlock()
-        if rect.center().x() > pos.x():
-            col -= 1  # the caret snaps to the nearest gap; the character left of it is hovered
-        if not 0 <= col < len(text):
+        col = self._column_under(cursor, pos.x())
+        if col is None:
             return None
-        return _link_in_line(text, col)
+        text = cursor.block().text()
+        return _link_in_line(text, index_at_utf16(utf16_offsets(text), col))
+
+    def _column_under(self, gap: QTextCursor, x: int) -> int | None:
+        """The column of the character under *x*, given the gap between characters nearest to
+        it (what cursorForPosition finds): the one before or after it, whichever lies on x's
+        side, which in right-to-left text is the other way round."""
+        here = self.cursorRect(gap)
+        for move in (
+            QTextCursor.MoveOperation.PreviousCharacter,
+            QTextCursor.MoveOperation.NextCharacter,
+        ):
+            other = QTextCursor(gap)
+            if not other.movePosition(move) or other.blockNumber() != gap.blockNumber():
+                continue
+            there = self.cursorRect(other)
+            left, right = sorted((here.center().x(), there.center().x()))
+            if there.top() == here.top() and left <= x <= right:
+                return min(gap.positionInBlock(), other.positionInBlock())
+        return None
 
     def _link_tip(self, kind: str, target: str) -> str:
         if kind == "note":
@@ -685,7 +704,8 @@ class MarkdownEditor(QPlainTextEdit):
     def asset_at(self, pos: QPoint) -> str | None:
         """The asset name of the ![image](asset:…) under a viewport position, if any."""
         cursor = self.cursorForPosition(pos)
-        text, col = cursor.block().text(), cursor.positionInBlock()
+        text = cursor.block().text()
+        col = index_at_utf16(utf16_offsets(text), cursor.positionInBlock())
         for m in _ASSET_IMAGE_RE.finditer(text):
             if m.start() <= col <= m.end():
                 return m.group(1)
@@ -719,23 +739,25 @@ class MarkdownEditor(QPlainTextEdit):
             return
         selected = _apply_emphasis(cursor, parts, marker)
         last, first = selected[0], selected[-1]
-        cursor.setPosition(first[0].position() + first[1])
-        cursor.setPosition(last[0].position() + last[2], QTextCursor.MoveMode.KeepAnchor)
+        start = first[0].position() + utf16_offsets(first[0].text())[first[1]]
+        end = last[0].position() + utf16_offsets(last[0].text())[last[2]]
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
         self.setTextCursor(cursor)
 
     def _toggle_empty_emphasis(self, cursor: QTextCursor, marker: str) -> None:
         """With nothing selected: a pair of markers to type between, or the pair taken out."""
-        size = len(marker)
-        text, col = cursor.block().text(), cursor.positionInBlock()
+        size, here = len(marker), cursor.position()
+        text = cursor.block().text()
+        col = index_at_utf16(utf16_offsets(text), cursor.positionInBlock())
+        # Positions, not Left and Right: in right-to-left text those go the other way.
         if col >= size and text[col - size : col + size] == marker * 2:
-            cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
-            cursor.movePosition(
-                QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 2 * size
-            )
+            cursor.setPosition(here - size)
+            cursor.setPosition(here + size, QTextCursor.MoveMode.KeepAnchor)
             cursor.removeSelectedText()  # pressed twice: take the empty markers back out
         else:
             cursor.insertText(marker * 2)
-            cursor.movePosition(QTextCursor.MoveOperation.Left, n=size)
+            cursor.setPosition(here + size)
         self.setTextCursor(cursor)
 
     def _emphasis_parts(self, start: int, end: int, size: int) -> list:
@@ -745,8 +767,10 @@ class MarkdownEditor(QPlainTextEdit):
         block = self.document().findBlock(start)
         while block.isValid() and block.position() <= end:
             text = block.text()
-            a = max(start - block.position(), len(_LINE_MARKS_RE.match(text).group(0)))
-            b = min(end - block.position(), len(text))
+            qt = utf16_offsets(text)
+            marks = len(_LINE_MARKS_RE.match(text).group(0))
+            a = max(index_at_utf16(qt, start - block.position()), marks)
+            b = index_at_utf16(qt, end - block.position())
             while a < b and text[a].isspace():
                 a += 1
             while b > a and text[b - 1].isspace():
@@ -766,7 +790,7 @@ class MarkdownEditor(QPlainTextEdit):
         text = cursor.selectedText()
         cursor.insertText(f"{before}{text}{after}")
         if not text:
-            cursor.movePosition(QTextCursor.MoveOperation.Left, n=len(after))
+            cursor.setPosition(cursor.position() - utf16_offsets(after)[-1])
             self.setTextCursor(cursor)
 
     def prefix_lines(self, prefix: str) -> None:
