@@ -148,6 +148,9 @@ def _self_test(argv: list[str]) -> int:
     import zettelapp
 
     for module in pkgutil.walk_packages(zettelapp.__path__, "zettelapp."):
+        # It binds Windows' own library as it loads, and only Windows' secret store loads it.
+        if module.name == "zettelapp.platforms.windows_credentials" and sys.platform != "win32":
+            continue
         importlib.import_module(module.name)
     for module in ("onnxruntime", "tokenizers"):  # imported only when semantic search runs
         importlib.import_module(module)
