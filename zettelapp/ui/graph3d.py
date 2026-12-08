@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QWidget
 
 from zettelapp.i18n import _
 from zettelapp.ui import theme
-from zettelapp.ui.graph2d import LANE_SPREAD, node_radius
+from zettelapp.ui.graph2d import LANE_SPREAD, MAX_LABELS, Taken, node_radius
 from zettelapp.ui.graph_common import (
     GraphData,
     draw_edge_label,
@@ -50,6 +50,7 @@ class Graph3DView(QWidget):
         self._neighbors: dict[str, set[str]] = {}
         self._lanes: list[float] = []
         self._index: dict[str, int] = {}
+        self._label_texts: dict[str, tuple[str, float]] = {}  # elided title, width
         self._auto_rotate = False
         self.rotate_timer = QTimer(self, interval=33, timeout=self._spin)
 
@@ -79,6 +80,7 @@ class Graph3DView(QWidget):
             self._neighbors.setdefault(l.src, set()).add(l.dst)
             self._neighbors.setdefault(l.dst, set()).add(l.src)
         self._lanes = parallel_lanes(data.links)
+        self._label_texts = {}
         self.update()
 
     def set_auto_rotate(self, on: bool) -> None:
@@ -238,8 +240,7 @@ class Graph3DView(QWidget):
     def _paint_nodes(self, painter: QPainter, t, screen, depth, focus, neighbors) -> list:
         """The notes, farthest first; returns those that may get a label."""
         order = np.argsort(depth)
-        by_degree = sorted(self.data.ids, key=lambda i: -self.data.degree.get(i, 0))
-        labelled = set(by_degree[:25]) if len(self.data.ids) > 60 else set(self.data.ids)
+        area = QRectF(self.rect())
         painter.setFont(theme.ui_font(8.5))
         candidates: list[tuple[bool, float, str, QPointF, float]] = []
         for i in order:
@@ -278,7 +279,7 @@ class Graph3DView(QWidget):
             if (
                 node in (focus,)
                 or node in neighbors
-                or (self.show_labels and node in labelled and d > 0.45)
+                or (self.show_labels and d > 0.25 and area.contains(p))
             ):
                 candidates.append((node == focus, d, node, p, r))
         return candidates
@@ -286,19 +287,28 @@ class Graph3DView(QWidget):
     def _paint_labels(self, painter: QPainter, t, candidates) -> None:
         font = theme.ui_font(8.5)
         metrics = QFontMetricsF(font)
-        # Labels are drawn after every node, nearest first, so no node covers a label and
-        # a label that would overlap one already placed is skipped.
-        placed: list[QRectF] = []
+        # Labels are drawn after every node, so no node covers a label. As many as fit
+        # without covering one another: the focused note's first, then by links (nearer
+        # ones first among equals), so zooming in shows more.
+        taken = Taken()
         surface = t.q("surface")
-        for is_focus, d, node, p, r in sorted(candidates, key=lambda c: (not c[0], -c[1])):
-            text = metrics.elidedText(
-                self.data.titles.get(node) or "Untitled", Qt.TextElideMode.ElideRight, 150
-            )
-            width = metrics.horizontalAdvance(text) + 8
+        degree = self.data.degree
+
+        def rank(c):
+            is_focus, d, node, _p, _r = c
+            return (not is_focus, -(degree.get(node, 0) + 1) * (0.5 + d))
+
+        for is_focus, d, node, p, r in sorted(candidates, key=rank):
+            if node not in self._label_texts:  # measured once: the view repaints as it turns
+                text = metrics.elidedText(
+                    self.data.titles.get(node) or "Untitled", Qt.TextElideMode.ElideRight, 150
+                )
+                self._label_texts[node] = (text, metrics.horizontalAdvance(text) + 8)
+            text, width = self._label_texts[node]
             box = QRectF(p.x() - width / 2, p.y() + r + 3, width, metrics.height())
-            if not is_focus and any(box.intersects(other) for other in placed):
+            if not is_focus and (len(taken) >= MAX_LABELS or taken.hits(box)):
                 continue
-            placed.append(box)
+            taken.add(box)
             path = QPainterPath()
             path.addText(box.left() + 4, box.top() + metrics.ascent(), font, text)
             halo = QColor(surface)

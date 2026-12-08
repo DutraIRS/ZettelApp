@@ -40,6 +40,35 @@ from zettelapp.ui.link_style import link_pen, tip_pen
 
 LANE_SPREAD = 20.0  # scene units between links that join the same two notes
 GLOW = 9.0  # how far a diffusion's glow reaches past the most influenced note
+MAX_LABELS = 400  # labels on screen at once, whatever fits: placing them stays quick
+
+
+class Taken:
+    """The screen areas labels already cover, in cells, so a check looks at its neighbours
+    only."""
+
+    CELL = 64.0
+
+    def __init__(self) -> None:
+        self._cells: dict[tuple[int, int], list[QRectF]] = {}
+        self._count = 0
+
+    def __len__(self) -> int:
+        return self._count
+
+    def _keys(self, box: QRectF):
+        c = self.CELL
+        for x in range(int(box.left() // c), int(box.right() // c) + 1):
+            for y in range(int(box.top() // c), int(box.bottom() // c) + 1):
+                yield x, y
+
+    def hits(self, box: QRectF) -> bool:
+        return any(box.intersects(o) for k in self._keys(box) for o in self._cells.get(k, ()))
+
+    def add(self, box: QRectF) -> None:
+        self._count += 1
+        for k in self._keys(box):
+            self._cells.setdefault(k, []).append(box)
 
 
 def node_radius(degree: int) -> float:
@@ -76,6 +105,54 @@ class EdgeLabel(QGraphicsItem):
         draw_edge_label(painter, QPointF(0, 0), self.text, self.font)
 
 
+class NodeLabel(QGraphicsItem):
+    """A note's title under its mark, the same size on screen at any zoom (so zooming in
+    leaves room for more of them); the view decides which ones show (_place_labels)."""
+
+    def __init__(self, node: NodeItem):
+        super().__init__()  # not the note's child: above every note, so none covers it
+        self.node = node
+        metrics = QFontMetricsF(node.view.label_font)
+        self.text = metrics.elidedText(node.title, Qt.TextElideMode.ElideRight, 150)
+        self.width = metrics.horizontalAdvance(self.text) + 8
+        self.height = metrics.height()
+        self.ascent = metrics.ascent()
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
+        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.setZValue(3)
+        self.follow()
+        self.setVisible(False)
+
+    def follow(self) -> None:
+        """Just under the note's mark, wherever the note is."""
+        self.setPos(self.node.pos() + QPointF(0, self.node.radius + 3))
+
+    def boundingRect(self) -> QRectF:  # noqa: N802
+        return QRectF(-self.width / 2 - 2, -2, self.width + 4, self.height + 4)
+
+    def paint(self, painter: QPainter, option, widget=None) -> None:
+        t = theme.current()
+        view = self.node.view
+        note_id = self.node.note_id
+        strong = note_id in (view.hovered, view.selected)
+        dimmed = view.hover_set is not None and note_id not in view.hover_set
+        painter.setOpacity(0.35 if dimmed else 1.0)
+        path = QPainterPath()
+        path.addText(-self.width / 2 + 4, self.ascent, view.label_font, self.text)
+        halo = QColor(t.q("surface"))
+        halo.setAlphaF(0.9)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(
+            QPen(
+                halo, 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin
+            )
+        )
+        painter.drawPath(path)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(t.q("text") if strong else t.q("text_secondary"))
+        painter.drawPath(path)
+
+
 class NodeItem(QGraphicsObject):
     def __init__(self, view: Graph2DView, note_id: str):
         super().__init__()
@@ -104,11 +181,11 @@ class NodeItem(QGraphicsObject):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(self.title)
         self.setZValue(2)
-        self.label_visible = True
+        self.label = NodeLabel(self)
 
     def boundingRect(self) -> QRectF:  # noqa: N802
-        r = self.radius + 3 + GLOW  # room for a diffusion's glow
-        return QRectF(-max(r, 80), -r, max(2 * r, 160), 2 * r + 22)
+        r = self.radius + 4 + GLOW  # room for the selection ring and a diffusion's glow
+        return QRectF(-r, -r, 2 * r, 2 * r)
 
     def shape(self) -> QPainterPath:
         path = QPainterPath()
@@ -148,26 +225,11 @@ class NodeItem(QGraphicsObject):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(t.q("text"), 2))
             painter.drawEllipse(QPointF(0, 0), r + 4, r + 4)
-        if (
-            self.label_visible
-            or self.note_id in (view.hovered, view.selected)
-            or (view.hover_set is not None and self.note_id in view.hover_set)
-        ):
-            painter.setFont(view.label_font)
-            painter.setPen(
-                t.q("text")
-                if self.note_id in (view.hovered, view.selected)
-                else t.q("text_secondary")
-            )
-            metrics = QFontMetricsF(view.label_font)
-            text = metrics.elidedText(self.title, Qt.TextElideMode.ElideRight, 150)
-            painter.drawText(
-                QRectF(-80, r + 3, 160, metrics.height()), Qt.AlignmentFlag.AlignHCenter, text
-            )
 
     def itemChange(self, change, value):  # noqa: N802
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             self.view.positions[self.note_id] = (self.pos().x(), self.pos().y())
+            self.label.follow()
             self.view.schedule_edges()
         return super().itemChange(change, value)
 
@@ -221,6 +283,8 @@ class Graph2DView(QGraphicsView):
         self.label_font = theme.ui_font(8.5)
         self._neighbors: dict[str, set[str]] = {}
         self._edge_timer = QTimer(self, singleShot=True, interval=16, timeout=self._rebuild_edges)
+        self._label_timer = QTimer(self, singleShot=True, interval=30, timeout=self._place_labels)
+        self._by_degree: list[str] = []
         self._fitted = False
         self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
 
@@ -247,17 +311,58 @@ class Graph2DView(QGraphicsView):
         self.edge_items, self.hull_items, self.overlay_items = [], [], []
         t = theme.current()
         self.setBackgroundBrush(t.q("surface"))
-        many = len(data.ids) > 150
-        by_degree = sorted(data.ids, key=lambda i: -data.degree.get(i, 0))
-        labelled = set(by_degree[:40]) if many else set(data.ids)
+        self._by_degree = sorted(data.ids, key=lambda i: -data.degree.get(i, 0))
         for note_id in data.ids:
             item = NodeItem(self, note_id)
-            item.label_visible = show_labels and note_id in labelled
             item.setPos(*self.positions.get(note_id, (0.0, 0.0)))
             scene.addItem(item)
+            scene.addItem(item.label)
             self.node_items[note_id] = item
         self._rebuild_edges()
         self.fit()
+
+    # --- labels: as many as fit on screen, the most linked notes first ----------------
+
+    def schedule_labels(self) -> None:
+        if not self._label_timer.isActive():
+            self._label_timer.start()
+
+    def _place_labels(self) -> None:
+        """Show the labels that fit in the view without covering one another: the hovered
+        and selected notes' always, then the hovered note's neighbours, then by links.
+        Labels keep their size on screen, so zooming in makes room for more."""
+        if not self.node_items:
+            return
+        shown = self.mapToScene(self.viewport().rect()).boundingRect()
+        scale = self.transform().m11()
+        forced = [n for n in (self.hovered, self.selected) if n in self.node_items]
+        near = self.hover_set or set()
+        order = forced + [n for n in self._by_degree if n in near] + self._by_degree
+        taken = Taken()
+        done: set[str] = set()
+        for note_id in order:
+            if note_id in done:
+                continue
+            done.add(note_id)
+            item = self.node_items[note_id]
+            label = item.label
+            show = False
+            if (self.show_labels or note_id in forced) and shown.contains(item.pos()):
+                at = self.mapFromScene(item.pos())
+                box = QRectF(
+                    at.x() - label.width / 2,
+                    at.y() + (item.radius + 3) * scale,
+                    label.width,
+                    label.height,
+                )
+                if note_id in forced or (len(taken) < MAX_LABELS and not taken.hits(box)):
+                    taken.add(box)
+                    show = True
+            label.setVisible(show)
+
+    def scrollContentsBy(self, dx: int, dy: int) -> None:  # noqa: N802
+        super().scrollContentsBy(dx, dy)
+        self.schedule_labels()
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         # The graph is laid out before its area has its final size (and the area changes
@@ -265,6 +370,7 @@ class Graph2DView(QGraphicsView):
         super().resizeEvent(event)
         if self._fitted:
             self.fit()
+        self.schedule_labels()
 
     def schedule_edges(self) -> None:
         # Restarting the timer on every move would postpone the redraw until the drop.
@@ -321,6 +427,7 @@ class Graph2DView(QGraphicsView):
                 text.setZValue(0)
                 self.hull_items.append(text)
         self._update_overlay()
+        self.schedule_labels()
 
     def _edge(self, i: int) -> EdgeShape | None:
         link = self.data.links[i]
@@ -372,6 +479,7 @@ class Graph2DView(QGraphicsView):
             None if note_id is None else {note_id} | self._neighbors.get(note_id, set())
         )
         self._update_overlay()
+        self.schedule_labels()
         self.scene().update()
 
     def _update_overlay(self) -> None:
@@ -475,6 +583,7 @@ class Graph2DView(QGraphicsView):
     def select(self, note_id: str | None) -> None:
         self.selected = note_id
         self._update_overlay()
+        self.schedule_labels()
         self.scene().update()
         if note_id:
             self.nodeSelected.emit(note_id)
@@ -495,10 +604,12 @@ class Graph2DView(QGraphicsView):
             self.scale(1.6, 1.6)
             self.centerOn(rect.center())
         self._fitted = True  # until the reader zooms or pans, a resize fits it again
+        self.schedule_labels()
 
     def zoom(self, factor: float) -> None:
         self.scale(factor, factor)
         self._fitted = False
+        self.schedule_labels()
 
     def wheelEvent(self, event) -> None:  # noqa: N802
         self.zoom(1.15 if event.angleDelta().y() > 0 else 1 / 1.15)
