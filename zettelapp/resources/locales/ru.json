@@ -1784,5 +1784,7 @@
  "Change": "Сменить",
  "Opened {name}.": "Хранилище {name} открыто.",
  "Show as map": "Показать в виде карты",
- "Show as outline": "Показать в виде структуры"
+ "Show as outline": "Показать в виде структуры",
+ "Skipped {name}: {error}": "{name} пропущен: {error}",
+ "The archive is password-protected.": "Архив защищён паролем."
 }

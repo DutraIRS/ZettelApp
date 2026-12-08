@@ -644,3 +644,14 @@ def test_a_title_emptied_on_the_way_to_a_new_one_still_follows(window):
     QTest.keyClicks(title, "Matter")
     window.editor.flush()
     assert window.vault.get_note(other.id).body == "see [[Matter]]"
+
+
+def test_a_failed_import_leaves_no_wait_cursor(window, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    told = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, text: told.append(text))
+    broken = tmp_path / "broken.zip"
+    broken.write_bytes(b"not a zip")
+    window._import(str(broken))
+    assert told and QApplication.overrideCursor() is None

@@ -21,7 +21,6 @@ import os
 import sqlite3
 import threading
 import uuid
-import zipfile
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -2252,7 +2251,7 @@ class Session:
         before = {n.id for n in vault.all_notes()}
         try:
             result = import_path(vault, Path(path))
-        except (ValueError, OSError, zipfile.BadZipFile) as exc:  # as the desktop reports them
+        except (ValueError, OSError) as exc:  # as the desktop reports them
             raise UnsafeInputError(str(exc)) from exc
         new = [n.id for n in vault.all_notes() if n.id not in before]
         return {

@@ -1672,5 +1672,7 @@
  "Change": "更改",
  "Opened {name}.": "已打开 {name}。",
  "Show as map": "以导图显示",
- "Show as outline": "以大纲显示"
+ "Show as outline": "以大纲显示",
+ "Skipped {name}: {error}": "已跳过 {name}：{error}",
+ "The archive is password-protected.": "压缩包受密码保护。"
 }

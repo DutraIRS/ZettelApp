@@ -670,3 +670,71 @@ def test_imported_alarms_in_the_past_do_not_fire_but_future_ones_do(vault):
     assert vault.pending_alarm_count() == 1
     later = (datetime.now(UTC) + timedelta(days=2)).isoformat()
     assert [n.title for n in vault.due_alarms(later)] == ["Later"]
+
+
+@pytest.mark.parametrize(
+    "front",
+    [
+        "date: 2024-13-45",
+        "tags: 5",
+        "tags: true",
+        "aliases: 5",
+        "created: 0001-01-01",
+        "x: !!bool a",
+    ],
+)
+def test_one_odd_front_matter_value_does_not_stop_an_import(vault, tmp_path, front):
+    folder = tmp_path / "in"
+    folder.mkdir()
+    (folder / "odd.md").write_text(f"---\n{front}\n---\nbody\n", encoding="utf-8")
+    (folder / "fine.md").write_text("fine\n", encoding="utf-8")
+    (folder / "a folder.md").mkdir()
+    assert import_path(vault, folder).notes == 2
+
+
+def test_archive_names_windows_cannot_write_keep_their_titles_and_links(vault, tmp_path):
+    dest = tmp_path / "in.zip"
+    with zipfile.ZipFile(dest, "w") as zf:
+        zf.writestr("What? Why.md", "x")
+        zf.writestr("what- why.md", "y")  # the same file name as the first, once changed
+        zf.writestr("Index.md", "[[What? Why]]")
+        zf.writestr("NUL.md", "a device name on Windows")
+    assert import_path(vault, dest).notes == 4
+    notes = {n.title: n for n in vault.all_notes()}
+    assert set(notes) == {"What? Why", "what- why", "Index", "NUL"}
+    assert [l.dst for l in vault.links_from(notes["Index"].id)] == [notes["What? Why"].id]
+
+
+@pytest.mark.parametrize(
+    "name, data",
+    [
+        ("not.zip", b"nonsense"),
+        ("odd.enex", b'<?xml version="1.0" encoding="nope"?><en-export></en-export>'),
+    ],
+)
+def test_a_damaged_file_is_refused_with_a_reason(vault, tmp_path, name, data):
+    path = tmp_path / name
+    path.write_bytes(data)
+    with pytest.raises(UnsafeInputError):
+        import_path(vault, path)
+
+
+def test_an_evernote_note_dated_before_1970_comes_in(vault, tmp_path):
+    path = tmp_path / "old.enex"
+    path.write_text(
+        "<en-export><note><title>Old</title><created>19000101T000000Z</created>"
+        "<content></content></note></en-export>",
+        encoding="utf-8",
+    )
+    assert import_path(vault, path).notes == 1
+
+
+def test_a_password_protected_archive_is_refused(vault, tmp_path):
+    path = tmp_path / "locked.zip"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("a.md", "x")
+    data = bytearray(path.read_bytes())
+    data[data.index(b"PK") + 8] |= 1  # the "encrypted" flag in the directory
+    path.write_bytes(data)
+    with pytest.raises(UnsafeInputError, match="password"):
+        import_path(vault, path)

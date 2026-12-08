@@ -1728,5 +1728,7 @@
  "Change": "Ändern",
  "Opened {name}.": "Tresor {name} geöffnet.",
  "Show as map": "Als Karte anzeigen",
- "Show as outline": "Als Gliederung anzeigen"
+ "Show as outline": "Als Gliederung anzeigen",
+ "Skipped {name}: {error}": "{name} übersprungen: {error}",
+ "The archive is password-protected.": "Das Archiv ist passwortgeschützt."
 }

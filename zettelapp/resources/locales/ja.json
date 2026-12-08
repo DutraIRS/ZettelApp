@@ -1672,5 +1672,7 @@
  "Change": "変更",
  "Opened {name}.": "{name} を開きました。",
  "Show as map": "マップとして表示",
- "Show as outline": "アウトラインとして表示"
+ "Show as outline": "アウトラインとして表示",
+ "Skipped {name}: {error}": "{name} をスキップしました: {error}",
+ "The archive is password-protected.": "アーカイブはパスワードで保護されています。"
 }

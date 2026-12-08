@@ -1672,5 +1672,7 @@
  "Change": "변경",
  "Opened {name}.": "{name} 볼트를 열었어요.",
  "Show as map": "맵으로 보기",
- "Show as outline": "개요로 보기"
+ "Show as outline": "개요로 보기",
+ "Skipped {name}: {error}": "{name}을(를) 건너뛰었어요: {error}",
+ "The archive is password-protected.": "압축 파일이 암호로 보호되어 있어요."
 }

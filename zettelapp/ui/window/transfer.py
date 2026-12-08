@@ -11,7 +11,6 @@ from zettelapp import platforms, settings
 from zettelapp.core.export import export as run_export
 from zettelapp.core.graph import subgraph
 from zettelapp.core.importer import import_path
-from zettelapp.core.security import UnsafeInputError
 from zettelapp.core.storage import Vault
 from zettelapp.i18n import _, n_
 from zettelapp.paths import documents_dir
@@ -119,13 +118,16 @@ class TransferMixin:
             return
         self.editor.flush()
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        failure = ""
         try:
             result = import_path(self.vault, path)
-        except (UnsafeInputError, ValueError, OSError) as exc:
-            QApplication.restoreOverrideCursor()
-            QMessageBox.warning(self, _("Import failed"), str(exc))
+        except (ValueError, OSError) as exc:  # or UnsafeInputError
+            failure = str(exc)
+        finally:
+            QApplication.restoreOverrideCursor()  # whatever happened
+        if failure:
+            QMessageBox.warning(self, _("Import failed"), failure)
             return
-        QApplication.restoreOverrideCursor()
         self.list.refresh()
         self.list.refresh_tags()
         self._update_counts()

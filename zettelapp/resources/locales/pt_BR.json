@@ -1728,5 +1728,7 @@
  "Change": "Alterar",
  "Opened {name}.": "Cofre {name} aberto.",
  "Show as map": "Mostrar como mapa",
- "Show as outline": "Mostrar como estrutura de tópicos"
+ "Show as outline": "Mostrar como estrutura de tópicos",
+ "Skipped {name}: {error}": "{name} ignorado: {error}",
+ "The archive is password-protected.": "O arquivo compactado é protegido por senha."
 }

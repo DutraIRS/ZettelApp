@@ -1728,5 +1728,7 @@
  "Change": "Cambiar",
  "Opened {name}.": "Se abrió la bóveda {name}.",
  "Show as map": "Mostrar como mapa",
- "Show as outline": "Mostrar como esquema"
+ "Show as outline": "Mostrar como esquema",
+ "Skipped {name}: {error}": "Se omitió {name}: {error}",
+ "The archive is password-protected.": "El archivo comprimido está protegido con contraseña."
 }

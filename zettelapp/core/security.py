@@ -253,6 +253,8 @@ def check_zip(zf: zipfile.ZipFile) -> None:
     total = 0
     for info in members:
         safe_member_path(info.filename)
+        if info.flag_bits & 0x1:
+            raise UnsafeInputError(_("The archive is password-protected."))
         manifest = info.filename == "manifest.json"
         if info.file_size > (MAX_ARCHIVE_MANIFEST_BYTES if manifest else MAX_ARCHIVE_MEMBER_BYTES):
             raise UnsafeInputError(_("A file in the archive is too large to import."))
@@ -272,7 +274,7 @@ def safe_member_path(name: str) -> PurePosixPath:
     path = PurePosixPath(name.replace("\\", "/"))
     if path.is_absolute() or ".." in path.parts or not path.parts:
         raise UnsafeInputError(_("Unsafe path in archive: {name!r}").format(name=name))
-    if ":" in path.parts[0]:
+    if re.match(r"[A-Za-z]:", path.parts[0]):  # a drive; "Re: plan.md" is only a name
         raise UnsafeInputError(_("Unsafe path in archive: {name!r}").format(name=name))
     return path
 

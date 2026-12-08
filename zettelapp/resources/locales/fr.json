@@ -1728,5 +1728,7 @@
  "Change": "Changer",
  "Opened {name}.": "Coffre {name} ouvert.",
  "Show as map": "Afficher sous forme de carte",
- "Show as outline": "Afficher sous forme de plan"
+ "Show as outline": "Afficher sous forme de plan",
+ "Skipped {name}: {error}": "{name} ignoré : {error}",
+ "The archive is password-protected.": "L’archive est protégée par un mot de passe."
 }

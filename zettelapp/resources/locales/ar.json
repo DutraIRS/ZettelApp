@@ -1952,5 +1952,7 @@
  "Change": "تغيير",
  "Opened {name}.": "تم فتح {name}.",
  "Show as map": "عرض كخريطة",
- "Show as outline": "عرض كمخطط تفصيلي"
+ "Show as outline": "عرض كمخطط تفصيلي",
+ "Skipped {name}: {error}": "تم تخطي {name}: {error}",
+ "The archive is password-protected.": "الأرشيف محمي بكلمة مرور."
 }
