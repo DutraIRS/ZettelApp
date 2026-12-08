@@ -1126,3 +1126,10 @@ def test_a_title_still_being_typed_is_followed_when_done(s) -> None:
     assert s.read_note(other["id"])["body"] == "see [[Subject]]"
     assert s.follow_rename(note["id"], "Subject") == {"changed": True}
     assert s.read_note(other["id"])["body"] == "see [[Matter]]"
+
+
+def test_cards_of_notes_in_the_trash_are_not_counted(s: Session) -> None:
+    note = s.create_note("Cards", "Q: Capital of France?\nA: Paris")
+    s.trash_note(note["id"])
+    assert s.review_home()["total"] == 0
+    assert s.insights()["cards"] == 0

@@ -165,6 +165,11 @@ class ReviewPage(QWidget):
         super().showEvent(event)
         self.refresh()
 
+    def reset(self) -> None:
+        """Back to the start page, dropping any session: its cards belong to one vault."""
+        self.questions, self.position, self.score = [], 0, 0
+        self.stack.setCurrentIndex(0)
+
     # --- session --------------------------------------------------------------
 
     def _build_session(self) -> QWidget:

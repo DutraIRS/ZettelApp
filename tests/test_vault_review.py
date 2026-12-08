@@ -69,3 +69,13 @@ def test_feedback_on_a_suggested_link_is_one_verdict_per_pair(vault):
     assert vault.feedback() == {("a", "b"): 0, ("c", "d"): 1}
     vault.reset_feedback()
     assert vault.feedback() == {}
+
+
+def test_grading_a_card_that_is_gone_changes_nothing(vault):
+    note = vault.create_note("Note", "Q: Old?\nA: One.")
+    [card] = vault.cards_for(note.id)
+    note.body = "Q: New?\nA: One."
+    vault.save_note(note)  # the question was reworded: another card now
+    vault.save_review(ReviewState(card.id, reps=1, due="2026-01-01"))
+    [new] = vault.cards_for(note.id)
+    assert vault.review_state(new.id) == ReviewState(new.id)

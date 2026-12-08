@@ -1293,3 +1293,21 @@ def test_f6_moves_between_the_panes_and_back_to_where_the_focus_was(window):
     assert QApplication.focusWidget() is window.editor.title  # back where it was in the note
     window.toggle_panel("links", False)
     assert press() == "rail"  # the folded links panel is passed over
+
+
+def test_a_card_reworded_mid_session_does_not_stop_the_review(window):
+    note = window.vault.create_note("N", "Q: one\nA: a\n\nQ: two\nA: b")
+    window.review.start_due()
+    note.body = "Q: one, reworded\nA: a\n\nQ: two, reworded\nA: b"
+    window.vault.save_note(note)
+    window.review._reveal()
+    window.review._grade("good")
+    assert window.review.position == 1
+
+
+def test_a_review_ends_when_another_vault_opens(window, tmp_path):
+    window.vault.create_note("N", "Q: q\nA: a")
+    window.review.start_due()
+    assert window.open_vault(tmp_path / "other")
+    assert window.review.stack.currentIndex() == 0
+    assert not window.review.questions

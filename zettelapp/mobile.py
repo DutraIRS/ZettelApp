@@ -1262,7 +1262,7 @@ class Session:
         vault = self.vault
         return {
             "due": len(vault.due_cards()),
-            "total": sum(vault.card_counts().values()),
+            "total": len(vault.cards_for_notes()),  # not those in the Trash
             "notes": vault.count_notes(),
             "modes": [{"id": k, "label": _(v)} for k, v in MODES.items()],
             "tags": [{"tag": name, "count": n} for name, n in vault.all_tags()],
@@ -1424,7 +1424,7 @@ class Session:
             "links": len(links),
             "tags": len(tags),
             "unlinked": len(orphans),
-            "cards": sum(vault.card_counts().values()),
+            "cards": len(vault.cards_for_notes()),
             "due": len(vault.due_cards()),
             "words": sum(len(n.body.split()) for n in notes),
             "months": months,

@@ -483,6 +483,8 @@ class MainWindow(
         self.suggestions.invalidate()
         self.graph.invalidate()
         self._update_counts()
+        if self.pages.currentWidget() is self.review:
+            self.review.refresh()  # an empty vault opens no note, so this page stays up
         self.editor.body.set_titles(list(vault.titles().values()))
         first = self.list.model.rows[0]["id"] if self.list.model.rows else None
         self.open_note(first) if first else self.editor.load(None)
@@ -499,6 +501,7 @@ class MainWindow(
         self.semantic_timer.stop()
         self.semantic.cancel_sync()
         self.list.set_vault(None)
+        self.review.reset()
         self.vault.close()
         self.vault = None
 
