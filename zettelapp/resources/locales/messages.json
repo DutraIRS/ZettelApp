@@ -866,7 +866,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:217",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:286"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:290"
   ]
  },
  "Again / Hard / Good / Easy": {
@@ -1649,7 +1649,7 @@
  "Check": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:251"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:255"
   ]
  },
  "Check connection": {
@@ -1850,7 +1850,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/FindBar.kt:175",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:329",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/Quest.kt:372",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:122"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:126"
   ]
  },
  "Close (Esc)": {
@@ -2701,7 +2701,7 @@
  "Done": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:325"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:329"
   ]
  },
  "Done. Restart Claude Desktop to load ZettelApp.": {
@@ -2808,7 +2808,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:220",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:286"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:290"
   ]
  },
  "Edit": {
@@ -2901,7 +2901,7 @@
  "End the session": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:106"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:110"
   ]
  },
  "Endpoint": {
@@ -3506,7 +3506,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:219",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:286"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:290"
   ]
  },
  "Graph": {
@@ -3565,7 +3565,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:218",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:286"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:290"
   ]
  },
  "Has an alarm": {
@@ -5189,8 +5189,8 @@
  "Next": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:244",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:254"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:248",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:258"
   ]
  },
  "Next  (Enter)": {
@@ -5721,7 +5721,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:294",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:120"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:124"
   ]
  },
  "Nothing to show yet": {
@@ -7181,7 +7181,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/review_page.py:442",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:315"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:319"
   ]
  },
  "Session ended": {
@@ -7265,7 +7265,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:580",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:234"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:238"
   ]
  },
  "Show answer  (Space)": {
@@ -8677,7 +8677,7 @@
  "There are no questions to ask from these notes yet.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:121"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:125"
   ]
  },
  "There is already a link type “{name}”.": {
@@ -9606,7 +9606,7 @@
  "Your answer": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:200"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:204"
   ]
  },
  "Your edit compared with theirs": {
@@ -9893,7 +9893,7 @@
  "{n} card reviewed": {
   "plural": "{n} cards reviewed",
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:318"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:322"
   ]
  },
  "{n} change approved.": {
@@ -9923,7 +9923,7 @@
  "{n} day": {
   "plural": "{n} days",
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:293"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:297"
   ]
  },
  "{n} day ago": {
@@ -10152,7 +10152,7 @@
  "{right} of {total} right": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:319"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:323"
   ]
  },
  "{score} of {n} correct": {

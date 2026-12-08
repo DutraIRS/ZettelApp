@@ -73,7 +73,11 @@ import com.dutrairs.zettelapp.ui.components.Loading
 import kotlinx.coroutines.launch
 
 /** HTML from the core's renderer as styled text (cards and questions are short). */
-fun html(text: String): AnnotatedString = AnnotatedString.fromHtml(text.trim())
+fun html(text: String): AnnotatedString {
+    // fromHtml ends a paragraph with a line break, which would leave an empty line on the card.
+    val parsed = AnnotatedString.fromHtml(text.trim())
+    return parsed.subSequence(0, parsed.text.trimEnd().length)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
