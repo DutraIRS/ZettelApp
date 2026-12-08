@@ -1698,7 +1698,7 @@
  "Choose a note from the list, or write a new one.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:403"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:404"
   ]
  },
  "Choose notes and a question style.": {
@@ -2132,7 +2132,7 @@
  "Copy the details": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:459"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:460"
   ]
  },
  "Could not download the language model: {error}": {
@@ -5170,8 +5170,8 @@
   "where": [
    "zettelapp/ui/dialogs.py:523",
    "zettelapp/ui/editor.py:181",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:291",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:329"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:292",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:330"
   ]
  },
  "New note (Ctrl+N)": {
@@ -5326,7 +5326,7 @@
  "No note open": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:402"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:403"
   ]
  },
  "No note open: showing all notes": {
@@ -9654,7 +9654,7 @@
  "Your notes are safe. Please report this, with the details below.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:436"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:437"
   ]
  },
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.": {
@@ -9716,7 +9716,7 @@
  "ZettelApp could not start": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:431"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/Root.kt:432"
   ]
  },
  "ZettelApp includes a Model Context Protocol (MCP) server, so assistants such as Claude Desktop or Claude Code can search and read your vault. It works only while ZettelApp is open and the MCP switch in the status bar is on. The switch is off whenever ZettelApp starts, and the server stops as soon as you switch it off or close ZettelApp. Turn the switch on before you start your MCP client, or reconnect ZettelApp in the client afterwards. The server talks over standard input/output (no network port) and is read-only unless you allow changes below.": {

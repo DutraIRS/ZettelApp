@@ -225,7 +225,8 @@ private fun App(vm: AppViewModel) {
     // Whether the window is a phone's doesn't depend on what is open, so opening a screen never
     // moves the screens from one layout to the other: it only hides the bar.
     val suite = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptive)
-    val docked = suite == NavigationSuiteType.NavigationBar && !adaptive.windowPosture.isTabletop
+    // Not with two panes (a phone held sideways): the list there has the button in its corner.
+    val docked = suite == NavigationSuiteType.NavigationBar && !adaptive.windowPosture.isTabletop && !twoPane
     val layout = if (top != null) NavigationSuiteType.None else suite
     // One call site for the screens under either bar, so nothing they keep is lost when the window changes shape.
     val screens = remember(vm) { movableContentOf { wide: Boolean, inBar: Boolean -> Screens(vm, Screen(vm.stack.size, vm.top), wide, inBar) } }
