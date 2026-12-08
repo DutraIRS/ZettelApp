@@ -218,9 +218,12 @@ a deep link.</li>
 </table></div>
 <h2 id="release">Release</h2>
 <ol>
-<li>Update <code>__version__</code> in <code>zettelapp/__init__.py</code> and <code>CHANGELOG.md</code>, run <code>python tools/build_site.py</code>
-(it also writes <code>website/version.json</code> from <code>zettelapp.__version__</code>, which installed copies read to
-learn about new versions) and commit the result.</li>
+<li>Update <code>__version__</code> in <code>zettelapp/__init__.py</code> and <code>CHANGELOG.md</code>, and add one sentence on what
+changed since the previous version, in every language, to <code>tools/site_content/release_summary.json</code>
+(the update notice shows it). Run <code>python tools/build_site.py</code> (it also writes <code>website/version.json</code>
+from <code>zettelapp.__version__</code> and that sentence, which installed copies read to learn about new
+versions) and commit the result. The website is deployed from <code>main</code>, so merging this is what
+announces the version: merge once the stores have it.</li>
 <li>Commit, then tag and push: <code>git tag v1.0.1; git push origin v1.0.1</code>.</li>
 <li>GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
 dependency audit, builds the app on Windows and Linux and publishes a GitHub release with

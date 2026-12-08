@@ -109,7 +109,7 @@ one back.
 About four seconds after it starts, ZettelApp makes one HTTPS request to
 `https://dutrairs.github.io/ZettelApp/version.json` to learn the newest version. It sends nothing else
 (only a `ZettelApp/<version>` user-agent), and if the request fails you won't see anything. When a newer
-version exists, a small notice appears in the lower-right corner, at most once per version. It never
+version exists, a small notice appears in the lower-right corner, at most once per version. It says in a sentence what the new version changes. It never
 takes focus. **Download** takes you to the Microsoft Store (on Linux, to the Snap Store, your software
 centre or your package's file), **✕** closes the notice, and
 **Don't check for updates** turns checking off. You can turn it back on in

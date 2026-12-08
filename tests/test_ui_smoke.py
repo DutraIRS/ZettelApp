@@ -794,23 +794,29 @@ def test_mcp_switch_starts_off_and_closing_the_app_turns_it_off(window, monkeypa
 
 
 def test_update_notice_is_quiet_and_shown_once_per_version(window, monkeypatch):
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
     from zettelapp import settings
+    from zettelapp.core.updates import Release
 
     focus = QApplication.focusWidget()
-    window._show_update_notice("999.0.0")
+    window._show_update_notice(Release("999.0.0", "Notes <b>open</b> twice as fast."))
     notice = window.update_notice
+    said = [w.text() for w in notice.findChildren(QLabel)]
+    assert "Notes <b>open</b> twice as fast." in said  # as written, not as markup
+    assert notice.height() >= notice.layout().totalHeightForWidth(notice.width())
+    for button in notice.findChildren(QPushButton):
+        assert button.width() >= button.sizeHint().width()  # no label cut off
     assert notice.isVisible() and QApplication.focusWidget() is focus  # never steals focus
     corner = notice.geometry()
     assert corner.right() < window.width() and corner.bottom() < window.statusBar().y()
-    assert corner.left() > window.width() / 2  # lower right
+    assert corner.right() >= window.width() - 40  # lower right, however wide its buttons are
     assert settings.get(settings.UPDATE_NOTIFIED) == "999.0.0"
     notice.close()
-    window._show_update_notice("999.0.0")  # already announced: nothing new
+    window._show_update_notice(Release("999.0.0"))  # already announced: nothing new
     assert window.update_notice is notice
 
-    window._show_update_notice("999.1.0")
+    window._show_update_notice(Release("999.1.0"))
     window.update_notice._silence()  # "Don't check for updates"
     assert settings.get(settings.UPDATE_CHECK) is False
     calls = []
@@ -823,6 +829,7 @@ def test_every_screen_paints_with_data(window):
     """Painting runs Python code (charts, graph labels, chips, switches). Grabbing each
     screen with real data makes any error in it fail here instead of in front of users."""
     from tools.demo_vault import build_demo
+    from zettelapp.core.updates import Release
     from zettelapp.ui.settings_dialog import PAGES, OptionsDialog
 
     ids = build_demo(window.vault)
@@ -846,7 +853,7 @@ def test_every_screen_paints_with_data(window):
     pump(200)
     window.grab()
     window.mcp_toggle.click()
-    window._show_update_notice("999.0.0")
+    window._show_update_notice(Release("999.0.0", "A sentence on what changed."))
     window.grab()
     window.mcp_toggle.click()
     dialog = OptionsDialog(window)

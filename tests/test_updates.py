@@ -44,7 +44,7 @@ def test_versions_compare_numerically():
 
 def test_reads_the_version_from_the_website(monkeypatch):
     seen = _serve(monkeypatch, json.dumps({"name": "ZettelApp", "version": "1.4.2"}).encode())
-    assert updates.latest_version() == "1.4.2"
+    assert updates.latest_release() == updates.Release("1.4.2")
     url, agent, timeout = seen[0]
     assert url == updates.VERSION_URL and url.startswith("https://")
     assert agent.startswith("ZettelApp/") and timeout <= 10
@@ -65,15 +65,53 @@ def test_reads_the_version_from_the_website(monkeypatch):
 )
 def test_any_failure_is_silent(monkeypatch, body):
     _serve(monkeypatch, body)
-    assert updates.latest_version() is None
+    assert updates.latest_release() is None
     assert updates.available_update() is None
 
 
 def test_only_a_newer_version_is_an_update(monkeypatch):
-    monkeypatch.setattr(updates, "latest_version", lambda: "999.0.0")
-    assert updates.available_update() == "999.0.0"
-    monkeypatch.setattr(updates, "latest_version", lambda: updates.__version__)
+    monkeypatch.setattr(updates, "latest_release", lambda: updates.Release("999.0.0"))
+    assert updates.available_update() == updates.Release("999.0.0")
+    monkeypatch.setattr(updates, "latest_release", lambda: updates.Release(updates.__version__))
     assert updates.available_update() is None
+
+
+@pytest.mark.parametrize(
+    "summary, shown",
+    [
+        ({"en": "Faster.", "de": "Schneller."}, "Schneller."),
+        ({"en": "Faster."}, "Faster."),  # no sentence in this language
+        ("Faster.", "Faster."),
+        ("two\nlines\x00 and\ttabs", "two lines and tabs"),
+        ("x" * 500, "x" * 199 + "…"),
+        ({"de": 5}, ""),
+        (["Faster."], ""),
+        (None, ""),
+    ],
+)
+def test_the_sentence_on_what_changed(monkeypatch, summary, shown):
+    from zettelapp import i18n
+
+    monkeypatch.setattr(i18n, "language", lambda: "de")
+    body = {"name": "ZettelApp", "version": "9.0.0", "summary": summary}
+    _serve(monkeypatch, json.dumps(body).encode())
+    assert updates.latest_release() == updates.Release("9.0.0", shown)
+
+
+def test_every_release_says_what_changed_in_every_language():
+    from pathlib import Path
+
+    from zettelapp import i18n
+
+    path = Path(__file__).parents[1] / "tools" / "site_content" / "release_summary.json"
+    summaries = json.loads(path.read_text(encoding="utf-8"))
+    for by_language in summaries.values():
+        assert set(by_language) == set(i18n.LANGUAGES)
+        assert all(
+            0 < len(s) <= updates.MAX_SUMMARY and "\n" not in s for s in by_language.values()
+        )
+    # from 1.6.1 on, a release without its sentence fails here
+    assert updates.__version__ == "1.6.0" or updates.__version__ in summaries
 
 
 def test_every_windows_copy_is_sent_to_the_microsoft_store(tmp_path, monkeypatch):

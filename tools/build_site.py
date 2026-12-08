@@ -35,6 +35,7 @@ from website import (  # noqa: E402  (the site itself: data, components and the 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUT = ROOT / "website" / "docs"
+SUMMARIES = ROOT / "tools" / "site_content" / "release_summary.json"
 REPO = "https://github.com/DutraIRS/ZettelApp/blob/main/"
 
 
@@ -255,10 +256,17 @@ def app_version() -> str:
 
 
 def write_version_file() -> Path:
-    """website/version.json, read by the app's update check (only "version" is used)."""
+    """website/version.json, read by the app's update check: the version and, in each of the
+    app's languages, a sentence on what changed since the one before, which the update
+    notice shows (written for each release in tools/site_content/release_summary.json)."""
     target = ROOT / "website" / "version.json"
-    data = {"name": "ZettelApp", "version": app_version()}
-    target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    version = app_version()
+    data: dict = {"name": "ZettelApp", "version": version}
+    summaries = json.loads(SUMMARIES.read_text(encoding="utf-8"))
+    if version in summaries:
+        data["summary"] = summaries[version]
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    target.write_text(text, encoding="utf-8", newline="\n")
     return target
 
 

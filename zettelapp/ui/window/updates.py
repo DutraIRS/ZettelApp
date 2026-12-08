@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from zettelapp import platforms, settings
-from zettelapp.core.updates import available_update
+from zettelapp.core.updates import Release, available_update
 from zettelapp.ui.update_notice import UpdateNotice
 from zettelapp.ui.workers import run_task
 
@@ -19,13 +19,13 @@ class UpdatesMixin:
                 available_update, on_done=self._show_update_notice, on_error=lambda *_unused: None
             )
 
-    def _show_update_notice(self, version: str | None) -> None:
+    def _show_update_notice(self, release: Release | None) -> None:
         if (
-            not version
-            or version == settings.get(settings.UPDATE_NOTIFIED)
+            not release
+            or release.version == settings.get(settings.UPDATE_NOTIFIED)
             or not settings.get(settings.UPDATE_CHECK)
         ):
             return
-        settings.put(settings.UPDATE_NOTIFIED, version)  # each version is announced once
-        self.update_notice = UpdateNotice(self, version)
+        settings.put(settings.UPDATE_NOTIFIED, release.version)  # each version is announced once
+        self.update_notice = UpdateNotice(self, release)
         self.update_notice.show()

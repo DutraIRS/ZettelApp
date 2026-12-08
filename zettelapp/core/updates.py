@@ -1,8 +1,9 @@
 """Checking the website for a newer version of ZettelApp.
 
 One small HTTPS request for version.json on the app's website. Nothing about the user
-or their notes is sent; failures of any kind are silent. The result is only a version
-number: the download link the app shows goes straight to the latest installer.
+or their notes is sent; failures of any kind are silent. What is read from it is a version
+number and a sentence on what that version changed, shown as plain text: where to get it
+is for each platform to say.
 """
 
 from __future__ import annotations
@@ -11,14 +12,16 @@ import json
 import logging
 import re
 import urllib.request
+from dataclasses import dataclass
 
-from zettelapp import HOMEPAGE_URL, __version__
+from zettelapp import HOMEPAGE_URL, __version__, i18n
 
 log = logging.getLogger(__name__)
 
 VERSION_URL = HOMEPAGE_URL + "version.json"
 MAX_RESPONSE_BYTES = 16 * 1024
 TIMEOUT_SECONDS = 8.0
+MAX_SUMMARY = 200  # characters: one sentence, for a small card
 _VERSION_RE = re.compile(r"^\d{1,4}(?:\.\d{1,4}){1,3}$")
 
 
@@ -37,8 +40,25 @@ def is_newer(candidate: str, current: str = __version__) -> bool:
     return new is not None and old is not None and new > old
 
 
-def latest_version(timeout: float = TIMEOUT_SECONDS) -> str | None:
-    """The newest released version listed on the website, or None if it can't be read."""
+@dataclass(frozen=True)
+class Release:
+    version: str
+    summary: str = ""  # what it changed, in the app's language; "" when the website says nothing
+
+
+def _summary(value: object) -> str:
+    """version.json's sentence in the app's language (in English where it has none), made
+    safe to show: one line, without control characters, not too long."""
+    if isinstance(value, dict):
+        value = value.get(i18n.language()) or value.get("en")
+    if not isinstance(value, str):
+        return ""
+    text = "".join(c for c in " ".join(value.split()) if c.isprintable())
+    return text if len(text) <= MAX_SUMMARY else text[: MAX_SUMMARY - 1].rstrip() + "…"
+
+
+def latest_release(timeout: float = TIMEOUT_SECONDS) -> Release | None:
+    """The newest release listed on the website, or None if it can't be read."""
     request = urllib.request.Request(
         VERSION_URL,
         headers={"User-Agent": f"ZettelApp/{__version__}", "Accept": "application/json"},
@@ -54,11 +74,11 @@ def latest_version(timeout: float = TIMEOUT_SECONDS) -> str | None:
         return None
     version = payload.get("version") if isinstance(payload, dict) else None
     if isinstance(version, str) and parse_version(version):
-        return version.strip()
+        return Release(version.strip(), _summary(payload.get("summary")))
     return None
 
 
-def available_update() -> str | None:
-    """A newer version than this one, or None (also when the check fails)."""
-    version = latest_version()
-    return version if version is not None and is_newer(version) else None
+def available_update() -> Release | None:
+    """A newer release than this version, or None (also when the check fails)."""
+    release = latest_release()
+    return release if release is not None and is_newer(release.version) else None

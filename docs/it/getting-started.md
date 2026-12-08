@@ -109,7 +109,7 @@ ripristina quello originale.
 Circa quattro secondi dopo l'avvio, ZettelApp effettua una sola richiesta HTTPS a
 `https://dutrairs.github.io/ZettelApp/version.json` per conoscere la versione più recente. Non invia nient'altro
 (solo uno user-agent `ZettelApp/<version>`) e, se la richiesta non riesce, non vedrai nulla. Quando esiste una versione più recente,
-compare un piccolo avviso nell'angolo in basso a destra, al massimo una volta per versione. Non prende mai il
+compare un piccolo avviso nell'angolo in basso a destra, al massimo una volta per versione. Dice in una frase cosa cambia la nuova versione. Non prende mai il
 focus. **Scarica** porta al Microsoft Store (su Linux, allo Snap Store, al tuo centro software o al file del
 tuo pacchetto), **✕** chiude l'avviso e
 **Non cercare aggiornamenti** disattiva il controllo. Puoi riattivarlo in

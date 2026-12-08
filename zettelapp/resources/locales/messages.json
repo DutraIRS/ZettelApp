@@ -1842,7 +1842,7 @@
   "where": [
    "zettelapp/ui/quest.py:362",
    "zettelapp/ui/title_bar.py:171",
-   "zettelapp/ui/update_notice.py:79",
+   "zettelapp/ui/update_notice.py:85",
    "zettelapp/ui/wifi_sync.py:360",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:356",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:424",
@@ -2676,7 +2676,7 @@
  "Don't check for updates": {
   "plural": null,
   "where": [
-   "zettelapp/ui/update_notice.py:74"
+   "zettelapp/ui/update_notice.py:80"
   ]
  },
  "Don't show this again": {
@@ -2726,7 +2726,7 @@
  "Download": {
   "plural": null,
   "where": [
-   "zettelapp/ui/update_notice.py:73"
+   "zettelapp/ui/update_notice.py:79"
   ]
  },
  "Download model ({size} MB)": {
@@ -9225,7 +9225,7 @@
  "Update available": {
   "plural": null,
   "where": [
-   "zettelapp/ui/update_notice.py:65"
+   "zettelapp/ui/update_notice.py:67"
   ]
  },
  "Use &System Setting": {
@@ -9752,19 +9752,19 @@
  "ZettelApp won't check for updates. Turn it back on in Tools ▸ Options ▸ General.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/update_notice.py:106"
+   "zettelapp/ui/update_notice.py:118"
   ]
  },
  "ZettelApp {version} is available": {
   "plural": null,
   "where": [
-   "zettelapp/ui/update_notice.py:50"
+   "zettelapp/ui/update_notice.py:51"
   ]
  },
  "ZettelApp {version} is ready to download.": {
   "plural": null,
   "where": [
-   "zettelapp/ui/update_notice.py:68"
+   "zettelapp/ui/update_notice.py:70"
   ]
  },
  "zettelkasten": {
