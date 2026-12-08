@@ -1316,8 +1316,6 @@
  "**Try it:** choose **⋮ ▸ Mind map** at the top of this note and tap an idea. **Add idea** grows a child idea, **Add sibling idea** one beside it, and **⋮ ▸ Turn ideas into notes** gives each idea a note of its own.": "**试一试**：在这条笔记顶部选择 **⋮ ▸ 思维导图**，然后点按一个想法。**添加想法**会长出一个子想法，**添加同级想法**会在旁边添加一个，**⋮ ▸ 将想法转为笔记**则为每个想法创建一条自己的笔记。",
  "**Try it:** open **Review** and tap **Start review**. Tap **Show answer**, then grade yourself from **Again** to **Easy**.": "**试一试**：打开**复习**并点按**开始复习**。点按**显示答案**，然后从**重来**到**简单**给自己评分。",
  "**Try it:** tap **Edit**, type {brackets} and the first letters of a title, then tap the note you mean. **Link to a note** on the toolbar picks one from a list, and the **links** button adds a link with its type.": "**试一试**：点按**编辑**，输入 {brackets} 和标题的前几个字，然后点按你要的笔记。工具栏上的**链接到笔记**可从列表中选择笔记，**链接**按钮则可添加带类型的链接。",
- "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**试一试**：点按**链接**接受建议，或点按**链接选项**先选择链接类型。点按**忽略**可去掉一条建议。",
- "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**试一试**：点按一条笔记查看标题，然后点按**打开**。双指缩放，拖动以移动视图，点按**适应屏幕**可重新查看全部内容。",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**试一试**：编辑时，点按标题下方的**添加标签**，输入一个词并点按**添加**。也可以在正文中用井号写标签，如 {example}。",
  "A line break starts a new line": "换行即另起一行",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "链接类型说明两条笔记之间的关系。有向类型从两条笔记看各有一种读法：“支持”与“被支持”。",
@@ -1639,5 +1637,7 @@
  "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "类型有 supports、contradicts、extends、example、part_of 和 cites。“链接和建议”中的“添加链接”也可以让你选择一种。",
  "While editing a note, tap Picture on the toolbar above the keyboard.": "编辑笔记时，点按键盘上方工具栏中的“图片”。",
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "编辑时，点按标题下方的“添加标签”并输入一个词。也可以在正文中的词前加 #。",
- "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "编辑时，输入两个方括号和标题的几个字，然后点按列表中的标题。也可以点按顶部的“链接和建议”，再点按“添加链接”。"
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "编辑时，输入两个方括号和标题的几个字，然后点按列表中的标题。也可以点按顶部的“链接和建议”，再点按“添加链接”。",
+ "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**试一试**：点按**✓**链接一条建议，或点按**✕**忽略它。点按建议本身可打开那条笔记。",
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**试一试**：点按一条笔记查看其卡片，然后点按**打开**。双指缩放，拖动以移动视图，选择**⋮ ▸ 适应窗口**可重新查看全部内容。"
 }

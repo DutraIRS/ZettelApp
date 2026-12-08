@@ -378,13 +378,13 @@
    "zettelapp/core/starter.py:227"
   ]
  },
- "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": {
+ "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": {
   "plural": null,
   "where": [
    "zettelapp/core/starter.py:285"
   ]
  },
- "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": {
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": {
   "plural": null,
   "where": [
    "zettelapp/core/starter.py:272"

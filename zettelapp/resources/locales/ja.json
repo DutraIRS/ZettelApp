@@ -1316,8 +1316,6 @@
  "**Try it:** choose **⋮ ▸ Mind map** at the top of this note and tap an idea. **Add idea** grows a child idea, **Add sibling idea** one beside it, and **⋮ ▸ Turn ideas into notes** gives each idea a note of its own.": "**試してみましょう:** このノートの上部で **⋮ ▸ マインドマップ** を選び、アイデアをタップします。**アイデアを追加** で子アイデアを、**兄弟アイデアを追加** で隣にアイデアを追加できます。**⋮ ▸ アイデアをノートにする** を使うと、各アイデアにそれぞれのノートが作成されます。",
  "**Try it:** open **Review** and tap **Start review**. Tap **Show answer**, then grade yourself from **Again** to **Easy**.": "**試してみましょう:** **復習** を開き、**復習を開始** をタップします。**答えを表示** をタップし、**もう一度** から **簡単** までで自己採点します。",
  "**Try it:** tap **Edit**, type {brackets} and the first letters of a title, then tap the note you mean. **Link to a note** on the toolbar picks one from a list, and the **links** button adds a link with its type.": "**試してみましょう:** **編集** をタップし、{brackets} とタイトルの最初の数文字を入力して、目的のノートをタップします。ツールバーの **ノートにリンク** で一覧からノートを選べます。**リンク** ボタンからは種類付きのリンクを追加できます。",
- "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a link type first. **Dismiss** drops one.": "**試してみましょう:** **リンク** をタップして候補を受け入れるか、**リンクのオプション** で先にリンクの種類を選びます。**非表示** で候補を外せます。",
- "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag to move around, and tap **Fit to screen** to see everything again.": "**試してみましょう:** ノートをタップしてタイトルを表示し、**開く** をタップします。ピンチでズーム、ドラッグで移動し、**画面に合わせる** をタップすると全体が再び表示されます。",
  "**Try it:** while editing, tap **Add tag** under the title, type a word and tap **Add**. Or write a tag in the text with a hash sign, like {example}.": "**試してみましょう:** 編集中にタイトルの下の **タグを追加** をタップし、単語を入力して **追加** をタップします。または本文中に {example} のようにハッシュ記号付きでタグを書きます。",
  "A line break starts a new line": "改行で新しい行にする",
  "A link's type says how two notes relate. A directed type reads one way from each note: “supports” and “supported by”.": "リンクの種類は、2 つのノートの関係を示します。有向の種類は、それぞれのノートから異なる読み方をします (「裏付ける」と「裏付けられる」)。",
@@ -1639,5 +1637,7 @@
  "The types are supports, contradicts, extends, example, part_of and cites. Add link in Links and suggestions lets you choose one too.": "種類は supports、contradicts、extends、example、part_of、cites です。「リンクと候補」の「リンクを追加」からも選べます。",
  "While editing a note, tap Picture on the toolbar above the keyboard.": "ノートの編集中に、キーボードの上のツールバーの「画像」をタップします。",
  "While editing, tap Add tag under the title and type a word. Or write a word with # in front of it in the text.": "編集中にタイトルの下の「タグを追加」をタップし、単語を入力します。または本文中で単語の前に # を付けて書きます。",
- "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "編集中に角かっこを 2 つ入力し、タイトルの最初の数文字を入力して、一覧のタイトルをタップします。または上部の「リンクと候補」をタップし、「リンクを追加」をタップします。"
+ "While editing, type two square brackets and a few letters of a title, then tap the title in the list. Or tap Links and suggestions at the top, then Add link.": "編集中に角かっこを 2 つ入力し、タイトルの最初の数文字を入力して、一覧のタイトルをタップします。または上部の「リンクと候補」をタップし、「リンクを追加」をタップします。",
+ "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the suggestion itself to open that note.": "**試してみましょう:** **✓** をタップすると候補をリンクし、**✕** をタップすると候補を非表示にします。候補そのものをタップすると、そのノートが開きます。",
+ "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag to move around, and choose **⋮ ▸ Fit to window** to see everything again.": "**試してみましょう:** ノートをタップしてカードを表示し、**開く** をタップします。ピンチでズーム、ドラッグで移動し、**⋮ ▸ ウィンドウに合わせる** を選ぶと全体が再び表示されます。"
 }

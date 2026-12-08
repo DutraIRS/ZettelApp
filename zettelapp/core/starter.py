@@ -270,8 +270,8 @@ def _touch_texts(example: str, search: str) -> dict[str, str]:
             "link, coloured by its type."
         ),
         "graph_try": _(
-            "**Try it:** tap a note to see its title, then **Open** it. Pinch to zoom, drag "
-            "to move around, and tap **Fit to screen** to see everything again."
+            "**Try it:** tap a note to see its card, then **Open** it. Pinch to zoom, drag "
+            "to move around, and choose **⋮ ▸ Fit to window** to see everything again."
         ),
         "insights": _(
             "**Insights** counts your notes, links and tags. Its **Unlinked notes** are a "
@@ -283,8 +283,8 @@ def _touch_texts(example: str, search: str) -> dict[str, str]:
             "words, titles, tags and links of your notes, and learns from your choices."
         ),
         "suggestions_try": _(
-            "**Try it:** tap **Link** to accept a suggestion, or **Link options** to pick a "
-            "link type first. **Dismiss** drops one."
+            "**Try it:** tap **✓** to link a suggestion, or **✕** to dismiss it. Tap the "
+            "suggestion itself to open that note."
         ),
         "ai_intro": _("Ask is optional, and nothing leaves your phone until you set it up."),
         "ai": "\n".join(
