@@ -444,7 +444,7 @@
  "A file in the archive ended unexpectedly.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:162"
+   "zettelapp/core/importer.py:168"
   ]
  },
  "A file in the archive is too large to import.": {
@@ -4503,14 +4503,14 @@
  "Link type “{name}” has an unknown arrow tip: {value}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:235",
-   "zettelapp/core/importer.py:236"
+   "zettelapp/core/importer.py:241",
+   "zettelapp/core/importer.py:242"
   ]
  },
  "Link type “{name}” has an unknown line style: {value}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:234"
+   "zettelapp/core/importer.py:240"
   ]
  },
  "Link types": {
@@ -4887,7 +4887,7 @@
  "Missing image {name}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:186"
+   "zettelapp/core/importer.py:192"
   ]
  },
  "Model": {
@@ -7434,33 +7434,33 @@
  "Skipped image {name}: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:195",
-   "zettelapp/core/importer.py:618",
-   "zettelapp/core/importer.py:720"
+   "zettelapp/core/importer.py:201",
+   "zettelapp/core/importer.py:636",
+   "zettelapp/core/importer.py:738"
   ]
  },
  "Skipped oversized image {name}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:189"
+   "zettelapp/core/importer.py:195"
   ]
  },
  "Skipped the tag relationship {source} → {target}: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:431"
+   "zettelapp/core/importer.py:448"
   ]
  },
  "Skipped {name}: file too large": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:542"
+   "zettelapp/core/importer.py:559"
   ]
  },
  "Skipped {name}: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:549"
+   "zettelapp/core/importer.py:566"
   ]
  },
  "Solid": {
@@ -8175,7 +8175,7 @@
  "The archive manifest is too large.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:174"
+   "zettelapp/core/importer.py:180"
   ]
  },
  "The Archivist's Journal": {
@@ -8248,7 +8248,7 @@
  "The export field “{field}” must be a list.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:252"
+   "zettelapp/core/importer.py:258"
   ]
  },
  "The file contains too many notes.": {
@@ -8276,7 +8276,7 @@
  "The file is too large to import.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:105"
+   "zettelapp/core/importer.py:111"
   ]
  },
  "The flashcards of the exported notes, ready to import into Anki.": {
@@ -8300,7 +8300,7 @@
  "The folder contains too many Markdown files.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:454",
+   "zettelapp/core/importer.py:471",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:622"
   ]
  },
@@ -8733,7 +8733,7 @@
  "This archive contains neither a ZettelApp export nor Markdown files.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:125"
+   "zettelapp/core/importer.py:131"
   ]
  },
  "This card comes from the note text (Q:/A: or {{c1::…}}). Edit it there.": {
@@ -8754,7 +8754,7 @@
  "This export was made by a newer version of ZettelApp.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:247"
+   "zettelapp/core/importer.py:253"
   ]
  },
  "This file declares XML entities, which an Evernote export never does.": {
@@ -8778,7 +8778,7 @@
  "This is not a ZettelApp export.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:245"
+   "zettelapp/core/importer.py:251"
   ]
  },
  "This note has no flashcards.": {
@@ -9179,7 +9179,7 @@
  "Unsupported file type: {name}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:127"
+   "zettelapp/core/importer.py:133"
   ]
  },
  "Unsupported image format. Use PNG, JPEG, GIF, WebP or BMP.": {
@@ -9892,7 +9892,7 @@
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": {
   "plural": "{n} attachments that aren't pictures were not imported; their names stay in the text.",
   "where": [
-   "zettelapp/core/importer.py:744"
+   "zettelapp/core/importer.py:762"
   ]
  },
  "{n} card": {

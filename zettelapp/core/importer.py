@@ -47,7 +47,13 @@ from zettelapp.core.security import (
     safe_member_path,
 )
 from zettelapp.core.storage import MAX_BODY, MAX_TITLE, Vault, VaultError
-from zettelapp.core.textutil import WIKILINK_RE, fold, normalize_tag
+from zettelapp.core.textutil import (
+    WIKILINK_RE,
+    fold,
+    link_alias,
+    link_names,
+    normalize_tag,
+)
 from zettelapp.i18n import _, n_
 
 MAX_JSON_BYTES = MAX_ARCHIVE_MANIFEST_BYTES
@@ -370,7 +376,13 @@ def _fill_imported_note(
         else []
     )
     note.mindmap = sanitize_mindmap(raw.get("mindmap")) if raw.get("mindmap") else None
-    note.alarm = _clipped(raw.get("alarm"), 40)
+    _save_imported(vault, note, raw.get("modified"), raw.get("alarm"))
+
+
+def _save_imported(vault: Vault, note: Note, modified, alarm) -> None:
+    """Save an imported note, with the edit date and the alarm it came with."""
+    note.modified = _timestamp(modified) or note.modified
+    note.alarm = _clipped(alarm, 40)
     vault.save_note(note, touch=False)
     if note.alarm and note.alarm <= utc_now():
         # An alarm whose time has passed comes in as already announced: importing someone
@@ -407,16 +419,21 @@ def _import_cards(
         note_id = id_map.get(raw_note_id) if isinstance(raw_note_id, str) else None
         front = _clipped(raw.get("front"), 20_000)
         if note_id and front:
-            vault.save_card(
-                Flashcard(
-                    None,
-                    note_id,
-                    _remap_body(front, id_map, asset_map),
-                    _remap_body(_clipped(raw.get("back"), 20_000), id_map, asset_map),
-                    "cloze" if raw.get("kind") == "cloze" else "basic",
-                )
+            card = Flashcard(
+                None,
+                note_id,
+                _remap_body(front, id_map, asset_map),
+                _remap_body(_clipped(raw.get("back"), 20_000), id_map, asset_map),
+                "cloze" if raw.get("kind") == "cloze" else "basic",
             )
-            result.cards += 1
+            if not _has_card(vault, card):  # imported again: the note has it already
+                vault.save_card(card)
+                result.cards += 1
+
+
+def _has_card(vault: Vault, card: Flashcard) -> bool:
+    wanted = (card.front, card.back, card.kind)
+    return any((c.front, c.back, c.kind) == wanted for c in vault.cards_for(card.note_id))
 
 
 def _import_tag_relationships(vault: Vault, raw_relationships: list, result: ImportResult):
@@ -599,8 +616,9 @@ class _MarkdownImport:
             )
 
     def _wikilink(self, linked: Note, alias: str | None) -> str:
-        if self.title_count.get(fold(linked.title), 0) > 1 or not linked.title:
-            return f"[[{linked.id}|{alias or linked.title or linked.id}]]"
+        shared = self.title_count.get(fold(linked.title), 0) > 1
+        if shared or not link_names(linked.title.strip()):
+            return f"[[{linked.id}|{alias or link_alias(linked.title) or linked.id}]]"
         return f"[[{linked.title}{'|' + alias if alias else ''}]]"
 
     def _image_ref(self, source: Path, target: str) -> str | None:
@@ -691,7 +709,7 @@ class _MarkdownImport:
         note.mindmap = (
             sanitize_mindmap(meta.get("mindmap")) if isinstance(meta.get("mindmap"), dict) else None
         )
-        self.vault.save_note(note, touch=False)
+        _save_imported(self.vault, note, meta.get("modified"), meta.get("alarm"))
         self.result.notes += 1
         self.result.links += len(self.vault.links_from(note.id))
 

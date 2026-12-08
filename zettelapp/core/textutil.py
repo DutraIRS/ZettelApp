@@ -197,6 +197,11 @@ def link_names(title: str) -> bool:
     return 0 < len(title) <= 200 and not _UNNAMEABLE_RE.search(title)
 
 
+def link_alias(title: str) -> str:
+    """*title* as the text a link can show ([[target|text]])."""
+    return title.translate(str.maketrans("[]\n", "() "))[:200].strip()
+
+
 def link_target(title: str, note_id: str | None, owns_title: bool = True) -> str:
     """What to write between [[ and ]] to link to a note: its title, or its id with the title
     to show where [[title]] would not lead there (see link_names, or the title is another
@@ -204,7 +209,7 @@ def link_target(title: str, note_id: str | None, owns_title: bool = True) -> str
     title = title.strip()
     if note_id is None or (owns_title and link_names(title)):
         return title
-    alias = title.translate(str.maketrans("[]\n", "() "))[:200].strip()
+    alias = link_alias(title)
     return f"{note_id}|{alias}" if alias else note_id
 
 

@@ -9,6 +9,7 @@ from tests.conftest import tiny_png
 from zettelapp.core import export as ex
 from zettelapp.core.graph import force_layout, subgraph
 from zettelapp.core.importer import import_data, import_path
+from zettelapp.core.models import Flashcard
 from zettelapp.core.render import NoteRenderer
 from zettelapp.core.security import UnsafeInputError
 from zettelapp.core.storage import Vault
@@ -738,3 +739,75 @@ def test_a_password_protected_archive_is_refused(vault, tmp_path):
     path.write_bytes(data)
     with pytest.raises(UnsafeInputError, match="password"):
         import_path(vault, path)
+
+
+def _round_trip(tmp_path, vault, fmt, ids):
+    """Export *ids* as *fmt* and import the file into a new vault, which is returned."""
+    dest = tmp_path / ("out.json" if fmt == "json" else "out.zip")
+    ex.export(vault, fmt, ids, dest)
+    other = Vault.open(tmp_path / "other")
+    import_path(other, dest)
+    return other
+
+
+@pytest.mark.parametrize("fmt", ["archive", "json", "markdown"])
+def test_a_round_trip_keeps_dates_and_alarms(tmp_path, vault, fmt):
+    note = vault.create_note("Old", "x", created="2020-01-01T10:00:00+00:00")
+    note.modified = "2021-05-05T05:05:00+00:00"
+    note.alarm = "2031-01-02T03:04:00+00:00"
+    vault.save_note(note, touch=False)
+    other = _round_trip(tmp_path, vault, fmt, [note.id])
+    back = other.get_note(note.id)
+    assert (back.created, back.modified, back.alarm) == (note.created, note.modified, note.alarm)
+    other.close()
+
+
+def test_importing_an_archive_again_adds_no_cards(tmp_path, vault):
+    note = vault.create_note("Cards", "Q: written?\nA: yes")
+    vault.save_card(Flashcard(None, note.id, "by hand", "once", "basic"))
+    dest = tmp_path / "all.zip"
+    ex.export(vault, "archive", [note.id], dest)
+    assert import_path(vault, dest).cards == 0  # back into the vault it came from
+    assert [c.front for c in vault.cards_for(note.id)] == ["by hand", "written?"]
+
+
+def test_exporting_everything_keeps_the_whole_tag_hierarchy(tmp_path, vault):
+    note = vault.create_note("Nested", "#physics/quantum")
+    vault.add_tag_relationship("science", "physics", "parent")
+    vault.add_tag_relationship("programming", "python", "parent")  # no note has these yet
+    other = _round_trip(tmp_path, vault, "archive", [note.id])
+    pairs = {(r.source, r.target) for r in other.tag_relationships()}
+    assert pairs == {("science", "physics"), ("programming", "python")}
+    other.close()
+
+
+def test_exporting_some_notes_keeps_the_parents_of_their_nested_tags(tmp_path, vault):
+    note = vault.create_note("Nested", "#physics/quantum")
+    vault.create_note("Left out", "#python")
+    vault.add_tag_relationship("science", "physics", "parent")
+    vault.add_tag_relationship("programming", "python", "parent")
+    other = _round_trip(tmp_path, vault, "archive", [note.id])
+    pairs = {(r.source, r.target) for r in other.tag_relationships()}
+    assert pairs == {("science", "physics")}  # nothing about the other note's tags
+    other.close()
+
+
+@pytest.mark.parametrize("title", ["C# tips", "Notes [draft]", "A|B"])
+def test_a_markdown_round_trip_keeps_links_to_any_title(tmp_path, vault, title):
+    target = vault.create_note(title, "target")
+    reader = vault.create_note("Reader", f"See [[{vault.link_text(target.id)}]].")
+    other = _round_trip(tmp_path, vault, "markdown", [target.id, reader.id])
+    assert [link.dst for link in other.links_from(reader.id)] == [target.id]
+    assert other.get_note(target.id).title == title
+    other.close()
+
+
+def test_a_markdown_round_trip_keeps_every_paragraph_of_a_card(tmp_path, vault):
+    note = vault.create_note("Cards", "text")
+    vault.save_card(Flashcard(None, note.id, "front", "first\n\nsecond", "basic"))
+    vault.save_card(Flashcard(None, note.id, "{{c1::gap}} here\n\nand more", "", "cloze"))
+    other = _round_trip(tmp_path, vault, "markdown", [note.id])
+    cards = {c.kind: (c.front, c.back) for c in other.cards_for(note.id)}
+    assert cards["basic"] == ("front", "first\nsecond")
+    assert cards["cloze"] == ("{{c1::gap}} here\nand more", "")
+    other.close()
