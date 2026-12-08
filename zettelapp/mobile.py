@@ -33,7 +33,13 @@ from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
-from zettelapp.core.textutil import Snippets, picture_names, strip_markdown
+from zettelapp.core.textutil import (
+    Snippets,
+    fold,
+    link_target,
+    picture_names,
+    strip_markdown,
+)
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
 
@@ -676,13 +682,20 @@ class Session:
     def titles(self, prefix: str = "", limit: int = 30, exclude: str = "") -> list[dict]:
         """Notes whose title starts with (then contains) *prefix*, for [[link]] completion."""
         wanted = prefix.casefold().strip()
-        found = [
-            (i, t)
-            for i, t in self.vault.titles().items()
-            if wanted in t.casefold() and i != exclude
-        ]
+        every = self.vault.titles()
+        found = [(i, t) for i, t in every.items() if wanted in t.casefold() and i != exclude]
         found.sort(key=lambda it: (not it[1].casefold().startswith(wanted), it[1].casefold()))
-        return [{"id": i, "title": t or _("Untitled")} for i, t in found[:limit]]
+        owners: dict[str, str] = {}
+        for i in sorted(every):
+            owners.setdefault(fold(every[i].strip()), i)  # as resolve_title(): the oldest
+        return [
+            {
+                "id": i,
+                "title": t or _("Untitled"),
+                "link": link_target(t, i, owners[fold(t.strip())] == i),
+            }
+            for i, t in found[:limit]
+        ]
 
     # --- rendering ----------------------------------------------------------
 

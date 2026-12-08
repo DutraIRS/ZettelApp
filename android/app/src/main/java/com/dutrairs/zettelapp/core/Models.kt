@@ -155,7 +155,7 @@ data class TagCount(val tag: String, val count: Int)
 data class TagRelation(val source: String, val target: String, val type: String)
 
 @Serializable
-data class TitleMatch(val id: String, val title: String)
+data class TitleMatch(val id: String, val title: String, val link: String = title)
 
 @Serializable
 data class ResolvedLink(val id: String = "", @SerialName("new_title") val newTitle: String = "")

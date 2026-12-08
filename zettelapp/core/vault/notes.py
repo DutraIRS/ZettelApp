@@ -24,7 +24,14 @@ from zettelapp.core.security import (
     is_valid_note_id,
     normalize_source_url,
 )
-from zettelapp.core.textutil import WIKILINK_RE, extract_hashtags, fold, normalize_tag
+from zettelapp.core.textutil import (
+    WIKILINK_RE,
+    extract_hashtags,
+    fold,
+    link_names,
+    link_target,
+    normalize_tag,
+)
 from zettelapp.core.vault.alarms import _clean_alarm
 from zettelapp.core.vault.base import VaultBase, VaultError, _like_escape
 from zettelapp.i18n import _
@@ -286,9 +293,9 @@ class NotesMixin(VaultBase):
         [[…]] is replaced by the note id, which resolves just as well. Where an older note
         has the old title too, [[old]] led to that one and stays. Returns the new texts."""
         new_title = (note.title or "").strip()
-        target = new_title if not re.search(r"[\[\]|#\n]", new_title) else note.id
+        target = new_title if link_names(new_title) else note.id
         rewritten: dict[str, str] = {}
-        if not target or not old_title.strip():
+        if not new_title or not old_title.strip():
             return rewritten
         wanted = fold(old_title.strip())
         others = [(n.id, fold(n.title.strip())) for n in self.all_notes() if n.id != note.id]
@@ -386,6 +393,15 @@ class NotesMixin(VaultBase):
         return {
             r["id"]: r["title"] for r in self.conn.execute("SELECT id, title FROM notes" + where)
         }
+
+    def link_text(self, note_id: str, title: str | None = None) -> str:
+        """What to write between [[ and ]] to link to a note (*title*: as typed, where it is
+        not saved yet)."""
+        if title is None:
+            row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note_id,)).fetchone()
+            title = row["title"] if row else ""
+        owner = self.resolve_title(title) if title.strip() else None
+        return link_target(title, note_id, owner in (None, note_id))
 
     def resolve_title(self, target: str) -> str | None:
         """Note id for a wiki-link target given as an id or a title."""

@@ -1133,3 +1133,15 @@ def test_cards_of_notes_in_the_trash_are_not_counted(s: Session) -> None:
     s.trash_note(note["id"])
     assert s.review_home()["total"] == 0
     assert s.insights()["cards"] == 0
+
+
+def test_title_matches_say_what_to_write_in_a_link(s: Session) -> None:
+    sharp = s.create_note("C# tips")
+    plain = s.create_note("Plain")
+    untitled = s.create_note("")
+    links = {match["id"]: match["link"] for match in s.titles()}
+    assert links == {
+        sharp["id"]: f"{sharp['id']}|C# tips",
+        plain["id"]: "Plain",
+        untitled["id"]: untitled["id"],
+    }

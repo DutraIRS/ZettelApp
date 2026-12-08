@@ -39,6 +39,8 @@ from zettelapp.core.textutil import (
     find_wikilinks,
     fold,
     index_at_utf16,
+    link_names,
+    link_target,
     normalize_tag,
     picture_names,
     utf16_offsets,
@@ -378,7 +380,9 @@ class MarkdownEditor(QPlainTextEdit):
         cursor = self.textCursor()
         start = cursor.position() - utf16_offsets(prefix)[-1]
         cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
-        cursor.insertText(title + "]]")
+        unnameable = not link_names(title) and self.resolve_note is not None
+        note_id = self.resolve_note(title) if unnameable else None
+        cursor.insertText(link_target(title, note_id, owns_title=note_id is None) + "]]")
         self.setTextCursor(cursor)
 
     # --- highlights and several carets -----------------------------------------------

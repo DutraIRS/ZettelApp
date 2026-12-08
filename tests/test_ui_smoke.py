@@ -1412,3 +1412,20 @@ def test_links_are_found_and_marked_where_they_show(window, lead):
         if r.format.fontUnderline()
     ]
     assert marked == [(link.selectionStart(), link.selectionEnd() - link.selectionStart())]
+
+
+def test_completion_and_copy_link_work_for_titles_a_link_cannot_name(window):
+    from PySide6.QtGui import QGuiApplication, QTextCursor
+
+    target = window.vault.create_note("C# tips")
+    reader = window.vault.create_note("Reader")
+    window.vault_changed_elsewhere()
+    window.open_note(reader.id)
+    body = window.editor.body
+    body.setPlainText("See [[C")
+    body.moveCursor(QTextCursor.MoveOperation.End)
+    body._insert_completion("C# tips")
+    assert body.toPlainText() == f"See [[{target.id}|C# tips]]"
+    window.open_note(target.id)
+    window.editor._copy_link()
+    assert QGuiApplication.clipboard().text() == f"[[{target.id}|C# tips]]"

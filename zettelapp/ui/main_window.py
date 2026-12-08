@@ -978,13 +978,7 @@ class MainWindow(
         dialog = LinkPickerDialog(self.vault, {note.id}, self, _("Link to note"))
         if run_dialog(dialog) and dialog.selected():
             dst, link_type = dialog.selected()
-            target = self.vault.get_note(dst)
-            title = (
-                target.title
-                if target and target.title and self.vault.resolve_title(target.title) == dst
-                else dst
-            )
-            self.editor.insert_note_link(title, link_type)
+            self.editor.insert_note_link(self.vault.link_text(dst), link_type)
 
     def add_link_dialog(self) -> None:
         note = self.editor.note

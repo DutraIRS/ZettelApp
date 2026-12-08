@@ -188,6 +188,26 @@ WIKILINK_RE = re.compile(
 )
 
 
+# What [[title]] cannot name: these characters, or more than 200 of any (see WIKILINK_RE).
+_UNNAMEABLE_RE = re.compile(r"[\[\]|#\n]")
+
+
+def link_names(title: str) -> bool:
+    """Whether a link can be written as [[title]]."""
+    return 0 < len(title) <= 200 and not _UNNAMEABLE_RE.search(title)
+
+
+def link_target(title: str, note_id: str | None, owns_title: bool = True) -> str:
+    """What to write between [[ and ]] to link to a note: its title, or its id with the title
+    to show where [[title]] would not lead there (see link_names, or the title is another
+    note's). Without a *note_id* there is only the title."""
+    title = title.strip()
+    if note_id is None or (owns_title and link_names(title)):
+        return title
+    alias = title.translate(str.maketrans("[]\n", "() "))[:200].strip()
+    return f"{note_id}|{alias}" if alias else note_id
+
+
 @dataclass(frozen=True)
 class WikiLink:
     target: str

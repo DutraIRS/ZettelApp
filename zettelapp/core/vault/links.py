@@ -20,7 +20,13 @@ from zettelapp.core.models import (
     utc_now,
 )
 from zettelapp.core.security import UnsafeInputError, is_valid_note_id
-from zettelapp.core.textutil import WIKILINK_RE, find_wikilinks, fold, slugify_type
+from zettelapp.core.textutil import (
+    WIKILINK_RE,
+    find_wikilinks,
+    fold,
+    link_names,
+    slugify_type,
+)
 from zettelapp.core.vault.base import VaultBase, VaultError
 from zettelapp.i18n import _
 
@@ -435,7 +441,7 @@ class LinksMixin(VaultBase):
         same = self.conn.execute(
             "SELECT COUNT(*) FROM notes WHERE deleted = 0 AND title = ? COLLATE NOCASE", (title,)
         ).fetchone()[0]
-        plain = title and same == 1 and not re.search(r"[\[\]|#\n]", title)
+        plain = same == 1 and link_names(title)
         return f"{token}::[[{title if plain else note.id}]]"
 
     def _mirror_links(

@@ -168,3 +168,25 @@ def test_a_rename_reaches_the_notes_in_the_trash(vault):
     vault.restore_note(b.id)
     assert vault.get_note(b.id).body == "ref [[Gamma]]"
     assert [l.dst for l in vault.links_from(b.id)] == [a.id]
+
+
+@pytest.mark.parametrize("title", ["C# tips", "A | B", "Notes [draft]", "long " * 50, "", "Twice"])
+def test_a_link_written_for_any_title_leads_to_its_note(vault, title):
+    vault.create_note("Twice")  # the older note owns the name
+    note = vault.create_note(title)
+    reader = vault.create_note("Reader", f"See [[{vault.link_text(note.id)}]].")
+    assert [link.dst for link in vault.links_from(reader.id)] == [note.id]
+
+
+def test_a_link_to_an_ordinary_title_is_just_the_title(vault):
+    note = vault.create_note("  Plain title ")
+    assert vault.link_text(note.id) == "Plain title"
+
+
+def test_a_rename_to_a_title_too_long_for_a_link_keeps_the_links(vault):
+    note = vault.create_note("Short")
+    reader = vault.create_note("Reader", "See [[Short]].")
+    note.title = "long " * 50
+    vault.save_note(note)
+    assert vault.get_note(reader.id).body == f"See [[{note.id}]]."
+    assert [link.dst for link in vault.links_from(reader.id)] == [note.id]

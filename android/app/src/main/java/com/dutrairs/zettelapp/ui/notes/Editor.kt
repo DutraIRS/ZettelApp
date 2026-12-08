@@ -172,7 +172,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             Spacer(Modifier.height(96.dp))
         }
         if (completions.value.isNotEmpty()) {
-            LinkCompletions(completions.value) { match -> completeLink(editor.body, match.title) }
+            LinkCompletions(completions.value) { match -> completeLink(editor.body, match.link) }
         }
         if (editor.find.open) FindBar(editor.find, editor.body)
         FormatBar(
@@ -203,7 +203,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             title = tr("Link to a note"),
             exclude = editor.id,
             onDismiss = { linking = false },
-        ) { match -> editor.insertAtCursor("[[${match.title}]]") }
+        ) { match -> editor.insertAtCursor("[[${match.link}]]") }
     }
 }
 
@@ -330,8 +330,8 @@ private fun LinkCompletions(matches: List<TitleMatch>, onPick: (TitleMatch) -> U
     }
 }
 
-/** Replace the "[[part" before the cursor with "[[Title]]". */
-private fun completeLink(state: TextFieldState, title: String) {
+/** Replace the "[[part" before the cursor with "[[target]]" (see TitleMatch.link). */
+private fun completeLink(state: TextFieldState, target: String) {
     state.edit {
         val cursor = selection.start
         val before = toString().substring(0, cursor)
@@ -339,8 +339,8 @@ private fun completeLink(state: TextFieldState, title: String) {
         val start = match.range.first
         val after = toString().substring(cursor)
         val closing = if (after.startsWith("]]")) "" else "]]"
-        replace(start, cursor, "[[$title$closing")
-        selection = TextRange(start + title.length + 4)
+        replace(start, cursor, "[[$target$closing")
+        selection = TextRange(start + target.length + 4)
     }
 }
 

@@ -1021,5 +1021,6 @@ class NoteEditor(QWidget):
 
     def _copy_link(self) -> None:
         if self.note:
-            QGuiApplication.clipboard().setText(f"[[{self.note.title or self.note.id}]]")
+            inside = self.window.vault.link_text(self.note.id, self.title.text())
+            QGuiApplication.clipboard().setText(f"[[{inside}]]")
             self.statusMessage.emit(_("Copied a [[link]] to this note."))
