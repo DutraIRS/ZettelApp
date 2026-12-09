@@ -67,7 +67,8 @@ los términos más frecuentes dentro de él que en el resto de la bóveda.
 
 Con **Agrupar** activado, las notas de la misma etiqueta o grupo se atraen entre sí, y cada grupo obtiene una
 región ligeramente sombreada con su nombre. La leyenda enumera los grupos con sus tamaños. Haz clic en uno para
-resaltar sus notas.
+resaltar sus notas. Haz clic derecho en el área de un grupo, o en su nombre en la leyenda, para abrir su menú:
+*Ocultar este grupo*, *Mostrar solo este grupo*, *Cuestionario sobre este grupo* y *Exportar este grupo…*
 
 Los colores de grupos y gráficos provienen de una paleta **validada para deficiencias de visión del color** tanto en modo claro
 como oscuro. Los colores se asignan en un orden fijo y nunca se reutilizan: los grupos más allá del octavo comparten un
