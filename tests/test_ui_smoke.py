@@ -934,6 +934,42 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
     assert set(graph.view2d.data.ids) == {a.id, b.id}
 
 
+def test_a_click_on_a_graph_filter_box_ticks_it(window):
+    """The boxes are drawn in the middle of their cells, and only a click at the left edge,
+    where nothing shows, used to reach them."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    window.vault.create_note("One", "", ["alpha"], note_id="20260101000001")
+    window.resize(1400, 900)
+    window.show()
+    window.show_page(1)
+    pump(400)
+    graph = window.graph
+    graph.tags_button.menu().popup(window.mapToGlobal(QPoint(300, 100)))
+    pump(200)
+    tree = graph.tags_tree
+    rows = {tree.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole): i for i in range(3)}
+
+    def click(key, column):
+        cell = tree.visualRect(tree.indexFromItem(tree.topLevelItem(rows[key]), column))
+        QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=cell.center())
+
+    def ticked(key, column):
+        return tree.topLevelItem(rows[key]).checkState(column) == Qt.CheckState.Checked
+
+    click("__none__", 1)
+    assert ticked("__none__", 1) and not ticked("alpha", 1) and ticked("alpha", 2)
+    click("__all__", 1)
+    assert ticked("alpha", 1) and not ticked("__none__", 1)
+    click("alpha", 2)
+    assert not ticked("alpha", 2) and ticked("alpha", 1)
+    tree.setCurrentItem(tree.topLevelItem(rows["alpha"]), 2)
+    QTest.keyClick(tree, Qt.Key.Key_Space)
+    assert ticked("alpha", 2)
+    graph.tags_button.menu().close()
+
+
 def test_the_graph_filter_popups_have_all_none_and_centered_boxes(window):
     from PySide6.QtCore import Qt
 

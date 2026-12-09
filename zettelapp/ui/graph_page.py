@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAccessible, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -80,7 +80,26 @@ def _checked(on: bool) -> Qt.CheckState:
 
 class _CenteredCheckDelegate(QStyledItemDelegate):
     """Draws the check box in the middle of its cell: Qt parks it at the left edge,
-    which reads badly under the centred Mostrar/Agrupar-style headers."""
+    which reads badly under the centred Mostrar/Agrupar-style headers. A click anywhere
+    in the cell ticks it (Qt would only hear one at the left edge, where no box is)."""
+
+    def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802 - Qt API
+        state = index.data(Qt.ItemDataRole.CheckStateRole)
+        if state is None or not index.flags() & Qt.ItemFlag.ItemIsEnabled:
+            return False
+        kind = event.type()
+        if kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick):
+            return event.button() == Qt.MouseButton.LeftButton  # the release ticks
+        if kind == QEvent.Type.MouseButtonRelease:
+            here = event.button() == Qt.MouseButton.LeftButton
+            ticks = here and option.rect.contains(event.position().toPoint())
+        else:
+            keys = (Qt.Key.Key_Space, Qt.Key.Key_Select)
+            ticks = kind == QEvent.Type.KeyPress and event.key() in keys
+        if not ticks:
+            return False
+        on = state in (Qt.CheckState.Checked, 2)
+        return model.setData(index, _checked(not on), Qt.ItemDataRole.CheckStateRole)
 
     def paint(self, painter, option, index) -> None:
         opt = QStyleOptionViewItem(option)
