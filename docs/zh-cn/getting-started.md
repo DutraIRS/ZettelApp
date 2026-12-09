@@ -79,7 +79,7 @@ API 密钥存储在 Secret Service（GNOME Keyring 或 KWallet）中；没有密
 
 ## 更新
 
-启动约四秒后，ZettelApp 会向 `https://dutrairs.github.io/ZettelApp/version.json` 发出一次 HTTPS 请求，以获知最新版本。除此之外它不发送任何内容（只有一个 `ZettelApp/<version>` 用户代理），如果请求失败，你也不会看到任何提示。有新版本时，右下角会出现一个小通知，每个版本最多出现一次。通知里用一句话说明新版本改了什么。它从不抢占焦点。**下载**会带你前往 Microsoft Store（在 Linux 上则是 Snap Store、软件中心或你所用软件包的文件），**✕** 关闭通知，**不检查更新**则关闭检查功能。你可以在 *工具 ▸ 选项 ▸ 常规 ▸ ZettelApp 启动时检查更新* 中重新开启。ZettelApp 绝不会自行安装任何东西。
+启动约四秒后，ZettelApp 会向 `https://dutrairs.github.io/ZettelApp/version.json` 发出一次 HTTPS 请求，以获知最新版本。除此之外它不发送任何内容（只有一个 `ZettelApp/<version>` 用户代理），如果请求失败，你也不会看到任何提示。有新版本时，右下角会出现一个小通知，每个版本最多出现一次。在 Windows 上，通知要等到 Microsoft Store 提供该版本后才会出现，这可能在发布后几个小时到三个工作日不等（由网站向应用商店查询，因此 ZettelApp 仍然只发出这一次请求）。通知里用一句话说明新版本改了什么。它从不抢占焦点。**下载**会带你前往 Microsoft Store（在 Linux 上则是 Snap Store、软件中心或你所用软件包的文件），**✕** 关闭通知，**不检查更新**则关闭检查功能。你可以在 *工具 ▸ 选项 ▸ 常规 ▸ ZettelApp 启动时检查更新* 中重新开启。ZettelApp 绝不会自行安装任何东西。
 
 ## 卸载
 

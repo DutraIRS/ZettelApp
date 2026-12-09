@@ -60,7 +60,7 @@ They never touch your real preferences or keyring entries beyond a throwaway tes
 |---|---|
 | `python tools/make_icon.py` | Redraws the app icon (`zettelapp/resources/icon.ico`, PNGs) and the website icons. |
 | `python tools/screenshots.py` | Renders screenshots of the real app (light and dark) into `website/assets/screenshots/`, using a demo vault (`tools/demo_vault.py`) and temporary settings. |
-| `python tools/build_site.py` | Builds the documentation pages of the website (`website/docs/`, and `website/<language>/` from `docs/<language>/`) from Markdown, the language script and `website/version.json` from the app version. |
+| `python tools/build_site.py` | Builds the documentation pages of the website (`website/docs/`, and `website/<language>/` from `docs/<language>/`) from Markdown, the language script and `website/version.json` from the app version. `--microsoft-store` also asks the Microsoft Store which version it offers, for version.json's `"windows"` (`tools/microsoft_store.py`); only the website workflow passes it, so a local build makes no request. |
 | `python tools/i18n.py extract` | Collects every interface string passed to `_()`, `n_()` and `N_()` into `zettelapp/resources/locales/messages.json` (a test fails when it is out of date). |
 | `python tools/i18n.py check` | Reports missing, stale and broken entries in each translation catalogue. |
 
@@ -183,7 +183,10 @@ The Gradle project lives in `android/`:
    (the update notice shows it). Run `python tools/build_site.py` (it also writes `website/version.json`
    from `zettelapp.__version__` and that sentence, which installed copies read to learn about new
    versions) and commit the result. The website is deployed from `main`, so merging this is what
-   announces the version: merge once the stores have it.
+   announces the version on Linux: merge once the stores have it. Windows copies announce the version the Microsoft Store offers
+   instead (`"windows"` in version.json), since their **Download** button opens the Store: the website
+   workflow (`.github/workflows/pages.yml`) asks the Store every hour and redeploys the site when its
+   version changes, so the notice follows certification within about an hour.
 2. Commit, then tag and push: `git tag v1.0.1; git push origin v1.0.1`.
 3. GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
     dependency audit, builds the app on Windows and Linux and publishes a GitHub release with

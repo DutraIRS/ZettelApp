@@ -21,7 +21,9 @@ desativar), quando você faz uma pergunta na página **Perguntar** e quando voc�
 ### O ZettelApp verifica atualizações?
 
 Sim, uma vez na inicialização: uma requisição para um pequeno arquivo no site do projeto, sem nada sobre você ou
-suas notas. Se existir uma versão mais nova, um aviso aparece no canto inferior direito. Desative-o em
+suas notas. Se existir uma versão mais nova, um aviso aparece no canto inferior direito. No Windows,
+ele aparece quando a Microsoft Store já oferece a versão nova, o que pode levar de algumas horas a três dias
+úteis depois do lançamento. Desative-o em
 *Ferramentas ▸ Opções ▸ Geral ▸ Verificar atualizações ao iniciar o ZettelApp*, ou com **Não verificar atualizações**
 no aviso. Veja [Primeiros passos](getting-started.md#atualizações).
 

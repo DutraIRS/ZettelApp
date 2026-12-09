@@ -21,7 +21,9 @@ disattivare), quando fai una domanda nella pagina **Chiedi** e quando apri un co
 ### ZettelApp cerca gli aggiornamenti?
 
 Sì, una volta all'avvio: una richiesta per un piccolo file sul sito web del progetto, senza nulla su di te o sulle
-tue note. Se esiste una versione più recente, compare un avviso nell'angolo in basso a destra. Puoi disattivare il controllo con
+tue note. Se esiste una versione più recente, compare un avviso nell'angolo in basso a destra. Su Windows
+compare quando il Microsoft Store offre la nuova versione, il che può richiedere da qualche ora a tre giorni
+lavorativi dopo il rilascio. Puoi disattivare il controllo con
 *Strumenti ▸ Opzioni ▸ Generale ▸ Cerca aggiornamenti all'avvio di ZettelApp*, oppure con **Non cercare aggiornamenti**
 nell'avviso. Vedi [Per iniziare](getting-started.md#aggiornamenti).
 

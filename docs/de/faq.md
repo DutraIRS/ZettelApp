@@ -22,7 +22,8 @@ Links verwendet. Siehe [Datenschutz und Sicherheit](privacy-and-security.md).
 
 Ja, einmal beim Start: Die App fragt eine kleine Datei auf der Projektwebsite ab und übermittelt keine
 Informationen über Sie oder Ihre Notizen. Wenn eine neuere Version verfügbar ist, erscheint unten rechts
-ein Hinweis. Sie können die Suche unter *Extras ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach
+ein Hinweis. Unter Windows erscheint er, sobald der Microsoft Store die neue Version anbietet, was nach
+der Veröffentlichung einige Stunden bis drei Werktage dauern kann. Sie können die Suche unter *Extras ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach
 Updates suchen* oder über **Nicht nach Updates suchen** im Hinweis ausschalten. Siehe
 [Erste Schritte](getting-started.md#updates).
 
