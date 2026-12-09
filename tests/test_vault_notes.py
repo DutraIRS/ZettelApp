@@ -114,6 +114,31 @@ def test_an_idea_whose_note_is_in_the_trash_has_no_note(vault):
     assert [l.dst for l in vault.links_from(kept.id)] == [created[0].id]
 
 
+def test_editing_a_map_keeps_the_note_of_an_idea_in_the_trash(vault):
+    """The editor saves the map it shows, without the trashed note; restoring the note
+    has to bring the idea's note back all the same."""
+    from zettelapp.core.models import new_mindmap_node
+
+    gone = vault.create_note("Gone")
+    holder = vault.create_note("Holder")
+    root = new_mindmap_node("Root")
+    root["children"].append(new_mindmap_node("Idea", gone.id))
+    holder.mindmap = root
+    vault.save_note(holder)
+    vault.trash_note(gone.id)
+
+    shown = vault.live_mindmap(vault.get_note(holder.id).mindmap)
+    shown["text"] = "Root, edited"
+    edited = vault.get_note(holder.id)
+    edited.mindmap = shown
+    vault.save_note(edited)
+
+    vault.restore_note(gone.id)
+    saved = vault.get_note(holder.id).mindmap
+    assert saved["text"] == "Root, edited"
+    assert vault.live_mindmap(saved)["children"][0]["note"] == gone.id
+
+
 def test_mindmap_from_links_groups_the_links_by_type(vault, monkeypatch):
     hub = vault.create_note("Hub")
     near = vault.create_note("Near")

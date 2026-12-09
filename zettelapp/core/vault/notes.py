@@ -257,8 +257,10 @@ class NotesMixin(VaultBase):
             note.modified = utc_now()
         note.alarm = _clean_alarm(note.alarm)
         row = self.conn.execute(
-            "SELECT title, alarm, alarm_fired FROM notes WHERE id = ?", (note.id,)
+            "SELECT title, alarm, alarm_fired, mindmap FROM notes WHERE id = ?", (note.id,)
         ).fetchone()
+        if note.mindmap and row and row["mindmap"]:
+            self._keep_hidden_notes(note.mindmap, row["mindmap"])
         old_title = row["title"] if row else ""
         fired = int(row["alarm_fired"]) if row and row["alarm"] == note.alarm else 0
         self.conn.execute(
@@ -496,6 +498,19 @@ class NotesMixin(VaultBase):
             if node.get("note") and not self.note_exists(node["note"]):
                 del node["note"]
         return root
+
+    def _keep_hidden_notes(self, root: dict, stored: str) -> None:
+        """Give back to the ideas of *root* the notes live_mindmap hid from the editor: an
+        idea saved without a note whose stored copy has one in the Trash (or gone) keeps it,
+        so restoring that note brings the idea's note back."""
+        try:
+            old = {n.get("id"): n.get("note") for n, _d in mindmap_nodes(json.loads(stored))}
+        except (ValueError, TypeError, AttributeError):
+            return
+        for node, _depth in mindmap_nodes(root):
+            hidden = old.get(node.get("id"))
+            if hidden and not node.get("note") and not self.note_exists(hidden):
+                node["note"] = hidden
 
     def mindmap_from_links(self, note_id: str, title: str) -> tuple[dict | None, int]:
         """A mind map of a note's links: the note in the middle, a branch for each kind of
