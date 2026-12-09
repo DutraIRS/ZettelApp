@@ -1541,7 +1541,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:421",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:460",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:495",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:289",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:290",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:295",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:494",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:97",
@@ -1840,7 +1840,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/scribble.py:389",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:266"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:267"
   ]
  },
  "Clear the search": {
@@ -1894,7 +1894,7 @@
    "zettelapp/ui/wifi_sync.py:706",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:377",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:445",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:257",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:258",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:222",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/FindBar.kt:175",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:315",
@@ -2723,14 +2723,14 @@
  "Discard": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:287"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:288"
   ]
  },
  "Discard this drawing?": {
   "plural": null,
   "where": [
    "zettelapp/ui/scribble.py:487",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:285"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:286"
   ]
  },
  "Dismiss": {
@@ -2854,14 +2854,14 @@
    "zettelapp/ui/scribble.py:345",
    "zettelapp/ui/scribble.py:487",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1434",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:256"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:257"
   ]
  },
  "Drawing area": {
   "plural": null,
   "where": [
    "zettelapp/ui/scribble.py:183",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:299"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:300"
   ]
  },
  "Due for review": {
@@ -4127,7 +4127,7 @@
    "zettelapp/ui/dialogs.py:694",
    "zettelapp/ui/editor.py:812",
    "zettelapp/ui/scribble.py:351",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:274",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:275",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:95",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:169"
   ]
@@ -6778,7 +6778,7 @@
  "Redo": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:263",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:264",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:421",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:455"
   ]
@@ -9504,7 +9504,7 @@
   "where": [
    "zettelapp/ui/main_window.py:891",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1057",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:260",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:261",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:418",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt:355",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:454"
