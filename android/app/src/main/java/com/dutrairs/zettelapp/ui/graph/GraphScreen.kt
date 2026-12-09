@@ -102,7 +102,9 @@ import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.GraphPrefs
 import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.BottomBarRoom
 import com.dutrairs.zettelapp.ui.components.EmptyState
+import com.dutrairs.zettelapp.ui.components.LocalDockedButton
 import com.dutrairs.zettelapp.ui.components.Loading
 import com.dutrairs.zettelapp.ui.components.TagLabel
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
@@ -220,8 +222,11 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                 )
             }
         },
+        bottomBar = { BottomBarRoom() },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        // The drawing runs on behind a phone's bar; what sits on it keeps clear of the bar.
+        val barRoom = padding.calculateBottomPadding()
+        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
             if (center != null) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -248,12 +253,17 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
             }
             Box(Modifier.fillMaxSize()) {
                 when {
-                    graph == null -> Loading()
-                    graph.nodes.isEmpty() -> EmptyState(Icons.Outlined.Hub, tr("Nothing to show yet"), tr("Notes appear here once you write them, and links join them."))
+                    graph == null -> Loading(Modifier.padding(bottom = barRoom))
+                    graph.nodes.isEmpty() -> EmptyState(
+                        Icons.Outlined.Hub,
+                        tr("Nothing to show yet"),
+                        tr("Notes appear here once you write them, and links join them."),
+                        Modifier.padding(bottom = barRoom),
+                    )
                     else -> GraphCanvas(
                         graph, selected, fitRequest, onSelect = { selected = it }, colorOf = groupColors(),
                         labels = prefs.labels, groups = prefs.group && prefs.colorBy != "none", heat = heat,
-                        highlight = highlight, spin = prefs.spin, layer = layer,
+                        highlight = highlight, spin = prefs.spin, layer = layer, bottomInset = barRoom,
                     )
                 }
                 val node = graph?.nodes?.firstOrNull { it.id == selected }
@@ -269,7 +279,8 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                         onQuiz = { vm.push(Route.Quiz("auto", around = node.id)) },
                         onExport = { exportFrom = node.id },
                         onClose = { selected = null },
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barRoom + LocalDockedButton.current)
+                            .padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
                     )
                 }
             }

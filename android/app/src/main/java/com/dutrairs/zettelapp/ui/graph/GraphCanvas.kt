@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dutrairs.zettelapp.core.GraphData
@@ -62,6 +63,7 @@ private class Placed(val at: Offset, val depth: Float, val grow: Float)
  * selects it. [colorOf] gives each note's fill; [heat], while a diffusion plays, replaces it
  * with a warm ramp; [highlight] (a search, a legend entry) dims the other notes. With
  * [groups], each group's area is shaded. [layer], when given, records the drawing (Save as image).
+ * The drawing's bottom [bottomInset] is under a phone's bar: fitting the notes leaves it out.
  */
 @Composable
 fun GraphCanvas(
@@ -77,6 +79,7 @@ fun GraphCanvas(
     highlight: Set<String>? = null,
     spin: Boolean = false,
     layer: GraphicsLayer? = null,
+    bottomInset: Dp = 0.dp,
 ) {
     val density = LocalDensity.current
     val colors = MaterialTheme.colorScheme
@@ -118,7 +121,7 @@ fun GraphCanvas(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat()
-        val h = constraints.maxHeight.toFloat()
+        val h = constraints.maxHeight.toFloat() - with(density) { bottomInset.toPx() } // what is in view
         val margin = with(density) { 48.dp.toPx() }
         LaunchedEffect(fitRequest, w, h, threeD) {
             if (threeD) {

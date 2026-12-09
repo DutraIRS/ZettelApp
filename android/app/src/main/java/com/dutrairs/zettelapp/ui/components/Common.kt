@@ -41,6 +41,18 @@ val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState?> { null }
 /** How far the New note button rises above the bottom bar on a phone, where it covers the screen's bottom edge. */
 val LocalDockedButton = staticCompositionLocalOf { 0.dp }
 
+/**
+ * How much of a tab's screen a phone's bottom bar covers. The screen runs on behind the bar, so
+ * the bar's cradle shows it; its last lines scroll up clear of the bar.
+ */
+val LocalBottomBar = staticCompositionLocalOf { 0.dp }
+
+/** For a tab screen's Scaffold, as its bottomBar: room for the phone's bar, kept above its buttons and messages. */
+@Composable
+fun BottomBarRoom() {
+    Spacer(Modifier.height(LocalBottomBar.current))
+}
+
 /** The app's messages, for a screen's Scaffold: each screen places them above its own FAB. */
 @Composable
 fun AppSnackbarHost() {

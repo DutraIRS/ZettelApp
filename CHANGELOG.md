@@ -21,6 +21,9 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 - **Graph**: a left click on a cluster only selects it. Its menu (hide, show only this group,
   quiz, export) is now on the right button, on the cluster's area or on its name in the legend.
   The 3D graph outlines the selected cluster.
+- **Android**: on a phone, the notes list, graph, Review and Insights run on behind the bottom
+  bar, so the notch around the New note button shows the page instead of a blank gap. The last
+  lines still scroll up clear of the bar.
 
 ### Fixed
 

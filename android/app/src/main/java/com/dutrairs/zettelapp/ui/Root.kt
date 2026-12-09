@@ -60,6 +60,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -104,8 +105,9 @@ import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.ask.AskScreen
 import com.dutrairs.zettelapp.ui.components.EmptyState
-import com.dutrairs.zettelapp.ui.components.LocalSnackbar
+import com.dutrairs.zettelapp.ui.components.LocalBottomBar
 import com.dutrairs.zettelapp.ui.components.LocalDockedButton
+import com.dutrairs.zettelapp.ui.components.LocalSnackbar
 import com.dutrairs.zettelapp.ui.graph.GraphScreen
 import com.dutrairs.zettelapp.ui.insights.InsightsScreen
 import com.dutrairs.zettelapp.ui.notes.ActivityScreen
@@ -239,7 +241,7 @@ private fun App(vm: AppViewModel) {
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
         Box(Modifier.fillMaxSize()) {
             if (docked) {
-                DockedBar(vm, showBar = top == null) { Box(Modifier.padding(bottom = cardRoom)) { screens(twoPane, true) } }
+                DockedBar(vm, showBar = top == null, cardRoom) { screens(twoPane, true) }
             } else {
                 NavigationSuiteScaffold(
                     layoutType = layout,
@@ -272,16 +274,24 @@ private fun App(vm: AppViewModel) {
     vm.wifi.offer?.let { offer -> WifiJoinDialog(offer, vm.wifi::answerOffer) }
 }
 
-/** A phone's bar: two tabs, the New note button, two tabs. The button's top half rises above the bar. */
+/**
+ * A phone's bar: two tabs, the New note button, two tabs. The button's top half rises above the
+ * bar. The tabs run on behind the bar, so its cradle shows them; [cardRoom] is the room the
+ * adventure's card takes above it.
+ */
 @Composable
-private fun DockedBar(vm: AppViewModel, showBar: Boolean, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalDockedButton provides if (showBar) DockedButtonRise else 0.dp) {
+private fun DockedBar(vm: AppViewModel, showBar: Boolean, cardRoom: Dp, content: @Composable () -> Unit) {
+    val barRoom = BarHeight + with(LocalDensity.current) { NavigationBarDefaults.windowInsets.getBottom(this).toDp() }
+    CompositionLocalProvider(
+        LocalDockedButton provides if (showBar) DockedButtonRise else 0.dp,
+        LocalBottomBar provides if (showBar) barRoom + cardRoom else 0.dp,
+    ) {
         Layout(
-            // The cradle shows what is behind the bar: the screens' own background.
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
             content = {
-                Box { content() } // one child, whatever the screens hold
-                // A note, Ask or any other screen opened over the tabs has the whole window.
+                // One child, whatever the screens hold. A note, Ask or any other screen opened
+                // over the tabs has the whole window.
+                Box(Modifier.padding(bottom = if (showBar) 0.dp else cardRoom)) { content() }
                 if (showBar) {
                     NavigationBar(Modifier.clip(Cradle)) {
                         TABS.take(2).forEach { Tab(vm, it) }
@@ -298,9 +308,8 @@ private fun DockedBar(vm: AppViewModel, showBar: Boolean, content: @Composable (
             val height = constraints.maxHeight
             val bar = measurables.getOrNull(1)?.measure(Constraints(maxWidth = width, maxHeight = height))
             val barHeight = bar?.height ?: 0
-            val screen = measurables[0].measure(
-                Constraints(minWidth = width, maxWidth = width, maxHeight = (height - barHeight).coerceAtLeast(0)),
-            )
+            // The whole window: the screen keeps its bottom clear of the bar (LocalBottomBar).
+            val screen = measurables[0].measure(Constraints(minWidth = width, maxWidth = width, maxHeight = height))
             val button = measurables.getOrNull(2)?.measure(Constraints())
             layout(width, height) {
                 screen.place(0, 0)

@@ -83,6 +83,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.BottomBarRoom
 import com.dutrairs.zettelapp.core.NoteRow
 import com.dutrairs.zettelapp.core.TagCount
 import com.dutrairs.zettelapp.core.tr
@@ -121,6 +122,7 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, 
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { if (picking.active) PickedBar(vm, picking) else SearchHeader(vm) },
+        bottomBar = { BottomBarRoom() },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!docked) NewNoteButton(vm, twoPane)
@@ -128,23 +130,27 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, 
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        // The list runs on behind a phone's bar (the bottom of padding) and scrolls clear of it.
+        val barRoom = padding.calculateBottomPadding()
+        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
             TagFilterRow(vm)
             when {
-                !vm.notesLoaded -> Loading()
+                !vm.notesLoaded -> Loading(Modifier.padding(bottom = barRoom))
                 vm.notes.isEmpty() && (vm.query.isNotBlank() || vm.tagFilter.isNotEmpty()) -> EmptyState(
                     Icons.Outlined.SearchOff,
                     tr("No notes found"),
                     if (vm.query.isNotBlank()) tr("Nothing matches “{query}”.", "query" to vm.query) else "",
+                    Modifier.padding(bottom = barRoom),
                 )
                 vm.notes.isEmpty() -> EmptyState(
                     Icons.Outlined.StickyNote2,
                     tr("No notes yet"),
                     tr("Write one idea per note, then link it to the notes it belongs with."),
+                    Modifier.padding(bottom = barRoom),
                 )
                 else -> LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottom),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottom + barRoom),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     item(key = "count") {
