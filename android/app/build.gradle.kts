@@ -132,14 +132,16 @@ chaquopy {
         version = "3.13"
         buildPythonPath?.let { buildPython(it) }
         pip {
-            // The core's dependencies that exist for Android. numpy comes from Chaquopy's own
-            // index (1.26.2 is its build for Python 3.13). rapidfuzz has no Android build: the
+            // The core's dependencies that exist for Android. numpy and zstandard come from
+            // Chaquopy's own index (1.26.2 and 0.23.0 are its builds for Python 3.13; zstandard
+            // reads Anki's newer packages). rapidfuzz has no Android build: the
             // core falls back to its own pure-Python string distances. onnxruntime (semantic
             // search) and PySide6 (the desktop interface) stay out.
             install("numpy==1.26.2")
             install("markdown-it-py==4.3.0")
             install("PyYAML==6.0.3")
             install("genanki==0.13.1")
+            install("zstandard==0.23.0")
         }
         // The starter notes, the quest and the translations are read as files.
         extractPackages("zettelapp")
