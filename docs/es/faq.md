@@ -21,7 +21,9 @@ desactivar), cuando haces una pregunta en la página **Preguntar** y cuando abre
 ### ¿Busca ZettelApp actualizaciones?
 
 Sí, una vez al iniciar: una solicitud de un pequeño archivo en el sitio web del proyecto, sin nada sobre ti ni
-tus notas. Si existe una versión más nueva, aparece un aviso en la esquina inferior derecha. Desactívalo con
+tus notas. Si existe una versión más nueva, aparece un aviso en la esquina inferior derecha. En Windows
+aparece cuando Microsoft Store ya ofrece la versión nueva, lo que puede tardar desde unas horas hasta tres
+días hábiles después del lanzamiento. Desactívalo con
 *Herramientas ▸ Opciones ▸ General ▸ Buscar actualizaciones al iniciar ZettelApp*, o con **No buscar actualizaciones**
 en el aviso. Consulta [Primeros pasos](getting-started.md#actualizaciones).
 

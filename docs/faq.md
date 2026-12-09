@@ -21,8 +21,9 @@ can turn off), when you ask a question on the **Ask** page, and when you open a 
 ### Does ZettelApp check for updates?
 
 Yes, once at start-up: one request for a small file on the project's website, with nothing about you or
-your notes. If a newer version exists, a notice appears in the lower-right corner. Turn it off with
-*Tools ▸ Options ▸ General ▸ Check for updates when ZettelApp starts*, or with **Don't check for updates**
+your notes. If a newer version exists, a notice appears in the lower-right corner. On Windows it appears
+once the Microsoft Store offers the new version, which can be a few hours to three business days after
+the release. Turn it off with *Tools ▸ Options ▸ General ▸ Check for updates when ZettelApp starts*, or with **Don't check for updates**
 on the notice. See [Getting started](getting-started.md#updates).
 
 ### What is the MCP switch in the status bar?

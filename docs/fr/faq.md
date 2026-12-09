@@ -14,7 +14,7 @@ Non. Tout fonctionne hors ligne. Internet n’est utilisé que pour une petite v
 
 ### ZettelApp recherche-t-il les mises à jour ?
 
-Oui, une fois au démarrage : une seule requête récupère un petit fichier sur le site du projet, sans aucune information vous concernant ou concernant vos notes. Si une nouvelle version existe, une notification apparaît en bas à droite. Désactivez-la avec *Outils ▸ Options ▸ Général ▸ Rechercher des mises à jour au démarrage de ZettelApp*, ou avec **Ne pas rechercher les mises à jour** dans la notification. Consultez [Bien démarrer](getting-started.md#mises-à-jour).
+Oui, une fois au démarrage : une seule requête récupère un petit fichier sur le site du projet, sans aucune information vous concernant ou concernant vos notes. Si une nouvelle version existe, une notification apparaît en bas à droite. Sous Windows, elle apparaît une fois que le Microsoft Store propose la nouvelle version, ce qui peut prendre de quelques heures à trois jours ouvrés après sa sortie. Désactivez-la avec *Outils ▸ Options ▸ Général ▸ Rechercher des mises à jour au démarrage de ZettelApp*, ou avec **Ne pas rechercher les mises à jour** dans la notification. Consultez [Bien démarrer](getting-started.md#mises-à-jour).
 
 ### À quoi sert l’interrupteur MCP dans la barre d’état ?
 

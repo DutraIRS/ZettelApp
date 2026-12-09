@@ -228,6 +228,11 @@ class Platform:
         a package or, where neither applies, the website."""
         return HOMEPAGE_URL
 
+    def release_key(self) -> str:
+        """The key of the website's version.json that holds the newest version download_url()
+        offers: "version", the release's, which the website and packages have once it is out."""
+        return "version"
+
     # --- notifications --------------------------------------------------------------------
 
     def alarm_notifier(

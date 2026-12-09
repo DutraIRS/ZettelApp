@@ -89,7 +89,7 @@
 <p>在应用打开时更改强调色，应用会立即随之改变。</p>
 <p><em>纯黑 (OLED)</em> 是以纯黑为背景的深色主题，适合 OLED 屏幕。在 <em>选项 ▸ 常规</em> 中，你可以自选<strong>主色</strong>（按钮和其他强调元素）、<strong>辅助色</strong>（链接）、<strong>高亮色</strong>（选中的文字和查找结果）和<strong>文字颜色</strong>；<em>使用主题颜色</em> 可以恢复默认颜色。</p>
 <h2 id="更新">更新</h2>
-<p>启动约四秒后，ZettelApp 会向 <code>https://dutrairs.github.io/ZettelApp/version.json</code> 发出一次 HTTPS 请求，以获知最新版本。除此之外它不发送任何内容（只有一个 <code>ZettelApp/&lt;version&gt;</code> 用户代理），如果请求失败，你也不会看到任何提示。有新版本时，右下角会出现一个小通知，每个版本最多出现一次。通知里用一句话说明新版本改了什么。它从不抢占焦点。<strong>下载</strong>会带你前往 Microsoft Store（在 Linux 上则是 Snap Store、软件中心或你所用软件包的文件），<strong>✕</strong> 关闭通知，<strong>不检查更新</strong>则关闭检查功能。你可以在 <em>工具 ▸ 选项 ▸ 常规 ▸ ZettelApp 启动时检查更新</em> 中重新开启。ZettelApp 绝不会自行安装任何东西。</p>
+<p>启动约四秒后，ZettelApp 会向 <code>https://dutrairs.github.io/ZettelApp/version.json</code> 发出一次 HTTPS 请求，以获知最新版本。除此之外它不发送任何内容（只有一个 <code>ZettelApp/&lt;version&gt;</code> 用户代理），如果请求失败，你也不会看到任何提示。有新版本时，右下角会出现一个小通知，每个版本最多出现一次。在 Windows 上，通知要等到 Microsoft Store 提供该版本后才会出现，这可能在发布后几个小时到三个工作日不等（由网站向应用商店查询，因此 ZettelApp 仍然只发出这一次请求）。通知里用一句话说明新版本改了什么。它从不抢占焦点。<strong>下载</strong>会带你前往 Microsoft Store（在 Linux 上则是 Snap Store、软件中心或你所用软件包的文件），<strong>✕</strong> 关闭通知，<strong>不检查更新</strong>则关闭检查功能。你可以在 <em>工具 ▸ 选项 ▸ 常规 ▸ ZettelApp 启动时检查更新</em> 中重新开启。ZettelApp 绝不会自行安装任何东西。</p>
 <h2 id="卸载">卸载</h2>
 <p>在 Windows 上，通过 <em>Windows 设置 ▸ 应用 ▸ 已安装的应用 ▸ ZettelApp ▸ 卸载</em> 进行卸载。确认后，会出现一个对话框，其中有一个默认不勾选的<strong>同时删除我的 ZettelApp 设置和数据</strong>选项。它会删除你的设置、已保存的 API 密钥、日志、缓存和自动备份（<code>%LOCALAPPDATA%\ZettelApp</code>），<strong>以及你的所有笔记</strong>（你各个库的数据库和附件）。保持不勾选即可保留你的笔记。对于便携版，删除它的文件夹即可。在 Linux 上，移除软件包即可（<code>sudo apt remove zettelapp</code>，或在软件中心中卸载）；除非你自行删除，否则你的笔记和 <code>~/.config/ZettelApp</code> 中的设置都会保留。</p>
 <h2 id="下一步">下一步</h2>

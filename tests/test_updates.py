@@ -70,10 +70,51 @@ def test_any_failure_is_silent(monkeypatch, body):
 
 
 def test_only_a_newer_version_is_an_update(monkeypatch):
-    monkeypatch.setattr(updates, "latest_release", lambda: updates.Release("999.0.0"))
+    monkeypatch.setattr(updates, "latest_release", lambda key: updates.Release("999.0.0"))
     assert updates.available_update() == updates.Release("999.0.0")
-    monkeypatch.setattr(updates, "latest_release", lambda: updates.Release(updates.__version__))
+    monkeypatch.setattr(updates, "latest_release", lambda key: updates.Release(updates.__version__))
     assert updates.available_update() is None
+
+
+def _two_versions(monkeypatch, **listed):
+    body = {"name": "ZettelApp", "version": "9.1.0", "summary": {"en": "Faster."}, **listed}
+    _serve(monkeypatch, json.dumps(body).encode())
+
+
+def test_windows_announces_the_microsoft_stores_version(monkeypatch):
+    """Under "windows" the website lists the version the Microsoft Store offers, which it has
+    hours to days after the release: Windows copies announce that one."""
+    _two_versions(monkeypatch, windows="9.0.0")
+    assert updates.latest_release("windows") == updates.Release("9.0.0")  # no sentence
+    assert updates.latest_release() == updates.Release("9.1.0", "Faster.")  # Linux: as before
+    assert updates.available_update("windows") == updates.Release("9.0.0")
+    _two_versions(monkeypatch, windows="9.1.0")  # the Store has caught up
+    assert updates.latest_release("windows") == updates.Release("9.1.0", "Faster.")
+    _two_versions(monkeypatch, windows="9.1")  # the same version, however it is written
+    assert updates.latest_release("windows") == updates.Release("9.1", "Faster.")
+    _two_versions(monkeypatch, windows=updates.__version__)  # nothing newer in the Store yet
+    assert updates.available_update("windows") is None
+    assert updates.available_update() == updates.Release("9.1.0", "Faster.")
+
+
+@pytest.mark.parametrize("windows", [None, 9, "9.1.0-rc1", "", ["9.1.0"], {"en": "9.1.0"}])
+def test_no_store_version_no_notice_on_windows(monkeypatch, windows):
+    """Left out when neither the Store nor the deployed website could be read, or invalid."""
+    _two_versions(monkeypatch, **({} if windows is None else {"windows": windows}))
+    assert updates.latest_release("windows") is None
+    assert updates.available_update("windows") is None
+    assert updates.available_update() == updates.Release("9.1.0", "Faster.")
+
+
+def test_each_platform_names_the_version_it_offers():
+    from zettelapp import platforms
+    from zettelapp.platforms.android import Android
+    from zettelapp.platforms.linux import Linux
+    from zettelapp.platforms.windows import Windows
+
+    assert Windows().release_key() == "windows"  # the Microsoft Store's
+    assert Linux().release_key() == "version"  # its packages are out with the release
+    assert Android().release_key() == platforms.Platform().release_key() == "version"
 
 
 @pytest.mark.parametrize(

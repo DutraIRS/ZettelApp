@@ -12,11 +12,16 @@ class UpdatesMixin:
     """The update check and its notice. A part of MainWindow."""
 
     def check_for_updates(self) -> None:
-        """Quietly ask the website for the latest version; failures never show anything.
-        The Microsoft Store build doesn't ask: the Store updates it."""
-        if settings.get(settings.UPDATE_CHECK) and not platforms.current().packaged():
+        """Quietly ask the website for the latest version this copy can get (on Windows, the
+        Microsoft Store's); failures never show anything. The Microsoft Store build doesn't
+        ask: the Store updates it."""
+        platform = platforms.current()
+        if settings.get(settings.UPDATE_CHECK) and not platform.packaged():
             run_task(
-                available_update, on_done=self._show_update_notice, on_error=lambda *_unused: None
+                available_update,
+                platform.release_key(),
+                on_done=self._show_update_notice,
+                on_error=lambda *_unused: None,
             )
 
     def _show_update_notice(self, release: Release | None) -> None:

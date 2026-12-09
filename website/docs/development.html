@@ -55,7 +55,7 @@ import, Anki, quizzes, Zotero, the LLM providers (no network) and the MCP server
 </tr>
 <tr>
 <td><code>python tools/build_site.py</code></td>
-<td>Builds the documentation pages of the website (<code>website/docs/</code>, and <code>website/&lt;language&gt;/</code> from <code>docs/&lt;language&gt;/</code>) from Markdown, the language script and <code>website/version.json</code> from the app version.</td>
+<td>Builds the documentation pages of the website (<code>website/docs/</code>, and <code>website/&lt;language&gt;/</code> from <code>docs/&lt;language&gt;/</code>) from Markdown, the language script and <code>website/version.json</code> from the app version. <code>--microsoft-store</code> also asks the Microsoft Store which version it offers, for version.json's <code>&quot;windows&quot;</code> (<code>tools/microsoft_store.py</code>); only the website workflow passes it, so a local build makes no request.</td>
 </tr>
 <tr>
 <td><code>python tools/i18n.py extract</code></td>
@@ -223,7 +223,10 @@ changed since the previous version, in every language, to <code>tools/site_conte
 (the update notice shows it). Run <code>python tools/build_site.py</code> (it also writes <code>website/version.json</code>
 from <code>zettelapp.__version__</code> and that sentence, which installed copies read to learn about new
 versions) and commit the result. The website is deployed from <code>main</code>, so merging this is what
-announces the version: merge once the stores have it.</li>
+announces the version on Linux: merge once the stores have it. Windows copies announce the version the Microsoft Store offers
+instead (<code>&quot;windows&quot;</code> in version.json), since their <strong>Download</strong> button opens the Store: the website
+workflow (<code>.github/workflows/pages.yml</code>) asks the Store every hour and redeploys the site when its
+version changes, so the notice follows certification within about an hour.</li>
 <li>Commit, then tag and push: <code>git tag v1.0.1; git push origin v1.0.1</code>.</li>
 <li>GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
 dependency audit, builds the app on Windows and Linux and publishes a GitHub release with

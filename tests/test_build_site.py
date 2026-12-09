@@ -256,3 +256,44 @@ def test_google_play_buttons_are_in_the_site_only_while_the_app_is_listed():
     pages = (build_site.ROOT / "website").rglob("*.html")
     linked = any("play.google.com" in page.read_text(encoding="utf-8") for page in pages)
     assert linked == website.GOOGLE_PLAY_LISTED
+
+
+def _version_json(root: Path) -> dict:
+    return json.loads((root / "website" / "version.json").read_text(encoding="utf-8"))
+
+
+def test_version_json_lists_the_microsoft_stores_version_for_windows(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_site, "ROOT", tmp_path)
+    monkeypatch.setattr(build_site, "app_version", lambda: "1.6.2")
+    (tmp_path / "website").mkdir()
+    build_site.write_version_file("1.6.1")
+    data = _version_json(tmp_path)
+    assert (data["version"], data["windows"]) == ("1.6.2", "1.6.1")
+    assert data["summary"]["en"]  # the sentence is about "version"
+    build_site.write_version_file()
+    assert "windows" not in _version_json(tmp_path)
+
+
+def test_only_the_website_workflow_asks_the_microsoft_store(tmp_path, monkeypatch):
+    """A local build makes no request and writes the committed version.json: the website
+    workflow alone passes --microsoft-store."""
+    committed = build_site.ROOT / "website" / "version.json"
+    version = build_site.app_version()
+    monkeypatch.setattr(build_site, "app_version", lambda: version)
+    monkeypatch.setattr(build_site, "ROOT", tmp_path)
+    monkeypatch.setattr(build_site, "build", lambda: [])
+    (tmp_path / "website").mkdir()
+    asked = []
+
+    def store(answer):
+        return lambda: asked.append(answer) or answer
+
+    monkeypatch.setattr(build_site.microsoft_store, "windows_version", store("1.6.1"))
+    assert build_site.main([]) == 0
+    assert not asked and "windows" not in _version_json(tmp_path)
+    assert _version_json(tmp_path) == json.loads(committed.read_text(encoding="utf-8"))
+    assert build_site.main(["--microsoft-store"]) == 0
+    assert asked == ["1.6.1"] and _version_json(tmp_path)["windows"] == "1.6.1"
+    monkeypatch.setattr(build_site.microsoft_store, "windows_version", store(None))
+    assert build_site.main(["--microsoft-store"]) == 0  # neither the Store nor the website
+    assert "windows" not in _version_json(tmp_path)
