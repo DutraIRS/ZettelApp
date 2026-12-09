@@ -1410,7 +1410,7 @@
   "{n} заметки восстановлены.",
   "{n} заметок восстановлено."
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} заметка будет удалена навсегда. Это нельзя отменить.",
   "{n} заметки будут удалены навсегда. Это нельзя отменить.",
   "{n} заметок будут удалены навсегда. Это нельзя отменить."
@@ -1462,7 +1462,7 @@
  "“Start a journal of your search.”": "«Начните журнал своих поисков».",
  "“You found me by following links,” he smiles. “Write one idea per note, link it with a reason, and the Fog will never return.”": "«Вы нашли меня по ссылкам, — улыбается он. — Пишите одну идею в заметке, связывайте её с причиной, и Туман больше не вернётся».",
  "“{title}” moved to the Trash.": "«{title}» перемещена в корзину.",
- "“{title}” will be deleted for good. This can't be undone.": "«{title}» будет удалена навсегда. Это нельзя отменить.",
+ "“{title}” will be deleted for good. This can’t be undone.": "«{title}» будет удалена навсегда. Это нельзя отменить.",
  "“{title}” will be moved to the trash. You can restore it from there.": "«{title}» будет перемещена в корзину. Оттуда её можно восстановить.",
  "‹ End session": "‹ Завершить сеанс",
  "≈ Almost ({similarity} similar). Answer: {answer}": "≈ Почти ({similarity} совпадение). Ответ: {answer}",

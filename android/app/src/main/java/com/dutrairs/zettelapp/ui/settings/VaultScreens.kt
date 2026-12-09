@@ -221,7 +221,7 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
     if (confirmEmpty) {
         ConfirmDialog(
             tr("Empty the trash?"),
-            trn("{n} note will be deleted for good. This can't be undone.", "{n} notes will be deleted for good. This can't be undone.", rows?.size ?: 0),
+            trn("{n} note will be deleted for good. This can’t be undone.", "{n} notes will be deleted for good. This can’t be undone.", rows?.size ?: 0),
             tr("Empty trash"),
             destructive = true,
             onConfirm = { vm.launchCore { Core.call<JsonElement>("empty_trash"); reload++; vm.refreshAll() } },
@@ -231,8 +231,8 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
     confirmPurge?.let { doomed ->
         ConfirmDialog(
             tr("Delete forever?"),
-            if (doomed.size == 1) tr("“{title}” will be deleted for good. This can't be undone.", "title" to doomed[0].title)
-            else trn("{n} note will be deleted for good. This can't be undone.", "{n} notes will be deleted for good. This can't be undone.", doomed.size),
+            if (doomed.size == 1) tr("“{title}” will be deleted for good. This can’t be undone.", "title" to doomed[0].title)
+            else trn("{n} note will be deleted for good. This can’t be undone.", "{n} notes will be deleted for good. This can’t be undone.", doomed.size),
             tr("Delete forever"),
             destructive = true,
             onConfirm = { act("purge_note", doomed.map { it.id }) },

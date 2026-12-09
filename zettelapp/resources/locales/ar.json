@@ -1834,7 +1834,7 @@
   "منذ {n} دقيقة",
   "منذ {n} دقيقة"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "لن تُحذف أي ملاحظة.",
   "ستُحذف ملاحظة واحدة نهائيًا. لا يمكن التراجع عن ذلك.",
   "ستُحذف ملاحظتان نهائيًا. لا يمكن التراجع عن ذلك.",
@@ -1853,7 +1853,7 @@
  "{percent}% likely": "احتمال {percent}%",
  "{provider} rejected the API key. Check it in {place}.": "رفض {provider} مفتاح API. تحقق منه في {place}.",
  "{right} of {total} right": "{right} من {total} صحيحة",
- "“{title}” will be deleted for good. This can't be undone.": "ستُحذف «{title}» نهائيًا. لا يمكن التراجع عن ذلك.",
+ "“{title}” will be deleted for good. This can’t be undone.": "ستُحذف «{title}» نهائيًا. لا يمكن التراجع عن ذلك.",
  "“{title}” will be moved to the trash. You can restore it from there.": "ستُنقل «{title}» إلى سلة المحذوفات. يمكنك استعادتها من هناك.",
  "Share note": "مشاركة الملاحظة",
  "Closest in meaning": "الأقرب معنىً",

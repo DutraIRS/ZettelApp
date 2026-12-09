@@ -1573,7 +1573,7 @@
  "{n} minute ago": [
   "{n} 分前"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} 件のノートが完全に削除されます。この操作は元に戻せません。"
  ],
  "{n} step": [
@@ -1582,7 +1582,7 @@
  "{percent}% likely": "可能性 {percent}%",
  "{provider} rejected the API key. Check it in {place}.": "{provider} が API キーを拒否しました。{place} で確認してください。",
  "{right} of {total} right": "{total} 問中 {right} 問正解",
- "“{title}” will be deleted for good. This can't be undone.": "「{title}」は完全に削除されます。この操作は元に戻せません。",
+ "“{title}” will be deleted for good. This can’t be undone.": "「{title}」は完全に削除されます。この操作は元に戻せません。",
  "“{title}” will be moved to the trash. You can restore it from there.": "「{title}」をごみ箱に移動します。ごみ箱から復元できます。",
  "Share note": "ノートを共有",
  "ZettelApp is free; donations help keep it going": "ZettelApp は無料です。寄付が開発の継続を支えます",

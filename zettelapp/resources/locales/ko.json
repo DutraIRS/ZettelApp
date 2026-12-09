@@ -1573,7 +1573,7 @@
  "{n} minute ago": [
   "{n}분 전"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "노트 {n}개가 영구 삭제돼요. 되돌릴 수 없어요."
  ],
  "{n} step": [
@@ -1582,7 +1582,7 @@
  "{percent}% likely": "가능성 {percent}%",
  "{provider} rejected the API key. Check it in {place}.": "{provider}이(가) API 키를 거부했어요. {place}에서 확인하세요.",
  "{right} of {total} right": "{total}개 중 {right}개 정답",
- "“{title}” will be deleted for good. This can't be undone.": "“{title}”을(를) 영구 삭제해요. 되돌릴 수 없어요.",
+ "“{title}” will be deleted for good. This can’t be undone.": "“{title}”을(를) 영구 삭제해요. 되돌릴 수 없어요.",
  "“{title}” will be moved to the trash. You can restore it from there.": "“{title}”을(를) 휴지통으로 옮겨요. 휴지통에서 복원할 수 있어요.",
  "Share note": "노트 공유",
  "ZettelApp is free; donations help keep it going": "ZettelApp은 무료예요. 후원은 프로젝트를 계속 이어 가는 데 도움이 돼요",

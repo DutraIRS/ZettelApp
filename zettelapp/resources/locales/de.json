@@ -1625,7 +1625,7 @@
   "vor {n} Minute",
   "vor {n} Minuten"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} Notiz wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
   "{n} Notizen werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
  ],
@@ -1636,7 +1636,7 @@
  "{percent}% likely": "{percent} % wahrscheinlich",
  "{provider} rejected the API key. Check it in {place}.": "{provider} hat den API-Schlüssel abgelehnt. Prüfen Sie ihn unter {place}.",
  "{right} of {total} right": "{right} von {total} richtig",
- "“{title}” will be deleted for good. This can't be undone.": "„{title}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+ "“{title}” will be deleted for good. This can’t be undone.": "„{title}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
  "“{title}” will be moved to the trash. You can restore it from there.": "„{title}“ wird in den Papierkorb verschoben. Sie können die Notiz von dort wiederherstellen.",
  "Share note": "Notiz teilen",
  "ZettelApp is free; donations help keep it going": "ZettelApp ist kostenlos; Spenden helfen, es am Leben zu halten",

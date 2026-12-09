@@ -1573,7 +1573,7 @@
  "{n} minute ago": [
   "{n} 分钟前"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} 条笔记将被永久删除。此操作无法撤销。"
  ],
  "{n} step": [
@@ -1582,7 +1582,7 @@
  "{percent}% likely": "可能性 {percent}%",
  "{provider} rejected the API key. Check it in {place}.": "{provider} 拒绝了该 API 密钥。请在{place}中检查。",
  "{right} of {total} right": "答对 {right}/{total}",
- "“{title}” will be deleted for good. This can't be undone.": "“{title}”将被永久删除。此操作无法撤销。",
+ "“{title}” will be deleted for good. This can’t be undone.": "“{title}”将被永久删除。此操作无法撤销。",
  "“{title}” will be moved to the trash. You can restore it from there.": "“{title}”将被移到回收站。你可以从那里还原它。",
  "Share note": "分享笔记",
  "ZettelApp is free; donations help keep it going": "ZettelApp 是免费的；捐赠帮助它持续发展",

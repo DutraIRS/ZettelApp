@@ -1625,7 +1625,7 @@
   "il y a {n} minute",
   "il y a {n} minutes"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} note sera supprimée définitivement. Cette action est irréversible.",
   "{n} notes seront supprimées définitivement. Cette action est irréversible."
  ],
@@ -1636,7 +1636,7 @@
  "{percent}% likely": "{percent} % probable",
  "{provider} rejected the API key. Check it in {place}.": "{provider} a rejeté la clé d’API. Vérifiez-la dans {place}.",
  "{right} of {total} right": "Bonnes réponses : {right} sur {total}",
- "“{title}” will be deleted for good. This can't be undone.": "« {title} » sera supprimée définitivement. Cette action est irréversible.",
+ "“{title}” will be deleted for good. This can’t be undone.": "« {title} » sera supprimée définitivement. Cette action est irréversible.",
  "“{title}” will be moved to the trash. You can restore it from there.": "« {title} » sera mise à la corbeille. Vous pourrez l’y restaurer.",
  "Share note": "Partager la note",
  "ZettelApp is free; donations help keep it going": "ZettelApp est gratuit ; les dons l’aident à continuer",

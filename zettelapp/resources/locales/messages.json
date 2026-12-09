@@ -10152,8 +10152,8 @@
    "zettelapp/ui/main_window.py:894"
   ]
  },
- "{n} note will be deleted for good. This can't be undone.": {
-  "plural": "{n} notes will be deleted for good. This can't be undone.",
+ "{n} note will be deleted for good. This can’t be undone.": {
+  "plural": "{n} notes will be deleted for good. This can’t be undone.",
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:224",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:235"
@@ -10317,7 +10317,7 @@
    "zettelapp/ui/main_window.py:872"
   ]
  },
- "“{title}” will be deleted for good. This can't be undone.": {
+ "“{title}” will be deleted for good. This can’t be undone.": {
   "plural": null,
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:234"
