@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.outlined.AddLink
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Public
@@ -111,6 +112,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     var sourcing by remember { mutableStateOf(false) }
     var webLink by remember { mutableStateOf(false) }
     var formula by remember { mutableStateOf<String?>(null) } // the LaTeX it starts from
+    var drawing by remember { mutableStateOf(false) }
     val completions = remember { mutableStateOf<List<TitleMatch>>(emptyList()) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) editor.insertImage(uri)
@@ -182,6 +184,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             onWebLink = { webLink = true },
             onFormula = { formula = editor.selectedText().trim('$', ' ') },
             onImage = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onDrawing = { drawing = true },
         )
     }
 
@@ -194,6 +197,12 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
         }
     }
     if (webLink) WebLinkDialog(onDismiss = { webLink = false }) { editor.insertWebLink(it) }
+    if (drawing) {
+        DrawingDialog(onDismiss = { drawing = false }) { png ->
+            drawing = false
+            editor.insertDrawing(png)
+        }
+    }
     formula?.let { latex ->
         FormulaDialog(latex, vm.info?.assets ?: "", vm.readingTextSize, onDismiss = { formula = null }) { markdown, block ->
             editor.insertFormula(markdown, block)
@@ -389,7 +398,14 @@ private fun insertBlock(state: TextFieldState, block: String, cursorOffset: Int)
 
 @OptIn(ExperimentalFoundationApi::class) // the undo history
 @Composable
-private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onWebLink: () -> Unit, onFormula: () -> Unit, onImage: () -> Unit) {
+private fun FormatBar(
+    editor: NoteEditor,
+    onLink: () -> Unit,
+    onWebLink: () -> Unit,
+    onFormula: () -> Unit,
+    onImage: () -> Unit,
+    onDrawing: () -> Unit,
+) {
     val body = editor.body
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         Column(Modifier.navigationBarsPadding()) {
@@ -423,6 +439,7 @@ private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onWebLink: () -> U
                     Icon(Icons.Outlined.ShortText, tr("Cloze deletion"))
                 }
                 IconButton(onClick = onImage) { Icon(Icons.Outlined.Image, tr("Picture")) }
+                IconButton(onClick = onDrawing) { Icon(Icons.Outlined.Draw, tr("Insert a drawing")) }
                 IconButton(onClick = onFormula) { Icon(Icons.Outlined.Functions, tr("Insert formula")) }
             }
         }

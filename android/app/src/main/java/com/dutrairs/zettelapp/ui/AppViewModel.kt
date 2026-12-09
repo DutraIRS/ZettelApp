@@ -1425,6 +1425,18 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         }
     }
 
+    /** Put a drawing (PNG bytes, from the drawing pad) into the vault and at the cursor. */
+    fun insertDrawing(png: ByteArray) = vm.launchCore {
+        val tmp = File(vm.getApplication<Application>().cacheDir, "drawing.png")
+        withContext(Dispatchers.IO) { tmp.writeBytes(png) }
+        try {
+            val added: ImageAdded = Core.call("add_image", "path" to tmp.absolutePath, "note_id" to id)
+            insertAtCursor("\n![${tr("Drawing")}](asset:${added.name})\n")
+        } finally {
+            tmp.delete()
+        }
+    }
+
     /** Find and replace in the text, while editing. */
     val find = com.dutrairs.zettelapp.ui.notes.FindState()
 
