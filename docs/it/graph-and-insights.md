@@ -67,7 +67,8 @@ distintive, cioè i termini più frequenti al suo interno che nel resto del vaul
 
 Con **Raggruppa** attivo, le note con lo stesso tag o dello stesso gruppo vengono attratte tra loro, e ogni gruppo ha
 un'area leggermente colorata con il suo nome. La legenda elenca i gruppi con le loro dimensioni. Cliccane uno per
-evidenziarne le note.
+evidenziarne le note. Fai clic destro sull'area di un gruppo, o sul suo nome nella legenda, per aprirne il menu:
+*Nascondi questo gruppo*, *Mostra solo questo gruppo*, *Quiz su questo gruppo* ed *Esporta questo gruppo…*
 
 I colori dei gruppi e dei grafici provengono da una tavolozza **verificata per le discromatopsie**, sia in modalità chiara
 sia in modalità scura. I colori sono assegnati in un ordine fisso e mai riutilizzati: i gruppi oltre l'ottavo condividono un

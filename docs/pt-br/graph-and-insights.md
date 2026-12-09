@@ -67,7 +67,8 @@ os termos mais frequentes dentro dele do que no resto do cofre.
 
 Com **Grupo** ativado, as notas da mesma tag ou cluster são puxadas umas para as outras, e cada grupo recebe uma
 região levemente sombreada com seu nome. A legenda lista os grupos com seus tamanhos. Clique em um para
-destacar suas notas.
+destacar suas notas. Clique com o botão direito na área de um grupo, ou no nome dele na legenda, para abrir o menu:
+*Ocultar este grupo*, *Mostrar apenas este grupo*, *Quiz sobre este grupo* e *Exportar este grupo…*
 
 As cores de grupos e gráficos vêm de uma paleta **validada para deficiências de visão de cores** nos modos claro
 e escuro. As cores são atribuídas em ordem fixa e nunca reutilizadas: os grupos além do oitavo compartilham uma cor

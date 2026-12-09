@@ -45,7 +45,7 @@ Avec **k auto**, ZettelApp essaie les valeurs de k de 2 jusqu’à environ √(n
 
 ### Groupes et couleurs
 
-Lorsque **Regrouper** est activé, les notes portant le même tag ou appartenant au même cluster sont rapprochées, et chaque groupe reçoit une zone légèrement ombrée avec son nom. La légende indique la taille des groupes. Cliquez sur l’un d’eux pour mettre ses notes en évidence.
+Lorsque **Regrouper** est activé, les notes portant le même tag ou appartenant au même cluster sont rapprochées, et chaque groupe reçoit une zone légèrement ombrée avec son nom. La légende indique la taille des groupes. Cliquez sur l’un d’eux pour mettre ses notes en évidence. Un clic droit sur la zone d’un groupe, ou sur son nom dans la légende, ouvre son menu : *Masquer ce groupe*, *Afficher uniquement ce groupe*, *Quiz sur ce groupe* et *Exporter ce groupe…*
 
 Les couleurs des groupes et graphiques proviennent d’une palette **validée pour les déficiences de la vision des couleurs**, en mode clair comme en mode sombre. Elles sont attribuées dans un ordre fixe et ne sont jamais réutilisées : au-delà du huitième groupe, les suivants partagent la couleur grise neutre « Other ». Les **types de liens** utilisent aussi la forme des lignes : chacune possède son propre style (plein, tireté, pointillé, etc.) et les liens orientés ont une pointe (triangle, losange…). Choisissez-les dans *Outils ▸ Options ▸ Types de lien* (voir [Vos propres types de liens](notes-and-links.md#vos-propres-types-de-liens)). La légende nomme toujours chaque élément ; l’information ne dépend donc pas uniquement des couleurs.
 

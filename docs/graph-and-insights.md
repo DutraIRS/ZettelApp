@@ -67,7 +67,8 @@ words, the terms more frequent inside it than in the rest of the vault.
 
 With **Group** on, notes of the same tag or cluster are pulled towards each other, and each group gets a
 lightly shaded region with its name. The legend lists the groups with their sizes. Click one to
-highlight its notes.
+highlight its notes. Right-click a group's area, or its name in the legend, for its menu:
+*Hide this group*, *Show only this group*, *Quiz on this group* and *Export this group…*
 
 Group and chart colours come from a palette **validated for colour-vision deficiencies** in both light
 and dark mode. Colours are assigned in a fixed order and never reused: groups beyond the eighth share a

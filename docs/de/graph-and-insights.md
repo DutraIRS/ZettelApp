@@ -67,7 +67,9 @@ als im Rest des Tresors.
 
 Wenn **Gruppieren** aktiviert ist, werden Notizen mit demselben Tag oder Cluster zueinander gezogen und jede
 Gruppe erhält einen leicht schattierten Bereich mit Namen. Die Legende führt die Gruppen samt Anzahl auf.
-Klicken Sie auf eine Gruppe, um ihre Notizen hervorzuheben.
+Klicken Sie auf eine Gruppe, um ihre Notizen hervorzuheben. Ein Rechtsklick auf den Bereich einer Gruppe oder auf ihren Namen in
+der Legende öffnet ihr Menü: *Diese Gruppe ausblenden*, *Nur diese Gruppe anzeigen*, *Quiz zu dieser Gruppe*
+und *Diese Gruppe exportieren…*
 
 Die Farben für Gruppen und Diagramme stammen aus einer Palette, die für Farbsehschwächen in hellem und
 dunklem Modus **geprüft** wurde. Die Farben werden in fester Reihenfolge zugeordnet und nie wiederverwendet:
