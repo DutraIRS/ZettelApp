@@ -1,6 +1,6 @@
-name: Microsoft Store check
+name: Partner Center sign-in test
 
-# Run it by hand (Actions > Microsoft Store check > Run workflow) to check the Partner Center
+# Run it by hand (Actions > Partner Center sign-in test > Run workflow) to test the Partner Center
 # credentials the release's msstore job uses, without submitting anything: it signs in and reads
 # the status of ZettelApp's Store submission. Secrets: PARTNER_CENTER_TENANT_ID, _SELLER_ID,
 # _CLIENT_ID and _CLIENT_SECRET (see release.yml).
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  sign-in:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
