@@ -7,10 +7,16 @@ on:
       - "docs/**"
       - "website/**"
       - "tools/build_site.py"
+      - "tools/microsoft_store.py"
       - "tools/website.py"
       - "tools/site_content/**"
       - "zettelapp/__init__.py" # the version announced to installed copies
       - ".github/workflows/pages.yml"
+  # Copies on Windows announce the version the Microsoft Store offers (version.json's "windows"),
+  # which it has only once Microsoft certifies it: hours to days after the release. Every hour,
+  # the store job below asks, and the site is rebuilt when the Store's version changed.
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,12 +24,38 @@ permissions:
   pages: write
   id-token: write
 
+# One run at a time. A push or a manual run cancels the one in progress; the hourly check waits
+# for it instead, so it never cancels a deployment.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
+  # On the schedule only: whether the Store's version differs from the deployed version.json's
+  # "windows". Nothing to install and two small requests, so the hourly run stays cheap.
+  store:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            tools/microsoft_store.py
+            zettelapp/__init__.py
+          sparse-checkout-cone-mode: false
+      - id: compare
+        run: python3 tools/microsoft_store.py --changed >> "$GITHUB_OUTPUT"
+
   build:
+    needs: store
+    # A push or a manual run always builds (store is skipped then); the schedule only when the
+    # Store's version changed.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.store.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,7 +66,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install "markdown-it-py==4.3.0" "rational==0.4.0a2"
-          python tools/build_site.py
+          python tools/build_site.py --microsoft-store
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -42,6 +74,7 @@ jobs:
 
   deploy:
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
