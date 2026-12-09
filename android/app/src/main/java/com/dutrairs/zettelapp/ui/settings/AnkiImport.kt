@@ -34,7 +34,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,15 +44,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import com.dutrairs.zettelapp.core.AnkiNoteType
 import com.dutrairs.zettelapp.core.AnkiPreview
 import com.dutrairs.zettelapp.core.AnkiSummary
@@ -62,6 +55,7 @@ import com.dutrairs.zettelapp.core.CoreException
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.components.FullScreenDialog
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
 import com.dutrairs.zettelapp.ui.review.html
 import kotlinx.coroutines.delay
@@ -145,22 +139,7 @@ fun AnkiImportDialog(vm: AppViewModel, job: AppViewModel.AnkiImport) {
         delay(150) // while ticking several boxes, one preview
         preview = try { vm.ankiPreview(options, kind.id, index) } catch (e: CoreException) { null }
     }
-    Dialog(
-        onDismissRequest = { vm.finishAnkiImport(null) },
-        // The whole screen, under the system bars too, which the Scaffold keeps its content clear of.
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        // The dialog has a window of its own, whose bars' icons don't follow the app's theme.
-        val view = LocalView.current
-        val lightBars = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-        SideEffect {
-            (view.parent as? DialogWindowProvider)?.window?.let { window ->
-                WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = lightBars
-                    isAppearanceLightNavigationBars = lightBars
-                }
-            }
-        }
+    FullScreenDialog(onDismissRequest = { vm.finishAnkiImport(null) }) {
         Scaffold(
             topBar = {
                 TopAppBar(
