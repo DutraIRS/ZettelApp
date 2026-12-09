@@ -442,6 +442,24 @@ def test_the_store_package_uses_its_mcp_alias_and_skips_the_update_check(window,
     assert asked == []  # the Store updates it
 
 
+def test_a_windows_copy_outside_the_store_asks_for_the_stores_version(window, monkeypatch):
+    from zettelapp import platforms, settings
+    from zettelapp.core.updates import available_update
+    from zettelapp.platforms.linux import Linux
+    from zettelapp.platforms.windows import Windows
+    from zettelapp.ui.window import updates
+
+    asked = []
+    monkeypatch.setattr(updates, "run_task", lambda *a, **k: asked.append(a))
+    settings.put(settings.UPDATE_CHECK, True)
+    monkeypatch.setattr(platforms, "_current", Windows())
+    monkeypatch.setattr(platforms.current(), "packaged", lambda: False)  # Setup.exe or the zip
+    window.check_for_updates()
+    monkeypatch.setattr(platforms, "_current", Linux())
+    window.check_for_updates()
+    assert asked == [(available_update, "windows"), (available_update, "version")]
+
+
 def test_the_editor_text_size_applies_from_the_start(tmp_path, monkeypatch):
     """Options ▸ Editor text size reached the text and the preview only once Options was saved."""
     monkeypatch.setenv("ZETTELAPP_SETTINGS_FILE", str(tmp_path / "settings.ini"))

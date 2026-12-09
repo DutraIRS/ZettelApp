@@ -3,7 +3,8 @@
 One small HTTPS request for version.json on the app's website. Nothing about the user
 or their notes is sent; failures of any kind are silent. What is read from it is a version
 number and a sentence on what that version changed, shown as plain text: where to get it
-is for each platform to say.
+is for each platform to say, and so is which of the versions listed there it offers (the
+release's, or a store's that has it later: see Platform.release_key).
 """
 
 from __future__ import annotations
@@ -57,8 +58,11 @@ def _summary(value: object) -> str:
     return text if len(text) <= MAX_SUMMARY else text[: MAX_SUMMARY - 1].rstrip() + "…"
 
 
-def latest_release(timeout: float = TIMEOUT_SECONDS) -> Release | None:
-    """The newest release listed on the website, or None if it can't be read."""
+def latest_release(key: str = "version", timeout: float = TIMEOUT_SECONDS) -> Release | None:
+    """The newest release the website lists under *key*, or None if it can't be read or lists
+    none there. "version" is the release's own; a store that offers it later has a key of its
+    own ("windows", the Microsoft Store's). The sentence on what changed is about "version", so
+    a release under another key has it only when it is that same version."""
     request = urllib.request.Request(
         VERSION_URL,
         headers={"User-Agent": f"ZettelApp/{__version__}", "Accept": "application/json"},
@@ -72,13 +76,15 @@ def latest_release(timeout: float = TIMEOUT_SECONDS) -> Release | None:
     except Exception as exc:  # noqa: BLE001 - offline, blocked, malformed: never an error
         log.info("Update check skipped: %s", exc.__class__.__name__)
         return None
-    version = payload.get("version") if isinstance(payload, dict) else None
-    if isinstance(version, str) and parse_version(version):
-        return Release(version.strip(), _summary(payload.get("summary")))
-    return None
+    version = payload.get(key) if isinstance(payload, dict) else None
+    if not isinstance(version, str) or not parse_version(version):
+        return None
+    same = parse_version(version) == parse_version(payload.get("version"))
+    return Release(version.strip(), _summary(payload.get("summary")) if same else "")
 
 
-def available_update() -> Release | None:
-    """A newer release than this version, or None (also when the check fails)."""
-    release = latest_release()
+def available_update(key: str = "version") -> Release | None:
+    """A newer release than this version under version.json's *key*, or None (also when the
+    check fails)."""
+    release = latest_release(key)
     return release if release is not None and is_newer(release.version) else None

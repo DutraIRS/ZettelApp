@@ -272,6 +272,12 @@ class Windows(Platform):
         up to date, while the release's installer and zip are not signed."""
         return MS_STORE_URL
 
+    def release_key(self) -> str:
+        """The version the Microsoft Store offers ("windows"), which it has only once Microsoft
+        has certified it, hours to days after the release: the website's workflow asks the Store
+        every hour (tools/microsoft_store.py). The Store's own copy doesn't check at all."""
+        return "windows"
+
 
 def is_packaged() -> bool:
     """True when running from an MSIX package (the Microsoft Store build): Windows then
