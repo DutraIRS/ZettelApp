@@ -547,12 +547,12 @@ class MainWindow(
         if folder is not None:
             self.sync_with_folder(folder)
 
-    def choose_sync_folder(self) -> Path | None:
+    def choose_sync_folder(self, over: QWidget | None = None) -> Path | None:
         """Asks for the synced folder, starting at the one chosen last time, and remembers it
-        (Options ▸ Sync shows it and syncs with it)."""
+        (Options ▸ Sync shows it and syncs with it). *over* is the dialog that asks."""
         start = settings.get(settings.SYNC_FOLDER, "") or str(documents_dir())
         folder = QFileDialog.getExistingDirectory(
-            self, _("Choose the folder your devices keep synchronised"), start
+            over or self, _("Choose the folder your devices keep synchronised"), start
         )
         if not folder:
             return None

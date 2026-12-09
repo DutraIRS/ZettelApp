@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 from zettelapp import settings
@@ -47,6 +48,7 @@ from zettelapp.core.wifi_sync import (  # noqa: F401 - the peer store, re-export
     round_with,
 )
 from zettelapp.i18n import _, n_
+from zettelapp.ui.widgets import label
 from zettelapp.ui.workers import run_task
 
 
@@ -342,25 +344,20 @@ class WifiSync(QObject):
             label.hide()
 
 
-# --- the dialog ---------------------------------------------------------------------
+# --- the panel and its dialog -------------------------------------------------------
 
 
-class WifiSyncDialog(QDialog):
-    """Turn Wi-Fi sync on, pair with a device, forget the paired ones."""
+class WifiSyncPanel(QWidget):
+    """Turn Wi-Fi sync on, pair with a device, sync with and forget the paired ones: in
+    Tools ▸ Sync over Wi-Fi and in Options ▸ Sync. The pairing code is on screen, and
+    answered, only while the panel shows."""
 
-    def __init__(self, window, wifi: WifiSync):
-        super().__init__(window)
+    def __init__(self, wifi: WifiSync, parent: QWidget | None = None):
+        super().__init__(parent)
         self.wifi = wifi
-        self.setWindowTitle(_("Sync over Wi-Fi"))
         outer = QVBoxLayout(self)
-        outer.setSpacing(12)
-
-        if not PSK_AVAILABLE:
-            outer.addWidget(QLabel(_("Wi-Fi sync needs Python 3.13 or newer on this machine.")))
-            close = QPushButton(_("Close"))
-            close.clicked.connect(self.reject)
-            outer.addWidget(close, 0, Qt.AlignmentFlag.AlignRight)
-            return
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(8)
 
         self.switch = QCheckBox(_("Sync with paired devices over the local network"))
         self.switch.setChecked(wifi.enabled())
@@ -369,14 +366,14 @@ class WifiSyncDialog(QDialog):
 
         pairing = QGroupBox(_("Pair with a device"))
         pair_layout = QVBoxLayout(pairing)
-        pair_layout.addWidget(
-            QLabel(
-                _(
-                    "Open this dialog on both devices, on the same network. Show the code on "
-                    "one, type it on the other, and the two devices pair once."
-                )
+        intro = QLabel(
+            _(
+                "Open this dialog on both devices, on the same network. Show the code on "
+                "one, type it on the other, and the two devices pair once."
             )
         )
+        intro.setWordWrap(True)
+        pair_layout.addWidget(intro)
         code_row = QHBoxLayout()
         code_row.addWidget(QLabel(_("This device's code")))
         self.code_label = QLabel("")
@@ -400,12 +397,14 @@ class WifiSyncDialog(QDialog):
         reach_row.addWidget(QLabel(_("Devices in reach")))
         self.reach_combo = QComboBox()
         self.reach_combo.setMinimumWidth(180)
+        self.reach_combo.setAccessibleName(_("Devices in reach"))
         reach_row.addWidget(self.reach_combo, 1)
         pair_layout.addLayout(reach_row)
 
         type_row = QHBoxLayout()
         type_row.addWidget(QLabel(_("The other device's code")))
         self.code_edit = QLineEdit()
+        self.code_edit.setAccessibleName(_("The other device's code"))
         self.code_edit.setPlaceholderText(_("123456789"))
         self.code_edit.setMaxLength(9)
         type_row.addWidget(self.code_edit, 1)
@@ -418,9 +417,14 @@ class WifiSyncDialog(QDialog):
 
         self.paired_box = QGroupBox(_("Paired devices"))
         self.paired_list = QListWidget(self.paired_box)
+        self.paired_list.setAccessibleName(_("Paired devices"))
+        self.paired_list.setMaximumHeight(68)  # a few devices; the buttons stay in view
         box_layout = QVBoxLayout(self.paired_box)
         box_layout.addWidget(
-            QLabel(_("Paired devices sync by themselves when in reach; choose one to sync now."))
+            label(
+                _("Paired devices sync by themselves when in reach; choose one to sync now."),
+                wrap=True,
+            )
         )
         box_layout.addWidget(self.paired_list)
         self.paired_list.itemDoubleClicked.connect(lambda _item: self._sync_chosen())
@@ -435,13 +439,28 @@ class WifiSyncDialog(QDialog):
         box_layout.addLayout(buttons)
         outer.addWidget(self.paired_box)
 
-        self.rearm_button = None
-        self.refresh()
-        wifi.reachChanged.connect(self._reach_changed)
+        self.message = label("", "secondary", wrap=True)  # why pairing or a round failed
+        self.message.hide()
+        outer.addWidget(self.message)
+        outer.addStretch(1)  # spare height stays below, not inside the boxes
+
+        # Bound methods, not lambdas: Qt drops them with the panel.
+        wifi.reachChanged.connect(self._changed)
         wifi.pairedWith.connect(self._paired)
-        wifi.roundFailed.connect(lambda m: self.window.statusBar().showMessage(m, 8000))
+        wifi.roundFailed.connect(self._failed)
+        wifi.roundDone.connect(self._synced)
 
     # --- behaviour ------------------------------------------------------
+
+    def showEvent(self, event) -> None:  # noqa: N802 - Qt API
+        super().showEvent(event)
+        self.switch.setChecked(self.wifi.enabled())
+        self.refresh()
+
+    def hideEvent(self, event) -> None:  # noqa: N802 - Qt API
+        if not event.spontaneous():  # minimising keeps the code: it may be being typed
+            self.wifi.disarm_pairing()
+        super().hideEvent(event)
 
     def refresh(self) -> None:
         self.code_label.setText(self._format_code(self.wifi.current_code()))
@@ -471,11 +490,20 @@ class WifiSyncDialog(QDialog):
     def _new_code(self) -> None:
         self.code_label.setText(self._format_code(self.wifi.arm_pairing()))
 
-    def _reach_changed(self, _reach: dict) -> None:
-        self.refresh()
+    def _changed(self, *_args) -> None:
+        if self.isVisible():  # refresh() shows the code, which must stay off while hidden
+            self.refresh()
 
     def _paired(self, _peer: str) -> None:
-        self.refresh()
+        self.message.hide()
+        self._changed()
+
+    def _failed(self, message: str) -> None:
+        self.message.setText(message)
+        self.message.show()
+
+    def _synced(self, _results: list) -> None:
+        self.message.hide()
 
     def _toggled(self, on: bool) -> None:
         self.wifi.set_enabled(on)
@@ -501,10 +529,24 @@ class WifiSyncDialog(QDialog):
             forget_peer(device)
         self.refresh()
 
-    def closeEvent(self, event) -> None:  # noqa: N802
-        self.wifi.disarm_pairing()
-        super().closeEvent(event)
-
     @staticmethod
     def _format_code(code: str) -> str:
         return " ".join(code[i : i + 3] for i in (0, 3, 6))
+
+
+class WifiSyncDialog(QDialog):
+    """Tools ▸ Sync over Wi-Fi: the panel in a window of its own."""
+
+    def __init__(self, window, wifi: WifiSync):
+        super().__init__(window)
+        self.setWindowTitle(_("Sync over Wi-Fi"))
+        self.setMinimumWidth(520)
+        outer = QVBoxLayout(self)
+        if not PSK_AVAILABLE:
+            outer.addWidget(QLabel(_("Wi-Fi sync needs Python 3.13 or newer on this machine.")))
+            close = QPushButton(_("Close"))
+            close.clicked.connect(self.reject)
+            outer.addWidget(close, 0, Qt.AlignmentFlag.AlignRight)
+            return
+        self.panel = WifiSyncPanel(wifi)
+        outer.addWidget(self.panel)

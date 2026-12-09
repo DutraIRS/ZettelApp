@@ -184,14 +184,14 @@ def test_the_dialog_constructs_and_forgets(window):
     remember_peer("c-dev-1234", b"x" * 32, name="Laptop")
     dialog = WifiSyncDialog(window, window.wifi)
     dialog.show()
-    assert dialog.paired_list.item(0).text().startswith("Laptop")
+    assert dialog.panel.paired_list.item(0).text().startswith("Laptop")
     assert (
-        dialog.code_label.text().replace(" ", "").isdigit()
-        and len(dialog.code_label.text().replace(" ", "")) == 9
+        dialog.panel.code_label.text().replace(" ", "").isdigit()
+        and len(dialog.panel.code_label.text().replace(" ", "")) == 9
     )
-    assert dialog.paired_list.count() == 1
-    dialog.paired_list.setCurrentRow(0)
-    dialog._forget()
+    assert dialog.panel.paired_list.count() == 1
+    dialog.panel.paired_list.setCurrentRow(0)
+    dialog.panel._forget()
     assert paired_peers() == {}
     dialog.close()
     dialog.deleteLater()
