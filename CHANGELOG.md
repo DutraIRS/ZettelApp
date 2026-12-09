@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Activity**: Edit Before Approving… is disabled when there is nothing to approve.
 - **Mind map**: the empty map's hint names the Add idea button it means, and the first idea
   opens for its name at once, as every later one does.
 - **Android graph**: the 3D view fills the screen, cluster names no longer pile up far from

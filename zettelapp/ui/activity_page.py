@@ -182,6 +182,7 @@ class ActivityPage(QWidget):
         self.pending_tree.setCurrentItem(first.child(0) if first else None)
         if empty:
             self.pending_view.clear()
+            self.edit_button.setEnabled(False)  # no current item to say so when there was none
         self.tabs.setTabText(0, _("To approve ({n})").format(n=len(pending)))
 
     def _ticked(self) -> list[int]:
