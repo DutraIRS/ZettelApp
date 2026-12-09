@@ -84,6 +84,7 @@ pode ser salvo como uma imagem PNG.</p>
 <li><strong>Arquivos do ZettelApp</strong> (<code>.zip</code>) e exportações <strong>JSON</strong>;</li>
 <li><strong>Arquivos Markdown</strong> (<code>.md</code>) ou um <strong><code>.zip</code> de arquivos Markdown</strong>;</li>
 <li><strong>Exportações do Evernote</strong> (<code>.enex</code>);</li>
+<li><strong>Baralhos e coleções do Anki</strong> (<code>.apkg</code>, <code>.colpkg</code>), com seus cartões: veja <a href="#do-anki">Do Anki</a>;</li>
 <li><em>Arquivo ▸ Importar pasta Markdown…</em> para uma pasta de arquivos Markdown, como um <strong>cofre do Obsidian</strong>.</li>
 <li>Outros apps que exportam Markdown, como <strong>Notion</strong>, Joplin, Bear ou Logseq, são importados do mesmo jeito.</li>
 </ul>
@@ -111,6 +112,40 @@ ficam fora dos títulos;</li>
 tabelas como linhas de texto), tags, link da fonte e data de criação. As imagens são copiadas para o
 cofre; os demais anexos não, e os nomes deles ficam no texto. Texto criptografado é omitido.</li>
 </ul>
+<h3 id="do-anki">Do Anki</h3>
+<p>Escolha um baralho (<code>.apkg</code>) ou uma coleção inteira (<code>.colpkg</code>) exportados do Anki ou do AnkiDroid.
+Antes de importar qualquer coisa, uma janela pergunta no que eles se transformam e mostra uma nota como
+ela vai chegar (passe pelas notas com <strong>Anterior</strong> e <strong>Próxima</strong>):</p>
+<ul>
+<li><strong>Baralhos</strong>: desmarque os baralhos que devem ficar de fora. Um baralho dentro de outro aparece como <em>Pai ▸ Filho</em>.</li>
+<li><strong>Cada nota</strong>, escolhida para cada tipo de nota (<em>Basic</em>, <em>Basic (and reversed card)</em>, <em>Cloze</em>, os seus):
+<ul>
+<li><strong>Título</strong>: qualquer um dos campos, ou <strong>A pergunta do primeiro cartão</strong>. O padrão é o campo de
+ordenação do Anki (<em>Front</em> no Basic). Se o campo estiver vazio, vale o primeiro campo com texto.</li>
+<li><strong>Texto</strong>: os campos que formam o texto da nota, na ordem que você quiser (arraste-os no computador;
+no Android, use as setas). <strong>Cada campo sob o seu nome, como título</strong> coloca cada um sob um título
+<code>### Nome do campo</code>.</li>
+<li><strong>Tipos de cartão</strong>: quais cartões do tipo de nota viram flashcards, mostrados pelo que perguntam:
+<em>Card 1 · Front → Back</em>, <em>Card 2 · Back → Front</em>. Assim, uma nota <em>Basic (and reversed card)</em> dá dois
+flashcards, ou só o que você mantiver.</li>
+</ul>
+</li>
+<li><strong>Flashcards</strong>: sem <strong>Criar flashcards</strong>, só as notas chegam. <strong>Manter o agendamento do Anki</strong> traz a
+data de revisão, o intervalo, a facilidade e os lapsos de cada cartão; <strong>Começá-los como cartões novos</strong>
+deixa todos para uma primeira revisão. Cartões suspensos ficam de fora, a menos que você os inclua.</li>
+<li><strong>Tags</strong>: as tags do Anki vêm junto (<code>lang::spanish</code> vira <code>lang/spanish</code>), e <strong>Marcar cada nota com a
+tag do seu baralho</strong> acrescenta o nome do baralho como tag.</li>
+</ul>
+<p>Cada cartão vira o flashcard que o Anki mostra: a pergunta e a resposta tiradas do modelo do cartão, com
+negrito, itálico, listas e imagens. Uma nota <strong>cloze</strong> dá um flashcard para cada lacuna, com a parte
+escondida como <strong>[…]</strong> (ou <strong>[dica]</strong>) na pergunta e em negrito na resposta; no texto da nota, as lacunas
+aparecem como texto comum. Fórmulas MathJax e LaTeX viram fórmulas do ZettelApp.</p>
+<p>As imagens são copiadas para o cofre. Os sons ficam de fora, já que um cofre guarda imagens e não sons,
+assim como os cartões de oclusão de imagem, que só o Anki consegue desenhar (as notas deles chegam mesmo
+assim); a importação diz quantos. Importar o mesmo pacote de novo pula as notas que já vieram. Se um
+pacote não puder ser lido, exporte-o de novo no Anki com <strong>Suporte a versões antigas do Anki</strong> marcado.</p>
+<p>No Android, abra <strong>Configurações ▸ Importar notas</strong> e escolha o arquivo: as mesmas opções aparecem em
+uma só tela.</p>
 <h3 id="segurança">Segurança</h3>
 <p>Os arquivos importados são tratados como não confiáveis:</p>
 <ul>

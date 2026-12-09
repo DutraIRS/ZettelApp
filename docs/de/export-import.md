@@ -41,6 +41,7 @@ exportiert werden. Der Graph lässt sich als PNG-Bild speichern.
 - **ZettelApp-Archive** (`.zip`) und **JSON**-Exporte;
 - **Markdown-Dateien** (`.md`) oder ein **`.zip`-Archiv mit Markdown-Dateien**;
 - **Evernote-Exporte** (`.enex`);
+- **Anki-Decks und -Sammlungen** (`.apkg`, `.colpkg`) mit ihren Lernkarten: siehe [Aus Anki](#aus-anki);
 - *Datei ▸ Markdown-Ordner importieren…* für einen Ordner mit Markdown-Dateien, zum Beispiel einen **Obsidian-Tresor**.
 - Andere Apps, die Markdown exportieren, etwa **Notion**, Joplin, Bear oder Logseq, werden genauso importiert.
 
@@ -61,6 +62,42 @@ Was erhalten bleibt:
 - **Aus Evernote**: Jede Notiz behält Titel, Text (Überschriften, Listen, Checklisten, Fett, Kursiv,
   Links und Tabellen als Textzeilen), Tags, Quellenlink und Erstellungsdatum. Bilder werden in den Tresor
   kopiert; andere Anhänge nicht, ihre Dateinamen bleiben im Text. Verschlüsselter Text wird ausgelassen.
+
+### Aus Anki
+
+Wählen Sie ein Deck (`.apkg`) oder eine ganze Sammlung (`.colpkg`), exportiert aus Anki oder AnkiDroid.
+Bevor etwas importiert wird, fragt ein Dialog, was daraus wird, und zeigt eine Notiz so, wie sie
+ankommt (mit **Zurück** und **Weiter** blättern Sie durch die Notizen):
+
+- **Decks**: Haken Sie die Decks ab, die draußen bleiben sollen. Ein Deck in einem anderen erscheint als *Eltern ▸ Kind*.
+- **Jede Notiz**, für jeden Notiztyp eigens gewählt (*Basic*, *Basic (and reversed card)*, *Cloze*, Ihre eigenen):
+  - **Titel**: ein beliebiges Feld oder **Die Frage der ersten Karte**. Vorgabe ist Ankis Sortierfeld
+    (*Front* bei Basic). Ist das Feld leer, wird das erste Feld mit Text genommen.
+  - **Text**: die Felder, die den Text der Notiz bilden, in Ihrer Reihenfolge (am Computer ziehen, unter
+    Android mit den Pfeilen). **Jedes Feld unter seinem Namen als Überschrift** setzt jedes unter eine
+    Überschrift `### Feldname`.
+  - **Kartentypen**: welche Karten des Notiztyps zu Lernkarten werden, benannt nach dem, was sie fragen:
+    *Card 1 · Front → Back*, *Card 2 · Back → Front*. Eine Notiz *Basic (and reversed card)* ergibt also
+    zwei Lernkarten oder nur die, die Sie behalten.
+- **Lernkarten**: Ohne **Lernkarten erstellen** kommen nur Notizen. **Ankis Zeitplan beibehalten**
+  übernimmt Fälligkeit, Intervall, Leichtigkeit und Fehlschläge jeder Karte; **Als neue Karten beginnen**
+  macht alle für eine erste Wiederholung fällig. Ausgesetzte Karten bleiben draußen, außer Sie wählen sie aus.
+- **Tags**: Ankis Tags kommen mit (`lang::spanish` wird zu `lang/spanish`), und **Jede Notiz mit ihrem
+  Deck taggen** fügt den Namen des Decks als Tag hinzu.
+
+Jede Karte wird zu der Lernkarte, die Anki zeigt: Frage und Antwort aus der Vorlage der Karte, mit Fett,
+Kursiv, Listen und Bildern. Eine **Lückentext**-Notiz ergibt eine Lernkarte pro Lücke, der verdeckte Teil
+als **[…]** (oder **[Hinweis]**) auf der Frage und fett auf der Antwort; im Text der Notiz lesen sich die
+Lücken als normaler Text. MathJax- und LaTeX-Formeln werden zu ZettelApp-Formeln.
+
+Bilder werden in den Tresor kopiert. Töne werden ausgelassen, denn ein Tresor speichert Bilder, keine
+Töne, ebenso Bildverdeckungskarten, die nur Anki zeichnen kann (ihre Notizen kommen trotzdem); der Import
+sagt, wie viele. Wird dasselbe Paket erneut importiert, werden die schon importierten Notizen übersprungen.
+Lässt sich ein Paket nicht lesen, exportieren Sie es in Anki erneut mit aktiviertem **Ältere
+Anki-Versionen unterstützen**.
+
+Unter Android öffnen Sie **Einstellungen ▸ Notizen importieren** und wählen die Datei: Dieselben
+Fragen erscheinen auf einem Bildschirm.
 
 ### Sicherheit
 

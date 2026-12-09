@@ -79,6 +79,7 @@
 <li><strong>ZettelApp アーカイブ</strong> (<code>.zip</code>) と <strong>JSON</strong> のエクスポート</li>
 <li><strong>Markdown ファイル</strong> (<code>.md</code>)、または <strong>Markdown ファイルの <code>.zip</code></strong></li>
 <li><strong>Evernote のエクスポート</strong> (<code>.enex</code>)</li>
+<li><strong>Anki のデッキとコレクション</strong> (<code>.apkg</code>、<code>.colpkg</code>) とそのカード: 詳しくは <a href="#anki-%E3%81%8B%E3%82%89">Anki から</a> を参照</li>
 <li><strong>Obsidian の保管庫 (vault)</strong> のような Markdown ファイルのフォルダーには、<em>ファイル ▸ Markdown フォルダーをインポート…</em></li>
 <li>Markdown をエクスポートできるほかのアプリ (<strong>Notion</strong>、Joplin、Bear、Logseq など) も同じようにインポートできます。</li>
 </ul>
@@ -99,6 +100,38 @@
 </li>
 <li><strong>Evernote から:</strong> 各ノートは、タイトル、本文 (見出し、リスト、チェックリスト、太字、斜体、リンク、テキスト行としての表)、タグ、情報源リンク、作成日を保持します。画像は保管庫にコピーされます。ほかの添付ファイルはコピーされず、ファイル名が本文に残ります。暗号化されたテキストは省かれます。</li>
 </ul>
+<h3 id="anki-から">Anki から</h3>
+<p>Anki または AnkiDroid からエクスポートしたデッキ (<code>.apkg</code>) かコレクション全体 (<code>.colpkg</code>) を選びます。
+何かをインポートする前に、ダイアログがそれを何にするかを尋ね、ノートがどう取り込まれるかを表示します
+(<strong>前へ</strong> と <strong>次へ</strong> でノートを切り替えられます)。</p>
+<ul>
+<li><strong>デッキ</strong>: 取り込まないデッキのチェックを外します。デッキの中のデッキは <em>親 ▸ 子</em> と表示されます。</li>
+<li><strong>各ノート</strong> は、ノートタイプ (<em>Basic</em>、<em>Basic (and reversed card)</em>、<em>Cloze</em>、独自のもの) ごとに選びます。
+<ul>
+<li><strong>タイトル</strong>: いずれかのフィールド、または <strong>最初のカードの質問</strong>。既定は Anki の並べ替えフィールド
+(Basic では <em>Front</em>) です。そのフィールドが空なら、テキストのある最初のフィールドが使われます。</li>
+<li><strong>テキスト</strong>: ノートのテキストになるフィールドを好きな順で (パソコンではドラッグ、Android では矢印で)。
+<strong>各フィールドをその名前の見出しの下に</strong> を選ぶと、それぞれが <code>### フィールド名</code> の見出しの下に入ります。</li>
+<li><strong>カードの種類</strong>: そのノートタイプのどのカードをフラッシュカードにするか。尋ねる内容で表示されます:
+<em>Card 1 · Front → Back</em>、<em>Card 2 · Back → Front</em>。<em>Basic (and reversed card)</em> のノートなら 2 枚、
+または残した 1 枚になります。</li>
+</ul>
+</li>
+<li><strong>フラッシュカード</strong>: <strong>フラッシュカードを作成</strong> を外すとノートだけを取り込みます。<strong>Anki のスケジュール
+を引き継ぐ</strong> と各カードの期日、間隔、易しさ、失敗回数を引き継ぎ、<strong>新しいカードとして始める</strong> とすべて
+最初の復習待ちになります。保留中のカードは、含めない限り取り込まれません。</li>
+<li><strong>タグ</strong>: Anki のタグも取り込まれ (<code>lang::spanish</code> は <code>lang/spanish</code> に)、<strong>各ノートにデッキ名のタグを
+付ける</strong> でデッキ名がタグとして加わります。</li>
+</ul>
+<p>各カードは Anki が表示するとおりのフラッシュカードになります。質問と答えはカードのテンプレートから、太字、
+斜体、リスト、画像とともに作られます。<strong>穴埋め</strong> ノートは穴ごとに 1 枚のカードになり、隠れた部分は質問で
+<strong>[…]</strong> (または <strong>[ヒント]</strong>)、答えで太字になります。ノートのテキストでは穴埋めは普通の文として読めます。
+MathJax と LaTeX の数式は ZettelApp の数式になります。</p>
+<p>画像は保管庫にコピーされます。保管庫は音声を保存しないため音声は除外され、Anki しか描けない画像穴埋め
+カードも除外されます (ノートは取り込まれます)。インポート後にその数が表示されます。同じパッケージを再び
+インポートすると、取り込み済みのノートはスキップされます。読めないパッケージは、Anki で <strong>古いバージョン
+の Anki をサポート</strong> にチェックを入れてエクスポートし直してください。</p>
+<p>Android では <strong>設定 ▸ ノートをインポート</strong> を開いてファイルを選ぶと、同じ選択肢が 1 つの画面に表示されます。</p>
 <h3 id="安全性">安全性</h3>
 <p>インポートされるファイルは信頼できないものとして扱われます。</p>
 <ul>

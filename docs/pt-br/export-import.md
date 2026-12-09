@@ -40,6 +40,7 @@ pode ser salvo como uma imagem PNG.
 - **Arquivos do ZettelApp** (`.zip`) e exportações **JSON**;
 - **Arquivos Markdown** (`.md`) ou um **`.zip` de arquivos Markdown**;
 - **Exportações do Evernote** (`.enex`);
+- **Baralhos e coleções do Anki** (`.apkg`, `.colpkg`), com seus cartões: veja [Do Anki](#do-anki);
 - *Arquivo ▸ Importar pasta Markdown…* para uma pasta de arquivos Markdown, como um **cofre do Obsidian**.
 - Outros apps que exportam Markdown, como **Notion**, Joplin, Bear ou Logseq, são importados do mesmo jeito.
 
@@ -63,6 +64,41 @@ O que é mantido:
 - **Do Evernote:** cada nota mantém título, texto (títulos, listas, checklists, negrito, itálico, links e
   tabelas como linhas de texto), tags, link da fonte e data de criação. As imagens são copiadas para o
   cofre; os demais anexos não, e os nomes deles ficam no texto. Texto criptografado é omitido.
+
+### Do Anki
+
+Escolha um baralho (`.apkg`) ou uma coleção inteira (`.colpkg`) exportados do Anki ou do AnkiDroid.
+Antes de importar qualquer coisa, uma janela pergunta no que eles se transformam e mostra uma nota como
+ela vai chegar (passe pelas notas com **Anterior** e **Próxima**):
+
+- **Baralhos**: desmarque os baralhos que devem ficar de fora. Um baralho dentro de outro aparece como *Pai ▸ Filho*.
+- **Cada nota**, escolhida para cada tipo de nota (*Basic*, *Basic (and reversed card)*, *Cloze*, os seus):
+  - **Título**: qualquer um dos campos, ou **A pergunta do primeiro cartão**. O padrão é o campo de
+    ordenação do Anki (*Front* no Basic). Se o campo estiver vazio, vale o primeiro campo com texto.
+  - **Texto**: os campos que formam o texto da nota, na ordem que você quiser (arraste-os no computador;
+    no Android, use as setas). **Cada campo sob o seu nome, como título** coloca cada um sob um título
+    `### Nome do campo`.
+  - **Tipos de cartão**: quais cartões do tipo de nota viram flashcards, mostrados pelo que perguntam:
+    *Card 1 · Front → Back*, *Card 2 · Back → Front*. Assim, uma nota *Basic (and reversed card)* dá dois
+    flashcards, ou só o que você mantiver.
+- **Flashcards**: sem **Criar flashcards**, só as notas chegam. **Manter o agendamento do Anki** traz a
+  data de revisão, o intervalo, a facilidade e os lapsos de cada cartão; **Começá-los como cartões novos**
+  deixa todos para uma primeira revisão. Cartões suspensos ficam de fora, a menos que você os inclua.
+- **Tags**: as tags do Anki vêm junto (`lang::spanish` vira `lang/spanish`), e **Marcar cada nota com a
+  tag do seu baralho** acrescenta o nome do baralho como tag.
+
+Cada cartão vira o flashcard que o Anki mostra: a pergunta e a resposta tiradas do modelo do cartão, com
+negrito, itálico, listas e imagens. Uma nota **cloze** dá um flashcard para cada lacuna, com a parte
+escondida como **[…]** (ou **[dica]**) na pergunta e em negrito na resposta; no texto da nota, as lacunas
+aparecem como texto comum. Fórmulas MathJax e LaTeX viram fórmulas do ZettelApp.
+
+As imagens são copiadas para o cofre. Os sons ficam de fora, já que um cofre guarda imagens e não sons,
+assim como os cartões de oclusão de imagem, que só o Anki consegue desenhar (as notas deles chegam mesmo
+assim); a importação diz quantos. Importar o mesmo pacote de novo pula as notas que já vieram. Se um
+pacote não puder ser lido, exporte-o de novo no Anki com **Suporte a versões antigas do Anki** marcado.
+
+No Android, abra **Configurações ▸ Importar notas** e escolha o arquivo: as mesmas opções aparecem em
+uma só tela.
 
 ### Segurança
 

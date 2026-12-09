@@ -84,6 +84,8 @@ can be saved as a PNG image.</p>
 <li><strong>ZettelApp archives</strong> (<code>.zip</code>) and <strong>JSON</strong> exports;</li>
 <li><strong>Markdown files</strong> (<code>.md</code>) or a <strong><code>.zip</code> of Markdown files</strong>;</li>
 <li><strong>Evernote exports</strong> (<code>.enex</code>);</li>
+<li><strong>Anki decks and collections</strong> (<code>.apkg</code>, <code>.colpkg</code>), with their flashcards: see
+<a href="#from-anki">From Anki</a>;</li>
 <li><em>File ▸ Import Markdown Folder…</em> for a folder of Markdown files, such as an <strong>Obsidian vault</strong>.</li>
 <li>Other apps that export Markdown, such as <strong>Notion</strong>, Joplin, Bear or Logseq, import the same way.</li>
 </ul>
@@ -111,6 +113,42 @@ are left out of titles;</li>
 links and tables as plain rows), tags, source link and creation date. Pictures are copied into the
 vault; other attachments aren't, and their file names stay in the text. Encrypted text is left out.</li>
 </ul>
+<h3 id="from-anki">From Anki</h3>
+<p>Choose a deck (<code>.apkg</code>) or a whole collection (<code>.colpkg</code>) exported from Anki or AnkiDroid. Before
+anything is imported, a dialog asks what it becomes, and shows a note as it will come in (step through
+the notes with <strong>Previous</strong> and <strong>Next</strong>):</p>
+<ul>
+<li><strong>Decks</strong>: untick the decks to leave out. A deck inside another shows as <em>Parent ▸ Child</em>.</li>
+<li><strong>Each note</strong>, chosen for each note type (<em>Basic</em>, <em>Basic (and reversed card)</em>, <em>Cloze</em>, your own):
+<ul>
+<li><strong>Title</strong>: any of its fields, or <strong>The first card's question</strong>. Anki's sort field (<em>Front</em> in
+Basic) is the default. When the field is empty, the first field with text is used.</li>
+<li><strong>Text</strong>: the fields that make the note's text, in the order you put them (drag them on the
+desktop, use the arrows on Android). <strong>Each field under its name, as a heading</strong> writes each one
+under a <code>### Field name</code> heading.</li>
+<li><strong>Card types</strong>: which of the note type's cards become flashcards, shown by what they ask:
+<em>Card 1 · Front → Back</em>, <em>Card 2 · Back → Front</em>. So a <em>Basic (and reversed card)</em> note gives
+two flashcards, or only the one you keep.</li>
+</ul>
+</li>
+<li><strong>Flashcards</strong>: untick <strong>Create flashcards</strong> to import notes only. <strong>Keep Anki's schedule</strong> brings
+each card's due date, interval, ease and lapses along; <strong>Start them as new cards</strong> makes them all
+due for a first review. Suspended cards stay out unless you tick <strong>Include the suspended cards</strong>.</li>
+<li><strong>Tags</strong>: Anki's tags come along (<code>lang::spanish</code> becomes <code>lang/spanish</code>), and <strong>Tag each note with
+its deck</strong> adds the deck's name as a tag.</li>
+</ul>
+<p>Each card becomes the flashcard Anki shows: its question and its answer drawn from the card's
+template, with bold, italics, lists and pictures. A <strong>cloze</strong> note gives a flashcard for each
+deletion, the hidden part shown as <strong>[…]</strong> (or <strong>[hint]</strong>) on the question and in bold on the answer;
+in the note's text the deletions read as plain text. Type-in answers show the expected answer; MathJax
+and LaTeX formulas become ZettelApp formulas.</p>
+<p>Pictures are copied into the vault. Sounds are left out, since a vault keeps pictures, not sounds,
+and so are image occlusion cards, which only Anki can draw (their notes still come in); the import
+says how many. Importing the same package again skips the notes that came in before.</p>
+<p>Anki 2.1.50 and later compress their packages with Zstandard, which ZettelApp reads. If a package
+still can't be read, export it again in Anki with <strong>Support older Anki versions</strong> ticked.</p>
+<p>On Android, open <strong>Settings ▸ Import notes</strong> and choose the file: the same choices appear on one
+screen.</p>
 <h3 id="safety">Safety</h3>
 <p>Imported files are treated as untrusted:</p>
 <ul>

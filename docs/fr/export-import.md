@@ -35,6 +35,7 @@ Les cartes mentales disposent également de leur propre exportation (PNG, SVG ou
 - les **archives ZettelApp** (`.zip`) et les exportations **JSON** ;
 - les **fichiers Markdown** (`.md`) ou une **archive `.zip` de fichiers Markdown** ;
 - les **exports Evernote** (`.enex`) ;
+- les **paquets et collections Anki** (`.apkg`, `.colpkg`) avec leurs cartes : voir [Depuis Anki](#depuis-anki) ;
 - *Fichier ▸ Importer un dossier Markdown…* pour importer un dossier de fichiers Markdown, par exemple un **coffre Obsidian**.
 - Les autres applications qui exportent en Markdown, comme **Notion**, Joplin, Bear ou Logseq, s’importent de la même façon.
 
@@ -56,6 +57,43 @@ Les cartes mentales disposent également de leur propre exportation (PNG, SVG ou
   italique, liens et tableaux en lignes de texte), ses tags, son lien source et sa date de création. Les
   images sont copiées dans le coffre ; les autres pièces jointes non, et leur nom reste dans le texte. Le
   texte chiffré est omis.
+
+### Depuis Anki
+
+Choisissez un paquet (`.apkg`) ou une collection entière (`.colpkg`) exportés depuis Anki ou AnkiDroid.
+Avant tout import, une fenêtre demande ce qu’ils deviennent et montre une note telle qu’elle arrivera
+(parcourez les notes avec **Précédent** et **Suivant**) :
+
+- **Paquets** : décochez les paquets à laisser de côté. Un paquet dans un autre apparaît comme *Parent ▸ Enfant*.
+- **Chaque note**, choisie pour chaque type de note (*Basic*, *Basic (and reversed card)*, *Cloze*, les vôtres) :
+  - **Titre** : n’importe lequel de ses champs, ou **La question de la première carte**. Par défaut, le
+    champ de tri d’Anki (*Front* pour Basic). Si ce champ est vide, le premier champ qui a du texte sert.
+  - **Texte** : les champs qui forment le texte de la note, dans l’ordre voulu (glissez-les sur
+    l’ordinateur, utilisez les flèches sur Android). **Chaque champ sous son nom, en titre** place chacun
+    sous un titre `### Nom du champ`.
+  - **Types de cartes** : quelles cartes du type de note deviennent des cartes mémoire, nommées par ce
+    qu’elles demandent : *Card 1 · Front → Back*, *Card 2 · Back → Front*. Une note *Basic (and reversed
+    card)* donne donc deux cartes, ou seulement celle que vous gardez.
+- **Cartes mémoire** : sans **Créer des cartes mémoire**, seules les notes arrivent. **Garder le planning
+  d’Anki** reprend l’échéance, l’intervalle, la facilité et les oublis de chaque carte ; **Les commencer
+  comme nouvelles cartes** les rend toutes dues pour une première révision. Les cartes suspendues restent
+  de côté sauf si vous les incluez.
+- **Tags** : les tags d’Anki suivent (`lang::spanish` devient `lang/spanish`), et **Taguer chaque note
+  avec son paquet** ajoute le nom du paquet en tag.
+
+Chaque carte devient celle qu’Anki affiche : sa question et sa réponse tirées de son modèle, avec gras,
+italique, listes et images. Une note **à trous** donne une carte par trou, la partie cachée affichée
+**[…]** (ou **[indice]**) sur la question et en gras sur la réponse ; dans le texte de la note, les trous
+se lisent comme du texte ordinaire. Les formules MathJax et LaTeX deviennent des formules ZettelApp.
+
+Les images sont copiées dans le coffre. Les sons sont laissés de côté, un coffre gardant les images et
+non les sons, de même que les cartes d’occlusion d’image, que seul Anki sait dessiner (leurs notes
+arrivent quand même) ; l’import indique combien. Importer à nouveau le même paquet ignore les notes déjà
+importées. Si un paquet ne peut pas être lu, exportez-le à nouveau dans Anki en cochant **Prendre en
+charge les anciennes versions d’Anki**.
+
+Sur Android, ouvrez **Paramètres ▸ Importer des notes** et choisissez le fichier : les mêmes choix
+apparaissent sur un seul écran.
 
 ### Sécurité
 

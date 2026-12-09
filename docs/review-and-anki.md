@@ -39,8 +39,9 @@ of it. Right-click a note in the graph for the same.
 
 ## Anki
 
-ZettelApp works with [Anki](https://apps.ankiweb.net/) in two ways. Both use two note types, **ZettelApp
-Basic** and **ZettelApp Cloze**, with these fields:
+ZettelApp sends flashcards to [Anki](https://apps.ankiweb.net/) in two ways, and imports Anki decks
+as notes and flashcards (see [From Anki](export-import.md#from-anki)). Sending uses two note types,
+**ZettelApp Basic** and **ZettelApp Cloze**, with these fields:
 
 - *Front* and *Back* (or *Text* and *Extra* for cloze cards), rendered from Markdown;
 - *Source*, a link back to the note;

@@ -84,6 +84,7 @@ si può salvare come immagine PNG.</p>
 <li><strong>archivi ZettelApp</strong> (<code>.zip</code>) ed esportazioni <strong>JSON</strong>;</li>
 <li><strong>file Markdown</strong> (<code>.md</code>) o uno <strong><code>.zip</code> di file Markdown</strong>;</li>
 <li><strong>esportazioni di Evernote</strong> (<code>.enex</code>);</li>
+<li><strong>mazzi e collezioni di Anki</strong> (<code>.apkg</code>, <code>.colpkg</code>) con le loro schede: vedi <a href="#da-anki">Da Anki</a>;</li>
 <li><em>File ▸ Importa cartella Markdown…</em> per una cartella di file Markdown, come un <strong>vault di Obsidian</strong>.</li>
 <li>Le altre app che esportano in Markdown, come <strong>Notion</strong>, Joplin, Bear o Logseq, si importano allo stesso modo.</li>
 </ul>
@@ -112,6 +113,41 @@ corsivo, collegamenti e tabelle come semplici righe), tag, collegamento alla fon
 Le immagini vengono copiate nel vault; gli altri allegati no, e i loro nomi restano nel testo. Il testo
 cifrato viene omesso.</li>
 </ul>
+<h3 id="da-anki">Da Anki</h3>
+<p>Scegli un mazzo (<code>.apkg</code>) o un'intera collezione (<code>.colpkg</code>) esportati da Anki o AnkiDroid. Prima di
+importare qualsiasi cosa, una finestra chiede cosa diventano e mostra una nota come arriverà (scorri le
+note con <strong>Indietro</strong> e <strong>Avanti</strong>):</p>
+<ul>
+<li><strong>Mazzi</strong>: togli la spunta ai mazzi da lasciare fuori. Un mazzo dentro un altro appare come <em>Genitore ▸ Figlio</em>.</li>
+<li><strong>Ogni nota</strong>, scelta per ogni tipo di nota (<em>Basic</em>, <em>Basic (and reversed card)</em>, <em>Cloze</em>, i tuoi):
+<ul>
+<li><strong>Titolo</strong>: uno qualsiasi dei suoi campi, oppure <strong>La domanda della prima scheda</strong>. Il predefinito è
+il campo di ordinamento di Anki (<em>Front</em> in Basic). Se il campo è vuoto, si usa il primo con del testo.</li>
+<li><strong>Testo</strong>: i campi che formano il testo della nota, nell'ordine che preferisci (trascinali sul
+computer, usa le frecce su Android). <strong>Ogni campo sotto il suo nome, come intestazione</strong> mette ognuno
+sotto un'intestazione <code>### Nome del campo</code>.</li>
+<li><strong>Tipi di scheda</strong>: quali schede del tipo di nota diventano flashcard, indicate da ciò che chiedono:
+<em>Card 1 · Front → Back</em>, <em>Card 2 · Back → Front</em>. Una nota <em>Basic (and reversed card)</em> dà quindi due
+flashcard, o solo quella che tieni.</li>
+</ul>
+</li>
+<li><strong>Flashcard</strong>: senza <strong>Crea flashcard</strong> arrivano solo le note. <strong>Mantieni la pianificazione di Anki</strong>
+conserva scadenza, intervallo, facilità e errori di ogni scheda; <strong>Inizia come schede nuove</strong> le rende
+tutte da ripassare per la prima volta. Le schede sospese restano fuori, a meno che tu non le includa.</li>
+<li><strong>Tag</strong>: i tag di Anki vengono con le note (<code>lang::spanish</code> diventa <code>lang/spanish</code>), e <strong>Aggiungi a ogni
+nota il tag del suo mazzo</strong> aggiunge il nome del mazzo come tag.</li>
+</ul>
+<p>Ogni scheda diventa la flashcard che Anki mostra: domanda e risposta prese dal suo modello, con grassetto,
+corsivo, elenchi e immagini. Una nota <strong>cloze</strong> dà una flashcard per ogni lacuna, con la parte nascosta
+come <strong>[…]</strong> (o <strong>[suggerimento]</strong>) sulla domanda e in grassetto sulla risposta; nel testo della nota le
+lacune si leggono come testo normale. Le formule MathJax e LaTeX diventano formule di ZettelApp.</p>
+<p>Le immagini vengono copiate nel vault. I suoni vengono esclusi, perché un vault conserva immagini e non
+suoni, così come le schede di occlusione immagine, che solo Anki sa disegnare (le loro note arrivano
+comunque); l'importazione dice quante. Importando di nuovo lo stesso pacchetto, le note già importate
+vengono saltate. Se un pacchetto non si riesce a leggere, esportalo di nuovo in Anki spuntando <strong>Supporta
+versioni precedenti di Anki</strong>.</p>
+<p>Su Android, apri <strong>Impostazioni ▸ Importa note</strong> e scegli il file: le stesse scelte compaiono in una
+sola schermata.</p>
 <h3 id="sicurezza">Sicurezza</h3>
 <p>I file importati sono trattati come non attendibili:</p>
 <ul>

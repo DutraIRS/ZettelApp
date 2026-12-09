@@ -85,6 +85,7 @@ exportiert werden. Der Graph lässt sich als PNG-Bild speichern.</p>
 <li><strong>ZettelApp-Archive</strong> (<code>.zip</code>) und <strong>JSON</strong>-Exporte;</li>
 <li><strong>Markdown-Dateien</strong> (<code>.md</code>) oder ein <strong><code>.zip</code>-Archiv mit Markdown-Dateien</strong>;</li>
 <li><strong>Evernote-Exporte</strong> (<code>.enex</code>);</li>
+<li><strong>Anki-Decks und -Sammlungen</strong> (<code>.apkg</code>, <code>.colpkg</code>) mit ihren Lernkarten: siehe <a href="#aus-anki">Aus Anki</a>;</li>
 <li><em>Datei ▸ Markdown-Ordner importieren…</em> für einen Ordner mit Markdown-Dateien, zum Beispiel einen <strong>Obsidian-Tresor</strong>.</li>
 <li>Andere Apps, die Markdown exportieren, etwa <strong>Notion</strong>, Joplin, Bear oder Logseq, werden genauso importiert.</li>
 </ul>
@@ -109,6 +110,41 @@ von Notion landen nicht in den Titeln.</li>
 Links und Tabellen als Textzeilen), Tags, Quellenlink und Erstellungsdatum. Bilder werden in den Tresor
 kopiert; andere Anhänge nicht, ihre Dateinamen bleiben im Text. Verschlüsselter Text wird ausgelassen.</li>
 </ul>
+<h3 id="aus-anki">Aus Anki</h3>
+<p>Wählen Sie ein Deck (<code>.apkg</code>) oder eine ganze Sammlung (<code>.colpkg</code>), exportiert aus Anki oder AnkiDroid.
+Bevor etwas importiert wird, fragt ein Dialog, was daraus wird, und zeigt eine Notiz so, wie sie
+ankommt (mit <strong>Zurück</strong> und <strong>Weiter</strong> blättern Sie durch die Notizen):</p>
+<ul>
+<li><strong>Decks</strong>: Haken Sie die Decks ab, die draußen bleiben sollen. Ein Deck in einem anderen erscheint als <em>Eltern ▸ Kind</em>.</li>
+<li><strong>Jede Notiz</strong>, für jeden Notiztyp eigens gewählt (<em>Basic</em>, <em>Basic (and reversed card)</em>, <em>Cloze</em>, Ihre eigenen):
+<ul>
+<li><strong>Titel</strong>: ein beliebiges Feld oder <strong>Die Frage der ersten Karte</strong>. Vorgabe ist Ankis Sortierfeld
+(<em>Front</em> bei Basic). Ist das Feld leer, wird das erste Feld mit Text genommen.</li>
+<li><strong>Text</strong>: die Felder, die den Text der Notiz bilden, in Ihrer Reihenfolge (am Computer ziehen, unter
+Android mit den Pfeilen). <strong>Jedes Feld unter seinem Namen als Überschrift</strong> setzt jedes unter eine
+Überschrift <code>### Feldname</code>.</li>
+<li><strong>Kartentypen</strong>: welche Karten des Notiztyps zu Lernkarten werden, benannt nach dem, was sie fragen:
+<em>Card 1 · Front → Back</em>, <em>Card 2 · Back → Front</em>. Eine Notiz <em>Basic (and reversed card)</em> ergibt also
+zwei Lernkarten oder nur die, die Sie behalten.</li>
+</ul>
+</li>
+<li><strong>Lernkarten</strong>: Ohne <strong>Lernkarten erstellen</strong> kommen nur Notizen. <strong>Ankis Zeitplan beibehalten</strong>
+übernimmt Fälligkeit, Intervall, Leichtigkeit und Fehlschläge jeder Karte; <strong>Als neue Karten beginnen</strong>
+macht alle für eine erste Wiederholung fällig. Ausgesetzte Karten bleiben draußen, außer Sie wählen sie aus.</li>
+<li><strong>Tags</strong>: Ankis Tags kommen mit (<code>lang::spanish</code> wird zu <code>lang/spanish</code>), und <strong>Jede Notiz mit ihrem
+Deck taggen</strong> fügt den Namen des Decks als Tag hinzu.</li>
+</ul>
+<p>Jede Karte wird zu der Lernkarte, die Anki zeigt: Frage und Antwort aus der Vorlage der Karte, mit Fett,
+Kursiv, Listen und Bildern. Eine <strong>Lückentext</strong>-Notiz ergibt eine Lernkarte pro Lücke, der verdeckte Teil
+als <strong>[…]</strong> (oder <strong>[Hinweis]</strong>) auf der Frage und fett auf der Antwort; im Text der Notiz lesen sich die
+Lücken als normaler Text. MathJax- und LaTeX-Formeln werden zu ZettelApp-Formeln.</p>
+<p>Bilder werden in den Tresor kopiert. Töne werden ausgelassen, denn ein Tresor speichert Bilder, keine
+Töne, ebenso Bildverdeckungskarten, die nur Anki zeichnen kann (ihre Notizen kommen trotzdem); der Import
+sagt, wie viele. Wird dasselbe Paket erneut importiert, werden die schon importierten Notizen übersprungen.
+Lässt sich ein Paket nicht lesen, exportieren Sie es in Anki erneut mit aktiviertem <strong>Ältere
+Anki-Versionen unterstützen</strong>.</p>
+<p>Unter Android öffnen Sie <strong>Einstellungen ▸ Notizen importieren</strong> und wählen die Datei: Dieselben
+Fragen erscheinen auf einem Bildschirm.</p>
 <h3 id="sicherheit">Sicherheit</h3>
 <p>Importierte Dateien werden als nicht vertrauenswürdig behandelt:</p>
 <ul>

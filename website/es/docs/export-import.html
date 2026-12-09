@@ -84,6 +84,7 @@ puede guardarse como imagen PNG.</p>
 <li><strong>archivos de ZettelApp</strong> (<code>.zip</code>) y exportaciones <strong>JSON</strong>;</li>
 <li><strong>archivos Markdown</strong> (<code>.md</code>) o un <strong><code>.zip</code> de archivos Markdown</strong>;</li>
 <li><strong>exportaciones de Evernote</strong> (<code>.enex</code>);</li>
+<li><strong>mazos y colecciones de Anki</strong> (<code>.apkg</code>, <code>.colpkg</code>) con sus tarjetas: consulta <a href="#desde-anki">Desde Anki</a>;</li>
 <li><em>Archivo ▸ Importar carpeta de Markdown…</em> para una carpeta de archivos Markdown, como una <strong>bóveda de Obsidian</strong>.</li>
 <li>Otras aplicaciones que exportan Markdown, como <strong>Notion</strong>, Joplin, Bear o Logseq, se importan igual.</li>
 </ul>
@@ -112,6 +113,42 @@ cursivas, enlaces y tablas como filas de texto), sus etiquetas, su enlace de la 
 creación. Las imágenes se copian a la bóveda; los demás adjuntos no, y sus nombres quedan en el texto.
 El texto cifrado se omite.</li>
 </ul>
+<h3 id="desde-anki">Desde Anki</h3>
+<p>Elige un mazo (<code>.apkg</code>) o una colección entera (<code>.colpkg</code>) exportados desde Anki o AnkiDroid. Antes de
+importar nada, un diálogo pregunta en qué se convierte y muestra una nota tal como llegará (recorre las
+notas con <strong>Anterior</strong> y <strong>Siguiente</strong>):</p>
+<ul>
+<li><strong>Mazos</strong>: desmarca los mazos que quieras dejar fuera. Un mazo dentro de otro aparece como <em>Padre ▸ Hijo</em>.</li>
+<li><strong>Cada nota</strong>, elegida para cada tipo de nota (<em>Basic</em>, <em>Basic (and reversed card)</em>, <em>Cloze</em>, los tuyos):
+<ul>
+<li><strong>Título</strong>: cualquiera de sus campos, o <strong>La pregunta de la primera tarjeta</strong>. Por defecto, el campo
+de ordenación de Anki (<em>Front</em> en Basic). Si el campo está vacío, se usa el primero que tenga texto.</li>
+<li><strong>Texto</strong>: los campos que forman el texto de la nota, en el orden que elijas (arrástralos en el
+ordenador; en Android, usa las flechas). <strong>Cada campo bajo su nombre, como encabezado</strong> pone cada uno
+bajo un encabezado <code>### Nombre del campo</code>.</li>
+<li><strong>Tipos de tarjeta</strong>: qué tarjetas del tipo de nota se convierten en tarjetas de ZettelApp, nombradas
+por lo que preguntan: <em>Card 1 · Front → Back</em>, <em>Card 2 · Back → Front</em>. Así, una nota <em>Basic (and
+reversed card)</em> da dos tarjetas, o solo la que conserves.</li>
+</ul>
+</li>
+<li><strong>Tarjetas</strong>: sin <strong>Crear tarjetas</strong> se importan solo las notas. <strong>Mantener la programación de Anki</strong>
+conserva la fecha de repaso, el intervalo, la facilidad y los fallos de cada tarjeta; <strong>Empezarlas como
+tarjetas nuevas</strong> las deja todas para un primer repaso. Las tarjetas suspendidas quedan fuera salvo que
+las incluyas.</li>
+<li><strong>Etiquetas</strong>: las etiquetas de Anki se conservan (<code>lang::spanish</code> pasa a <code>lang/spanish</code>), y
+<strong>Etiquetar cada nota con su mazo</strong> añade el nombre del mazo como etiqueta.</li>
+</ul>
+<p>Cada tarjeta se convierte en la que muestra Anki: su pregunta y su respuesta sacadas de la plantilla, con
+negritas, cursivas, listas e imágenes. Una nota <strong>cloze</strong> da una tarjeta por cada hueco, con la parte
+oculta como <strong>[…]</strong> (o <strong>[pista]</strong>) en la pregunta y en negrita en la respuesta; en el texto de la nota,
+los huecos se leen como texto normal. Las fórmulas MathJax y LaTeX pasan a ser fórmulas de ZettelApp.</p>
+<p>Las imágenes se copian a la bóveda. Los sonidos se omiten, porque una bóveda guarda imágenes y no
+sonidos, igual que las tarjetas de oclusión de imagen, que solo Anki sabe dibujar (sus notas sí llegan);
+la importación dice cuántos. Si importas el mismo paquete otra vez, se omiten las notas ya importadas. Si
+un paquete no se puede leer, vuelve a exportarlo en Anki con <strong>Compatibilidad con versiones antiguas de
+Anki</strong> marcado.</p>
+<p>En Android, abre <strong>Ajustes ▸ Importar notas</strong> y elige el archivo: las mismas opciones aparecen en una
+sola pantalla.</p>
 <h3 id="seguridad">Seguridad</h3>
 <p>Los archivos importados se tratan como no confiables:</p>
 <ul>

@@ -40,6 +40,7 @@ puede guardarse como imagen PNG.
 - **archivos de ZettelApp** (`.zip`) y exportaciones **JSON**;
 - **archivos Markdown** (`.md`) o un **`.zip` de archivos Markdown**;
 - **exportaciones de Evernote** (`.enex`);
+- **mazos y colecciones de Anki** (`.apkg`, `.colpkg`) con sus tarjetas: consulta [Desde Anki](#desde-anki);
 - *Archivo ▸ Importar carpeta de Markdown…* para una carpeta de archivos Markdown, como una **bóveda de Obsidian**.
 - Otras aplicaciones que exportan Markdown, como **Notion**, Joplin, Bear o Logseq, se importan igual.
 
@@ -64,6 +65,43 @@ Qué se conserva:
   cursivas, enlaces y tablas como filas de texto), sus etiquetas, su enlace de la fuente y su fecha de
   creación. Las imágenes se copian a la bóveda; los demás adjuntos no, y sus nombres quedan en el texto.
   El texto cifrado se omite.
+
+### Desde Anki
+
+Elige un mazo (`.apkg`) o una colección entera (`.colpkg`) exportados desde Anki o AnkiDroid. Antes de
+importar nada, un diálogo pregunta en qué se convierte y muestra una nota tal como llegará (recorre las
+notas con **Anterior** y **Siguiente**):
+
+- **Mazos**: desmarca los mazos que quieras dejar fuera. Un mazo dentro de otro aparece como *Padre ▸ Hijo*.
+- **Cada nota**, elegida para cada tipo de nota (*Basic*, *Basic (and reversed card)*, *Cloze*, los tuyos):
+  - **Título**: cualquiera de sus campos, o **La pregunta de la primera tarjeta**. Por defecto, el campo
+    de ordenación de Anki (*Front* en Basic). Si el campo está vacío, se usa el primero que tenga texto.
+  - **Texto**: los campos que forman el texto de la nota, en el orden que elijas (arrástralos en el
+    ordenador; en Android, usa las flechas). **Cada campo bajo su nombre, como encabezado** pone cada uno
+    bajo un encabezado `### Nombre del campo`.
+  - **Tipos de tarjeta**: qué tarjetas del tipo de nota se convierten en tarjetas de ZettelApp, nombradas
+    por lo que preguntan: *Card 1 · Front → Back*, *Card 2 · Back → Front*. Así, una nota *Basic (and
+    reversed card)* da dos tarjetas, o solo la que conserves.
+- **Tarjetas**: sin **Crear tarjetas** se importan solo las notas. **Mantener la programación de Anki**
+  conserva la fecha de repaso, el intervalo, la facilidad y los fallos de cada tarjeta; **Empezarlas como
+  tarjetas nuevas** las deja todas para un primer repaso. Las tarjetas suspendidas quedan fuera salvo que
+  las incluyas.
+- **Etiquetas**: las etiquetas de Anki se conservan (`lang::spanish` pasa a `lang/spanish`), y
+  **Etiquetar cada nota con su mazo** añade el nombre del mazo como etiqueta.
+
+Cada tarjeta se convierte en la que muestra Anki: su pregunta y su respuesta sacadas de la plantilla, con
+negritas, cursivas, listas e imágenes. Una nota **cloze** da una tarjeta por cada hueco, con la parte
+oculta como **[…]** (o **[pista]**) en la pregunta y en negrita en la respuesta; en el texto de la nota,
+los huecos se leen como texto normal. Las fórmulas MathJax y LaTeX pasan a ser fórmulas de ZettelApp.
+
+Las imágenes se copian a la bóveda. Los sonidos se omiten, porque una bóveda guarda imágenes y no
+sonidos, igual que las tarjetas de oclusión de imagen, que solo Anki sabe dibujar (sus notas sí llegan);
+la importación dice cuántos. Si importas el mismo paquete otra vez, se omiten las notas ya importadas. Si
+un paquete no se puede leer, vuelve a exportarlo en Anki con **Compatibilidad con versiones antiguas de
+Anki** marcado.
+
+En Android, abre **Ajustes ▸ Importar notas** y elige el archivo: las mismas opciones aparecen en una
+sola pantalla.
 
 ### Seguridad
 
