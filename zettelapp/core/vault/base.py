@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -33,6 +34,8 @@ class VaultBase:
     _transaction_depth: int
     _pending_changes: set[str]
     _rollback_paths: set[Path]
+    _owners: tuple[int, dict[str, str]] | None
+    _ids_taken: tuple[str, datetime] | None
     actor: str
     via: str
     batch: str

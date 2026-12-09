@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from functools import reduce
+from operator import add
 
 import numpy as np
 
@@ -164,6 +166,11 @@ def jaccard(a: set, b: set) -> float:
 # --- TF-IDF and latent semantic analysis -----------------------------------
 
 
+def _added(values: Iterable[float]) -> float:
+    """One after another, as numpy's numbers add up: sum() rounds plain floats otherwise."""
+    return reduce(add, values, 0.0)
+
+
 class SemanticIndex:
     """TF-IDF vectors plus an LSA embedding (truncated SVD) of a corpus.
 
@@ -182,6 +189,7 @@ class SemanticIndex:
         self.idf = np.array(
             [math.log((1 + n) / (1 + df[t])) + 1.0 for t in sorted(df)], dtype=np.float64
         )
+        self._idf = self.idf.tolist()  # plain numbers: much quicker one at a time
         self.vectors: list[dict[int, float]] = [self.vectorize(docs[doc_id]) for doc_id in self.ids]
         self.postings: dict[int, list[tuple[int, float]]] = {}
         for i, vec in enumerate(self.vectors):
@@ -195,11 +203,12 @@ class SemanticIndex:
         return len(self.ids)
 
     def vectorize(self, tokens: Sequence[str]) -> dict[int, float]:
-        counts = Counter(t for t in tokens if t in self.vocab)
-        vec = {
-            self.vocab[t]: (1.0 + math.log(c)) * self.idf[self.vocab[t]] for t, c in counts.items()
-        }
-        norm = math.sqrt(sum(w * w for w in vec.values()))
+        vocab, idf = self.vocab, self._idf
+        vec = {}
+        for term, count in Counter(filter(vocab.__contains__, tokens)).items():
+            i = vocab[term]
+            vec[i] = (1.0 + math.log(count)) * idf[i]
+        norm = math.sqrt(_added(w * w for w in vec.values()))
         return {k: w / norm for k, w in vec.items()} if norm else {}
 
     def cosine_all(self, vec: Mapping[int, float]) -> np.ndarray:
@@ -229,23 +238,19 @@ class SemanticIndex:
         if k < 2:
             return
         rows, cols, vals = self._sparse_rows()
-        chunk = 65536  # bounds the temporary (chunk x r) array
+
+        # A column at a time with bincount: the same additions as np.add.at, much quicker.
+        def dot(to: np.ndarray, frm: np.ndarray, size: int, m: np.ndarray) -> np.ndarray:
+            out = np.empty((size, m.shape[1]))
+            for j in range(m.shape[1]):
+                out[:, j] = np.bincount(to, weights=vals * m[:, j].take(frm), minlength=size)
+            return out
 
         def x_dot(m: np.ndarray) -> np.ndarray:  # X @ m, X is (n, v)
-            out = np.zeros((n, m.shape[1]))
-            for s in range(0, len(vals), chunk):
-                np.add.at(
-                    out, rows[s : s + chunk], vals[s : s + chunk, None] * m[cols[s : s + chunk]]
-                )
-            return out
+            return dot(rows, cols, n, m)
 
         def xt_dot(m: np.ndarray) -> np.ndarray:  # X.T @ m
-            out = np.zeros((v, m.shape[1]))
-            for s in range(0, len(vals), chunk):
-                np.add.at(
-                    out, cols[s : s + chunk], vals[s : s + chunk, None] * m[rows[s : s + chunk]]
-                )
-            return out
+            return dot(cols, rows, v, m)
 
         # Randomised truncated SVD (Halko, Martinsson & Tropp 2011).
         rng = np.random.default_rng(seed)
@@ -284,7 +289,7 @@ class SemanticIndex:
         a, b = self.vectors[i], self.vectors[j]
         if len(a) > len(b):
             a, b = b, a
-        return min(1.0, sum(w * b.get(t, 0.0) for t, w in a.items()))
+        return min(1.0, _added(w * b.get(t, 0.0) for t, w in a.items()))
 
     def pair_lsa(self, i: int, j: int) -> float | None:
         if self.embeddings is None:

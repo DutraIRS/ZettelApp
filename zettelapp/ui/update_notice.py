@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp import platforms, settings
+from zettelapp.core.updates import Release
 from zettelapp.i18n import _
 from zettelapp.ui import icons, theme
 from zettelapp.ui.widgets import (
@@ -34,20 +35,21 @@ MARGIN = 16
 
 
 def download_url(version: str | None = None) -> str:
-    """Where to get *version* (the latest when None) for this copy: an installer, a package,
-    the software centre or the release page, as the platform knows (Platform.download_url)."""
+    """Where to get *version* (the latest when None) for this copy: a store, a package or the
+    website, as the platform knows (Platform.download_url)."""
     return platforms.current().download_url(version)
 
 
 class UpdateNotice(QFrame):
-    def __init__(self, window: QMainWindow, version: str):
+    def __init__(self, window: QMainWindow, release: Release):
         super().__init__(window)
         self.window = window
-        self.version = version
+        self.version = version = release.version
         self.setObjectName("Toast")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setAccessibleName(_("ZettelApp {version} is available").format(version=version))
+        self.setAccessibleDescription(release.summary)
         shadow = QGraphicsDropShadowEffect(self)
         shadow.setBlurRadius(28)
         shadow.setOffset(0, 6)
@@ -68,6 +70,10 @@ class UpdateNotice(QFrame):
                 _("ZettelApp {version} is ready to download.").format(version=version), "secondary"
             )
         )
+        if release.summary:
+            changes = label(release.summary, "caption", wrap=True)
+            changes.setTextFormat(Qt.TextFormat.PlainText)  # it comes from the website
+            text.addWidget(changes)
         buttons = QHBoxLayout()
         buttons.setSpacing(4)
         buttons.addWidget(accent_button(_("Download"), self._download))
@@ -76,12 +82,18 @@ class UpdateNotice(QFrame):
         text.addSpacing(4)
         text.addLayout(buttons)
         row.addLayout(text, 1)
-        row.addWidget(tool_button("cancel", _("Close"), self.close), 0, Qt.AlignmentFlag.AlignTop)
+        close = tool_button("cancel", _("Close"), self.close)
+        row.addWidget(close, 0, Qt.AlignmentFlag.AlignTop)
         for button in self.findChildren(QAbstractButton):
             button.setFocusPolicy(Qt.FocusPolicy.TabFocus)  # clicking never steals focus
-        self.setFixedWidth(360)
-        self.adjustSize()
-        announce(self, self.accessibleName())
+        self.ensurePolished()  # the style's fonts, before anything is measured
+        margins = row.contentsMargins()
+        around = margins.left() + margins.right() + 2 * row.spacing() + 2 * self.frameWidth()
+        around += glyph.sizeHint().width() + close.sizeHint().width()
+        width = max(360, buttons.sizeHint().width() + around)  # some languages' are longer
+        self.setFixedWidth(width)
+        self.setFixedHeight(self.layout().totalHeightForWidth(width))
+        announce(self, ". ".join(filter(None, (self.accessibleName(), release.summary))))
         window.installEventFilter(self)
         self.reposition()
 

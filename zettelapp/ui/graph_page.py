@@ -177,6 +177,27 @@ def _graph_data(
     )
 
 
+def _layout_key(ids: list[str], links: list, dims: int, group_of: dict | None, seed: int):
+    """All that shapes a layout, so an edit that changes none of it (to a note's text, say)
+    shows the graph at once. *group_of* is given when groups pull their notes together."""
+    pull = None
+    if group_of is not None:
+        pull = tuple((i, g) for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS)
+    return dims, seed, tuple(ids), tuple((l.src, l.dst) for l in links), pull
+
+
+def _lay_out(key: tuple) -> dict:
+    dims, seed, ids, edges, pull = key
+    return force_layout(
+        ids,
+        edges,
+        dims=dims,
+        groups=None if pull is None else dict(pull),
+        group_strength=0.0 if pull is None else 0.5,
+        seed=seed,
+    )
+
+
 LEGEND_WIDTH = 250
 LEGEND_ROOM = 700  # the page width below which the legend folds away
 
@@ -560,8 +581,7 @@ class GraphPage(QWidget):
     def invalidate(self) -> None:
         computing, self._computing = self._computing, False
         self._request += 1  # what is being computed is for the previous data or settings
-        self._layouts.clear()
-        self._clusters.clear()
+        self._clusters.clear()  # layouts stay: each is kept by all that shaped it
         if computing:
             self.refresh()  # start over, or the page would stay on "Computing layout…"
 
@@ -921,21 +941,9 @@ class GraphPage(QWidget):
             ungrouped,
             self.overlap_box.isChecked(),
         )
-        layout_key = (
-            dims,
-            grouping,
-            mode,
-            self.k.value(),
-            tuple(ids),
-            tuple(sorted(self.hidden_types)),
-            tuple(sorted(ungrouped)),
-            vault.generation,
-            ontology_merges,
-            tuple((link.src, link.dst, link.type) for link in links),
-        )
         cached_clusters = self._clusters.get(cluster_key)
-        cached_layout = self._layouts.get(layout_key)
         seed = self._seed  # read here: work() runs on another thread
+        layouts = self._layouts  # read there, written only here
 
         def work():
             group_of: dict[str, int | None] = {}
@@ -958,23 +966,15 @@ class GraphPage(QWidget):
                 )
                 if cluster_result is not None:
                     group_of, names, quality, extras = cluster_groups(ids, cluster_result)
-            positions = cached_layout or force_layout(
-                ids,
-                [(l.src, l.dst) for l in links],
-                dims=dims,
-                groups={i: g for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS}
-                if grouping
-                else None,
-                group_strength=0.5 if grouping else 0.0,
-                seed=seed,
-            )
-            return group_of, names, quality, positions, cluster_result, extras
+            layout_key = _layout_key(ids, links, dims, group_of if grouping else None, seed)
+            positions = layouts.get(layout_key) or _lay_out(layout_key)
+            return group_of, names, quality, positions, cluster_result, extras, layout_key
 
         def done(result) -> None:
             if request != self._request:
                 return
             self._computing = False
-            group_of, names, quality, positions, cluster_result, extras = result
+            group_of, names, quality, positions, cluster_result, extras, layout_key = result
             if mode in ("kmeans", "hierarchical"):
                 _remember(self._clusters, cluster_key, cluster_result)
             _remember(self._layouts, layout_key, positions)

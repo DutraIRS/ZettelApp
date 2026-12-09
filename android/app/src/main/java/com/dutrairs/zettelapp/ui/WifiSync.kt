@@ -161,7 +161,9 @@ class WifiSync(private val vm: AppViewModel) {
         syncing = device
         try {
             vm.flushAll()
-            val done: WifiRound = Core.call("wifi_round", "device" to device, "host" to host, "port" to port)
+            Core.call<Ok>("wifi_exchange", "device" to device, "host" to host, "port" to port)
+            vm.flushAll() // typed while the notes travelled: saved before theirs is weighed
+            val done: WifiRound = Core.call("wifi_merge")
             if (done.imported > 0) vm.reloadOpenNotes()
             val who = done.name.ifBlank { peers.firstOrNull { it.device == device }?.name ?: device.take(8) }
             var text = tr(

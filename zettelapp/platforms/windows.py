@@ -21,7 +21,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from zettelapp import APP_NAME, APP_USER_MODEL_ID, DOWNLOAD_URL, RELEASES_URL, URL_SCHEME
+from zettelapp import APP_NAME, APP_USER_MODEL_ID, MS_STORE_URL, URL_SCHEME
 from zettelapp.platforms import Alarm, Fonts, Platform, SecretStore
 
 PROTOCOL_KEY = rf"Software\Classes\{URL_SCHEME}"
@@ -268,10 +268,9 @@ class Windows(Platform):
         return Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
 
     def download_url(self, version: str | None) -> str:
-        """The latest installer for an installed copy; a portable one, which has no uninstaller
-        beside it, gets the release page and its zip."""
-        installed = (Path(sys.executable).parent / "unins000.exe").exists()
-        return DOWNLOAD_URL if installed else RELEASES_URL
+        """The Microsoft Store, for every copy: what it installs is signed and it keeps it
+        up to date, while the release's installer and zip are not signed."""
+        return MS_STORE_URL
 
 
 def is_packaged() -> bool:

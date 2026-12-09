@@ -101,10 +101,22 @@ def _mindmap(vault, a, b):
     vault.notes_from_mindmap(root)
 
 
+def _half_renamed(vault, a, b):
+    """Beta links to Alpha, whose new title was saved while still being typed."""
+    note = vault.get_note(b.id)
+    note.body = "see [[Alpha]]"
+    vault.save_note(note)
+    note = vault.get_note(a.id)
+    note.title = "Omega"
+    vault.save_note(note, follow_rename=False)
+    vault.end_editing_session()
+
+
 # Every public Vault method that changes notes or links, and how to make it do so.
 JOURNALED = {
     "create_note": lambda v, a, b: v.create_note("Gamma", "third"),
     "save_note": _edit,
+    "follow_rename": lambda v, a, b: v.follow_rename(a.id, "Alpha"),
     "apply_sync_note": _sync,
     "duplicate_note": lambda v, a, b: v.duplicate_note(a.id, "Alpha copy"),
     "trash_note": lambda v, a, b: v.trash_note(a.id),
@@ -125,6 +137,7 @@ JOURNALED = {
 
 # What a scenario needs in place first (outside the change it is measured on).
 PREPARE = {
+    "follow_rename": _half_renamed,
     "restore_note": lambda v, a, b: v.trash_note(a.id),
     "restore_version": _edit,
     "approve_change": _propose_note,
@@ -168,7 +181,8 @@ NOT_JOURNALED = {
 READERS = {
     "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts", "cards_for",
     "cards_for_notes", "change", "changes", "conflicts", "count_links", "count_notes", "due_alarms",
-    "due_cards", "feedback", "get_meta", "get_note", "link_type_map", "link_types", "links_from",
+    "due_cards", "feedback", "get_meta", "get_note", "link_text", "link_type_map", "link_types",
+    "links_from",
     "links_to", "manual_tags", "mindmap_from_links", "neighbors", "note_exists", "note_versions",
     "notes_by_ids", "notes_by_tag", "notes_with_tags", "pending_alarm_count", "pending_alarms",
     "pending_changes", "pending_count",

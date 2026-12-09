@@ -155,7 +155,7 @@ data class TagCount(val tag: String, val count: Int)
 data class TagRelation(val source: String, val target: String, val type: String)
 
 @Serializable
-data class TitleMatch(val id: String, val title: String)
+data class TitleMatch(val id: String, val title: String, val link: String = title)
 
 @Serializable
 data class ResolvedLink(val id: String = "", @SerialName("new_title") val newTitle: String = "")
@@ -269,6 +269,14 @@ data class ImageAdded(val name: String, val markdown: String)
 
 @Serializable
 data class Ok(val ok: Boolean = true)
+
+/** A typed tag as the vault will store it. */
+@Serializable
+data class TagName(val tag: String = "")
+
+/** Whether finishing a rename rewrote any other note's [[link]]. */
+@Serializable
+data class Followed(val changed: Boolean = false)
 
 @Serializable
 data class Exported(val notes: Int = 0, val links: Int = 0, val cards: Int = 0, val images: Int = 0)

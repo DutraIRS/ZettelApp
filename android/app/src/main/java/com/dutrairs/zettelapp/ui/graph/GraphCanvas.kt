@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -83,6 +84,12 @@ fun GraphCanvas(
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurface, fontSize = 11.sp)
     val types = remember(graph) { graph.types.associateBy { it.id } }
+    val typeColors = remember(graph) { graph.types.associate { it.id to parseColor(it.color) } }
+    val unknownType = remember { parseColor("#898781") }
+    // Titles and group names are laid out once: the measurer keeps only a few, and a frame shows
+    // hundreds.
+    val titles = remember(graph, labelStyle, density) { HashMap<String, TextLayoutResult>() }
+    val groupNames = remember(graph, labelStyle, colors.onSurfaceVariant, density) { HashMap<Int, TextLayoutResult>() }
     val byId = remember(graph) { graph.nodes.associateBy { it.id } }
     val neighbours = remember(graph, selected) {
         if (selected == null) emptySet() else graph.edges.flatMap {
@@ -131,7 +138,10 @@ fun GraphCanvas(
         }
 
         val camera = world * 2.2f
-        val placed: Map<String, Placed> = graph.nodes.associate { node ->
+        // Where each note is on screen now. Worked out while drawing and when tapped, not while
+        // composing: a pan, a pinch or a turn then only redraws, and a tap meets the notes where
+        // they are.
+        fun place(): Map<String, Placed> = graph.nodes.associate { node ->
             node.id to if (threeD) {
                 // Centre the box on the origin, turn it (yaw about the vertical, pitch about the
                 // horizontal), then a perspective: nearer notes grow and spread.
@@ -148,8 +158,8 @@ fun GraphCanvas(
                 Placed(Offset(node.x * world * scale + offset.x, node.y * world * scale + offset.y), 0f, 1f)
             }
         }
-        fun radius(node: GraphNode): Float =
-            with(density) { (5.dp + 2.dp * sqrt(node.degree.toFloat())).toPx() } * scale.coerceIn(0.6f, 2f) * (placed[node.id]?.grow ?: 1f)
+        fun radius(node: GraphNode, grow: Float): Float =
+            with(density) { (5.dp + 2.dp * sqrt(node.degree.toFloat())).toPx() } * scale.coerceIn(0.6f, 2f) * grow
 
         fun fill(node: GraphNode): Color {
             if (heat == null) return colorOf(node)
@@ -183,10 +193,11 @@ fun GraphCanvas(
                 .pointerInput(graph, threeD) {
                     detectTapGestures(
                         onTap = { tap ->
-                            val hit = graph.nodes.filter { placed[it.id] != null }
-                                .minByOrNull { (placed.getValue(it.id).at - tap).getDistance() }
-                            val near = hit != null &&
-                                (placed.getValue(hit.id).at - tap).getDistance() < max(radius(hit), 24.dp.toPx())
+                            val placed = place()
+                            val hit = graph.nodes.minByOrNull { (placed.getValue(it.id).at - tap).getDistance() }
+                            val near = hit != null && placed.getValue(hit.id).let {
+                                (it.at - tap).getDistance() < max(radius(hit, it.grow), 24.dp.toPx())
+                            }
                             onSelect(if (near) hit!!.id else null)
                         },
                         onDoubleTap = { tap ->
@@ -197,6 +208,7 @@ fun GraphCanvas(
                     )
                 },
         ) {
+            val placed = place()
             drawRect(colors.surface) // a saved picture has the screen's background
             val palette = graph.nodes.filter { it.group != null }
             val taken = mutableListOf<Rect>() // what the titles may not cover: group names, other titles
@@ -219,19 +231,26 @@ fun GraphCanvas(
                     drawPath(path, tint.copy(alpha = 0.10f))
                     drawPath(path, tint.copy(alpha = 0.45f), style = Stroke(1.2.dp.toPx()))
                     val name = graph.groups.getOrNull(g) ?: return@forEach
-                    val text = measurer.measure(
-                        name,
-                        style = labelStyle.copy(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        constraints = Constraints(maxWidth = 200.dp.roundToPx()),
-                    )
+                    val text = groupNames.getOrPut(g) {
+                        measurer.measure(
+                            name,
+                            style = labelStyle.copy(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            constraints = Constraints(maxWidth = 200.dp.roundToPx()),
+                        )
+                    }
                     val top = outline.minBy { it.y }
                     val cx = (outline.minOf { it.x } + outline.maxOf { it.x }) / 2
                     val left = (cx - text.size.width / 2f).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
                     val y = top.y - text.size.height - 2.dp.toPx()
-                    taken += Rect(left, y, left + text.size.width, y + text.size.height)
-                    drawText(text, topLeft = Offset(left, y))
+                    var box = Rect(left, y, left + text.size.width, y + text.size.height)
+                    for (step in 1..6) { // up past the names already there, as the desktop does
+                        val clash = taken.firstOrNull { it.overlaps(box) } ?: break
+                        box = box.translate(0f, clash.top - 2.dp.toPx() - box.bottom)
+                    }
+                    taken += box
+                    drawText(text, topLeft = box.topLeft)
                 }
             }
             // Links first, under the notes; in 3D, the farther ones fainter.
@@ -244,20 +263,15 @@ fun GraphCanvas(
                 val lit = (selected == null || edge.src == selected || edge.dst == selected) &&
                     (highlight == null || (edge.src in highlight && edge.dst in highlight))
                 val fade = if (threeD) (0.35f + 0.65f * ((pa.grow + pb.grow) / 2 - 0.7f).coerceIn(0f, 1f)) else 1f
-                val color = if (lit) parseColor(type?.color ?: "#898781").copy(alpha = 0.75f * fade) else dimmed
-                val dash = when (type?.lineStyle) {
-                    "dashed", "long_dash" -> PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
-                    "dotted" -> PathEffect.dashPathEffect(floatArrayOf(3f, 7f))
-                    "dash_dot", "dash_dot_dot" -> PathEffect.dashPathEffect(floatArrayOf(14f, 6f, 3f, 6f))
-                    else -> null
-                }
+                val color = if (lit) (typeColors[edge.type] ?: unknownType).copy(alpha = 0.75f * fade) else dimmed
+                val dash = type?.lineStyle?.let { Dashes[it] }
                 drawLine(color, pa.at, pb.at, strokeWidth = 1.6.dp.toPx() * scale.coerceIn(0.6f, 1.6f), pathEffect = dash)
-                if (type?.directed == true) arrow(pa.at, pb.at, radius(b), color)
+                if (type?.directed == true) arrow(pa.at, pb.at, radius(b, pb.grow), color)
             }
             // Notes, the farthest first so the nearer ones cover them.
             graph.nodes.sortedBy { placed[it.id]?.depth ?: 0f }.forEach { node ->
                 val p = placed[node.id] ?: return@forEach
-                val r = radius(node)
+                val r = radius(node, p.grow)
                 if (p.at.x < -r || p.at.y < -r || p.at.x > size.width + r || p.at.y > size.height + r) return@forEach
                 val lit = (selected == null || node.id == selected || node.id in neighbours) &&
                     (highlight == null || node.id in highlight)
@@ -287,15 +301,17 @@ fun GraphCanvas(
                     if (!focus && labelled >= MAX_LABELS) return@forEach
                     val p = placed[node.id] ?: return@forEach
                     if (p.at.x < 0f || p.at.y < 0f || p.at.x > size.width || p.at.y > size.height) return@forEach
-                    val text = measurer.measure(
-                        node.title,
-                        style = labelStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        constraints = Constraints(maxWidth = 160.dp.roundToPx()),
-                    )
+                    val text = titles.getOrPut(node.id) {
+                        measurer.measure(
+                            node.title,
+                            style = labelStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            constraints = Constraints(maxWidth = 160.dp.roundToPx()),
+                        )
+                    }
                     val maxLeft = (size.width - text.size.width).coerceAtLeast(0f)
-                    val at = Offset((p.at.x - text.size.width / 2f).coerceIn(0f, maxLeft), p.at.y + radius(node) + 3.dp.toPx())
+                    val at = Offset((p.at.x - text.size.width / 2f).coerceIn(0f, maxLeft), p.at.y + radius(node, p.grow) + 3.dp.toPx())
                     val box = Rect(at.x - gap, at.y - gap, at.x + text.size.width + gap, at.y + text.size.height + gap)
                     if (!focus && taken.any { it.overlaps(box) }) return@forEach
                     taken += box
@@ -310,6 +326,19 @@ fun GraphCanvas(
 
 /** The most titles placed at once, whatever fits: placing them stays quick. */
 private const val MAX_LABELS = 200
+
+/** The dashes of each line style, made once: a frame draws hundreds of links. */
+private val Dashes: Map<String, PathEffect> by lazy {
+    val dashed = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+    val dashDot = PathEffect.dashPathEffect(floatArrayOf(14f, 6f, 3f, 6f))
+    mapOf(
+        "dashed" to dashed,
+        "long_dash" to dashed,
+        "dotted" to PathEffect.dashPathEffect(floatArrayOf(3f, 7f)),
+        "dash_dot" to dashDot,
+        "dash_dot_dot" to dashDot,
+    )
+}
 
 private fun Color.luminance(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
@@ -328,21 +357,33 @@ private fun DrawScope.arrow(from: Offset, to: Offset, inset: Float, color: Color
 }
 
 /**
- * The convex hull of circles (centre, radius): each circle sampled around its rim, then
- * Andrew's monotone chain over the samples. A rounded region around a group's notes.
+ * The convex hull of circles (centre, radius): each circle sampled around its rim, then the hull
+ * of the samples. A rounded region around a group's notes. Only the circles that can reach the
+ * outline are sampled: those at the corners of the centres' hull, and any larger than the smallest
+ * of those (in 3D the nearer notes are larger).
  */
 private fun roundedHull(circles: List<Pair<Offset, Float>>): List<Offset> {
-    val samples = circles.flatMap { (c, r) ->
-        (0 until 32).map { k -> val a = k * (Math.PI.toFloat() / 16); Offset(c.x + r * cos(a), c.y + r * sin(a)) }
-    }.sortedWith(compareBy({ it.x }, { it.y }))
+    val corners = convexHull(circles.map { it.first }).toHashSet()
+    val smallest = circles.filter { it.first in corners }.minOfOrNull { it.second } ?: 0f
+    val reaching = circles.filter { it.first in corners || it.second > smallest }
+    return convexHull(
+        reaching.flatMap { (c, r) ->
+            (0 until 32).map { k -> val a = k * (Math.PI.toFloat() / 16); Offset(c.x + r * cos(a), c.y + r * sin(a)) }
+        },
+    )
+}
+
+/** Andrew's monotone chain. */
+private fun convexHull(points: List<Offset>): List<Offset> {
+    val sorted = points.sortedWith(compareBy({ it.x }, { it.y }))
     fun cross(o: Offset, a: Offset, b: Offset) = (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
     val lower = mutableListOf<Offset>()
-    for (p in samples) {
+    for (p in sorted) {
         while (lower.size >= 2 && cross(lower[lower.size - 2], lower.last(), p) <= 0) lower.removeAt(lower.size - 1)
         lower += p
     }
     val upper = mutableListOf<Offset>()
-    for (p in samples.asReversed()) {
+    for (p in sorted.asReversed()) {
         while (upper.size >= 2 && cross(upper[upper.size - 2], upper.last(), p) <= 0) upper.removeAt(upper.size - 1)
         upper += p
     }

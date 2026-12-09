@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 
 from PySide6.QtCore import (
@@ -44,7 +44,7 @@ from zettelapp.core.models import Note
 from zettelapp.core.proximity import MeaningIndex, link_closeness
 from zettelapp.core.search import hybrid_search
 from zettelapp.core.storage import Vault, split_query
-from zettelapp.core.textutil import fold, snippet_around
+from zettelapp.core.textutil import Snippets, fold
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.widgets import (
@@ -242,17 +242,21 @@ def _thumbnail(path: str | None) -> QPixmap | None:
     )
 
 
-def _short_date(iso: str) -> str:
+@lru_cache(maxsize=50_000)  # the list is rebuilt after every save
+def _date_seen_on(iso: str, today: date) -> str:
     try:
         when = datetime.fromisoformat(iso).astimezone()
     except ValueError:
         return ""
-    now = datetime.now().astimezone()
-    if when.date() == now.date():
+    if when.date() == today:
         return when.strftime("%H:%M")
-    if when.year == now.year:
+    if when.year == today.year:
         return when.strftime("%d %b")
     return when.strftime("%d %b %Y")
+
+
+def _short_date(iso: str, today: date | None = None) -> str:
+    return _date_seen_on(iso, today or date.today())
 
 
 class NoteListPanel(QWidget):
@@ -317,9 +321,13 @@ class NoteListPanel(QWidget):
         # Closeness to the open note: who it is (the anchor), the LSA index of the vault
         # (rebuilt in the background after edits) and the scores for the anchor.
         self.anchor: str | None = None
+        self._picked: str | None = None  # the note the list is opening right now
         self._meaning = None
         self._meaning_generation = -1
         self._meaning_busy = False
+        # Remembered per note, so that a reload works out only what changed.
+        self._snippets = Snippets()
+        self._words: dict = {}  # embed_notes()'s memory for the meaning index
         self._closeness: dict[str, float] = {}
         self._anchor_timer = QTimer(self, singleShot=True, interval=300, timeout=self._anchor_moved)
         self.sort_button = tool_button("sort", "")
@@ -392,6 +400,7 @@ class NoteListPanel(QWidget):
         self._anchor_timer.stop()
         self.vault = vault
         self.anchor, self._meaning, self._meaning_generation = None, None, -1
+        self._snippets, self._words = Snippets(), {}
         self.forget_semantic_scores()
         self.refresh_tags()
         self.refresh()
@@ -466,7 +475,7 @@ class NoteListPanel(QWidget):
             self._meaning_busy = False
             self._meaning_generation = generation  # don't retry until the next edit
 
-        run_task(MeaningIndex, notes, on_done=done, on_error=failed)
+        run_task(MeaningIndex, notes, self._words, on_done=done, on_error=failed)
 
     def toggle_trash(self) -> None:
         self.trash_mode = self.trash_button.isChecked()
@@ -533,7 +542,7 @@ class NoteListPanel(QWidget):
             {
                 "id": i,
                 "title": notes[i].display_title,
-                "snippet": snippet_around(notes[i].body, words, 160),
+                "snippet": self._snippets.around(i, notes[i].body, words, 160),
                 "date": _short_date(notes[i].modified),
                 "tags": notes[i].tags,
                 "links": degree.get(i, 0),
@@ -628,6 +637,8 @@ class NoteListPanel(QWidget):
         return index.data(Qt.ItemDataRole.UserRole)["id"] if index.isValid() else None
 
     def select(self, note_id: str | None, emit: bool = True) -> None:
+        if note_id is not None and note_id == self._picked == self.current_id():
+            return  # opening what was just picked here: Ctrl or Shift may be choosing several
         for row, data in enumerate(self.model.rows):
             if data["id"] == note_id:
                 index = self.model.index(row)
@@ -645,7 +656,11 @@ class NoteListPanel(QWidget):
 
     def _current_changed(self, current, _previous) -> None:
         if current.isValid():
-            self.noteSelected.emit(current.data(Qt.ItemDataRole.UserRole)["id"])
+            self._picked = current.data(Qt.ItemDataRole.UserRole)["id"]
+            try:
+                self.noteSelected.emit(self._picked)
+            finally:
+                self._picked = None
 
     def _menu(self, pos) -> None:
         index = self.view.indexAt(pos)

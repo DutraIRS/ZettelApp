@@ -1,0 +1,15 @@
+{
+  "1.6.1": {
+    "en": "Fixes renaming, syncing and importing problems that could change or lose notes, and makes large vaults and the graph much faster.",
+    "es": "Corrige fallos al renombrar, sincronizar e importar que podían alterar o perder notas, y agiliza mucho las bóvedas grandes y el grafo.",
+    "pt_BR": "Corrige falhas ao renomear, sincronizar e importar que podiam alterar ou perder notas, e deixa cofres grandes e o grafo bem mais rápidos.",
+    "fr": "Corrige des problèmes de renommage, de synchronisation et d’import qui pouvaient modifier ou perdre des notes, et accélère nettement les grands coffres et le graphe.",
+    "de": "Behebt Fehler beim Umbenennen, Abgleichen und Importieren, die Notizen verändern oder verlieren konnten, und macht große Tresore und den Graphen viel schneller.",
+    "it": "Corregge problemi di rinomina, sincronizzazione e importazione che potevano alterare o far perdere note, e rende molto più veloci i vault grandi e il grafo.",
+    "ru": "Исправлены ошибки переименования, синхронизации и импорта, из-за которых заметки могли измениться или потеряться; большие хранилища и граф стали намного быстрее.",
+    "zh_CN": "修复了重命名、同步和导入中可能改动或丢失笔记的问题，大型仓库和图谱也快了很多。",
+    "ja": "ノートが書き換わったり失われたりする可能性のあった名前の変更・同期・読み込みの不具合を修正し、大きな保管庫とグラフを大幅に高速化しました。",
+    "ko": "노트가 바뀌거나 사라질 수 있던 이름 바꾸기, 동기화, 가져오기 문제를 고치고, 큰 볼트와 그래프를 훨씬 빠르게 만들었어요.",
+    "ar": "يصلح مشكلات في إعادة التسمية والمزامنة والاستيراد كانت قد تغيّر الملاحظات أو تضيّعها، ويجعل الخزائن الكبيرة والرسم البياني أسرع بكثير."
+  }
+}

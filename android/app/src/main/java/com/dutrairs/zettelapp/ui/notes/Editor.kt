@@ -85,6 +85,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -92,6 +93,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dutrairs.zettelapp.core.Core
+import com.dutrairs.zettelapp.core.TagName
 import com.dutrairs.zettelapp.core.TitleMatch
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.AppViewModel
@@ -131,11 +133,16 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 .wrapContentWidth().widthIn(max = 760.dp).padding(horizontal = 20.dp), // a readable line on a tablet
         ) {
             Spacer(Modifier.height(8.dp))
+            var titleFocused by remember(editor) { mutableStateOf(false) }
             PlainField(
                 state = editor.title,
                 placeholder = tr("Title"),
                 style = MaterialTheme.typography.headlineSmall,
                 singleLine = true,
+                modifier = Modifier.fillMaxWidth().onFocusChanged {
+                    if (titleFocused && !it.isFocused) editor.finishTitle()
+                    titleFocused = it.isFocused
+                },
             )
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -166,7 +173,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             Spacer(Modifier.height(96.dp))
         }
         if (completions.value.isNotEmpty()) {
-            LinkCompletions(completions.value) { match -> completeLink(editor.body, match.title) }
+            LinkCompletions(completions.value) { match -> completeLink(editor.body, match.link) }
         }
         if (editor.find.open) FindBar(editor.find, editor.body)
         FormatBar(
@@ -179,8 +186,11 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     }
 
     if (addingTag) {
-        AddTagDialog(vm, onDismiss = { addingTag = false }) { tag ->
-            if (tag !in editor.manualTags) editor.manualTags.add(tag)
+        AddTagDialog(vm, onDismiss = { addingTag = false }) { typed ->
+            vm.launchCore {
+                val tag = Core.call<TagName>("normalize_tag", "text" to typed).tag
+                if (tag.isNotEmpty() && tag !in editor.manualTags) editor.manualTags.add(tag)
+            }
         }
     }
     if (webLink) WebLinkDialog(onDismiss = { webLink = false }) { editor.insertWebLink(it) }
@@ -197,7 +207,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             title = tr("Link to a note"),
             exclude = editor.id,
             onDismiss = { linking = false },
-        ) { match -> editor.insertAtCursor("[[${match.title}]]") }
+        ) { match -> editor.insertAtCursor("[[${match.link}]]") }
     }
 }
 
@@ -324,8 +334,8 @@ private fun LinkCompletions(matches: List<TitleMatch>, onPick: (TitleMatch) -> U
     }
 }
 
-/** Replace the "[[part" before the cursor with "[[Title]]". */
-private fun completeLink(state: TextFieldState, title: String) {
+/** Replace the "[[part" before the cursor with "[[target]]" (see TitleMatch.link). */
+private fun completeLink(state: TextFieldState, target: String) {
     state.edit {
         val cursor = selection.start
         val before = toString().substring(0, cursor)
@@ -333,8 +343,8 @@ private fun completeLink(state: TextFieldState, title: String) {
         val start = match.range.first
         val after = toString().substring(cursor)
         val closing = if (after.startsWith("]]")) "" else "]]"
-        replace(start, cursor, "[[$title$closing")
-        selection = TextRange(start + title.length + 4)
+        replace(start, cursor, "[[$target$closing")
+        selection = TextRange(start + target.length + 4)
     }
 }
 

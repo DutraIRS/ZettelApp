@@ -1728,5 +1728,10 @@
  "Change": "Cambia",
  "Opened {name}.": "Vault {name} aperto.",
  "Show as map": "Mostra come mappa",
- "Show as outline": "Mostra come struttura"
+ "Show as outline": "Mostra come struttura",
+ "Skipped {name}: {error}": "{name} saltato: {error}",
+ "The archive is password-protected.": "L’archivio è protetto da password.",
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} non è un testo UTF-8, quindi alcune lettere potrebbero essere sbagliate.",
+ "Multiple choice needs at least two flashcards with different answers.": "La scelta multipla richiede almeno due flashcard con risposte diverse.",
+ "This picture is damaged or too large to show.": "Questa immagine è danneggiata o troppo grande per essere mostrata."
 }

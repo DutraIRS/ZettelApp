@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -68,6 +69,12 @@ class RpcError(Exception):
 
 def _reject_json_constant(value: str):
     raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _is_request_id(value: Any) -> bool:
+    if isinstance(value, float):
+        return math.isfinite(value)  # 1e999 reads as infinity, which JSON cannot say back
+    return not isinstance(value, bool) and isinstance(value, (str, int, type(None)))
 
 
 class ToolInputError(ValueError):
@@ -127,6 +134,14 @@ class Tool:
 # --- argument helpers ---------------------------------------------------------------
 
 
+def _check_text(value: str, key: str) -> None:
+    """JSON can spell half a surrogate pair, which no database or UTF-8 reply can hold."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolInputError(f"'{key}' holds half of a character (a lone surrogate).") from None
+
+
 def _note_id(args: dict, key: str = "id") -> str:
     value = args.get(key)
     if not is_valid_note_id(value):
@@ -138,7 +153,7 @@ def _int(args: dict, key: str, default: int, low: int, high: int) -> int:
     value = args.get(key, default)
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ToolInputError(f"'{key}' must be a number.")
-    return max(low, min(high, int(value)))
+    return int(max(low, min(high, value)))  # clamped first: int() refuses infinity
 
 
 def _string_arg(
@@ -151,6 +166,7 @@ def _string_arg(
         )
     if len(value) > limit:
         raise ToolInputError(f"'{key}' is longer than {limit} characters.")
+    _check_text(value, key)
     return value
 
 
@@ -158,6 +174,8 @@ def _str_list(args: dict, key: str, limit: int = 100) -> list[str]:
     value = args.get(key, [])
     if not isinstance(value, list) or not all(isinstance(v, str) and len(v) <= 200 for v in value):
         raise ToolInputError(f"'{key}' must be a list of strings.")
+    for item in value:
+        _check_text(item, key)
     return value[:limit]
 
 
@@ -220,15 +238,18 @@ class ZettelMcpServer:
 
     @staticmethod
     def _write(outstream: BinaryIO, message: Any) -> None:
-        outstream.write(
-            json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n"
-        )
+        text = json.dumps(message, ensure_ascii=False, separators=(",", ":"))
+        try:
+            data = text.encode("utf-8")
+        except UnicodeEncodeError:  # the client's own lone surrogate, echoed: send it escaped
+            data = json.dumps(message, separators=(",", ":")).encode("ascii")
+        outstream.write(data + b"\n")
         outstream.flush()
 
     def handle_raw(self, line: bytes) -> Any:
         try:
             message = json.loads(line.decode("utf-8"), parse_constant=_reject_json_constant)
-        except (UnicodeDecodeError, ValueError):
+        except (ValueError, RecursionError):  # not UTF-8, not JSON, or nested too deeply
             return self._error(None, PARSE_ERROR, "Parse error")
         if isinstance(message, list):  # JSON-RPC batch (protocol 2025-03-26)
             if not message:
@@ -245,9 +266,7 @@ class ZettelMcpServer:
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
             return self._error(None, INVALID_REQUEST, "Invalid request")
         msg_id = message.get("id")
-        if "id" in message and (
-            isinstance(msg_id, bool) or not isinstance(msg_id, (str, int, float, type(None)))
-        ):
+        if "id" in message and not _is_request_id(msg_id):
             return self._error(None, INVALID_REQUEST, "Invalid request")
         is_request = "id" in message
         if "method" not in message:

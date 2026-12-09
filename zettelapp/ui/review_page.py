@@ -165,6 +165,11 @@ class ReviewPage(QWidget):
         super().showEvent(event)
         self.refresh()
 
+    def reset(self) -> None:
+        """Back to the start page, dropping any session: its cards belong to one vault."""
+        self.questions, self.position, self.score = [], 0, 0
+        self.stack.setCurrentIndex(0)
+
     # --- session --------------------------------------------------------------
 
     def _build_session(self) -> QWidget:
@@ -270,7 +275,8 @@ class ReviewPage(QWidget):
         vault = self.window.vault
         notes = {n.id: n for n in vault.all_notes()}
         cards = vault.due_cards(note_ids=note_ids)
-        self._start(build_quiz("flashcards", notes, cards, count=500), "flashcards")
+        any_cards = bool(vault.cards_for_notes(note_ids))
+        self._start(build_quiz("flashcards", notes, cards, count=500), "flashcards", any_cards)
 
     def start_quiz(self) -> None:
         vault = self.window.vault
@@ -278,34 +284,33 @@ class ReviewPage(QWidget):
         notes = {n.id: n for n in vault.all_notes() if n.id in ids}
         mode = self.mode_combo.currentData()
         cards = vault.cards_for_notes(ids)
-        self._start(build_quiz(mode, notes, cards, count=self.count.value()), mode)
+        self._start(build_quiz(mode, notes, cards, count=self.count.value()), mode, bool(cards))
 
     def quiz_notes(self, note_ids: set[str]) -> None:
         """Start a quiz on a given set of notes (e.g. a note's neighbourhood)."""
         vault = self.window.vault
         notes = {n.id: n for n in vault.all_notes() if n.id in note_ids}
-        mode, questions = neighbourhood_quiz(notes, vault.cards_for_notes(note_ids))
-        self._start(questions, mode)
+        cards = vault.cards_for_notes(note_ids)
+        mode, questions = neighbourhood_quiz(notes, cards)
+        self._start(questions, mode, bool(cards))
 
-    def _start(self, questions: list[Question], mode: str) -> None:
+    @staticmethod
+    def _why_nothing(mode: str, any_cards: bool) -> str:
+        if mode == "notes":
+            return _("“Name that note” needs at least two notes with a title and some text.")
+        if not any_cards:
+            return _(
+                "There are no flashcards in this selection. Add flashcards to notes "
+                "first, or choose “Name that note”."
+            )
+        if mode == "choice":
+            return _("Multiple choice needs at least two flashcards with different answers.")
+        return _("No flashcards are due. Great job! Add more from a note's Flashcards tab.")
+
+    def _start(self, questions: list[Question], mode: str, any_cards: bool) -> None:
         if not questions:
             QMessageBox.information(
-                self,
-                _("Nothing to review"),
-                {
-                    "flashcards": _(
-                        "No flashcards are due. Great job! Add more from a note's Flashcards tab."
-                    ),
-                    "notes": _(
-                        "“Name that note” needs at least two notes with a title and some text."
-                    ),
-                }.get(
-                    mode,
-                    _(
-                        "There are no flashcards in this selection. Add flashcards to notes "
-                        "first, or choose “Name that note”."
-                    ),
-                ),
+                self, _("Nothing to review"), self._why_nothing(mode, any_cards)
             )
             return
         renderer = self._renderer()

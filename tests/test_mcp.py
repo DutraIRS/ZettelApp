@@ -473,3 +473,75 @@ def test_review_is_the_default_and_fails_safe(vault, monkeypatch):
     assert server.reviewing()  # on unless the user turns it off
     monkeypatch.setattr(settings, "get", lambda *a, **k: 1 / 0)
     assert server.reviewing()  # unreadable settings hold changes rather than apply them
+
+
+# --- input no client should send, but that must not stop the server --------------------
+
+
+def test_deeply_nested_json_is_a_parse_error_and_the_server_goes_on(vault):
+    server = ZettelMcpServer(vault)
+    deep = b"[" * 200_000 + b"]" * 200_000
+    first, second = run(server, deep, req(2, "ping"))
+    assert first["error"]["code"] == mcp_server.PARSE_ERROR
+    assert second["result"] == {}
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        req("\ud800", "ping"),
+        req(1, "no/\udc00"),
+        req(1, "tools/call", {"name": "\ud800", "arguments": {}}),
+        req(1, "tools/call", {"name": "search_notes", "arguments": {"\ud800": 1}}),
+    ],
+    ids=["id", "method", "tool-name", "argument-name"],
+)
+def test_an_echoed_half_character_does_not_stop_the_server(vault, message):
+    server = ZettelMcpServer(vault)
+    first, second = run(server, message, req(2, "ping"))
+    assert first["id"] == message["id"]
+    assert second["result"] == {}
+
+
+@pytest.mark.parametrize(
+    "name, arguments",
+    [
+        ("search_notes", {"query": "\ud800"}),
+        ("create_note", {"title": "A \ud83d"}),
+        ("create_note", {"title": "A", "body": "text \udc00"}),
+        ("create_note", {"title": "A", "tags": ["\ud800"]}),
+    ],
+)
+@pytest.mark.parametrize("review", [False, True])
+def test_half_a_character_in_an_argument_is_refused_by_name(vault, name, arguments, review):
+    server = ZettelMcpServer(
+        vault, allow_writes=True, writes_enabled=lambda: True, review_writes=lambda: review
+    )
+    result = call(server, name, arguments)["result"]
+    assert result["isError"]
+    key = list(arguments)[-1]
+    assert f"'{key}'" in result["content"][0]["text"]
+    assert vault.all_notes() == []
+    assert vault.changes() == []
+
+
+@pytest.mark.parametrize("limit", [b"1e999", b"-1e999", b"1e308", b"1" + b"0" * 30, b"-5"])
+def test_a_limit_out_of_all_range_is_clamped(vault, limit):
+    vault.create_note(title="Alpha")
+    server = ZettelMcpServer(vault)
+    line = (
+        b'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":'
+        b'{"name":"search_notes","arguments":{"query":"Alpha","limit":' + limit + b"}}}"
+    )
+    (reply,) = run(server, line)
+    assert [r["title"] for r in reply["result"]["structuredContent"]["results"]] == ["Alpha"]
+
+
+def test_an_endless_number_is_not_an_id(vault):
+    server = ZettelMcpServer(vault)
+    (reply,) = run(server, b'{"jsonrpc":"2.0","id":1e999,"method":"ping"}')
+    assert reply == {
+        "jsonrpc": "2.0",
+        "id": None,
+        "error": {"code": mcp_server.INVALID_REQUEST, "message": "Invalid request"},
+    }

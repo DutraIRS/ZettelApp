@@ -17,6 +17,7 @@ import contextlib
 import sqlite3
 import uuid
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from zettelapp.core.vault.alarms import AlarmsMixin
@@ -79,6 +80,8 @@ class Vault(
         self._transaction_depth = 0
         self._pending_changes: set[str] = set()
         self._rollback_paths: set[Path] = set()
+        self._owners: tuple[int, dict[str, str]] | None = None  # see _title_owners
+        self._ids_taken: tuple[str, datetime] | None = None  # see new_note_id
         # Who the journal says made the changes: the user, unless a caller says otherwise
         # (see acting). One batch per opening, so "undo this batch" never spans two.
         self.actor = "user"
@@ -112,6 +115,7 @@ class Vault(
                 vault._migrate()
                 (folder / cls.ASSETS_DIR).mkdir(exist_ok=True)
             vault.has_fts = vault._table_exists("notes_fts")
+            vault._watch_titles()
             return vault
         except BaseException:
             conn.close()
@@ -146,11 +150,7 @@ class Vault(
         except BaseException:
             self._transaction_depth -= 1
             if outermost:
-                self.conn.rollback()
-                for path in self._rollback_paths:
-                    path.unlink(missing_ok=True)
-                self._pending_changes.clear()
-                self._rollback_paths.clear()
+                self._roll_back()
             raise
         else:
             self._transaction_depth -= 1
@@ -158,17 +158,22 @@ class Vault(
                 try:
                     self.conn.commit()
                 except BaseException:
-                    self.conn.rollback()
-                    for path in self._rollback_paths:
-                        path.unlink(missing_ok=True)
-                    self._pending_changes.clear()
-                    self._rollback_paths.clear()
+                    self._roll_back()
                     raise
                 changes = tuple(sorted(self._pending_changes))
                 self._pending_changes.clear()
                 self._rollback_paths.clear()
                 for kind in changes:
                     self._emit_changed(kind)
+
+    def _roll_back(self) -> None:
+        self.conn.rollback()
+        for path in self._rollback_paths:
+            path.unlink(missing_ok=True)
+        self._pending_changes.clear()
+        self._rollback_paths.clear()
+        self._forget_titles()  # what was read or counted meanwhile may no longer be so
+        self._ids_taken = None
 
     def _changed(self, kind: str) -> None:
         if self._transaction_depth:

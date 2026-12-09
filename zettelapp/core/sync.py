@@ -10,6 +10,8 @@ so concurrent edits converge without a server and without conflicts. A round sen
 what changed here before it weighs what came in, so an edit made between rounds can
 lose to a later one but never goes unsent. Each peer log is read from where the
 device last left off (the entries are append-only), so a round only walks what is new.
+A folder that is new to the vault (another one was chosen, or its logs were removed) gets
+every note again, and the logs there are read from their start.
 
 What moves is the notes: text, title, source, picture reference, tags (with which
 of them were added by hand), mind map, alarm and deletion; and, when asked for,
@@ -235,26 +237,36 @@ def sync_folder(
     device: str | None = None,
     state: str = STATE_DIR,
     pictures: bool = False,
+    target: str = "",
 ) -> dict:
     """One sync round with the logs in *folder*: export what changed here, import what
     changed elsewhere, apply the greatest stamp per note. Returns the round's counts.
     *device* overrides this machine's identity (tests, and peer-to-peer sync, which
     keeps its own round's state under a different *state* prefix); *pictures* also
-    carries the notes' pictures both ways through the folder."""
+    carries the notes' pictures both ways through the folder. *target* names the folder
+    when its path doesn't (the phone works on a staged copy of the one the user picked)."""
     vault_id = vault.vault_id
     device = device or _device_id(vault)
     stamps = _meta_get(vault, "stamps", {}, state)  # note id -> stamp list of the state we hold
     exported = _meta_get(vault, "exported", {}, state)  # note id -> state fingerprint sent out
     cursors = _meta_get(vault, "cursors", {}, state)  # peer file name -> bytes read
 
+    own = _own_log(folder, vault_id, device)
+    target = target or str(Path(folder).resolve())
+    moved = _meta_get(vault, "target", target, state) != target
+    new_folder = moved or _unknown_folder(own, stamps, cursors, device)
+    if new_folder:
+        cursors = {}
+
     # Export first: a change made here is stamped and in the log before any peer state is
     # weighed against it, so an edit made between rounds can lose to a newer one but is
     # never overwritten unsent.
-    ops = _export_changes(vault, stamps, exported, device)
-    append_ops(_own_log(folder, vault_id, device), ops)
+    ops = _export_changes(vault, stamps, exported, device, resend=new_folder)
+    append_ops(own, ops)
     best = _newest_peer_states(folder, vault_id, device, cursors)
     applied, conflicts = _apply_peer_states(vault, best, stamps, exported, device)
 
+    _meta_put(vault, "target", target, state)
     _meta_put(vault, "stamps", stamps, state)
     _meta_put(vault, "exported", exported, state)
     _meta_put(vault, "cursors", cursors, state)
@@ -305,8 +317,22 @@ def carry_pictures(vault, folder: Path) -> tuple[int, int]:
     return len(sent), len(received)
 
 
-def _export_changes(vault, stamps: dict, exported: dict, device: str) -> list[dict]:
-    """One log entry per note that changed here since the last round, each stamped."""
+def _unknown_folder(own: Path, stamps: dict, cursors: dict, device: str) -> bool:
+    """Whether the folder of our log *own* holds nothing of what this vault knows: no log of
+    ours although we have written one, or, for a device that never had anything to say, none
+    of the logs it read."""
+    if own.exists():
+        return False
+    if any(stamp[2] == device for stamp in stamps.values()):
+        return True
+    return not any((own.parent / name).exists() for name in cursors)
+
+
+def _export_changes(
+    vault, stamps: dict, exported: dict, device: str, resend: bool = False
+) -> list[dict]:
+    """One log entry per note that changed here since the last round, each stamped; with
+    *resend*, one for every other note too, under the stamp it already has."""
     ops = []
     notes = vault.all_notes(include_deleted=True)
     for note in sorted(notes, key=lambda n: n.id):
@@ -314,9 +340,13 @@ def _export_changes(vault, stamps: dict, exported: dict, device: str) -> list[di
         if len(note_state["body"].encode("utf-8")) > MAX_BODY_BYTES:
             continue  # a note too big for a log line is left out rather than wedging it
         key = _state_key(note_state)
-        if exported.get(note.id) == key:
+        sent = exported.get(note.id) == key
+        if sent and not resend:
             continue
         held = stamps.get(note.id)
+        if sent and held:  # the same state again: no new stamp, so nobody takes it for an edit
+            ops.append({"stamp": held, "base": None, "note": note_state})
+            continue
         stamp = local_stamp(note.modified, Stamp.from_list(held) if held else None, device)
         stamps[note.id] = stamp.as_list()
         exported[note.id] = key

@@ -178,9 +178,12 @@ The Gradle project lives in `android/`:
 
 ## Release
 
-1. Update `__version__` in `zettelapp/__init__.py` and `CHANGELOG.md`, run `python tools/build_site.py`
-   (it also writes `website/version.json` from `zettelapp.__version__`, which installed copies read to
-   learn about new versions) and commit the result.
+1. Update `__version__` in `zettelapp/__init__.py` and `CHANGELOG.md`, and add one sentence on what
+   changed since the previous version, in every language, to `tools/site_content/release_summary.json`
+   (the update notice shows it). Run `python tools/build_site.py` (it also writes `website/version.json`
+   from `zettelapp.__version__` and that sentence, which installed copies read to learn about new
+   versions) and commit the result. The website is deployed from `main`, so merging this is what
+   announces the version: merge once the stores have it.
 2. Commit, then tag and push: `git tag v1.0.1; git push origin v1.0.1`.
 3. GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
     dependency audit, builds the app on Windows and Linux and publishes a GitHub release with

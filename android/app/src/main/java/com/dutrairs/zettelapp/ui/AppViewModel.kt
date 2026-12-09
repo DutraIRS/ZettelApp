@@ -45,6 +45,7 @@ import com.dutrairs.zettelapp.core.NoteDetails
 import com.dutrairs.zettelapp.core.NoteDoc
 import com.dutrairs.zettelapp.core.NoteRow
 import com.dutrairs.zettelapp.core.Ok
+import com.dutrairs.zettelapp.core.Followed
 import com.dutrairs.zettelapp.core.Rendered
 import com.dutrairs.zettelapp.core.ResolvedLink
 import com.dutrairs.zettelapp.core.StartInfo
@@ -513,13 +514,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val context = getApplication<Application>()
         val data = bytes()
         withContext(Dispatchers.IO) {
-            try {
+            telling(tr("The file could not be saved.")) {
                 context.contentResolver.openOutputStream(target, "wt")?.use { it.write(data) }
                     ?: throw CoreException(tr("The file could not be saved."))
-            } catch (e: java.io.IOException) {
-                throw CoreException(tr("The file could not be saved."))
-            } catch (e: SecurityException) {
-                throw CoreException(tr("The file could not be saved."))
             }
         }
         say(done)
@@ -540,9 +537,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 "tag" to request.tag,
             )
             withContext(Dispatchers.IO) {
-                context.contentResolver.openOutputStream(target, "wt")?.use { out ->
-                    staged.inputStream().use { it.copyTo(out) }
-                } ?: throw CoreException(tr("The file could not be saved."))
+                telling(tr("The file could not be saved.")) {
+                    context.contentResolver.openOutputStream(target, "wt")?.use { out ->
+                        staged.inputStream().use { it.copyTo(out) }
+                    } ?: throw CoreException(tr("The file could not be saved."))
+                }
             }
             val items = mutableListOf(
                 trn("{n} note", "{n} notes", done.notes),
@@ -567,9 +566,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val staged = File(folder, displayName(source))
         try {
             withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(source)?.use { input ->
-                    staged.outputStream().use { input.copyTo(it) }
-                } ?: throw CoreException(tr("The file could not be read."))
+                telling(tr("The file could not be read.")) {
+                    context.contentResolver.openInputStream(source)?.use { input ->
+                        staged.outputStream().use { input.copyTo(it) }
+                    } ?: throw CoreException(tr("The file could not be read."))
+                }
             }
             val done: Imported = Core.call("import_file", "path" to staged.absolutePath)
             refreshAll()
@@ -592,7 +593,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val staging = File(context.cacheDir, "import").apply { deleteRecursively(); mkdirs() }
         val folder = File(staging, safeFileName(root.name ?: "Markdown"))
         try {
-            withContext(Dispatchers.IO) { copyTree(context, root, folder, 0, intArrayOf(0)) }
+            withContext(Dispatchers.IO) {
+                telling(tr("The file could not be read.")) { copyTree(context, root, folder, 0, intArrayOf(0)) }
+            }
             val done: Imported = Core.call("import_file", "path" to folder.absolutePath)
             refreshAll()
             say(importSummary(done))
@@ -605,8 +608,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (depth > MAX_FOLDER_DEPTH) return
         to.mkdirs()
         for (child in from.listFiles()) {
-            val name = child.name ?: continue
-            if (name.startsWith(".") || name != safeFileName(name)) continue
+            val own = child.name ?: continue
+            if (own.startsWith(".")) continue
+            val name = safeFileName(own)
             if (child.isDirectory) {
                 copyTree(context, child, File(to, name), depth + 1, count)
                 continue
@@ -766,7 +770,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     private suspend fun syncRound(folder: SyncFolder, manual: Boolean) {
-        val done: SyncRound = Core.call("sync_round", "folder" to folder.staging.absolutePath)
+        flushAll() // typed while the logs were copied in: saved before theirs is weighed
+        val done: SyncRound =
+            Core.call("sync_round", "folder" to folder.staging.absolutePath, "target" to folder.tree.toString())
         val received = withContext(Dispatchers.IO) { folder.copyOut(done.ownLog, done.have, done.need, File(done.assets)) }
         if (done.imported > 0 || received > 0) reloadOpenNotes()
         var text = tr(
@@ -809,7 +815,22 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         return safeFileName(name).ifBlank { "import" }
     }
 
-    private fun safeFileName(name: String) = name.replace(Regex("""[\\/:*?"<>|\x00-\x1f]"""), "_").take(120)
+    /**
+     * [name] as a file in the app's own storage can have it: no "/", and no more than the 255
+     * bytes that fit there (fewer letters of Japanese or Russian than of English), its ending
+     * kept. Anything else stays, as links between imported files go by their names.
+     */
+    private fun safeFileName(name: String): String {
+        val plain = name.replace(Regex("""[/\x00-\x1f]"""), "_")
+        val safe = if (plain == "." || plain == "..") "_" else plain
+        val dot = safe.lastIndexOf('.')
+        val ending = if (dot > 0 && safe.length - dot <= 16) safe.substring(dot) else ""
+        var stem = safe.removeSuffix(ending)
+        while ((stem + ending).toByteArray().size > MAX_NAME_BYTES) {
+            stem = stem.dropLast(if (stem.last().isLowSurrogate()) 2 else 1)
+        }
+        return stem + ending
+    }
 
     private fun importSummary(done: Imported): String {
         val items = listOf(
@@ -890,13 +911,25 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         editors.remove(id)?.close()
     }
 
-    /** Save every open note now (the app is going to the background). */
+    /** Save every open note now (before a sync round, or a rotation). */
     fun flushAll() {
         editors.values.forEach { it.flush() }
     }
 
+    /** The app is leaving the screen and may be killed: save, and finish any rename. */
+    fun finishTitles() {
+        editors.values.toList().forEach { it.finishTitle() }
+    }
+
+    /** A rename was written into other notes' texts: show those as they are now. */
+    internal fun linksRewritten(renamed: String) {
+        editors.values.filter { it.id != renamed }.forEach { it.reload() }
+        editors[renamed]?.refreshDerived()
+        noteSaved()
+    }
+
     fun trashNote(id: String) = launchCore {
-        editors[id]?.flush()
+        editors[id]?.let { it.finishTitle(); it.settle() }
         Core.call<Ok>("trash_note", "note_id" to id)
         stack.removeAll { it is Route.Note && it.id == id }
         editors.remove(id)?.close()
@@ -915,7 +948,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Trash several notes at once, picked in the list. */
     fun trashNotes(ids: List<String>) = launchCore {
         for (id in ids) {
-            editors[id]?.flush()
+            editors[id]?.let { it.finishTitle(); it.settle() }
             Core.call<Ok>("trash_note", "note_id" to id)
             stack.removeAll { it is Route.Note && it.id == id }
             editors.remove(id)?.close()
@@ -969,16 +1002,26 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     companion object {
-        val SORTS = listOf("modified", "created", "title", "links")
+        val SORTS = listOf("modified", "created", "title", "links", "meaning", "distance")
         private const val SAVED_TAB = "tab"
         private const val SAVED_STACK = "stack"
         private const val SAVED_NOTE = "selectedNote"
+        private const val MAX_NAME_BYTES = 255
         private const val MAX_FOLDER_DEPTH = 32
         private const val MAX_FOLDER_FILES = 20_000 // the core's MAX_MARKDOWN_FILES
         private const val MAX_MARKDOWN_BYTES = 5L * 1024 * 1024 // the core's, for one file
         private const val MAX_PICTURE_BYTES = 25L * 1024 * 1024 // core/security.py's MAX_IMAGE_BYTES
         private val FOLDER_PICTURES = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
     }
+}
+
+/** [work] on a document another app holds: what goes wrong with it is said, not a crash. */
+private inline fun <T> telling(message: String, work: () -> T): T = try {
+    work()
+} catch (e: java.io.IOException) {
+    throw CoreException(message)
+} catch (e: SecurityException) {
+    throw CoreException(message)
 }
 
 /** One open note: its text being edited, what it renders to and what it links to. */
@@ -1001,6 +1044,10 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         private set
     private var saving: Job? = null
     private var dirty = false
+    private var closed = false
+
+    /** The title other notes' [[links]] may still use while a rename is being typed. */
+    private var titleBefore = ""
     private val watchers = mutableListOf<Job>()
 
     fun load(initial: NoteDoc? = null) {
@@ -1012,6 +1059,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
                 throw e
             }
             setFrom(fresh)
+            if (closed) return@launchCore // left before it had loaded: nothing to watch
             watch()
             refreshDerived()
         }
@@ -1019,6 +1067,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
 
     @OptIn(ExperimentalFoundationApi::class) // the undo history
     private fun setFrom(fresh: NoteDoc) {
+        if (fresh.title.trim() != title.text.toString().trim()) titleBefore = fresh.title
         doc = fresh
         title.edit { replace(0, length, fresh.title) }
         body.edit { replace(0, length, fresh.body) }
@@ -1029,9 +1078,11 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         url = fresh.url
     }
 
+    /** What the editor holds that a save writes. */
+    private fun fields() = listOf(title.text.toString(), body.text.toString(), manualTags.toList(), url)
+
     private fun watch() {
-        val changes = snapshotFlow { listOf(title.text.toString(), body.text.toString(), manualTags.toList(), url) }
-            .drop(1)
+        val changes = snapshotFlow { fields() }.drop(1)
         watchers += vm.viewModelScope.launch { changes.collect { dirty = true } }
         watchers += vm.viewModelScope.launch { changes.debounce { vm.autosaveMs.toLong() }.collect { save() } }
     }
@@ -1046,9 +1097,30 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving?.join()
     }
 
+    /**
+     * The title is done (its field or the note was left): save, and write the new title into
+     * other notes' [[old title]] links. The autosave, which may catch a title half typed,
+     * never does this.
+     */
+    fun finishTitle() {
+        flush()
+        val before = titleBefore
+        val now = title.text.toString()
+        if (now.isBlank() || now.trim() == before.trim()) return // between two names, or unchanged
+        titleBefore = now
+        if (before.isBlank()) return // a note getting its first title
+        val save = saving
+        saving = vm.launchCore {
+            save?.join()
+            val done: Followed = Core.call("follow_rename", "note_id" to id, "old_title" to before)
+            if (done.changed) vm.linksRewritten(id)
+        }
+    }
+
     /** The note was closed: save what is pending and stop watching its text. */
     fun close() {
-        flush()
+        closed = true
+        finishTitle()
         watchers.forEach { it.cancel() }
         watchers.clear()
     }
@@ -1062,9 +1134,15 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         val tags = manualTags.toList()
         val u = url
         saving = vm.launchCore {
-            val saved: NoteDoc = Core.call(
-                "save_note", "note_id" to id, "title" to t, "body" to b, "tags" to tags, "url" to u,
-            )
+            val saved: NoteDoc = try {
+                Core.call(
+                    "save_note", "note_id" to id, "title" to t, "body" to b, "tags" to tags, "url" to u,
+                    "follow_rename" to false, // finishTitle does it, once the title is done
+                )
+            } catch (e: CoreException) {
+                dirty = true // still to be saved: tried again when the note or the app is left
+                throw e
+            }
             if (saved.modified != current.modified || saved.tags != current.tags) {
                 doc = saved
                 vm.noteSaved()
@@ -1078,13 +1156,16 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving?.join()
         if (dirty) save()
         saving?.join()
+        val shown = fields()
         val fresh: NoteDoc = try {
             Core.call("read_note", "note_id" to id)
         } catch (e: CoreException) {
             missing = true
             return@launchCore
         }
-        setFrom(fresh)
+        if (fields() != shown) return@launchCore // typed meanwhile: that stays, and is saved
+        // Only a note that did change is put in anew, which forgets its undo history.
+        if (listOf(fresh.title, fresh.body, fresh.manualTags, fresh.url) != shown) setFrom(fresh) else doc = fresh
         dirty = false
         refreshDerived()
     }
@@ -1098,6 +1179,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
 
     fun showReading() {
         editing = false
+        finishTitle()
         vm.launchCore {
             saving?.join()
             if (dirty) save()
@@ -1173,9 +1255,13 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     fun insertImage(uri: Uri) = vm.launchCore {
         val context = vm.getApplication<Application>()
         val tmp = File(context.cacheDir, "picked-image")
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            tmp.outputStream().use { input.copyTo(it) }
-        } ?: throw CoreException(tr("The picture could not be read."))
+        withContext(Dispatchers.IO) {
+            telling(tr("The picture could not be read.")) {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    tmp.outputStream().use { input.copyTo(it) }
+                } ?: throw CoreException(tr("The picture could not be read."))
+            }
+        }
         try {
             val added: ImageAdded = Core.call("add_image", "path" to tmp.absolutePath, "note_id" to id)
             insertAtCursor("\n" + added.markdown + "\n")

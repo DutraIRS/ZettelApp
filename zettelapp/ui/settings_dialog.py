@@ -124,6 +124,9 @@ class OptionsDialog(
     # --- apply --------------------------------------------------------------
 
     def apply(self) -> bool:
+        base_url = self.base_url.text().strip()
+        if base_url and not self._endpoint_accepted(base_url):
+            return False  # before anything is saved
         settings.put(settings.THEME, self.theme.currentData())
         for choice in self.colours:
             settings.put(settings.THEME_COLOUR + choice.name, choice.value)
@@ -171,15 +174,6 @@ class OptionsDialog(
         settings.put(settings.LLM_PROVIDER, self.provider.currentData())
         settings.put(settings.LLM_MODEL, self.model.currentText().strip())
         settings.put(settings.LLM_EFFORT, self.effort.currentData())
-        base_url = self.base_url.text().strip()
-        if base_url:
-            from zettelapp.core.llm import validate_base_url
-
-            try:
-                validate_base_url(base_url)
-            except LLMError as exc:
-                QMessageBox.warning(self, _("Endpoint"), str(exc))
-                return False
         settings.put(settings.LLM_BASE_URL, base_url)
         key_id = self.key_choice.currentData()
         if key_id:
@@ -188,6 +182,16 @@ class OptionsDialog(
         if vault is not None and not self._save_link_types(vault):
             return False
         self.window.settings_changed()
+        return True
+
+    def _endpoint_accepted(self, base_url: str) -> bool:
+        from zettelapp.core.llm import validate_base_url
+
+        try:
+            validate_base_url(base_url)
+        except LLMError as exc:
+            QMessageBox.warning(self, _("Endpoint"), str(exc))
+            return False
         return True
 
     def accept(self) -> None:

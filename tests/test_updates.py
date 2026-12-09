@@ -44,7 +44,7 @@ def test_versions_compare_numerically():
 
 def test_reads_the_version_from_the_website(monkeypatch):
     seen = _serve(monkeypatch, json.dumps({"name": "ZettelApp", "version": "1.4.2"}).encode())
-    assert updates.latest_version() == "1.4.2"
+    assert updates.latest_release() == updates.Release("1.4.2")
     url, agent, timeout = seen[0]
     assert url == updates.VERSION_URL and url.startswith("https://")
     assert agent.startswith("ZettelApp/") and timeout <= 10
@@ -65,31 +65,70 @@ def test_reads_the_version_from_the_website(monkeypatch):
 )
 def test_any_failure_is_silent(monkeypatch, body):
     _serve(monkeypatch, body)
-    assert updates.latest_version() is None
+    assert updates.latest_release() is None
     assert updates.available_update() is None
 
 
 def test_only_a_newer_version_is_an_update(monkeypatch):
-    monkeypatch.setattr(updates, "latest_version", lambda: "999.0.0")
-    assert updates.available_update() == "999.0.0"
-    monkeypatch.setattr(updates, "latest_version", lambda: updates.__version__)
+    monkeypatch.setattr(updates, "latest_release", lambda: updates.Release("999.0.0"))
+    assert updates.available_update() == updates.Release("999.0.0")
+    monkeypatch.setattr(updates, "latest_release", lambda: updates.Release(updates.__version__))
     assert updates.available_update() is None
 
 
-def test_the_notice_offers_the_installer_only_to_installed_copies(tmp_path, monkeypatch):
-    from zettelapp import DOWNLOAD_URL, RELEASES_URL, platforms
+@pytest.mark.parametrize(
+    "summary, shown",
+    [
+        ({"en": "Faster.", "de": "Schneller."}, "Schneller."),
+        ({"en": "Faster."}, "Faster."),  # no sentence in this language
+        ("Faster.", "Faster."),
+        ("two\nlines\x00 and\ttabs", "two lines and tabs"),
+        ("x" * 500, "x" * 199 + "…"),
+        ({"de": 5}, ""),
+        (["Faster."], ""),
+        (None, ""),
+    ],
+)
+def test_the_sentence_on_what_changed(monkeypatch, summary, shown):
+    from zettelapp import i18n
+
+    monkeypatch.setattr(i18n, "language", lambda: "de")
+    body = {"name": "ZettelApp", "version": "9.0.0", "summary": summary}
+    _serve(monkeypatch, json.dumps(body).encode())
+    assert updates.latest_release() == updates.Release("9.0.0", shown)
+
+
+def test_every_release_says_what_changed_in_every_language():
+    from pathlib import Path
+
+    from zettelapp import i18n
+
+    path = Path(__file__).parents[1] / "tools" / "site_content" / "release_summary.json"
+    summaries = json.loads(path.read_text(encoding="utf-8"))
+    for by_language in summaries.values():
+        assert set(by_language) == set(i18n.LANGUAGES)
+        assert all(
+            0 < len(s) <= updates.MAX_SUMMARY and "\n" not in s for s in by_language.values()
+        )
+    # from 1.6.1 on, a release without its sentence fails here
+    assert updates.__version__ == "1.6.0" or updates.__version__ in summaries
+
+
+def test_every_windows_copy_is_sent_to_the_microsoft_store(tmp_path, monkeypatch):
+    from zettelapp import MS_STORE_URL, platforms
     from zettelapp.platforms.windows import Windows
     from zettelapp.ui import update_notice
 
     monkeypatch.setattr(platforms, "_current", Windows())
     monkeypatch.setattr(sys, "executable", str(tmp_path / "ZettelApp.exe"))
-    assert update_notice.download_url() == RELEASES_URL
+    assert update_notice.download_url("1.4.0") == MS_STORE_URL  # the portable folder
     (tmp_path / "unins000.exe").touch()
-    assert update_notice.download_url() == DOWNLOAD_URL
+    assert update_notice.download_url("1.4.0") == MS_STORE_URL  # installed by Setup.exe
+    assert update_notice.download_url() == MS_STORE_URL  # Help > Check for Updates
 
 
 def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
-    from zettelapp import RELEASES_URL, platforms
+    from zettelapp import HOMEPAGE_URL, SNAP_STORE_URL, platforms
     from zettelapp.platforms import linux
     from zettelapp.ui import update_notice
 
@@ -97,7 +136,7 @@ def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
     release = "https://github.com/DutraIRS/ZettelApp/releases/download/v1.4.0/"
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.delenv("SNAP", raising=False)
-    assert update_notice.download_url("1.4.0") == RELEASES_URL  # run from source
+    assert update_notice.download_url("1.4.0") == HOMEPAGE_URL  # run from source
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(linux, "DEB_INSTALL_DIR", tmp_path / "usr" / "lib" / "ZettelApp")
     monkeypatch.setattr(
@@ -105,7 +144,11 @@ def test_the_notice_offers_the_linux_package_in_use(tmp_path, monkeypatch):
     )
     assert update_notice.download_url("1.4.0") == release + "ZettelApp-Linux-amd64.deb"
     assert update_notice.download_url("1.4.0-rc1").endswith("/v1.4.0-rc1/ZettelApp-Linux-amd64.deb")
+    assert update_notice.download_url() == HOMEPAGE_URL  # no file to fetch unasked
     monkeypatch.setattr(sys, "executable", str(tmp_path / "My apps" / "zettelapp"))
     assert update_notice.download_url("1.4.0") == release + "ZettelApp-Linux-x86_64.tar.gz"
     monkeypatch.setenv("FLATPAK_ID", "io.github.dutrairs.zettelapp")  # the store updates it
     assert update_notice.download_url("1.4.0") == "appstream://io.github.dutrairs.zettelapp"
+    monkeypatch.delenv("FLATPAK_ID")
+    monkeypatch.setenv("SNAP", "/snap/zettelapp/1")
+    assert update_notice.download_url("1.4.0") == SNAP_STORE_URL

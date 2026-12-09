@@ -483,6 +483,8 @@ class MainWindow(
         self.suggestions.invalidate()
         self.graph.invalidate()
         self._update_counts()
+        if self.pages.currentWidget() is self.review:
+            self.review.refresh()  # an empty vault opens no note, so this page stays up
         self.editor.body.set_titles(list(vault.titles().values()))
         first = self.list.model.rows[0]["id"] if self.list.model.rows else None
         self.open_note(first) if first else self.editor.load(None)
@@ -499,6 +501,8 @@ class MainWindow(
         self.semantic_timer.stop()
         self.semantic.cancel_sync()
         self.list.set_vault(None)
+        self.review.reset()
+        self.info.hide()  # its Undo is for this vault's notes
         self.vault.close()
         self.vault = None
 
@@ -560,6 +564,7 @@ class MainWindow(
             return
         from zettelapp.core.sync import sync_folder
 
+        self.editor.flush()  # the round must weigh what was typed, not overwrite it later
         result = sync_folder(self.vault, folder, pictures=True)
         self.vault_changed_elsewhere()
         message = _(
@@ -744,6 +749,7 @@ class MainWindow(
     def open_note(self, note_id: str) -> None:
         if self.vault is None or not is_valid_note_id(note_id):
             return
+        self.editor.flush()  # first: finishing a rename may rewrite the note about to be read
         note = self.vault.get_note(note_id)
         if note is None:
             self.statusBar().showMessage(_("That note no longer exists."), 5000)
@@ -753,7 +759,6 @@ class MainWindow(
         if note.deleted and not self.list.trash_mode:
             self.list.trash_button.setChecked(True)
             self.list.toggle_trash()
-        self.editor.flush()
         self.vault.end_editing_session()  # its saves start a new row in the history
         self.editor.load(note)
         self.list.set_anchor(note_id)  # the list may be ordered by closeness to it
@@ -974,13 +979,7 @@ class MainWindow(
         dialog = LinkPickerDialog(self.vault, {note.id}, self, _("Link to note"))
         if run_dialog(dialog) and dialog.selected():
             dst, link_type = dialog.selected()
-            target = self.vault.get_note(dst)
-            title = (
-                target.title
-                if target and target.title and self.vault.resolve_title(target.title) == dst
-                else dst
-            )
-            self.editor.insert_note_link(title, link_type)
+            self.editor.insert_note_link(self.vault.link_text(dst), link_type)
 
     def add_link_dialog(self) -> None:
         note = self.editor.note

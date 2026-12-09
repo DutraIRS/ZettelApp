@@ -9,6 +9,7 @@ from tests.conftest import tiny_png
 from zettelapp.core import export as ex
 from zettelapp.core.graph import force_layout, subgraph
 from zettelapp.core.importer import import_data, import_path
+from zettelapp.core.models import Flashcard
 from zettelapp.core.render import NoteRenderer
 from zettelapp.core.security import UnsafeInputError
 from zettelapp.core.storage import Vault
@@ -245,6 +246,17 @@ def test_markdown_roundtrip(vault, sample, tmp_path):
     recall = other.resolve_title("Active recall")
     assert {l.type for l in other.links_from(recall)} == {"supports"}
     other.close()
+
+
+def test_markdown_names_fit_in_255_bytes(vault, tmp_path):
+    ids = [vault.create_note(title=t, body="x").id for t in ("笔" * 80, "笔" * 80, "😀" * 80)]
+    dest = tmp_path / "md.zip"
+    ex.export(vault, "markdown", ids, dest)
+    with zipfile.ZipFile(dest) as zf:
+        names = zf.namelist()
+    assert len(set(names)) == 3
+    assert all(len(name.encode("utf-8")) <= 255 for name in names)
+    assert "笔" * 80 + ".md" in names  # a name that fits is not cut
 
 
 def test_html_export_is_script_free(vault, sample, tmp_path):
@@ -659,3 +671,166 @@ def test_imported_alarms_in_the_past_do_not_fire_but_future_ones_do(vault):
     assert vault.pending_alarm_count() == 1
     later = (datetime.now(UTC) + timedelta(days=2)).isoformat()
     assert [n.title for n in vault.due_alarms(later)] == ["Later"]
+
+
+@pytest.mark.parametrize(
+    "front",
+    [
+        "date: 2024-13-45",
+        "tags: 5",
+        "tags: true",
+        "aliases: 5",
+        "created: 0001-01-01",
+        "x: !!bool a",
+    ],
+)
+def test_one_odd_front_matter_value_does_not_stop_an_import(vault, tmp_path, front):
+    folder = tmp_path / "in"
+    folder.mkdir()
+    (folder / "odd.md").write_text(f"---\n{front}\n---\nbody\n", encoding="utf-8")
+    (folder / "fine.md").write_text("fine\n", encoding="utf-8")
+    (folder / "a folder.md").mkdir()
+    assert import_path(vault, folder).notes == 2
+
+
+def test_archive_names_windows_cannot_write_keep_their_titles_and_links(vault, tmp_path):
+    dest = tmp_path / "in.zip"
+    with zipfile.ZipFile(dest, "w") as zf:
+        zf.writestr("What? Why.md", "x")
+        zf.writestr("what- why.md", "y")  # the same file name as the first, once changed
+        zf.writestr("Index.md", "[[What? Why]]")
+        zf.writestr("NUL.md", "a device name on Windows")
+    assert import_path(vault, dest).notes == 4
+    notes = {n.title: n for n in vault.all_notes()}
+    assert set(notes) == {"What? Why", "what- why", "Index", "NUL"}
+    assert [l.dst for l in vault.links_from(notes["Index"].id)] == [notes["What? Why"].id]
+
+
+@pytest.mark.parametrize(
+    "name, data",
+    [
+        ("not.zip", b"nonsense"),
+        ("odd.enex", b'<?xml version="1.0" encoding="nope"?><en-export></en-export>'),
+    ],
+)
+def test_a_damaged_file_is_refused_with_a_reason(vault, tmp_path, name, data):
+    path = tmp_path / name
+    path.write_bytes(data)
+    with pytest.raises(UnsafeInputError):
+        import_path(vault, path)
+
+
+def test_an_evernote_note_dated_before_1970_comes_in(vault, tmp_path):
+    path = tmp_path / "old.enex"
+    path.write_text(
+        "<en-export><note><title>Old</title><created>19000101T000000Z</created>"
+        "<content></content></note></en-export>",
+        encoding="utf-8",
+    )
+    assert import_path(vault, path).notes == 1
+
+
+def test_a_password_protected_archive_is_refused(vault, tmp_path):
+    path = tmp_path / "locked.zip"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("a.md", "x")
+    data = bytearray(path.read_bytes())
+    data[data.index(b"PK") + 8] |= 1  # the "encrypted" flag in the directory
+    path.write_bytes(data)
+    with pytest.raises(UnsafeInputError, match="password"):
+        import_path(vault, path)
+
+
+def _round_trip(tmp_path, vault, fmt, ids):
+    """Export *ids* as *fmt* and import the file into a new vault, which is returned."""
+    dest = tmp_path / ("out.json" if fmt == "json" else "out.zip")
+    ex.export(vault, fmt, ids, dest)
+    other = Vault.open(tmp_path / "other")
+    import_path(other, dest)
+    return other
+
+
+@pytest.mark.parametrize("fmt", ["archive", "json", "markdown"])
+def test_a_round_trip_keeps_dates_and_alarms(tmp_path, vault, fmt):
+    note = vault.create_note("Old", "x", created="2020-01-01T10:00:00+00:00")
+    note.modified = "2021-05-05T05:05:00+00:00"
+    note.alarm = "2031-01-02T03:04:00+00:00"
+    vault.save_note(note, touch=False)
+    other = _round_trip(tmp_path, vault, fmt, [note.id])
+    back = other.get_note(note.id)
+    assert (back.created, back.modified, back.alarm) == (note.created, note.modified, note.alarm)
+    other.close()
+
+
+def test_importing_an_archive_again_adds_no_cards(tmp_path, vault):
+    note = vault.create_note("Cards", "Q: written?\nA: yes")
+    vault.save_card(Flashcard(None, note.id, "by hand", "once", "basic"))
+    dest = tmp_path / "all.zip"
+    ex.export(vault, "archive", [note.id], dest)
+    assert import_path(vault, dest).cards == 0  # back into the vault it came from
+    assert [c.front for c in vault.cards_for(note.id)] == ["by hand", "written?"]
+
+
+def test_exporting_everything_keeps_the_whole_tag_hierarchy(tmp_path, vault):
+    note = vault.create_note("Nested", "#physics/quantum")
+    vault.add_tag_relationship("science", "physics", "parent")
+    vault.add_tag_relationship("programming", "python", "parent")  # no note has these yet
+    other = _round_trip(tmp_path, vault, "archive", [note.id])
+    pairs = {(r.source, r.target) for r in other.tag_relationships()}
+    assert pairs == {("science", "physics"), ("programming", "python")}
+    other.close()
+
+
+def test_exporting_some_notes_keeps_the_parents_of_their_nested_tags(tmp_path, vault):
+    note = vault.create_note("Nested", "#physics/quantum")
+    vault.create_note("Left out", "#python")
+    vault.add_tag_relationship("science", "physics", "parent")
+    vault.add_tag_relationship("programming", "python", "parent")
+    other = _round_trip(tmp_path, vault, "archive", [note.id])
+    pairs = {(r.source, r.target) for r in other.tag_relationships()}
+    assert pairs == {("science", "physics")}  # nothing about the other note's tags
+    other.close()
+
+
+@pytest.mark.parametrize("title", ["C# tips", "Notes [draft]", "A|B"])
+def test_a_markdown_round_trip_keeps_links_to_any_title(tmp_path, vault, title):
+    target = vault.create_note(title, "target")
+    reader = vault.create_note("Reader", f"See [[{vault.link_text(target.id)}]].")
+    other = _round_trip(tmp_path, vault, "markdown", [target.id, reader.id])
+    assert [link.dst for link in other.links_from(reader.id)] == [target.id]
+    assert other.get_note(target.id).title == title
+    other.close()
+
+
+def test_a_markdown_round_trip_keeps_every_paragraph_of_a_card(tmp_path, vault):
+    note = vault.create_note("Cards", "text")
+    vault.save_card(Flashcard(None, note.id, "front", "first\n\nsecond", "basic"))
+    vault.save_card(Flashcard(None, note.id, "{{c1::gap}} here\n\nand more", "", "cloze"))
+    other = _round_trip(tmp_path, vault, "markdown", [note.id])
+    cards = {c.kind: (c.front, c.back) for c in other.cards_for(note.id)}
+    assert cards["basic"] == ("front", "first\nsecond")
+    assert cards["cloze"] == ("{{c1::gap}} here\nand more", "")
+    other.close()
+
+
+@pytest.mark.parametrize(
+    "data, body, warned",
+    [
+        ("# Café\n\nação\n".encode("utf-8-sig"), "ação", False),
+        ("# Café\r\n\r\nação\r\n".encode("utf-16"), "ação", False),
+        ("# Café\n\nação\n".encode("cp1252"), "ação", True),
+        ("# Café\n\nação über ".encode() + b"\xff\n", "ação über �", True),  # damaged
+    ],
+    ids=["utf-8", "utf-16", "cp1252", "damaged utf-8"],
+)
+def test_markdown_in_another_encoding_is_read_or_said_to_be_doubtful(
+    tmp_path, vault, monkeypatch, data, body, warned
+):
+    monkeypatch.setattr("locale.getencoding", lambda: "cp1252")
+    folder = tmp_path / "old"
+    folder.mkdir()
+    (folder / "note.md").write_bytes(data)
+    result = import_path(vault, folder)
+    [note] = vault.all_notes()
+    assert note.title == "Café" and note.body.rstrip().endswith(body)
+    assert any("note.md" in warning for warning in result.warnings) == warned

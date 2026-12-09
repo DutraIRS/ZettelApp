@@ -482,6 +482,32 @@ def test_graph_starts_over_when_the_data_changes_during_a_layout(window, monkeyp
     assert len(pending) == 2  # asked again, so the page doesn't stay on "Computing layout…"
 
 
+def test_the_graph_is_laid_out_again_only_when_what_shapes_it_changes(window, monkeypatch):
+    from zettelapp.ui import graph_page
+
+    one = window.vault.create_note("One", "text", tags=["a"])
+    two = window.vault.create_note("Two", "text", tags=["a"])
+    laid_out = []
+    original = graph_page.force_layout
+    monkeypatch.setattr(
+        graph_page,
+        "force_layout",
+        lambda *args, **kwargs: laid_out.append(args) or original(*args, **kwargs),
+    )
+    window.show_page(1)
+    pump()
+    assert len(laid_out) == 1
+    one.body = "other words"
+    window.vault.save_note(one)
+    window.graph.refresh()
+    pump()
+    assert len(laid_out) == 1  # the text doesn't move anything
+    window.vault.add_link(one.id, two.id, "related")
+    window.graph.refresh()
+    pump()
+    assert len(laid_out) == 2  # a link does
+
+
 def test_suggestions_are_asked_for_again_when_another_program_changed_the_vault(window):
     window.vault.create_note("One", "text")
     window.suggest_timer.stop()
@@ -768,23 +794,29 @@ def test_mcp_switch_starts_off_and_closing_the_app_turns_it_off(window, monkeypa
 
 
 def test_update_notice_is_quiet_and_shown_once_per_version(window, monkeypatch):
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
     from zettelapp import settings
+    from zettelapp.core.updates import Release
 
     focus = QApplication.focusWidget()
-    window._show_update_notice("999.0.0")
+    window._show_update_notice(Release("999.0.0", "Notes <b>open</b> twice as fast."))
     notice = window.update_notice
+    said = [w.text() for w in notice.findChildren(QLabel)]
+    assert "Notes <b>open</b> twice as fast." in said  # as written, not as markup
+    assert notice.height() >= notice.layout().totalHeightForWidth(notice.width())
+    for button in notice.findChildren(QPushButton):
+        assert button.width() >= button.sizeHint().width()  # no label cut off
     assert notice.isVisible() and QApplication.focusWidget() is focus  # never steals focus
     corner = notice.geometry()
     assert corner.right() < window.width() and corner.bottom() < window.statusBar().y()
-    assert corner.left() > window.width() / 2  # lower right
+    assert corner.right() >= window.width() - 40  # lower right, however wide its buttons are
     assert settings.get(settings.UPDATE_NOTIFIED) == "999.0.0"
     notice.close()
-    window._show_update_notice("999.0.0")  # already announced: nothing new
+    window._show_update_notice(Release("999.0.0"))  # already announced: nothing new
     assert window.update_notice is notice
 
-    window._show_update_notice("999.1.0")
+    window._show_update_notice(Release("999.1.0"))
     window.update_notice._silence()  # "Don't check for updates"
     assert settings.get(settings.UPDATE_CHECK) is False
     calls = []
@@ -797,6 +829,7 @@ def test_every_screen_paints_with_data(window):
     """Painting runs Python code (charts, graph labels, chips, switches). Grabbing each
     screen with real data makes any error in it fail here instead of in front of users."""
     from tools.demo_vault import build_demo
+    from zettelapp.core.updates import Release
     from zettelapp.ui.settings_dialog import PAGES, OptionsDialog
 
     ids = build_demo(window.vault)
@@ -820,7 +853,7 @@ def test_every_screen_paints_with_data(window):
     pump(200)
     window.grab()
     window.mcp_toggle.click()
-    window._show_update_notice("999.0.0")
+    window._show_update_notice(Release("999.0.0", "A sentence on what changed."))
     window.grab()
     window.mcp_toggle.click()
     dialog = OptionsDialog(window)
@@ -1260,3 +1293,194 @@ def test_f6_moves_between_the_panes_and_back_to_where_the_focus_was(window):
     assert QApplication.focusWidget() is window.editor.title  # back where it was in the note
     window.toggle_panel("links", False)
     assert press() == "rail"  # the folded links panel is passed over
+
+
+def test_a_card_reworded_mid_session_does_not_stop_the_review(window):
+    note = window.vault.create_note("N", "Q: one\nA: a\n\nQ: two\nA: b")
+    window.review.start_due()
+    note.body = "Q: one, reworded\nA: a\n\nQ: two, reworded\nA: b"
+    window.vault.save_note(note)
+    window.review._reveal()
+    window.review._grade("good")
+    assert window.review.position == 1
+
+
+def test_a_review_ends_when_another_vault_opens(window, tmp_path):
+    window.vault.create_note("N", "Q: q\nA: a")
+    window.review.start_due()
+    assert window.open_vault(tmp_path / "other")
+    assert window.review.stack.currentIndex() == 0
+    assert not window.review.questions
+
+
+def test_ctrl_and_shift_click_pick_several_notes_in_the_list(window):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    for title in ("One", "Two", "Three"):
+        window.vault.create_note(title)
+    window.vault_changed_elsewhere()
+    notes = window.list
+    view = notes.view
+    ids = [row["id"] for row in notes.model.rows]
+
+    def click(row, modifier=Qt.KeyboardModifier.NoModifier):
+        QApplication.processEvents()
+        place = view.visualRect(notes.model.index(row)).center()
+        QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, modifier, place)
+
+    click(0)
+    click(2, Qt.KeyboardModifier.ControlModifier)
+    assert notes.selected_ids() == [ids[0], ids[2]]
+    assert window.current_note_id() == ids[2]
+    click(1)
+    assert notes.selected_ids() == [ids[1]]
+    click(2, Qt.KeyboardModifier.ShiftModifier)
+    assert notes.selected_ids() == ids[1:3]
+    QTest.keyClick(view, Qt.Key.Key_Up, Qt.KeyboardModifier.ShiftModifier)
+    assert notes.selected_ids() == [ids[1]]
+    window.open_note(ids[0])  # from elsewhere: just that note
+    assert notes.selected_ids() == [ids[0]]
+
+
+@pytest.mark.parametrize("lead", ["plain", "\U0001f600\U0001f600 go", "مرحبا"])
+def test_editor_commands_count_text_as_qt_does(window, lead):
+    """After an emoji (two units to Qt, one character to Python) and in right-to-left text."""
+    from PySide6.QtGui import QTextCursor
+
+    body = window.editor.body
+    body.set_titles(["Target note", "\U0001f600 smile"])
+
+    def text_with_caret(text):
+        body.setPlainText(text)
+        body.moveCursor(QTextCursor.MoveOperation.End)
+
+    for typed, title in (("Tar", "Target note"), ("\U0001f600 sm", "\U0001f600 smile")):
+        text_with_caret(f"{lead} [[{typed}")
+        assert body._link_prefix() == typed
+        body._insert_completion(title)
+        assert body.toPlainText() == f"{lead} [[{title}]]"
+
+    text_with_caret(f"{lead} word end")
+    body.setTextCursor(body.document().find("word"))
+    body.toggle_emphasis("**")
+    assert body.toPlainText() == f"{lead} **word** end"
+    assert body.textCursor().selectedText() == "word"
+    body.toggle_emphasis("**")
+    assert body.toPlainText() == f"{lead} word end"
+    assert body.textCursor().selectedText() == "word"
+
+    text_with_caret(f"{lead} ")
+    body.toggle_emphasis("**")
+    body.toggle_emphasis("**")  # twice: the empty markers are taken out again
+    assert body.toPlainText() == f"{lead} "
+    body.toggle_emphasis("**")
+    body.insertPlainText("x")
+    assert body.toPlainText() == f"{lead} **x**"
+
+    text_with_caret(f"{lead} ")
+    body.wrap_selection("`")
+    body.insertPlainText("x")
+    assert body.toPlainText() == f"{lead} `x`"
+
+
+@pytest.mark.parametrize("lead", ["plain", "\U0001f600\U0001f600 go", "مرحبا"])
+def test_links_are_found_and_marked_where_they_show(window, lead):
+    from PySide6.QtCore import QPoint
+
+    body = window.editor.body
+    body.setPlainText(f"{lead} [[Target]] #tag and more words")
+    body.highlighter.rehighlight()
+
+    def middle(word):
+        cursor = body.document().find(word)
+        left, right = body.textCursor(), body.textCursor()
+        left.setPosition(cursor.selectionStart())
+        right.setPosition(cursor.selectionStart() + 1)
+        a, b = body.cursorRect(left).center(), body.cursorRect(right).center()
+        return QPoint((a.x() + b.x()) // 2, a.y())
+
+    assert body.link_at(middle("Target")) == ("note", "Target")
+    assert body.link_at(middle("#tag")) == ("tag", "tag")
+    assert body.link_at(middle("words")) is None
+
+    link = body.document().find("[[Target]]")
+    marked = [
+        (r.start, r.length)
+        for r in body.document().firstBlock().layout().formats()
+        if r.format.fontUnderline()
+    ]
+    assert marked == [(link.selectionStart(), link.selectionEnd() - link.selectionStart())]
+
+
+def test_completion_and_copy_link_work_for_titles_a_link_cannot_name(window):
+    from PySide6.QtGui import QGuiApplication, QTextCursor
+
+    target = window.vault.create_note("C# tips")
+    reader = window.vault.create_note("Reader")
+    window.vault_changed_elsewhere()
+    window.open_note(reader.id)
+    body = window.editor.body
+    body.setPlainText("See [[C")
+    body.moveCursor(QTextCursor.MoveOperation.End)
+    body._insert_completion("C# tips")
+    assert body.toPlainText() == f"See [[{target.id}|C# tips]]"
+    window.open_note(target.id)
+    window.editor._copy_link()
+    assert QGuiApplication.clipboard().text() == f"[[{target.id}|C# tips]]"
+
+
+def test_an_endpoint_that_is_refused_saves_none_of_the_options(window, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    from zettelapp import settings
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
+    dialog = OptionsDialog(window)
+    before = settings.get(settings.AUTOSAVE_MS)
+    dialog.autosave.setValue(dialog.autosave.value() + 100)
+    dialog.base_url.setText("ftp://nowhere")
+    assert dialog.apply() is False
+    assert settings.get(settings.AUTOSAVE_MS) == before
+
+
+def test_the_undo_of_one_vault_is_not_offered_in_the_next(window, tmp_path):
+    note = window.vault.create_note("Gone")
+    window.trash_notes([note.id])
+    assert window.info.isVisible()
+    assert window.open_vault(tmp_path / "other")
+    assert not window.info.isVisible()
+
+
+@pytest.mark.parametrize(
+    "body, mode, said",
+    [
+        ("", "flashcards", "There are no flashcards"),
+        ("Q: one?\nA: 1", "choice", "at least two flashcards with different answers"),
+    ],
+)
+def test_a_quiz_that_cannot_start_says_why(window, monkeypatch, body, mode, said):
+    from PySide6.QtWidgets import QMessageBox
+
+    shown = []
+    monkeypatch.setattr(
+        QMessageBox, "information", lambda _parent, _title, text: shown.append(text)
+    )
+    window.vault.create_note("Only", body)
+    window.review.mode_combo.setCurrentIndex(window.review.mode_combo.findData(mode))
+    window.review.start_quiz()
+    assert len(shown) == 1 and said in shown[0]
+
+
+def test_a_picture_that_would_not_show_is_not_added(window):
+    from tests.conftest import tiny_png
+    from zettelapp.core.security import UnsafeInputError
+
+    note = window.vault.create_note("Pictures")
+    window.open_note(note.id)
+    with pytest.raises(UnsafeInputError, match="damaged"):
+        window.editor._store_image(b"\x89PNG\r\n\x1a\n" + b"garbage" * 10, "broken.png")
+    assert list(window.vault.assets_dir.iterdir()) == []
+    assert window.editor._store_image(tiny_png(), "fine.png").endswith(".png")

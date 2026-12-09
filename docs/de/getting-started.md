@@ -112,7 +112,8 @@ Etwa vier Sekunden nach dem Start sendet ZettelApp eine HTTPS-Anfrage an
 `https://dutrairs.github.io/ZettelApp/version.json`, um die neueste Version zu ermitteln. Es werden keine
 weiteren Informationen gesendet (nur ein User-Agent `ZettelApp/<version>`). Wenn die Anfrage fehlschlägt,
 sehen Sie nichts. Ist eine neuere Version verfügbar, erscheint höchstens einmal pro Version ein kleiner
-Hinweis unten rechts. Er stiehlt nie den Fokus. **Herunterladen** öffnet die Releases-Seite im Browser,
+Hinweis unten rechts. Er sagt in einem Satz, was die neue Version ändert. Er stiehlt nie den Fokus. **Herunterladen** führt zum Microsoft Store (unter Linux
+zum Snap Store, zu Ihrem Software-Center oder zur Datei Ihres Pakets),
 **✕** schließt den Hinweis und **Nicht nach Updates suchen** schaltet die Suche aus. Sie können sie
 unter *Extras ▸ Optionen ▸ Allgemein ▸ Beim Start von ZettelApp nach Updates suchen* wieder
 aktivieren. ZettelApp installiert niemals selbst etwas.

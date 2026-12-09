@@ -26,8 +26,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ZettelApp">
 
+        <!-- configChanges: turning or resizing the screen only redraws. A new activity lost the
+             quiz under way, its score, and what was typed in an open dialog. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"

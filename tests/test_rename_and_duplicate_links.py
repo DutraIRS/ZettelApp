@@ -1,6 +1,8 @@
 """Renaming a note writes the new title through to [[references]] in other notes,
 and adding the same link twice achieves nothing unless Options allows it."""
 
+import pytest
+
 from zettelapp import settings
 from zettelapp.core.storage import SCHEMA_VERSION, Vault
 
@@ -50,6 +52,29 @@ def test_rename_leaves_tags_and_own_text_alone(vault):
     vault.save_note(a)
     assert "[[Alpha]]" in vault.get_note(a.id).body  # only other notes are rewritten
     assert a.tags == []
+
+
+def test_a_title_still_being_typed_leaves_other_notes_alone(vault):
+    a = vault.create_note("Alpha", "")
+    b = vault.create_note("B", "ref [[Alpha]]")
+    for typed in ("Al", "Alpha centauri"):
+        a.title = typed
+        vault.save_note(a, follow_rename=False)
+    assert vault.get_note(b.id).body == "ref [[Alpha]]"
+    assert vault.follow_rename(a.id, "Alpha")
+    assert vault.get_note(b.id).body == "ref [[Alpha centauri]]"
+    assert (b.id, a.id) in {(l.src, l.dst) for l in vault.links_from(b.id)}
+    assert not vault.follow_rename(a.id, "Alpha")  # nothing left to rewrite
+
+
+def test_a_rename_leaves_the_links_of_an_older_note_with_that_title(vault):
+    older = vault.create_note("Alpha", "")
+    newer = vault.create_note("Alpha", "")
+    b = vault.create_note("B", "ref [[Alpha]]")
+    newer.title = "Gamma"
+    vault.save_note(newer)
+    assert vault.get_note(b.id).body == "ref [[Alpha]]"
+    assert (b.id, older.id) in {(l.src, l.dst) for l in vault.links_from(b.id)}
 
 
 def test_same_link_twice_is_a_no_op(vault):
@@ -113,3 +138,55 @@ def test_vault_from_schema_6_keeps_links(tmp_path):
     v = Vault.open(tmp_path / "v")
     assert len(v.links_from(a.id)) == 1
     v.close()
+
+
+@pytest.mark.parametrize("how", ["restore", "sync"])
+def test_a_note_back_from_the_trash_gets_its_links_back(vault, how):
+    b = vault.create_note("Beta", "")
+    a = vault.create_note("Alpha", "see [[Beta]]")
+    by_id = vault.create_note("Gamma", f"see [[{b.id}|that one]]")
+    vault.trash_note(b.id)
+    for note in (a, by_id):
+        note.body += " (edited while Beta was away)"
+        vault.save_note(note)
+    assert not vault.links_to(b.id)
+    if how == "restore":
+        vault.restore_note(b.id)
+    else:  # restored on another device
+        back = vault.get_note(b.id)
+        back.deleted = False
+        vault.apply_sync_note(back, tags=[], manual=[])
+    assert sorted(l.src for l in vault.links_to(b.id)) == sorted([a.id, by_id.id])
+
+
+def test_a_rename_reaches_the_notes_in_the_trash(vault):
+    a = vault.create_note("Alpha", "")
+    b = vault.create_note("B", "ref [[Alpha]]")
+    vault.trash_note(b.id)
+    a.title = "Gamma"
+    vault.save_note(a)
+    vault.restore_note(b.id)
+    assert vault.get_note(b.id).body == "ref [[Gamma]]"
+    assert [l.dst for l in vault.links_from(b.id)] == [a.id]
+
+
+@pytest.mark.parametrize("title", ["C# tips", "A | B", "Notes [draft]", "long " * 50, "", "Twice"])
+def test_a_link_written_for_any_title_leads_to_its_note(vault, title):
+    vault.create_note("Twice")  # the older note owns the name
+    note = vault.create_note(title)
+    reader = vault.create_note("Reader", f"See [[{vault.link_text(note.id)}]].")
+    assert [link.dst for link in vault.links_from(reader.id)] == [note.id]
+
+
+def test_a_link_to_an_ordinary_title_is_just_the_title(vault):
+    note = vault.create_note("  Plain title ")
+    assert vault.link_text(note.id) == "Plain title"
+
+
+def test_a_rename_to_a_title_too_long_for_a_link_keeps_the_links(vault):
+    note = vault.create_note("Short")
+    reader = vault.create_note("Reader", "See [[Short]].")
+    note.title = "long " * 50
+    vault.save_note(note)
+    assert vault.get_note(reader.id).body == f"See [[{note.id}]]."
+    assert [link.dst for link in vault.links_from(reader.id)] == [note.id]

@@ -300,10 +300,11 @@ def test_the_info_bar_is_announced(window, announcements):
 
 
 def test_a_toast_announces_itself(window, announcements):
+    from zettelapp.core.updates import Release
     from zettelapp.i18n import _
     from zettelapp.ui.update_notice import UpdateNotice
 
-    notice = UpdateNotice(window, "9.9.9")
+    notice = UpdateNotice(window, Release("9.9.9"))
     assert announcements[-1].message() == _("ZettelApp {version} is available").format(
         version="9.9.9"
     )

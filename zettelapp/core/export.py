@@ -33,9 +33,9 @@ from zettelapp.core.models import (
     stroke_dashes,
 )
 from zettelapp.core.render import NoteRenderer, mindmap_to_freemind, mindmap_to_html
-from zettelapp.core.security import is_openable_url, safe_filename
+from zettelapp.core.security import clip_bytes, is_openable_url, safe_filename
 from zettelapp.core.storage import Vault
-from zettelapp.core.textutil import WIKILINK_RE, fold, snippet
+from zettelapp.core.textutil import WIKILINK_RE, fold, link_alias, snippet
 from zettelapp.i18n import N_, _
 
 ASSET_REF_RE = re.compile(r"asset:([0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp))")
@@ -140,6 +140,9 @@ def collect(vault: Vault, note_ids: Iterable[str]) -> Bundle:
     for c in cards:
         refs.update(ASSET_REF_RE.findall(c.front + c.back))
     assets = sorted(r for r in refs if vault.asset_path(r) is not None)
+    relationships = vault.tag_relationships()
+    if len(notes) < vault.count_notes():  # a part: say nothing of the other notes' tags
+        relationships = _relationships_for(notes, relationships)
     return Bundle(
         vault.name,
         vault.vault_id,
@@ -148,7 +151,7 @@ def collect(vault: Vault, note_ids: Iterable[str]) -> Bundle:
         vault.link_types(),
         cards,
         assets,
-        _relationships_for(notes, vault.tag_relationships()),
+        relationships,
     )
 
 
@@ -157,7 +160,12 @@ def _relationships_for(
 ) -> list[TagRelationship]:
     """What the ontology says about these notes' tags, walking up to their parents, so
     that exporting a few notes doesn't reveal the names of the vault's other tags."""
-    reached = {t for n in notes for t in n.tags}
+    reached = {
+        "/".join(parts[: depth + 1])  # a #physics/quantum note is a #physics one too
+        for n in notes
+        for parts in (tag.split("/") for tag in n.tags)
+        for depth in range(len(parts))
+    }
     kept: list[TagRelationship] = []
     while True:
         found = [
@@ -293,9 +301,11 @@ def _unique_stems(notes: list[Note]) -> dict[str, str]:
     stems: dict[str, str] = {}
     used: set[str] = set()
     for n in notes:
-        stem = safe_filename(n.display_title, default=n.id)
+        # [[stem]] has to name the file, so none of what a link reads otherwise
+        stem = safe_filename(re.sub(r"[\[\]#]", "-", n.display_title), default=n.id)
         if fold(stem) in used:  # Windows file names are case-insensitive
-            stem = f"{stem} ({n.id})"
+            tail = f" ({n.id})"  # 252 bytes and ".md" are the most a name may be
+            stem = clip_bytes(stem, 252 - len(tail.encode())) + tail
         used.add(fold(stem))
         stems[n.id] = stem
     return stems
@@ -324,7 +334,7 @@ def _markdown_for(
         prefix = f"{m.group('type')}:: " if m.group("type") else ""
         alias = m.group("alias")
         if alias is None and fold(stems[dst]) != fold(m.group("target")):
-            alias = bundle.note_map[dst].display_title
+            alias = link_alias(bundle.note_map[dst].display_title)
         return f"{prefix}[[{stems[dst]}{'|' + alias if alias else ''}]]"
 
     body = WIKILINK_RE.sub(rewrite, note.body)
@@ -339,9 +349,19 @@ def _markdown_for(
         parts.append("\n## Links\n\n" + "\n".join(lines) + "\n")
     cards = [c for c in bundle.cards if c.note_id == note.id and c.source == "manual"]
     if cards:
-        blocks = [c.front if c.kind == "cloze" else f"Q: {c.front}\nA: {c.back}" for c in cards]
+        blocks = [
+            _unbroken(c.front)
+            if c.kind == "cloze"
+            else f"Q: {_unbroken(c.front)}\nA: {_unbroken(c.back)}"
+            for c in cards
+        ]
         parts.append("\n## Flashcards\n\n" + "\n\n".join(blocks) + "\n")
     return "".join(parts)
+
+
+def _unbroken(text: str) -> str:
+    """*text* without blank lines: one would end the card it is written in."""
+    return re.sub(r"\n\s*\n", "\n", text.strip())
 
 
 def _front_matter(note: Note, outgoing: list, stems: dict[str, str]) -> str:
@@ -356,6 +376,8 @@ def _front_matter(note: Note, outgoing: list, stems: dict[str, str]) -> str:
         meta["image"] = "assets/" + note.image
     meta["created"] = note.created
     meta["modified"] = note.modified
+    if note.alarm:
+        meta["alarm"] = note.alarm
     if grouped:
         meta["links"] = dict(grouped)
     if note.mindmap:

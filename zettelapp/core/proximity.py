@@ -23,11 +23,12 @@ class MeaningIndex:
     SEARCH_FLOOR = 0.2
     SEARCH_HITS = 30
 
-    def __init__(self, notes: Sequence[Note]):
+    def __init__(self, notes: Sequence[Note], kept: dict | None = None):
+        """*kept* is embed_notes()'s memory of the notes' words between builds."""
         self.position = {n.id: i for i, n in enumerate(notes)}
         self.index = None
         if len(notes) >= 2:
-            self.index, self.vectors = embed_notes(notes)
+            self.index, self.vectors = embed_notes(notes, kept=kept)
         else:
             self.vectors = np.zeros((len(notes), 1))
         norms = np.linalg.norm(self.vectors, axis=1, keepdims=True)

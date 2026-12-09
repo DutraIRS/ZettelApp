@@ -8,9 +8,12 @@ import re
 from zettelapp.core.textutil import normalize_tag
 from zettelapp.core.vault.base import VaultBase, _like_escape
 
-# The full-text index treats a run of these characters as one word, so a word inside a run
-# can't be found through it.
-_UNSPACED_SCRIPT_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+# The full-text index only finds a word from its start. These scripts write words with no
+# space between them (Chinese, Japanese), or carry the article and other particles on the
+# front or back of a word (Korean, Arabic, Hebrew): there, look inside the text instead.
+_INSIDE_WORDS_RE = re.compile(
+    r"[\u0590-\u05ff\u0600-\u06ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]"
+)
 
 
 def split_query(query: str) -> tuple[str, list[str]]:
@@ -30,7 +33,8 @@ class SearchMixin(VaultBase):
     ) -> list[str]:
         """Ids of notes matching *query*; supports `tag:name` filters."""
         text, tag_filters = split_query(query)
-        tokens = re.findall(r"\w+", text)
+        words = re.findall(r"\w+", text)
+        tokens = words or ([text] if text else [])  # punctuation alone ("->"): as written
         deleted_clause = "" if include_deleted else " AND n.deleted = 0"
         if not tokens:
             ids = [
@@ -41,7 +45,7 @@ class SearchMixin(VaultBase):
                     + " ORDER BY modified DESC"
                 )
             ]
-        elif self.has_fts and not _UNSPACED_SCRIPT_RE.search(text):
+        elif words and self.has_fts and not _INSIDE_WORDS_RE.search(text):
             match = " ".join(f'"{t}"*' for t in tokens)
             ids = [
                 r["note_id"]

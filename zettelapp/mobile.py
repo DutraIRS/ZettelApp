@@ -21,7 +21,6 @@ import os
 import sqlite3
 import threading
 import uuid
-import zipfile
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -34,7 +33,14 @@ from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
-from zettelapp.core.textutil import picture_names, snippet, snippet_around, strip_markdown
+from zettelapp.core.textutil import (
+    Snippets,
+    fold,
+    link_target,
+    normalize_tag,
+    picture_names,
+    strip_markdown,
+)
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
 
@@ -90,16 +96,22 @@ class Session:
         self.folder = folder
         self._vault: Vault | None = None
         self._layouts: dict[tuple, dict[str, tuple[float, ...]]] = {}
+        self._groups: tuple | None = None  # (what they are of, the graph's groups)
         self._seed = 1  # Recompute layout starts the next one elsewhere
         self._suggester: Any = None
         self._suggester_key: tuple | None = None
         self._meaning: tuple[int, Any] | None = None  # (vault generation, MeaningIndex)
+        self._analyses: dict[str, tuple] = {}  # see _until_changed
+        # Remembered per note, so that a reload of the list works out only what changed.
+        self._snippets = Snippets()
+        self._words: dict = {}  # embed_notes()'s memory for the meaning index
         self._signals: dict[
             str, dict[str, float]
         ] = {}  # why each result of the last search was found
         self._quest: tuple[str, Any] | None = None  # the chapter being played and its first probe
         self._asks: dict[str, _Ask] = {}
         self._wifi: _Wifi | None = None
+        self._wifi_exchanged: tuple[dict, str] = ({}, "")  # for wifi_merge
 
     # --- the vault ----------------------------------------------------------
 
@@ -140,6 +152,7 @@ class Session:
             self._vault.close()
             self._vault = None
         self._layouts.clear()
+        self._groups = None
         self._suggester = self._suggester_key = None
 
     # --- the adventure --------------------------------------------------------
@@ -269,6 +282,7 @@ class Session:
         before = self.folder
         self.close()
         self._meaning = None
+        self._snippets, self._words = Snippets(), {}
         self._signals = {}
         self._quest = None
         self.folder = folder
@@ -327,7 +341,7 @@ class Session:
         return {
             "id": note.id,
             "title": note.display_title,
-            "snippet": snippet_around(note.body, text) if text else snippet(note.body),
+            "snippet": self._snippets.around(note.id, note.body, text),
             "tags": note.tags,
             "created": note.created,
             "modified": note.modified,
@@ -447,7 +461,7 @@ class Session:
 
         generation = self.vault.generation
         if self._meaning is None or self._meaning[0] != generation:
-            self._meaning = (generation, MeaningIndex(self.vault.all_notes()))
+            self._meaning = (generation, MeaningIndex(self.vault.all_notes(), self._words))
         return self._meaning[1]
 
     def _note(self, note_id: str) -> Note:
@@ -488,8 +502,11 @@ class Session:
         body: str,
         tags: list[str] | None = None,
         url: str | None = None,
+        follow_rename: bool = True,
     ) -> dict:
-        """Save an edit. *tags* are the tags added by hand (#tags in the text count too)."""
+        """Save an edit. *tags* are the tags added by hand (#tags in the text count too).
+        The editor saves while a title is being typed with *follow_rename*=False and calls
+        follow_rename when it is done."""
         vault = self.vault
         note = self._note(note_id)
         same_text = note.title == title and note.body == body
@@ -501,7 +518,8 @@ class Session:
                 )
             url = (normalize_source_url(url) or "") if url else ""
         same_url = url is None or note.url == url
-        same_tags = tags is None or sorted(tags) == sorted(vault.manual_tags(note_id))
+        stored = None if tags is None else {normalize_tag(t) for t in tags} - {""}
+        same_tags = stored is None or stored == set(vault.manual_tags(note_id))
         if same_text and same_url and same_tags:
             return self.read_note(note_id)  # nothing changed: keep the date as it is
         note.title, note.body = title, body
@@ -510,8 +528,18 @@ class Session:
         if url is not None:
             note.url = url
         mirror = settings.get(settings.LINK_MIRROR, "") or ""
-        vault.save_note(note, manual_tags=tags, mirror=mirror)
+        vault.save_note(note, manual_tags=tags, mirror=mirror, follow_rename=follow_rename)
         return self.read_note(note_id)
+
+    @api
+    def follow_rename(self, note_id: str, old_title: str) -> dict:
+        """A note's new title is finished: other notes' [[old_title]] links become it."""
+        return {"changed": self.vault.follow_rename(note_id, old_title)}
+
+    @api
+    def normalize_tag(self, text: str) -> dict:
+        """A typed tag as it will be stored ("C++" is "c"); "" when nothing of it can be."""
+        return {"tag": normalize_tag(text)}
 
     @api
     def check_source_url(self, text: str) -> dict:
@@ -662,13 +690,20 @@ class Session:
     def titles(self, prefix: str = "", limit: int = 30, exclude: str = "") -> list[dict]:
         """Notes whose title starts with (then contains) *prefix*, for [[link]] completion."""
         wanted = prefix.casefold().strip()
-        found = [
-            (i, t)
-            for i, t in self.vault.titles().items()
-            if wanted in t.casefold() and i != exclude
-        ]
+        every = self.vault.titles()
+        found = [(i, t) for i, t in every.items() if wanted in t.casefold() and i != exclude]
         found.sort(key=lambda it: (not it[1].casefold().startswith(wanted), it[1].casefold()))
-        return [{"id": i, "title": t or _("Untitled")} for i, t in found[:limit]]
+        owners: dict[str, str] = {}
+        for i in sorted(every):
+            owners.setdefault(fold(every[i].strip()), i)  # as resolve_title(): the oldest
+        return [
+            {
+                "id": i,
+                "title": t or _("Untitled"),
+                "link": link_target(t, i, owners[fold(t.strip())] == i),
+            }
+            for i, t in found[:limit]
+        ]
 
     # --- rendering ----------------------------------------------------------
 
@@ -896,7 +931,10 @@ class Session:
         features = self._suggest_features()
         key = (vault.generation, prior, tuple(features))
         if self._suggester is None or self._suggester_key != key:
-            suggester = LinkSuggester(prior_strength=prior, enabled=features)
+            suggester = self._suggester
+            if suggester is None or self._suggester_key[1:] != key[1:]:
+                suggester = LinkSuggester(prior_strength=prior, enabled=features)
+            # Kept through edits: it prepares again only the notes that changed.
             corpus = [NoteData(n.id, n.title, n.body, frozenset(n.tags)) for n in vault.all_notes()]
             links = [(l.src, l.dst) for l in vault.all_links()]
             suggester.rebuild(corpus, links, vault.feedback())
@@ -1029,12 +1067,8 @@ class Session:
             3 if dims == 3 else 2,
             frozenset(ungrouped_tags or ()),
         )
-        key = (vault.generation, tuple(ids), tuple(sorted(hidden_types or ())), options)
-        cached = self._layouts.get(key)
-        if cached is None:
-            cached = self._lay_out_graph(ids, notes, links, options)
-            self._layouts = {key: cached}  # the latest layout is the one worth keeping
-        positions, (group_of, names, quality, extras) = cached
+        group_of, names, quality, extras = self._groups_for(ids, notes, options)
+        positions = self._positions_for(ids, links, group_of, options)
         return {
             "nodes": _graph_nodes(ids, notes, links, positions, group_of, extras),
             "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
@@ -1087,29 +1121,50 @@ class Session:
                 return cluster_groups(ids, result)
         return {}, [], "", {}
 
-    def _lay_out_graph(self, ids: list[str], notes: dict, links: list, options) -> tuple:
+    def _groups_for(self, ids: list[str], notes: dict, options: GraphOptions) -> tuple:
+        """The groups, worked out again once the vault or what is shown has changed."""
+        key = (self.vault.generation, tuple(ids), options)
+        if self._groups is None or self._groups[0] != key:
+            self._groups = (key, self._graph_groups(ids, notes, options))
+        return self._groups[1]
+
+    def _positions_for(
+        self, ids: list[str], links: list, group_of: dict, options: GraphOptions
+    ) -> dict:
+        """The layout, kept by all that shapes it, so an edit that changes none of that (to a
+        note's text, say) shows the graph at once."""
         from zettelapp.core.graph import force_layout
 
-        groups = self._graph_groups(ids, notes, options)
-        group_of = groups[0]
-        pull = options.group and options.color_by != "none"
-        positions = force_layout(
-            ids,
-            [(l.src, l.dst) for l in links],
-            dims=options.dims,
-            groups={i: g for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS}
-            if pull
-            else None,
-            group_strength=0.5 if pull else 0.0,
-            seed=self._seed,
-        )
-        return _unit_box(positions), groups
+        pull = None
+        if options.group and options.color_by != "none":
+            pull = tuple(
+                (i, g) for i, g in group_of.items() if g is not None and g < MAX_GROUP_COLORS
+            )
+        edges = tuple((l.src, l.dst) for l in links)
+        key = (options.dims, self._seed, tuple(ids), edges, pull)
+        positions = self._layouts.get(key)
+        if positions is None:
+            positions = _unit_box(
+                force_layout(
+                    ids,
+                    edges,
+                    dims=options.dims,
+                    groups=None if pull is None else dict(pull),
+                    group_strength=0.0 if pull is None else 0.5,
+                    seed=self._seed,
+                )
+            )
+            self._layouts[key] = positions
+            while len(self._layouts) > 4:  # such as 2D and 3D, and the graph around one note
+                del self._layouts[next(iter(self._layouts))]
+        return positions
 
     @api
     def relayout(self) -> dict:
         """Forget the graph's layout, so the next one is computed afresh (Recompute layout)."""
         self._seed += 1
         self._layouts.clear()
+        self._groups = None
         return {"ok": True}
 
     @api
@@ -1130,7 +1185,7 @@ class Session:
         if source not in shown:
             raise VaultError(_("Select a note in the graph to start a diffusion from."))
         types = self.vault.link_type_map()
-        notes = {i: n for i in shown if (n := self.vault.get_note(i)) is not None}
+        notes = {n.id: n for n in self.vault.notes_by_ids(shown)}
         links = self._graph_links(notes, set(hidden_types or ()), types)
         if measure == "similarity":
             from zettelapp.core.cluster import embed_notes
@@ -1228,7 +1283,7 @@ class Session:
         vault = self.vault
         return {
             "due": len(vault.due_cards()),
-            "total": sum(vault.card_counts().values()),
+            "total": len(vault.cards_for_notes()),  # not those in the Trash
             "notes": vault.count_notes(),
             "modes": [{"id": k, "label": _(v)} for k, v in MODES.items()],
             "tags": [{"tag": name, "count": n} for name, n in vault.all_tags()],
@@ -1390,7 +1445,7 @@ class Session:
             "links": len(links),
             "tags": len(tags),
             "unlinked": len(orphans),
-            "cards": sum(vault.card_counts().values()),
+            "cards": len(vault.cards_for_notes()),
             "due": len(vault.due_cards()),
             "words": sum(len(n.body.split()) for n in notes),
             "months": months,
@@ -1410,10 +1465,22 @@ class Session:
             "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
         }
 
+    def _until_changed(self, name: str, work: Callable[[], Any]) -> Any:
+        """*work*()'s answer, kept until the vault changes: Insights asks again every time it
+        is opened, and grouping a large vault takes seconds."""
+        key = (self.vault, self.vault.generation)
+        kept = self._analyses.get(name)
+        if kept is None or kept[0] != key:
+            kept = self._analyses[name] = (key, work())
+        return kept[1]
+
     @api
     def insights_topics(self) -> list[dict]:
         """The notes grouped by meaning, as the desktop's Topics (k-means clusters): each
         cluster's number and first keywords, and how many notes it holds."""
+        return self._until_changed("topics", self._topics)
+
+    def _topics(self) -> list[dict]:
         from zettelapp.core.cluster import cluster_notes
 
         result = cluster_notes(self.vault.all_notes(), "kmeans", None)
@@ -1431,6 +1498,9 @@ class Session:
     def insights_network(self) -> dict:
         """The desktop's Network section: connected parts, clustering, the power-law fit,
         the degree distribution and the notes that bridge or centre the graph."""
+        return self._until_changed("network", self._network)
+
+    def _network(self) -> dict:
         from zettelapp.core.network import degree_columns, network_stats
 
         notes = self.vault.all_notes()
@@ -1940,14 +2010,15 @@ class Session:
         return {**join_vault(self.vault, vault_id, Path(folder), replace), "backup": backup}
 
     @api
-    def sync_round(self, folder: str) -> dict:
+    def sync_round(self, folder: str, target: str = "") -> dict:
         """One round on the staged logs; then the log to copy back, and the pictures the
         notes show that this vault holds (*have*) and lacks (*need*), with the folder the
-        app puts the ones it brings in."""
+        app puts the ones it brings in. *target* names the folder the user picked, which
+        the staged copy stands for."""
         from zettelapp.core.sync import own_log_name, picture_needs, sync_folder
 
         self.vault.end_editing_session()
-        result = sync_folder(self.vault, Path(folder))
+        result = sync_folder(self.vault, Path(folder), target=target)
         have, need = picture_needs(self.vault)
         return {
             **result,
@@ -2068,6 +2139,7 @@ class Session:
         joined = join_vault(self.vault, vault_id, self.vault.folder, replace)
         wifi.vaults.pop(device, None)
         self._layouts.clear()
+        self._groups = None
         started = self.wifi_start(wifi.name)  # the vault has a new id: serve and announce that
         return {**joined, "backup": backup, **self.wifi_round(device, host, port), **started}
 
@@ -2075,16 +2147,32 @@ class Session:
     def wifi_round(self, device: str, host: str, port: int) -> dict:
         """One round with a paired device: the entries each side lacks travel, then the
         merge runs here."""
+        self.wifi_exchange(device, host, port)
+        return self.wifi_merge()
+
+    @api
+    def wifi_exchange(self, device: str, host: str, port: int) -> dict:
+        """The first half of wifi_round, which takes as long as the network does. The app
+        saves what was typed meanwhile before it asks for wifi_merge."""
+        self.vault.end_editing_session()
+        before = self._wifi_sync_logs()  # this phone's edits go too
+        found = self._exchange(device, host, port, self.vault.vault_id)
+        self._wifi_exchanged = (before, found["name"])
+        return {"ok": True}
+
+    @api
+    def wifi_merge(self) -> dict:
+        """Apply what the last wifi_exchange brought; the counts are those of both halves."""
+        before, name = self._wifi_exchanged
+        after = self._wifi_sync_logs()
+        counts = {key: before[key] + after[key] for key in ("exported", "imported", "conflicts")}
+        return {**after, **counts, "name": name}
+
+    def _wifi_sync_logs(self) -> dict:
         from zettelapp.core.sync import sync_folder
 
-        self.vault.end_editing_session()
-        wifi = self._running_wifi()
-        merge = {"device": wifi.device, "state": "sync-wifi"}
-        before = sync_folder(self.vault, self.vault.folder, **merge)  # this phone's edits go too
-        found = self._exchange(device, host, port, self.vault.vault_id)
-        after = sync_folder(self.vault, self.vault.folder, **merge)
-        counts = {key: before[key] + after[key] for key in ("exported", "imported", "conflicts")}
-        return {**after, **counts, "name": found["name"]}
+        device = self._running_wifi().device
+        return sync_folder(self.vault, self.vault.folder, device=device, state="sync-wifi")
 
     @api
     def wifi_forget(self, device: str) -> dict:
@@ -2217,7 +2305,7 @@ class Session:
         before = {n.id for n in vault.all_notes()}
         try:
             result = import_path(vault, Path(path))
-        except (ValueError, OSError, zipfile.BadZipFile) as exc:  # as the desktop reports them
+        except (ValueError, OSError) as exc:  # as the desktop reports them
             raise UnsafeInputError(str(exc)) from exc
         new = [n.id for n in vault.all_notes() if n.id not in before]
         return {

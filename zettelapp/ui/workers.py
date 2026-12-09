@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QThread, QThreadPool, QTimer, Signal
+from shiboken6 import isValid
 
 from zettelapp.core.embeddings import (
     Embedder,
@@ -46,9 +47,17 @@ class _Task(QRunnable):
             result = self.fn(*self.args, **self.kwargs)
         except Exception as exc:  # noqa: BLE001 - reported to the UI
             log.exception("Background task failed")
-            self.signals.failed.emit(str(exc) or exc.__class__.__name__)
+            self._report("failed", str(exc) or exc.__class__.__name__)
         else:
-            self.signals.done.emit(result)
+            self._report("done", result)
+
+    def _report(self, signal: str, value) -> None:
+        try:
+            getattr(self.signals, signal).emit(value)
+        except RuntimeError:
+            if isValid(self.signals):
+                raise
+            # The app closed while this ran: nobody is left to tell.
 
 
 def run_task(

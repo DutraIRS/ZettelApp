@@ -1728,5 +1728,10 @@
  "Change": "Cambiar",
  "Opened {name}.": "Se abrió la bóveda {name}.",
  "Show as map": "Mostrar como mapa",
- "Show as outline": "Mostrar como esquema"
+ "Show as outline": "Mostrar como esquema",
+ "Skipped {name}: {error}": "Se omitió {name}: {error}",
+ "The archive is password-protected.": "El archivo comprimido está protegido con contraseña.",
+ "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} no es texto UTF-8, así que algunas letras pueden estar mal.",
+ "Multiple choice needs at least two flashcards with different answers.": "La opción múltiple necesita al menos dos tarjetas con respuestas distintas.",
+ "This picture is damaged or too large to show.": "Esta imagen está dañada o es demasiado grande para mostrarla."
 }

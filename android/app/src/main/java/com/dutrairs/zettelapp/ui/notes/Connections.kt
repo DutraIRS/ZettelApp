@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -140,11 +141,12 @@ private fun LinksTab(vm: AppViewModel, editor: NoteEditor, onOpen: (String) -> U
         }
         if (d.links.isNotEmpty()) {
             item { SectionLabel(tr("Links from this note")) }
-            items(d.links, key = { "out" + it.id + it.type }) { link -> LinkRow(vm, editor, link, onOpen) }
+            // The place is part of the key: with "allow duplicate links" two rows can be alike.
+            itemsIndexed(d.links, key = { i, it -> "out$i ${it.id} ${it.type}" }) { _, link -> LinkRow(vm, editor, link, onOpen) }
         }
         if (d.backlinks.isNotEmpty()) {
             item { SectionLabel(tr("Backlinks")) }
-            items(d.backlinks, key = { "in" + it.id + it.type }) { link -> LinkRow(vm, editor, link, onOpen) }
+            itemsIndexed(d.backlinks, key = { i, it -> "in$i ${it.id} ${it.type}" }) { _, link -> LinkRow(vm, editor, link, onOpen) }
         }
     }
 }

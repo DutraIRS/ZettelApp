@@ -9,13 +9,16 @@ so an import that fails leaves the vault unchanged.
 
 from __future__ import annotations
 
+import codecs
 import json
+import locale
 import re
 import tempfile
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
 import yaml
@@ -42,10 +45,17 @@ from zettelapp.core.security import (
     is_valid_asset_name,
     is_valid_note_id,
     resolve_inside,
+    safe_filename,
     safe_member_path,
 )
 from zettelapp.core.storage import MAX_BODY, MAX_TITLE, Vault, VaultError
-from zettelapp.core.textutil import WIKILINK_RE, fold, normalize_tag
+from zettelapp.core.textutil import (
+    WIKILINK_RE,
+    fold,
+    link_alias,
+    link_names,
+    normalize_tag,
+)
 from zettelapp.i18n import _, n_
 
 MAX_JSON_BYTES = MAX_ARCHIVE_MANIFEST_BYTES
@@ -62,6 +72,10 @@ _NOTE_EMBED_RE = re.compile(r"!(?=\[\[(?![^\]|]+?\.(?:png|jpe?g|gif|webp|bmp)[\]
 _MD_LINK_RE = re.compile(r"(?<!!)\[([^\]\n]*)\]\(<?([^)<>\s:]+\.md)>?\)", re.I)
 # Notion adds a 32-digit ID to every file name: "Reading list 0a1b….md".
 _NOTION_ID_RE = re.compile(r"\s+[0-9a-f]{32}$")
+# A file name Windows can't create: such a character, a trailing dot or space, a device name.
+_UNWRITABLE_RE = re.compile(
+    r'[<>:"|?*\x00-\x1f]|[. ]$|^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)', re.I
+)
 _ASSET_REF_RE = re.compile(r"asset:([0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp))")
 
 
@@ -83,7 +97,11 @@ def import_path(vault: Vault, path: str | Path) -> ImportResult:
     """Import a file or folder; the journal records it as one import, named after it."""
     path = Path(path)
     with vault.acting("import", via=path.name):
-        return _import_path(vault, path)
+        try:
+            return _import_path(vault, path)
+        except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, LookupError) as exc:
+            # damaged, compressed in a way Python can't read, or in an unknown encoding
+            raise UnsafeInputError(str(exc)) from exc
 
 
 def _import_path(vault: Vault, path: Path) -> ImportResult:
@@ -109,20 +127,40 @@ def _import_path(vault: Vault, path: Path) -> ImportResult:
                 return _import_archive(vault, zf)
             if any(n.lower().endswith(".md") for n in names):
                 with tempfile.TemporaryDirectory(prefix="zettelapp-import-") as tmp:
-                    _extract(zf, Path(tmp))
-                    return import_markdown_folder(vault, Path(tmp))
+                    renamed = _extract(zf, Path(tmp))
+                    return import_markdown_folder(vault, Path(tmp), renamed)
         raise UnsafeInputError(
             _("This archive contains neither a ZettelApp export nor Markdown files.")
         )
     raise UnsafeInputError(_("Unsupported file type: {name}").format(name=suffix or path.name))
 
 
-def _extract(zf: zipfile.ZipFile, dest: Path) -> None:
+def _writable_name(name: str) -> str:
+    """*name*, or where this or another system couldn't create a file of that name, one it can."""
+    if not _UNWRITABLE_RE.search(name) and len(name.encode("utf-8", "replace")) <= 240:
+        return name
+    path = PurePosixPath(name)
+    suffix = safe_filename(path.suffix[1:], "")
+    return safe_filename(path.stem) + (f".{suffix}" if suffix else "")
+
+
+def _extract(zf: zipfile.ZipFile, dest: Path) -> dict[Path, str]:
+    """Unpack *zf* into *dest*. Files whose names had to change (see _writable_name, and two
+    that differ only in case) are returned: where each went, and the name it had."""
+    renamed: dict[Path, str] = {}
+    taken: set[str] = set()
     for info in zf.infolist():
         if info.is_dir():
             continue
         member = safe_member_path(info.filename)
-        target = resolve_inside(dest, str(member))
+        target = resolve_inside(dest, "/".join(_writable_name(p) for p in member.parts))
+        stem, copy = target.stem, 1
+        while str(target).casefold() in taken:
+            copy += 1
+            target = target.with_name(f"{stem} ({copy}){target.suffix}")
+        taken.add(str(target).casefold())
+        if target.name != member.name:
+            renamed[target] = member.name
         target.parent.mkdir(parents=True, exist_ok=True)
         with zf.open(info) as src, open(target, "wb") as out:
             remaining = info.file_size
@@ -132,6 +170,7 @@ def _extract(zf: zipfile.ZipFile, dest: Path) -> None:
                     raise UnsafeInputError(_("A file in the archive ended unexpectedly."))
                 out.write(chunk)
                 remaining -= len(chunk)
+    return renamed
 
 
 # --- ZettelApp archive / JSON -----------------------------------------------
@@ -172,19 +211,27 @@ def _clipped(value, limit: int) -> str:
 
 
 def _timestamp(value) -> str | None:
-    if isinstance(value, datetime):
-        return (value if value.tzinfo else value.astimezone()).isoformat(timespec="seconds")
-    if isinstance(value, date):  # YAML turns bare dates into date objects
-        return (
-            datetime(value.year, value.month, value.day).astimezone().isoformat(timespec="seconds")
-        )
-    if not isinstance(value, str):
-        return None
+    """*value* as the time a note is stamped with, or None when it isn't one this computer can
+    show (Windows has none before 1970)."""
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return (parsed if parsed.tzinfo else parsed.astimezone()).isoformat(timespec="seconds")
-    except ValueError:
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        elif isinstance(value, date) and not isinstance(value, datetime):  # YAML's bare dates
+            value = datetime(value.year, value.month, value.day)
+        if not isinstance(value, datetime):
+            return None
+        local = value.astimezone()
+    except (OSError, OverflowError, ValueError):
         return None
+    return (value if value.tzinfo else local).isoformat(timespec="seconds")
+
+
+def _file_time(path: Path) -> datetime:
+    """When *path* was last changed; now, where that is no date this computer can show."""
+    try:
+        return datetime.fromtimestamp(path.stat().st_mtime).astimezone()
+    except (OSError, OverflowError, ValueError):
+        return datetime.now().astimezone()
 
 
 def _validate_link_style(raw: dict) -> None:
@@ -331,7 +378,13 @@ def _fill_imported_note(
         else []
     )
     note.mindmap = sanitize_mindmap(raw.get("mindmap")) if raw.get("mindmap") else None
-    note.alarm = _clipped(raw.get("alarm"), 40)
+    _save_imported(vault, note, raw.get("modified"), raw.get("alarm"))
+
+
+def _save_imported(vault: Vault, note: Note, modified, alarm) -> None:
+    """Save an imported note, with the edit date and the alarm it came with."""
+    note.modified = _timestamp(modified) or note.modified
+    note.alarm = _clipped(alarm, 40)
     vault.save_note(note, touch=False)
     if note.alarm and note.alarm <= utc_now():
         # An alarm whose time has passed comes in as already announced: importing someone
@@ -368,16 +421,21 @@ def _import_cards(
         note_id = id_map.get(raw_note_id) if isinstance(raw_note_id, str) else None
         front = _clipped(raw.get("front"), 20_000)
         if note_id and front:
-            vault.save_card(
-                Flashcard(
-                    None,
-                    note_id,
-                    _remap_body(front, id_map, asset_map),
-                    _remap_body(_clipped(raw.get("back"), 20_000), id_map, asset_map),
-                    "cloze" if raw.get("kind") == "cloze" else "basic",
-                )
+            card = Flashcard(
+                None,
+                note_id,
+                _remap_body(front, id_map, asset_map),
+                _remap_body(_clipped(raw.get("back"), 20_000), id_map, asset_map),
+                "cloze" if raw.get("kind") == "cloze" else "basic",
             )
-            result.cards += 1
+            if not _has_card(vault, card):  # imported again: the note has it already
+                vault.save_card(card)
+                result.cards += 1
+
+
+def _has_card(vault: Vault, card: Flashcard) -> bool:
+    wanted = (card.front, card.back, card.kind)
+    return any((c.front, c.back, c.kind) == wanted for c in vault.cards_for(card.note_id))
 
 
 def _import_tag_relationships(vault: Vault, raw_relationships: list, result: ImportResult):
@@ -398,20 +456,23 @@ def _import_tag_relationships(vault: Vault, raw_relationships: list, result: Imp
 # --- Markdown folders -------------------------------------------------------------
 
 
-def import_markdown_folder(vault: Vault, folder: Path) -> ImportResult:
+def import_markdown_folder(
+    vault: Vault, folder: Path, renamed: dict[Path, str] | None = None
+) -> ImportResult:
+    """Import the Markdown files of *folder*. *renamed* is what _extract returned."""
     result = ImportResult()
     folder = folder.resolve()  # one spelling of every path, for links between the files
     files = []
     for path in sorted(folder.rglob("*.md")):
         if any(part.startswith(".") for part in path.relative_to(folder).parts):
             continue  # skip .obsidian, .trash and other hidden folders
-        if not _inside(folder, path):
-            continue  # a symbolic link to a file elsewhere on disk
+        if not path.is_file() or not _inside(folder, path):
+            continue  # a folder called x.md, or a symbolic link to a file elsewhere on disk
         files.append(path)
         if len(files) > MAX_MARKDOWN_FILES:
             raise UnsafeInputError(_("The folder contains too many Markdown files."))
     with vault.transaction():
-        _import_markdown_files(vault, folder, files, result)
+        _import_markdown_files(vault, folder, files, result, renamed)
     return result
 
 
@@ -424,14 +485,32 @@ def _inside(root: Path, path: Path) -> bool:
     return resolved == root or root in resolved.parents
 
 
+def _decoded(data: bytes) -> tuple[str, bool]:
+    """A text file's content, and whether it was clear how to read it. UTF-8 is, and so is
+    UTF-16 with its byte-order mark; anything else is read as this computer's older
+    encoding, unless it is mostly UTF-8 with a few damaged bytes."""
+    utf16 = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    try:
+        text, sure = data.decode("utf-16" if utf16 else "utf-8-sig"), True
+    except UnicodeDecodeError:
+        text, sure = data.decode("utf-8-sig", errors="replace"), False
+        damaged = text.count("\ufffd")
+        if sum(c > "\x7f" for c in text) - damaged <= damaged:
+            own = locale.getencoding()
+            if codecs.lookup(own).name == "utf-8":
+                own = "cp1252"  # Linux and Android: the likeliest of the older ones
+            text = data.decode(own, errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n"), sure
+
+
 def _parse_front_matter(text: str) -> tuple[dict, str]:
     m = _FRONT_MATTER_RE.match(text)
     if not m:
         return {}, text
     try:
         meta = yaml.safe_load(m.group(1))
-    except yaml.YAMLError:
-        return {}, text
+    except Exception:  # not only YAMLError: "date: 2024-13-45" is a ValueError, and so on
+        return {}, text  # kept as text, as any front matter that can't be read
     return (meta if isinstance(meta, dict) else {}), text[m.end() :]
 
 
@@ -439,9 +518,20 @@ _IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 
 
 def _import_markdown_files(
-    vault: Vault, root: Path, files: list[Path], result: ImportResult
+    vault: Vault,
+    root: Path,
+    files: list[Path],
+    result: ImportResult,
+    renamed: dict[Path, str] | None = None,
 ) -> None:
-    _MarkdownImport(vault, root, result).run(files)
+    _MarkdownImport(vault, root, result, renamed or {}).run(files)
+
+
+def _listed(value) -> list:
+    """A front matter value meant to be a list, which may have been written as one item."""
+    if not value:
+        return []
+    return value if isinstance(value, list) else [value]
 
 
 class _MarkdownImport:
@@ -449,10 +539,11 @@ class _MarkdownImport:
     each file, create its note, learn the names other files may link it by, then rewrite the
     links and images of each body and save it."""
 
-    def __init__(self, vault: Vault, root: Path, result: ImportResult):
+    def __init__(self, vault: Vault, root: Path, result: ImportResult, renamed: dict[Path, str]):
         self.vault = vault
         self.root = root
         self.result = result
+        self.renamed = renamed  # files whose names an archive had to change
         self.images_by_name: dict[str, Path] = {}
         self.created: dict[str, Note] = {}  # file path -> its note
         self.stems: dict[str, Note] = {}  # file names and aliases -> note
@@ -468,25 +559,45 @@ class _MarkdownImport:
         for path, meta, body, _title in parsed:
             self._fill(self.created[str(path)], path, meta, body)
 
+    def _name(self, path: Path) -> str:
+        return self.renamed.get(path, path.name)
+
+    def _stem(self, path: Path) -> str:
+        return PurePosixPath(self._name(path)).stem  # as the archive had it, ":" and all
+
     def _index_images(self) -> None:
         for p in self.root.rglob("*"):
             if p.suffix.lower() in _IMAGE_SUFFIXES and p.is_file() and _inside(self.root, p):
-                self.images_by_name.setdefault(p.name.lower(), p)
+                self.images_by_name.setdefault(self._name(p).lower(), p)
 
     def _read(self, files: list[Path]) -> list[tuple[Path, dict, str, str]]:
         parsed = []
         for path in files:
-            if path.stat().st_size > MAX_MARKDOWN_BYTES:
-                self.result.warn(_("Skipped {name}: file too large").format(name=path.name))
+            try:
+                if path.stat().st_size > MAX_MARKDOWN_BYTES:
+                    self.result.warn(
+                        _("Skipped {name}: file too large").format(name=self._name(path))
+                    )
+                    continue
+                text, sure = _decoded(path.read_bytes())
+            except OSError as exc:  # locked, or not allowed: the others still come in
+                self.result.warn(
+                    _("Skipped {name}: {error}").format(name=self._name(path), error=exc.strerror)
+                )
                 continue
-            text = path.read_text(
-                encoding="utf-8-sig", errors="replace"
-            )  # BOMs from Windows editors
+            if not sure:
+                self.result.warn(
+                    _("{name} is not UTF-8 text, so some of its letters may be wrong.").format(
+                        name=self._name(path)
+                    )
+                )
             meta, body = _parse_front_matter(text)
             title = meta.get("title") if isinstance(meta.get("title"), str) else None
             if not title:
                 heading = _HEADING_RE.search(body)
-                title = heading.group(1).strip() if heading else _NOTION_ID_RE.sub("", path.stem)
+                title = (
+                    heading.group(1).strip() if heading else _NOTION_ID_RE.sub("", self._stem(path))
+                )
             parsed.append((path, meta, body, title[:MAX_TITLE]))
         return parsed
 
@@ -499,14 +610,13 @@ class _MarkdownImport:
                 if is_valid_note_id(wanted) and not self.vault.note_exists(wanted, True)
                 else None
             )
-            when = datetime.fromtimestamp(path.stat().st_mtime)
+            when = _file_time(path)
             if note_id is None:
                 note_id = self.vault.new_note_id(when)
             self.created[str(path)] = self.vault.create_note(
                 title=title,
                 note_id=note_id,
-                created=_timestamp(meta.get("created"))
-                or when.astimezone().isoformat(timespec="seconds"),
+                created=_timestamp(meta.get("created")) or when.isoformat(timespec="seconds"),
             )
 
     def _index_names(self, parsed) -> None:
@@ -516,9 +626,9 @@ class _MarkdownImport:
         for path, meta, _body, _title in sorted(parsed, key=lambda p: (len(p[0].parts), str(p[0]))):
             note = self.created[str(path)]
             self.paths[fold(path.relative_to(self.root).with_suffix("").as_posix())] = note
-            aliases = meta.get("aliases") or meta.get("alias") or []
-            aliases = [aliases] if isinstance(aliases, str) else aliases
-            for name in (path.stem, _NOTION_ID_RE.sub("", path.stem), *aliases):
+            aliases = _listed(meta.get("aliases") or meta.get("alias"))
+            stem = self._stem(path)
+            for name in (stem, _NOTION_ID_RE.sub("", stem), *aliases):
                 if isinstance(name, str) and name.strip():
                     self.stems.setdefault(fold(name.strip()), note)
 
@@ -531,8 +641,9 @@ class _MarkdownImport:
             )
 
     def _wikilink(self, linked: Note, alias: str | None) -> str:
-        if self.title_count.get(fold(linked.title), 0) > 1 or not linked.title:
-            return f"[[{linked.id}|{alias or linked.title or linked.id}]]"
+        shared = self.title_count.get(fold(linked.title), 0) > 1
+        if shared or not link_names(linked.title.strip()):
+            return f"[[{linked.id}|{alias or link_alias(linked.title) or linked.id}]]"
         return f"[[{linked.title}{'|' + alias if alias else ''}]]"
 
     def _image_ref(self, source: Path, target: str) -> str | None:
@@ -610,9 +721,8 @@ class _MarkdownImport:
 
     def _fill(self, note: Note, path: Path, meta: dict, body: str) -> None:
         body = self._rewrite(path, body)
-        tags = meta.get("tags") or []
-        if isinstance(tags, str):
-            tags = re.split(r"[,\s]+", tags)
+        tags = meta.get("tags")
+        tags = re.split(r"[,\s]+", tags) if isinstance(tags, str) else _listed(tags)
         tags = [normalize_tag(str(t)) for t in tags if isinstance(t, (str, int))]
         note.body = body.strip() + "\n"  # #tags in the text become tags when the note is saved
         note.tags = [t for t in tags if t][:200]
@@ -624,7 +734,7 @@ class _MarkdownImport:
         note.mindmap = (
             sanitize_mindmap(meta.get("mindmap")) if isinstance(meta.get("mindmap"), dict) else None
         )
-        self.vault.save_note(note, touch=False)
+        _save_imported(self.vault, note, meta.get("modified"), meta.get("alarm"))
         self.result.notes += 1
         self.result.links += len(self.vault.links_from(note.id))
 
@@ -660,11 +770,12 @@ def import_enex(vault: Vault, path: Path) -> ImportResult:
                 attachments += 1
                 return f"*{resource.name or mime}*"
 
-            when = datetime.fromisoformat(raw.created) if raw.created else datetime.now()
+            created = _timestamp(raw.created)
+            when = datetime.fromisoformat(created) if created else datetime.now()
             note = vault.create_note(
                 title=_clipped(raw.title, MAX_TITLE),
                 note_id=vault.new_note_id(when.astimezone()),
-                created=raw.created,
+                created=created,
             )
             note.body = _clipped(enml_to_markdown(raw.content, media), MAX_BODY) + "\n"
             note.tags = [t for t in (normalize_tag(tag) for tag in raw.tags) if t][:200]

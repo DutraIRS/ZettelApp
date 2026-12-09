@@ -275,3 +275,58 @@ def test_pictures_travel_through_the_folder_both_ways(twins, tmp_path):
     sync_folder(a, folder, device="devA", pictures=True)
     assert a.asset_path(taken) is not None
     assert not list((folder / ".zettelapp-sync" / "assets").glob("*.part"))
+
+
+def test_choosing_the_wrong_folder_first_loses_nothing(twins, tmp_path):
+    a, b = twins
+    wrong, right = tmp_path / "wrong", tmp_path / "right"
+    new = a.create_note("New", "made on A")
+    _round(a, wrong, "devA")
+    assert _round(a, right, "devA")["exported"] == 2
+    _round(b, right, "devB")
+    assert b.get_note(new.id).body == "made on A"
+
+
+def test_going_back_to_a_folder_sends_what_changed_meanwhile(twins, tmp_path):
+    a, b = twins
+    first, second = tmp_path / "first", tmp_path / "second"
+    _round(a, first, "devA")
+    _round(b, first, "devB")
+    new = a.create_note("New", "written while on the other folder")
+    _round(a, second, "devA")
+    _round(a, first, "devA")
+    _round(b, first, "devB")
+    assert b.note_exists(new.id)
+
+
+@pytest.mark.parametrize("emptied", [False, True])
+def test_both_devices_moving_to_a_new_folder_still_exchange(twins, tmp_path, emptied):
+    a, b = twins
+    old = tmp_path / "old"
+    ids = iter(f"2026010100{n:04d}" for n in range(100))  # distinct on both devices
+
+    def new_note(vault, body):
+        return vault.create_note(body[:8], body, note_id=next(ids))
+
+    for _n in range(5):  # long logs, so the old read positions lie past the new logs' ends
+        new_note(a, "x" * 200)
+        new_note(b, "y" * 200)
+        _round(a, old, "devA")
+        _round(b, old, "devB")
+    _round(a, old, "devA")
+    if emptied:
+        shutil.rmtree(old)
+    new_folder = old if emptied else tmp_path / "new"
+    mine, theirs = new_note(a, "after on A"), new_note(b, "after on B")
+    _round(a, new_folder, "devA")
+    _round(b, new_folder, "devB")
+    _round(a, new_folder, "devA")
+    assert a.note_exists(theirs.id) and b.note_exists(mine.id)
+    assert a.count_notes() == b.count_notes()
+    assert not a.conflicts() and not b.conflicts()  # the same states again are not news
+    third = Vault.open(tmp_path / "third")  # a device that reads the new folder only
+    third._set_meta("vault_id", a.vault_id)
+    third.conn.commit()
+    _round(third, new_folder, "devC")
+    assert third.count_notes() == a.count_notes()
+    third.close()

@@ -29,6 +29,7 @@ from zettelapp.core.security import (
     local_file_path,
 )
 from zettelapp.core.sourcemap import anchor_line, matching_offset
+from zettelapp.core.textutil import index_at_utf16, utf16_offsets
 from zettelapp.i18n import _
 from zettelapp.ui import mathrender, theme
 
@@ -112,6 +113,9 @@ class NotePreview(QTextBrowser):
         self.document().setDocumentMargin(MARGIN)
         self._text: str | None = None  # the Markdown shown, to lay pictures out again
         self._pictures_for: int | None = None  # the column width the pictures were sized for
+        # The pictures of this rendering and of the one before, see _picture.
+        self._pictures: dict[tuple, QImage] = {}
+        self._last_pictures: dict[tuple, QImage] = {}
         # Pictures are sized when loaded; when the column's width changes (the window resized,
         # Reading view's wider column) they are loaded again for the new width.
         self._resize_pictures = QTimer(self, singleShot=True, interval=120)
@@ -183,6 +187,7 @@ class NotePreview(QTextBrowser):
         scroll = self.verticalScrollBar().value()
         self._text = text
         self._pictures_for = None
+        self._last_pictures, self._pictures = self._pictures, {}
         self.document().setDefaultStyleSheet(
             preview_css(
                 self.pixel_size(),
@@ -234,7 +239,9 @@ class NotePreview(QTextBrowser):
         if index < 0:
             return None
         start, end = self._line_extent(index)
-        return self._line_starts[index][1], self._shown_text(start, end), position - start
+        shown = self._shown_text(start, end)
+        offset = index_at_utf16(utf16_offsets(shown), position - start)
+        return self._line_starts[index][1], shown, offset
 
     def center_source(self, line: int, text: str, column: int) -> None:
         """Scroll so the spot at *column* of source line *line* (whose text is *text*) sits
@@ -248,7 +255,8 @@ class NotePreview(QTextBrowser):
         start, end = self._line_extent(index)
         position = start
         if self._line_starts[index][1] == line:
-            position += matching_offset(text, column, self._shown_text(start, end))
+            shown = self._shown_text(start, end)
+            position += utf16_offsets(shown)[matching_offset(text, column, shown)]
         cursor = QTextCursor(self.document())
         cursor.setPosition(min(position, max(self.document().characterCount() - 1, 0)))
         rect = self.cursorRect(cursor)
@@ -299,17 +307,26 @@ class NotePreview(QTextBrowser):
             if text.startswith(ASSET_SCHEME) and is_valid_asset_name(text[len(ASSET_SCHEME) :]):
                 path = self.asset_path(text[len(ASSET_SCHEME) :])
                 if path is not None:
-                    image = QImage(str(path))
-                    # A picture fits the text's column: wider, it stuck out of the reading
-                    # column and the view scrolled sideways.
-                    self._pictures_for = self.column_width()
-                    max_width = max(64, self._pictures_for)
-                    if image.width() > max_width:
-                        image = image.scaledToWidth(
-                            max_width, Qt.TransformationMode.SmoothTransformation
-                        )
-                    return image
+                    return self._picture(path)
         return None
+
+    def _picture(self, path: Path) -> QImage:
+        """The picture at *path*, fitted to the text's column: wider, it stuck out of the
+        reading column and the view scrolled sideways. Those just shown are kept, as typing
+        renders again and again and a photo takes long to read and scale."""
+        self._pictures_for = self.column_width()
+        max_width = max(64, self._pictures_for)
+        found = path.stat()
+        key = (str(path), found.st_mtime_ns, found.st_size, max_width)
+        image = self._pictures.get(key)
+        if image is None:
+            image = self._last_pictures.get(key)
+        if image is None:
+            image = QImage(str(path))
+            if image.width() > max_width:
+                image = image.scaledToWidth(max_width, Qt.TransformationMode.SmoothTransformation)
+        self._pictures[key] = image
+        return image
 
     def _on_hover(self, url: QUrl) -> None:
         href = url.toString()

@@ -114,11 +114,14 @@ class ReviewMixin(VaultBase):
         return ReviewState(card_id, r["ease"], r["interval"], r["reps"], r["lapses"], r["due"])
 
     def save_review(self, state: ReviewState) -> None:
+        """Record how a review went. A card that is gone meanwhile (deleted, or its question
+        reworded in the note) is left alone."""
+        values = (state.card_id, state.ease, state.interval, state.reps, state.lapses, state.due)
         with self.transaction():
             self.conn.execute(
-                "INSERT OR REPLACE INTO reviews (card_id, ease, interval, reps, lapses, "
-                "due) VALUES (?, ?, ?, ?, ?, ?)",
-                (state.card_id, state.ease, state.interval, state.reps, state.lapses, state.due),
+                "INSERT OR REPLACE INTO reviews (card_id, ease, interval, reps, lapses, due) "
+                "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM flashcards WHERE id = ?)",
+                (*values, state.card_id),
             )
         self._changed("reviews")
 

@@ -8,6 +8,7 @@ is named by the terms that distinguish it from the rest of the vault.
 from __future__ import annotations
 
 import math
+import sys
 from collections import defaultdict
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
@@ -37,17 +38,28 @@ class Clustering:
         return {note_id: int(c) for note_id, c in zip(self.ids, self.labels, strict=True)}
 
 
+def _words(note: Note, kept: dict | None) -> list[str]:
+    """The words of a note's title (counted twice) and text."""
+    if kept is None:
+        return tokenize(note.title) * 2 + tokenize(note.body)
+    mark = (note.title, len(note.body), hash(note.body))
+    made = kept.get(note.id)
+    if made is None or made[0] != mark:
+        words = tokenize(note.title) * 2 + tokenize(note.body)
+        made = kept[note.id] = (mark, tuple(map(sys.intern, words)))
+    return list(made[1])
+
+
 def embed_notes(
-    notes: Sequence[Note], dims: int = 48, ignore_tags: Collection[str] = ()
+    notes: Sequence[Note],
+    dims: int = 48,
+    ignore_tags: Collection[str] = (),
+    kept: dict | None = None,
 ) -> tuple[SemanticIndex, np.ndarray]:
-    """LSA embeddings of the notes' titles, text and tags (less *ignore_tags*)."""
+    """LSA embeddings of the notes' titles, text and tags (less *ignore_tags*). *kept*, a dict
+    that stays between calls, saves splitting the unchanged notes into words again."""
     index = SemanticIndex(
-        {
-            n.id: tokenize(n.title) * 2
-            + tokenize(n.body)
-            + [t for t in n.tags if t not in ignore_tags]
-            for n in notes
-        },
+        {n.id: _words(n, kept) + [t for t in n.tags if t not in ignore_tags] for n in notes},
         lsa_dims=dims,
     )
     if index.embeddings is not None:
@@ -157,21 +169,27 @@ def agglomerative(x: np.ndarray, k: int) -> np.ndarray:
 def silhouette(x: np.ndarray, labels: np.ndarray, sample: int = 1500, seed: int = 0) -> float:
     """Mean silhouette coefficient on cosine distance (sampled for large vaults)."""
     n = len(x)
-    if len(set(labels.tolist())) < 2 or n < 3:
+    present = set(labels.tolist())
+    if len(present) < 2 or n < 3:
         return 0.0
     rng = np.random.default_rng(seed)
     idx = rng.choice(n, size=min(sample, n), replace=False)
     norms = np.linalg.norm(x, axis=1, keepdims=True)
     unit = np.divide(x, norms, out=np.zeros_like(x), where=norms > 0)
     d = 1.0 - unit[idx] @ unit.T
+    # Each group's distances are summed for all the sampled notes at once. In rows of their
+    # own (contiguous), numpy rounds them as it does one note's row.
+    sizes = {c: int(np.count_nonzero(labels == c)) for c in present}
+    sums = {c: np.ascontiguousarray(d[:, labels == c]).sum(axis=1) for c in present}
+    means = {c: sums[c] / sizes[c] for c in present}
     scores = []
     for row, i in enumerate(idx):
-        own = labels == labels[i]
-        if own.sum() <= 1:
+        mine = labels[i].item()
+        if sizes[mine] <= 1:
             scores.append(0.0)
             continue
-        a = d[row, own].sum() / (own.sum() - 1)
-        b = min(d[row, labels == c].mean() for c in set(labels.tolist()) if c != labels[i])
+        a = sums[mine][row] / (sizes[mine] - 1)
+        b = min(means[c][row] for c in present if c != mine)
         scores.append((b - a) / max(a, b) if max(a, b) > 0 else 0.0)
     return float(np.mean(scores))
 

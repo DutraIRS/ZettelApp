@@ -245,6 +245,7 @@ class LinkSuggester:
         self.linked: set[tuple[str, str]] = set()
         self.rejected: set[tuple[str, str]] = set()
         self._cache: dict[str, tuple[str, str, frozenset[str], _Prepared]] = {}
+        self._distances: dict[tuple[str, str], tuple] = {}  # of the training pairs
 
     # --- corpus and training ---------------------------------------------
 
@@ -306,10 +307,28 @@ class LinkSuggester:
         if not pairs:
             self.model.fit(np.zeros((0, len(FEATURES))), np.zeros(0))
             return
+        before, self._distances = self._distances, {}
+        for pair in pairs:
+            self._distances[pair] = self._text_distances(*pair, before.get(pair))
         x = np.array([self._pair_features(a, b, training=True) for a, b in pairs])
         y = np.array([1] * len(positives) + [0] * (len(negatives) + len(sampled)))
         w = np.array([1.0] * len(positives) + [2.0] * len(negatives) + [1.0] * len(sampled))
         self.model.fit(x, y, w)
+
+    def _text_distances(self, a: str, b: str, kept: tuple | None) -> tuple:
+        """The three string distances between two notes, with the prepared texts they were
+        measured on. Without RapidFuzz (Android) they are most of a training, and they only
+        change with a note's text, which is then prepared anew."""
+        pa, pb = self.prepared[a], self.prepared[b]
+        if kept is not None and kept[0] is pa and kept[1] is pb:
+            return kept
+        return (
+            pa,
+            pb,
+            levenshtein_similarity(pa.title, pb.title),
+            jaro_winkler_similarity(pa.title, pb.title),
+            levenshtein_similarity(pa.body_prefix, pb.body_prefix),
+        )
 
     def _pair_features(self, a: str, b: str, training: bool = False) -> np.ndarray:
         pa, pb = self.prepared[a], self.prepared[b]
@@ -319,9 +338,8 @@ class LinkSuggester:
         f[_IDX["tfidf"]] = self.index.pair_cosine(i, j)
         lsa = self.index.pair_lsa(i, j)
         f[_IDX["semantic"]] = f[_IDX["tfidf"]] if lsa is None else lsa
-        f[_IDX["title_lev"]] = levenshtein_similarity(pa.title, pb.title)
-        f[_IDX["title_jw"]] = jaro_winkler_similarity(pa.title, pb.title)
-        f[_IDX["body_lev"]] = levenshtein_similarity(pa.body_prefix, pb.body_prefix)
+        distances = self._text_distances(a, b, self._distances.get((a, b)))[2:]
+        f[_IDX["title_lev"]], f[_IDX["title_jw"]], f[_IDX["body_lev"]] = distances
         f[_IDX["tags"]] = jaccard(set(pa.tags), set(pb.tags))
         f[_IDX["mention"]] = _mentions(pa, pb)
         na, nb = self.adjacency.get(a, set()), self.adjacency.get(b, set())

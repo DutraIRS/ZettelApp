@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from zettelapp import APP_NAME, RELEASES_URL
+from zettelapp import APP_NAME, HOMEPAGE_URL
 
 # Qt platforms without a desktop (tests, screenshots, the self-test): no desktop settings to read.
 NO_DESKTOP = frozenset({"offscreen", "minimal", "minimalegl"})
@@ -224,9 +224,9 @@ class Platform:
         return Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
 
     def download_url(self, version: str | None) -> str:
-        """Where to get *version* of the app (the latest when None) for this copy: an
-        installer, a package, the software centre or the release page."""
-        return RELEASES_URL
+        """Where to get *version* of the app (the latest when None) for this copy: a store,
+        a package or, where neither applies, the website."""
+        return HOMEPAGE_URL
 
     # --- notifications --------------------------------------------------------------------
 

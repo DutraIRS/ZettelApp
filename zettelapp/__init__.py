@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-__version__ = "1.6.0"
+__version__ = "1.6.1"
 
 # A copy run from a git checkout keeps everything in the checkout's .dev-profile folder.
 DEV_PROFILE = ".dev-profile"
@@ -60,5 +60,7 @@ HOMEPAGE_URL = "https://dutrairs.github.io/ZettelApp/"
 DOCS_URL = HOMEPAGE_URL + "docs/"
 ISSUES_URL = REPO_URL + "/issues"
 RELEASES_URL = REPO_URL + "/releases/latest"
-DOWNLOAD_URL = REPO_URL + "/releases/latest/download/ZettelApp-Setup.exe"  # Windows installer
+# Where an update comes from: the stores sign what they hand out, the release's builds aren't.
+MS_STORE_URL = "https://apps.microsoft.com/detail/9PB0HCDXF63D"
+SNAP_STORE_URL = "https://snapcraft.io/zettelapp"
 SPONSOR_URL = "https://ko-fi.com/dutrairs"

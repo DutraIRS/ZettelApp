@@ -24,13 +24,33 @@ from zettelapp.core.security import (
     is_valid_note_id,
     normalize_source_url,
 )
-from zettelapp.core.textutil import WIKILINK_RE, extract_hashtags, fold, normalize_tag
+from zettelapp.core.textutil import (
+    WIKILINK_RE,
+    extract_hashtags,
+    fold,
+    link_names,
+    link_target,
+    normalize_tag,
+)
 from zettelapp.core.vault.alarms import _clean_alarm
 from zettelapp.core.vault.base import VaultBase, VaultError, _like_escape
 from zettelapp.i18n import _
 
 MAX_TITLE = 500
 MAX_BODY = 5_000_000
+
+_ID_FORMAT = "%Y%m%d%H%M%S"
+
+# Temporary, so they live with the connection and not in the vault's file.
+_TITLE_TRIGGERS = """
+CREATE TEMP TRIGGER titles_note_added AFTER INSERT ON notes
+BEGIN SELECT forget_titles(); END;
+CREATE TEMP TRIGGER titles_note_gone AFTER DELETE ON notes
+BEGIN SELECT forget_titles(); END;
+CREATE TEMP TRIGGER titles_note_changed AFTER UPDATE OF id, title, deleted ON notes
+WHEN old.id IS NOT new.id OR old.title IS NOT new.title OR old.deleted IS NOT new.deleted
+BEGIN SELECT forget_titles(); END;
+"""
 
 
 def _second_level(linked: list[tuple[dict, list[str]]], titles: dict[str, str], room: int) -> int:
@@ -51,11 +71,19 @@ class NotesMixin(VaultBase):
     def new_note_id(self, when: datetime | None = None) -> str:
         """Timestamp id (YYYYMMDDHHMMSS); on collision the next free second is used."""
         when = (when or datetime.now()).replace(microsecond=0)
+        first = when.strftime(_ID_FORMAT)
+        # An import asks for the same second thousands of times: start where the last search
+        # ended, not at the beginning of the seconds it found taken.
+        if self._ids_taken and self._ids_taken[0] <= first:
+            asked, reached = self._ids_taken
+            if first <= reached.strftime(_ID_FORMAT):
+                first, when = asked, reached
         while True:
-            candidate = when.strftime("%Y%m%d%H%M%S")
+            candidate = when.strftime(_ID_FORMAT)
             if not self.conn.execute(
                 "SELECT 1 FROM notes WHERE id = ?", (candidate,)
             ).fetchone() and not self._reserved(candidate):
+                self._ids_taken = (first, when)
                 return candidate
             when += timedelta(seconds=1)
 
@@ -96,6 +124,7 @@ class NotesMixin(VaultBase):
         touch: bool = True,
         manual_tags: Iterable[str] | None = None,
         mirror: str = "",
+        follow_rename: bool = True,
     ) -> Note:
         """Save *note*. #tags in its text become tags; *manual_tags*, when given, are the
         tags added by hand (the editor knows them), otherwise they are inferred.
@@ -103,11 +132,30 @@ class NotesMixin(VaultBase):
         *mirror* ("top" or "bottom") also writes each [[link]] added to the text into the
         linked note's text, at that end, as that note would write it (B gets
         discussed_by::[[A]] when A writes discusses::[[B]]), and takes it out again when
-        the link leaves the text. Only edits made by hand ask for this."""
+        the link leaves the text. Only edits made by hand ask for this.
+
+        A new title is written into other notes' [[old title]] links at once. An editor that
+        saves while the title is still being typed passes *follow_rename*=False and calls
+        follow_rename() when the title is done."""
         with self.transaction():
-            self._write_note(note, touch, manual_tags, mirror)
+            self._write_note(note, touch, manual_tags, mirror, follow_rename)
         self._changed("notes")
         return note
+
+    def follow_rename(self, note_id: str, old_title: str) -> bool:
+        """Other notes' [[old_title]] links become the title the note has now. True when a
+        text changed."""
+        note = self.get_note(note_id)
+        if note is None or fold(old_title.strip()) == fold(note.title.strip()):
+            return False
+        with self.transaction():
+            rewritten = self._retarget_wikilinks(old_title, note)
+            for other, body in rewritten.items():  # their links were dropped meanwhile
+                self._sync_inline_links(Note(id=other, body=body))
+        if rewritten:
+            self._changed("notes")
+            self._changed("links")
+        return bool(rewritten)
 
     def apply_sync_note(
         self, note: Note, tags: list[str], manual: list[str], conflict: bool = False
@@ -122,7 +170,9 @@ class NotesMixin(VaultBase):
         texts travel as states of their own."""
         manual_set = {t for t in manual if t in set(tags)}
         with self.transaction():
-            row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note.id,)).fetchone()
+            row = self.conn.execute(
+                "SELECT title, deleted FROM notes WHERE id = ?", (note.id,)
+            ).fetchone()
             old_title = row["title"] if row else ""
             before = self._note_snapshot(note.id)
             self.conn.execute(
@@ -163,6 +213,8 @@ class NotesMixin(VaultBase):
             self._sync_inline_cards(note)
             if row is None or fold(old_title.strip()) != fold(note.title.strip()):
                 self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
+            elif row["deleted"] and not note.deleted:
+                self._relink_returned(note.id)
             self._journal_note(note.id, before, flag="conflict" if conflict else "")
         self._changed("notes")
         self._changed("links")
@@ -173,6 +225,7 @@ class NotesMixin(VaultBase):
         touch: bool,
         manual_tags: Iterable[str] | None = None,
         mirror: str = "",
+        follow_rename: bool = True,
     ) -> None:
         before = self._note_snapshot(note.id)
         note.title = (note.title or "")[:MAX_TITLE]
@@ -236,7 +289,8 @@ class NotesMixin(VaultBase):
         self._sync_inline_links(note, mirror=mirror)
         self._sync_inline_cards(note)
         if fold(old_title.strip()) != fold(note.title.strip()):
-            self._retarget_wikilinks(old_title, note)
+            if follow_rename:
+                self._retarget_wikilinks(old_title, note)
             self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
         self._journal_note(note.id, before)
 
@@ -252,22 +306,24 @@ class NotesMixin(VaultBase):
             for r in rows:
                 self._sync_inline_links(Note(id=r["id"], body=r["body"]))
 
-    def _retarget_wikilinks(self, old_title: str, note: Note) -> None:
+    def _retarget_wikilinks(self, old_title: str, note: Note) -> dict[str, str]:
         """Write a rename through to the references: [[old]] in other notes' texts becomes
         [[new]], so the links they declare survive the rename. (Tags need none of this:
         they live on each note and nowhere else.) The new title is only written where it
         can't be confused with another note's; a title that wouldn't sit safely inside
-        [[…]] is replaced by the note id, which resolves just as well."""
+        [[…]] is replaced by the note id, which resolves just as well. Where an older note
+        has the old title too, [[old]] led to that one and stays. Returns the new texts."""
         new_title = (note.title or "").strip()
-        target = new_title if not re.search(r"[\[\]|#\n]", new_title) else note.id
-        if not target or not old_title.strip():
-            return
+        target = new_title if link_names(new_title) else note.id
+        rewritten: dict[str, str] = {}
+        if not new_title or not old_title.strip():
+            return rewritten
         wanted = fold(old_title.strip())
-        clash = any(
-            n.id != note.id and fold(n.title.strip()) == fold(new_title) for n in self.all_notes()
-        )
-        if clash:
-            return  # [[new]] would be ambiguous: leave the texts alone
+        others = [(n.id, fold(n.title.strip())) for n in self.all_notes() if n.id != note.id]
+        if any(title == fold(new_title) for _id, title in others):
+            return rewritten  # [[new]] would be ambiguous: leave the texts alone
+        if any(title == wanted and other < note.id for other, title in others):
+            return rewritten  # as resolve_title(): the oldest note of a title owns it
 
         def swap(m: re.Match) -> str:
             whole = m.group(0)
@@ -278,7 +334,8 @@ class NotesMixin(VaultBase):
             return whole[:start] + target + whole[start + len(target_text) :]
 
         for row in self.conn.execute(
-            "SELECT id, body FROM notes WHERE deleted = 0 AND id != ?", (note.id,)
+            "SELECT id, body FROM notes WHERE id != ?",
+            (note.id,),  # the Trash's too
         ).fetchall():
             body = WIKILINK_RE.sub(swap, row["body"])
             if body != row["body"]:
@@ -293,6 +350,8 @@ class NotesMixin(VaultBase):
                         (body, row["id"]),
                     )
                 self._journal_note(row["id"], before)
+                rewritten[row["id"]] = body
+        return rewritten
 
     def _row_to_note(self, row: sqlite3.Row, tags: list[str]) -> Note:
         mindmap = None
@@ -356,16 +415,42 @@ class NotesMixin(VaultBase):
             r["id"]: r["title"] for r in self.conn.execute("SELECT id, title FROM notes" + where)
         }
 
+    def link_text(self, note_id: str, title: str | None = None) -> str:
+        """What to write between [[ and ]] to link to a note (*title*: as typed, where it is
+        not saved yet)."""
+        if title is None:
+            row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note_id,)).fetchone()
+            title = row["title"] if row else ""
+        owner = self.resolve_title(title) if title.strip() else None
+        return link_target(title, note_id, owner in (None, note_id))
+
     def resolve_title(self, target: str) -> str | None:
         """Note id for a wiki-link target given as an id or a title."""
         target = target.strip()
         if is_valid_note_id(target) and self.note_exists(target):
             return target
-        wanted = fold(target)
-        for r in self.conn.execute("SELECT id, title FROM notes WHERE deleted = 0 ORDER BY id"):
-            if fold(r["title"].strip()) == wanted:
-                return r["id"]
-        return None
+        return self._title_owners().get(fold(target))
+
+    def _title_owners(self) -> dict[str, str]:
+        """Folded title -> the note a [[title]] leads to: the oldest of that title, none from
+        the Trash. Read once and kept until a title changes, for a preview asks once per link
+        and an import once per note."""
+        # Changes by other programs; this connection's own are caught by _watch_titles().
+        version = self.conn.execute("PRAGMA data_version").fetchone()[0]
+        if self._owners is None or self._owners[0] != version:
+            owners: dict[str, str] = {}
+            for r in self.conn.execute("SELECT id, title FROM notes WHERE deleted = 0 ORDER BY id"):
+                owners.setdefault(fold(r["title"].strip()), r["id"])
+            self._owners = (version, owners)
+        return self._owners[1]
+
+    def _watch_titles(self) -> None:
+        """Forget what _title_owners() read as soon as this connection changes a title."""
+        self.conn.create_function("forget_titles", 0, self._forget_titles)
+        self.conn.executescript(_TITLE_TRIGGERS)
+
+    def _forget_titles(self) -> None:
+        self._owners = None
 
     def notes_from_mindmap(self, root: dict, link_type: str = "related") -> tuple[list[Note], dict]:
         """Turn a mind map's ideas into notes in one step: every node without a note gets
@@ -471,7 +556,16 @@ class NotesMixin(VaultBase):
             )
             if before is not None:
                 self._journal_note(note_id, before)
+                self._relink_returned(note_id)
         self._changed("notes")
+
+    def _relink_returned(self, note_id: str) -> None:
+        """A note is back from the Trash: [[links]] to it, dropped from notes saved while it
+        was away, are declared again, and so are its own."""
+        note = self.get_note(note_id)
+        if note is not None:
+            self._sync_inline_links(note)
+            self._resync_references({note.title.strip(), note_id} - {""}, note_id)
 
     def purge_note(self, note_id: str) -> None:
         """Delete a note for good, and its history with it: nothing of its text is kept,
@@ -494,7 +588,8 @@ class NotesMixin(VaultBase):
         self._changed("notes")
 
     def empty_trash(self) -> int:
-        ids = [r["id"] for r in self.conn.execute("SELECT id FROM notes WHERE deleted = 1")]
-        for note_id in ids:
-            self.purge_note(note_id)
+        with self.transaction():  # one write to the disk, not one for every note
+            ids = [r["id"] for r in self.conn.execute("SELECT id FROM notes WHERE deleted = 1")]
+            for note_id in ids:
+                self.purge_note(note_id)
         return len(ids)

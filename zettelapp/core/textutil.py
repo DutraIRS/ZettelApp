@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_right
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from itertools import accumulate
 
 _STOPWORDS_EN = """
 a about above after again against all am an and any are as at be because been
@@ -34,10 +37,23 @@ STOPWORDS = frozenset((_STOPWORDS_EN + _STOPWORDS_PT + _STOPWORDS_ES).split())
 WORD_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
+class _Unaccented(dict):
+    """A str.translate table that drops combining marks, filled in as characters turn up."""
+
+    def __missing__(self, code: int) -> int | None:
+        self[code] = kept = None if unicodedata.combining(chr(code)) else code
+        return kept
+
+
+_UNACCENTED = _Unaccented()
+
+
 def fold(text: str) -> str:
     """Case-fold and strip accents so "Informação" matches "informacao"."""
-    decomposed = unicodedata.normalize("NFKD", text or "")
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+    text = text or ""
+    if text.isascii():  # no accents to strip: most text, and much the quickest
+        return text.casefold()
+    return unicodedata.normalize("NFKD", text).translate(_UNACCENTED).casefold()
 
 
 def normalize(text: str) -> str:
@@ -85,7 +101,10 @@ def snippet(body: str, length: int = 140) -> str:
 def snippet_around(body: str, words: str, length: int = 140) -> str:
     """Like snippet(), but moved along the text to show the first of the words if it would
     otherwise be cut off."""
-    plain = strip_markdown(body)
+    return _around(strip_markdown(body), words, length)
+
+
+def _around(plain: str, words: str, length: int) -> str:
     found = re.findall(r"\w+", words)
     match = re.search("|".join(map(re.escape, found)), plain, re.IGNORECASE) if found else None
     if match is None or match.end() < length:
@@ -93,6 +112,22 @@ def snippet_around(body: str, words: str, length: int = 140) -> str:
     around = max(0, match.start() - length // 3)
     start = plain.rfind(" ", max(0, around - 20), around) + 1 or around  # at a word if possible
     return "…" + _cut(plain[start:], length)
+
+
+class Snippets:
+    """snippet_around() for a list that is loaded again and again: each note's text is
+    stripped of its Markdown once, and again only when the text has changed."""
+
+    def __init__(self) -> None:
+        # key -> (the text's length and hash, its plain form)
+        self._plain: dict[str, tuple[tuple[int, int], str]] = {}
+
+    def around(self, key: str, body: str, words: str = "", length: int = 140) -> str:
+        mark = (len(body), hash(body))
+        made = self._plain.get(key)
+        if made is None or made[0] != mark:
+            made = self._plain[key] = (mark, strip_markdown(body))
+        return _around(made[1], words, length)
 
 
 # --- checklists -------------------------------------------------------------
@@ -153,6 +188,31 @@ WIKILINK_RE = re.compile(
 )
 
 
+# What [[title]] cannot name: these characters, or more than 200 of any (see WIKILINK_RE).
+_UNNAMEABLE_RE = re.compile(r"[\[\]|#\n]")
+
+
+def link_names(title: str) -> bool:
+    """Whether a link can be written as [[title]]."""
+    return 0 < len(title) <= 200 and not _UNNAMEABLE_RE.search(title)
+
+
+def link_alias(title: str) -> str:
+    """*title* as the text a link can show ([[target|text]])."""
+    return title.translate(str.maketrans("[]\n", "() "))[:200].strip()
+
+
+def link_target(title: str, note_id: str | None, owns_title: bool = True) -> str:
+    """What to write between [[ and ]] to link to a note: its title, or its id with the title
+    to show where [[title]] would not lead there (see link_names, or the title is another
+    note's). Without a *note_id* there is only the title."""
+    title = title.strip()
+    if note_id is None or (owns_title and link_names(title)):
+        return title
+    alias = link_alias(title)
+    return f"{note_id}|{alias}" if alias else note_id
+
+
 @dataclass(frozen=True)
 class WikiLink:
     target: str
@@ -166,9 +226,19 @@ def slugify_type(name: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", fold(name).replace("-", "_")).strip("_")
 
 
+def _wikilink_matches(text: str) -> Iterator[re.Match]:
+    """WIKILINK_RE.finditer(text), tried only on the lines with a [[ (no link crosses a line).
+    Tried at every letter of a long note, the optional link type cost far more than the links."""
+    end = 0
+    while (at := text.find("[[", end)) >= 0:
+        end = text.find("\n", at)
+        end = len(text) if end < 0 else end
+        yield from WIKILINK_RE.finditer(text, text.rfind("\n", 0, at) + 1, end)
+
+
 def find_wikilinks(text: str) -> list[WikiLink]:
     links = []
-    for m in WIKILINK_RE.finditer(text or ""):
+    for m in _wikilink_matches(text or ""):
         link_type = slugify_type(m.group("type")) if m.group("type") else None
         links.append(
             WikiLink(m.group("target").strip(), m.group("alias"), link_type, m.start(), m.end())
@@ -420,3 +490,16 @@ def extract_hashtags(text: str) -> list[str]:
     text = _LINK_TARGET_RE.sub("]", text)
     tags = {normalize_tag(m).strip("/-") for m in HASHTAG_RE.findall(text)}
     return sorted(t for t in tags if t)
+
+
+def utf16_offsets(text: str) -> Sequence[int]:
+    """Where each character of *text*, and its end, falls when counting UTF-16 units, as Qt
+    does (an emoji takes two): offsets[i] is where text[i] starts."""
+    if max(text, default="") <= "\uffff":
+        return range(len(text) + 1)
+    return list(accumulate((2 if c > "\uffff" else 1 for c in text), initial=0))
+
+
+def index_at_utf16(offsets: Sequence[int], position: int) -> int:
+    """The index of the character at UTF-16 *position*, within 0 to the text's length."""
+    return max(0, bisect_right(offsets, position) - 1)
