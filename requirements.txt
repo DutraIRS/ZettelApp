@@ -1,6 +1,6 @@
 # Runtime dependencies, pinned to the versions the release is built and tested with.
 # Dependabot proposes updates (see .github/dependabot.yml).
-PySide6-Essentials==6.12.0
+PySide6-Essentials==6.12.1
 numpy==2.5.5
 rapidfuzz==3.14.6
 genanki==0.13.1
