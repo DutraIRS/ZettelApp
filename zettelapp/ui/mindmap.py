@@ -135,11 +135,14 @@ class MindMapView(QGraphicsView):
 
     # --- data ---------------------------------------------------------------
 
-    def set_mindmap(self, root: dict | None) -> None:
+    def set_mindmap(self, root: dict | None, keep_view: bool = False) -> None:
+        """Show *root*; *keep_view* keeps the zoom, the scroll and the picked idea."""
         self.root = copy.deepcopy(root) if root else None
-        self.selected_id = None  # nothing picked until a click (or an arrow key)
+        if not keep_view or self.root is None or _find(self.root, self.selected_id)[0] is None:
+            self.selected_id = None  # nothing picked until a click (or an arrow key)
         self.rebuild()
-        self.fit()
+        if not keep_view:
+            self.fit()
 
     def ensure_root(self, title: str) -> None:
         if self.root is None:

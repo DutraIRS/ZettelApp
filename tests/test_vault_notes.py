@@ -91,6 +91,29 @@ def test_notes_from_mindmap_keeps_attached_notes(vault):
     assert mapped["children"][0]["note"] == created[0].id
 
 
+def test_an_idea_whose_note_is_in_the_trash_has_no_note(vault):
+    """Deleting the notes a mind map made left the link icons on its ideas, and To notes
+    then made nothing for them."""
+    from zettelapp.core.models import new_mindmap_node
+
+    kept, gone = vault.create_note("Kept"), vault.create_note("Gone")
+    root = new_mindmap_node("Root", kept.id)
+    root["children"].append(new_mindmap_node("Idea", gone.id))
+    vault.trash_note(gone.id)
+
+    live = vault.live_mindmap(root)
+    assert live["note"] == kept.id and "note" not in live["children"][0]
+    assert root["children"][0]["note"] == gone.id  # the map itself is left as it was
+    vault.restore_note(gone.id)
+    assert vault.live_mindmap(root)["children"][0]["note"] == gone.id
+
+    vault.trash_note(gone.id)
+    created, mapped = vault.notes_from_mindmap(root)
+    assert [n.title for n in created] == ["Idea"]
+    assert mapped["children"][0]["note"] == created[0].id
+    assert [l.dst for l in vault.links_from(kept.id)] == [created[0].id]
+
+
 def test_mindmap_from_links_groups_the_links_by_type(vault, monkeypatch):
     hub = vault.create_note("Hub")
     near = vault.create_note("Near")

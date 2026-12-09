@@ -235,6 +235,7 @@ automatically.
 | Mouse wheel / drag | Zoom / pan |
 
 Right-click an idea to **link it to a note**; a linked idea shows a link icon and opens that note.
+While that note is in the trash, the idea shows no link, and **To notes** makes it a new one.
 **To notes** makes a note of every idea that has none, linked to its parent's note. To take one run
 back, pick one of its rows in *Activity ▸ History* and choose **Undo This Batch…**: the notes go to
 the trash and the map is as it was.

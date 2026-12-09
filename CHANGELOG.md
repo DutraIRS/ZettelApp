@@ -48,6 +48,8 @@ All notable changes to ZettelApp are documented here. The format follows
   It was filed with everything else done since the app opened, so undoing it undid all of that.
 - **Mind map**: the *To notes* button, which makes a note of each idea, had no icon and
   looked like a gap in the toolbar.
+- **Mind map**: an idea whose note you deleted kept its link icon, and *To notes* made no new
+  note for it. While its note is in the trash it shows no link now, and *To notes* makes one.
 - **Graph**: the boxes of the *Tags* and *Link types* lists, *All* and *None* included, did not
   respond to a click on them, only to one at the left edge of their column.
 - Number fields, as in *Options ▸ General*, had their text against the left border.

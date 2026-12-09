@@ -734,7 +734,8 @@ class Session:
         body = text if text is not None else (note.body if note else "")
         mindmap = ""
         if note is not None and note.mindmap:
-            mindmap = mindmap_to_html(note.mindmap, lambda i: "zettel:" + i)
+            live = self.vault.live_mindmap(note.mindmap)
+            mindmap = mindmap_to_html(live, lambda i: "zettel:" + i)
         return {
             "html": self._renderer().render(body),
             "mindmap": mindmap,
@@ -753,7 +754,7 @@ class Session:
 
         note = self._note(note_id)
         return {
-            "root": note.mindmap,
+            "root": self.vault.live_mindmap(note.mindmap),
             "max_nodes": MAX_MINDMAP_NODES,
             "max_depth": MAX_MINDMAP_DEPTH,
         }

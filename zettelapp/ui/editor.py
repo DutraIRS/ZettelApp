@@ -434,7 +434,7 @@ class NoteEditor(QWidget):
         self._refresh_source_row()
         self.tags.set_tags(self.window.vault.manual_tags(note.id), extract_hashtags(note.body))
         self.tags.set_known_tags([t for t, _unused in self.window.vault.all_tags()])
-        self.mindmap.set_mindmap(note.mindmap)
+        self.mindmap.set_mindmap(self.window.vault.live_mindmap(note.mindmap))
         self._loading = False
         self._dirty = False
         self._refresh_meta()
@@ -845,6 +845,12 @@ class NoteEditor(QWidget):
                     left_out,
                 ).format(n=left_out, limit=MAX_MINDMAP_NODES)
             )
+
+    def refresh_mindmap_links(self) -> None:
+        """Notes went to the Trash or came back: the mind map shows which ideas have one."""
+        if self.note is not None and self.note.mindmap:
+            live = self.window.vault.live_mindmap(self.note.mindmap)
+            self.mindmap.set_mindmap(live, keep_view=True)
 
     def _mindmap_changed(self, data) -> None:
         if self.note is None:

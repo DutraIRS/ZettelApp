@@ -864,6 +864,7 @@ class MainWindow(
                 self.vault.trash_note(note.id)
         if self.current_note_id() in {n.id for n in notes}:
             self.editor.load(None)
+        self.editor.refresh_mindmap_links()
         self.list.refresh()
         self._update_counts()
         ids = [n.id for n in notes]
@@ -883,6 +884,7 @@ class MainWindow(
         with self.vault.transaction():
             for note_id in note_ids:
                 self.vault.restore_note(note_id)
+        self.editor.refresh_mindmap_links()
         self.list.refresh()
         self._update_counts()
         n = len(note_ids)

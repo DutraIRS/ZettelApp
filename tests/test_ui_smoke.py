@@ -959,6 +959,26 @@ def test_undoing_mindmap_to_notes_takes_back_that_run_only(window):
     assert not after.deleted and not any(idea.get("note") for idea in after.mindmap["children"])
 
 
+def test_a_mind_map_idea_loses_its_link_icon_when_its_note_goes(window):
+    from zettelapp.core.models import new_mindmap_node
+
+    host = window.vault.create_note("Verbs", "", note_id="20260101000001")
+    idea = window.vault.create_note("Active", "", note_id="20260101000002")
+    root = new_mindmap_node("Verbs", host.id)
+    root["children"] = [new_mindmap_node("Active", idea.id)]
+    host.mindmap = root
+    window.vault.save_note(host)
+    window.open_note(host.id)
+    node = root["children"][0]["id"]
+    assert window.editor.mindmap.node_items[node].node.get("note") == idea.id
+
+    window.trash_notes([idea.id])
+    assert not window.editor.mindmap.node_items[node].node.get("note")
+    assert not window.editor.mindmap.node_items[node].toolTip()
+    window.restore_notes([idea.id])
+    assert window.editor.mindmap.node_items[node].node.get("note") == idea.id
+
+
 def test_a_click_on_a_graph_filter_box_ticks_it(window):
     """The boxes are drawn in the middle of their cells, and only a click at the left edge,
     where nothing shows, used to reach them."""

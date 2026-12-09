@@ -551,6 +551,11 @@ def test_mindmap_is_edited_and_turned_into_notes(s: Session) -> None:
         made["created"]
     )
     assert note["id"] not in made["created"]
+    s.trash_note(made["created"][1])  # its idea shows no note, and gets a new one
+    assert "note" not in s.mindmap(note["id"])["root"]["children"][0]
+    again = s.mindmap_to_notes(note["id"])
+    assert len(again["created"]) == 1
+    assert again["root"]["children"][0]["note"] == again["created"][0]
     assert s.save_mindmap(note["id"], None)["root"] is None
     assert s.read_note(note["id"])["has_mindmap"] is False
     with pytest.raises(mobile.VaultError):

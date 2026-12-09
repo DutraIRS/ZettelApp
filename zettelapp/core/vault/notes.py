@@ -14,6 +14,7 @@ from zettelapp.core import models
 from zettelapp.core.models import (
     Flashcard,
     Note,
+    mindmap_nodes,
     new_mindmap_node,
     sanitize_mindmap,
     utc_now,
@@ -455,13 +456,14 @@ class NotesMixin(VaultBase):
     def notes_from_mindmap(self, root: dict, link_type: str = "related") -> tuple[list[Note], dict]:
         """Turn a mind map's ideas into notes in one step: every node without a note gets
         one (the idea's text as the title), linked to its parent's note with *link_type*.
-        Nodes already attached to a note keep it, so running it again creates nothing new.
-        Returns the created notes, in map order, and the map with the notes attached."""
+        Nodes already attached to a note keep it, so running it again creates nothing new;
+        a node whose note is in the Trash gets a new one. Returns the created notes, in map
+        order, and the map with the notes attached."""
         created: list[Note] = []
         made: dict[str, str] = {}  # node id -> note id, for nodes created here
 
         def resolve(node: dict) -> str | None:
-            if node.get("note"):
+            if node.get("note") and self.note_exists(node["note"]):
                 return node["note"]
             known = made.get(node.get("id", ""))
             if known:
@@ -483,6 +485,17 @@ class NotesMixin(VaultBase):
 
         walk(root)
         return created, root
+
+    def live_mindmap(self, root: dict | None) -> dict | None:
+        """A copy of the mind map *root* to show: an idea whose note is in the Trash, or gone,
+        shows as an idea without a note (its note comes back with the note)."""
+        if not root:
+            return root
+        root = json.loads(json.dumps(root))
+        for node, _depth in mindmap_nodes(root):
+            if node.get("note") and not self.note_exists(node["note"]):
+                del node["note"]
+        return root
 
     def mindmap_from_links(self, note_id: str, title: str) -> tuple[dict | None, int]:
         """A mind map of a note's links: the note in the middle, a branch for each kind of
