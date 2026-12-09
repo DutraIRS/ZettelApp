@@ -1,0 +1,39 @@
+name: Microsoft Store check
+
+# Run it by hand (Actions > Microsoft Store check > Run workflow) to check the Partner Center
+# credentials the release's msstore job uses, without submitting anything: it signs in and reads
+# the status of ZettelApp's Store submission. Secrets: PARTNER_CENTER_TENANT_ID, _SELLER_ID,
+# _CLIENT_ID and _CLIENT_SECRET (see release.yml).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+      - name: Sign in to Partner Center and read the submission status
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+          PRODUCT_ID: 9PB0HCDXF63D
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($name in "TENANT_ID", "SELLER_ID", "CLIENT_ID", "CLIENT_SECRET") {
+            if (-not [Environment]::GetEnvironmentVariable($name)) {
+              throw "The secret PARTNER_CENTER_$name is missing"
+            }
+          }
+          msstore settings --enableTelemetry false
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID `
+            --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          msstore submission status $env:PRODUCT_ID
