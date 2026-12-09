@@ -23,6 +23,11 @@ All notable changes to ZettelApp are documented here. The format follows
   deletion, formulas become ZettelApp formulas and pictures come into the vault. Sounds and image
   occlusion cards are left out, and the import says how many. Importing the same package again
   skips what came in before.
+- **Drawings**: *Insert ▸ Drawing…*, and a button in the toolbar and in the phone's format bar,
+  opens a drawing pad. Draw with the mouse, a finger or a pen: the pen, the highlighter or the
+  eraser, six colours (and any other on the desktop) and three line widths, with undo and redo. A tablet pen draws
+  thicker the harder you press, and its eraser end erases. The drawing goes into the note as a
+  picture, cropped to the ink and on white paper.
 
 ### Fixed
 
