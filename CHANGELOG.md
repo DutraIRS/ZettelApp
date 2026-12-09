@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- Phone settings and graph options: a slider's value (text size, spacing, clusters) sits at the end of its title line, and the colour rows show the colour in use instead of a misaligned "Theme".
 - Note previews no longer show a typed link's raw "type::" prefix (for example "extends::").
 - Phone editor: tag chips line up with the tag field, and the [[ link suggestions use the full width.
 - Phone connections: the Suggestions tab shows how many suggestions there are, like the other tabs.

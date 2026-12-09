@@ -77,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.SliderTitle
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.Ok
 import com.dutrairs.zettelapp.core.Tr
@@ -181,7 +182,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
 
             SectionLabel(tr("Reading"))
             ListItem(
-                headlineContent = { Text(tr("Text size")) },
+                headlineContent = { SliderTitle(tr("Text size"), "${vm.readingTextSize}") },
                 supportingContent = {
                     Slider(
                         value = vm.readingTextSize.toFloat(),
@@ -194,7 +195,6 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                     )
                 },
                 leadingContent = { Icon(Icons.Outlined.FormatSize, null) },
-                trailingContent = { Text("${vm.readingTextSize}") },
             )
             Choice(Icons.Outlined.MenuBook, tr("Open notes"), if (vm.openInEditing) tr("Ready to edit") else tr("In the reading view")) {
                 choosing = "open"
@@ -393,7 +393,7 @@ private fun PercentSlider(
     onDone: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
+        headlineContent = { SliderTitle(title, "$value %") },
         supportingContent = {
             Column {
                 if (detail.isNotEmpty()) Text(detail)
@@ -408,7 +408,6 @@ private fun PercentSlider(
             }
         },
         leadingContent = { Icon(icon, null) },
-        trailingContent = { Text("$value %") },
     )
 }
 

@@ -108,6 +108,7 @@ import com.dutrairs.zettelapp.ui.components.BottomBarRoom
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.LocalDockedButton
 import com.dutrairs.zettelapp.ui.components.Loading
+import com.dutrairs.zettelapp.ui.components.SliderTitle
 import com.dutrairs.zettelapp.ui.components.TagLabel
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
 import com.dutrairs.zettelapp.ui.settings.ExportDialog
@@ -506,11 +507,10 @@ private fun GraphOptions(vm: AppViewModel, graph: GraphData) {
         if (prefs.colorBy == "kmeans" || prefs.colorBy == "hierarchical") {
             var k by remember(prefs.k) { mutableStateOf(prefs.k.toFloat()) }
             ListItem(
-                headlineContent = { Text(tr("Clusters")) },
+                headlineContent = { SliderTitle(tr("Clusters"), if (k.toInt() == 0) tr("Auto k") else "${k.toInt()}") },
                 supportingContent = {
                     Slider(value = k, onValueChange = { k = it }, onValueChangeFinished = { vm.updateGraph { copy(k = k.toInt()) } }, valueRange = 0f..12f, steps = 11)
                 },
-                trailingContent = { Text(if (k.toInt() == 0) tr("Auto k") else "${k.toInt()}") },
                 colors = SheetRow,
             )
         }

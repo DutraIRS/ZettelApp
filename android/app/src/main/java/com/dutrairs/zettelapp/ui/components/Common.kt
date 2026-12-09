@@ -3,6 +3,7 @@ package com.dutrairs.zettelapp.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -69,6 +70,15 @@ fun LabelledFab(label: String, icon: ImageVector, onClick: () -> Unit, expanded:
         text = { Text(label) },
         modifier = Modifier.semantics { contentDescription = label },
     )
+}
+
+/** A slider row's title with its value at the end of the same line, not floating beside the slider. */
+@Composable
+fun SliderTitle(title: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
 }
 
 /** The app's messages, for a screen's Scaffold: each screen places them above its own FAB. */
