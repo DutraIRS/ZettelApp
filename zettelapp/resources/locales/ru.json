@@ -1064,7 +1064,7 @@
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": "Для подсказок в заметке должно быть несколько предложений. Если подсказок нет, откройте другую заметку или напишите ещё немного.",
  "Support ZettelApp": "Поддержать ZettelApp",
  "Supported by": "Подтверждается",
- "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": "Поддерживаемые файлы (*.zip *.json *.md *.enex);;Архив ZettelApp или Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Экспорт Evernote (*.enex)",
+ "Supported files (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex);;Anki deck or collection (*.apkg *.colpkg)": "Поддерживаемые файлы (*.zip *.json *.md *.enex *.apkg *.colpkg);;Архив ZettelApp или Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Экспорт Evernote (*.enex);;Колода или коллекция Anki (*.apkg *.colpkg)",
  "Supports": "Подтверждает",
  "Suspicious compression ratio in {filename!r}.": "Подозрительная степень сжатия в {filename!r}.",
  "SVG image (*.svg)": "Изображение SVG (*.svg)",
@@ -1266,7 +1266,7 @@
  "Your thread hums with meaning.": "Ваша нить гудит от смысла.",
  "ZettelApp &Website": "&Сайт ZettelApp",
  "ZettelApp archive": "Архив ZettelApp",
- "ZettelApp archives, Markdown files and zips of them, Evernote exports": "Архивы ZettelApp, файлы Markdown и их zip-архивы, экспорт Evernote",
+ "ZettelApp archives, Markdown files and zips of them, Evernote exports, Anki decks": "Архивы ZettelApp, файлы Markdown и их zip-архивы, экспорт Evernote, колоды Anki",
  "ZettelApp can't reach the synced folder. Choose it again in Settings.": "ZettelApp не может получить доступ к папке синхронизации. Выберите её снова в настройках.",
  "ZettelApp could not start": "Не удалось запустить ZettelApp",
  "ZettelApp includes a Model Context Protocol (MCP) server, so assistants such as Claude Desktop or Claude Code can search and read your vault. It works only while ZettelApp is open and the MCP switch in the status bar is on. The switch is off whenever ZettelApp starts, and the server stops as soon as you switch it off or close ZettelApp. Turn the switch on before you start your MCP client, or reconnect ZettelApp in the client afterwards. The server talks over standard input/output (no network port) and is read-only unless you allow changes below.": "В ZettelApp есть сервер Model Context Protocol (MCP), чтобы помощники вроде Claude Desktop или Claude Code могли искать и читать ваше хранилище. Он работает, только пока ZettelApp открыт и переключатель MCP в строке состояния включён. При каждом запуске ZettelApp переключатель выключен, а сервер останавливается, как только вы его выключаете или закрываете ZettelApp. Включите переключатель до запуска MCP-клиента или потом переподключите ZettelApp в клиенте. Сервер общается через стандартный ввод и вывод (без сетевого порта) и работает только на чтение, если ниже не разрешены изменения.",
@@ -1814,5 +1814,53 @@
  "The archive is password-protected.": "Архив защищён паролем.",
  "{name} is not UTF-8 text, so some of its letters may be wrong.": "Текст в {name} не в кодировке UTF-8, поэтому некоторые буквы могут быть неверными.",
  "Multiple choice needs at least two flashcards with different answers.": "Для выбора из вариантов нужны хотя бы две карточки с разными ответами.",
- "This picture is damaged or too large to show.": "Изображение повреждено или слишком велико для показа."
+ "This picture is damaged or too large to show.": "Изображение повреждено или слишком велико для показа.",
+ "Card types": "Типы карточек",
+ "Create flashcards": "Создавать карточки",
+ "Decks": "Колоды",
+ "Each field under its name, as a heading": "Каждое поле под своим названием, как заголовок",
+ "Each note": "Каждая заметка",
+ "Import from Anki": "Импорт из Anki",
+ "Include the {n} suspended card": [
+  "Включить {n} приостановленную карточку",
+  "Включить {n} приостановленные карточки",
+  "Включить {n} приостановленных карточек"
+ ],
+ "Keep Anki's schedule": "Сохранить расписание Anki",
+ "Keep Anki's tags": "Сохранить теги Anki",
+ "Note type": "Тип заметки",
+ "Note {n} of {count}": "Заметка {n} из {count}",
+ "Previous": "Назад",
+ "Start them as new cards": "Начать их как новые карточки",
+ "Tag each note with its deck": "Добавить каждой заметке тег её колоды",
+ "Text": "Текст",
+ "The Anki collection could not be read: {error}": "Не удалось прочитать коллекцию Anki: {error}",
+ "The fields ticked make the note's text, in this order.": "Отмеченные поля составляют текст заметки, в этом порядке.",
+ "The fields ticked make the note's text; drag one to move it.": "Отмеченные поля составляют текст заметки; перетащите поле, чтобы переместить его.",
+ "The first card's question": "Вопрос первой карточки",
+ "This Anki package holds no notes.": "В этом пакете Anki нет заметок.",
+ "This Anki package is compressed in a way this copy of ZettelApp can't read. In Anki, export it again with “Support older Anki versions” ticked.": "Этот пакет Anki сжат так, что эта версия ZettelApp не может его прочитать. Экспортируйте его в Anki заново, отметив «Поддержка старых версий Anki».",
+ "This is not an Anki package.": "Это не пакет Anki.",
+ "{name}: a card for each deletion": "{name}: карточка на каждый пропуск",
+ "{n} image occlusion card was left out: only Anki can show it. Its note came in.": [
+  "{n} карточка с маскированием изображения пропущена: показать её может только Anki. Её заметка импортирована.",
+  "{n} карточки с маскированием изображения пропущены: показать их может только Anki. Их заметки импортированы.",
+  "{n} карточек с маскированием изображения пропущено: показать их может только Anki. Их заметки импортированы."
+ ],
+ "{n} of them has been studied in Anki.": [
+  "{n} из них уже изучалась в Anki.",
+  "{n} из них уже изучались в Anki.",
+  "{n} из них уже изучались в Anki."
+ ],
+ "{n} picture is missing from the package.": [
+  "В пакете не хватает {n} изображения.",
+  "В пакете не хватает {n} изображений.",
+  "В пакете не хватает {n} изображений."
+ ],
+ "{n} sound was left out: a vault keeps pictures, not sounds.": [
+  "{n} звук пропущен: в хранилище хранятся изображения, а не звуки.",
+  "{n} звука пропущено: в хранилище хранятся изображения, а не звуки.",
+  "{n} звуков пропущено: в хранилище хранятся изображения, а не звуки."
+ ],
+ "“{name}” holds {notes} and {cards}.": "«{name}» содержит {notes} и {cards}."
 }

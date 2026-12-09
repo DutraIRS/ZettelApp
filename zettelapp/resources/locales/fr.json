@@ -898,7 +898,7 @@
  "Suggested links": "Liens suggérés",
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": "Les suggestions nécessitent une note de quelques phrases. Si aucune n’apparaît, ouvrez une autre note ou écrivez un peu plus.",
  "Supported by": "Soutenu par",
- "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": "Fichiers pris en charge (*.zip *.json *.md *.enex);;Archive ZettelApp ou Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Export Evernote (*.enex)",
+ "Supported files (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex);;Anki deck or collection (*.apkg *.colpkg)": "Fichiers pris en charge (*.zip *.json *.md *.enex *.apkg *.colpkg);;Archive ZettelApp ou Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Export Evernote (*.enex);;Paquet ou collection Anki (*.apkg *.colpkg)",
  "Supports": "Soutient",
  "Suspicious compression ratio in {filename!r}.": "Taux de compression suspect dans {filename!r}.",
  "SVG image (*.svg)": "Image SVG (*.svg)",
@@ -1611,7 +1611,7 @@
  "Your notes are safe. Please report this, with the details below.": "Vos notes sont en sécurité. Merci de signaler ce problème, avec les détails ci-dessous.",
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.": "Votre question et les notes les plus pertinentes (jusqu’à {limit}) seront envoyées à {provider} à l’adresse {address}. Rien d’autre ne quitte cet appareil.",
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.": "Votre question et les notes les plus pertinentes (jusqu’à {limit}) seront envoyées à {provider} avec votre clé d’API. Rien d’autre ne quitte cet appareil.",
- "ZettelApp archives, Markdown files and zips of them, Evernote exports": "Archives ZettelApp, fichiers Markdown et leurs zips, exports Evernote",
+ "ZettelApp archives, Markdown files and zips of them, Evernote exports, Anki decks": "Archives ZettelApp, fichiers Markdown et leurs zips, exports Evernote, paquets Anki",
  "ZettelApp can't reach the synced folder. Choose it again in Settings.": "ZettelApp ne peut pas accéder au dossier synchronisé. Choisissez-le de nouveau dans Paramètres.",
  "ZettelApp could not start": "ZettelApp n’a pas pu démarrer",
  "ZettelApp needs AnkiDroid's permission to send it flashcards.": "ZettelApp a besoin de l’autorisation d’AnkiDroid pour lui envoyer des cartes mémoire.",
@@ -1755,5 +1755,48 @@
  "The archive is password-protected.": "L’archive est protégée par un mot de passe.",
  "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} n’est pas un texte UTF-8 : certaines lettres peuvent être erronées.",
  "Multiple choice needs at least two flashcards with different answers.": "Le choix multiple nécessite au moins deux cartes mémoire avec des réponses différentes.",
- "This picture is damaged or too large to show.": "Cette image est endommagée ou trop grande pour être affichée."
+ "This picture is damaged or too large to show.": "Cette image est endommagée ou trop grande pour être affichée.",
+ "Card types": "Types de cartes",
+ "Create flashcards": "Créer des cartes mémoire",
+ "Decks": "Paquets",
+ "Each field under its name, as a heading": "Chaque champ sous son nom, en titre",
+ "Each note": "Chaque note",
+ "Import from Anki": "Importer depuis Anki",
+ "Include the {n} suspended card": [
+  "Inclure la {n} carte suspendue",
+  "Inclure les {n} cartes suspendues"
+ ],
+ "Keep Anki's schedule": "Garder le planning d’Anki",
+ "Keep Anki's tags": "Garder les tags d’Anki",
+ "Note type": "Type de note",
+ "Note {n} of {count}": "Note {n} sur {count}",
+ "Previous": "Précédent",
+ "Start them as new cards": "Les commencer comme nouvelles cartes",
+ "Tag each note with its deck": "Taguer chaque note avec son paquet",
+ "Text": "Texte",
+ "The Anki collection could not be read: {error}": "La collection Anki n’a pas pu être lue : {error}",
+ "The fields ticked make the note's text, in this order.": "Les champs cochés forment le texte de la note, dans cet ordre.",
+ "The fields ticked make the note's text; drag one to move it.": "Les champs cochés forment le texte de la note ; faites-en glisser un pour le déplacer.",
+ "The first card's question": "La question de la première carte",
+ "This Anki package holds no notes.": "Ce paquet Anki ne contient aucune note.",
+ "This Anki package is compressed in a way this copy of ZettelApp can't read. In Anki, export it again with “Support older Anki versions” ticked.": "Ce paquet Anki est compressé d’une façon que cette version de ZettelApp ne sait pas lire. Dans Anki, exportez-le à nouveau en cochant « Prendre en charge les anciennes versions d’Anki ».",
+ "This is not an Anki package.": "Ce n’est pas un paquet Anki.",
+ "{name}: a card for each deletion": "{name} : une carte par trou",
+ "{n} image occlusion card was left out: only Anki can show it. Its note came in.": [
+  "{n} carte d’occlusion d’image a été laissée de côté : seul Anki peut l’afficher. Sa note a été importée.",
+  "{n} cartes d’occlusion d’image ont été laissées de côté : seul Anki peut les afficher. Leurs notes ont été importées."
+ ],
+ "{n} of them has been studied in Anki.": [
+  "{n} d’entre elles a déjà été étudiée dans Anki.",
+  "{n} d’entre elles ont déjà été étudiées dans Anki."
+ ],
+ "{n} picture is missing from the package.": [
+  "{n} image manque dans le paquet.",
+  "{n} images manquent dans le paquet."
+ ],
+ "{n} sound was left out: a vault keeps pictures, not sounds.": [
+  "{n} son a été laissé de côté : un coffre garde les images, pas les sons.",
+  "{n} sons ont été laissés de côté : un coffre garde les images, pas les sons."
+ ],
+ "“{name}” holds {notes} and {cards}.": "« {name} » contient {notes} et {cards}."
 }

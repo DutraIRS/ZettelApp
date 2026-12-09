@@ -866,7 +866,7 @@
  "Suggested links": "リンク候補",
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": "候補を表示するには、数文あるノートが必要です。何も表示されない場合は、別のノートを開くか、もう少し書いてください。",
  "Supported by": "裏付けられる",
- "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": "対応しているファイル (*.zip *.json *.md *.enex);;ZettelApp アーカイブまたは Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote エクスポート (*.enex)",
+ "Supported files (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex);;Anki deck or collection (*.apkg *.colpkg)": "対応しているファイル (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp アーカイブまたは Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote エクスポート (*.enex);;Anki のデッキまたはコレクション (*.apkg *.colpkg)",
  "Supports": "裏付ける",
  "Suspicious compression ratio in {filename!r}.": "{filename!r} の圧縮率が不審です。",
  "SVG image (*.svg)": "SVG 画像 (*.svg)",
@@ -1563,7 +1563,7 @@
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.": "質問と関連性の高いノート (最大 {limit} 件) が、{address} の {provider} に送信されます。それ以外はこのデバイスの外に出ません。",
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.": "質問と関連性の高いノート (最大 {limit} 件) が、あなたの API キーを使って {provider} に送信されます。それ以外はこのデバイスの外に出ません。",
  "ZettelApp archive": "ZettelApp アーカイブ",
- "ZettelApp archives, Markdown files and zips of them, Evernote exports": "ZettelApp アーカイブ、Markdown ファイルとその zip、Evernote のエクスポート",
+ "ZettelApp archives, Markdown files and zips of them, Evernote exports, Anki decks": "ZettelApp アーカイブ、Markdown ファイルとその zip、Evernote のエクスポート、Anki のデッキ",
  "ZettelApp can't reach the synced folder. Choose it again in Settings.": "ZettelApp が同期フォルダーにアクセスできません。設定でもう一度選んでください。",
  "ZettelApp could not start": "ZettelApp を起動できませんでした",
  "ZettelApp needs AnkiDroid's permission to send it flashcards.": "フラッシュカードを送るには、AnkiDroid の権限が必要です。",
@@ -1696,5 +1696,43 @@
  "The archive is password-protected.": "アーカイブはパスワードで保護されています。",
  "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} は UTF-8 のテキストではないため、一部の文字が正しくない可能性があります。",
  "Multiple choice needs at least two flashcards with different answers.": "多肢選択には、答えが異なるフラッシュカードが2枚以上必要です。",
- "This picture is damaged or too large to show.": "この画像は壊れているか、大きすぎて表示できません。"
+ "This picture is damaged or too large to show.": "この画像は壊れているか、大きすぎて表示できません。",
+ "Card types": "カードの種類",
+ "Create flashcards": "フラッシュカードを作成",
+ "Decks": "デッキ",
+ "Each field under its name, as a heading": "各フィールドをその名前の見出しの下に",
+ "Each note": "各ノート",
+ "Import from Anki": "Anki からインポート",
+ "Include the {n} suspended card": [
+  "保留中のカード {n} 枚も含める"
+ ],
+ "Keep Anki's schedule": "Anki のスケジュールを引き継ぐ",
+ "Keep Anki's tags": "Anki のタグを引き継ぐ",
+ "Note type": "ノートタイプ",
+ "Note {n} of {count}": "ノート {n} / {count}",
+ "Previous": "前へ",
+ "Start them as new cards": "新しいカードとして始める",
+ "Tag each note with its deck": "各ノートにデッキ名のタグを付ける",
+ "Text": "テキスト",
+ "The Anki collection could not be read: {error}": "Anki のコレクションを読み込めませんでした: {error}",
+ "The fields ticked make the note's text, in this order.": "チェックしたフィールドが、この順でノートのテキストになります。",
+ "The fields ticked make the note's text; drag one to move it.": "チェックしたフィールドがノートのテキストになります。ドラッグで並べ替えられます。",
+ "The first card's question": "最初のカードの質問",
+ "This Anki package holds no notes.": "この Anki パッケージにはノートがありません。",
+ "This Anki package is compressed in a way this copy of ZettelApp can't read. In Anki, export it again with “Support older Anki versions” ticked.": "この Anki パッケージは、このバージョンの ZettelApp では読めない方式で圧縮されています。Anki で「古いバージョンの Anki をサポート」にチェックを入れて、もう一度エクスポートしてください。",
+ "This is not an Anki package.": "これは Anki パッケージではありません。",
+ "{name}: a card for each deletion": "{name}: 穴埋めごとに 1 枚",
+ "{n} image occlusion card was left out: only Anki can show it. Its note came in.": [
+  "画像穴埋めカード {n} 枚を除外しました。表示できるのは Anki だけです。ノートはインポートされました。"
+ ],
+ "{n} of them has been studied in Anki.": [
+  "そのうち {n} 枚は Anki で学習済みです。"
+ ],
+ "{n} picture is missing from the package.": [
+  "パッケージに画像が {n} 個ありません。"
+ ],
+ "{n} sound was left out: a vault keeps pictures, not sounds.": [
+  "音声 {n} 件を除外しました。保管庫には画像は保存できますが、音声は保存できません。"
+ ],
+ "“{name}” holds {notes} and {cards}.": "「{name}」には{notes}、{cards}が含まれています。"
 }

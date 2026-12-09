@@ -866,7 +866,7 @@
  "Suggested links": "建议的链接",
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": "建议需要包含几句话的笔记。如果没有出现，请打开另一条笔记或多写一点。",
  "Supported by": "被支持",
- "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": "支持的文件 (*.zip *.json *.md *.enex);;ZettelApp 归档或 Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote 导出文件 (*.enex)",
+ "Supported files (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex);;Anki deck or collection (*.apkg *.colpkg)": "支持的文件 (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp 归档或 Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote 导出文件 (*.enex);;Anki 牌组或收藏 (*.apkg *.colpkg)",
  "Supports": "支持",
  "Suspicious compression ratio in {filename!r}.": "{filename!r} 中的压缩比可疑。",
  "SVG image (*.svg)": "SVG 图像 (*.svg)",
@@ -1563,7 +1563,7 @@
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.": "你的问题和最相关的笔记（最多 {limit} 条）将发送到位于 {address} 的 {provider}。除此之外，没有任何内容会离开这台设备。",
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.": "你的问题和最相关的笔记（最多 {limit} 条）将使用你的 API 密钥发送给 {provider}。除此之外，没有任何内容会离开这台设备。",
  "ZettelApp archive": "ZettelApp 归档",
- "ZettelApp archives, Markdown files and zips of them, Evernote exports": "ZettelApp 归档、Markdown 文件及其 zip 压缩包、Evernote 导出文件",
+ "ZettelApp archives, Markdown files and zips of them, Evernote exports, Anki decks": "ZettelApp 归档、Markdown 文件及其 zip 压缩包、Evernote 导出文件、Anki 牌组",
  "ZettelApp can't reach the synced folder. Choose it again in Settings.": "ZettelApp 无法访问同步文件夹。请在“设置”中重新选择。",
  "ZettelApp could not start": "ZettelApp 无法启动",
  "ZettelApp needs AnkiDroid's permission to send it flashcards.": "ZettelApp 需要 AnkiDroid 的授权才能向其发送闪卡。",
@@ -1696,5 +1696,43 @@
  "The archive is password-protected.": "压缩包受密码保护。",
  "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name} 不是 UTF-8 文本，部分字符可能不正确。",
  "Multiple choice needs at least two flashcards with different answers.": "选择题至少需要两张答案不同的闪卡。",
- "This picture is damaged or too large to show.": "此图片已损坏或过大，无法显示。"
+ "This picture is damaged or too large to show.": "此图片已损坏或过大，无法显示。",
+ "Card types": "卡片类型",
+ "Create flashcards": "创建闪卡",
+ "Decks": "牌组",
+ "Each field under its name, as a heading": "每个字段置于其名称标题下",
+ "Each note": "每条笔记",
+ "Import from Anki": "从 Anki 导入",
+ "Include the {n} suspended card": [
+  "包括 {n} 张已暂停的卡片"
+ ],
+ "Keep Anki's schedule": "保留 Anki 的复习安排",
+ "Keep Anki's tags": "保留 Anki 的标签",
+ "Note type": "笔记类型",
+ "Note {n} of {count}": "第 {n} 条笔记，共 {count} 条",
+ "Previous": "上一个",
+ "Start them as new cards": "作为新卡片开始",
+ "Tag each note with its deck": "为每条笔记添加其牌组的标签",
+ "Text": "文本",
+ "The Anki collection could not be read: {error}": "无法读取 Anki 收藏：{error}",
+ "The fields ticked make the note's text, in this order.": "勾选的字段按此顺序组成笔记的文本。",
+ "The fields ticked make the note's text; drag one to move it.": "勾选的字段组成笔记的文本；拖动可调整顺序。",
+ "The first card's question": "第一张卡片的问题",
+ "This Anki package holds no notes.": "此 Anki 包中没有笔记。",
+ "This Anki package is compressed in a way this copy of ZettelApp can't read. In Anki, export it again with “Support older Anki versions” ticked.": "此 Anki 包的压缩方式是此版本的 ZettelApp 无法读取的。请在 Anki 中勾选“支持旧版 Anki”后重新导出。",
+ "This is not an Anki package.": "这不是 Anki 包。",
+ "{name}: a card for each deletion": "{name}：每个填空一张卡片",
+ "{n} image occlusion card was left out: only Anki can show it. Its note came in.": [
+  "已略过 {n} 张图像遮挡卡片：只有 Anki 能显示它们。其笔记已导入。"
+ ],
+ "{n} of them has been studied in Anki.": [
+  "其中 {n} 张已在 Anki 中学习过。"
+ ],
+ "{n} picture is missing from the package.": [
+  "包中缺少 {n} 张图片。"
+ ],
+ "{n} sound was left out: a vault keeps pictures, not sounds.": [
+  "已略过 {n} 个声音：库只保存图片，不保存声音。"
+ ],
+ "“{name}” holds {notes} and {cards}.": "“{name}”包含{notes}和{cards}。"
 }

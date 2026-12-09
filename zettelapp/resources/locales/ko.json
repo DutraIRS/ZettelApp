@@ -866,7 +866,7 @@
  "Suggested links": "제안된 링크",
  "Suggestions need a note with a few sentences. If none appear, open another note or write a little more.": "제안을 받으려면 몇 문장이 있는 노트가 필요해요. 아무것도 나타나지 않으면 다른 노트를 열거나 조금 더 쓰세요.",
  "Supported by": "뒷받침하는 노트",
- "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)": "지원되는 파일 (*.zip *.json *.md *.enex);;ZettelApp 보관 파일 또는 Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote 내보내기 (*.enex)",
+ "Supported files (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp archive or Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote export (*.enex);;Anki deck or collection (*.apkg *.colpkg)": "지원되는 파일 (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp 보관 파일 또는 Markdown (*.zip);;JSON (*.json);;Markdown (*.md);;Evernote 내보내기 (*.enex);;Anki 덱 또는 컬렉션 (*.apkg *.colpkg)",
  "Supports": "뒷받침",
  "Suspicious compression ratio in {filename!r}.": "{filename!r}의 압축률이 의심스러워요.",
  "SVG image (*.svg)": "SVG 이미지(*.svg)",
@@ -1563,7 +1563,7 @@
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} at {address}. Nothing else leaves this device.": "질문과 가장 관련 있는 노트(최대 {limit}개)가 {address}의 {provider}에 전송돼요. 그 외에는 이 기기 밖으로 나가지 않아요.",
  "Your question and the most relevant notes (up to {limit}) will be sent to {provider} using your API key. Nothing else leaves this device.": "질문과 가장 관련 있는 노트(최대 {limit}개)가 API 키를 사용해 {provider}에 전송돼요. 그 외에는 이 기기 밖으로 나가지 않아요.",
  "ZettelApp archive": "ZettelApp 보관 파일",
- "ZettelApp archives, Markdown files and zips of them, Evernote exports": "ZettelApp 보관 파일, Markdown 파일과 그 zip 파일, Evernote 내보내기",
+ "ZettelApp archives, Markdown files and zips of them, Evernote exports, Anki decks": "ZettelApp 보관 파일, Markdown 파일과 그 zip 파일, Evernote 내보내기, Anki 덱",
  "ZettelApp can't reach the synced folder. Choose it again in Settings.": "ZettelApp이 동기화 폴더에 접근할 수 없어요. 설정에서 폴더를 다시 고르세요.",
  "ZettelApp could not start": "ZettelApp을 시작하지 못했어요",
  "ZettelApp needs AnkiDroid's permission to send it flashcards.": "플래시카드를 보내려면 ZettelApp에 AnkiDroid 권한이 필요해요.",
@@ -1696,5 +1696,43 @@
  "The archive is password-protected.": "압축 파일이 암호로 보호되어 있어요.",
  "{name} is not UTF-8 text, so some of its letters may be wrong.": "{name}은(는) UTF-8 텍스트가 아니므로 일부 글자가 잘못되었을 수 있습니다.",
  "Multiple choice needs at least two flashcards with different answers.": "객관식에는 답이 서로 다른 플래시카드가 두 장 이상 필요합니다.",
- "This picture is damaged or too large to show.": "손상되었거나 너무 커서 표시할 수 없는 이미지예요."
+ "This picture is damaged or too large to show.": "손상되었거나 너무 커서 표시할 수 없는 이미지예요.",
+ "Card types": "카드 유형",
+ "Create flashcards": "플래시카드 만들기",
+ "Decks": "덱",
+ "Each field under its name, as a heading": "각 필드를 그 이름의 제목 아래에",
+ "Each note": "각 노트",
+ "Import from Anki": "Anki에서 가져오기",
+ "Include the {n} suspended card": [
+  "보류된 카드 {n}장 포함"
+ ],
+ "Keep Anki's schedule": "Anki의 일정 유지",
+ "Keep Anki's tags": "Anki의 태그 유지",
+ "Note type": "노트 유형",
+ "Note {n} of {count}": "노트 {n}/{count}",
+ "Previous": "이전",
+ "Start them as new cards": "새 카드로 시작",
+ "Tag each note with its deck": "각 노트에 덱 이름 태그 달기",
+ "Text": "텍스트",
+ "The Anki collection could not be read: {error}": "Anki 컬렉션을 읽을 수 없어요: {error}",
+ "The fields ticked make the note's text, in this order.": "선택한 필드가 이 순서대로 노트의 텍스트가 돼요.",
+ "The fields ticked make the note's text; drag one to move it.": "선택한 필드가 노트의 텍스트가 돼요. 끌어서 순서를 바꿀 수 있어요.",
+ "The first card's question": "첫 카드의 질문",
+ "This Anki package holds no notes.": "이 Anki 패키지에는 노트가 없어요.",
+ "This Anki package is compressed in a way this copy of ZettelApp can't read. In Anki, export it again with “Support older Anki versions” ticked.": "이 Anki 패키지는 이 버전의 ZettelApp이 읽을 수 없는 방식으로 압축되어 있어요. Anki에서 “이전 Anki 버전 지원”을 선택하고 다시 내보내세요.",
+ "This is not an Anki package.": "Anki 패키지가 아니에요.",
+ "{name}: a card for each deletion": "{name}: 빈칸마다 카드 한 장",
+ "{n} image occlusion card was left out: only Anki can show it. Its note came in.": [
+  "이미지 가림 카드 {n}장을 제외했어요. Anki에서만 표시할 수 있어요. 노트는 가져왔어요."
+ ],
+ "{n} of them has been studied in Anki.": [
+  "그중 {n}장은 Anki에서 학습한 적이 있어요."
+ ],
+ "{n} picture is missing from the package.": [
+  "패키지에 이미지 {n}개가 없어요."
+ ],
+ "{n} sound was left out: a vault keeps pictures, not sounds.": [
+  "소리 {n}개를 제외했어요. 볼트에는 이미지는 저장되지만 소리는 저장되지 않아요."
+ ],
+ "“{name}” holds {notes} and {cards}.": "“{name}”: {notes}, {cards}."
 }
