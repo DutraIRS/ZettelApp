@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- Note previews no longer show a typed link's raw "type::" prefix (for example "extends::").
 - Phone editor: tag chips line up with the tag field, and the [[ link suggestions use the full width.
 - Phone connections: the Suggestions tab shows how many suggestions there are, like the other tabs.
 - Phone trash: a note deleted moments ago says "Deleted just now" rather than "Deleted Just now".

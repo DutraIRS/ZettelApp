@@ -547,3 +547,11 @@ def test_fuzzy_search_without_rapidfuzz_ranks_the_same(library, monkeypatch):
     for query, fuzzy, onto in zip(queries, expected, tags, strict=True):
         assert fuzzy_scores(query, notes) == pytest.approx(fuzzy)
         assert ontology_scores(library, query) == pytest.approx(onto)
+
+
+def test_a_preview_leaves_out_a_typed_links_type():
+    """List previews showed “extends:: Bayesian reasoning”, the brackets gone, the type not."""
+    from zettelapp.core.textutil import snippet
+
+    text = "Base rates. extends:: [[Bayesian reasoning]], supported_by::[[A|the alias]]. Q:: kept"
+    assert snippet(text) == "Base rates. Bayesian reasoning, the alias. Q:: kept"

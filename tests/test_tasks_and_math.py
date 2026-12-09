@@ -34,6 +34,8 @@ def test_math_without_image_support_stays_text():
 
 
 def test_plain_text_keeps_underscores_inside_words():
-    # Snippets in the note list showed "supported_by:: [[A]]" as "supportedby:: A".
-    assert strip_markdown("supported_by:: [[A]]") == "supported_by:: A"
+    # Snippets in the note list showed "supported_by:: [[A]]" as "supportedby:: A"; a typed
+    # link's type now goes with its brackets, and an underscore inside a word still stays.
+    assert strip_markdown("supported_by:: [[A]]") == "A"
+    assert strip_markdown("see supported_by") == "see supported_by"
     assert strip_markdown("_italic_ and __bold__ in snake_case") == "italic and bold in snake_case"
