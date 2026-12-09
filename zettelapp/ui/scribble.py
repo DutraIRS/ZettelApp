@@ -418,11 +418,11 @@ class ScribbleDialog(QDialog):
         return button
 
     def _restore(self) -> None:
-        """The pen, colour and width chosen last time."""
+        """The pen, colour and width chosen last time; never the eraser, on a blank page."""
         tool = settings.get(_TOOL, PEN)
         colour = QColor(str(settings.get(_COLOUR, COLOURS[0][0])))
         width = settings.get(_WIDTH, WIDTHS[1][0])
-        self.canvas.tool = tool if tool in (PEN, HIGHLIGHTER, ERASER) else PEN
+        self.canvas.tool = tool if tool == HIGHLIGHTER else PEN
         self.canvas.colour = colour if colour.isValid() else QColor(COLOURS[0][0])
         self.canvas.width = width if width in [w for w, _name in WIDTHS] else WIDTHS[1][0]
         self._check(self.tool_group, self.canvas.tool)

@@ -119,7 +119,7 @@ def test_pressure_thickens_only_the_pen(app):
 def test_the_dialog_remembers_the_pen_and_asks_before_discarding(app, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 
-    from zettelapp.ui.scribble import HIGHLIGHTER, ScribbleDialog
+    from zettelapp.ui.scribble import ERASER, HIGHLIGHTER, PEN, ScribbleDialog
 
     dialog = ScribbleDialog(None)
     assert not dialog.insert_button.isEnabled()
@@ -141,7 +141,9 @@ def test_the_dialog_remembers_the_pen_and_asks_before_discarding(app, monkeypatc
     canvas = again.canvas
     assert (canvas.tool, canvas.colour.name(), canvas.width) == (HIGHLIGHTER, "#1a73e8", 8.0)
     assert again.colour_group.checkedButton().property("value") == "#1a73e8"
+    again.canvas.tool = ERASER
     again.done(0)
+    assert ScribbleDialog(None).canvas.tool == PEN  # a blank page has nothing to erase
 
 
 def test_insert_drawing_puts_the_picture_in_the_note(window, monkeypatch):
