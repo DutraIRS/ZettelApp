@@ -148,6 +148,7 @@ PREPARE = {
 # Every other public method, and a call for those that write: they must leave notes and links
 # alone (cards, reviews, the ontology, link type styles and assets aren't journaled).
 NOT_JOURNALED = {
+    "discard_if_empty": None,  # an empty note goes without a trace
     "save_card": None,
     "delete_card": None,
     "set_anki_note_id": None,

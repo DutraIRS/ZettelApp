@@ -158,3 +158,17 @@ def test_mindmap_from_links_groups_the_links_by_type(vault, monkeypatch):
     from zettelapp.core.models import mindmap_nodes
 
     assert sum(1 for _ in mindmap_nodes(root)) <= 3 and left_out > 0
+
+
+def test_a_note_left_empty_is_discarded_without_a_trace(vault):
+    """A New note closed without writing anything stayed in the list as Untitled."""
+    empty = vault.create_note("")
+    assert vault.discard_if_empty(empty.id)
+    assert vault.get_note(empty.id) is None
+    assert vault.changes(target=empty.id) == []
+
+    titled, linked = vault.create_note("Kept"), vault.create_note("")
+    vault.add_link(titled.id, linked.id)
+    assert not vault.discard_if_empty(titled.id)
+    assert not vault.discard_if_empty(linked.id)  # a link is something
+    assert not vault.discard_if_empty("no-such-note")

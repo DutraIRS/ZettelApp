@@ -19,6 +19,8 @@ import com.dutrairs.zettelapp.core.SyncVault
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalTime
@@ -919,7 +921,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             editor.settle()
             // Saved: it can go. Not saved: it stays, for the note opened again, the app being
             // left or a sync round to try once more.
-            if (editor.done && editors[id] === editor) editors.remove(id)
+            if (editor.done && editors[id] === editor) {
+                editors.remove(id)
+                // A New note left without a word in it goes, rather than stay as Untitled.
+                val gone = runCatching {
+                    Core.call<JsonObject>("discard_if_empty", "note_id" to id)["discarded"]?.jsonPrimitive?.booleanOrNull
+                }.getOrNull() == true
+                if (gone) refreshNotes()
+            }
         }
     }
 

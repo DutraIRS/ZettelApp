@@ -580,6 +580,11 @@ class Session:
         return {"ok": True}
 
     @api
+    def discard_if_empty(self, note_id: str) -> dict:
+        """A note closed with nothing in it goes, rather than stay in the list as Untitled."""
+        return {"discarded": self.vault.discard_if_empty(note_id)}
+
+    @api
     def empty_trash(self) -> dict:
         return {"removed": self.vault.empty_trash()}
 

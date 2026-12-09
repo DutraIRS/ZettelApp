@@ -497,6 +497,7 @@ class MainWindow(
             return
         self.wifi.detach()
         self.editor.flush()
+        self._discard_empty_note()
         self.editor.load(None)
         self.semantic_timer.stop()
         self.semantic.cancel_sync()
@@ -736,6 +737,7 @@ class MainWindow(
         if self.vault is None:
             return
         self.editor.flush()
+        self._discard_empty_note()
         if self.list.trash_mode:
             self.list.trash_button.setChecked(False)
             self.list.toggle_trash()
@@ -746,10 +748,18 @@ class MainWindow(
         self.open_note(note.id)
         self.editor.title.setFocus() if not note.title else self.editor.body.setFocus()
 
+    def _discard_empty_note(self) -> bool:
+        """The open note is being left: one still empty (a New note nothing was written in)
+        is deleted rather than left in the list as Untitled."""
+        note_id = self.current_note_id()
+        return bool(self.vault and note_id and self.vault.discard_if_empty(note_id))
+
     def open_note(self, note_id: str) -> None:
         if self.vault is None or not is_valid_note_id(note_id):
             return
         self.editor.flush()  # first: finishing a rename may rewrite the note about to be read
+        if self.current_note_id() != note_id and self._discard_empty_note():
+            self.list.refresh()
         note = self.vault.get_note(note_id)
         if note is None:
             self.statusBar().showMessage(_("That note no longer exists."), 5000)

@@ -615,6 +615,32 @@ class NotesMixin(VaultBase):
                 self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note_id,))
         self._changed("notes")
 
+    def discard_if_empty(self, note_id: str) -> bool:
+        """Delete a note left empty (no title, text, tags, links, mind map, source or
+        picture) without a trace: a New note closed without writing anything. True if it
+        was."""
+        with self.transaction():
+            row = self.conn.execute(
+                "SELECT title, body, url, image, mindmap FROM notes WHERE id = ?", (note_id,)
+            ).fetchone()
+            if row is None or any((row[k] or "").strip() for k in row.keys()):
+                return False
+            if self.conn.execute(
+                "SELECT 1 FROM tags WHERE note_id = ? UNION ALL"
+                " SELECT 1 FROM links WHERE src = ? OR dst = ? LIMIT 1",
+                (note_id, note_id, note_id),
+            ).fetchone():
+                return False
+            self.conn.execute(
+                "DELETE FROM changes WHERE status != 'pending' AND (target = ? OR target LIKE ?)",
+                (note_id, f"{note_id}>%"),
+            )
+            self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+            if self.has_fts:
+                self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note_id,))
+        self._changed("notes")
+        return True
+
     def empty_trash(self) -> int:
         with self.transaction():  # one write to the disk, not one for every note
             ids = [r["id"] for r in self.conn.execute("SELECT id FROM notes WHERE deleted = 1")]

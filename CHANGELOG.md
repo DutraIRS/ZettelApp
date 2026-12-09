@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Notes**: a New note closed without writing anything no longer stays behind as an empty
+  Untitled note, on the computer and on the phone.
 - **Wi-Fi sync**: a device paired while ZettelApp was running was refused with a handshake
   error until Wi-Fi sync restarted, on the computer and on the phone, and a device you had
   forgotten on the computer was still answered until then.
