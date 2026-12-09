@@ -1274,3 +1274,38 @@ def test_a_tag_typed_otherwise_than_stored_is_no_change(s: Session) -> None:
     s.vault.conn.execute("UPDATE notes SET modified = ?", (long_ago,))
     assert s.save_note(note["id"], "Tagged", "", tags=["C++"])["modified"] == long_ago
     assert s.normalize_tag(" #Data Science ") == {"tag": "data-science"}
+
+
+def test_an_anki_package_is_summed_up_previewed_and_imported_as_chosen(
+    s: Session, tmp_path
+) -> None:
+    from tests.anki_fixtures import Card, Note, basic_and_reversed, build
+
+    model = basic_and_reversed()
+    notes = [Note(1_650_000_000_000, model.id, ["Hund", "dog"], cards=[Card(0), Card(1)])]
+    path = str(build(tmp_path / "German.apkg", [model], notes))
+    summary = s.anki_summary(path)
+    (kind,) = summary["types"]
+    assert summary["notes"] == 1 and kind["fields"] == ["Front", "Back"]
+    options = {"types": {str(kind["id"]): {"title": 1, "body": [0], "cards": [1]}}}
+    shown = s.anki_preview(path, options, kind["id"])
+    assert shown["title"] == "dog" and shown["cards"] == [{"front": "dog", "back": "Hund"}]
+    result = s.import_file(path, options)
+    assert (result["notes"], result["cards"]) == (1, 1)
+    assert s._anki is None  # closed by the import
+    assert [row["title"] for row in s.list_notes()] == ["dog"]
+
+
+def test_zettelapps_own_anki_export_comes_back(s: Session, tmp_path) -> None:
+    s.create_note("Capitals", "Q: Capital of Peru?\nA: Lima")
+    package = tmp_path / "cards.apkg"
+    s.export_vault("anki", str(package))
+    other = Session(tmp_path / "other")
+    try:
+        summary = other.anki_summary(str(package))
+        assert summary["cards"] == 1
+        assert other.import_file(str(package))["cards"] == 1
+        (card,) = other.vault.cards_for_notes()
+        assert "Capital of Peru?" in card.front and "Lima" in card.back
+    finally:
+        other.close()

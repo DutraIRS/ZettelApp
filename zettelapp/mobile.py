@@ -114,6 +114,7 @@ class Session:
         self._asks: dict[str, _Ask] = {}
         self._wifi: _Wifi | None = None
         self._wifi_exchanged: tuple[dict, str] = ({}, "")  # for wifi_merge
+        self._anki: tuple[str, Any] | None = None  # (path, AnkiPackage), see anki_summary
 
     # --- the vault ----------------------------------------------------------
 
@@ -2307,18 +2308,57 @@ class Session:
         return {"ok": True}
 
     @api
-    def import_file(self, path: str) -> dict:
+    def anki_summary(self, path: str) -> dict:
+        """The decks and note types of an Anki package the app staged, with the default
+        choices, for the import screen. The package stays open for anki_preview until
+        import_file or anki_close."""
+        from zettelapp.core.anki_import import summarize
+        from zettelapp.core.anki_package import open_package
+
+        self._temp_dir_ready()
+        self.anki_close()
+        try:
+            package = open_package(path)
+        except (ValueError, OSError) as exc:  # as import_file reports them
+            raise UnsafeInputError(str(exc)) from exc
+        self._anki = (path, package)
+        return summarize(package)
+
+    @api
+    def anki_preview(self, path: str, options: dict, type_id: int, index: int = 0) -> dict:
+        """What the note number *index* of a note type becomes under *options* (the
+        desktop's AnkiOptions, as JSON)."""
+        from zettelapp.core.anki_import import options_from_dict, preview
+
+        if self._anki is None or self._anki[0] != path:
+            self.anki_summary(path)
+        assert self._anki is not None
+        return preview(self._anki[1], options_from_dict(options), int(type_id), int(index))
+
+    @api
+    def anki_close(self) -> dict:
+        if self._anki is not None:
+            self._anki[1].close()
+            self._anki = None
+        return {"ok": True}
+
+    @api
+    def import_file(self, path: str, anki: dict | None = None) -> dict:
         """Import a file the app copied out of its content URI, under its own name (the history
         names the import after it): a ZettelApp archive or JSON export, a Markdown file or a
-        zip of them, or an Evernote export. *opened* is the new note when there is just one, as
+        zip of them, an Evernote export, or an Anki package, whose notes and cards become what
+        *anki* says (AnkiOptions as JSON). *opened* is the new note when there is just one, as
         when a Markdown file is opened from another app."""
+        from zettelapp.core.anki_import import options_from_dict
         from zettelapp.core.importer import import_path
 
         self._temp_dir_ready()
+        self.anki_close()
         vault = self.vault
         before = {n.id for n in vault.all_notes()}
+        options = options_from_dict(anki) if anki is not None else None
         try:
-            result = import_path(vault, Path(path))
+            result = import_path(vault, Path(path), options)
         except (ValueError, OSError) as exc:  # as the desktop reports them
             raise UnsafeInputError(str(exc)) from exc
         new = [n.id for n in vault.all_notes() if n.id not in before]
