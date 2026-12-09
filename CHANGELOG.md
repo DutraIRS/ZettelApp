@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- Phone mind map: the bottom actions stay hidden until the map has a first idea, instead of looking usable on an empty map.
 - **Graph**: Find in graph finds as you type, as on the phone; Enter still says when nothing
   matches.
 - **Activity**: Edit Before Approving… is disabled when there is nothing to approve.

@@ -500,6 +500,8 @@ fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: ()
         bottomBar = {
             BottomAppBar(
                 actions = {
+                    // Nothing to act on before the map has an idea: only Add shows.
+                    if (root == null) return@BottomAppBar
                     val on = picked != null
                     IconButton(onClick = state::addSibling, enabled = on && picked?.parent != null) {
                         Icon(Icons.AutoMirrored.Filled.PlaylistAdd, tr("Add sibling idea"))
