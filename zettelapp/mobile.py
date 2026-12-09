@@ -2104,6 +2104,7 @@ class Session:
         remember_peer(
             done.peer, bytes.fromhex(done.key_hex), name=done.name, address=host, port=int(port)
         )
+        wifi.refresh()  # or this phone's own server would refuse the computer it paired with
         wifi.vaults[done.peer] = done.vault_id
         return {
             "device": done.peer,

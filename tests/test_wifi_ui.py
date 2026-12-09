@@ -16,8 +16,11 @@ from zettelapp.core.wifi_sync import (  # noqa: E402
     PSK_AVAILABLE,
     Reach,
     SyncServer,
+    WifiSyncError,
     device_name,
+    pair_with,
     peer_key,
+    round_with,
 )
 from zettelapp.ui.wifi_sync import (  # noqa: E402
     WifiSyncDialog,
@@ -192,3 +195,40 @@ def test_the_dialog_constructs_and_forgets(window):
     assert paired_peers() == {}
     dialog.close()
     dialog.deleteLater()
+
+
+@needs_psk
+def test_a_device_paired_while_running_syncs_until_forgotten(window, tmp_path, monkeypatch):
+    """The server learns of a new pairing, and of a forgotten one, without a restart."""
+    import zettelapp.ui.wifi_sync as ui_wifi
+    from zettelapp.core.storage import Vault
+    from zettelapp.core.sync import sync_folder
+
+    monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
+    settings.put(settings.WIFI_SYNC_ENABLED, True)
+    window.wifi.attach(window.vault)  # running before the phone is known
+    port, code = window.wifi.server.port, window.wifi.arm_pairing()
+    phone = Vault.open(tmp_path / "phone")
+    with phone.transaction():
+        phone._set_meta("vault_id", window.vault.vault_id)
+    sync_folder(phone, phone.folder, device="p-dev", state="sync-wifi")
+    try:
+        key = bytes.fromhex(pair_with("127.0.0.1", port, code, "p-dev", "Phone").key_hex)
+        for _ in range(100):  # the server records the pairing just after it answers
+            if "p-dev" in paired_peers():
+                break
+            pump(20)
+
+        def sync():
+            ref, desk = window.vault.vault_id, window.wifi.device
+            return round_with("127.0.0.1", port, phone.folder, ref, "p-dev", desk, key)
+
+        assert sync()
+        forget_peer("p-dev")
+        with pytest.raises(WifiSyncError):
+            sync()
+    finally:
+        forget_peer("p-dev")
+        phone.close()
+        window.wifi.detach()
+        settings.put(settings.WIFI_SYNC_ENABLED, False)

@@ -134,12 +134,12 @@ class WifiSync(QObject):
             self.roundFailed.emit(_("Wi-Fi sync needs Python 3.13 or newer on this machine."))
             return
         vault = self.vault
-        peers = paired_peers()
 
         def key_for(identity: str) -> bytes | None:
             if identity == PAIRING_IDENTITY:
                 return pairing_key(self._pairing_code) if self._pairing_code else None
-            peer = peers.get(identity)
+            # Read at each connection: devices are paired and forgotten while this runs.
+            peer = paired_peers().get(identity)
             return peer.key if peer else None
 
         self.server = SyncServer(

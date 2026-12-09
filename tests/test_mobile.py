@@ -1106,6 +1106,31 @@ def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPat
         wifi_sync.forget_peer("deskdev1")
 
 
+@needs_psk
+def test_wifi_a_computer_paired_from_the_phone_is_answered(s, tmp_path: Path) -> None:
+    """The phone typed the computer's code; the computer then connects to the phone."""
+    from zettelapp.core import wifi_sync
+
+    code = "135792468"
+    desk = wifi_sync.SyncServer(
+        tmp_path,
+        "deskvault",
+        "deskdev1",
+        lambda identity: wifi_sync.pairing_key(code) if identity == "pairing" else None,
+        name="Desk",
+    )
+    desk_port = desk.start()
+    port = s.wifi_start("Phone")["port"]
+    try:
+        s.wifi_pair("127.0.0.1", desk_port, code)
+        key = wifi_sync.peer_key(code, "deskdev1", s._wifi.device)
+        wifi_sync._connect("127.0.0.1", port, "deskdev1", key).close()  # the handshake
+    finally:
+        s.wifi_stop()
+        desk.stop()
+        wifi_sync.forget_peer("deskdev1")
+
+
 def test_several_vaults_are_listed_made_and_opened(
     s: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
