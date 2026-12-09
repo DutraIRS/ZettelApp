@@ -148,6 +148,7 @@ PREPARE = {
 # Every other public method, and a call for those that write: they must leave notes and links
 # alone (cards, reviews, the ontology, link type styles and assets aren't journaled).
 NOT_JOURNALED = {
+    "discard_if_empty": None,  # an empty note goes without a trace
     "save_card": None,
     "delete_card": None,
     "set_anki_note_id": None,
@@ -183,10 +184,12 @@ READERS = {
     "cards_for_notes", "change", "changes", "conflicts", "count_links", "count_notes", "due_alarms",
     "due_cards", "feedback", "get_meta", "get_note", "link_text", "link_type_map", "link_types",
     "links_from",
-    "links_to", "manual_tags", "mindmap_from_links", "neighbors", "note_exists", "note_versions",
+    "links_to", "live_mindmap", "manual_tags", "mindmap_from_links", "neighbors", "note_exists",
+    "note_versions",
     "notes_by_ids", "notes_by_tag", "notes_with_tags", "pending_alarm_count", "pending_alarms",
     "pending_changes", "pending_count",
-    "pending_note", "resolve_title", "review_state", "search", "tag_filter_counts", "tag_graph",
+    "pending_note", "relations", "resolve_title", "review_state", "search", "tag_filter_counts",
+    "tag_graph",
     "tag_relationships", "titles",
 }  # fmt: skip
 
@@ -352,7 +355,9 @@ def test_acting_names_the_actor_and_starts_a_batch(vault):
         ("import", "notes.zip"),
         ("user", ""),
     ]
-    assert rows[1].batch == rows[2].batch != rows[0].batch == rows[3].batch
+    assert rows[1].batch == rows[2].batch
+    # what the user does directly is a batch per operation, never the import's
+    assert len({rows[0].batch, rows[1].batch, rows[3].batch}) == 3
 
 
 def test_an_edit_by_someone_else_never_folds_into_the_users_session(vault):

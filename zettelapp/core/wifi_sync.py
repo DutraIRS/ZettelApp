@@ -28,6 +28,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import secrets
 import socket
 import ssl
@@ -46,6 +47,7 @@ BATCH_BYTES = 1_000_000  # entries travel in batches up to this size
 PSK_AVAILABLE = hasattr(ssl.SSLContext, "set_psk_client_callback")  # Python 3.13+
 DEFAULT_PORT = 48713  # tried first, so a known device's address stays right between runs
 NAME_CAP = 60  # a device name longer than this is cut
+KINDS = ("computer", "phone")  # what a pairing says each device is
 
 
 class Reach(NamedTuple):
@@ -69,12 +71,25 @@ class Peer(NamedTuple):
 
 class PairResult(NamedTuple):
     """What a pairing tells the device that typed the code: the other device, the
-    pair's lasting key (hex), the other's name, and the vault the other keeps."""
+    pair's lasting key (hex), the other's name, the vault it keeps, and its kind ("" from
+    a version that does not say)."""
 
     peer: str
     key_hex: str
     name: str
     vault_id: str
+    kind: str = ""
+
+
+def asks_to_join(mine: str, theirs: str, typed: bool) -> bool:
+    """Of two paired devices that keep different vaults, only one is asked to join the
+    other's: the phone of a phone and a computer, else the one that typed the code (*typed*
+    says whether this one did). With a device that says no kind, a phone asks either way."""
+    return typed if mine == theirs else mine == "phone"
+
+
+def _clean_kind(value) -> str:
+    return value if value in KINDS else ""
 
 
 class WifiSyncError(Exception):
@@ -251,28 +266,34 @@ def _valid_log_name(name: str) -> bool:
     return bool(stem) and not any(bad in stem for bad in ("/", "\\", ".."))
 
 
-def _offsets_path(mirror: Path) -> Path:
-    return mirror / SYNC_DIR / "wifi-offsets.json"
+# Every append to a log copy, from the server's connections and this device's own rounds.
+_FILES_LOCK = threading.Lock()
 
 
-def load_offsets(mirror: Path) -> dict[str, int]:
-    """How far this device has read every peer log over the wire. Kept beside the
-    logs (not in the vault) so workers touch no database."""
+def _complete_size(path: Path) -> int:
+    """How many bytes of *path* end in a whole line: a copy cut short mid-line (the app
+    stopped while writing it) counts up to its last newline."""
     try:
-        raw = json.loads(_offsets_path(mirror).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(raw, dict):
-        return {}
-    return {str(k): int(v) for k, v in raw.items() if isinstance(v, int) and v >= 0}
+        size = path.stat().st_size
+    except OSError:
+        return 0
+    with open(path, "rb") as fh:
+        end = size
+        while end > 0:
+            start = max(0, end - 65536)
+            fh.seek(start)
+            cut = fh.read(end - start).rfind(b"\n")
+            if cut >= 0:
+                return start + cut + 1
+            end = start
+    return 0
 
 
-def store_offsets(mirror: Path, offsets: dict[str, int]) -> None:
-    folder = _offsets_path(mirror).parent
-    folder.mkdir(parents=True, exist_ok=True)
-    _offsets_path(mirror).write_text(
-        json.dumps(offsets, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
+def held_offsets(mirror: Path) -> dict[str, int]:
+    """How far this device holds every log: the size of its copy, in whole lines. A copy
+    is byte for byte the start of the log it copies, so its size is an offset into it;
+    nothing else is kept that two rounds at once could leave out of step."""
+    return {name: _complete_size(mirror / SYNC_DIR / name) for name in _log_sizes(mirror)}
 
 
 def _batches(path: Path, start: int):
@@ -296,6 +317,21 @@ def _batches(path: Path, start: int):
         yield offset, batch
 
 
+def _of_vault(name: str, ref: str) -> bool:
+    """Whether the log *name* (``<vault id>-<device>``) is of the vault named *ref*."""
+    return vault_ref(name.partition("-")[0]) == ref
+
+
+def _lacking(mirror: Path, wanted: dict[str, int], ref: str):
+    """What the peer lacks of the round's vault: (log, offset it reaches, lines). Logs of
+    other vaults stay here: a device asking to join one has not handed over its own yet."""
+    for name, size in _log_sizes(mirror).items():
+        start = wanted.get(name, 0)
+        if start < size and _of_vault(name, ref):
+            for end, lines in _batches(mirror / SYNC_DIR / name, start):
+                yield name, end, lines
+
+
 def _run_exchange(
     rf,
     wf,
@@ -303,22 +339,19 @@ def _run_exchange(
     ref: str,
     device: str,
     first: bool,
-    files_lock: threading.Lock | None = None,
     theirs: dict | None = None,
     own_log: str | None = None,
     name: str = "",
 ) -> dict:
     """One exchange on an open TLS socket: both sides say how far they have read
-    every log, then, taking turns, each receives only what it lacks. Returns the
+    every log of the vault, then, taking turns, each receives only what it lacks. Returns the
     round's counts. The caller owns *rf*/*wf* and the handshake; the side that
     moves second has its hello read for it (*theirs*, the dispatch line). A
     device has read its own log by writing it (*own_log*), so it is never served
     it and never accepts it back."""
-    held = load_offsets(mirror)
-    if own_log is not None:
-        path = mirror / SYNC_DIR / own_log
-        held[own_log] = path.stat().st_size if path.exists() else 0
-    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "logs": held, "name": name}
+    held = held_offsets(mirror)
+    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "name": name}
+    hello["logs"] = {log: end for log, end in held.items() if _of_vault(log, ref)}
     if first:
         _json_line(wf, hello)
         theirs = _read_line(rf)
@@ -333,20 +366,12 @@ def _run_exchange(
         for name, off in theirs.get("logs", {}).items()
         if isinstance(off, int) and off >= 0
     }
-    offsets = dict(held)
-    batches: list[tuple[str, int, list[str]]] = []
-    for name, size in _log_sizes(mirror).items():
-        start = wanted.get(name, 0)
-        if start >= size:
-            continue
-        for end, lines in _batches(mirror / SYNC_DIR / name, start):
-            batches.append((name, end, lines))
+    batches = list(_lacking(mirror, wanted, ref))
     # Both directions run side by side: each side streams what the peer lacks and
     # says done, then reads the peer's batches until the peer says done.
     sent = _send_batches(wf, batches)
     _json_line(wf, {"done": True})
-    received = _receive_batches(rf, mirror, offsets, files_lock)
-    store_offsets(mirror, offsets)
+    received = _receive_batches(rf, mirror, own_log=own_log, ref=ref)
     # Each side says it has stored what it received, and waits to hear the same: a
     # round is over when both mirrors hold it, so a merge right after never misses it.
     _json_line(wf, {"stored": True})
@@ -376,13 +401,42 @@ def _send_batches(wf, batches) -> int:
     return count
 
 
-def _receive_batches(
-    rf, mirror: Path, offsets: dict[str, int], files_lock=None, own_log=None
-) -> int:
+def _tail_from(lines: list[str], start: int, size: int) -> list[str] | None:
+    """The *lines* (written from byte *start* of their log) that a copy *size* bytes long
+    lacks, or None when they do not line up with it: they start past its end, or its end
+    cuts one of them."""
+    pos, i = start, 0
+    while pos < size and i < len(lines):
+        pos += len(lines[i].encode("utf-8")) + 1
+        i += 1
+    return lines[i:] if pos == size else None
+
+
+def _append_batch(target: Path, lines: list[str], end: int) -> int:
+    """Append to the copy *target* what it lacks of *lines*, which reach byte *end* of
+    their log; return how many lines it took. Another round may have appended some of them
+    meanwhile, so the copy's size decides, under the lock every append takes."""
+    start = end - sum(len(line.encode("utf-8")) + 1 for line in lines)
+    if start < 0:
+        raise WifiSyncError("the peer sent a log batch that does not add up")
+    with _FILES_LOCK:
+        size = _complete_size(target)
+        new = _tail_from(lines, start, size)
+        if not new:
+            return 0
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with open(target, "ab") as fh:
+            if fh.tell() != size:
+                fh.truncate(size)  # a line cut short when the app last stopped mid-write
+            fh.write("".join(line + "\n" for line in new).encode("utf-8"))
+    return len(new)
+
+
+def _receive_batches(rf, mirror: Path, own_log=None, ref: str = "") -> int:
     """Read log batches until the peer says done, appending them to this device's
-    copy of each peer log. *files_lock* guards the mirror appends when several
-    connections write at once; a batch for this device's own log is refused —
-    the device wrote it, and a copy of it back would only duplicate it."""
+    copy of each peer log. A batch for this device's own log is refused — the device
+    wrote it, and a copy of it back would only duplicate it — and so is one of another
+    vault than *ref* (an older version sends all it holds)."""
     count = 0
     while True:
         message = _read_line(rf)
@@ -391,10 +445,10 @@ def _receive_batches(
         name = str(message.get("log", ""))
         lines = message.get("lines")
         end = message.get("to")
-        if not _valid_log_name(name) or end is None or not isinstance(lines, list):
+        if not _valid_log_name(name) or not isinstance(end, int) or not isinstance(lines, list):
             raise WifiSyncError("the peer sent a malformed log batch")
-        if name == own_log or end <= offsets.get(name, 0):
-            continue  # our own log, or one we have already read to this offset
+        if name == own_log or (ref and not _of_vault(name, ref)):
+            continue  # our own log, or another vault's
         for line in lines:
             if not isinstance(line, str) or "\n" in line:
                 raise WifiSyncError("the peer sent a malformed log line")
@@ -406,15 +460,7 @@ def _receive_batches(
                 ) from error
             if not isinstance(parsed, dict):
                 raise WifiSyncError("the peer sent a line that is not an entry")
-        target = mirror / SYNC_DIR / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with contextlib.ExitStack() as stack:
-            if files_lock is not None:
-                stack.enter_context(files_lock)
-            with open(target, "a", encoding="utf-8", newline="\n") as fh:
-                fh.write("".join(line + "\n" for line in lines))
-        offsets[name] = int(end)
-        count += len(lines)
+        count += _append_batch(mirror / SYNC_DIR / name, lines, end)
 
 
 # --- the server ---------------------------------------------------------------------
@@ -429,28 +475,42 @@ class SyncServer:
     """
 
     def __init__(
-        self, mirror: Path, vault_id: str, device: str, key_for, on_pair=None, name: str = ""
+        self,
+        mirror: Path,
+        vault_id: str,
+        device: str,
+        key_for,
+        on_pair=None,
+        name: str = "",
+        on_round=None,
+        kind: str = "",
     ):
         self.mirror = mirror
         self.vault_id = vault_id
         self.name = name[:NAME_CAP]
+        self.kind = kind
         self.ref = vault_ref(vault_id)
         self.device = device
         self.own_log = _log_name(vault_id, device)
         self._lookup = key_for  # not self._key_for: that would hide the guard below
         # A pairing handshake finished: the UI records the peer (device, name, its vault
-        # id, and where it serves: its address here and the port it said, or "" and 0).
+        # id, where it serves: its address here and the port it said, or "" and 0, its kind).
         self._on_pair = on_pair
+        # The server serves log files; only the app can open the vault. It is called on the
+        # server's thread with False before a paired device reads the logs (return once this
+        # device's latest edits are in them) and with True after one left entries (merge them).
+        self._on_round = on_round
         self._stop = threading.Event()
         self._socket: socket.socket | None = None
         self.port = 0
         self._threads: list[threading.Thread] = []
-        self._files_lock = threading.Lock()  # mirror writes from several connections
 
     def start(self) -> int:
         if not PSK_AVAILABLE:
             raise WifiSyncError("this Python has no TLS-PSK support (needs 3.13+)")
         server = socket.socket()
+        if os.name == "posix":  # or a restart finds its own port still closing, and moves
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             server.bind(("", DEFAULT_PORT))
         except OSError:  # taken (another vault, another app): any free port
@@ -465,6 +525,8 @@ class SyncServer:
     def stop(self) -> None:
         self._stop.set()
         if self._socket is not None:
+            with contextlib.suppress(OSError):  # Linux: lets go of the port now, not when
+                self._socket.shutdown(socket.SHUT_RDWR)  # the waiting accept() returns
             self._socket.close()
 
     def _accept_loop(self) -> None:
@@ -494,9 +556,18 @@ class SyncServer:
         if not (isinstance(port, int) and 0 < port < 65536):
             port = 0
         host = str(addr[0]) if port else ""
+        vault_id, kind = _clean_vault_id(hello.get("vault")), _clean_kind(hello.get("kind"))
         try:
-            self._on_pair(peer, name, _clean_vault_id(hello.get("vault")), host, port)
+            self._on_pair(peer, name, vault_id, host, port, kind)
         except Exception:  # noqa: BLE001 - the UI records it; never crash the server here
+            pass
+
+    def _report_round(self, arrived: bool) -> None:
+        if self._on_round is None:
+            return
+        try:
+            self._on_round(arrived)
+        except Exception:  # noqa: BLE001 - the round goes on with the logs as they are
             pass
 
     def _serve(self, conn, addr) -> None:
@@ -515,23 +586,26 @@ class SyncServer:
                     peer = str(first.get("device", ""))[:128]
                     if not peer or peer == self.device:
                         raise WifiSyncError("the pairing device gave no device id")
-                    reply = {"pair": "ok", "device": self.device, "name": self.name}
-                    _json_line(wf, {**reply, "vault": self.vault_id})
+                    # Kept before the reply: the other may sync as soon as it hears it.
                     if self._on_pair is not None:
                         self._report_pair(peer, first, addr)
+                    reply = {"pair": "ok", "device": self.device, "name": self.name}
+                    _json_line(wf, {**reply, "vault": self.vault_id, "kind": self.kind})
                     return
-                _run_exchange(
+                self._report_round(arrived=False)
+                done = _run_exchange(
                     rf,
                     wf,
                     self.mirror,
                     self.ref,
                     self.device,
                     first=False,
-                    files_lock=self._files_lock,
                     theirs=first,
                     own_log=self.own_log,
                     name=self.name,
                 )
+                if done["received"]:
+                    self._report_round(arrived=True)
         except (OSError, WifiSyncError, ValueError):
             pass  # a failed round never takes the server down
 
@@ -554,9 +628,10 @@ def pair_with(
     name: str = "",
     vault_id: str = "",
     serves_on: int = 0,
+    kind: str = "",
 ) -> PairResult:
     """Pair with the device at *host*:*port* through its code. Both sides learn each
-    other's name and vault id (only a device that knows the code hears them), and
+    other's name, vault id and kind (only a device that knows the code hears them), and
     keep the same lasting key. *serves_on* is this device's own sync port: the other
     side keeps it, so it can sync with this device later even where discovery fails."""
     if not PSK_AVAILABLE:
@@ -568,7 +643,7 @@ def pair_with(
     try:
         with tls, tls.makefile("rb") as rf, tls.makefile("wb") as wf:
             hello = {"pair": "hello", "device": device, "protocol": PROTOCOL}
-            told = {"name": name[:NAME_CAP], "vault": vault_id, "port": serves_on}
+            told = {"name": name[:NAME_CAP], "vault": vault_id, "port": serves_on, "kind": kind}
             _json_line(wf, {**hello, **told})
             reply = _read_line(rf)
             if reply.get("pair") != "ok":
@@ -580,9 +655,12 @@ def pair_with(
         raise
     except (OSError, ValueError) as error:
         raise WifiSyncError(f"the pairing broke off: {error}") from error
-    key = peer_key(code, device, peer).hex()
     return PairResult(
-        peer, key, str(reply.get("name", ""))[:NAME_CAP], _clean_vault_id(reply.get("vault"))
+        peer,
+        peer_key(code, device, peer).hex(),
+        str(reply.get("name", ""))[:NAME_CAP],
+        _clean_vault_id(reply.get("vault")),
+        _clean_kind(reply.get("kind")),
     )
 
 
@@ -603,7 +681,7 @@ def round_with(
     try:
         tls = _connect(host, port, device, key)
     except (OSError, ssl.SSLError) as error:
-        raise WifiSyncError(f"could not reach {peer}: {error}") from error
+        raise WifiSyncError(f"could not reach the device: {error}") from error
     try:
         with tls, tls.makefile("rb") as rf, tls.makefile("wb") as wf:
             return _run_exchange(
@@ -654,22 +732,28 @@ class Announcer:
         self._names: dict[str, str] = {}  # service instance name -> device id
 
     def _service_info(self, registered=None):
-        """The service record; an update keeps the host name and addresses that
-        registering filled in on the *registered* one (zeroconf refuses it without)."""
+        """The service record, with the host and address to connect to: zeroconf fills
+        in neither, and refuses an update without them, which keeps those of the
+        *registered* one."""
         from zeroconf import ServiceInfo
 
         properties = {"device": self.device, "v": str(PROTOCOL), "name": self.name}
         if self.pairing:
             properties["pair"] = "1"
-        kept = {}
         if registered is not None:
-            kept = {"server": registered.server, "addresses": registered.addresses}
+            server, addresses = registered.server, registered.addresses
+        else:
+            server = f"zettelapp-{self.device[:8]}.local."
+            # One address: a phone may pick any listed, and others can be virtual adapters.
+            host = local_address()
+            addresses = [socket.inet_aton(host)] if host else []
         return ServiceInfo(
             SERVICE_TYPE,
             f"{self.ref}-{self.device[:8]}.{SERVICE_TYPE}",
             port=self._port,
             properties=properties,
-            **kept,
+            server=server,
+            addresses=addresses,
         )
 
     def register(self, port: int) -> None:

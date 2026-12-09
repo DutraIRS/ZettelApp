@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-import time
+import queue
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -545,6 +546,16 @@ def test_mindmap_is_edited_and_turned_into_notes(s: Session) -> None:
     assert len(made["created"]) == 2  # the central idea and its branch
     assert made["root"]["children"][0]["note"] == made["created"][1]
     assert s.mindmap_to_notes(note["id"])["created"] == []  # nothing new the second time
+    run = s.vault.changes(limit=1)[0].batch  # of its own, so the history can undo just it
+    assert {c.target for c in s.vault.changes(batch=run) if c.action == "note.create"} == set(
+        made["created"]
+    )
+    assert note["id"] not in made["created"]
+    s.trash_note(made["created"][1])  # its idea shows no note, and gets a new one
+    assert "note" not in s.mindmap(note["id"])["root"]["children"][0]
+    again = s.mindmap_to_notes(note["id"])
+    assert len(again["created"]) == 1
+    assert again["root"]["children"][0]["note"] == again["created"][0]
     assert s.save_mindmap(note["id"], None)["root"] is None
     assert s.read_note(note["id"])["has_mindmap"] is False
     with pytest.raises(mobile.VaultError):
@@ -1020,8 +1031,8 @@ def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
     def key_for(identity: str):
         return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
 
-    def paired(peer: str, name: str, vault_id: str, host: str, served: int) -> None:
-        heard.append((name, vault_id, host, served))
+    def paired(peer: str, name: str, vault_id: str, host: str, served: int, kind: str) -> None:
+        heard.append((name, vault_id, host, served, kind))
         keys[peer] = peer_key(code, "deskdev1", peer)
 
     server = SyncServer(desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Desk")
@@ -1033,7 +1044,7 @@ def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
             "name": "Desk",
             "other_vault": True,
         }
-        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port)]
+        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port, "phone")]
         assert s.wifi_offer("deskdev1", "127.0.0.1", port) == {"notes": 1, "own_notes": 1}
         joined = s.wifi_join("deskdev1", "127.0.0.1", port)
         assert s.vault.vault_id == desk.vault_id and joined["imported"] == 1
@@ -1059,12 +1070,9 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
         code = s.wifi_pairing(True)["code"]
         assert len(code) == 9 and s.wifi_status()["code"] == code
         pair_with("127.0.0.1", port, code, "deskdev1", "Desk", "abc123", serves_on=4567)
-        for _ in range(100):  # the server records the pairing just after it answers
-            status = s.wifi_status()
-            if status["paired"]:
-                break
-            time.sleep(0.02)
-        assert status["paired"] == [{"device": "deskdev1", "name": "Desk", "other_vault": True}]
+        status = s.wifi_status()  # recorded before the computer heard that it worked
+        told = {"device": "deskdev1", "name": "Desk", "other_vault": True, "offer": True}
+        assert status["paired"] == [told]
         peer = status["peers"][0]  # known by name, and where it serves
         assert (peer["name"], peer["address"], peer["port"]) == ("Desk", "127.0.0.1", 4567)
         assert s.wifi_status()["paired"] == []  # told once
@@ -1076,6 +1084,21 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
     finally:
         s.wifi_stop()
         forget_peer("deskdev1")
+
+
+@needs_psk
+def test_wifi_of_two_phones_only_the_one_that_typed_is_asked_to_join(s) -> None:
+    from zettelapp.core.wifi_sync import forget_peer, pair_with
+
+    port = s.wifi_start("Phone")["port"]
+    try:
+        code = s.wifi_pairing(True)["code"]
+        done = pair_with("127.0.0.1", port, code, "phonedv2", "Other", "abc123", kind="phone")
+        assert done.kind == "phone"
+        assert s.wifi_status()["paired"][0]["offer"] is False
+    finally:
+        s.wifi_stop()
+        forget_peer("phonedv2")
 
 
 @needs_psk
@@ -1103,6 +1126,75 @@ def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPat
         assert reported == ["deskdev1"]
     finally:
         s.wifi_stop()
+        wifi_sync.forget_peer("deskdev1")
+
+
+@needs_psk
+def test_wifi_a_computer_paired_from_the_phone_is_answered(s, tmp_path: Path) -> None:
+    """The phone typed the computer's code; the computer then connects to the phone."""
+    from zettelapp.core import wifi_sync
+
+    code = "135792468"
+    desk = wifi_sync.SyncServer(
+        tmp_path,
+        "deskvault",
+        "deskdev1",
+        lambda identity: wifi_sync.pairing_key(code) if identity == "pairing" else None,
+        name="Desk",
+    )
+    desk_port = desk.start()
+    port = s.wifi_start("Phone")["port"]
+    try:
+        s.wifi_pair("127.0.0.1", desk_port, code)
+        key = wifi_sync.peer_key(code, "deskdev1", s._wifi.device)
+        wifi_sync._connect("127.0.0.1", port, "deskdev1", key).close()  # the handshake
+    finally:
+        s.wifi_stop()
+        desk.stop()
+        wifi_sync.forget_peer("deskdev1")
+
+
+@needs_psk
+def test_wifi_a_round_the_computer_starts_reaches_the_phones_vault(
+    s: Session, tmp_path: Path
+) -> None:
+    """The computer connects to the phone: the phone's latest notes are in the round, and what
+    the computer brings is merged, with no round started on the phone."""
+    from zettelapp.core import wifi_sync
+    from zettelapp.core.sync import sync_folder
+
+    s.create_note("Phone note", "never synced")
+    desk = Vault.open(tmp_path / "desk")
+    with desk.transaction():
+        desk._set_meta("vault_id", s.vault.vault_id)
+    desk.create_note("Desk note", "from the computer", note_id="20200101000000")  # own id
+    sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
+    key = b"k" * 32
+    wifi_sync.remember_peer("deskdev1", key, name="Desk")
+    asked: queue.Queue = queue.Queue()
+
+    class Ask:  # the app's Runnable: the core is called back on its own thread (this one)
+        def run(self) -> None:
+            asked.put(None)
+
+    mobile.wifi_listener(Ask())
+    port = s.wifi_start("Phone")["port"]
+    there = ("127.0.0.1", port, desk.folder, s.vault.vault_id, "deskdev1", s._wifi.device, key)
+    done: list = []
+    computer = threading.Thread(target=lambda: done.append(wifi_sync.round_with(*there)))
+    try:
+        computer.start()
+        for _ in ("before the computer reads", "after it left its note"):
+            asked.get(timeout=10)
+            s.wifi_merge_logs()
+        computer.join(10)
+        assert done and "Desk note" in {n.title for n in s.vault.all_notes()}
+        sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
+        assert "Phone note" in {n.title for n in desk.all_notes()}
+    finally:
+        mobile.wifi_listener(None)
+        s.wifi_stop()
+        desk.close()
         wifi_sync.forget_peer("deskdev1")
 
 

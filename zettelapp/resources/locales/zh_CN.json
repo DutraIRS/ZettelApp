@@ -14,6 +14,7 @@
  "Another device": "另一台设备",
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "这些笔记在此处编辑期间，另一台设备也更改了它们。那台设备的编辑较晚，因此在所有设备上都以它为准。你可以保留它，或恢复你的编辑。对比显示的是从你的编辑到对方编辑的变化。",
  "Approve Ticked": "批准勾选项",
+ "Change undone": "已撤销更改",
  "Changes to approve": "待批准的更改",
  "Clear": "清除",
  "Clear History…": "清除历史记录…",
@@ -70,6 +71,9 @@
  "2D view": "2D 视图",
  "3D view": "3D 视图",
  "Deleted a note for good": "永久删除了一条笔记",
+ "Deleted just now": "刚刚删除",
+ "Devices that sync with this computer today would have to join it too.": "目前与此电脑同步的设备也需要加入它。",
+ "Earlier version restored": "已还原较早的版本",
  "Edit Before Approving…": "批准前编辑…",
  "Edited «{title}»": "编辑了“{title}”",
  "Every change to your notes is kept in the vault: every version for 30 days, then the first of each day, and past a year the first of each week. Deleting a note for good, from the trash, deletes its history too. Edit ▸ Note History… shows a note's versions.": "对笔记的每次更改都保存在库中：30 天内保留每个版本，之后保留每天的第一个版本，一年以后保留每周的第一个版本。从回收站永久删除笔记时，它的历史记录也会一并删除。“编辑 ▸ 笔记历史…”可查看笔记的各个版本。",
@@ -87,11 +91,14 @@
  "Link «{src}» → «{dst}» ({type})": "链接 “{src}” → “{dst}” ({type})",
  "Linked «{src}» → «{dst}» ({type})": "链接了 “{src}” → “{dst}” ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "将链接 “{src}” → “{dst}” 改为 {type} 类型",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "合并：每台设备都会得到此电脑的笔记，此电脑也会得到它们的笔记。",
  "Moved to the trash": "移到了回收站",
  "Moved «{title}» to the trash": "将“{title}”移到了回收站",
  "New note «{title}»": "新笔记“{title}”",
  "No conflicts.": "没有冲突。",
+ "No mind map yet. Click “Add idea” or press Tab to start one.": "还没有思维导图。点击“添加想法”或按 Tab 开始。",
  "No tip": "无",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "未保存：{reason}。在 ZettelApp 保持打开期间，你对“{title}”的更改会保留：再次打开即可保存。",
  "Note &History…": "笔记历史(&H)…",
  "Note created": "创建了笔记",
  "Note edited": "编辑了笔记",
@@ -100,10 +107,15 @@
  "Only a proposed note can be edited.": "只能编辑提议的笔记。",
  "Other": "其他",
  "Other devices": "其他设备",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "已与 {name} 配对，但它保存着另一个库。以后要加入，请再次与它配对。",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "要将笔记恢复为此版本吗？当前文本会保留在历史记录中，你可以随时回到它。",
  "Reject Ticked…": "拒绝勾选项…",
  "Removed the link «{src}» → «{dst}» ({type})": "删除了链接 “{src}” → “{dst}” ({type})",
+ "Renamed from «{old}»": "由“{old}”重命名",
+ "Renamed «{old}» to «{title}»": "将“{old}”重命名为“{title}”",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "替换：此电脑上的笔记会被移除，但此电脑上会保留一份备份。",
  "Restore This Version": "还原此版本",
+ "Restored an earlier version of «{title}»": "还原了“{title}”的较早版本",
  "Restored an earlier version.": "已还原到较早的版本。",
  "Restored from the trash": "从回收站还原",
  "Restored «{title}» from the trash": "从回收站还原了“{title}”",
@@ -117,9 +129,13 @@
  "That version of the note is no longer in its history.": "该版本已不在笔记的历史记录中。",
  "The selected change": "所选更改",
  "The source link, picture or mind map changed too.": "来源链接、图片或思维导图也有更改。",
+ "This computer has {n} note of its own.": [
+  "此电脑自己有 {n} 条笔记。"
+ ],
  "This note has no history yet.": "这条笔记还没有历史记录。",
  "Title: {old} → {new}": "标题：{old} → {new}",
  "To approve ({n})": "待批准 ({n})",
+ "Undid a change to «{title}»": "撤销了对“{title}”的更改",
  "Undo This Batch…": "撤销此批次…",
  "Undo every change made together with this one: an agent's session, an import, a sync round": "撤销与此更改一同进行的所有更改：一次智能体会话、一次导入或一轮同步",
  "Undo {n} change made together with this one? Notes it created go to the trash, edited notes get their earlier text back (later edits stay in their history), and links come and go back.": [
@@ -239,6 +255,9 @@
  "Cancel download": "取消下载",
  "Cannot add relationship": "无法添加关系",
  "Cards also come from the note text: write “Q: …” then “A: …”, or hide words with {{c1::cloze}}.": "卡片也可来自笔记文本：先写“Q: …”再写“A: …”，或用 {{c1::cloze}} 隐藏词语。",
+ "and {n} more": [
+  "以及另外 {n} 条"
+ ],
  "cards today": "今日卡片",
  "Central idea": "中心想法",
  "Change link type": "更改链接类型",
@@ -597,7 +616,7 @@
  "Naive Bayes estimate: {p}": "朴素贝叶斯估计：{p}",
  "Naive Bayes over semantic (LSA), Levenshtein and tag similarity. Learns from the links you make and dismiss.": "基于语义 (LSA)、Levenshtein 和标签相似度的朴素贝叶斯。会从你建立和忽略的链接中学习。",
  "Name": "名称",
- "Name that note": "为笔记命名",
+ "Name that note": "猜笔记",
  "Name:": "名称：",
  "Navigate": "导航",
  "Near your notes, a tiny drawing flickers on the map: a branching tree in Zetto's hand.": "在你的笔记附近，地图上闪现出一幅小小的图画：Zetto 手绘的一棵分叉的树。",
@@ -632,7 +651,6 @@
  "No flashcards are due. Great job! Add more from a note's Flashcards tab.": "没有到期的闪卡。做得好！可在笔记的“闪卡”标签页中添加更多。",
  "No flashcards yet. Add some from a note's Flashcards tab, or write Q:/A: in a note.": "还没有闪卡。可在笔记的“闪卡”标签页中添加，或在笔记中写 Q:/A:。",
  "No links yet": "还没有链接",
- "No mind map yet. Click “Add mind map” or press Tab to start one.": "还没有思维导图。点击“添加思维导图”或按 Tab 开始。",
  "No note called “{title}” yet. Ctrl+click to create it.": "还没有名为“{title}”的笔记。按住 Ctrl 点击即可创建。",
  "No note in the graph matches that title.": "图谱中没有与该标题匹配的笔记。",
  "No notes are tagged #{tag} yet.": "还没有带 #{tag} 标签的笔记。",
@@ -932,7 +950,7 @@
  "The whispers fade, all but one: “Climb to the Map Room and see the Archive whole.”": "低语渐渐消散，只剩一句：“登上地图室，纵览整个档案馆。”",
  "The whole collection": "整个集合",
  "There are no flashcards in the chosen scope.": "所选范围内没有闪卡。",
- "There are no flashcards in this selection. Add flashcards to notes first, or choose “Name that note”.": "此选择中没有闪卡。请先为笔记添加闪卡，或选择“为笔记命名”。",
+ "There are no flashcards in this selection. Add flashcards to notes first, or choose “Name that note”.": "此选择中没有闪卡。请先为笔记添加闪卡，或选择“猜笔记”。",
  "There is already a link type “{name}”.": "已存在链接类型“{name}”。",
  "thinking": "思考",
  "This API key is not allowed to use the selected model.": "此 API 密钥无权使用所选模型。",
@@ -1038,6 +1056,9 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} 还不是 ZettelApp 库。要在那里新建一个库吗？",
  "{len} notes · {links} links · {cards} flashcards": "{len} 条笔记 · {links} 个链接 · {cards} 张闪卡",
  "{name} is no longer in that folder.": "{name} 已不在该文件夹中。",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} 有一个包含 {n} 条笔记的库。要与它同步，此电脑将成为它的设备之一。"
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} 个非图片附件未导入，其名称保留在正文中。"
  ],
@@ -1120,7 +1141,7 @@
  "{source} is the parent of {target}": "{source} 是 {target} 的父级",
  "{tip} (Ctrl+E cycles)": "{tip}（Ctrl+E 循环切换）",
  "{title} (copy)": "{title}（副本）",
- "“Name that note” needs at least two notes with a title and some text.": "“为笔记命名”需要至少两条带标题和一些文本的笔记。",
+ "“Name that note” needs at least two notes with a title and some text.": "“猜笔记”需要至少两条带标题和一些文本的笔记。",
  "“Rule one of the Archive,” says Quill: “what isn't written down is lost to the Fog.”": "“档案馆第一条规矩，”Quill 说：“没有写下来的东西都会被迷雾吞没。”",
  "“Start a journal of your search.”": "“为你的搜寻写一本日志。”",
  "“You found me by following links,” he smiles. “Write one idea per note, link it with a reason, and the Fog will never return.”": "“你顺着链接找到了我，”他微笑着说。“每条笔记一个想法，带着理由去链接，迷雾就再也不会回来。”",
@@ -1421,7 +1442,6 @@
  "Merge my notes into it": "把我的笔记合并进去",
  "Most used tags": "最常用的标签",
  "Move to trash": "移到回收站",
- "Move to trash?": "要移到回收站吗？",
  "New type": "新类型",
  "Next": "下一个",
  "No app on this device can open that link.": "这台设备上没有能打开该链接的应用。",
@@ -1562,7 +1582,7 @@
  "{n} minute ago": [
   "{n} 分钟前"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} 条笔记将被永久删除。此操作无法撤销。"
  ],
  "{n} step": [
@@ -1571,8 +1591,7 @@
  "{percent}% likely": "可能性 {percent}%",
  "{provider} rejected the API key. Check it in {place}.": "{provider} 拒绝了该 API 密钥。请在{place}中检查。",
  "{right} of {total} right": "答对 {right}/{total}",
- "“{title}” will be deleted for good. This can't be undone.": "“{title}”将被永久删除。此操作无法撤销。",
- "“{title}” will be moved to the trash. You can restore it from there.": "“{title}”将被移到回收站。你可以从那里还原它。",
+ "“{title}” will be deleted for good. This can’t be undone.": "“{title}”将被永久删除。此操作无法撤销。",
  "Share note": "分享笔记",
  "ZettelApp is free; donations help keep it going": "ZettelApp 是免费的；捐赠帮助它持续发展",
  "Closest in meaning": "含义最接近",

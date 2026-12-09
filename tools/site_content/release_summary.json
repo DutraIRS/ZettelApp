@@ -1,4 +1,17 @@
 {
+  "1.6.2": {
+    "en": "Fixes Wi-Fi sync, which could not find other devices, lets a computer join another computer's vault, and fixes several mind map and graph problems.",
+    "es": "Corrige la sincronización por Wi-Fi, que no encontraba otros dispositivos, permite que un ordenador se una a la bóveda de otro y corrige varios problemas del mapa mental y del grafo.",
+    "pt_BR": "Corrige a sincronização por Wi-Fi, que não encontrava outros dispositivos, permite que um computador entre no cofre de outro e corrige vários problemas do mapa mental e do grafo.",
+    "fr": "Corrige la synchronisation en Wi-Fi, qui ne trouvait pas les autres appareils, permet à un ordinateur de rejoindre le coffre d’un autre et corrige plusieurs problèmes de la carte mentale et du graphe.",
+    "de": "Behebt die Synchronisierung über WLAN, die andere Geräte nicht fand, lässt einen Computer dem Tresor eines anderen beitreten und behebt mehrere Fehler in Mindmap und Graph.",
+    "it": "Corregge la sincronizzazione via Wi-Fi, che non trovava gli altri dispositivi, permette a un computer di unirsi al vault di un altro e corregge diversi problemi della mappa mentale e del grafo.",
+    "ru": "Исправлена синхронизация по Wi-Fi, которая не находила другие устройства; компьютер может присоединиться к хранилищу другого компьютера; исправлено несколько ошибок ментальной карты и графа.",
+    "zh_CN": "修复了找不到其他设备的 Wi-Fi 同步，电脑可以加入另一台电脑的库，并修复了思维导图和图谱的若干问题。",
+    "ja": "ほかのデバイスが見つからなかった Wi-Fi 同期を修正し、コンピューターがほかのコンピューターの保管庫に参加できるようにし、マインドマップとグラフのいくつかの不具合を修正しました。",
+    "ko": "다른 기기를 찾지 못하던 Wi-Fi 동기화를 고치고, 컴퓨터가 다른 컴퓨터의 볼트에 참여할 수 있게 했으며, 마인드맵과 그래프의 여러 문제를 고쳤어요.",
+    "ar": "يصلح المزامنة عبر Wi-Fi التي لم تكن تجد الأجهزة الأخرى، ويتيح للحاسوب الانضمام إلى مستودع حاسوب آخر، ويصلح عدة مشكلات في الخريطة الذهنية والرسم البياني."
+  },
   "1.6.1": {
     "en": "Fixes renaming, syncing and importing problems that could change or lose notes, and makes large vaults and the graph much faster.",
     "es": "Corrige fallos al renombrar, sincronizar e importar que podían alterar o perder notas, y agiliza mucho las bóvedas grandes y el grafo.",

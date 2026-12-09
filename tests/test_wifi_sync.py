@@ -8,19 +8,18 @@ import time
 import pytest
 
 from zettelapp.core.storage import Vault
-from zettelapp.core.sync import sync_folder
+from zettelapp.core.sync import LOG_SUFFIX, SYNC_DIR, sync_folder
 from zettelapp.core.wifi_sync import (
     PAIRING_IDENTITY,
     Reach,
     SyncServer,
     WifiSyncError,
-    load_offsets,
+    asks_to_join,
     new_pairing_code,
     pair_with,
     pairing_key,
     peer_key,
     round_with,
-    store_offsets,
     vault_ref,
 )
 
@@ -107,9 +106,77 @@ def test_pairing_exchanges_identity_and_both_derive_the_same_key(twin_vaults):
         assert done.peer == "a-dev" and done.name == "Desk" and done.vault_id == a.vault_id
         assert bytes.fromhex(done.key_hex) == peer_key(code, "a-dev", "b-dev")
         # names and vaults go both ways; the showing side learns where the other serves
-        assert heard == [("b-dev", "Phone", "beef01", "127.0.0.1", 4567)]
+        assert heard == [("b-dev", "Phone", "beef01", "127.0.0.1", 4567, "")]
     finally:
         server.stop()
+
+
+def test_a_pairing_says_what_each_device_is(twin_vaults):
+    a, _, mirror_a, _ = twin_vaults
+    code = new_pairing_code()
+    peers = FakePeers()
+    peers.code = code
+    heard = []
+    server = SyncServer(
+        mirror_a,
+        a.vault_id,
+        "a-dev",
+        peers.key_for,
+        on_pair=lambda *told: heard.append(told),
+        kind="computer",
+    )
+    port = server.start()
+    try:
+        done = pair_with("127.0.0.1", port, code, "b-dev", kind="phone")
+        assert done.kind == "computer" and heard[0][-1] == "phone"
+        assert pair_with("127.0.0.1", port, code, "c-dev", kind="toaster").kind == "computer"
+        assert heard[1][-1] == ""  # nothing but the kinds there are
+    finally:
+        server.stop()
+
+
+@pytest.mark.parametrize(
+    ("mine", "theirs", "typed", "asked"),
+    [
+        ("phone", "computer", True, True),  # the phone joins the computer, whoever typed
+        ("phone", "computer", False, True),
+        ("computer", "phone", True, False),
+        ("computer", "phone", False, False),
+        ("computer", "computer", True, True),  # between equals, the one that typed
+        ("computer", "computer", False, False),
+        ("phone", "phone", True, True),
+        ("phone", "phone", False, False),
+        ("phone", "", False, True),  # an older version says nothing: as before
+        ("computer", "", True, False),
+    ],
+)
+def test_only_one_of_two_paired_devices_is_asked_to_join(mine, theirs, typed, asked):
+    assert asks_to_join(mine, theirs, typed) is asked
+
+
+def test_a_round_carries_only_the_logs_of_its_vault(tmp_path):
+    """Asking to join a vault must not leave this device's own notes there."""
+    theirs, mine = Vault.open(tmp_path / "theirs"), Vault.open(tmp_path / "mine")
+    theirs.create_note("Theirs", "on the other computer", note_id="20260101000001")
+    mine.create_note("Mine", "not handed over", note_id="20260101000002")
+    mirror_a, mirror_b = tmp_path / "mirror-a", tmp_path / "mirror-b"
+    sync_folder(theirs, mirror_a, device="a-dev", state="sync-wifi")
+    sync_folder(mine, mirror_b, device="b-dev", state="sync-wifi")
+    key = peer_key("555555555", "a-dev", "b-dev")
+    peers = FakePeers()
+    peers.peers["b-dev"] = key
+    server = _server(mirror_a, theirs.vault_id, "a-dev", peers)
+    port = server.start()
+    try:
+        done = round_with("127.0.0.1", port, mirror_b, theirs.vault_id, "b-dev", "a-dev", key)
+        assert done["sent"] == 0 and done["received"] == 1
+        assert [p.name.partition("-")[0] for p in (mirror_a / SYNC_DIR).glob("*" + LOG_SUFFIX)] == [
+            theirs.vault_id
+        ]
+    finally:
+        server.stop()
+        theirs.close()
+        mine.close()
 
 
 def test_pairing_refused_without_the_code(twin_vaults):
@@ -237,14 +304,52 @@ def test_another_vault_is_refused(twin_vaults):
         server.stop()
 
 
-def test_offsets_track_what_was_read(twin_vaults):
-    a, b, mirror_a, mirror_b = twin_vaults
-    assert load_offsets(mirror_b) == {}
-    store_offsets(mirror_b, {"a-dev-deadbeef.zsync": 42})
-    assert load_offsets(mirror_b) == {"a-dev-deadbeef.zsync": 42}
-    store_offsets(mirror_b, {})  # a corrupt file reads as nothing
-    (mirror_b / "wifi-offsets.json").write_text("not json", encoding="utf-8")
-    assert load_offsets(mirror_b) == {}
+class FakeRf:
+    """The reading end of a socket that says *messages*, one line each."""
+
+    def __init__(self, messages):
+        self.messages = iter(messages)
+
+    def readline(self, cap):
+        try:
+            message = next(self.messages)
+        except StopIteration:
+            return b""
+        return (json.dumps(message) + "\n").encode("utf-8")
+
+
+def _batch(lines: list[str], start: int = 0) -> dict:
+    end = start + sum(len(line.encode("utf-8")) + 1 for line in lines)
+    return {"log": "vid-c-dev.zsync", "to": end, "lines": lines}
+
+
+def test_a_log_copy_takes_only_what_it_lacks(tmp_path):
+    """Two rounds at once may bring the same lines: the copy's own size decides what is
+    new, so nothing lands twice and nothing lands past a gap."""
+    from zettelapp.core.wifi_sync import _receive_batches, held_offsets
+
+    one, two, three = '{"n": 1}', '{"n": 2, "t": "é"}', '{"n": 3}'
+    copy = tmp_path / SYNC_DIR / "vid-c-dev.zsync"
+    taken = _receive_batches(FakeRf([_batch([one, two]), {"done": True}]), tmp_path)
+    assert taken == 2
+    # Another round brings all three, then one past a gap.
+    late = _batch(['{"n": 5}'], start=10_000)
+    taken = _receive_batches(FakeRf([_batch([one, two, three]), late, {"done": True}]), tmp_path)
+    assert taken == 1
+    assert copy.read_text(encoding="utf-8").splitlines() == [one, two, three]
+    assert held_offsets(tmp_path) == {"vid-c-dev.zsync": copy.stat().st_size}
+
+
+def test_a_copy_cut_short_mid_line_is_mended(tmp_path):
+    from zettelapp.core.wifi_sync import _receive_batches, held_offsets
+
+    one, two = '{"n": 1}', '{"n": 2}'
+    copy = tmp_path / SYNC_DIR / "vid-c-dev.zsync"
+    copy.parent.mkdir(parents=True)
+    copy.write_bytes((one + "\n" + '{"n": 2').encode("utf-8"))  # the app stopped mid-write
+    assert held_offsets(tmp_path) == {"vid-c-dev.zsync": len(one) + 1}
+    _receive_batches(FakeRf([_batch([two], start=len(one) + 1), {"done": True}]), tmp_path)
+    assert copy.read_text(encoding="utf-8").splitlines() == [one, two]
 
 
 def test_malformed_log_names_are_refused(twin_vaults):
@@ -253,24 +358,10 @@ def test_malformed_log_names_are_refused(twin_vaults):
 
     mirror = twin_vaults[2]
     mirror.mkdir(parents=True, exist_ok=True)
-
-    class FakeRf:
-        def __init__(self, messages):
-            self.messages = iter(messages)
-
-        def readline(self, cap):
-            try:
-                message = next(self.messages)
-            except StopIteration:
-                return b""
-            return (json.dumps(message) + "\n").encode("utf-8")
-
-    offsets: dict[str, int] = {}
     with pytest.raises(WifiSyncError):
         _receive_batches(
             FakeRf([{"log": "../escape.zsync", "to": 10, "lines": ['{"x": 1}']}, {"done": True}]),
             mirror,
-            offsets,
         )
     assert not (mirror.parent / "escape.zsync").exists()  # nothing landed outside the logs
 
@@ -301,6 +392,18 @@ def test_opening_the_pairing_dialog_updates_the_announced_record():
     assert [info.properties.get(b"pair") for info in updates] == [b"1", None]
     assert all(info.server == "desk.local." for info in updates)
     assert updates[-1].parsed_addresses() == ["192.168.1.7"]
+
+
+def test_the_announced_record_says_where_to_connect(monkeypatch):
+    """zeroconf fills in no address: a record without one is heard but cannot be used."""
+    from zettelapp.core import wifi_sync
+
+    monkeypatch.setattr(wifi_sync, "local_address", lambda: "192.168.1.7")
+    announcer = wifi_sync.Announcer("my-vault-id", "a-dev-1234", lambda reach: None)
+    announcer._port = 48713
+    info = announcer._service_info()
+    assert info.parsed_addresses() == ["192.168.1.7"]
+    assert info.server == "zettelapp-a-dev-12.local."
 
 
 def test_discovery_filters_by_vault_and_device():

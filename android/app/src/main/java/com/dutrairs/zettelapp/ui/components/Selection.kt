@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.mutableStateListOf
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
@@ -43,7 +44,12 @@ class Selection {
 /** The bar shown instead of a screen's own while notes are picked: how many, and what to do with them. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectionBar(selection: Selection, all: List<String>, actions: @Composable RowScope.() -> Unit) {
+fun SelectionBar(
+    selection: Selection,
+    all: List<String>,
+    height: Dp = TopAppBarDefaults.TopAppBarExpandedHeight,
+    actions: @Composable RowScope.() -> Unit,
+) {
     BackHandler { selection.clear() }
     TopAppBar(
         title = { Text(trn("{n} selected", "{n} selected", selection.ids.size)) },
@@ -58,6 +64,7 @@ fun SelectionBar(selection: Selection, all: List<String>, actions: @Composable R
                 actions()
             }
         },
+        expandedHeight = height,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     )
 }

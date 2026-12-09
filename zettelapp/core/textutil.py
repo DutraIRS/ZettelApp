@@ -74,6 +74,8 @@ _MD_NOISE = [
     (re.compile(r"```.*?```", re.S), " "),
     (re.compile(r"!\[[^\]]*\]\([^)]*\)"), " "),
     (re.compile(r"\[([^\]]*)\]\([^)]*\)"), r"\1"),
+    # A typed link's type (extends::[[A]]) is markup, as its brackets are: the title stays.
+    (re.compile(r"(?<![\w-])[A-Za-z][\w-]{0,30}::[ \t]*(?=\[\[)"), ""),
     (re.compile(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]"), lambda m: m.group(2) or m.group(1)),
     (re.compile(r"\{\{c\d+::(.*?)(?:::[^}]*)?\}\}"), r"\1"),
     (re.compile(r"^(\s{0,3}(?:[-*+]|\d+[.)])\s+)\[[ xX]\]\s*", re.M), r"\1"),

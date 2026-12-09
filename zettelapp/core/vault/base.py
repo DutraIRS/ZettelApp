@@ -39,7 +39,11 @@ class VaultBase:
     actor: str
     via: str
     batch: str
+    batch_fixed: bool
+    _operation: int
+    _batch_operation: int
     _session_row: int | None
+    _flag: str
 
     if TYPE_CHECKING:
         # A part calls what other parts define, and they only meet in Vault: a type checker

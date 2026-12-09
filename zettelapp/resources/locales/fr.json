@@ -17,6 +17,7 @@
  "Another device": "Un autre appareil",
  "Another device changed these notes while they were being edited here. Its edit was the later one, so it won on every device. Keep it, or put yours back. The comparison goes from your edit to theirs.": "Un autre appareil a modifié ces notes pendant qu’on les modifiait ici. Sa modification était la plus récente, elle l’a donc emporté sur tous les appareils. Conservez-la, ou remettez la vôtre. La comparaison va de votre modification à la sienne.",
  "Approve Ticked": "Approuver les modifications cochées",
+ "Change undone": "Modification annulée",
  "Changes to approve": "Modifications à approuver",
  "Clear": "Effacer",
  "Clear History…": "Effacer l’historique…",
@@ -73,6 +74,9 @@
  "2D view": "Vue 2D",
  "3D view": "Vue 3D",
  "Deleted a note for good": "Note supprimée définitivement",
+ "Deleted just now": "Supprimée à l’instant",
+ "Devices that sync with this computer today would have to join it too.": "Les appareils qui se synchronisent aujourd’hui avec cet ordinateur devraient aussi le rejoindre.",
+ "Earlier version restored": "Version antérieure restaurée",
  "Easy": "Facile",
  "Edit Before Approving…": "Modifier avant d’approuver…",
  "Edited «{title}»": "Note « {title} » modifiée",
@@ -100,11 +104,14 @@
  "Markdown files": "Fichiers Markdown",
  "Max": "Maximum",
  "Medium": "Moyen",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "Fusionner : chaque appareil reçoit les notes de cet ordinateur, et cet ordinateur reçoit les leurs.",
  "Moved to the trash": "Mise à la corbeille",
  "Moved «{title}» to the trash": "Note « {title} » mise à la corbeille",
  "New note «{title}»": "Nouvelle note « {title} »",
  "No conflicts.": "Aucun conflit.",
+ "No mind map yet. Click “Add idea” or press Tab to start one.": "Pas encore de carte mentale. Cliquez sur « Ajouter une idée » ou appuyez sur Tab pour en commencer une.",
  "No tip": "Aucune",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "Non enregistré : {reason}. Vos modifications de « {title} » sont conservées tant que ZettelApp reste ouvert : rouvrez-le pour les enregistrer.",
  "Note &History…": "Histori&que de la note…",
  "Note created": "Note créée",
  "Note edited": "Note modifiée",
@@ -114,10 +121,15 @@
  "Only a proposed note can be edited.": "Seule une note proposée peut être modifiée.",
  "Other": "Autres",
  "Other devices": "Autres appareils",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "Appairé avec {name}, qui a un autre coffre. Pour le rejoindre plus tard, appairez-le à nouveau.",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "Rétablir cette version de la note ? Le texte actuel reste dans l’historique : vous pourrez y revenir.",
  "Reject Ticked…": "Refuser les modifications cochées…",
  "Removed the link «{src}» → «{dst}» ({type})": "Lien « {src} » → « {dst} » supprimé ({type})",
+ "Renamed from «{old}»": "Renommée depuis « {old} »",
+ "Renamed «{old}» to «{title}»": "« {old} » renommée en « {title} »",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "Remplacer : les notes de cet ordinateur partent ; une copie de sauvegarde reste sur cet ordinateur.",
  "Restore This Version": "Restaurer cette version",
+ "Restored an earlier version of «{title}»": "Version antérieure de « {title} » restaurée",
  "Restored an earlier version.": "Une version antérieure a été restaurée.",
  "Restored from the trash": "Restaurée depuis la corbeille",
  "Restored «{title}» from the trash": "Note « {title} » restaurée depuis la corbeille",
@@ -135,9 +147,14 @@
  "The link graph for Gephi, yEd, Cytoscape or NetworkX.": "Le graphe des liens pour Gephi, yEd, Cytoscape ou NetworkX.",
  "The selected change": "La modification sélectionnée",
  "The source link, picture or mind map changed too.": "Le lien source, l’image ou la carte mentale ont aussi changé.",
+ "This computer has {n} note of its own.": [
+  "Cet ordinateur a {n} note à lui.",
+  "Cet ordinateur a {n} notes à lui."
+ ],
  "This note has no history yet.": "Cette note n’a pas encore d’historique.",
  "Title: {old} → {new}": "Titre : {old} → {new}",
  "To approve ({n})": "À approuver ({n})",
+ "Undid a change to «{title}»": "Modification de « {title} » annulée",
  "Undo This Batch…": "Annuler ce lot…",
  "Undo every change made together with this one: an agent's session, an import, a sync round": "Annuler toutes les modifications faites en même temps que celle-ci : la session d’un agent, un import, une synchronisation",
  "Undo {n} change made together with this one? Notes it created go to the trash, edited notes get their earlier text back (later edits stay in their history), and links come and go back.": [
@@ -260,6 +277,10 @@
  "Cancel download": "Annuler le téléchargement",
  "Cannot add relationship": "Impossible d’ajouter la relation",
  "Cards also come from the note text: write “Q: …” then “A: …”, or hide words with {{c1::cloze}}.": "Les cartes viennent aussi du texte de la note : écrivez « Q: … » puis « A: … », ou masquez des mots avec {{c1::cloze}}.",
+ "and {n} more": [
+  "et {n} autre",
+  "et {n} autres"
+ ],
  "cards today": "cartes aujourd’hui",
  "Central idea": "Idée centrale",
  "Change link type": "Changer le type de lien",
@@ -659,7 +680,6 @@
  "No flashcards are due. Great job! Add more from a note's Flashcards tab.": "Aucune carte mémoire à réviser. Bravo ! Ajoutez-en depuis l’onglet Cartes mémoire d’une note.",
  "No flashcards yet. Add some from a note's Flashcards tab, or write Q:/A: in a note.": "Pas encore de cartes mémoire. Ajoutez-en depuis l’onglet Cartes mémoire d’une note, ou écrivez Q:/A: dans une note.",
  "No links yet": "Aucun lien pour l’instant",
- "No mind map yet. Click “Add mind map” or press Tab to start one.": "Pas encore de carte mentale. Cliquez sur « Ajouter une carte mentale » ou appuyez sur Tab pour en commencer une.",
  "No note called “{title}” yet. Ctrl+click to create it.": "Aucune note intitulée « {title} » pour l’instant. Ctrl+clic pour la créer.",
  "No note in the graph matches that title.": "Aucune note du graphe ne correspond à ce titre.",
  "No notes are tagged #{tag} yet.": "Aucune note n’a encore le tag #{tag}.",
@@ -1070,6 +1090,10 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} n’est pas encore un coffre ZettelApp. Y créer un nouveau coffre ?",
  "{len} notes · {links} links · {cards} flashcards": "{len} notes · {links} liens · {cards} cartes mémoire",
  "{name} is no longer in that folder.": "{name} n’est plus dans ce dossier.",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} contient un coffre de {n} note. Pour se synchroniser avec lui, cet ordinateur devient l’un de ses appareils.",
+  "{name} contient un coffre de {n} notes. Pour se synchroniser avec lui, cet ordinateur devient l’un de ses appareils."
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} pièce jointe qui n’est pas une image n’a pas été importée ; son nom reste dans le texte.",
   "{n} pièces jointes qui ne sont pas des images n’ont pas été importées ; leurs noms restent dans le texte."
@@ -1470,7 +1494,6 @@
  "Merge my notes into it": "Y fusionner mes notes",
  "Most used tags": "Tags les plus utilisés",
  "Move to trash": "Mettre à la corbeille",
- "Move to trash?": "Mettre à la corbeille ?",
  "New type": "Nouveau type",
  "Next": "Suivant",
  "No app on this device can open that link.": "Aucune application de cet appareil ne peut ouvrir ce lien.",
@@ -1612,7 +1635,7 @@
   "il y a {n} minute",
   "il y a {n} minutes"
  ],
- "{n} note will be deleted for good. This can't be undone.": [
+ "{n} note will be deleted for good. This can’t be undone.": [
   "{n} note sera supprimée définitivement. Cette action est irréversible.",
   "{n} notes seront supprimées définitivement. Cette action est irréversible."
  ],
@@ -1623,8 +1646,7 @@
  "{percent}% likely": "{percent} % probable",
  "{provider} rejected the API key. Check it in {place}.": "{provider} a rejeté la clé d’API. Vérifiez-la dans {place}.",
  "{right} of {total} right": "Bonnes réponses : {right} sur {total}",
- "“{title}” will be deleted for good. This can't be undone.": "« {title} » sera supprimée définitivement. Cette action est irréversible.",
- "“{title}” will be moved to the trash. You can restore it from there.": "« {title} » sera mise à la corbeille. Vous pourrez l’y restaurer.",
+ "“{title}” will be deleted for good. This can’t be undone.": "« {title} » sera supprimée définitivement. Cette action est irréversible.",
  "Share note": "Partager la note",
  "ZettelApp is free; donations help keep it going": "ZettelApp est gratuit ; les dons l’aident à continuer",
  "Closest in meaning": "Les plus proches par le sens",

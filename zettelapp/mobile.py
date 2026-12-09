@@ -28,6 +28,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
+from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label
 from zettelapp.core.adaptive import FeedbackModel
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
@@ -63,6 +64,7 @@ log = logging.getLogger(__name__)
 # The reading view (an Android WebView) loads pictures from this address; the app serves it
 # from the vault's assets folder and nothing else (androidx.webkit's WebViewAssetLoader).
 ASSET_BASE = "https://appassets.androidplatform.net/vault-assets/"
+ORPHANS_SHOWN = 30  # Insights' notes waiting for a link: the rest are counted
 # A phone is read at arm's length in a narrow column: its reading view is roomier than the
 # desktop's until the user chooses otherwise.
 _PHONE_DEFAULTS = {settings.PREVIEW_LINE_SPACING: 160, settings.PREVIEW_PARAGRAPH_SPACING: 80}
@@ -580,6 +582,11 @@ class Session:
         return {"ok": True}
 
     @api
+    def discard_if_empty(self, note_id: str) -> dict:
+        """A note closed with nothing in it goes, rather than stay in the list as Untitled."""
+        return {"discarded": self.vault.discard_if_empty(note_id)}
+
+    @api
     def empty_trash(self) -> dict:
         return {"removed": self.vault.empty_trash()}
 
@@ -734,7 +741,8 @@ class Session:
         body = text if text is not None else (note.body if note else "")
         mindmap = ""
         if note is not None and note.mindmap:
-            mindmap = mindmap_to_html(note.mindmap, lambda i: "zettel:" + i)
+            live = self.vault.live_mindmap(note.mindmap)
+            mindmap = mindmap_to_html(live, lambda i: "zettel:" + i)
         return {
             "html": self._renderer().render(body),
             "mindmap": mindmap,
@@ -753,7 +761,7 @@ class Session:
 
         note = self._note(note_id)
         return {
-            "root": note.mindmap,
+            "root": self.vault.live_mindmap(note.mindmap),
             "max_nodes": MAX_MINDMAP_NODES,
             "max_depth": MAX_MINDMAP_DEPTH,
         }
@@ -799,10 +807,11 @@ class Session:
         note = self._note(note_id)
         if not note.mindmap:
             raise VaultError(_("This note has no mind map. Add ideas first."))
-        created, root = self.vault.notes_from_mindmap(note.mindmap)
-        if created:
-            note.mindmap = root  # the new notes' ids are on the ideas now
-            self.vault.save_note(note)
+        with self.vault.acting():  # a batch of its own, for the history to undo as one
+            created, root = self.vault.notes_from_mindmap(note.mindmap)
+            if created:
+                note.mindmap = root  # the new notes' ids are on the ideas now
+                self.vault.save_note(note)
         return {"created": [n.id for n in created], "root": note.mindmap}
 
     @api
@@ -1052,7 +1061,7 @@ class Session:
         vault = self.vault
         types = vault.link_type_map()
         notes = self._graph_notes(center, set(hidden_tags or ()), any_tag)
-        links = self._graph_links(notes, set(hidden_types or ()), types)
+        links = self._graph_links(notes, set(hidden_types or ()))
         ids = list(notes)
         depth = max(1, min(depth, 4))
         if center in notes:
@@ -1087,13 +1096,10 @@ class Session:
             if n.id == center or tag_shown(n, hidden_tags, any_tag)
         }
 
-    def _graph_links(self, notes: dict, hidden: set[str], types: dict) -> list:
-        from zettelapp.core.graph import merge_reciprocal
-
-        undirected = {t for t, lt in types.items() if not lt.directed}
+    def _graph_links(self, notes: dict, hidden: set[str]) -> list:
         return [
             l
-            for l in merge_reciprocal(self.vault.all_links(), undirected)
+            for l in self.vault.relations()
             if l.type not in hidden and l.src in notes and l.dst in notes
         ]
 
@@ -1184,9 +1190,8 @@ class Session:
         shown = set(ids)
         if source not in shown:
             raise VaultError(_("Select a note in the graph to start a diffusion from."))
-        types = self.vault.link_type_map()
         notes = {n.id: n for n in self.vault.notes_by_ids(shown)}
-        links = self._graph_links(notes, set(hidden_types or ()), types)
+        links = self._graph_links(notes, set(hidden_types or ()))
         if measure == "similarity":
             from zettelapp.core.cluster import embed_notes
 
@@ -1418,7 +1423,7 @@ class Session:
     def insights(self) -> dict:
         vault = self.vault
         notes = vault.all_notes()
-        links = vault.all_links()
+        links = vault.relations()  # as the graph counts them
         tags = vault.all_tags()
         linked = {l.src for l in links} | {l.dst for l in links}
         today = date.today()
@@ -1462,7 +1467,7 @@ class Session:
                 for t, c in sorted(by_type.items(), key=lambda kv: -kv[1])
             ],
             "hubs": [{"id": i, "title": titles[i], "count": degree[i]} for i in hubs],
-            "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
+            "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:ORPHANS_SHOWN]],
         }
 
     def _until_changed(self, name: str, work: Callable[[], Any]) -> Any:
@@ -1538,11 +1543,11 @@ class Session:
                 "id": change.id,
                 "at": change.at,
                 "who": _who(change),
-                "what": _(_VERSION_ACTIONS.get(change.action, change.action)),
+                "what": version_label(change),
                 "current": index == 0,
                 # Restoring a version the note already matches would do nothing.
                 "restorable": index > 0
-                and any(state.get(k) != current.get(k) for k in _RESTORED_FIELDS),
+                and any(state.get(k) != current.get(k) for k in RESTORED_FIELDS),
             }
             for index, (change, state) in enumerate(versions)
         ]
@@ -1612,7 +1617,7 @@ class Session:
                     "who": _who(change),
                     "what": self._describe(change, titles, types),
                     "undone": change.status == "reverted",
-                    "conflict": bool(change.flag),
+                    "conflict": is_conflict(change),
                     "batch": change.batch,
                     "can_undo": change.batch in standing,
                     "note": note_id if note_id in live else "",
@@ -1623,27 +1628,19 @@ class Session:
     def _describe(self, change, titles: dict[str, str], types: dict[str, LinkType]) -> str:
         """What a change did, in a sentence (as the desktop's Activity page says it)."""
 
-        def title(note_id: str) -> str:
+        def title(note_id: str) -> str | None:
             if note_id in titles:
                 return titles[note_id] or _("Untitled")
             pending = self.vault.pending_note(note_id)
             if pending is not None:
                 return (pending.after or {}).get("title") or _("Untitled")
-            return note_id
+            return None
 
-        if change.action.startswith("link."):
-            link = change.after or change.before or {}
-            kind = types.get(link.get("type", ""))
-            return _(_DONE[change.action]).format(
-                src=title(link.get("src", "")),
-                dst=title(link.get("dst", "")),
-                type=kind.label if kind else link.get("type", ""),
-            )
-        if change.target in titles:
-            name = title(change.target)
-        else:  # deleted for good: the change's own snapshot still has the name
-            name = (change.after or change.before or {}).get("title") or change.target
-        return _(_DONE.get(change.action, change.action)).format(title=name)
+        def type_label(type_id: str) -> str:
+            kind = types.get(type_id)
+            return kind.label if kind else type_id
+
+        return describe(change, title, type_label)
 
     @api
     def batch_size(self, batch: str) -> dict:
@@ -2032,7 +2029,8 @@ class Session:
     # The app finds the devices with Android's own service discovery (NsdManager) and
     # announces this one; the core serves the logs, pairs and exchanges (core.wifi_sync) and
     # merges through the synced folder's merge, as the desktop does. A phone that keeps
-    # another vault than the device it pairs with can join that vault (core.sync_join).
+    # another vault than the device it pairs with can join that vault (core.sync_join),
+    # when it is the one of the two that is asked (core.wifi_sync.asks_to_join).
 
     @api
     def wifi_start(self, name: str) -> dict:
@@ -2096,14 +2094,16 @@ class Session:
         if len(code) != 9:
             raise UnsafeInputError(_("The code has nine digits."))
         try:
+            mine = self.vault.vault_id
             done = pair_with(
-                host, int(port), code, wifi.device, wifi.name, self.vault.vault_id, wifi.port
+                host, int(port), code, wifi.device, wifi.name, mine, wifi.port, kind="phone"
             )
         except WifiSyncError as error:
             raise VaultError(_("Could not pair: {reason}").format(reason=error)) from error
         remember_peer(
             done.peer, bytes.fromhex(done.key_hex), name=done.name, address=host, port=int(port)
         )
+        wifi.refresh()  # or this phone's own server would refuse the computer it paired with
         wifi.vaults[done.peer] = done.vault_id
         return {
             "device": done.peer,
@@ -2176,6 +2176,17 @@ class Session:
 
         device = self._running_wifi().device
         return sync_folder(self.vault, self.vault.folder, device=device, state="sync-wifi")
+
+    @api
+    def wifi_merge_logs(self) -> dict:
+        """For a device that syncs with this phone (see wifi_listener): this phone's edits
+        into its log, and what the device left here into the vault."""
+        wifi = self._running_wifi()
+        try:
+            self.vault.end_editing_session()
+            return self._wifi_sync_logs()
+        finally:
+            wifi.merged.set()
 
     @api
     def wifi_forget(self, device: str) -> dict:
@@ -2365,27 +2376,6 @@ def _graph_nodes(ids, notes, links, positions, group_of, extras) -> list[dict]:
     return nodes
 
 
-# The history's words, as the desktop's history dialog and Activity page say them.
-_RESTORED_FIELDS = ("title", "body", "url", "image", "mindmap", "tags", "manual")
-_VERSION_ACTIONS = {
-    "note.create": N_("Note created"),
-    "note.edit": N_("Note edited"),
-    "note.trash": N_("Moved to the trash"),
-    "note.restore": N_("Restored from the trash"),
-}
-_DONE = {
-    "note.create": N_("Created «{title}»"),
-    "note.edit": N_("Edited «{title}»"),
-    "note.trash": N_("Moved «{title}» to the trash"),
-    "note.restore": N_("Restored «{title}» from the trash"),
-    "note.purge": N_("Deleted a note for good"),
-    "link.add": N_("Linked «{src}» → «{dst}» ({type})"),
-    "link.remove": N_("Removed the link «{src}» → «{dst}» ({type})"),
-    "link.retype": N_("Made the link «{src}» → «{dst}» a {type} link"),
-    "link.reverse": N_("Reversed the link «{src}» → «{dst}» ({type})"),
-}
-
-
 def _who(change: Change) -> str:
     """Who made a change, as the history says it."""
     if change.actor == "user":
@@ -2491,6 +2481,16 @@ class _Ask:
             chunks.close()  # lets go of the connection, a stopped answer's too
 
 
+_WIFI_LISTENER = None
+
+
+def wifi_listener(listener) -> None:
+    """The app's: something with a run() method (a java.lang.Runnable on the phone) that makes
+    it call wifi_merge_logs soon. It runs on a server thread, which cannot open the vault."""
+    global _WIFI_LISTENER
+    _WIFI_LISTENER = listener
+
+
 class _Wifi:
     """Wi-Fi sync while it is on: the server, this device's identity, the code on screen,
     the vault each newly paired device keeps (to offer joining it), and the pairings the
@@ -2508,9 +2508,17 @@ class _Wifi:
         self.vaults: dict[str, str] = {}
         self._paired: list[dict] = []
         self._lock = threading.Lock()
+        self.merged = threading.Event()  # set by wifi_merge_logs
         self.refresh()
         self.server = SyncServer(
-            vault.folder, self.vault_id, self.device, self._key_for, self._paired_here, self.name
+            vault.folder,
+            self.vault_id,
+            self.device,
+            self._key_for,
+            self._paired_here,
+            self.name,
+            self._peer_round,
+            kind="phone",
         )
         self.port = self.server.start()
 
@@ -2528,10 +2536,10 @@ class _Wifi:
         return peer.key if peer else None
 
     def _paired_here(
-        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0
+        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0, kind: str = ""
     ) -> None:
         """The server thread: a device typed this phone's code (and said where it serves)."""
-        from zettelapp.core.wifi_sync import peer_key, remember_peer
+        from zettelapp.core.wifi_sync import asks_to_join, peer_key, remember_peer
 
         code = self.code
         if code is None:
@@ -2542,12 +2550,22 @@ class _Wifi:
             if vault_id:
                 self.vaults[peer] = vault_id
             other = bool(vault_id) and vault_id != self.vault_id
-            self._paired.append({"device": peer, "name": name, "other_vault": other})
+            told = {"device": peer, "name": name, "other_vault": other}
+            self._paired.append({**told, "offer": asks_to_join("phone", kind, typed=False)})
 
     def drain(self) -> list[dict]:
         with self._lock:
             done, self._paired = self._paired, []
         return done
+
+    def _peer_round(self, arrived: bool) -> None:
+        """The server thread: a paired device syncs with this phone (see SyncServer)."""
+        if _WIFI_LISTENER is None:
+            return
+        self.merged.clear()
+        _WIFI_LISTENER.run()
+        if not arrived:
+            self.merged.wait(5)  # it is about to read this phone's log
 
 
 def call(method: str, args: str = "") -> str:

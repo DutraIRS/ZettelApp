@@ -28,7 +28,7 @@ class Graph3DView(QWidget):
     nodeActivated = Signal(str)
     nodeSelected = Signal(str)
     nodeMenu = Signal(str, object)
-    groupMenu = Signal(object, object)  # a group's area clicked (not dragged): group, where
+    groupMenu = Signal(object, object)  # a group's area right-clicked: group, where
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -42,6 +42,7 @@ class Graph3DView(QWidget):
         self.show_labels = True
         self.hovered: str | None = None
         self.selected: str | None = None
+        self.selected_group: object = None  # a group picked by clicking its area
         self._screen = np.zeros((0, 2))
         self._scale = np.zeros(0)
         self._drag_from: QPointF | None = None
@@ -64,6 +65,7 @@ class Graph3DView(QWidget):
     ) -> None:
         self.data = data
         self.show_groups = show_groups
+        self.selected_group = None
         self.show_labels = show_labels
         pts = np.array(
             [positions.get(i, (0.0, 0.0, 0.0))[:3] for i in data.ids], dtype=float
@@ -175,8 +177,9 @@ class Graph3DView(QWidget):
             fill = QColor(self.data.group_color(group))
             fill.setAlphaF(0.06 if diffusing else 0.18)
             stroke = QColor(self.data.group_color(group))
-            stroke.setAlphaF(0.2 if diffusing else 0.55)
-            painter.setPen(QPen(stroke, 1.4))
+            chosen = group == self.selected_group
+            stroke.setAlphaF(0.95 if chosen else 0.2 if diffusing else 0.55)
+            painter.setPen(QPen(stroke, 2.8 if chosen else 1.4))
             painter.setBrush(fill)
             painter.drawPath(region)
             top = region.boundingRect()
@@ -360,8 +363,14 @@ class Graph3DView(QWidget):
         elif node is None and self.show_groups:
             group = self._group_at(event.position())
             if group is not None:
+                self._pick_group(group)
                 self._group_drag = (group, self._drag_from)
                 self.setCursor(Qt.CursorShape.ClosedHandCursor)
+
+    def _pick_group(self, group: object) -> None:
+        self.selected_group = group
+        self.selected = None  # picking an area is clicking off the note
+        self.update()
 
     def _group_regions(self, screen=None, depth=None):
         """Group indices and projected hulls, farthest first for painting."""
@@ -437,17 +446,13 @@ class Graph3DView(QWidget):
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802
         if self._group_drag is not None or self._node_drag is not None:
-            if self._group_drag is not None and not self._dragged:
-                self.selected = None  # a click on a group's area is a click off the note
-                self.update()
-                self.groupMenu.emit(self._group_drag[0], event.globalPosition().toPoint())
             self._group_drag = self._node_drag = None
             self._drag_from = None
             self.unsetCursor()
             return
         if not self._dragged and event.button() == Qt.MouseButton.LeftButton:
             node = self._node_at(event.position())
-            self.selected = node
+            self.selected, self.selected_group = node, None
             if node:
                 self.nodeSelected.emit(node)
             self.update()
@@ -459,9 +464,15 @@ class Graph3DView(QWidget):
             self.nodeActivated.emit(node)
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802
-        node = self._node_at(QPointF(event.pos()))
+        pos = QPointF(event.pos())
+        node = self._node_at(pos)
         if node:
             self.nodeMenu.emit(node, event.globalPos())
+            return
+        group = self._group_at(pos) if self.show_groups else None
+        if group is not None:
+            self._pick_group(group)
+            self.groupMenu.emit(group, event.globalPos())
 
     def wheelEvent(self, event) -> None:  # noqa: N802
         self.zoom(1.12 if event.angleDelta().y() > 0 else 1 / 1.12)

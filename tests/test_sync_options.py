@@ -1,5 +1,5 @@
 """Tools ▸ Options ▸ Sync: the synced folder is remembered and synced with from there, and the
-Wi-Fi switch is the one the Wi-Fi sync window has."""
+Wi-Fi panel is the one Tools ▸ Sync over Wi-Fi shows."""
 
 # ruff: noqa: F811  (the `window` fixture is imported, then used as a test argument)
 
@@ -10,6 +10,7 @@ import pytest
 from tests.test_ui_smoke import window  # noqa: F401
 from zettelapp import settings
 from zettelapp.core.wifi_sync import PSK_AVAILABLE
+from zettelapp.ui.options import PAGES
 from zettelapp.ui.settings_dialog import OptionsDialog
 
 
@@ -45,12 +46,28 @@ def test_the_folder_chosen_is_remembered_and_synced_with(window, tmp_path, monke
 
 
 @pytest.mark.skipif(not PSK_AVAILABLE, reason="Wi-Fi sync needs Python 3.13")
-def test_the_wifi_switch_is_saved_with_the_other_options(window, monkeypatch):
+def test_pairing_is_on_the_page_and_open_only_while_it_shows(window, monkeypatch):
+    """No second window: the switch, the code and the paired devices are on the Sync page."""
+    from PySide6.QtWidgets import QApplication, QDialog
+
     calls = []
     monkeypatch.setattr(window.wifi, "set_enabled", calls.append)
     options = OptionsDialog(window, "Sync")
-    assert options.wifi_on.isChecked() == window.wifi.enabled()
-    options.wifi_on.setChecked(not window.wifi.enabled())
-    assert options.apply()
-    assert calls == [options.wifi_on.isChecked()]
-    options.close()
+    options.show()
+    QApplication.processEvents()
+    panel = options.wifi_panel
+    assert panel.window() is options and not options.findChildren(QDialog)
+    assert panel.switch.isChecked() == window.wifi.enabled()
+    panel.switch.setChecked(not window.wifi.enabled())
+    assert calls == [panel.switch.isChecked()]  # at once, without OK or Apply
+    assert window.wifi._pairing_code and panel.code_label.text()
+    options.nav.setCurrentRow(0)
+    assert window.wifi._pairing_code is None  # another page: no code is answered
+    window.wifi.reachChanged.emit({})
+    assert window.wifi._pairing_code is None
+    options.nav.setCurrentRow(PAGES.index("Sync"))
+    assert window.wifi._pairing_code
+    window.wifi.roundFailed.emit("The device refused the code.")
+    assert panel.message.text() == "The device refused the code." and not panel.message.isHidden()
+    options.reject()  # as Esc does
+    assert window.wifi._pairing_code is None

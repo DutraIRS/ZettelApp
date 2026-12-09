@@ -934,6 +934,87 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
     assert set(graph.view2d.data.ids) == {a.id, b.id}
 
 
+def test_undoing_mindmap_to_notes_takes_back_that_run_only(window):
+    """The run is a batch of its own: Activity ▸ Undo This Batch used to take back everything
+    done since the app opened."""
+    from zettelapp.core.models import new_mindmap_node
+
+    earlier = window.vault.create_note("Earlier", "written before", note_id="20260101000001")
+    host = window.vault.create_note("Verbs", "", note_id="20260101000002")
+    root = new_mindmap_node("Verbs", host.id)
+    root["children"] = [new_mindmap_node("Active"), new_mindmap_node("Passive")]
+    host.mindmap = root
+    window.vault.save_note(host)
+    window.open_note(host.id)
+    window.editor.mindmap_to_notes()
+
+    run = window.vault.changes(limit=1)[0].batch
+    made = [c.target for c in window.vault.changes(batch=run) if c.action == "note.create"]
+    assert len(made) == 2 and earlier.id not in made
+
+    window.vault.revert_batch(run)
+    assert all(window.vault.get_note(note_id).deleted for note_id in made)
+    assert not window.vault.get_note(earlier.id).deleted
+    after = window.vault.get_note(host.id)
+    assert not after.deleted and not any(idea.get("note") for idea in after.mindmap["children"])
+
+
+def test_a_mind_map_idea_loses_its_link_icon_when_its_note_goes(window):
+    from zettelapp.core.models import new_mindmap_node
+
+    host = window.vault.create_note("Verbs", "", note_id="20260101000001")
+    idea = window.vault.create_note("Active", "", note_id="20260101000002")
+    root = new_mindmap_node("Verbs", host.id)
+    root["children"] = [new_mindmap_node("Active", idea.id)]
+    host.mindmap = root
+    window.vault.save_note(host)
+    window.open_note(host.id)
+    node = root["children"][0]["id"]
+    assert window.editor.mindmap.node_items[node].node.get("note") == idea.id
+
+    window.trash_notes([idea.id])
+    assert not window.editor.mindmap.node_items[node].node.get("note")
+    assert not window.editor.mindmap.node_items[node].toolTip()
+    window.restore_notes([idea.id])
+    assert window.editor.mindmap.node_items[node].node.get("note") == idea.id
+
+
+def test_a_click_on_a_graph_filter_box_ticks_it(window):
+    """The boxes are drawn in the middle of their cells, and only a click at the left edge,
+    where nothing shows, used to reach them."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    window.vault.create_note("One", "", ["alpha"], note_id="20260101000001")
+    window.resize(1400, 900)
+    window.show()
+    window.show_page(1)
+    pump(400)
+    graph = window.graph
+    graph.tags_button.menu().popup(window.mapToGlobal(QPoint(300, 100)))
+    pump(200)
+    tree = graph.tags_tree
+    rows = {tree.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole): i for i in range(3)}
+
+    def click(key, column):
+        cell = tree.visualRect(tree.indexFromItem(tree.topLevelItem(rows[key]), column))
+        QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=cell.center())
+
+    def ticked(key, column):
+        return tree.topLevelItem(rows[key]).checkState(column) == Qt.CheckState.Checked
+
+    click("__none__", 1)
+    assert ticked("__none__", 1) and not ticked("alpha", 1) and ticked("alpha", 2)
+    click("__all__", 1)
+    assert ticked("alpha", 1) and not ticked("__none__", 1)
+    click("alpha", 2)
+    assert not ticked("alpha", 2) and ticked("alpha", 1)
+    tree.setCurrentItem(tree.topLevelItem(rows["alpha"]), 2)
+    QTest.keyClick(tree, Qt.Key.Key_Space)
+    assert ticked("alpha", 2)
+    graph.tags_button.menu().close()
+
+
 def test_the_graph_filter_popups_have_all_none_and_centered_boxes(window):
     from PySide6.QtCore import Qt
 

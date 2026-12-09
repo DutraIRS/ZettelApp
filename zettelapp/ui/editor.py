@@ -355,7 +355,7 @@ class NoteEditor(QWidget):
         )
         mind_bar.addWidget(
             tool_button(
-                "note",
+                "notes",
                 _("To notes: create a note for every idea without one, linked to its parent"),
                 self.mindmap_to_notes,
             )
@@ -434,7 +434,7 @@ class NoteEditor(QWidget):
         self._refresh_source_row()
         self.tags.set_tags(self.window.vault.manual_tags(note.id), extract_hashtags(note.body))
         self.tags.set_known_tags([t for t, _unused in self.window.vault.all_tags()])
-        self.mindmap.set_mindmap(note.mindmap)
+        self.mindmap.set_mindmap(self.window.vault.live_mindmap(note.mindmap))
         self._loading = False
         self._dirty = False
         self._refresh_meta()
@@ -846,6 +846,12 @@ class NoteEditor(QWidget):
                 ).format(n=left_out, limit=MAX_MINDMAP_NODES)
             )
 
+    def refresh_mindmap_links(self) -> None:
+        """Notes went to the Trash or came back: the mind map shows which ideas have one."""
+        if self.note is not None and self.note.mindmap:
+            live = self.window.vault.live_mindmap(self.note.mindmap)
+            self.mindmap.set_mindmap(live, keep_view=True)
+
     def _mindmap_changed(self, data) -> None:
         if self.note is None:
             return
@@ -858,10 +864,13 @@ class NoteEditor(QWidget):
             self.statusMessage.emit(_("This note has no mind map. Add ideas first."))
             return
         vault = self.window.vault
-        created, root = vault.notes_from_mindmap(self.note.mindmap)
+        self.flush()  # what was typed goes first: undoing the run below leaves it
+        with vault.acting():  # a batch of its own: Activity ▸ Undo This Batch takes back the run
+            created, root = vault.notes_from_mindmap(self.note.mindmap)
+            if created:
+                self._mindmap_changed(root)  # the notes' ids are written onto the nodes
+                self.flush()
         if created:
-            self._mindmap_changed(root)  # the notes' ids are written onto the nodes
-            self.flush()
             self.mindmap.set_mindmap(root)
             self.statusMessage.emit(
                 n_(

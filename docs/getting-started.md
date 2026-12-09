@@ -88,7 +88,8 @@ The **navigation rail** on the left switches between pages (Ctrl+1 to Ctrl+6):
 - **Review**: spaced-repetition reviews, quizzes and Anki.
 - **Ask**: ask questions about your notes using an AI provider of your choice (optional).
 - **Activity**: what changed in your vault and who changed it (you, an AI assistant, another device, an
-  import), with *Undo This Batch…*. Changes an assistant proposed wait here for your approval, and so do
+  import), with *Undo This Batch…*: one thing you did (a save, a trash of several notes), or all an
+  assistant did in a session, an import or a sync round. Changes an assistant proposed wait here for your approval, and so do
   edits sync replaced (see [MCP server](mcp-server.md) and [Sync between devices](export-import.md#sync-between-devices)).
 
 **Options** (bottom of the rail, or *Tools ▸ Options…*, Ctrl+,) holds the preferences: theme, editor text

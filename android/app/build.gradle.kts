@@ -10,6 +10,18 @@ plugins {
 
 val repoRoot = layout.projectDirectory.dir("../..")
 
+// Machine-specific settings from android/local.properties, which is never committed.
+val localProperties = Properties().apply {
+    rootDir.resolve("local.properties").takeIf { it.isFile }?.inputStream()?.use(::load)
+}
+
+// The Google Play upload key: zettelapp.upload.storeFile, .storePassword, .keyAlias and
+// .keyPassword in local.properties, or ZETTELAPP_UPLOAD_STOREFILE and the like in the
+// environment (as on CI). Without a store file the release build is left unsigned.
+fun uploadSetting(name: String): String? =
+    localProperties.getProperty("zettelapp.upload.$name")
+        ?: System.getenv("ZETTELAPP_UPLOAD_${name.uppercase()}")?.takeIf { it.isNotEmpty() }
+
 android {
     namespace = "com.dutrairs.zettelapp"
     compileSdk = 36
@@ -33,8 +45,18 @@ android {
         }
     }
 
+    val upload = uploadSetting("storeFile")?.let { store ->
+        signingConfigs.create("upload") {
+            storeFile = file(store)
+            storePassword = uploadSetting("storePassword")
+            keyAlias = uploadSetting("keyAlias") ?: "upload"
+            keyPassword = uploadSetting("keyPassword") ?: storePassword
+        }
+    }
+
     buildTypes {
         release {
+            if (upload != null) signingConfig = upload
             // Leave out the code no screen uses, above all most of the icon set.
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -102,9 +124,6 @@ tasks.named("preBuild") { dependsOn(bundleAssets) }
 // Chaquopy requires the build Python to match the app's Python version. Where the default
 // Python is another, say which in android/local.properties (zettelapp.buildPython=...) or with
 // -Pzettelapp.buildPython=...
-val localProperties = Properties().apply {
-    rootDir.resolve("local.properties").takeIf { it.isFile }?.inputStream()?.use(::load)
-}
 val buildPythonPath = (findProperty("zettelapp.buildPython") as String?)
     ?: localProperties.getProperty("zettelapp.buildPython")
 

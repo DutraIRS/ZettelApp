@@ -235,6 +235,10 @@ automatically.
 | Mouse wheel / drag | Zoom / pan |
 
 Right-click an idea to **link it to a note**; a linked idea shows a link icon and opens that note.
+While that note is in the trash, the idea shows no link, and **To notes** makes it a new one.
+**To notes** makes a note of every idea that has none, linked to its parent's note. To take one run
+back, pick one of its rows in *Activity ▸ History* and choose **Undo This Batch…**: the notes go to
+the trash and the map is as it was.
 **From links** builds a mind map from the note's links, grouped by link type, with the linked notes'
 own links one level deeper. **Export** saves the map as a PNG or SVG image, or as a FreeMind file
 (`.mm`), which FreeMind, Freeplane and XMind can open.

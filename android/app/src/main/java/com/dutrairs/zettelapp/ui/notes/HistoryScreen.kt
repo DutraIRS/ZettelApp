@@ -37,7 +37,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -84,6 +83,7 @@ import com.dutrairs.zettelapp.core.VersionDetail
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.components.LabelledFab
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.ui.components.ConfirmDialog
 import com.dutrairs.zettelapp.ui.components.EmptyState
@@ -192,11 +192,7 @@ fun NoteHistoryScreen(vm: AppViewModel, noteId: String, onBack: () -> Unit) {
             onBack = { if (!wide && open != null) chosen = null else onBack() },
             fab = {
                 if (open != null && open.restorable) {
-                    ExtendedFloatingActionButton(
-                        onClick = { confirm = open },
-                        icon = { Icon(Icons.Outlined.Restore, null) },
-                        text = { Text(tr("Restore this version")) },
-                    )
+                    LabelledFab(tr("Restore this version"), Icons.Outlined.Restore, { confirm = open })
                 }
             },
         ) { padding ->

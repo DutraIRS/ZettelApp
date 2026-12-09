@@ -83,11 +83,17 @@ class Vault(
         self._owners: tuple[int, dict[str, str]] | None = None  # see _title_owners
         self._ids_taken: tuple[str, datetime] | None = None  # see new_note_id
         # Who the journal says made the changes: the user, unless a caller says otherwise
-        # (see acting). One batch per opening, so "undo this batch" never spans two.
+        # (see acting). What the user does directly is a batch per operation (an outermost
+        # transaction), so "undo this batch" takes back that one thing; a fixed batch (an
+        # agent's session, an import, a sync round) holds everything done until it ends.
         self.actor = "user"
         self.via = ""
         self.batch = uuid.uuid4().hex
+        self.batch_fixed = False
+        self._operation = 0  # counts outermost transactions
+        self._batch_operation = -1  # the operation self.batch was started for
         self._session_row: int | None = None  # the journal row saves may still fold into
+        self._flag = ""  # marks the rows journaled meanwhile: restored, undone
 
     # --- lifecycle --------------------------------------------------------
 
@@ -141,6 +147,7 @@ class Vault(
         """Commit a group of writes atomically, including nested Vault operations."""
         outermost = self._transaction_depth == 0
         if outermost:
+            self._operation += 1
             self.conn.execute("BEGIN")
             self._pending_changes.clear()
             self._rollback_paths.clear()

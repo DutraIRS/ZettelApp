@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.AppViewModel
+import com.dutrairs.zettelapp.ui.theme.LocalZettelColors
 import com.dutrairs.zettelapp.ui.theme.THEME_COLOURS
 import com.dutrairs.zettelapp.ui.theme.parseColorOrNull
 
@@ -85,16 +86,23 @@ fun ThemeColourRows(vm: AppViewModel) {
             headlineContent = { Text(colourTitle(name)) },
             supportingContent = { Text(colourDetail(name)) },
             leadingContent = { Icon(Icons.Outlined.Palette, null) },
-            trailingContent = {
-                val color = parseColorOrNull(chosen)
-                if (color == null) Text(tr("Theme")) else Swatch(color, false, Modifier.size(28.dp))
-            },
+            // The colour in use, the theme's own until one is chosen: a word here sat out of line.
+            trailingContent = { Swatch(parseColorOrNull(chosen) ?: themeColour(name), false, Modifier.size(28.dp)) },
             modifier = Modifier.clickable { editing = name },
         )
     }
     editing?.let { name ->
         ColourDialog(name, vm.themeColours[name].orEmpty(), { editing = null }) { vm.setThemeColour(name, it) }
     }
+}
+
+/** The colour the theme gives [name] while none is chosen. */
+@Composable
+private fun themeColour(name: String): Color = when (name) {
+    "secondary" -> LocalZettelColors.current.link
+    "highlight" -> LocalZettelColors.current.highlight
+    "text" -> MaterialTheme.colorScheme.onSurface
+    else -> MaterialTheme.colorScheme.primary
 }
 
 /** Pick colour [name]: a swatch, a #rrggbb of one's own, or the theme's own colour (""). */

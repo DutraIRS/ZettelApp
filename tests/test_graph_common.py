@@ -156,6 +156,14 @@ def test_3d_group_hulls_are_depth_aware_and_survive_rotation_and_single_member_g
         assert not view.grab().isNull()  # no exception while rotating through every angle
 
 
+def _right_click(widget, pos):
+    from PySide6.QtGui import QContextMenuEvent
+    from PySide6.QtWidgets import QApplication
+
+    event = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, pos, widget.mapToGlobal(pos))
+    QApplication.sendEvent(widget, event)
+
+
 def test_clicking_a_group_area_selects_it_and_dragging_moves_all_its_notes():
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
@@ -192,6 +200,20 @@ def test_clicking_a_group_area_selects_it_and_dragging_moves_all_its_notes():
         assert view.positions[m] == (before[m][0] + 40, before[m][1] + 25)
     for other in data.ids[2:]:
         assert view.positions[other] == before[other]  # other groups stay put
+
+    # A left click only picks the area; the right button opens its menu.
+    menus = []
+    view.groupMenu.connect(lambda group, _where: menus.append(group))
+    moved = blob + QPoint(40, 25)
+    QTest.qWait(60)  # the areas follow their notes on a timer
+    view.selected_group = None
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=moved)
+    assert view.selected_group == 0 and menus == []
+    view.selected_group = None
+    _right_click(view.viewport(), moved)
+    assert view.selected_group == 0 and menus == [0]
+    _right_click(view.viewport(), view.mapFromScene(*view.positions[members[0]]))
+    assert menus == [0]  # on a note, its own menu
 
 
 def test_dragging_a_3d_group_area_moves_only_its_notes():
@@ -233,6 +255,26 @@ def test_dragging_a_3d_group_area_moves_only_its_notes():
     still = [view._index[m] for m in data.ids[2:]]
     assert np.any(view.points[moved] != before[moved])
     assert np.array_equal(view.points[still], before[still])
+
+    # A left click only picks the area; the right button opens its menu.
+    menus = []
+    view.groupMenu.connect(lambda group, _where: menus.append(group))
+    view.grab()
+    blob = next(
+        QPoint(x, y)
+        for y in range(0, view.height(), 4)
+        for x in range(0, view.width(), 4)
+        if view._group_at(QPointF(x, y)) == 0 and view._node_at(QPointF(x, y)) is None
+    )
+    view.selected_group = None
+    QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=blob)
+    assert view.selected_group == 0 and menus == []
+    view.selected_group = None
+    _right_click(view, blob)
+    assert view.selected_group == 0 and menus == [0]
+    assert not view.grab().isNull()  # drawn as the chosen one
+    QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=QPoint(2, 2))
+    assert view.selected_group is None
 
 
 def test_ctrl_dragging_a_3d_note_moves_only_that_note_and_plain_dragging_orbits():

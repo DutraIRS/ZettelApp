@@ -4,6 +4,7 @@ Icons come from the desktop's symbolic icon theme or the bundled Fluent UI Syste
 font is the desktop's own. These tests force the non-Windows path, so they run anywhere.
 """
 
+import ast
 import os
 import re
 import sys
@@ -67,6 +68,29 @@ def _small(file: str) -> str:
     return file.replace("_20_", "_16_", 1)
 
 
+def test_every_icon_name_asked_for_exists():
+    """A name in no table draws nothing: the mind map's *To notes* button was invisible."""
+    where = {"icon": 0, "tool_button": 0, "accent_button": 2}  # which argument is the name
+    unknown = []
+    for path in resource_path().parent.rglob("*.py"):
+        for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(call, ast.Call):
+                continue
+            func = call.func
+            if isinstance(func, ast.Attribute):
+                name = func.attr if getattr(func.value, "id", "") == "icons" else ""
+            else:
+                name = getattr(func, "id", "")
+            at = where.get(name)
+            if at is None or len(call.args) <= at:
+                continue
+            for part in ast.walk(call.args[at]):
+                said = part.value if isinstance(part, ast.Constant) else None
+                if isinstance(said, str) and said and said not in icons.GLYPHS:
+                    unknown.append(f"{path.name}:{call.lineno} {said}")
+    assert unknown == []
+
+
 def test_every_glyph_has_a_bundled_fluent_icon():
     assert set(icons.FLUENT) == set(icons.GLYPHS)
     for name, file in icons.FLUENT.items():
@@ -124,6 +148,15 @@ def test_icons_keep_their_modes_and_add_a_sharp_16_px_size():
     tinted = icons.icon("add", "#0f7b0f").pixmap(QSize(16, 16), 2.0).toImage()
     assert tinted.width() == 32
     assert _drawn_in(tinted, "#0f7b0f")
+
+
+@pytest.mark.parametrize("ratio", [1.25, 1.5, 2.0])
+def test_an_icon_is_drawn_for_the_screens_scale(ratio):
+    """Qt 6.12 asks for the size in logical pixels: read as device pixels, a 20 px icon was
+    drawn at 16 px for a 125 % screen and stretched back, blurry."""
+    pixmap = icons.icon("delete").pixmap(QSize(20, 20), ratio)
+    assert pixmap.width() == round(20 * ratio)
+    assert pixmap.devicePixelRatio() == ratio
 
 
 @pytest.mark.usefixtures("no_icon_font")
@@ -470,3 +503,14 @@ def test_following_the_system_leaves_qt_tracking_the_desktop(app, monkeypatch):
     finally:
         monkeypatch.undo()
         theme.apply_theme(app, "light")
+
+
+def test_a_number_field_keeps_its_text_off_the_border(app):
+    """Qt drops a styled spin box's side padding: the text sat on the border."""
+    from PySide6.QtWidgets import QDateTimeEdit, QDoubleSpinBox, QLineEdit, QSpinBox
+
+    theme.apply_theme(app, "light")
+    theme.apply_theme(app, "light")  # a theme switch must not add a second margin
+    for box in (QSpinBox(), QDoubleSpinBox(), QDateTimeEdit()):
+        box.ensurePolished()
+        assert box.findChild(QLineEdit).textMargins().left() == theme.NUMBER_MARGIN

@@ -83,6 +83,14 @@ object Core {
     suspend inline fun <reified T> call(method: String, vararg args: Pair<String, Any?>): T =
         call(method, args.toMap(), serializer<T>())
 
+    /**
+     * [ask] runs when a paired device syncs with this phone's Wi-Fi server, on the server's
+     * thread: it must soon call `wifi_merge_logs`, which only [dispatcher]'s thread may.
+     */
+    suspend fun onWifiRound(ask: Runnable) {
+        withContext(dispatcher) { ready.await().callAttr("wifi_listener", ask) }
+    }
+
     private fun encode(args: Map<String, Any?>): String = toJson(args).toString()
 
     private fun toJson(value: Any?): JsonElement = when (value) {

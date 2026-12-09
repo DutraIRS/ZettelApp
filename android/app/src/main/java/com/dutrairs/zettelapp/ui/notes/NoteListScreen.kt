@@ -51,7 +51,6 @@ import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -64,6 +63,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -73,6 +73,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -82,7 +83,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dutrairs.zettelapp.ui.components.LabelledFab
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.BottomBarRoom
 import com.dutrairs.zettelapp.core.NoteRow
 import com.dutrairs.zettelapp.core.TagCount
 import com.dutrairs.zettelapp.core.tr
@@ -100,51 +103,67 @@ import com.dutrairs.zettelapp.ui.components.friendlyDate
 import com.dutrairs.zettelapp.ui.components.tagColor
 
 /**
- * The notes list. On a phone ([docked]) the New note button sits in the bottom bar; elsewhere
- * the list keeps it in its corner. With the option on, Ask your notes takes that corner.
+ * The notes list. On a phone ([docked]) the New note button sits in the bottom bar, and with a
+ * side rail at its top; elsewhere ([newNoteButton]) the list keeps it in its corner. With the
+ * option on, Ask your notes takes that corner.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, modifier: Modifier = Modifier) {
+fun NoteListScreen(
+    vm: AppViewModel,
+    twoPane: Boolean,
+    docked: Boolean = false,
+    newNoteButton: Boolean = !docked,
+    modifier: Modifier = Modifier,
+) {
     val listState = rememberLazyListState()
     val expandedFab by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     // What covers the bottom of the list: the corner's buttons with their margins, or half of the docked one.
+    val corner = listOf(newNoteButton, vm.askButton).count { it }
     val bottom = when {
-        !docked && vm.askButton -> 164.dp
-        docked && !vm.askButton -> 56.dp
-        else -> 96.dp
+        docked -> if (vm.askButton) 96.dp else 56.dp
+        corner == 2 -> 164.dp
+        corner == 1 -> 96.dp
+        else -> 24.dp
     }
     val picking = remember { Selection() }
     LaunchedEffect(vm.notes) { picking.keepOnly(vm.notes.map { it.id }) }
+    LaunchedEffect(picking.active) { vm.picking = picking.active }
+    DisposableEffect(Unit) { onDispose { vm.picking = false } }
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { if (picking.active) PickedBar(vm, picking) else SearchHeader(vm) },
+        bottomBar = { BottomBarRoom() },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!docked) NewNoteButton(vm, twoPane)
+                if (newNoteButton && !picking.active) NewNoteButton(vm, twoPane)
                 if (vm.askButton) AskButton(vm, expandedFab, docked)
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        // The list runs on behind a phone's bar (the bottom of padding) and scrolls clear of it.
+        val barRoom = padding.calculateBottomPadding()
+        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
             TagFilterRow(vm)
             when {
-                !vm.notesLoaded -> Loading()
+                !vm.notesLoaded -> Loading(Modifier.padding(bottom = barRoom))
                 vm.notes.isEmpty() && (vm.query.isNotBlank() || vm.tagFilter.isNotEmpty()) -> EmptyState(
                     Icons.Outlined.SearchOff,
                     tr("No notes found"),
                     if (vm.query.isNotBlank()) tr("Nothing matches “{query}”.", "query" to vm.query) else "",
+                    Modifier.padding(bottom = barRoom),
                 )
                 vm.notes.isEmpty() -> EmptyState(
                     Icons.Outlined.StickyNote2,
                     tr("No notes yet"),
                     tr("Write one idea per note, then link it to the notes it belongs with."),
+                    Modifier.padding(bottom = barRoom),
                 )
                 else -> LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottom),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottom + barRoom),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     item(key = "count") {
@@ -172,13 +191,16 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, 
     }
 }
 
+/** The search header's height below the status bar: the field and its margins. */
+private val SearchHeaderHeight = 68.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchHeader(vm: AppViewModel) {
     var menu by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     Box(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().height(SearchHeaderHeight).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
     ) {
         // The field alone has no container: give it the search bar's pill.
         Surface(shape = SearchBarDefaults.inputFieldShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -214,7 +236,8 @@ private fun SearchHeader(vm: AppViewModel) {
 /** What can be done with the picked notes, as the desktop's menu for several: duplicate them or trash them. */
 @Composable
 private fun PickedBar(vm: AppViewModel, picking: Selection) {
-    SelectionBar(picking, vm.notes.map { it.id }) {
+    // As tall as the search header it replaces, so the tags and the list below stay put.
+    SelectionBar(picking, vm.notes.map { it.id }, height = SearchHeaderHeight) {
         val n = picking.ids.size
         // The desktop's Relevant result / Not a relevant result, on search results.
         if (vm.adaptiveSearch && vm.query.isNotBlank()) {
@@ -307,12 +330,7 @@ private fun MoreMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
 @Composable
 private fun AskButton(vm: AppViewModel, expanded: Boolean, docked: Boolean) {
     if (!docked) {
-        ExtendedFloatingActionButton(
-            onClick = { vm.openAsk() },
-            expanded = expanded,
-            icon = { Icon(Icons.Outlined.AutoAwesome, null) },
-            text = { Text(tr("Ask your notes")) },
-        )
+        LabelledFab(tr("Ask your notes"), Icons.Outlined.AutoAwesome, { vm.openAsk() }, expanded)
         return
     }
     val width = LocalConfiguration.current.screenWidthDp.dp / 2 - CradleHalfWidth - 16.dp
@@ -336,7 +354,12 @@ private fun TagFilterRow(vm: AppViewModel) {
     val all = chosen.filter { it !in known }.map { TagCount(it, 0) } + vm.tags
     if (all.isEmpty()) return
     val ordered = all.sortedByDescending { it.tag in chosen }
+    // A chosen tag moves to the front: the strip follows it there. Tapping one leaves the search box.
+    val row = rememberLazyListState()
+    val focus = LocalFocusManager.current
+    LaunchedEffect(chosen) { if (chosen.isNotEmpty()) row.animateScrollToItem(0) }
     LazyRow(
+        state = row,
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
@@ -345,7 +368,7 @@ private fun TagFilterRow(vm: AppViewModel) {
             item(key = "match") {
                 FilterChip(
                     selected = vm.matchAllTags,
-                    onClick = { vm.matchAllTags = !vm.matchAllTags; vm.refreshNotes() },
+                    onClick = { focus.clearFocus(); vm.matchAllTags = !vm.matchAllTags; vm.refreshNotes() },
                     label = { Text(if (vm.matchAllTags) tr("All of these") else tr("Any of these")) },
                 )
             }
@@ -354,7 +377,7 @@ private fun TagFilterRow(vm: AppViewModel) {
             val selected = tag.tag in chosen
             FilterChip(
                 selected = selected,
-                onClick = { vm.toggleTag(tag.tag) },
+                onClick = { focus.clearFocus(); vm.toggleTag(tag.tag) },
                 label = { Text("#${tag.tag}") },
                 leadingIcon = if (selected) {
                     { Icon(Icons.Filled.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
@@ -403,22 +426,24 @@ fun NoteCard(
             .semantics { if (picked != null) { this.selected = picked; if (picked) stateDescription = pickedText } },
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            // The check mark at the end, so picking leaves the titles where they were.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (picked != null) {
-                    Icon(
-                        if (picked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                        null,
-                        Modifier.padding(end = 12.dp).size(22.dp),
-                        tint = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    )
-                }
                 Text(
                     row.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                if (picked != null) {
+                    Icon(
+                        if (picked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                        null,
+                        Modifier.padding(start = 12.dp).size(22.dp),
+                        tint = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    )
+                }
             }
             if (row.snippet.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))

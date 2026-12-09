@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout
 
 from zettelapp import settings
 from zettelapp.core.wifi_sync import PSK_AVAILABLE
 from zettelapp.i18n import _
-from zettelapp.ui.widgets import label, run_dialog
+from zettelapp.ui.widgets import label
 
 
 class SyncPage:
@@ -39,15 +39,14 @@ class SyncPage:
                 label(_("Wi-Fi sync needs Python 3.13 or newer on this machine."), wrap=True)
             )
             return
-        self.wifi_on = QCheckBox(_("Sync with paired devices over the local network"))
-        self.wifi_on.setChecked(self.window.wifi.enabled())
-        lay.addWidget(self.wifi_on)
-        devices = QPushButton(_("Sync over &Wi-Fi…"))
-        devices.clicked.connect(self._wifi_dialog)
-        row = QHBoxLayout()
-        row.addWidget(devices)
-        row.addStretch(1)
-        lay.addLayout(row)
+        from zettelapp.ui.wifi_sync import WifiSyncPanel
+
+        self.wifi_panel = WifiSyncPanel(self.window.wifi)  # acts at once, as the buttons above
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(self.wifi_panel)
+        lay.addWidget(scroll, 100)  # the rest of the page, before the stretch below it
 
     def _show_sync_folder(self) -> None:
         folder = settings.get(settings.SYNC_FOLDER, "")
@@ -59,7 +58,7 @@ class SyncPage:
         self.sync_stop.setVisible(bool(folder))
 
     def _choose_sync_folder(self) -> None:
-        folder = self.window.choose_sync_folder()
+        folder = self.window.choose_sync_folder(self)
         if folder is not None:
             self._show_sync_folder()
 
@@ -71,13 +70,3 @@ class SyncPage:
     def _stop_syncing(self) -> None:
         settings.put(settings.SYNC_FOLDER, "")
         self._show_sync_folder()
-
-    def _wifi_dialog(self) -> None:
-        from zettelapp.ui.wifi_sync import WifiSyncDialog
-
-        run_dialog(WifiSyncDialog(self.window, self.window.wifi))
-        self.wifi_on.setChecked(self.window.wifi.enabled())  # the dialog has the same switch
-
-    def _apply_sync(self) -> None:
-        if PSK_AVAILABLE and self.wifi_on.isChecked() != self.window.wifi.enabled():
-            self.window.wifi.set_enabled(self.wifi_on.isChecked())

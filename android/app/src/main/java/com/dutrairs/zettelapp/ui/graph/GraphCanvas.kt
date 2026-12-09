@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dutrairs.zettelapp.core.GraphData
@@ -62,6 +63,8 @@ private class Placed(val at: Offset, val depth: Float, val grow: Float)
  * selects it. [colorOf] gives each note's fill; [heat], while a diffusion plays, replaces it
  * with a warm ramp; [highlight] (a search, a legend entry) dims the other notes. With
  * [groups], each group's area is shaded. [layer], when given, records the drawing (Save as image).
+ * The drawing's bottom [bottomInset] is under a phone's bar: fitting the notes leaves it out.
+ * [keepClear] more above it is under the selected note's card: the note moves up out of it.
  */
 @Composable
 fun GraphCanvas(
@@ -77,6 +80,8 @@ fun GraphCanvas(
     highlight: Set<String>? = null,
     spin: Boolean = false,
     layer: GraphicsLayer? = null,
+    bottomInset: Dp = 0.dp,
+    keepClear: Dp = 0.dp,
 ) {
     val density = LocalDensity.current
     val colors = MaterialTheme.colorScheme
@@ -118,12 +123,17 @@ fun GraphCanvas(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat()
-        val h = constraints.maxHeight.toFloat()
+        val h = constraints.maxHeight.toFloat() - with(density) { bottomInset.toPx() } // what is in view
         val margin = with(density) { 48.dp.toPx() }
         LaunchedEffect(fitRequest, w, h, threeD) {
             if (threeD) {
-                // Turned any way, the box fits in a sphere of radius world * √3 / 2.
-                scale = min(w - 2 * margin, h - 2 * margin) / (world * 1.8f)
+                // Turned any way, the notes stay in the sphere around the box's centre that
+                // holds the farthest of them (not the whole box: they rarely reach its corners).
+                // A little more room for the nearer side, which the perspective enlarges.
+                val reach = graph.nodes.maxOfOrNull { n ->
+                    sqrt((n.x - 0.5f) * (n.x - 0.5f) + (n.y - 0.5f) * (n.y - 0.5f) + (n.z - 0.5f) * (n.z - 0.5f))
+                }?.coerceAtLeast(0.05f) ?: 0.5f
+                scale = min(w - 2 * margin, h - 2 * margin) / (world * reach * 2.6f)
                 offset = Offset(w / 2, h / 2)
                 return@LaunchedEffect
             }
@@ -161,6 +171,17 @@ fun GraphCanvas(
         fun radius(node: GraphNode, grow: Float): Float =
             with(density) { (5.dp + 2.dp * sqrt(node.degree.toFloat())).toPx() } * scale.coerceIn(0.6f, 2f) * grow
 
+        // A note selected under the card that opens for it, or off the screen, comes to the
+        // middle of what the card leaves in view.
+        LaunchedEffect(selected, keepClear, fitRequest, w, h, threeD) { // after a fit, declared before
+            val at = selected?.let { place()[it]?.at } ?: return@LaunchedEffect
+            val room = h - with(density) { keepClear.toPx() }
+            if (room <= 2 * margin) return@LaunchedEffect
+            if (at.y < margin || at.y > room - margin || at.x < 0f || at.x > w) {
+                offset += Offset((w / 2 - at.x).takeIf { at.x < 0f || at.x > w } ?: 0f, room / 2 - at.y)
+            }
+        }
+
         fun fill(node: GraphNode): Color {
             if (heat == null) return colorOf(node)
             val value = heat[node.id] ?: 0f
@@ -181,7 +202,7 @@ fun GraphCanvas(
                     detectTransformGestures { centroid, pan, zoom, _ ->
                         if (threeD) {
                             yaw += pan.x * 0.008f
-                            pitch = (pitch + pan.y * 0.008f).coerceIn(-1.5f, 1.5f)
+                            pitch = (pitch - pan.y * 0.008f).coerceIn(-1.5f, 1.5f) // screen y points down
                             scale = (scale * zoom).coerceIn(0.1f, 6f)
                         } else {
                             val newScale = (scale * zoom).coerceIn(0.1f, 6f)
@@ -218,7 +239,7 @@ fun GraphCanvas(
                 val members = mutableMapOf<Int, MutableList<GraphNode>>()
                 palette.forEach { node -> (listOf(node.group!!) + node.extra).forEach { members.getOrPut(it) { mutableListOf() } += node } }
                 val pad = 34.dp.toPx() * scale.coerceIn(0.6f, 2f)
-                members.entries.sortedBy { (_, list) -> list.mapNotNull { placed[it.id]?.depth }.average() }.forEach { (g, list) ->
+                members.entries.sortedByDescending { (_, list) -> list.mapNotNull { placed[it.id]?.depth }.average() }.forEach { (g, list) ->
                     val pts = list.mapNotNull { placed[it.id]?.let { p -> p.at to pad * p.grow } }
                     if (pts.isEmpty()) return@forEach
                     val outline = roundedHull(pts)
@@ -245,10 +266,13 @@ fun GraphCanvas(
                     val left = (cx - text.size.width / 2f).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
                     val y = top.y - text.size.height - 2.dp.toPx()
                     var box = Rect(left, y, left + text.size.width, y + text.size.height)
-                    for (step in 1..6) { // up past the names already there, as the desktop does
+                    for (step in 1..2) { // up past a name already there, as the desktop does
                         val clash = taken.firstOrNull { it.overlaps(box) } ?: break
                         box = box.translate(0f, clash.top - 2.dp.toPx() - box.bottom)
                     }
+                    // Still covering one, or off the top: the legend names the group; a pile of
+                    // names far from their areas named nothing.
+                    if (box.top < 0f || taken.any { it.overlaps(box) }) return@forEach
                     taken += box
                     drawText(text, topLeft = box.topLeft)
                 }
@@ -269,7 +293,7 @@ fun GraphCanvas(
                 if (type?.directed == true) arrow(pa.at, pb.at, radius(b, pb.grow), color)
             }
             // Notes, the farthest first so the nearer ones cover them.
-            graph.nodes.sortedBy { placed[it.id]?.depth ?: 0f }.forEach { node ->
+            graph.nodes.sortedByDescending { placed[it.id]?.depth ?: 0f }.forEach { node ->
                 val p = placed[node.id] ?: return@forEach
                 val r = radius(node, p.grow)
                 if (p.at.x < -r || p.at.y < -r || p.at.x > size.width + r || p.at.y > size.height + r) return@forEach
@@ -292,7 +316,13 @@ fun GraphCanvas(
             graph.nodes
                 .filter { node -> labels || node.id == selected || node.id in neighbours || (highlight != null && node.id in highlight) }
                 .sortedWith(
-                    compareBy<GraphNode> { node -> if (node.id == selected) 0 else if (node.id in neighbours) 1 else 2 }
+                    compareBy<GraphNode> { node ->
+                        when {
+                            node.id == selected -> 0
+                            node.id in neighbours || (highlight != null && node.id in highlight) -> 1
+                            else -> 2
+                        }
+                    }
                         .thenByDescending { node -> (node.degree + 1) * (placed[node.id]?.grow ?: 1f) },
                 )
                 .forEach { node ->
@@ -311,9 +341,20 @@ fun GraphCanvas(
                         )
                     }
                     val maxLeft = (size.width - text.size.width).coerceAtLeast(0f)
-                    val at = Offset((p.at.x - text.size.width / 2f).coerceIn(0f, maxLeft), p.at.y + radius(node, p.grow) + 3.dp.toPx())
-                    val box = Rect(at.x - gap, at.y - gap, at.x + text.size.width + gap, at.y + text.size.height + gap)
-                    if (!focus && taken.any { it.overlaps(box) }) return@forEach
+                    val x = (p.at.x - text.size.width / 2f).coerceIn(0f, maxLeft)
+                    val r = radius(node, p.grow) + 3.dp.toPx()
+                    fun boxAt(y: Float) = Rect(x - gap, y - gap, x + text.size.width + gap, y + text.size.height + gap)
+                    var at = Offset(x, p.at.y + r) // under the note; above it when that is taken
+                    var box = boxAt(at.y)
+                    if (taken.any { it.overlaps(box) }) {
+                        val above = p.at.y - r - text.size.height
+                        if (taken.none { it.overlaps(boxAt(above)) }) {
+                            at = Offset(x, above)
+                            box = boxAt(above)
+                        } else if (!focus) {
+                            return@forEach
+                        }
+                    }
                     taken += box
                     labelled++
                     // A halo of the background under the title keeps it legible across the links.

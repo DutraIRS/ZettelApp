@@ -75,6 +75,16 @@ class JournalMixin(VaultBase):
     """Recording changes, reading them back, and acting on them."""
 
     @contextlib.contextmanager
+    def _flagged(self, flag: str):
+        """Mark the rows journaled inside with *flag* ("restored", "undone"), so the history
+        can say what they were rather than only "Edited"."""
+        saved, self._flag = self._flag, flag
+        try:
+            yield
+        finally:
+            self._flag = saved
+
+    @contextlib.contextmanager
     def acting(
         self,
         actor: str | None = None,
@@ -86,7 +96,8 @@ class JournalMixin(VaultBase):
         device, a file), in a batch of their own unless *new_batch* is False — or in *batch*
         when given (an approved proposal joins the agent's session). The previous identity
         comes back afterwards."""
-        saved = (self.actor, self.via, self.batch, self._session_row)
+        saved = (self.actor, self.via, self.batch, self.batch_fixed, self._session_row)
+        self.batch_fixed = True
         if actor is not None:
             self.actor = actor
         if via is not None:
@@ -99,7 +110,7 @@ class JournalMixin(VaultBase):
         try:
             yield
         finally:
-            self.actor, self.via, self.batch, self._session_row = saved
+            self.actor, self.via, self.batch, self.batch_fixed, self._session_row = saved
 
     def end_editing_session(self) -> None:
         """The next save of any note starts a new journal row (the user opened a note)."""
@@ -149,7 +160,9 @@ class JournalMixin(VaultBase):
             action = "note.restore"
         else:
             action = "note.edit"
-        self._journal(action, note_id, before=before, flag=flag)
+        # An edit keeps the title it left, so the history can tell a rename.
+        title = {"title": after["title"]} if action == "note.edit" else None
+        self._journal(action, note_id, before=before, after=title, flag=flag)
 
     def _journal_link(self, action: str, before: Link | None, after: Link | None) -> None:
         def state(link: Link | None) -> dict | None:
@@ -175,6 +188,7 @@ class JournalMixin(VaultBase):
         same note by the same actor, one after another and closer than SESSION_MINUTES,
         fold into one row: the editing session keeps the state from before its first save."""
         now = utc_now()
+        flag = flag or self._flag
         if action == "note.edit" and self._session_row is not None and not flag:
             last = self.conn.execute(
                 "SELECT id, target, actor, batch, status, updated FROM changes"
@@ -189,8 +203,16 @@ class JournalMixin(VaultBase):
                 and last["status"] == "applied"
                 and _when(now) - _when(last["updated"]) < timedelta(minutes=SESSION_MINUTES)
             ):
-                self.conn.execute("UPDATE changes SET updated = ? WHERE id = ?", (now, last["id"]))
+                self.conn.execute(
+                    "UPDATE changes SET updated = ?, after = COALESCE(?, after) WHERE id = ?",
+                    (now, _pack(after), last["id"]),
+                )
                 return
+        if not self.batch_fixed and (
+            self._transaction_depth == 0 or self._batch_operation != self._operation
+        ):
+            self.batch = uuid.uuid4().hex  # the user's own: one batch per operation
+            self._batch_operation = self._operation
         cur = self.conn.execute(
             "INSERT INTO changes (at, updated, actor, via, batch, action, target, status,"
             " before, after, flag) VALUES (?, ?, ?, ?, ?, ?, ?, 'applied', ?, ?, ?)",
@@ -278,7 +300,8 @@ class JournalMixin(VaultBase):
         state = next((s for c, s in self.note_versions(note_id) if c.id == change_id), None)
         if state is None or not self.note_exists(note_id, include_deleted=True):
             raise VaultError(_("That version of the note is no longer in its history."))
-        return self._put_state(note_id, state)
+        with self._flagged("restored"):
+            return self._put_state(note_id, state)
 
     def _put_state(self, note_id: str, state: dict) -> Note:
         """Write a snapshot's text, title, source, picture, mind map and tags back into a
@@ -445,7 +468,7 @@ class JournalMixin(VaultBase):
         and go back. Undoing is itself a set of changes, by the user; the undone rows stay in
         the history, marked reverted. Returns how many changes were undone."""
         rows = self.changes(status="applied", batch=batch, limit=100_000)
-        with self.transaction(), self.acting("user"):
+        with self.transaction(), self.acting("user"), self._flagged("undone"):
             for change in rows:  # newest first
                 self._revert(change)
                 self.conn.execute(

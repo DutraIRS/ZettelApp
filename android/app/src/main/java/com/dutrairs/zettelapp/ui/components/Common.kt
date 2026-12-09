@@ -3,6 +3,7 @@ package com.dutrairs.zettelapp.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -22,6 +24,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.core.Tr
@@ -40,6 +44,42 @@ val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState?> { null }
 
 /** How far the New note button rises above the bottom bar on a phone, where it covers the screen's bottom edge. */
 val LocalDockedButton = staticCompositionLocalOf { 0.dp }
+
+/**
+ * How much of a tab's screen a phone's bottom bar covers. The screen runs on behind the bar, so
+ * the bar's cradle shows it; its last lines scroll up clear of the bar.
+ */
+val LocalBottomBar = staticCompositionLocalOf { 0.dp }
+
+/** For a tab screen's Scaffold, as its bottomBar: room for the phone's bar, kept above its buttons and messages. */
+@Composable
+fun BottomBarRoom() {
+    Spacer(Modifier.height(LocalBottomBar.current))
+}
+
+/**
+ * A screen's button with an icon and a label. The label is also its description, so a screen
+ * reader names it even while it shows only its icon ([expanded] false).
+ */
+@Composable
+fun LabelledFab(label: String, icon: ImageVector, onClick: () -> Unit, expanded: Boolean = true) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        expanded = expanded,
+        icon = { Icon(icon, null) },
+        text = { Text(label) },
+        modifier = Modifier.semantics { contentDescription = label },
+    )
+}
+
+/** A slider row's title with its value at the end of the same line, not floating beside the slider. */
+@Composable
+fun SliderTitle(title: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
+}
 
 /** The app's messages, for a screen's Scaffold: each screen places them above its own FAB. */
 @Composable

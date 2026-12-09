@@ -485,9 +485,18 @@ data class WifiStarted(val port: Int, val device: String, val ref: String)
 @Serializable
 data class WifiPeer(val device: String, val name: String = "", val address: String = "", val port: Int = 0)
 
-/** A device that paired with this phone: it typed the code shown here, or this phone typed its. */
+/**
+ * A device that paired with this phone: it typed the code shown here, or this phone typed its.
+ * When it keeps another vault, [offer] says whether this phone is the one asked to join it
+ * (of two phones, only the one that typed the code is).
+ */
 @Serializable
-data class WifiPaired(val device: String, val name: String = "", @SerialName("other_vault") val otherVault: Boolean = false)
+data class WifiPaired(
+    val device: String,
+    val name: String = "",
+    @SerialName("other_vault") val otherVault: Boolean = false,
+    val offer: Boolean = true,
+)
 
 @Serializable
 data class WifiStatus(

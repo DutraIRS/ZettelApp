@@ -145,7 +145,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 },
             )
             Spacer(Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 editor.manualTags.forEach { tag -> TagLabel(tag, onRemove = { editor.manualTags.remove(tag) }) }
                 val fromText = (editor.doc?.tags ?: emptyList()).filterNot { it in editor.manualTags }
                 fromText.forEach { TagLabel(it) }
@@ -322,7 +322,7 @@ private fun PlainField(
 
 @Composable
 private fun LinkCompletions(matches: List<TitleMatch>, onPick: (TitleMatch) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

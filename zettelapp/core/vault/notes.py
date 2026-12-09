@@ -14,6 +14,7 @@ from zettelapp.core import models
 from zettelapp.core.models import (
     Flashcard,
     Note,
+    mindmap_nodes,
     new_mindmap_node,
     sanitize_mindmap,
     utc_now,
@@ -63,6 +64,18 @@ def _second_level(linked: list[tuple[dict, list[str]]], titles: dict[str, str], 
         room -= len(fit)
         left_out += len(second_level) - len(fit)
     return left_out
+
+
+def _clean_fields(note: Note) -> None:
+    """Hold *note*'s fields to what the vault keeps: capped texts, a source link it can
+    open, a picture of its own, a well-formed mind map and alarm. A save made here and a
+    state from another device both pass through it."""
+    note.title = (note.title or "")[:MAX_TITLE]
+    note.body = (note.body or "")[:MAX_BODY]
+    note.url = (normalize_source_url(note.url) or "") if note.url else ""
+    note.image = note.image if is_valid_asset_name(note.image) else ""
+    note.mindmap = sanitize_mindmap(note.mindmap, strict=True) if note.mindmap else None
+    note.alarm = _clean_alarm(note.alarm)
 
 
 class NotesMixin(VaultBase):
@@ -168,7 +181,9 @@ class NotesMixin(VaultBase):
         other notes is resolved again when the title changed. The rename is not written
         through to those notes' texts: the device that renamed it did that, and their new
         texts travel as states of their own."""
-        manual_set = {t for t in manual if t in set(tags)}
+        _clean_fields(note)  # a peer's state is held to what a save here keeps
+        tags = sorted({t for t in (normalize_tag(x) for x in tags if isinstance(x, str)) if t})
+        manual_set = {normalize_tag(x) for x in manual if isinstance(x, str)} & set(tags)
         with self.transaction():
             row = self.conn.execute(
                 "SELECT title, deleted FROM notes WHERE id = ?", (note.id,)
@@ -228,11 +243,7 @@ class NotesMixin(VaultBase):
         follow_rename: bool = True,
     ) -> None:
         before = self._note_snapshot(note.id)
-        note.title = (note.title or "")[:MAX_TITLE]
-        note.body = (note.body or "")[:MAX_BODY]
-        note.url = (normalize_source_url(note.url) or "") if note.url else ""
-        note.image = note.image if is_valid_asset_name(note.image) else ""
-        note.mindmap = sanitize_mindmap(note.mindmap, strict=True) if note.mindmap else None
+        _clean_fields(note)
         inline = set(extract_hashtags(note.body))
         if manual_tags is not None:
             manual = {t for t in (normalize_tag(x) for x in manual_tags) if t}
@@ -254,10 +265,11 @@ class NotesMixin(VaultBase):
         note.tags = sorted(manual | inline)
         if touch:
             note.modified = utc_now()
-        note.alarm = _clean_alarm(note.alarm)
         row = self.conn.execute(
-            "SELECT title, alarm, alarm_fired FROM notes WHERE id = ?", (note.id,)
+            "SELECT title, alarm, alarm_fired, mindmap FROM notes WHERE id = ?", (note.id,)
         ).fetchone()
+        if note.mindmap and row and row["mindmap"]:
+            self._keep_hidden_notes(note.mindmap, row["mindmap"])
         old_title = row["title"] if row else ""
         fired = int(row["alarm_fired"]) if row and row["alarm"] == note.alarm else 0
         self.conn.execute(
@@ -455,13 +467,14 @@ class NotesMixin(VaultBase):
     def notes_from_mindmap(self, root: dict, link_type: str = "related") -> tuple[list[Note], dict]:
         """Turn a mind map's ideas into notes in one step: every node without a note gets
         one (the idea's text as the title), linked to its parent's note with *link_type*.
-        Nodes already attached to a note keep it, so running it again creates nothing new.
-        Returns the created notes, in map order, and the map with the notes attached."""
+        Nodes already attached to a note keep it, so running it again creates nothing new;
+        a node whose note is in the Trash gets a new one. Returns the created notes, in map
+        order, and the map with the notes attached."""
         created: list[Note] = []
         made: dict[str, str] = {}  # node id -> note id, for nodes created here
 
         def resolve(node: dict) -> str | None:
-            if node.get("note"):
+            if node.get("note") and self.note_exists(node["note"]):
                 return node["note"]
             known = made.get(node.get("id", ""))
             if known:
@@ -483,6 +496,30 @@ class NotesMixin(VaultBase):
 
         walk(root)
         return created, root
+
+    def live_mindmap(self, root: dict | None) -> dict | None:
+        """A copy of the mind map *root* to show: an idea whose note is in the Trash, or gone,
+        shows as an idea without a note (its note comes back with the note)."""
+        if not root:
+            return root
+        root = json.loads(json.dumps(root))
+        for node, _depth in mindmap_nodes(root):
+            if node.get("note") and not self.note_exists(node["note"]):
+                del node["note"]
+        return root
+
+    def _keep_hidden_notes(self, root: dict, stored: str) -> None:
+        """Give back to the ideas of *root* the notes live_mindmap hid from the editor: an
+        idea saved without a note whose stored copy has one in the Trash (or gone) keeps it,
+        so restoring that note brings the idea's note back."""
+        try:
+            old = {n.get("id"): n.get("note") for n, _d in mindmap_nodes(json.loads(stored))}
+        except (ValueError, TypeError, AttributeError):
+            return
+        for node, _depth in mindmap_nodes(root):
+            hidden = old.get(node.get("id"))
+            if hidden and not node.get("note") and not self.note_exists(hidden):
+                node["note"] = hidden
 
     def mindmap_from_links(self, note_id: str, title: str) -> tuple[dict | None, int]:
         """A mind map of a note's links: the note in the middle, a branch for each kind of
@@ -586,6 +623,32 @@ class NotesMixin(VaultBase):
             if self.has_fts:
                 self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note_id,))
         self._changed("notes")
+
+    def discard_if_empty(self, note_id: str) -> bool:
+        """Delete a note left empty (no title, text, tags, links, mind map, source or
+        picture) without a trace: a New note closed without writing anything. True if it
+        was."""
+        with self.transaction():
+            row = self.conn.execute(
+                "SELECT title, body, url, image, mindmap FROM notes WHERE id = ?", (note_id,)
+            ).fetchone()
+            if row is None or any((row[k] or "").strip() for k in row.keys()):
+                return False
+            if self.conn.execute(
+                "SELECT 1 FROM tags WHERE note_id = ? UNION ALL"
+                " SELECT 1 FROM links WHERE src = ? OR dst = ? LIMIT 1",
+                (note_id, note_id, note_id),
+            ).fetchone():
+                return False
+            self.conn.execute(
+                "DELETE FROM changes WHERE status != 'pending' AND (target = ? OR target LIKE ?)",
+                (note_id, f"{note_id}>%"),
+            )
+            self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+            if self.has_fts:
+                self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note_id,))
+        self._changed("notes")
+        return True
 
     def empty_trash(self) -> int:
         with self.transaction():  # one write to the disk, not one for every note

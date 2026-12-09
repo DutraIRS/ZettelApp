@@ -63,6 +63,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.BottomBarRoom
+import com.dutrairs.zettelapp.ui.components.LocalDockedButton
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.CoreException
 import com.dutrairs.zettelapp.core.ReviewHome
@@ -84,14 +86,22 @@ fun ReviewScreen(vm: AppViewModel) {
     LaunchedEffect(vm.generation, vm.stack.size) {
         home = try { Core.call("review_home") } catch (e: CoreException) { vm.say(e.message ?: ""); null }
     }
-    Scaffold(snackbarHost = { AppSnackbarHost() }, contentWindowInsets = WindowInsets(0), topBar = { TopAppBar(title = { Text(tr("Review")) }) }) { padding ->
+    Scaffold(
+        snackbarHost = { AppSnackbarHost() },
+        contentWindowInsets = WindowInsets(0),
+        topBar = { TopAppBar(title = { Text(tr("Review")) }) },
+        bottomBar = { BottomBarRoom() },
+    ) { padding ->
         val h = home
         if (h == null) {
             Loading(Modifier.padding(padding))
             return@Scaffold
         }
+        // The page runs on behind a phone's bar and scrolls clear of it and of its button.
+        val end = padding.calculateBottomPadding() + LocalDockedButton.current
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(16.dp).padding(bottom = end),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

@@ -135,11 +135,14 @@ class MindMapView(QGraphicsView):
 
     # --- data ---------------------------------------------------------------
 
-    def set_mindmap(self, root: dict | None) -> None:
+    def set_mindmap(self, root: dict | None, keep_view: bool = False) -> None:
+        """Show *root*; *keep_view* keeps the zoom, the scroll and the picked idea."""
         self.root = copy.deepcopy(root) if root else None
-        self.selected_id = None  # nothing picked until a click (or an arrow key)
+        if not keep_view or self.root is None or _find(self.root, self.selected_id)[0] is None:
+            self.selected_id = None  # nothing picked until a click (or an arrow key)
         self.rebuild()
-        self.fit()
+        if not keep_view:
+            self.fit()
 
     def ensure_root(self, title: str) -> None:
         if self.root is None:
@@ -165,9 +168,7 @@ class MindMapView(QGraphicsView):
         t = theme.current()
         self.setBackgroundBrush(t.q("surface"))
         if self.root is None:
-            text = scene.addText(
-                _("No mind map yet. Click “Add mind map” or press Tab to start one.")
-            )
+            text = scene.addText(_("No mind map yet. Click “Add idea” or press Tab to start one."))
             text.setDefaultTextColor(t.q("text_muted"))
             text.setFont(theme.ui_font(10))
             return
@@ -264,6 +265,7 @@ class MindMapView(QGraphicsView):
     def add_child(self) -> None:
         if self.root is None:
             self.ensure_root(_("Central idea"))
+            self.edit(self.root["id"])  # named at once, as every new idea is
             return
         if self._count() >= MAX_MINDMAP_NODES:
             return

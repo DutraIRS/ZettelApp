@@ -19,6 +19,8 @@ import com.dutrairs.zettelapp.core.SyncVault
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalTime
@@ -58,6 +60,7 @@ import com.dutrairs.zettelapp.core.asBoolOr
 import com.dutrairs.zettelapp.core.asStringOr
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.ask.AskSession
+import com.dutrairs.zettelapp.ui.notes.MindMapState
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -191,6 +194,9 @@ data class GraphPrefs(
 /** A vault in the synced folder this one could join, and how many notes of its own the phone has. */
 data class SyncOffer(val vault: SyncVault, val ownNotes: Int)
 
+/** A message for the snackbar, with a button ([action], such as Undo) when it has one. */
+class Message(val text: String, val action: String? = null, val onAction: (() -> Unit)? = null)
+
 class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     var info by mutableStateOf<StartInfo?>(null)
         private set
@@ -207,6 +213,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** How long after the last keystroke a note is saved, as the desktop's editor/autosaveMs. */
     var autosaveMs by mutableStateOf(800)
     var askButton by mutableStateOf(false)
+
+    /** Notes are being picked on the list: New note steps aside until the picking ends. */
+    var picking by mutableStateOf(false)
     var adaptiveSearch by mutableStateOf(false)
     var graphPrefs by mutableStateOf(GraphPrefs())
         private set
@@ -216,7 +225,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     val stack = mutableStateListOf<Route>()
 
     /** One-off messages for the snackbar. */
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    private val _messages = MutableSharedFlow<Message>(extraBufferCapacity = 8)
     val messages = _messages.asSharedFlow()
 
     // The note list.
@@ -240,11 +249,25 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** The note in the detail pane of a two-pane layout. */
     var selectedNote by mutableStateOf<String?>(null)
 
-    /** The note the graph is centred on (a local graph), or null for the whole vault. */
-    var graphCenter by mutableStateOf<String?>(null)
+    private var centerOfGraph by mutableStateOf<String?>(null)
 
-    /** Open notes, by id; each keeps its unsaved text across rotations. */
+    /** The note the graph is centred on (a local graph), or null for the whole vault. It is selected too. */
+    var graphCenter: String?
+        get() = centerOfGraph
+        set(value) {
+            centerOfGraph = value
+            graphSelected = value
+        }
+
+    /** The note selected in the graph, with its card open: kept while another tab is shown. */
+    var graphSelected by mutableStateOf<String?>(null)
+
+    /** Open notes, by id; each keeps its unsaved text across rotations. A note left with a
+     *  save that failed stays here too, so its text comes back when it is opened again. */
     private val editors = mutableMapOf<String, NoteEditor>()
+
+    /** Mind maps left with a save that failed: opening them again brings their changes back. */
+    private val unsavedMaps = mutableMapOf<String, MindMapState>()
 
     /** Bumped when anything in the vault changed, so screens reload what they show. */
     var generation by mutableStateOf(0)
@@ -333,7 +356,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun say(message: String) {
-        _messages.tryEmit(message)
+        _messages.tryEmit(Message(message))
+    }
+
+    /** A message with a button, such as Undo, that runs [onAction] when tapped. */
+    fun say(message: String, action: String, onAction: () -> Unit) {
+        _messages.tryEmit(Message(message, action, onAction))
     }
 
     /** Run [block] against the core, reporting a failure in the snackbar. */
@@ -433,8 +461,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun back(): Boolean {
-        val gone = stack.removeLastOrNull() ?: return false
+        val gone = stack.removeLastOrNull() ?: return closeSelected()
         if (gone is Route.Note && stack.none { it is Route.Note && it.id == gone.id }) closeEditor(gone.id)
+        return true
+    }
+
+    /** With two panes, Back closes the note open beside the list before it leaves the app. */
+    private fun closeSelected(): Boolean {
+        val id = selectedNote?.takeIf { tab == Tab.NOTES } ?: return false
+        selectedNote = null
+        closeEditor(id)
         return true
     }
 
@@ -905,20 +941,46 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     // --- open notes ----------------------------------------------------------
 
     fun editor(id: String, doc: NoteDoc? = null): NoteEditor =
-        editors.getOrPut(id) { NoteEditor(id, this).also { it.load(doc) } }
+        editors.getOrPut(id) { NoteEditor(id, this).also { it.load(doc) } }.also { it.reopen() }
 
     private fun closeEditor(id: String) {
-        editors.remove(id)?.close()
+        val editor = editors[id] ?: return
+        editor.close()
+        viewModelScope.launch {
+            editor.settle()
+            // Saved: it can go. Not saved: it stays, for the note opened again, the app being
+            // left or a sync round to try once more.
+            if (editor.done && editors[id] === editor) {
+                editors.remove(id)
+                // A New note left without a word in it goes, rather than stay as Untitled.
+                val gone = runCatching {
+                    Core.call<JsonObject>("discard_if_empty", "note_id" to id)["discarded"]?.jsonPrimitive?.booleanOrNull
+                }.getOrNull() == true
+                if (gone) refreshNotes()
+            }
+        }
+    }
+
+    internal fun keepMindMap(state: MindMapState) {
+        unsavedMaps[state.noteId] = state
+    }
+
+    internal fun takeMindMap(noteId: String): MindMapState? = unsavedMaps.remove(noteId)
+
+    internal fun mindMapKept(state: MindMapState) {
+        if (unsavedMaps[state.noteId] === state) unsavedMaps.remove(state.noteId)
     }
 
     /** Save every open note now (before a sync round, or a rotation). */
     fun flushAll() {
-        editors.values.forEach { it.flush() }
+        editors.values.toList().forEach { it.flush() }
+        unsavedMaps.values.toList().forEach { it.flush() }
     }
 
     /** The app is leaving the screen and may be killed: save, and finish any rename. */
     fun finishTitles() {
         editors.values.toList().forEach { it.finishTitle() }
+        unsavedMaps.values.toList().forEach { it.flush() }
     }
 
     /** A rename was written into other notes' texts: show those as they are now. */
@@ -935,7 +997,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         editors.remove(id)?.close()
         if (selectedNote == id) selectedNote = null
         refreshAll()
-        say(tr("Moved to the trash"))
+        sayTrashed(listOf(id))
+    }
+
+    /** Moved to the trash, with Undo: the notes come back. */
+    private fun sayTrashed(ids: List<String>) {
+        say(tr("Moved to the trash"), tr("Undo")) {
+            launchCore {
+                for (id in ids) Core.call<Ok>("restore_note", "note_id" to id)
+                refreshAll()
+            }
+        }
     }
 
     /** Search results marked relevant or not: the kinds of match they were found by count for more or less. */
@@ -955,7 +1027,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             if (selectedNote == id) selectedNote = null
         }
         refreshAll()
-        say(tr("Moved to the trash"))
+        sayTrashed(ids)
     }
 
     /** Copy several notes at once, picked in the list; the copies join the list. */
@@ -1015,6 +1087,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 }
 
+/** What to say when a note or a mind map that was left could not be saved: its changes are kept. */
+internal fun notSaved(e: CoreException, title: String): String = tr(
+    "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.",
+    "reason" to (e.message ?: "").trim().trimEnd('.'),
+    "title" to title.ifBlank { tr("Untitled") },
+)
+
 /** [work] on a document another app holds: what goes wrong with it is said, not a crash. */
 private inline fun <T> telling(message: String, work: () -> T): T = try {
     work()
@@ -1045,6 +1124,9 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     private var saving: Job? = null
     private var dirty = false
     private var closed = false
+
+    /** Closed with nothing left to save: the editor can go. */
+    val done: Boolean get() = closed && !dirty
 
     /** The title other notes' [[links]] may still use while a rename is being typed. */
     private var titleBefore = ""
@@ -1117,6 +1199,14 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         }
     }
 
+    /** The note is open again: a text whose save failed is back on screen, and saved again. */
+    fun reopen() {
+        if (!closed) return
+        closed = false
+        if (doc != null && watchers.isEmpty()) watch()
+        if (dirty) save()
+    }
+
     /** The note was closed: save what is pending and stop watching its text. */
     fun close() {
         closed = true
@@ -1141,7 +1231,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
                 )
             } catch (e: CoreException) {
                 dirty = true // still to be saved: tried again when the note or the app is left
-                throw e
+                throw if (closed) CoreException(notSaved(e, t)) else e
             }
             if (saved.modified != current.modified || saved.tags != current.tags) {
                 doc = saved
@@ -1156,6 +1246,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving?.join()
         if (dirty) save()
         saving?.join()
+        if (dirty) return@launchCore // the save failed: what was typed stays, not the stored text
         val shown = fields()
         val fresh: NoteDoc = try {
             Core.call("read_note", "note_id" to id)

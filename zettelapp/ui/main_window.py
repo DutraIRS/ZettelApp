@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -497,6 +498,7 @@ class MainWindow(
             return
         self.wifi.detach()
         self.editor.flush()
+        self._discard_empty_note()
         self.editor.load(None)
         self.semantic_timer.stop()
         self.semantic.cancel_sync()
@@ -547,12 +549,12 @@ class MainWindow(
         if folder is not None:
             self.sync_with_folder(folder)
 
-    def choose_sync_folder(self) -> Path | None:
+    def choose_sync_folder(self, over: QWidget | None = None) -> Path | None:
         """Asks for the synced folder, starting at the one chosen last time, and remembers it
-        (Options ▸ Sync shows it and syncs with it)."""
+        (Options ▸ Sync shows it and syncs with it). *over* is the dialog that asks."""
         start = settings.get(settings.SYNC_FOLDER, "") or str(documents_dir())
         folder = QFileDialog.getExistingDirectory(
-            self, _("Choose the folder your devices keep synchronised"), start
+            over or self, _("Choose the folder your devices keep synchronised"), start
         )
         if not folder:
             return None
@@ -736,6 +738,7 @@ class MainWindow(
         if self.vault is None:
             return
         self.editor.flush()
+        self._discard_empty_note()
         if self.list.trash_mode:
             self.list.trash_button.setChecked(False)
             self.list.toggle_trash()
@@ -746,10 +749,18 @@ class MainWindow(
         self.open_note(note.id)
         self.editor.title.setFocus() if not note.title else self.editor.body.setFocus()
 
+    def _discard_empty_note(self) -> bool:
+        """The open note is being left: one still empty (a New note nothing was written in)
+        is deleted rather than left in the list as Untitled."""
+        note_id = self.current_note_id()
+        return bool(self.vault and note_id and self.vault.discard_if_empty(note_id))
+
     def open_note(self, note_id: str) -> None:
         if self.vault is None or not is_valid_note_id(note_id):
             return
         self.editor.flush()  # first: finishing a rename may rewrite the note about to be read
+        if self.current_note_id() != note_id and self._discard_empty_note():
+            self.list.refresh()
         note = self.vault.get_note(note_id)
         if note is None:
             self.statusBar().showMessage(_("That note no longer exists."), 5000)
@@ -811,7 +822,7 @@ class MainWindow(
 
     def _update_counts(self) -> None:
         if self.vault:
-            notes, links = self.vault.count_notes(), self.vault.count_links()
+            notes, links = self.vault.count_notes(), len(self.vault.relations())
             self.status_counts.setText(
                 n_("{n} note", "{n} notes", notes).format(n=notes)
                 + "  ·  "
@@ -864,6 +875,9 @@ class MainWindow(
                 self.vault.trash_note(note.id)
         if self.current_note_id() in {n.id for n in notes}:
             self.editor.load(None)
+            self.side.set_suggestions([], "")
+        self._refresh_side()  # the open note's links to those notes go with them
+        self.editor.refresh_mindmap_links()
         self.list.refresh()
         self._update_counts()
         ids = [n.id for n in notes]
@@ -883,6 +897,8 @@ class MainWindow(
         with self.vault.transaction():
             for note_id in note_ids:
                 self.vault.restore_note(note_id)
+        self._refresh_side()
+        self.editor.refresh_mindmap_links()
         self.list.refresh()
         self._update_counts()
         n = len(note_ids)
@@ -1041,6 +1057,9 @@ class MainWindow(
     def _suggestions_ready(self, note_id: str, items: list) -> None:
         if note_id != self.current_note_id():
             return
+        # Worked out from an index that may be older than a rename or a trip to the Trash.
+        titles = self.vault.titles()
+        items = [replace(s, title=titles[s.note_id]) for s in items if s.note_id in titles]
         note = self.editor.note
         empty = (
             _("Write a little more to get suggestions.")

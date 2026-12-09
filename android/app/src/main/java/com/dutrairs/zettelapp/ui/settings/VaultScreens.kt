@@ -16,6 +16,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import com.dutrairs.zettelapp.ui.components.LabelledFab
 import com.dutrairs.zettelapp.ui.components.Selection
 import com.dutrairs.zettelapp.ui.components.SelectionBar
 import android.content.Intent
@@ -60,7 +61,6 @@ import com.dutrairs.zettelapp.core.GraphData
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -186,7 +186,7 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
                     val pickedText = tr("Selected")
                     ListItem(
                         headlineContent = { Text(row.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(tr("Deleted {when}", "when" to friendlyDate(row.modified))) },
+                        supportingContent = { Text(deletedWhen(row.modified)) },
                         leadingContent = if (!picking.active) null else {
                             {
                                 Icon(
@@ -221,7 +221,7 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
     if (confirmEmpty) {
         ConfirmDialog(
             tr("Empty the trash?"),
-            trn("{n} note will be deleted for good. This can't be undone.", "{n} notes will be deleted for good. This can't be undone.", rows?.size ?: 0),
+            trn("{n} note will be deleted for good. This can’t be undone.", "{n} notes will be deleted for good. This can’t be undone.", rows?.size ?: 0),
             tr("Empty trash"),
             destructive = true,
             onConfirm = { vm.launchCore { Core.call<JsonElement>("empty_trash"); reload++; vm.refreshAll() } },
@@ -231,8 +231,8 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
     confirmPurge?.let { doomed ->
         ConfirmDialog(
             tr("Delete forever?"),
-            if (doomed.size == 1) tr("“{title}” will be deleted for good. This can't be undone.", "title" to doomed[0].title)
-            else trn("{n} note will be deleted for good. This can't be undone.", "{n} notes will be deleted for good. This can't be undone.", doomed.size),
+            if (doomed.size == 1) tr("“{title}” will be deleted for good. This can’t be undone.", "title" to doomed[0].title)
+            else trn("{n} note will be deleted for good. This can’t be undone.", "{n} notes will be deleted for good. This can’t be undone.", doomed.size),
             tr("Delete forever"),
             destructive = true,
             onConfirm = { act("purge_note", doomed.map { it.id }) },
@@ -251,11 +251,7 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
         tr("Link types"),
         onBack,
         fab = {
-            ExtendedFloatingActionButton(
-                onClick = { editing = LinkType(id = "", label = "", inverseLabel = "", color = "#2a78d6") },
-                icon = { Icon(Icons.Filled.Add, null) },
-                text = { Text(tr("New type")) },
-            )
+            LabelledFab(tr("New type"), Icons.Filled.Add, { editing = LinkType(id = "", label = "", inverseLabel = "", color = "#2a78d6") })
         },
     ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -402,7 +398,7 @@ fun TagsScreen(vm: AppViewModel, onBack: () -> Unit) {
         tr("Tags and concepts"),
         onBack,
         fab = {
-            ExtendedFloatingActionButton(onClick = { adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(tr("Relate tags")) })
+            LabelledFab(tr("Relate tags"), Icons.Filled.Add, { adding = true })
         },
     ) { padding ->
       Column(Modifier.padding(padding)) {
@@ -622,4 +618,10 @@ private fun updatesUrl(context: Context): String {
     }.getOrNull()
     return if (installer == "com.android.vending") "https://play.google.com/store/apps/details?id=${context.packageName}"
     else "https://github.com/DutraIRS/ZettelApp/releases/latest"
+}
+
+/** When a note went to the trash, as a phrase: “Deleted just now”, “Deleted 3 days ago”. */
+private fun deletedWhen(iso: String): String {
+    val ago = friendlyDate(iso)
+    return if (ago == tr("Just now")) tr("Deleted just now") else tr("Deleted {when}", "when" to ago)
 }

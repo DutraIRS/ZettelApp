@@ -167,7 +167,6 @@ class OptionsDialog(
         settings.put(settings.ANKI_DECK, self.anki_deck.text().strip() or "ZettelApp")
         settings.put(settings.ZOTERO_PORT, self.zotero_port.value())
         settings.put(settings.BACKUP_ENABLED, self.backup_on.isChecked())
-        self._apply_sync()
         settings.put(settings.BACKUP_KEEP, self.backup_keep.value())
         settings.put(settings.MCP_ALLOW_WRITES, self.mcp_writes.isChecked())
         settings.put(settings.MCP_REVIEW_WRITES, self.mcp_review.isChecked())

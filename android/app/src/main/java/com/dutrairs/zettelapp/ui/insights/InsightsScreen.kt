@@ -62,8 +62,11 @@ import com.dutrairs.zettelapp.core.NoteShare
 import com.dutrairs.zettelapp.core.Topic
 import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.BottomBarRoom
+import com.dutrairs.zettelapp.ui.components.LocalDockedButton
 import com.dutrairs.zettelapp.ui.components.Loading
 import com.dutrairs.zettelapp.ui.components.tagColor
 import com.dutrairs.zettelapp.ui.theme.parseColor
@@ -93,14 +96,22 @@ fun InsightsScreen(vm: AppViewModel, twoPane: Boolean) {
         network = runCatching { Core.call<NetworkInsights>("insights_network") }.getOrNull()
         topics = runCatching { Core.call<List<Topic>>("insights_topics") }.getOrNull()
     }
-    Scaffold(snackbarHost = { AppSnackbarHost() }, contentWindowInsets = WindowInsets(0), topBar = { TopAppBar(title = { Text(tr("Insights")) }) }) { padding ->
+    Scaffold(
+        snackbarHost = { AppSnackbarHost() },
+        contentWindowInsets = WindowInsets(0),
+        topBar = { TopAppBar(title = { Text(tr("Insights")) }) },
+        bottomBar = { BottomBarRoom() },
+    ) { padding ->
         val d = data
         if (d == null) {
             Loading(Modifier.padding(padding))
             return@Scaffold
         }
+        // The page runs on behind a phone's bar and scrolls clear of it and of its button.
+        val end = padding.calculateBottomPadding() + LocalDockedButton.current
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp).padding(bottom = end),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(Modifier.widthIn(max = 840.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -183,6 +194,14 @@ private fun Charts(vm: AppViewModel, d: Insights, topics: List<Topic>?, twoPane:
     if (d.orphans.isNotEmpty()) {
         ChartCard(tr("Waiting for a link"), subtitle = tr("Notes with no links yet. A note joins your thinking when it links to another.")) {
             d.orphans.forEach { note -> NoteLine(note.title, "") { vm.openNote(note.id, twoPane) } }
+            val more = d.unlinked - d.orphans.size
+            if (more > 0) {
+                Text(
+                    trn("and {n} more", "and {n} more", more),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

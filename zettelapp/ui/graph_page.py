@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAccessible, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -80,7 +80,26 @@ def _checked(on: bool) -> Qt.CheckState:
 
 class _CenteredCheckDelegate(QStyledItemDelegate):
     """Draws the check box in the middle of its cell: Qt parks it at the left edge,
-    which reads badly under the centred Mostrar/Agrupar-style headers."""
+    which reads badly under the centred Mostrar/Agrupar-style headers. A click anywhere
+    in the cell ticks it (Qt would only hear one at the left edge, where no box is)."""
+
+    def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802 - Qt API
+        state = index.data(Qt.ItemDataRole.CheckStateRole)
+        if state is None or not index.flags() & Qt.ItemFlag.ItemIsEnabled:
+            return False
+        kind = event.type()
+        if kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick):
+            return event.button() == Qt.MouseButton.LeftButton  # the release ticks
+        if kind == QEvent.Type.MouseButtonRelease:
+            here = event.button() == Qt.MouseButton.LeftButton
+            ticks = here and option.rect.contains(event.position().toPoint())
+        else:
+            keys = (Qt.Key.Key_Space, Qt.Key.Key_Select)
+            ticks = kind == QEvent.Type.KeyPress and event.key() in keys
+        if not ticks:
+            return False
+        on = state in (Qt.CheckState.Checked, 2)
+        return model.setData(index, _checked(not on), Qt.ItemDataRole.CheckStateRole)
 
     def paint(self, painter, option, index) -> None:
         opt = QStyleOptionViewItem(option)
@@ -443,6 +462,10 @@ class GraphPage(QWidget):
         self.search = SearchBox(_("Find in graph"))
         self.search.setFixedWidth(200)
         self.search.returnPressed.connect(self._find)
+        # It finds as you type, a moment after the last key, as the phone does.
+        self._find_timer = QTimer(self, singleShot=True, interval=300)
+        self._find_timer.timeout.connect(lambda: self._find(quiet=True))
+        self.search.textChanged.connect(self._find_timer.start)
         group(self.search)
         layout.addLayout(bar)
 
@@ -500,6 +523,8 @@ class GraphPage(QWidget):
         self.legend.setWordWrap(True)
         self.legend.setIconSize(QSize(14, 14))
         self.legend.itemClicked.connect(self._legend_clicked)
+        self.legend.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.legend.customContextMenuRequested.connect(self._legend_menu)
         legend_layout.addWidget(self.legend, 2)
         legend_layout.addWidget(label(_("Link types"), "section"))
         self.type_legend = QListWidget()
@@ -1056,8 +1081,15 @@ class GraphPage(QWidget):
                 )
             )
 
+    def _legend_menu(self, pos) -> None:
+        """A group's name right-clicked in the legend: the menu its area has."""
+        item = self.legend.itemAt(pos)
+        group = item.data(Qt.ItemDataRole.UserRole) if item else None
+        if group is not None and group != -1:  # -1 gathers notes of no group
+            self._group_menu(group, self.legend.viewport().mapToGlobal(pos))
+
     def _group_menu(self, group, where) -> None:
-        """A click on a group's area: show or hide it, or work on its notes."""
+        """A group right-clicked: show or hide it, or work on its notes."""
         data = self._view().data
         members = {n for n in data.ids if group in data.groups_of(n)}
         if not members:
@@ -1115,7 +1147,9 @@ class GraphPage(QWidget):
     def _selected(self, note_id: str) -> None:
         self.status.emit(self._view().data.titles.get(note_id, ""))
 
-    def _find(self) -> None:
+    def _find(self, quiet: bool = False) -> None:
+        """Select the first note whose title holds the search; *quiet* (while typing) says
+        nothing when none does."""
         text = self.search.text().strip().casefold()
         if not text:
             return
@@ -1123,7 +1157,8 @@ class GraphPage(QWidget):
             if text in (title or "").casefold():
                 self._view().focus_node(note_id)
                 return
-        self.status.emit(_("No note in the graph matches that title."))
+        if not quiet:
+            self.status.emit(_("No note in the graph matches that title."))
 
     def save_image(self) -> None:
         path, _unused = QFileDialog.getSaveFileName(

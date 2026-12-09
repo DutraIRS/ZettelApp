@@ -4,7 +4,114 @@ All notable changes to ZettelApp are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.2] - 2026-12-09
+
+Wi-Fi sync fixes, and a computer can join another computer's vault.
+
+### Added
+
+- **Wi-Fi sync**: a computer that pairs with a computer keeping another vault can join that
+  vault, as a phone already could: merge its notes into it, or replace them (a backup copy stays
+  on the computer). Only the computer that typed the code is asked.
+
+### Changed
+
+- **Options ▸ Sync** has the Wi-Fi pairing and the paired devices on the page itself, instead
+  of a button that opened a second window over Options. *Tools ▸ Sync over Wi-Fi* is as before.
+- **Graph**: a left click on a cluster only selects it. Its menu (hide, show only this group,
+  quiz, export) is now on the right button, on the cluster's area or on its name in the legend.
+  The 3D graph outlines the selected cluster.
+- **Android**: on a phone, the notes list, graph, Review and Insights run on behind the bottom
+  bar, so the notch around the New note button shows the page instead of a blank gap. The last
+  lines still scroll up clear of the bar.
+
+### Fixed
+
+- Phone Wi-Fi sync: with several paired devices in reach, the phone syncs with each of them in turn; before, only the first heard of the edits.
+- Sync: an entry another device wrote that this version can't read is skipped instead of stopping the round, and notes from other devices are held to the same limits as notes saved here (text length, source link, picture, mind map, alarm, tags).
+- Wi-Fi sync: two rounds at once (two devices syncing with this one) can no longer copy the same changes twice; a device's copy of another's log now measures itself by its own size, and one cut short mid-line is mended.
+- Phone notes list: picking notes no longer moves the titles or makes the tag strip jump, and New note steps aside until the picking ends.
+- Phone trash: the Delete forever message uses the same curly quotes and apostrophe throughout.
+- Phone settings and graph options: a slider's value (text size, spacing, clusters) sits at the end of its title line, and the colour rows show the colour in use instead of a misaligned "Theme".
+- Note previews no longer show a typed link's raw "type::" prefix (for example "extends::").
+- Phone editor: tag chips line up with the tag field, and the [[ link suggestions use the full width.
+- Phone connections: the Suggestions tab shows how many suggestions there are, like the other tabs.
+- Phone trash: a note deleted moments ago says "Deleted just now" rather than "Deleted Just now".
+- Phone mind map: the bottom actions stay hidden until the map has a first idea, instead of looking usable on an empty map.
+- **Graph**: Find in graph finds as you type, as on the phone; Enter still says when nothing
+  matches.
+- **Activity**: Edit Before Approving… is disabled when there is nothing to approve.
+- **Mind map**: the empty map's hint names the Add idea button it means, and the first idea
+  opens for its name at once, as every later one does.
+- **Android graph**: the 3D view fills the screen, cluster names no longer pile up far from
+  their areas (one that would cover another is left to the legend), and a title moves above its
+  note when the space under it is taken; found notes' titles come first.
+- **Insights** and the status bar count links as the graph draws them: two notes linking each
+  other with an undirected type are one link. On the phone, the notes waiting for a link list
+  up to 30 and say how many more there are.
+- **History**: renaming a note, restoring an earlier version and undoing a change each say so
+  (“Renamed «A» to «B»”, “Restored an earlier version of «B»”, “Undid a change to «B»”),
+  where they all read “Edited”, on the computer and on the phone.
+- **Links panel**: trashing or restoring notes updates the open note's links at once, and
+  suggestions show notes' current titles, never one from before a rename.
+- **Android**: choosing a tag in the tag strip scrolls the strip to it at the front, and no
+  longer puts the cursor in the search box.
+- **Android**: moving notes to the trash, from the list or from a note's menu, shows Undo in
+  the message, and neither asks first any more (the trash keeps them anyway).
+- **Android, held sideways**: a rail at the side, with New note at its top on every tab,
+  replaces the bottom bar that took a quarter of the height. Back closes the note open beside
+  the list before it leaves the app, and turning the phone no longer clears a mind map's undo
+  history and selection.
+- **Android graph**: the card of the selected note no longer covers it: the drawing moves the
+  note up into view. A card you closed stays closed when you come back to the Graph tab.
+- **Android**: screen readers name the Edit, Restore this version, Relate tags, New type and
+  Ask your notes buttons.
+- **Notes**: a New note closed without writing anything no longer stays behind as an empty
+  Untitled note, on the computer and on the phone.
+- **Wi-Fi sync**: a device paired while ZettelApp was running was refused with a handshake
+  error until Wi-Fi sync restarted, on the computer and on the phone, and a device you had
+  forgotten on the computer was still answered until then.
+- **Wi-Fi sync**: a computer never listed the devices it found on the network. None showed
+  under *Devices in reach*, so it could not type another device's code, and it started no
+  round by itself.
+- **Wi-Fi sync**: other devices could not find a computer by themselves, because it
+  announced no network address.
+- **Wi-Fi sync**: when the other device started a round, it could get none of your notes (a
+  phone about to join the computer's vault was told it held 0 notes), and what it brought did
+  not appear until this device started a round of its own.
+- **Wi-Fi sync**: the computer now says why pairing or a round failed, and closing the window
+  with Esc no longer leaves the pairing code answering.
+- **Wi-Fi sync**: on Android and Linux, a restart of the sync server (as after joining a vault)
+  could move it to another port, so a device that could not discover it no longer reached it.
+- A frame no longer appears around a list, a button or the graph when a window opens or you
+  change page: only Tab, F6 and access keys bring up the keyboard focus outline.
+- **Wi-Fi sync**: a round sent every log a device held. A phone that asked to join a computer's
+  vault left a copy of its own notes' log there, even when you chose *Not now*.
+- **Wi-Fi sync**: two phones with different vaults were both asked to join the other's. Now only
+  the one that typed the code is asked.
+- The folder picker of *Options ▸ Sync* opens over Options.
+- **Mind map ▸ To notes** can be undone as one step (*Activity ▸ History ▸ Undo This Batch*).
+  It was filed with everything else done since the app opened, so undoing it undid all of that.
+- **Activity ▸ History ▸ Undo This Batch** on a change you made yourself undid everything you
+  had done since the app opened. Each thing you do (a save, a trash of several notes, a rename) is
+  now a batch of its own. Changes made before 1.6.2 keep their old batch: the confirmation says
+  how many changes it would undo.
+- **Mind map**: the *To notes* button, which makes a note of each idea, had no icon and
+  looked like a gap in the toolbar.
+- **Mind map**: an idea whose note you deleted kept its link icon, and *To notes* made no new
+  note for it. While its note is in the trash it shows no link now, and *To notes* makes one.
+- **Graph**: the boxes of the *Tags* and *Link types* lists, *All* and *None* included, did not
+  respond to a click on them, only to one at the left edge of their column.
+- Number fields, as in *Options ▸ General*, had their text against the left border.
+- Icons were blurry on screens scaled to 125 % or more: they were drawn smaller than shown and
+  stretched to fit.
+- **Android**: when the save made as you left a note or its mind map failed (as it does while
+  the source link is one the app refuses), what you had changed was lost. It is now kept while
+  the app is open, and saved when you open the note again. A sync round or an undone batch no
+  longer puts the stored text over an edit whose save had failed.
+- The outline around tags written in the note text had gaps at its corners.
+- **Android 3D graph**: nodes farther back were drawn over nearer ones, so turning it seemed to
+  go the wrong way, and dragging up or down did turn it the wrong way.
 
 ## [1.6.1] - 2026-12-08
 

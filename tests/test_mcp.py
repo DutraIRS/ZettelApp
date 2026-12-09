@@ -117,6 +117,9 @@ def test_writes_need_flag_and_setting(vault, sample):
     switch["on"] = False  # the user turns the option off while the server runs
     assert "error" in call(server, "create_note", {"title": "Blocked"})
     assert vault.count_notes() == 6
+    # the whole session is one batch, for Activity ▸ History to undo as one
+    rows = [c for c in vault.changes() if c.actor == "mcp"]
+    assert len(rows) == 2 and len({c.batch for c in rows}) == 1
 
 
 def test_search_and_get_note(vault, sample):

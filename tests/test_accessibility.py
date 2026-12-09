@@ -401,6 +401,67 @@ def test_a_ring_shows_where_the_keyboard_moved_the_focus_until_a_click(window):
         rings.deleteLater()
 
 
+def test_the_ring_stays_away_when_qt_moves_the_focus_by_itself(window):
+    """Qt moves the focus "by Tab" when a dialog opens or the focused control goes away, as on a
+    change of page: none of that is the keyboard. A window behind a dialog is not ringed."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QDialog, QPushButton, QVBoxLayout
+
+    from zettelapp.ui import focus_ring
+    from zettelapp.ui.settings_dialog import OptionsDialog
+
+    app = QApplication.instance()
+    rings = focus_ring.install(app)
+    try:
+
+        def ringed(top) -> bool:
+            ring = top.findChild(
+                focus_ring.FocusRing, "FocusRing", Qt.FindChildOption.FindDirectChildrenOnly
+            )
+            return ring is not None and ring.isVisible()
+
+        dialog = OptionsDialog(window)
+        dialog.show()
+        dialog.activateWindow()
+        pump(50)
+        assert QApplication.focusWidget() is not None and not ringed(dialog)
+        dialog.close()
+        window.activateWindow()
+        pump(50)
+
+        box = QDialog(window)
+        first, second = QPushButton("One", box), QPushButton("Two", box)
+        layout = QVBoxLayout(box)
+        layout.addWidget(first)
+        layout.addWidget(second)
+        box.show()
+        box.activateWindow()
+        pump(50)
+        first.setFocus()
+        first.hide()  # Qt hands the focus on, "by Tab"
+        pump(10)
+        assert second.hasFocus() and not ringed(box)
+        first.show()
+        QTest.keyClick(second, Qt.Key.Key_Tab)
+        pump(10)
+        assert ringed(box)  # the keyboard did move it
+        box.close()
+
+        QTest.keyClick(window.list.view, Qt.Key.Key_F6)
+        modal = QDialog(window)
+        modal.setModal(True)
+        modal.show()
+        window.activateWindow()  # as a native file picker leaves it
+        window.list.view.setFocus(Qt.FocusReason.ShortcutFocusReason)
+        pump(10)
+        assert not ringed(window)
+        modal.close()
+    finally:
+        app.removeEventFilter(rings)
+        rings.deleteLater()
+
+
 def test_a_suggested_note_opens_from_the_keyboard(window):
     """A suggested note's title is a link Tab reaches and Enter opens (only a click opened it),
     read as a link a screen reader can press."""

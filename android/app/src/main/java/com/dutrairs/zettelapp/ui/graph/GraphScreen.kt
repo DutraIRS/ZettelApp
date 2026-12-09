@@ -63,6 +63,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -88,6 +89,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.dutrairs.zettelapp.core.Core
@@ -102,8 +105,11 @@ import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.GraphPrefs
 import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
+import com.dutrairs.zettelapp.ui.components.BottomBarRoom
 import com.dutrairs.zettelapp.ui.components.EmptyState
+import com.dutrairs.zettelapp.ui.components.LocalDockedButton
 import com.dutrairs.zettelapp.ui.components.Loading
+import com.dutrairs.zettelapp.ui.components.SliderTitle
 import com.dutrairs.zettelapp.ui.components.TagLabel
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
 import com.dutrairs.zettelapp.ui.settings.ExportDialog
@@ -128,7 +134,8 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
     val prefs = vm.graphPrefs
     var data by remember { mutableStateOf<GraphData?>(null) }
     var depth by remember { mutableIntStateOf(2) }
-    var selected by remember { mutableStateOf<String?>(null) }
+    var selected by vm::graphSelected
+    var cardHeight by remember { mutableIntStateOf(0) } // the selected note's card, which the drawing keeps it clear of
     var fitRequest by remember { mutableIntStateOf(0) }
     var relayout by remember { mutableIntStateOf(0) }
     var relaidOut by remember { mutableIntStateOf(0) }
@@ -170,7 +177,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
         } catch (e: CoreException) {
             vm.say(e.message ?: ""); GraphData()
         }
-        if (selected == null || data?.nodes?.none { it.id == selected } == true) selected = center
+        if (data?.nodes?.none { it.id == selected } == true) selected = null
         fitRequest++
     }
     // A diffusion loops through its frames, one step every 700 ms.
@@ -220,8 +227,11 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                 )
             }
         },
+        bottomBar = { BottomBarRoom() },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        // The drawing runs on behind a phone's bar; what sits on it keeps clear of the bar.
+        val barRoom = padding.calculateBottomPadding()
+        Column(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()) {
             if (center != null) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -248,12 +258,18 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
             }
             Box(Modifier.fillMaxSize()) {
                 when {
-                    graph == null -> Loading()
-                    graph.nodes.isEmpty() -> EmptyState(Icons.Outlined.Hub, tr("Nothing to show yet"), tr("Notes appear here once you write them, and links join them."))
+                    graph == null -> Loading(Modifier.padding(bottom = barRoom))
+                    graph.nodes.isEmpty() -> EmptyState(
+                        Icons.Outlined.Hub,
+                        tr("Nothing to show yet"),
+                        tr("Notes appear here once you write them, and links join them."),
+                        Modifier.padding(bottom = barRoom),
+                    )
                     else -> GraphCanvas(
                         graph, selected, fitRequest, onSelect = { selected = it }, colorOf = groupColors(),
                         labels = prefs.labels, groups = prefs.group && prefs.colorBy != "none", heat = heat,
-                        highlight = highlight, spin = prefs.spin, layer = layer,
+                        highlight = highlight, spin = prefs.spin, layer = layer, bottomInset = barRoom,
+                        keepClear = if (selected == null) 0.dp else with(LocalDensity.current) { cardHeight.toDp() } + 32.dp + LocalDockedButton.current,
                     )
                 }
                 val node = graph?.nodes?.firstOrNull { it.id == selected }
@@ -269,7 +285,8 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                         onQuiz = { vm.push(Route.Quiz("auto", around = node.id)) },
                         onExport = { exportFrom = node.id },
                         onClose = { selected = null },
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barRoom + LocalDockedButton.current)
+                            .padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().onSizeChanged { cardHeight = it.height },
                     )
                 }
             }
@@ -491,11 +508,18 @@ private fun GraphOptions(vm: AppViewModel, graph: GraphData) {
         if (prefs.colorBy == "kmeans" || prefs.colorBy == "hierarchical") {
             var k by remember(prefs.k) { mutableStateOf(prefs.k.toFloat()) }
             ListItem(
-                headlineContent = { Text(tr("Clusters")) },
+                headlineContent = { SliderTitle(tr("Clusters"), if (k.toInt() == 0) tr("Auto k") else "${k.toInt()}") },
                 supportingContent = {
-                    Slider(value = k, onValueChange = { k = it }, onValueChangeFinished = { vm.updateGraph { copy(k = k.toInt()) } }, valueRange = 0f..12f, steps = 11)
+                    Slider(
+                        value = k,
+                        onValueChange = { k = it },
+                        onValueChangeFinished = { vm.updateGraph { copy(k = k.toInt()) } },
+                        valueRange = 0f..12f,
+                        steps = 11,
+                        // The number on the title line says where it is; twelve dots only add noise.
+                        colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+                    )
                 },
-                trailingContent = { Text(if (k.toInt() == 0) tr("Auto k") else "${k.toInt()}") },
                 colors = SheetRow,
             )
         }
