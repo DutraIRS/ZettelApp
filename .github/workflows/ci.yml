@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# A push to a pull request cancels the runs of its older commits. Any other run has a group of
+# its own, so one on main is never cancelled or made to wait.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     runs-on: windows-latest
