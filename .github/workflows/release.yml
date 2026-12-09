@@ -275,9 +275,10 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
-          msstore settings --enableTelemetry false
           msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID `
             --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          # Only after reconfigure: settings refuses to run before an account is set up.
+          msstore settings --enableTelemetry false
           msstore publish dist/ZettelApp.msix --appId $env:PRODUCT_ID --noCommit --replacePackages
           msstore submission get $env:PRODUCT_ID |
             Out-File -Encoding utf8 "$env:RUNNER_TEMP/submission.json"

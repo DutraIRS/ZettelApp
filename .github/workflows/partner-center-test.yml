@@ -33,7 +33,8 @@ jobs:
               throw "The secret PARTNER_CENTER_$name is missing"
             }
           }
-          msstore settings --enableTelemetry false
           msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID `
             --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          # Only after reconfigure: settings refuses to run before an account is set up.
+          msstore settings --enableTelemetry false
           msstore submission status $env:PRODUCT_ID
