@@ -1,8 +1,10 @@
 name: Google Play
 
-# Run it by hand (Actions > Google Play > Run workflow) to build the Android app bundle, sign it
-# with the upload key and send it to a Google Play testing track. The version code comes from
-# zettelapp/__init__.py (1.6.2 is 10602), and Play takes each version code only once.
+# Builds the Android app bundle, signs it with the upload key and sends it to a Google Play
+# testing track: on each version tag (v1.6.3 and so on) to closed testing ("alpha"), with the
+# release's summary as its English "What's new"; or by hand (Actions > Google Play > Run
+# workflow), to the track chosen. The version code comes from zettelapp/__init__.py (1.6.2 is
+# 10602), and Play takes each version code only once.
 #
 # Secrets: ANDROID_UPLOAD_KEYSTORE_BASE64 (the upload keystore, base64),
 # ANDROID_UPLOAD_KEYSTORE_PASSWORD (its password, which is also the key's) and
@@ -12,6 +14,8 @@ name: Google Play
 # choose the status "draft" then, and roll it out from the Console.
 
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       track:
@@ -35,6 +39,14 @@ jobs:
     # only to the upload step, never to the job.
     steps:
       - uses: actions/checkout@v7
+      - name: Check that the tag matches the app version
+        if: github.event_name == 'push'
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' zettelapp/__init__.py)"
+          if [ "v$version" != "${{ github.ref_name }}" ]; then
+            echo "::error::Tag ${{ github.ref_name }} does not match version $version"
+            exit 1
+          fi
       - name: Check for the upload key
         env:
           KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
@@ -79,6 +91,21 @@ jobs:
             android/app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 30
+      # Play's "What's new" (at most 500 characters): the English sentence version.json gives
+      # this version, when it has one.
+      - name: Write the release notes
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          python3 - "$RUNNER_TEMP/whatsnew/whatsnew-en-US" <<'PY'
+          import json, sys
+          data = json.load(open("website/version.json", encoding="utf-8"))
+          version = open("zettelapp/__init__.py", encoding="utf-8").read()
+          if f'__version__ = "{data["version"]}"' in version:
+              note = data.get("summary", {}).get("en", "")
+              if note:
+                  open(sys.argv[1], "w", encoding="utf-8").write(note[:500])
+          PY
+          ls "$RUNNER_TEMP/whatsnew"
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -86,5 +113,6 @@ jobs:
           packageName: com.dutrairs.zettelapp
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           mappingFile: android/app/build/outputs/mapping/release/mapping.txt
-          track: ${{ inputs.track }}
-          status: ${{ inputs.status }}
+          track: ${{ inputs.track || 'alpha' }}
+          status: ${{ inputs.status || 'completed' }}
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
