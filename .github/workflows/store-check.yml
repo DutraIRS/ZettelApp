@@ -1,0 +1,40 @@
+name: Microsoft Store version
+
+# Copies on Windows announce the version the Microsoft Store offers (version.json's "windows"),
+# which it has only once Microsoft certifies it: hours to days after the release. Every hour this
+# asks, and when the Store's version differs from the deployed one it starts the website workflow
+# (pages.yml), which rebuilds version.json.
+#
+# GitHub disables a scheduled workflow after 60 days without activity in the repository, and
+# nothing turns it back on. The check therefore lives apart from the website workflow, which would
+# otherwise stop deploying too, and each deployment re-enables it (pages.yml's store-check job).
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # to start the website workflow
+    steps:
+      # Nothing to install and two small requests, so the hourly run stays cheap.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            tools/microsoft_store.py
+            zettelapp/__init__.py
+          sparse-checkout-cone-mode: false
+      - id: compare
+        run: python3 tools/microsoft_store.py --changed >> "$GITHUB_OUTPUT"
+      - name: Rebuild the website
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

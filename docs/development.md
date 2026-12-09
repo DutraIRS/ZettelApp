@@ -184,9 +184,11 @@ The Gradle project lives in `android/`:
    from `zettelapp.__version__` and that sentence, which installed copies read to learn about new
    versions) and commit the result. The website is deployed from `main`, so merging this is what
    announces the version on Linux: merge once the stores have it. Windows copies announce the version the Microsoft Store offers
-   instead (`"windows"` in version.json), since their **Download** button opens the Store: the website
-   workflow (`.github/workflows/pages.yml`) asks the Store every hour and redeploys the site when its
-   version changes, so the notice follows certification within about an hour.
+   instead (`"windows"` in version.json), since their **Download** button opens the Store: a workflow
+   of its own (`.github/workflows/store-check.yml`) asks the Store every hour and redeploys the site
+   when its version changes, so the notice follows certification within about an hour. GitHub turns
+   off a scheduled workflow after 60 days without activity in the repository; each deployment of the
+   site turns that check back on, so the next release restarts it.
 2. Commit, then tag and push: `git tag v1.0.1; git push origin v1.0.1`.
 3. GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
     dependency audit, builds the app on Windows and Linux and publishes a GitHub release with
