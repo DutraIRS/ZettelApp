@@ -89,11 +89,13 @@ fun ConnectionsSheet(vm: AppViewModel, editor: NoteEditor, onOpen: (String) -> U
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
+    // Loaded with the sheet, so the Suggestions tab can say how many there are, as the others do.
+    LaunchedEffect(editor.id) { if (editor.suggestions == null) editor.loadSuggestions() }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         val details = editor.details
         PrimaryTabRow(selectedTabIndex = tab) {
             Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Links") + " · ${details.links.size + details.backlinks.size}") })
-            Tab(selected = tab == 1, onClick = { tab = 1; if (editor.suggestions == null) editor.loadSuggestions() }, text = { Text(tr("Suggestions")) })
+            Tab(selected = tab == 1, onClick = { tab = 1; if (editor.suggestions == null) editor.loadSuggestions() }, text = { Text(tr("Suggestions") + (editor.suggestions?.let { " · ${it.size}" } ?: "")) })
             Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("Flashcards") + " · ${details.cards.size}") })
         }
         Box(Modifier.fillMaxWidth().navigationBarsPadding().heightIn(min = 280.dp, max = 560.dp)) {
