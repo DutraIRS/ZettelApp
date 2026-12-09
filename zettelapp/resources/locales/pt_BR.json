@@ -107,6 +107,7 @@
  "New note «{title}»": "Nova nota «{title}»",
  "No conflicts.": "Nenhum conflito.",
  "No tip": "Nenhuma",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "Não foi salvo: {reason}. Suas alterações em «{title}» ficam guardadas enquanto o ZettelApp estiver aberto: abra-o de novo para salvá-las.",
  "Note &History…": "&Histórico da nota…",
  "Note created": "Nota criada",
  "Note edited": "Nota editada",

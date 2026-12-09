@@ -59,6 +59,10 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 - **Graph**: the boxes of the *Tags* and *Link types* lists, *All* and *None* included, did not
   respond to a click on them, only to one at the left edge of their column.
 - Number fields, as in *Options ▸ General*, had their text against the left border.
+- **Android**: when the save made as you left a note or its mind map failed (as it does while
+  the source link is one the app refuses), what you had changed was lost. It is now kept while
+  the app is open, and saved when you open the note again. A sync round or an undone batch no
+  longer puts the stored text over an edit whose save had failed.
 - The outline around tags written in the note text had gaps at its corners.
 - **Android 3D graph**: nodes farther back were drawn over nearer ones, so turning it seemed to
   go the wrong way, and dragging up or down did turn it the wrong way.

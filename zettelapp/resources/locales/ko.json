@@ -94,6 +94,7 @@
  "New note «{title}»": "새 노트 “{title}”",
  "No conflicts.": "충돌이 없어요.",
  "No tip": "없음",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "저장하지 못했어요: {reason}. «{title}»의 변경 내용은 ZettelApp이 열려 있는 동안 남아 있어요. 다시 열면 저장돼요.",
  "Note &History…": "노트 기록(&H)…",
  "Note created": "노트 만듦",
  "Note edited": "노트 편집함",

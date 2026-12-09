@@ -94,6 +94,7 @@
  "New note «{title}»": "新しいノート「{title}」",
  "No conflicts.": "競合はありません。",
  "No tip": "なし",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "保存されませんでした: {reason}。「{title}」への変更は ZettelApp を開いている間は保持されます。もう一度開くと保存されます。",
  "Note &History…": "ノートの履歴(&H)…",
  "Note created": "ノートを作成",
  "Note edited": "ノートを編集",

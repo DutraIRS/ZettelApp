@@ -94,6 +94,7 @@
  "New note «{title}»": "ملاحظة جديدة «{title}»",
  "No conflicts.": "لا توجد تعارضات.",
  "No tip": "بلا رأس",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "لم يُحفظ: {reason}. تبقى تغييراتك على «{title}» ما دام ZettelApp مفتوحًا: افتحها مرة أخرى لحفظها.",
  "Note &History…": "س&جل الملاحظة…",
  "Note created": "أُنشئت الملاحظة",
  "Note edited": "عُدّلت الملاحظة",

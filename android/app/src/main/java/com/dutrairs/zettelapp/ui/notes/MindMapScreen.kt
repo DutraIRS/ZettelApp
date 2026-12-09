@@ -119,6 +119,7 @@ import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
+import com.dutrairs.zettelapp.ui.notSaved
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -143,8 +144,10 @@ class MindMapState(val noteId: String, private val vm: AppViewModel) {
     private var maxDepth = 40
     private var saving: Job? = null
     private var dirty = false
+    private var open = true
 
     suspend fun load() {
+        if (loaded) return // kept from before (its save failed): its changes stay
         try {
             val info: MindMapInfo = Core.call("mindmap", "note_id" to noteId)
             val doc: NoteDoc = Core.call("read_note", "note_id" to noteId)
@@ -191,18 +194,38 @@ class MindMapState(val noteId: String, private val vm: AppViewModel) {
         afterChange()
     }
 
-    /** Save now if anything changed (the screen is closing). */
+    /** Save now if anything changed. */
     fun flush() {
         if (!dirty) return
         saving?.cancel()
         save()
     }
 
+    /** The screen is closing: save what changed. */
+    fun close() {
+        open = false
+        flush()
+    }
+
+    /** The screen is open again on this map, kept because its save failed: save it again. */
+    fun reopen() {
+        open = true
+        flush()
+    }
+
     private fun save() {
         dirty = false
         val tree = root?.let { Core.json.encodeToJsonElement(MindNode.serializer(), it) }
         vm.launchCore {
-            Core.call<MindMapSaved>("save_mindmap", "note_id" to noteId, "root" to tree)
+            try {
+                Core.call<MindMapSaved>("save_mindmap", "note_id" to noteId, "root" to tree)
+            } catch (e: CoreException) {
+                dirty = true
+                if (open) throw e // tried again at the next change, or when the screen closes
+                vm.keepMindMap(this)
+                throw CoreException(notSaved(e, title))
+            }
+            vm.mindMapKept(this)
             vm.mindMapSaved(noteId)
         }
     }
@@ -346,9 +369,9 @@ class MindMapState(val noteId: String, private val vm: AppViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MindMapScreen(vm: AppViewModel, noteId: String, twoPane: Boolean, onBack: () -> Unit) {
-    val state = remember(noteId) { MindMapState(noteId, vm) }
+    val state = remember(noteId) { vm.takeMindMap(noteId)?.also { it.reopen() } ?: MindMapState(noteId, vm) }
     LaunchedEffect(state) { state.load() }
-    DisposableEffect(state) { onDispose { state.flush() } }
+    DisposableEffect(state) { onDispose { state.close() } }
     var menu by remember { mutableStateOf(false) }
     var actions by remember { mutableStateOf(false) }
     var linking by remember { mutableStateOf<String?>(null) }

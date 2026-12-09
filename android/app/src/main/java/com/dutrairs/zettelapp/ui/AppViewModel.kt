@@ -58,6 +58,7 @@ import com.dutrairs.zettelapp.core.asBoolOr
 import com.dutrairs.zettelapp.core.asStringOr
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.ask.AskSession
+import com.dutrairs.zettelapp.ui.notes.MindMapState
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -243,8 +244,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** The note the graph is centred on (a local graph), or null for the whole vault. */
     var graphCenter by mutableStateOf<String?>(null)
 
-    /** Open notes, by id; each keeps its unsaved text across rotations. */
+    /** Open notes, by id; each keeps its unsaved text across rotations. A note left with a
+     *  save that failed stays here too, so its text comes back when it is opened again. */
     private val editors = mutableMapOf<String, NoteEditor>()
+
+    /** Mind maps left with a save that failed: opening them again brings their changes back. */
+    private val unsavedMaps = mutableMapOf<String, MindMapState>()
 
     /** Bumped when anything in the vault changed, so screens reload what they show. */
     var generation by mutableStateOf(0)
@@ -905,20 +910,39 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     // --- open notes ----------------------------------------------------------
 
     fun editor(id: String, doc: NoteDoc? = null): NoteEditor =
-        editors.getOrPut(id) { NoteEditor(id, this).also { it.load(doc) } }
+        editors.getOrPut(id) { NoteEditor(id, this).also { it.load(doc) } }.also { it.reopen() }
 
     private fun closeEditor(id: String) {
-        editors.remove(id)?.close()
+        val editor = editors[id] ?: return
+        editor.close()
+        viewModelScope.launch {
+            editor.settle()
+            // Saved: it can go. Not saved: it stays, for the note opened again, the app being
+            // left or a sync round to try once more.
+            if (editor.done && editors[id] === editor) editors.remove(id)
+        }
+    }
+
+    internal fun keepMindMap(state: MindMapState) {
+        unsavedMaps[state.noteId] = state
+    }
+
+    internal fun takeMindMap(noteId: String): MindMapState? = unsavedMaps.remove(noteId)
+
+    internal fun mindMapKept(state: MindMapState) {
+        if (unsavedMaps[state.noteId] === state) unsavedMaps.remove(state.noteId)
     }
 
     /** Save every open note now (before a sync round, or a rotation). */
     fun flushAll() {
-        editors.values.forEach { it.flush() }
+        editors.values.toList().forEach { it.flush() }
+        unsavedMaps.values.toList().forEach { it.flush() }
     }
 
     /** The app is leaving the screen and may be killed: save, and finish any rename. */
     fun finishTitles() {
         editors.values.toList().forEach { it.finishTitle() }
+        unsavedMaps.values.toList().forEach { it.flush() }
     }
 
     /** A rename was written into other notes' texts: show those as they are now. */
@@ -1015,6 +1039,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 }
 
+/** What to say when a note or a mind map that was left could not be saved: its changes are kept. */
+internal fun notSaved(e: CoreException, title: String): String = tr(
+    "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.",
+    "reason" to (e.message ?: "").trim().trimEnd('.'),
+    "title" to title.ifBlank { tr("Untitled") },
+)
+
 /** [work] on a document another app holds: what goes wrong with it is said, not a crash. */
 private inline fun <T> telling(message: String, work: () -> T): T = try {
     work()
@@ -1045,6 +1076,9 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     private var saving: Job? = null
     private var dirty = false
     private var closed = false
+
+    /** Closed with nothing left to save: the editor can go. */
+    val done: Boolean get() = closed && !dirty
 
     /** The title other notes' [[links]] may still use while a rename is being typed. */
     private var titleBefore = ""
@@ -1117,6 +1151,14 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         }
     }
 
+    /** The note is open again: a text whose save failed is back on screen, and saved again. */
+    fun reopen() {
+        if (!closed) return
+        closed = false
+        if (doc != null && watchers.isEmpty()) watch()
+        if (dirty) save()
+    }
+
     /** The note was closed: save what is pending and stop watching its text. */
     fun close() {
         closed = true
@@ -1141,7 +1183,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
                 )
             } catch (e: CoreException) {
                 dirty = true // still to be saved: tried again when the note or the app is left
-                throw e
+                throw if (closed) CoreException(notSaved(e, t)) else e
             }
             if (saved.modified != current.modified || saved.tags != current.tags) {
                 doc = saved
@@ -1156,6 +1198,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         saving?.join()
         if (dirty) save()
         saving?.join()
+        if (dirty) return@launchCore // the save failed: what was typed stays, not the stored text
         val shown = fields()
         val fresh: NoteDoc = try {
             Core.call("read_note", "note_id" to id)

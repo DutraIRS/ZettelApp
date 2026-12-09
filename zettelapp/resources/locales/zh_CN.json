@@ -94,6 +94,7 @@
  "New note «{title}»": "新笔记“{title}”",
  "No conflicts.": "没有冲突。",
  "No tip": "无",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "未保存：{reason}。在 ZettelApp 保持打开期间，你对“{title}”的更改会保留：再次打开即可保存。",
  "Note &History…": "笔记历史(&H)…",
  "Note created": "创建了笔记",
  "Note edited": "编辑了笔记",

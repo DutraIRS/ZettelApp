@@ -112,6 +112,7 @@
  "Next": "Далее",
  "No conflicts.": "Конфликтов нет.",
  "No tip": "Нет",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "Не сохранено: {reason}. Ваши изменения в «{title}» хранятся, пока ZettelApp открыт: откройте его снова, чтобы сохранить их.",
  "Note &History…": "&История заметки…",
  "Note created": "Заметка создана",
  "Note edited": "Заметка изменена",
