@@ -73,12 +73,7 @@ class FocusRings(QObject):
                 self._keying = True  # until the key is handled, the focus moves by keyboard
                 QTimer.singleShot(0, self._key_handled)
         elif kind == QEvent.Type.FocusIn and isinstance(obj, QWidget):
-            if self._keying or event.reason() == Qt.FocusReason.ShortcutFocusReason:
-                self.on = True
-            elif event.reason() == Qt.FocusReason.MouseFocusReason:
-                self.on = False
-            self.target = _ringed(obj)
-            self.place()
+            self._focused(obj, event.reason())
         elif kind == QEvent.Type.FocusOut and event.reason() in _AWAY:
             self._hide_all()  # another window, or a menu, has the keyboard now
         elif kind in _CLICKS:
@@ -88,6 +83,15 @@ class FocusRings(QObject):
         elif kind in _PLACE and isinstance(obj, QWidget) and self._moves_target(obj):
             self._placing.start()
         return False
+
+    def _focused(self, widget: QWidget, reason: Qt.FocusReason) -> None:
+        """*widget* took the focus: by keyboard the ring shows, by mouse it goes away."""
+        if self._keying or reason == Qt.FocusReason.ShortcutFocusReason:
+            self.on = True
+        elif reason == Qt.FocusReason.MouseFocusReason:
+            self.on = False
+        self.target = _ringed(widget)
+        self.place()
 
     def _key_handled(self) -> None:
         self._keying = False

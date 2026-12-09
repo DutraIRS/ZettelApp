@@ -438,11 +438,16 @@ def extract_inline_cards(body: str) -> list[InlineCard]:
             front, back = "\n".join(question).strip(), "\n".join(answer).strip()
             if front and back:
                 cards.append(InlineCard(front, back, "basic"))
+    return cards + _cloze_cards(body)
 
-    for paragraph in re.split(r"\n\s*\n", body or ""):
-        if CLOZE_RE.search(paragraph) and not paragraph.lstrip().startswith("```"):
-            cards.append(InlineCard(paragraph.strip(), "", "cloze"))
-    return cards
+
+def _cloze_cards(body: str) -> list[InlineCard]:
+    """A cloze card for each paragraph with {{c1::cloze}} deletions, outside code fences."""
+    return [
+        InlineCard(paragraph.strip(), "", "cloze")
+        for paragraph in re.split(r"\n\s*\n", body or "")
+        if CLOZE_RE.search(paragraph) and not paragraph.lstrip().startswith("```")
+    ]
 
 
 def cloze_front(text: str, number: int | None = None, emphasize: bool = False) -> str:

@@ -218,7 +218,7 @@ class MindMapState(val noteId: String, private val vm: AppViewModel) {
         val tree = root?.let { Core.json.encodeToJsonElement(MindNode.serializer(), it) }
         vm.launchCore {
             try {
-                Core.call<MindMapSaved>("save_mindmap", "note_id" to noteId, "root" to tree)
+                Core.first<MindMapSaved>("save_mindmap", "note_id" to noteId, "root" to tree)
             } catch (e: CoreException) {
                 dirty = true
                 if (open) throw e // tried again at the next change, or when the screen closes

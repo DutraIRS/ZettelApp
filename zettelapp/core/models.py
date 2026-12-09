@@ -371,6 +371,16 @@ def _mindmap_problem(node: Any, depth: int, count: int) -> str | None:
     return None
 
 
+def _mindmap_node_copy(node: dict, is_valid_note_id) -> dict[str, Any]:
+    """A new node with *node*'s text, and its id and linked note where they are valid."""
+    out = new_mindmap_node(str(node.get("text", ""))[:500])
+    if isinstance(node.get("id"), str) and node["id"].isalnum() and len(node["id"]) <= 32:
+        out["id"] = node["id"]
+    if is_valid_note_id(node.get("note")):
+        out["note"] = node["note"]
+    return out
+
+
 def sanitize_mindmap(data: Any, *, strict: bool = False) -> dict[str, Any] | None:
     """Return a clean copy of a mind map tree, or None if it is unusable."""
     from zettelapp.core.security import UnsafeInputError, is_valid_note_id
@@ -388,11 +398,7 @@ def sanitize_mindmap(data: Any, *, strict: bool = False) -> dict[str, Any] | Non
             invalid(problem)
             return None
         count += 1
-        out = new_mindmap_node(str(node.get("text", ""))[:500])
-        if isinstance(node.get("id"), str) and node["id"].isalnum() and len(node["id"]) <= 32:
-            out["id"] = node["id"]
-        if is_valid_note_id(node.get("note")):
-            out["note"] = node["note"]
+        out = _mindmap_node_copy(node, is_valid_note_id)
         children = node.get("children") or []
         if not isinstance(children, list):
             invalid(_("A mind map node's children must be a list."))

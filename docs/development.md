@@ -194,6 +194,15 @@ The Gradle project lives in `android/`:
     combined `SHA256SUMS.txt`. The website's download buttons always point to the latest release. A
     final job builds the Snap from the tagged commit, attaches it to the release and — when the
     repository secret `SNAPCRAFT_STORE_CREDENTIALS` is set — publishes it to the Snap Store.
+    The `msstore` job sends the signed MSIX to Partner Center as a new Microsoft Store submission,
+    with the version's summary as its "What's new", when the secrets `PARTNER_CENTER_TENANT_ID`,
+    `PARTNER_CENTER_SELLER_ID`, `PARTNER_CENTER_CLIENT_ID` and `PARTNER_CENTER_CLIENT_SECRET` are
+    set; the Store certifies it within a few days. It replaces a submission still pending, so don't
+    submit by hand while a release is in certification.
+4. The same tag starts the Google Play workflow (`.github/workflows/play.yml`): it builds the signed
+    Android bundle and releases it to the closed testing track, with the same summary as its release
+    notes. It needs `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD` and
+    `PLAY_SERVICE_ACCOUNT_JSON`; run it by hand to send a bundle to another track.
 
 A release needs a **code-signing certificate**, stored in the repository secrets
 `WINDOWS_SIGNING_CERT_BASE64` and `WINDOWS_SIGNING_CERT_PASSWORD`. Without it the release job stops,

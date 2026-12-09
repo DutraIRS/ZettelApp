@@ -86,8 +86,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.mccabe]
-# Every function stays at 10 or under: split one that grows rather than raise this.
-max-complexity = 10
+# Every function stays at 9 or under: split one that grows rather than raise this.
+max-complexity = 9
 
 [tool.coverage.run]
 branch = true

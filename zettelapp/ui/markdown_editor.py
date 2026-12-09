@@ -218,21 +218,23 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             i = j
 
 
+def _match_at(pattern: re.Pattern, text: str, col: int) -> re.Match | None:
+    """The match of *pattern* in *text* that spans column *col*, if any."""
+    return next((m for m in pattern.finditer(text) if m.start() <= col < m.end()), None)
+
+
 def _link_in_line(text: str, col: int) -> tuple[str, str] | None:
     """The link at *col* in a line: ("note", title), ("url", href) or ("tag", tag)."""
     for wl in find_wikilinks(text):
         if wl.start <= col < wl.end:
             return "note", wl.target
-    for m in _MD_LINK_RE.finditer(text):
-        if m.start() <= col < m.end():
-            return "url", m.group(1) or m.group(2)
+    if m := _match_at(_MD_LINK_RE, text, col):
+        return "url", m.group(1) or m.group(2)
     for pattern in (_URL_RE, _PATH_RE):
-        for m in pattern.finditer(text):
-            if m.start() <= col < m.end():
-                return "url", m.group(0)
-    for m in HASHTAG_RE.finditer(text):
-        if m.start() <= col < m.end():
-            return "tag", normalize_tag(m.group(1))
+        if m := _match_at(pattern, text, col):
+            return "url", m.group(0)
+    if m := _match_at(HASHTAG_RE, text, col):
+        return "tag", normalize_tag(m.group(1))
     return None
 
 

@@ -4,10 +4,24 @@ All notable changes to ZettelApp are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.3] - 2026-12-09
+
+Quicker saves on Android, and the Windows update notice follows the Microsoft Store.
+
+### Changed
+
+- **New versions reach the stores by themselves**: each release is sent to the Microsoft Store
+  for certification and to Google Play's testers as soon as it's out, as it already was to the
+  Snap Store.
+- **For contributors**: the lint limit on a function's complexity is 9 instead of 10. The
+  functions over it were split into smaller ones, with no change in what they do.
 
 ### Fixed
 
+- **Android**: saving a note or a mind map could wait behind slower work the app had queued
+  (reloading the notes list, the tags and the note's links), which on a large vault held a save
+  up. Saves now go first. While you type, each autosave reloads the list and the links once, a
+  reload still waiting being dropped for the newer one, and the tags only when they changed.
 - **Update notice on Windows**: the installed and portable copies announce a new version only
   once the Microsoft Store offers it, since that's where **Download** takes you. Before, the
   notice came as soon as the release was out, hours to days before the Store had certified it.

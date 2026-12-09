@@ -403,38 +403,42 @@ class Graph2DView(QGraphicsView):
             own = [(p, f) for (kind, f), p in tips.items() if kind == type_id]
             self.edge_items += self._edge_items(type_id, paths, own, 1.6, 0.55, 1)
         if self.show_groups:
-            named: list[QRectF] = []  # the group names placed, so that none covers another
-            for group, members in self.data.members().items():
-                pts = [self.positions[m] for m in members if m in self.positions]
-                if not pts:
-                    continue
-                region = padded_hull(pts, 34.0)
-                fill = QColor(self.data.group_color(group))
-                fill.setAlphaF(0.10)  # a wash, never a saturated block
-                stroke = QColor(self.data.group_color(group))
-                stroke.setAlphaF(0.35)
-                hull = QGraphicsPathItem(region)
-                hull.setData(0, ("group", group))
-                hull.setBrush(QBrush(fill))
-                chosen = group == self.selected_group
-                stroke.setAlphaF(0.9 if chosen else 0.35)
-                hull.setPen(QPen(stroke, 2.4 if chosen else 1))
-                hull.setZValue(0)
-                if self.data.heat is not None:  # a diffusion plays: the groups step back
-                    hull.setOpacity(0.35)
-                scene.addItem(hull)
-                self.hull_items.append(hull)
-                top = region.boundingRect()
-                text = scene.addSimpleText(
-                    self.data.group_label(group), theme.ui_font(9, theme.QFont.Weight.DemiBold)
-                )
-                text.setBrush(t.q("text_secondary"))
-                text.setPos(top.center().x() - text.boundingRect().width() / 2, top.top() - 20)
-                _step_up(text, named)
-                text.setZValue(0)
-                self.hull_items.append(text)
+            self._add_group_hulls(scene, t)
         self._update_overlay()
         self.schedule_labels()
+
+    def _add_group_hulls(self, scene, t) -> None:
+        """Each group's shaded area around its notes, with its name above it."""
+        named: list[QRectF] = []  # the group names placed, so that none covers another
+        for group, members in self.data.members().items():
+            pts = [self.positions[m] for m in members if m in self.positions]
+            if not pts:
+                continue
+            region = padded_hull(pts, 34.0)
+            fill = QColor(self.data.group_color(group))
+            fill.setAlphaF(0.10)  # a wash, never a saturated block
+            stroke = QColor(self.data.group_color(group))
+            stroke.setAlphaF(0.35)
+            hull = QGraphicsPathItem(region)
+            hull.setData(0, ("group", group))
+            hull.setBrush(QBrush(fill))
+            chosen = group == self.selected_group
+            stroke.setAlphaF(0.9 if chosen else 0.35)
+            hull.setPen(QPen(stroke, 2.4 if chosen else 1))
+            hull.setZValue(0)
+            if self.data.heat is not None:  # a diffusion plays: the groups step back
+                hull.setOpacity(0.35)
+            scene.addItem(hull)
+            self.hull_items.append(hull)
+            top = region.boundingRect()
+            text = scene.addSimpleText(
+                self.data.group_label(group), theme.ui_font(9, theme.QFont.Weight.DemiBold)
+            )
+            text.setBrush(t.q("text_secondary"))
+            text.setPos(top.center().x() - text.boundingRect().width() / 2, top.top() - 20)
+            _step_up(text, named)
+            text.setZValue(0)
+            self.hull_items.append(text)
 
     def _edge(self, i: int) -> EdgeShape | None:
         link = self.data.links[i]

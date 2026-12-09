@@ -161,17 +161,8 @@ class MindMapView(QGraphicsView):
 
     # --- layout -------------------------------------------------------------
 
-    def rebuild(self) -> None:
-        scene = self.scene()
-        scene.clear()
-        self.node_items.clear()
-        t = theme.current()
-        self.setBackgroundBrush(t.q("surface"))
-        if self.root is None:
-            text = scene.addText(_("No mind map yet. Click “Add idea” or press Tab to start one."))
-            text.setDefaultTextColor(t.q("text_muted"))
-            text.setFont(theme.ui_font(10))
-            return
+    def _measure(self) -> tuple[dict[str, QRectF], dict[int, float]]:
+        """Each idea's box (its text, padding and a link icon's room) and each column's width."""
         sizes: dict[str, QRectF] = {}
         col_width: dict[int, float] = {}
         for node, depth in mindmap_nodes(self.root):
@@ -184,6 +175,20 @@ class MindMapView(QGraphicsView):
             h = metrics.height() + 2 * PAD_Y
             sizes[node["id"]] = QRectF(0, 0, w, h)
             col_width[depth] = max(col_width.get(depth, 0), w)
+        return sizes, col_width
+
+    def rebuild(self) -> None:
+        scene = self.scene()
+        scene.clear()
+        self.node_items.clear()
+        t = theme.current()
+        self.setBackgroundBrush(t.q("surface"))
+        if self.root is None:
+            text = scene.addText(_("No mind map yet. Click “Add idea” or press Tab to start one."))
+            text.setDefaultTextColor(t.q("text_muted"))
+            text.setFont(theme.ui_font(10))
+            return
+        sizes, col_width = self._measure()
         col_x = {0: 0.0}
         for depth in sorted(col_width)[1:]:
             col_x[depth] = col_x[depth - 1] + col_width[depth - 1] + H_GAP

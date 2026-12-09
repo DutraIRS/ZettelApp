@@ -1,17 +1,17 @@
 {
   "name": "ZettelApp",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "summary": {
-    "en": "Fixes Wi-Fi sync, which could not find other devices, lets a computer join another computer's vault, and fixes several mind map and graph problems.",
-    "es": "Corrige la sincronización por Wi-Fi, que no encontraba otros dispositivos, permite que un ordenador se una a la bóveda de otro y corrige varios problemas del mapa mental y del grafo.",
-    "pt_BR": "Corrige a sincronização por Wi-Fi, que não encontrava outros dispositivos, permite que um computador entre no cofre de outro e corrige vários problemas do mapa mental e do grafo.",
-    "fr": "Corrige la synchronisation en Wi-Fi, qui ne trouvait pas les autres appareils, permet à un ordinateur de rejoindre le coffre d’un autre et corrige plusieurs problèmes de la carte mentale et du graphe.",
-    "de": "Behebt die Synchronisierung über WLAN, die andere Geräte nicht fand, lässt einen Computer dem Tresor eines anderen beitreten und behebt mehrere Fehler in Mindmap und Graph.",
-    "it": "Corregge la sincronizzazione via Wi-Fi, che non trovava gli altri dispositivi, permette a un computer di unirsi al vault di un altro e corregge diversi problemi della mappa mentale e del grafo.",
-    "ru": "Исправлена синхронизация по Wi-Fi, которая не находила другие устройства; компьютер может присоединиться к хранилищу другого компьютера; исправлено несколько ошибок ментальной карты и графа.",
-    "zh_CN": "修复了找不到其他设备的 Wi-Fi 同步，电脑可以加入另一台电脑的库，并修复了思维导图和图谱的若干问题。",
-    "ja": "ほかのデバイスが見つからなかった Wi-Fi 同期を修正し、コンピューターがほかのコンピューターの保管庫に参加できるようにし、マインドマップとグラフのいくつかの不具合を修正しました。",
-    "ko": "다른 기기를 찾지 못하던 Wi-Fi 동기화를 고치고, 컴퓨터가 다른 컴퓨터의 볼트에 참여할 수 있게 했으며, 마인드맵과 그래프의 여러 문제를 고쳤어요.",
-    "ar": "يصلح المزامنة عبر Wi-Fi التي لم تكن تجد الأجهزة الأخرى، ويتيح للحاسوب الانضمام إلى مستودع حاسوب آخر، ويصلح عدة مشكلات في الخريطة الذهنية والرسم البياني."
+    "en": "Saves on Android no longer wait behind slower work, and on Windows the update notice comes once the Microsoft Store offers the new version.",
+    "es": "En Android, guardar ya no espera detrás de tareas más lentas, y en Windows el aviso de actualización llega cuando Microsoft Store ofrece la nueva versión.",
+    "pt_BR": "No Android, salvar não espera mais atrás de tarefas mais lentas, e no Windows o aviso de atualização chega quando a Microsoft Store oferece a nova versão.",
+    "fr": "Sur Android, l’enregistrement n’attend plus derrière des tâches plus lentes, et sous Windows l’avis de mise à jour arrive quand le Microsoft Store propose la nouvelle version.",
+    "de": "Unter Android wartet das Speichern nicht mehr hinter langsameren Aufgaben, und unter Windows kommt der Update-Hinweis erst, wenn der Microsoft Store die neue Version anbietet.",
+    "it": "Su Android il salvataggio non attende più dietro operazioni più lente, e su Windows l’avviso di aggiornamento arriva quando il Microsoft Store offre la nuova versione.",
+    "ru": "На Android сохранение больше не ждёт более медленных задач, а в Windows уведомление об обновлении приходит, когда новая версия появляется в Microsoft Store.",
+    "zh_CN": "Android 上的保存不再排在较慢的任务之后；Windows 上的更新提示会在 Microsoft Store 提供新版本后才出现。",
+    "ja": "Android では保存が時間のかかる処理の後ろで待たなくなり、Windows では Microsoft Store が新しいバージョンを配信してから更新通知が届くようになりました。",
+    "ko": "Android에서 저장이 더 느린 작업 뒤에서 기다리지 않고, Windows에서는 Microsoft Store가 새 버전을 제공할 때 업데이트 알림이 와요.",
+    "ar": "لم يعد الحفظ على Android ينتظر خلف المهام الأبطأ، وعلى Windows يظهر إشعار التحديث عندما يتيح Microsoft Store الإصدار الجديد."
   }
 }

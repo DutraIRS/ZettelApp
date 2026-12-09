@@ -22,7 +22,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.serializer
-import java.util.concurrent.Executors
 
 /** A failure the core reported, already translated for the user. */
 class CoreException(message: String, val isBug: Boolean = false) : Exception(message)
@@ -31,14 +30,17 @@ class CoreException(message: String, val isBug: Boolean = false) : Exception(mes
  * The bridge to ZettelApp's Python core (zettelapp/mobile.py), run by Chaquopy.
  *
  * Every call runs on one thread: the vault's SQLite connection may only be used from the
- * thread that opened it. Arguments go to Python as one JSON string and the answer comes back
- * as one, so a call crosses the JNI boundary once whatever its size.
+ * thread that opened it. Calls that save what the user typed ([first]) go ahead of those
+ * waiting their turn, such as the note list and a note's details refreshed after each
+ * autosave, so a save never queues behind them. Arguments go to Python as one JSON string and
+ * the answer comes back as one, so a call crosses the JNI boundary once whatever its size.
  */
 object Core {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
 
-    private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "python").apply { isDaemon = true } }
-    val dispatcher = thread.asCoroutineDispatcher()
+    private val thread = PythonThread()
+    val dispatcher = thread.executor(urgent = false).asCoroutineDispatcher()
+    private val urgent = thread.executor(urgent = true).asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val ready = CompletableDeferred<PyObject>()
 
@@ -63,9 +65,17 @@ object Core {
         }
     }
 
-    /** Call a facade method; [args] become its keyword arguments. Throws [CoreException]. */
-    suspend fun <T> call(method: String, args: Map<String, Any?>, result: KSerializer<T>): T =
-        withContext(dispatcher) {
+    /**
+     * Call a facade method; [args] become its keyword arguments. Throws [CoreException].
+     * A [first] call runs before the calls still waiting, after the one running now.
+     */
+    suspend fun <T> call(
+        method: String,
+        args: Map<String, Any?>,
+        result: KSerializer<T>,
+        first: Boolean = false,
+    ): T =
+        withContext(if (first) urgent else dispatcher) {
             val mobile = ready.await()
             val begun = System.nanoTime()
             val answer = mobile.callAttr("call", method, encode(args)).toString()
@@ -82,6 +92,10 @@ object Core {
 
     suspend inline fun <reified T> call(method: String, vararg args: Pair<String, Any?>): T =
         call(method, args.toMap(), serializer<T>())
+
+    /** [call] for a save of what the user typed: it goes ahead of the calls waiting their turn. */
+    suspend inline fun <reified T> first(method: String, vararg args: Pair<String, Any?>): T =
+        call(method, args.toMap(), serializer<T>(), first = true)
 
     /**
      * [ask] runs when a paired device syncs with this phone's Wi-Fi server, on the server's
