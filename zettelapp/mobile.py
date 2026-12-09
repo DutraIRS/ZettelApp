@@ -2062,16 +2062,19 @@ class Session:
         since the last call (a device typed this phone's code)."""
         from zettelapp.core.wifi_sync import paired_peers
 
+        wifi = self._wifi
+        # Taken before the list is read: the server thread stores a device before it
+        # reports it, so each one reported here is in the list too.
+        paired = wifi.drain() if wifi else []
         peers = [
             {"device": device, "name": peer.name, "address": peer.address, "port": peer.port}
             for device, peer in paired_peers().items()
         ]
-        wifi = self._wifi
         return {
             "running": wifi is not None,
             "peers": sorted(peers, key=lambda p: (p["name"].lower(), p["device"])),
             "code": wifi.code if wifi and wifi.code else "",
-            "paired": wifi.drain() if wifi else [],
+            "paired": paired,
         }
 
     @api

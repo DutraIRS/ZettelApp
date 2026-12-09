@@ -1078,6 +1078,34 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
         forget_peer("deskdev1")
 
 
+@needs_psk
+def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The server thread can record a pairing while the status is being gathered."""
+    from zettelapp.core import wifi_sync
+
+    s.wifi_start("Phone")
+    try:
+        s.wifi_pairing(True)
+        read = wifi_sync.paired_peers
+
+        def pair_just_after_reading():
+            peers = read()
+            monkeypatch.setattr(wifi_sync, "paired_peers", read)  # once
+            s._wifi._paired_here("deskdev1", "Desk", "abc123", "127.0.0.1", 4567)
+            return peers
+
+        monkeypatch.setattr(wifi_sync, "paired_peers", pair_just_after_reading)
+        reported = []
+        for status in (s.wifi_status(), s.wifi_status()):
+            listed = {peer["device"] for peer in status["peers"]}
+            assert all(new["device"] in listed for new in status["paired"])
+            reported += [new["device"] for new in status["paired"]]
+        assert reported == ["deskdev1"]
+    finally:
+        s.wifi_stop()
+        wifi_sync.forget_peer("deskdev1")
+
+
 def test_several_vaults_are_listed_made_and_opened(
     s: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
