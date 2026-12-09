@@ -262,12 +262,14 @@ def _validate_import_data(data) -> None:
     for raw in data.get("link_types") or []:
         if isinstance(raw, dict):
             _validate_link_style(raw)
-    for raw in data.get("notes") or []:
-        if not isinstance(raw, dict):
-            continue
-        mindmap = raw.get("mindmap")
-        if mindmap is not None:
-            sanitize_mindmap(mindmap, strict=True)  # raises if it is unusable
+    _validate_mindmaps(data.get("notes") or [])
+
+
+def _validate_mindmaps(notes: list) -> None:
+    """Raise if a note's mind map is unusable."""
+    for raw in notes:
+        if isinstance(raw, dict) and raw.get("mindmap") is not None:
+            sanitize_mindmap(raw["mindmap"], strict=True)
 
 
 def import_data(

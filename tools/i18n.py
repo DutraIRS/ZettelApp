@@ -63,6 +63,15 @@ def _extract_kotlin(messages: dict[str, dict]) -> None:
                     entry["where"].append(where)
 
 
+def _add_action_texts(messages: dict[str, dict], node: ast.Call, where: str) -> None:
+    """MainWindow._action(menu, text, slot, shortcut, glyph, tip) translates both the menu
+    text and the status tip it is given."""
+    for position in (1, 5):
+        arg = node.args[position] if len(node.args) > position else None
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and arg.value:
+            messages.setdefault(arg.value, {"plural": None, "where": []})["where"].append(where)
+
+
 def extract() -> dict[str, dict]:
     """English text -> {"plural": str | None, "where": [file:line, ...]}."""
     messages: dict[str, dict] = {}
@@ -72,13 +81,7 @@ def extract() -> dict[str, dict]:
             if not isinstance(node, ast.Call):
                 continue
             if isinstance(node.func, ast.Attribute) and node.func.attr == "_action":
-                # MainWindow._action(menu, text, slot, shortcut, glyph, tip) translates both
-                # the menu text and the status tip it is given.
-                for position in (1, 5):
-                    arg = node.args[position] if len(node.args) > position else None
-                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and arg.value:
-                        entry = messages.setdefault(arg.value, {"plural": None, "where": []})
-                        entry["where"].append(f"{rel}:{node.lineno}")
+                _add_action_texts(messages, node, f"{rel}:{node.lineno}")
                 continue
             if not isinstance(node.func, ast.Name):
                 continue

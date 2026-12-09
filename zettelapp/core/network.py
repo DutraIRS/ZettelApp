@@ -101,6 +101,29 @@ def fit_power_law(degrees: Iterable[int]) -> PowerLaw | None:
     return best
 
 
+def _shortest_paths(
+    adj: dict[str, set[str]], s: str
+) -> tuple[list[str], dict[str, list[str]], dict[str, float]]:
+    """Breadth-first from *s*: the notes in the order reached, each note's predecessors on
+    its shortest paths, and how many shortest paths reach it (Brandes' sigma)."""
+    order: list[str] = []
+    preds: dict[str, list[str]] = {}
+    sigma = {s: 1.0}
+    dist = {s: 0}
+    queue = deque([s])
+    while queue:
+        v = queue.popleft()
+        order.append(v)
+        for w in adj[v]:
+            if w not in dist:
+                dist[w] = dist[v] + 1
+                queue.append(w)
+            if dist[w] == dist[v] + 1:
+                sigma[w] = sigma.get(w, 0.0) + sigma[v]
+                preds.setdefault(w, []).append(v)
+    return order, preds, sigma
+
+
 def betweenness(
     adj: dict[str, set[str]], sample: int = BETWEENNESS_SAMPLE, seed: int = 7
 ) -> dict[str, float]:
@@ -113,21 +136,7 @@ def betweenness(
         return score
     sources = nodes if n <= sample else random.Random(seed).sample(nodes, sample)
     for s in sources:
-        order: list[str] = []
-        preds: dict[str, list[str]] = {}
-        sigma = {s: 1.0}
-        dist = {s: 0}
-        queue = deque([s])
-        while queue:
-            v = queue.popleft()
-            order.append(v)
-            for w in adj[v]:
-                if w not in dist:
-                    dist[w] = dist[v] + 1
-                    queue.append(w)
-                if dist[w] == dist[v] + 1:
-                    sigma[w] = sigma.get(w, 0.0) + sigma[v]
-                    preds.setdefault(w, []).append(v)
+        order, preds, sigma = _shortest_paths(adj, s)
         delta = dict.fromkeys(order, 0.0)
         for w in reversed(order):
             for v in preds.get(w, ()):

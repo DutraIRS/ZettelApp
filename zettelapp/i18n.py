@@ -66,6 +66,17 @@ def _(text: str) -> str:
     return value if isinstance(value, str) and value else text
 
 
+def _arabic_plural(n: int) -> int:
+    """Arabic's six forms: zero, one, two, few (3-10), many (11-99), other."""
+    if n in (0, 1, 2):
+        return n
+    if 3 <= n % 100 <= 10:
+        return 3
+    if 11 <= n % 100 <= 99:
+        return 4
+    return 5
+
+
 def plural_index(language: str, n: int) -> int:
     """Which plural form *n* takes (CLDR rules for the supported languages)."""
     n = abs(int(n))
@@ -78,13 +89,7 @@ def plural_index(language: str, n: int) -> int:
             return 1
         return 2
     if language == "ar":
-        if n in (0, 1, 2):
-            return n
-        if 3 <= n % 100 <= 10:
-            return 3
-        if 11 <= n % 100 <= 99:
-            return 4
-        return 5
+        return _arabic_plural(n)
     if language in ("fr", "pt_BR"):
         return 0 if n in (0, 1) else 1
     return 0 if n == 1 else 1
