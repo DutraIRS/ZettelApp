@@ -1755,5 +1755,6 @@
  "Redo (Ctrl+Y)": "다시 실행(Ctrl+Y)",
  "Thick": "두껍게",
  "Undo (Ctrl+Z)": "실행 취소(Ctrl+Z)",
- "Yellow": "노랑"
+ "Yellow": "노랑",
+ "Discard": "버리기"
 }

@@ -660,7 +660,7 @@
  "Add": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:475",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:492",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:487"
   ]
  },
@@ -804,8 +804,8 @@
   "where": [
    "zettelapp/ui/widgets.py:390",
    "zettelapp/ui/widgets.py:391",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:154",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:453"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:156",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:470"
   ]
  },
  "Add the ZettelApp MCP server to\n{path}?\n\nA backup of the current file is saved next to it. Restart Claude Desktop afterwards.": {
@@ -1127,7 +1127,7 @@
    "zettelapp/ui/ask_page.py:202",
    "zettelapp/ui/ask_page.py:193",
    "zettelapp/ui/review_page.py:197",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:335"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:314"
   ]
  },
  "Answer complete.": {
@@ -1451,7 +1451,7 @@
  "Bold": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:409"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:425"
   ]
  },
  "Bold (Ctrl+B)": {
@@ -1503,7 +1503,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:208",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:412"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:428"
   ]
  },
  "Buttons, check boxes, tabs and the other accents": {
@@ -1541,15 +1541,16 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:421",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:460",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:495",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:286",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:477",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:289",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:295",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:494",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:97",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:172",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:286",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:299",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:311",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:693",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:169",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:148",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/Colours.kt:150",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/ExportBackup.kt:144",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/ExportBackup.kt:209",
@@ -1720,7 +1721,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:209",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:413"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:429"
   ]
  },
  "Child of": {
@@ -1838,7 +1839,8 @@
  "Clear the drawing": {
   "plural": null,
   "where": [
-   "zettelapp/ui/scribble.py:389"
+   "zettelapp/ui/scribble.py:389",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:266"
   ]
  },
  "Clear the search": {
@@ -1892,6 +1894,7 @@
    "zettelapp/ui/wifi_sync.py:706",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:377",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:445",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:257",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:222",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/FindBar.kt:175",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:315",
@@ -1927,7 +1930,7 @@
   "plural": null,
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:394",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:423"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:439"
   ]
  },
  "Cloze deletion  {{c1::hidden text}}": {
@@ -2328,7 +2331,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:170",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:270"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:249"
   ]
  },
  "Create vault": {
@@ -2472,7 +2475,7 @@
   "where": [
    "zettelapp/ui/anki_dialog.py:112",
    "zettelapp/ui/anki_dialog.py:111",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:188"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:167"
   ]
  },
  "Decrease": {
@@ -2486,7 +2489,7 @@
  "Decrease indent": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:418",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:434",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:522"
   ]
  },
@@ -2717,10 +2720,17 @@
    "zettelapp/ui/options/link_types.py:169"
   ]
  },
+ "Discard": {
+  "plural": null,
+  "where": [
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:287"
+  ]
+ },
  "Discard this drawing?": {
   "plural": null,
   "where": [
-   "zettelapp/ui/scribble.py:487"
+   "zettelapp/ui/scribble.py:487",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:285"
   ]
  },
  "Dismiss": {
@@ -2842,13 +2852,16 @@
   "where": [
    "zettelapp/ui/editor.py:746",
    "zettelapp/ui/scribble.py:345",
-   "zettelapp/ui/scribble.py:487"
+   "zettelapp/ui/scribble.py:487",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1434",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:256"
   ]
  },
  "Drawing area": {
   "plural": null,
   "where": [
-   "zettelapp/ui/scribble.py:183"
+   "zettelapp/ui/scribble.py:183",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:299"
   ]
  },
  "Due for review": {
@@ -2894,14 +2907,14 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:163",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:235"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:214"
   ]
  },
  "Each note": {
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:138",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:210"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:189"
   ]
  },
  "Each note takes the colour of its most common tag.": {
@@ -3374,7 +3387,7 @@
  "Flashcard": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:421"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:437"
   ]
  },
  "Flashcard from text": {
@@ -3394,7 +3407,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:142",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:99",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:311",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:265"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:244"
   ]
  },
  "Flashcards (spaced repetition)": {
@@ -3715,7 +3728,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:207",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:411"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:427"
   ]
  },
  "Help": {
@@ -3935,7 +3948,7 @@
   "where": [
    "zettelapp/ui/anki_dialog.py:77",
    "zettelapp/ui/window/transfer.py:98",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:173"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:152"
   ]
  },
  "Import a folder of Markdown files": {
@@ -3981,7 +3994,7 @@
   "where": [
    "zettelapp/ui/anki_dialog.py:67",
    "zettelapp/ui/window/transfer.py:132",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:167"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:146"
   ]
  },
  "Import Markdown &Folder…": {
@@ -4065,7 +4078,7 @@
   "plural": "Include the {n} suspended cards",
   "where": [
    "zettelapp/ui/anki_dialog.py:187",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:284"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:263"
   ]
  },
  "Increase": {
@@ -4079,7 +4092,7 @@
  "Increase indent": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:415",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:431",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:517"
   ]
  },
@@ -4114,6 +4127,7 @@
    "zettelapp/ui/dialogs.py:694",
    "zettelapp/ui/editor.py:812",
    "zettelapp/ui/scribble.py:351",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:274",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:95",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:169"
   ]
@@ -4121,7 +4135,8 @@
  "Insert a drawing": {
   "plural": null,
   "where": [
-   "zettelapp/ui/editor.py:219"
+   "zettelapp/ui/editor.py:219",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:442"
   ]
  },
  "Insert citation": {
@@ -4134,7 +4149,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/dialogs.py:659",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:426",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:443",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:123"
   ]
  },
@@ -4162,7 +4177,7 @@
   "where": [
    "zettelapp/ui/editor.py:812",
    "zettelapp/ui/editor.py:217",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:408",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:424",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:83"
   ]
  },
@@ -4227,7 +4242,7 @@
  "Italic": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:410"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:426"
   ]
  },
  "Italic (Ctrl+I)": {
@@ -4291,14 +4306,14 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:177",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:280"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:259"
   ]
  },
  "Keep Anki's tags": {
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:122",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:197"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:176"
   ]
  },
  "Keep Mine": {
@@ -4638,8 +4653,8 @@
   "plural": null,
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:505",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:207",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:407"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:216",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:423"
   ]
  },
  "Link to note": {
@@ -5149,7 +5164,7 @@
   "plural": null,
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:532",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:256"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:235"
   ]
  },
  "Move note to Trash": {
@@ -5187,7 +5202,7 @@
   "plural": null,
   "where": [
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:527",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:254"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:233"
   ]
  },
  "Move {n} note to Trash": {
@@ -5382,7 +5397,7 @@
    "zettelapp/ui/anki_dialog.py:302",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:248",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/review/QuizScreen.kt:258",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:308"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:287"
   ]
  },
  "Next  (Enter)": {
@@ -5610,7 +5625,7 @@
    "zettelapp/ui/anki_dialog.py:341",
    "zettelapp/ui/note_list.py:68",
    "zettelapp/ui/note_list.py:178",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:322"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:301"
   ]
  },
  "No tip": {
@@ -5781,7 +5796,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:327",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:300"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:279"
   ]
  },
  "Note: {model} is not in the provider's model list.": {
@@ -6194,7 +6209,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:290",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:265"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:274"
   ]
  },
  "Open this dialog on both devices, on the same network. Show the code on one, type it on the other, and the two devices pair once.": {
@@ -6447,7 +6462,7 @@
  "Picture": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:425"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:441"
   ]
  },
  "Pictures, documents and sources are evidence.": {
@@ -6529,7 +6544,7 @@
    "zettelapp/ui/options/link_types.py:56",
    "zettelapp/ui/zotero_dialog.py:51",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/EditorDialogs.kt:149",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:293"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:272"
   ]
  },
  "Preview and Reading view": {
@@ -6542,7 +6557,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:300",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:305"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:284"
   ]
  },
  "Previous match": {
@@ -6624,7 +6639,7 @@
    "zettelapp/ui/ask_page.py:137",
    "zettelapp/ui/review_page.py:192",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:193",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:333"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:312"
   ]
  },
  "Question and answer": {
@@ -6669,7 +6684,7 @@
  "Quote": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:420"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:436"
   ]
  },
  "Ranking": {
@@ -6763,7 +6778,8 @@
  "Redo": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:405",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:263",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:421",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:455"
   ]
  },
@@ -6886,7 +6902,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/options/link_types.py:146",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:285",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:294",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:453"
   ]
  },
@@ -7237,7 +7253,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:150",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskScreen.kt:469",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Connections.kt:419",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:281",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:290",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/SettingsScreen.kt:486",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/Tuning.kt:129",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/Tuning.kt:189",
@@ -7800,15 +7816,15 @@
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:286",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:220",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:246"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:229",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:255"
   ]
  },
  "Source link (optional): https://… or a zotero:// item link": {
   "plural": null,
   "where": [
    "zettelapp/ui/editor.py:285",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:252"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:261"
   ]
  },
  "Sources": {
@@ -7885,7 +7901,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:179",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:281"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:260"
   ]
  },
  "Start with the note's central idea, then branch out from it.": {
@@ -8152,7 +8168,7 @@
    "zettelapp/ui/insights.py:468",
    "zettelapp/ui/widgets.py:834",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:168",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:459",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:476",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/ExportBackup.kt:151",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:469"
   ]
@@ -8167,7 +8183,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:124",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:198"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:177"
   ]
  },
  "Tag filter rule": {
@@ -8225,7 +8241,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:495",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:545",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/insights/InsightsScreen.kt:139",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:196",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:175",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/VaultScreens.kt:415"
   ]
  },
@@ -8319,7 +8335,7 @@
   "where": [
    "zettelapp/ui/anki_dialog.py:153",
    "zettelapp/ui/anki_dialog.py:152",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:229"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:208"
   ]
  },
  "Text colour": {
@@ -8569,7 +8585,7 @@
  "The fields ticked make the note's text, in this order.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:234"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:213"
   ]
  },
  "The fields ticked make the note's text; drag one to move it.": {
@@ -8612,7 +8628,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:237",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:226"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:205"
   ]
  },
  "The flashcards of the exported notes, ready to import into Anki.": {
@@ -9264,9 +9280,9 @@
    "zettelapp/ui/anki_dialog.py:147",
    "zettelapp/ui/editor.py:259",
    "zettelapp/ui/note_list.py:342",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:139",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:141",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:266",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:218"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:197"
   ]
  },
  "Title image": {
@@ -9488,7 +9504,8 @@
   "where": [
    "zettelapp/ui/main_window.py:891",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1057",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:402",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/DrawingPad.kt:260",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:418",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt:355",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/MindMapScreen.kt:454"
   ]
@@ -9614,7 +9631,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:1154",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/HistoryScreen.kt:191",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:254",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:315"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:294"
   ]
  },
  "Update available": {
@@ -9942,7 +9959,7 @@
  "Write one idea. Link it with [[Another note]], tag it with #tag, quiz yourself with Q: and A:.": {
   "plural": null,
   "where": [
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:166"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/Editor.kt:168"
   ]
  },
  "Write the answer; small typos are forgiven.": {
@@ -10306,7 +10323,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:47",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:103"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:97"
   ]
  },
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": {
@@ -10322,8 +10339,8 @@
    "zettelapp/ui/anki_dialog.py:247",
    "zettelapp/ui/note_list.py:74",
    "zettelapp/ui/note_list.py:196",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:116",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:275"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:110",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:254"
   ]
  },
  "{n} card reviewed": {
@@ -10378,7 +10395,7 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/AppViewModel.kt:927",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:472",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteScreen.kt:311",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:326"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:305"
   ]
  },
  "{n} h ago": {
@@ -10484,9 +10501,9 @@
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/ask/AskKeys.kt:183",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/graph/GraphScreen.kt:329",
    "android/app/src/main/java/com/dutrairs/zettelapp/ui/notes/NoteListScreen.kt:171",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:115",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:190",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:214"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:109",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:169",
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:193"
   ]
  },
  "{n} note created from the mind map.": {
@@ -10531,7 +10548,7 @@
   "plural": "{n} of them have been studied in Anki.",
   "where": [
    "zettelapp/ui/anki_dialog.py:98",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:119"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:113"
   ]
  },
  "{n} per note": {
@@ -10702,7 +10719,7 @@
   "plural": null,
   "where": [
    "zettelapp/ui/anki_dialog.py:92",
-   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:112"
+   "android/app/src/main/java/com/dutrairs/zettelapp/ui/settings/AnkiImport.kt:106"
   ]
  },
  "“{title}” moved to the Trash.": {

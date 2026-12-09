@@ -1755,5 +1755,6 @@
  "Redo (Ctrl+Y)": "重做 (Ctrl+Y)",
  "Thick": "粗",
  "Undo (Ctrl+Z)": "撤销 (Ctrl+Z)",
- "Yellow": "黄色"
+ "Yellow": "黄色",
+ "Discard": "放弃"
 }

@@ -1819,5 +1819,6 @@
  "Redo (Ctrl+Y)": "Rétablir (Ctrl+Y)",
  "Thick": "Épais",
  "Undo (Ctrl+Z)": "Annuler (Ctrl+Z)",
- "Yellow": "Jaune"
+ "Yellow": "Jaune",
+ "Discard": "Abandonner"
 }

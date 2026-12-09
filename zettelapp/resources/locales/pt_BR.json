@@ -1819,5 +1819,6 @@
  "Redo (Ctrl+Y)": "Refazer (Ctrl+Y)",
  "Thick": "Grosso",
  "Undo (Ctrl+Z)": "Desfazer (Ctrl+Z)",
- "Yellow": "Amarelo"
+ "Yellow": "Amarelo",
+ "Discard": "Descartar"
 }
