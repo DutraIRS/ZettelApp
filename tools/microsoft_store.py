@@ -32,8 +32,9 @@ CATALOG_URL = (
 )
 TIMEOUT_SECONDS = 20.0
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
-# The package's identity (packaging/build-msix.ps1), then its version: four numbers, the last 0.
-_PACKAGE_RE = re.compile(r"^DutraIRS\.ZettelApp_(\d{1,5}(?:\.\d{1,5}){3})_")
+# The package's identity (packaging/build-msix.ps1), then its version: the app's and a fourth
+# number, which the Store wants to be 0. The app reads up to four digits a number (core.updates).
+_PACKAGE_RE = re.compile(r"^DutraIRS\.ZettelApp_(\d{1,4}(?:\.\d{1,4}){3})_")
 _VERSION_RE = re.compile(r"^\d{1,4}(?:\.\d{1,4}){1,3}$")
 
 

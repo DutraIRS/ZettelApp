@@ -89,6 +89,7 @@ def test_the_newest_zettelapp_package_numbered_as_the_app_is():
         _catalog("Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe"),
         _catalog(PACKAGE.format("1.6.2")),  # three numbers: not an MSIX version
         _catalog(PACKAGE.format("1.6.2.0-beta")),
+        _catalog(PACKAGE.format("1.6.10000.0")),  # more than the app reads
     ],
 )
 def test_an_answer_of_another_shape_has_no_version(answer):
