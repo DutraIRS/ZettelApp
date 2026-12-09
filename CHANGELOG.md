@@ -28,6 +28,7 @@ All notable changes to ZettelApp are documented here. The format follows
 - A frame no longer appears around a list, a button or the graph when a window opens or you
   change page: only Tab, F6 and access keys bring up the keyboard focus outline.
 - The folder picker of *Options ▸ Sync* opens over Options.
+- Number fields, as in *Options ▸ General*, had their text against the left border.
 - The outline around tags written in the note text had gaps at its corners.
 - **Android 3D graph**: nodes farther back were drawn over nearer ones, so turning it seemed to
   go the wrong way, and dragging up or down did turn it the wrong way.

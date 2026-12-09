@@ -470,3 +470,14 @@ def test_following_the_system_leaves_qt_tracking_the_desktop(app, monkeypatch):
     finally:
         monkeypatch.undo()
         theme.apply_theme(app, "light")
+
+
+def test_a_number_field_keeps_its_text_off_the_border(app):
+    """Qt drops a styled spin box's side padding: the text sat on the border."""
+    from PySide6.QtWidgets import QDateTimeEdit, QDoubleSpinBox, QLineEdit, QSpinBox
+
+    theme.apply_theme(app, "light")
+    theme.apply_theme(app, "light")  # a theme switch must not add a second margin
+    for box in (QSpinBox(), QDoubleSpinBox(), QDateTimeEdit()):
+        box.ensurePolished()
+        assert box.findChild(QLineEdit).textMargins().left() == theme.NUMBER_MARGIN

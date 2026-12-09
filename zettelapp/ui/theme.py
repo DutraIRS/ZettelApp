@@ -14,10 +14,10 @@ from collections.abc import Callable, Iterator, Mapping, MutableMapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 
-from PySide6.QtCore import SLOT, QObject, Qt, Slot
+from PySide6.QtCore import SLOT, QEvent, QObject, Qt, Slot
 from PySide6.QtDBus import QDBusMessage
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QAbstractSpinBox, QApplication, QLineEdit
 
 from zettelapp import platforms
 from zettelapp.settings import THEME_COLOURS
@@ -723,6 +723,21 @@ QGraphicsView {{ border: none; background: {t.surface}; }}
 """
 
 
+NUMBER_MARGIN = 6  # puts a number field's text where a combo box has its own
+
+
+class _NumberFields(QObject):
+    """Qt drops the side padding of a styled spin box, and no stylesheet rule brings it back
+    (6.12): each number or date field gets it as a margin of its line edit, once, when styled."""
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QEvent.Type.Polish and isinstance(obj, QAbstractSpinBox):
+            line = obj.findChild(QLineEdit)
+            if line is not None:
+                line.setTextMargins(NUMBER_MARGIN, 0, 0, 0)
+        return False
+
+
 def apply_theme(
     app: QApplication,
     mode: str = "system",
@@ -775,6 +790,8 @@ def apply_theme(
     if hasattr(QPalette.ColorRole, "Accent"):
         pal.setColor(QPalette.ColorRole.Accent, QColor(t.accent))
     app.setPalette(pal)
+    if app.findChild(_NumberFields) is None:
+        app.installEventFilter(_NumberFields(app))
     adopt_desktop_fonts()
     app.setFont(ui_font(font_size))
     app.setStyleSheet(stylesheet(t))
