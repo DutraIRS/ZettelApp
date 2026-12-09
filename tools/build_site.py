@@ -1,14 +1,19 @@
 """Build the website's pages with Rational Web (see tools/website.py).
 
-Run with:  python tools/build_site.py
+Run with:  python tools/build_site.py [--microsoft-store]
 Exports every page into website/ (the landing pages, website/docs/<page>.html from
 docs/<page>.md and website/<language>/docs/ from docs/<language>/), and writes
 website/assets/lang.js and website/version.json, which installed copies read to learn about
 new versions. Markdown is rendered with markdown-it-py with raw HTML disabled, like the app.
+
+--microsoft-store also asks the Microsoft Store which version it offers, for version.json's
+"windows" (tools/microsoft_store.py). Only the website workflow passes it: without it the build
+makes no request, and writes the same files on every computer.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import html
 import json
@@ -22,6 +27,8 @@ from markdown_it import MarkdownIt
 from rational.export import export_site
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import microsoft_store  # noqa: E402  (the version the Microsoft Store offers)
+
 from website import (  # noqa: E402  (the site itself: data, components and the Rational app)
     GOOGLE_PLAY_LISTED,
     LANGS,
@@ -255,13 +262,19 @@ def app_version() -> str:
     return match.group(1)
 
 
-def write_version_file() -> Path:
+def write_version_file(windows: str | None = None) -> Path:
     """website/version.json, read by the app's update check: the version and, in each of the
     app's languages, a sentence on what changed since the one before, which the update
-    notice shows (written for each release in tools/site_content/release_summary.json)."""
+    notice shows (written for each release in tools/site_content/release_summary.json).
+
+    *windows* is the version the Microsoft Store offers. Copies on Windows announce it instead
+    of "version": their notice sends people to the Store, which has a new version only once
+    Microsoft has certified it. None leaves it out, and those copies announce nothing."""
     target = ROOT / "website" / "version.json"
     version = app_version()
     data: dict = {"name": "ZettelApp", "version": version}
+    if windows is not None:
+        data["windows"] = windows
     summaries = json.loads(SUMMARIES.read_text(encoding="utf-8"))
     if version in summaries:
         data["summary"] = summaries[version]
@@ -270,8 +283,20 @@ def write_version_file() -> Path:
     return target
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build the website into website/.")
+    parser.add_argument(
+        "--microsoft-store",
+        action="store_true",
+        help='ask the Microsoft Store which version it offers, for version.json\'s "windows"',
+    )
+    args = parser.parse_args(argv)
     files = build()
-    version_file = write_version_file()
+    windows = microsoft_store.windows_version() if args.microsoft_store else None
+    version_file = write_version_file(windows)
     print(f"Wrote {len(files)} pages to {OUT} and {version_file.name}")
-    sys.exit(0)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
