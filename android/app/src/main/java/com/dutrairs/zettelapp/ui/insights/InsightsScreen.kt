@@ -62,6 +62,7 @@ import com.dutrairs.zettelapp.core.NoteShare
 import com.dutrairs.zettelapp.core.Topic
 import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.tr
+import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.ui.components.BottomBarRoom
@@ -193,6 +194,14 @@ private fun Charts(vm: AppViewModel, d: Insights, topics: List<Topic>?, twoPane:
     if (d.orphans.isNotEmpty()) {
         ChartCard(tr("Waiting for a link"), subtitle = tr("Notes with no links yet. A note joins your thinking when it links to another.")) {
             d.orphans.forEach { note -> NoteLine(note.title, "") { vm.openNote(note.id, twoPane) } }
+            val more = d.unlinked - d.orphans.size
+            if (more > 0) {
+                Text(
+                    trn("and {n} more", "and {n} more", more),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

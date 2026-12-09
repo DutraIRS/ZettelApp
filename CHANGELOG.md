@@ -27,6 +27,9 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Insights** and the status bar count links as the graph draws them: two notes linking each
+  other with an undirected type are one link. On the phone, the notes waiting for a link list
+  up to 30 and say how many more there are.
 - **History**: renaming a note, restoring an earlier version and undoing a change each say so
   (“Renamed «A» to «B»”, “Restored an earlier version of «B»”, “Undid a change to «B»”),
   where they all read “Edited”, on the computer and on the phone.

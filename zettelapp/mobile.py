@@ -64,6 +64,7 @@ log = logging.getLogger(__name__)
 # The reading view (an Android WebView) loads pictures from this address; the app serves it
 # from the vault's assets folder and nothing else (androidx.webkit's WebViewAssetLoader).
 ASSET_BASE = "https://appassets.androidplatform.net/vault-assets/"
+ORPHANS_SHOWN = 30  # Insights' notes waiting for a link: the rest are counted
 # A phone is read at arm's length in a narrow column: its reading view is roomier than the
 # desktop's until the user chooses otherwise.
 _PHONE_DEFAULTS = {settings.PREVIEW_LINE_SPACING: 160, settings.PREVIEW_PARAGRAPH_SPACING: 80}
@@ -1060,7 +1061,7 @@ class Session:
         vault = self.vault
         types = vault.link_type_map()
         notes = self._graph_notes(center, set(hidden_tags or ()), any_tag)
-        links = self._graph_links(notes, set(hidden_types or ()), types)
+        links = self._graph_links(notes, set(hidden_types or ()))
         ids = list(notes)
         depth = max(1, min(depth, 4))
         if center in notes:
@@ -1095,13 +1096,10 @@ class Session:
             if n.id == center or tag_shown(n, hidden_tags, any_tag)
         }
 
-    def _graph_links(self, notes: dict, hidden: set[str], types: dict) -> list:
-        from zettelapp.core.graph import merge_reciprocal
-
-        undirected = {t for t, lt in types.items() if not lt.directed}
+    def _graph_links(self, notes: dict, hidden: set[str]) -> list:
         return [
             l
-            for l in merge_reciprocal(self.vault.all_links(), undirected)
+            for l in self.vault.relations()
             if l.type not in hidden and l.src in notes and l.dst in notes
         ]
 
@@ -1192,9 +1190,8 @@ class Session:
         shown = set(ids)
         if source not in shown:
             raise VaultError(_("Select a note in the graph to start a diffusion from."))
-        types = self.vault.link_type_map()
         notes = {n.id: n for n in self.vault.notes_by_ids(shown)}
-        links = self._graph_links(notes, set(hidden_types or ()), types)
+        links = self._graph_links(notes, set(hidden_types or ()))
         if measure == "similarity":
             from zettelapp.core.cluster import embed_notes
 
@@ -1426,7 +1423,7 @@ class Session:
     def insights(self) -> dict:
         vault = self.vault
         notes = vault.all_notes()
-        links = vault.all_links()
+        links = vault.relations()  # as the graph counts them
         tags = vault.all_tags()
         linked = {l.src for l in links} | {l.dst for l in links}
         today = date.today()
@@ -1470,7 +1467,7 @@ class Session:
                 for t, c in sorted(by_type.items(), key=lambda kv: -kv[1])
             ],
             "hubs": [{"id": i, "title": titles[i], "count": degree[i]} for i in hubs],
-            "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:5]],
+            "orphans": [{"id": n.id, "title": n.display_title} for n in orphans[:ORPHANS_SHOWN]],
         }
 
     def _until_changed(self, name: str, work: Callable[[], Any]) -> Any:

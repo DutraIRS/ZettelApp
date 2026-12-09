@@ -188,7 +188,7 @@ READERS = {
     "note_versions",
     "notes_by_ids", "notes_by_tag", "notes_with_tags", "pending_alarm_count", "pending_alarms",
     "pending_changes", "pending_count",
-    "pending_note", "resolve_title", "review_state", "search", "tag_filter_counts", "tag_graph",
+    "pending_note", "relations", "resolve_title", "review_state", "search", "tag_filter_counts", "tag_graph",
     "tag_relationships", "titles",
 }  # fmt: skip
 

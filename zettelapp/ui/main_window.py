@@ -822,7 +822,7 @@ class MainWindow(
 
     def _update_counts(self) -> None:
         if self.vault:
-            notes, links = self.vault.count_notes(), self.vault.count_links()
+            notes, links = self.vault.count_notes(), len(self.vault.relations())
             self.status_counts.setText(
                 n_("{n} note", "{n} notes", notes).format(n=notes)
                 + "  ·  "

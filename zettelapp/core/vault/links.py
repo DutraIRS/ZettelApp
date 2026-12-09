@@ -308,6 +308,14 @@ class LinksMixin(VaultBase):
     def all_links(self) -> list[Link]:
         return self._links("", ())
 
+    def relations(self) -> list[Link]:
+        """all_links(), a two-way link of an undirected type once (both notes naming each
+        other are one relation): the graph's lines, and what Insights counts."""
+        from zettelapp.core.graph import merge_reciprocal
+
+        undirected = {t for t, lt in self.link_type_map().items() if not lt.directed}
+        return merge_reciprocal(self.all_links(), undirected)
+
     def count_links(self) -> int:
         """How many links all_links() lists: those between notes not in the Trash."""
         return self.conn.execute(

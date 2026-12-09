@@ -421,7 +421,7 @@ class InsightsPage(QWidget):
             return
         t = theme.current()
         notes = vault.all_notes()
-        links = vault.all_links()
+        links = vault.relations()  # as the graph counts them
         degree: Counter[str] = Counter()
         for l in links:
             degree[l.src] += 1
