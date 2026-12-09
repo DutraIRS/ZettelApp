@@ -1,5 +1,5 @@
 """Import ZettelApp archives/JSON, Markdown folders (Obsidian, Notion, Joplin, Logseq and other
-apps export Markdown) and Evernote exports.
+apps export Markdown), Evernote exports and Anki packages (anki_import).
 
 Imported files are untrusted: archive paths are validated (no zip-slip),
 sizes are bounded, every field is type-checked, and images are re-verified
@@ -93,21 +93,26 @@ class ImportResult:
             self.warnings.append(message)
 
 
-def import_path(vault: Vault, path: str | Path) -> ImportResult:
-    """Import a file or folder; the journal records it as one import, named after it."""
+def import_path(vault: Vault, path: str | Path, anki=None) -> ImportResult:
+    """Import a file or folder; the journal records it as one import, named after it. *anki*
+    is what an Anki package's notes and cards become (anki_import.AnkiOptions)."""
     path = Path(path)
     with vault.acting("import", via=path.name):
         try:
-            return _import_path(vault, path)
+            return _import_path(vault, path, anki)
         except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, LookupError) as exc:
             # damaged, compressed in a way Python can't read, or in an unknown encoding
             raise UnsafeInputError(str(exc)) from exc
 
 
-def _import_path(vault: Vault, path: Path) -> ImportResult:
+def _import_path(vault: Vault, path: Path, anki=None) -> ImportResult:
     if path.is_dir():
         return import_markdown_folder(vault, path)
     suffix = path.suffix.lower()
+    if suffix in (".apkg", ".colpkg"):
+        from zettelapp.core.anki_import import import_anki  # it builds on this module
+
+        return import_anki(vault, path, anki)
     if suffix == ".json":
         if path.stat().st_size > MAX_JSON_BYTES:
             raise UnsafeInputError(_("The file is too large to import."))
@@ -120,19 +125,24 @@ def _import_path(vault: Vault, path: Path) -> ImportResult:
             _import_markdown_files(vault, path.parent.resolve(), [path.resolve()], result)
         return result
     if suffix == ".zip":
-        with zipfile.ZipFile(path) as zf:
-            check_zip(zf)
-            names = zf.namelist()
-            if "manifest.json" in names:
-                return _import_archive(vault, zf)
-            if any(n.lower().endswith(".md") for n in names):
-                with tempfile.TemporaryDirectory(prefix="zettelapp-import-") as tmp:
-                    renamed = _extract(zf, Path(tmp))
-                    return import_markdown_folder(vault, Path(tmp), renamed)
-        raise UnsafeInputError(
-            _("This archive contains neither a ZettelApp export nor Markdown files.")
-        )
+        return _import_zip(vault, path)
     raise UnsafeInputError(_("Unsupported file type: {name}").format(name=suffix or path.name))
+
+
+def _import_zip(vault: Vault, path: Path) -> ImportResult:
+    """A ZettelApp archive, or a zip of Markdown files."""
+    with zipfile.ZipFile(path) as zf:
+        check_zip(zf)
+        names = zf.namelist()
+        if "manifest.json" in names:
+            return _import_archive(vault, zf)
+        if any(n.lower().endswith(".md") for n in names):
+            with tempfile.TemporaryDirectory(prefix="zettelapp-import-") as tmp:
+                renamed = _extract(zf, Path(tmp))
+                return import_markdown_folder(vault, Path(tmp), renamed)
+    raise UnsafeInputError(
+        _("This archive contains neither a ZettelApp export nor Markdown files.")
+    )
 
 
 def _writable_name(name: str) -> str:
