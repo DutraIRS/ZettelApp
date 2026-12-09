@@ -18,7 +18,7 @@ desktop è elencato più sotto.
   nel Cestino. Il Cestino ripristina le note o le elimina definitivamente, anche più di una alla volta.
 - L'**editor** colora il Markdown mentre scrivi: titoli, elenchi e liste di controllo, `[[collegamenti]]`, tag,
   righe di flashcard e cloze, formule, codice, citazioni, grassetto e corsivo. Digitando `[[` propone titoli da
-  collegare. La barra degli strumenti formatta il testo, indenta gli elenchi e inserisce immagini, link web e
+  collegare. La barra degli strumenti formatta il testo, indenta gli elenchi e inserisce immagini, disegni, link web e
   formule (con anteprima). **Trova e sostituisci** funziona nella nota aperta. Una nota ha anche un link alla
   fonte e un'immagine del titolo.
 - La **vista lettura** mostra la nota come il desktop. Le formule (`$…$` e `$$…$$`) appaiono come MathML,

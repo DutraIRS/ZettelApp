@@ -199,6 +199,21 @@ der Vorschau mit der rechten Maustaste auf ein beliebiges Bild und wählen Sie *
 um ein anderes auszuwählen, oder *Titelbild entfernen*, um keins festzulegen. Löschen Sie das Titelbild aus
 dem Notiztext, wird es ebenfalls als Titelbild entfernt.
 
+### Zeichnungen
+
+*Einfügen ▸ Zeichnung…* oder die Schaltfläche der Symbolleiste mit Stift und Kringel öffnet einen
+Zeichenblock. Zeichnen Sie mit der Maus, dem Finger oder einem Grafiktablett: Wählen Sie den Stift, den
+Textmarker oder den Radierer, eine von sechs Farben (oder jede andere über die Schaltfläche mit der Palette)
+und eine feine, mittlere oder dicke Linie. Der Stift eines Tabletts zeichnet umso dicker, je fester Sie
+drücken, und sein Radiererende radiert. Rückgängig (Strg+Z), Wiederholen (Strg+Y) und der Papierkorb, der
+die Seite leert, liegen rechts.
+
+*Einfügen* setzt die Zeichnung als PNG-Bild in die Notiz, auf das Gezeichnete zugeschnitten und auf weißem
+Papier, damit sie im hellen wie im dunklen Design gleich aussieht. Danach ist sie ein Bild wie jedes andere:
+in `assets` gespeichert und das Titelbild der Notiz, wenn sie noch keines hatte. Um eine Zeichnung zu
+ändern, zeichnen Sie sie neu. Stift, Farbe und Stärke, die Sie gewählt haben, bleiben für die nächste. Auf
+dem Handy öffnet dieselbe Schaltfläche in der Formatleiste denselben Block.
+
 ## Checklisten
 
 Beginnen Sie eine Zeile mit `- [ ]` (oder klicken Sie in der Symbolleiste auf die Schaltfläche **Checkliste**),

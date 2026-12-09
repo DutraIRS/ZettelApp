@@ -196,6 +196,20 @@ lista de notas e dentro do círculo da nota no grafo. Clique com o botão direit
 e escolha *Usar como imagem do título* para escolher outra, ou *Remover imagem do título* para ficar sem nenhuma.
 Apagar a imagem do título do texto da nota também a remove como imagem do título.
 
+### Desenhos
+
+*Inserir ▸ Desenho…*, ou o botão da barra de ferramentas com uma caneta e um rabisco, abre um bloco de
+desenho. Desenhe com o mouse, o dedo ou uma mesa digitalizadora: escolha a caneta, o marca-texto ou a
+borracha, uma de seis cores (ou qualquer outra, com o botão da paleta) e um traço fino, médio ou grosso. A
+caneta da mesa desenha mais grosso quanto mais você pressiona, e a ponta de borracha apaga. Desfazer
+(Ctrl+Z), Refazer (Ctrl+Y) e a lixeira, que limpa a página, ficam à direita.
+
+*Inserir* coloca o desenho na nota como uma imagem PNG, recortada ao que você desenhou e sobre papel
+branco, para que fique igual nos temas claro e escuro. A partir daí é uma imagem como qualquer outra:
+guardada em `assets`, e a imagem de título da nota se ela ainda não tinha uma. Para mudar um desenho,
+desenhe-o de novo. A caneta, a cor e a espessura escolhidas ficam para o próximo. No celular, o mesmo botão
+na barra de formatação abre o mesmo bloco.
+
 ## Checklists
 
 Comece uma linha com `- [ ]` (ou pressione o botão de checklist na barra de ferramentas) para criar uma tarefa. `- [x]` é uma

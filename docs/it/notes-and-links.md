@@ -201,6 +201,21 @@ nell'elenco delle note e dentro il cerchio della nota nel grafo. Fai clic destro
 e scegli *Usa come immagine del titolo* per sceglierne un'altra, oppure *Rimuovi immagine del titolo* per non averne nessuna.
 Se elimini l'immagine del titolo dal testo della nota, questa smette anche di essere l'immagine del titolo.
 
+### Disegni
+
+*Inserisci ▸ Disegno…*, o il pulsante della barra degli strumenti con una penna e uno scarabocchio, apre un
+blocco da disegno. Disegna con il mouse, con un dito o con una tavoletta grafica: scegli la penna,
+l'evidenziatore o la gomma, uno dei sei colori (o qualsiasi altro con il pulsante della tavolozza) e un
+tratto sottile, medio o spesso. La penna della tavoletta traccia tanto più spesso quanto più premi, e la sua
+estremità gomma cancella. Annulla (Ctrl+Z), Ripeti (Ctrl+Y) e il cestino, che svuota la pagina, sono a
+destra.
+
+*Inserisci* mette il disegno nella nota come immagine PNG, ritagliata su ciò che hai disegnato e su carta
+bianca, perché si legga allo stesso modo nei temi chiaro e scuro. Da quel momento è un'immagine come le
+altre: salvata in `assets`, e immagine del titolo della nota se non ne aveva una. Per cambiare un disegno,
+ridisegnalo. La penna, il colore e lo spessore scelti restano per il prossimo. Sul telefono, lo stesso
+pulsante nella barra di formattazione apre lo stesso blocco.
+
 ## Liste di controllo
 
 Inizia una riga con `- [ ]` (oppure premi il pulsante della lista di controllo nella barra degli strumenti) per creare un'attività. `- [x]` è

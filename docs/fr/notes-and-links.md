@@ -196,6 +196,21 @@ la liste et dans le cercle de la note sur le graphe. Faites un clic droit sur un
 choisissez *Utiliser comme image du titre* pour en sélectionner une autre, ou *Retirer l’image du titre* pour n’en choisir aucune.
 Supprimer l’image du titre du texte de la note la retire aussi comme image du titre.
 
+### Dessins
+
+*Insertion ▸ Dessin…*, ou le bouton de la barre d’outils montrant un stylo et un gribouillis, ouvre un bloc
+à dessin. Dessinez à la souris, au doigt ou avec une tablette graphique : choisissez le stylo, le
+surligneur ou la gomme, l’une des six couleurs (ou toute autre avec le bouton de la palette) et un trait
+fin, moyen ou épais. Le stylet d’une tablette trace d’autant plus épais que vous appuyez fort, et son
+extrémité gomme efface. Annuler (Ctrl+Z), Rétablir (Ctrl+Y) et la corbeille, qui efface la page, sont à
+droite.
+
+*Insérer* place le dessin dans la note sous forme d’image PNG, recadrée sur ce que vous avez dessiné et sur
+papier blanc, pour qu’elle se lise de la même façon en thème clair et en thème sombre. Dès lors, c’est une
+image comme les autres : rangée dans `assets`, et image de titre de la note si elle n’en avait pas. Pour
+modifier un dessin, redessinez-le. Le stylo, la couleur et l’épaisseur choisis sont gardés pour le suivant.
+Sur le téléphone, le même bouton de la barre de mise en forme ouvre le même bloc.
+
 ## Listes de tâches
 
 Commencez une ligne par `- [ ]` (ou cliquez sur le bouton de liste de tâches de la barre d’outils) pour créer une tâche.

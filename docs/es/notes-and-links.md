@@ -197,6 +197,20 @@ la lista de notas y dentro del círculo de la nota en el grafo. Haz clic derecho
 y elige *Usar como imagen del título* para escoger otra, o *Quitar imagen del título* para no tener ninguna.
 Borrar la imagen del título del texto de la nota también la quita como imagen del título.
 
+### Dibujos
+
+*Insertar ▸ Dibujo…*, o el botón de la barra de herramientas con un bolígrafo y un garabato, abre un bloc
+de dibujo. Dibuja con el ratón, un dedo o una tableta gráfica: elige el bolígrafo, el resaltador o el
+borrador, uno de seis colores (o cualquier otro con el botón de la paleta) y un trazo fino, medio o grueso.
+El lápiz de la tableta dibuja más grueso cuanto más presionas, y su extremo de borrador borra. Deshacer
+(Ctrl+Z), Rehacer (Ctrl+Y) y la papelera, que borra la página, están a la derecha.
+
+*Insertar* pone el dibujo en la nota como una imagen PNG, recortada a lo que dibujaste y sobre papel
+blanco, para que se vea igual en los temas claro y oscuro. Desde entonces es una imagen como cualquier otra:
+se guarda en `assets` y es la imagen de título de la nota si no tenía ninguna. Para cambiar un dibujo,
+dibújalo de nuevo. El bolígrafo, el color y el grosor que elegiste se guardan para el siguiente. En el
+teléfono, el mismo botón de la barra de formato abre el mismo bloc.
+
 ## Listas de tareas
 
 Empieza una línea con `- [ ]` (o pulsa el botón de lista de tareas de la barra de herramientas) para crear una tarea. `- [x]` es una
