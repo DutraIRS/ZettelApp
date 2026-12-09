@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Android graph**: the card of the selected note no longer covers it: the drawing moves the
+  note up into view. A card you closed stays closed when you come back to the Graph tab.
 - **Android**: screen readers name the Edit, Restore this version, Relate tags, New type and
   Ask your notes buttons.
 - **Notes**: a New note closed without writing anything no longer stays behind as an empty

@@ -243,8 +243,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** The note in the detail pane of a two-pane layout. */
     var selectedNote by mutableStateOf<String?>(null)
 
-    /** The note the graph is centred on (a local graph), or null for the whole vault. */
-    var graphCenter by mutableStateOf<String?>(null)
+    private var centerOfGraph by mutableStateOf<String?>(null)
+
+    /** The note the graph is centred on (a local graph), or null for the whole vault. It is selected too. */
+    var graphCenter: String?
+        get() = centerOfGraph
+        set(value) {
+            centerOfGraph = value
+            graphSelected = value
+        }
+
+    /** The note selected in the graph, with its card open: kept while another tab is shown. */
+    var graphSelected by mutableStateOf<String?>(null)
 
     /** Open notes, by id; each keeps its unsaved text across rotations. A note left with a
      *  save that failed stays here too, so its text comes back when it is opened again. */

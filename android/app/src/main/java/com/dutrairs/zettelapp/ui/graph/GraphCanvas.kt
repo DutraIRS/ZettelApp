@@ -64,6 +64,7 @@ private class Placed(val at: Offset, val depth: Float, val grow: Float)
  * with a warm ramp; [highlight] (a search, a legend entry) dims the other notes. With
  * [groups], each group's area is shaded. [layer], when given, records the drawing (Save as image).
  * The drawing's bottom [bottomInset] is under a phone's bar: fitting the notes leaves it out.
+ * [keepClear] more above it is under the selected note's card: the note moves up out of it.
  */
 @Composable
 fun GraphCanvas(
@@ -80,6 +81,7 @@ fun GraphCanvas(
     spin: Boolean = false,
     layer: GraphicsLayer? = null,
     bottomInset: Dp = 0.dp,
+    keepClear: Dp = 0.dp,
 ) {
     val density = LocalDensity.current
     val colors = MaterialTheme.colorScheme
@@ -163,6 +165,17 @@ fun GraphCanvas(
         }
         fun radius(node: GraphNode, grow: Float): Float =
             with(density) { (5.dp + 2.dp * sqrt(node.degree.toFloat())).toPx() } * scale.coerceIn(0.6f, 2f) * grow
+
+        // A note selected under the card that opens for it, or off the screen, comes to the
+        // middle of what the card leaves in view.
+        LaunchedEffect(selected, keepClear, fitRequest, w, h, threeD) { // after a fit, declared before
+            val at = selected?.let { place()[it]?.at } ?: return@LaunchedEffect
+            val room = h - with(density) { keepClear.toPx() }
+            if (room <= 2 * margin) return@LaunchedEffect
+            if (at.y < margin || at.y > room - margin || at.x < 0f || at.x > w) {
+                offset += Offset((w / 2 - at.x).takeIf { at.x < 0f || at.x > w } ?: 0f, room / 2 - at.y)
+            }
+        }
 
         fun fill(node: GraphNode): Color {
             if (heat == null) return colorOf(node)

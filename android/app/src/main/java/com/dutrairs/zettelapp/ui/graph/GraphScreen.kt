@@ -88,6 +88,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.dutrairs.zettelapp.core.Core
@@ -130,7 +132,8 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
     val prefs = vm.graphPrefs
     var data by remember { mutableStateOf<GraphData?>(null) }
     var depth by remember { mutableIntStateOf(2) }
-    var selected by remember { mutableStateOf<String?>(null) }
+    var selected by vm::graphSelected
+    var cardHeight by remember { mutableIntStateOf(0) } // the selected note's card, which the drawing keeps it clear of
     var fitRequest by remember { mutableIntStateOf(0) }
     var relayout by remember { mutableIntStateOf(0) }
     var relaidOut by remember { mutableIntStateOf(0) }
@@ -172,7 +175,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
         } catch (e: CoreException) {
             vm.say(e.message ?: ""); GraphData()
         }
-        if (selected == null || data?.nodes?.none { it.id == selected } == true) selected = center
+        if (data?.nodes?.none { it.id == selected } == true) selected = null
         fitRequest++
     }
     // A diffusion loops through its frames, one step every 700 ms.
@@ -264,6 +267,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                         graph, selected, fitRequest, onSelect = { selected = it }, colorOf = groupColors(),
                         labels = prefs.labels, groups = prefs.group && prefs.colorBy != "none", heat = heat,
                         highlight = highlight, spin = prefs.spin, layer = layer, bottomInset = barRoom,
+                        keepClear = if (selected == null) 0.dp else with(LocalDensity.current) { cardHeight.toDp() } + 32.dp + LocalDockedButton.current,
                     )
                 }
                 val node = graph?.nodes?.firstOrNull { it.id == selected }
@@ -280,7 +284,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                         onExport = { exportFrom = node.id },
                         onClose = { selected = null },
                         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = barRoom + LocalDockedButton.current)
-                            .padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
+                            .padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().onSizeChanged { cardHeight = it.height },
                     )
                 }
             }
