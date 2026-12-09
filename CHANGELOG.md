@@ -64,6 +64,8 @@ Bug fixes and speed.
 - **Android: other**: turning the phone no longer restarts a quiz, a phone held sideways shows
   one *New note* button, adding the same link twice no longer closes the app, sorting by
   meaning or distance is remembered, and notes in the Trash are no longer counted in Review.
+- **Android: Wi-Fi pairing**: a device that had just paired could be announced a moment before
+  it appeared in the list.
 
 ## [1.6.0] - 2026-12-08
 
