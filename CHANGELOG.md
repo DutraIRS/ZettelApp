@@ -4,6 +4,15 @@ All notable changes to ZettelApp are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Update notice on Windows**: the installed and portable copies announce a new version only
+  once the Microsoft Store offers it, since that's where **Download** takes you. Before, the
+  notice came as soon as the release was out, hours to days before the Store had certified it.
+  The website checks the Store every hour, so ZettelApp still makes only its one request.
+
 ## [1.6.2] - 2026-12-09
 
 Wi-Fi sync fixes, and a computer can join another computer's vault.
