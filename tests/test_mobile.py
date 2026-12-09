@@ -1154,6 +1154,7 @@ def test_wifi_a_computer_paired_from_the_phone_is_answered(s, tmp_path: Path) ->
         wifi_sync.forget_peer("deskdev1")
 
 
+@needs_psk
 def test_wifi_a_round_the_computer_starts_reaches_the_phones_vault(
     s: Session, tmp_path: Path
 ) -> None:
