@@ -63,6 +63,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -127,6 +128,8 @@ fun NoteListScreen(
     }
     val picking = remember { Selection() }
     LaunchedEffect(vm.notes) { picking.keepOnly(vm.notes.map { it.id }) }
+    LaunchedEffect(picking.active) { vm.picking = picking.active }
+    DisposableEffect(Unit) { onDispose { vm.picking = false } }
     Scaffold(
         snackbarHost = { AppSnackbarHost() },
         modifier = modifier,
@@ -135,7 +138,7 @@ fun NoteListScreen(
         bottomBar = { BottomBarRoom() },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (newNoteButton) NewNoteButton(vm, twoPane)
+                if (newNoteButton && !picking.active) NewNoteButton(vm, twoPane)
                 if (vm.askButton) AskButton(vm, expandedFab, docked)
             }
         },
@@ -188,13 +191,16 @@ fun NoteListScreen(
     }
 }
 
+/** The search header's height below the status bar: the field and its margins. */
+private val SearchHeaderHeight = 68.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchHeader(vm: AppViewModel) {
     var menu by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     Box(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().height(SearchHeaderHeight).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
     ) {
         // The field alone has no container: give it the search bar's pill.
         Surface(shape = SearchBarDefaults.inputFieldShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -230,7 +236,8 @@ private fun SearchHeader(vm: AppViewModel) {
 /** What can be done with the picked notes, as the desktop's menu for several: duplicate them or trash them. */
 @Composable
 private fun PickedBar(vm: AppViewModel, picking: Selection) {
-    SelectionBar(picking, vm.notes.map { it.id }) {
+    // As tall as the search header it replaces, so the tags and the list below stay put.
+    SelectionBar(picking, vm.notes.map { it.id }, height = SearchHeaderHeight) {
         val n = picking.ids.size
         // The desktop's Relevant result / Not a relevant result, on search results.
         if (vm.adaptiveSearch && vm.query.isNotBlank()) {
@@ -419,22 +426,24 @@ fun NoteCard(
             .semantics { if (picked != null) { this.selected = picked; if (picked) stateDescription = pickedText } },
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            // The check mark at the end, so picking leaves the titles where they were.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (picked != null) {
-                    Icon(
-                        if (picked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                        null,
-                        Modifier.padding(end = 12.dp).size(22.dp),
-                        tint = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    )
-                }
                 Text(
                     row.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
+                if (picked != null) {
+                    Icon(
+                        if (picked) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                        null,
+                        Modifier.padding(start = 12.dp).size(22.dp),
+                        tint = if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    )
+                }
             }
             if (row.snippet.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))

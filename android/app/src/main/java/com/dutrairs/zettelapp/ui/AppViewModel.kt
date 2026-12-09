@@ -213,6 +213,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** How long after the last keystroke a note is saved, as the desktop's editor/autosaveMs. */
     var autosaveMs by mutableStateOf(800)
     var askButton by mutableStateOf(false)
+
+    /** Notes are being picked on the list: New note steps aside until the picking ends. */
+    var picking by mutableStateOf(false)
     var adaptiveSearch by mutableStateOf(false)
     var graphPrefs by mutableStateOf(GraphPrefs())
         private set

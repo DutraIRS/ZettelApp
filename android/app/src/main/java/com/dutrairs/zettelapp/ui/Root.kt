@@ -317,13 +317,16 @@ private fun DockedBar(vm: AppViewModel, showBar: Boolean, cardRoom: Dp, content:
                 // over the tabs has the whole window.
                 Box(Modifier.padding(bottom = if (showBar) 0.dp else cardRoom)) { content() }
                 if (showBar) {
+                    // While notes are picked New note steps aside, as on the list in a wider window.
                     NavigationBar(Modifier.clip(Cradle)) {
                         TABS.take(2).forEach { Tab(vm, it) }
                         Spacer(Modifier.weight(1f))
                         TABS.drop(2).forEach { Tab(vm, it) }
                     }
-                    FloatingActionButton(onClick = { vm.createNote(twoPane = false) }, shape = CircleShape) {
-                        Icon(Icons.Filled.Add, tr("New note"))
+                    if (!vm.picking) {
+                        FloatingActionButton(onClick = { vm.createNote(twoPane = false) }, shape = CircleShape) {
+                            Icon(Icons.Filled.Add, tr("New note"))
+                        }
                     }
                 }
             },
@@ -353,7 +356,7 @@ private fun SideRail(vm: AppViewModel, showRail: Boolean, twoPane: Boolean, cont
     Row(Modifier.fillMaxSize()) {
         // A note, Ask or any other screen opened over the tabs has the whole window.
         if (showRail) {
-            NavigationRail(header = { NewNoteButton(vm, twoPane) }) {
+            NavigationRail(header = { if (!vm.picking) NewNoteButton(vm, twoPane) }) {
                 Spacer(Modifier.weight(1f))
                 TABS.forEach { item ->
                     val selected = vm.tab == item.tab

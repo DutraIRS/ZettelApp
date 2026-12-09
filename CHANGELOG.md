@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- Phone notes list: picking notes no longer moves the titles or makes the tag strip jump, and New note steps aside until the picking ends.
 - Phone trash: the Delete forever message uses the same curly quotes and apostrophe throughout.
 - Phone settings and graph options: a slider's value (text size, spacing, clusters) sits at the end of its title line, and the colour rows show the colour in use instead of a misaligned "Theme".
 - Note previews no longer show a typed link's raw "type::" prefix (for example "extends::").
