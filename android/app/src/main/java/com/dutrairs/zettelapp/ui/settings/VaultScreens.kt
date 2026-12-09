@@ -186,7 +186,7 @@ fun TrashScreen(vm: AppViewModel, onBack: () -> Unit) {
                     val pickedText = tr("Selected")
                     ListItem(
                         headlineContent = { Text(row.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(tr("Deleted {when}", "when" to friendlyDate(row.modified))) },
+                        supportingContent = { Text(deletedWhen(row.modified)) },
                         leadingContent = if (!picking.active) null else {
                             {
                                 Icon(
@@ -618,4 +618,10 @@ private fun updatesUrl(context: Context): String {
     }.getOrNull()
     return if (installer == "com.android.vending") "https://play.google.com/store/apps/details?id=${context.packageName}"
     else "https://github.com/DutraIRS/ZettelApp/releases/latest"
+}
+
+/** When a note went to the trash, as a phrase: “Deleted just now”, “Deleted 3 days ago”. */
+private fun deletedWhen(iso: String): String {
+    val ago = friendlyDate(iso)
+    return if (ago == tr("Just now")) tr("Deleted just now") else tr("Deleted {when}", "when" to ago)
 }
