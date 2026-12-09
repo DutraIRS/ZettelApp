@@ -233,7 +233,16 @@ dependency audit, builds the app on Windows and Linux and publishes a GitHub rel
 <code>ZettelApp-Setup.exe</code>, <code>ZettelApp-Portable.zip</code>, the Linux <code>.deb</code> and portable <code>.tar.gz</code>, and a
 combined <code>SHA256SUMS.txt</code>. The website's download buttons always point to the latest release. A
 final job builds the Snap from the tagged commit, attaches it to the release and — when the
-repository secret <code>SNAPCRAFT_STORE_CREDENTIALS</code> is set — publishes it to the Snap Store.</li>
+repository secret <code>SNAPCRAFT_STORE_CREDENTIALS</code> is set — publishes it to the Snap Store.
+The <code>msstore</code> job sends the signed MSIX to Partner Center as a new Microsoft Store submission,
+with the version's summary as its &quot;What's new&quot;, when the secrets <code>PARTNER_CENTER_TENANT_ID</code>,
+<code>PARTNER_CENTER_SELLER_ID</code>, <code>PARTNER_CENTER_CLIENT_ID</code> and <code>PARTNER_CENTER_CLIENT_SECRET</code> are
+set; the Store certifies it within a few days. It replaces a submission still pending, so don't
+submit by hand while a release is in certification.</li>
+<li>The same tag starts the Google Play workflow (<code>.github/workflows/play.yml</code>): it builds the signed
+Android bundle and releases it to the closed testing track, with the same summary as its release
+notes. It needs <code>ANDROID_UPLOAD_KEYSTORE_BASE64</code>, <code>ANDROID_UPLOAD_KEYSTORE_PASSWORD</code> and
+<code>PLAY_SERVICE_ACCOUNT_JSON</code>; run it by hand to send a bundle to another track.</li>
 </ol>
 <p>A release needs a <strong>code-signing certificate</strong>, stored in the repository secrets
 <code>WINDOWS_SIGNING_CERT_BASE64</code> and <code>WINDOWS_SIGNING_CERT_PASSWORD</code>. Without it the release job stops,
