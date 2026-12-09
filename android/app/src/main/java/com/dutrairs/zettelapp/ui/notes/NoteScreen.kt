@@ -85,7 +85,6 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
     var menu by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf(false) }
     var titleImage by remember { mutableStateOf<List<NotePicture>?>(null) } // the pictures to choose from
-    var confirmTrash by remember { mutableStateOf(false) }
     var createTitle by remember { mutableStateOf<String?>(null) }
     val doc = editor.doc
     // Asked for when the first alarm is set (Android 13 on): without it no alarm can show.
@@ -228,7 +227,7 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                             DropdownMenuItem(
                                 text = { Text(tr("Move to trash"), color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                                onClick = { menu = false; confirmTrash = true },
+                                onClick = { menu = false; vm.trashNote(editor.id) }, // Undo is in the message
                             )
                         }
                     }
@@ -276,16 +275,6 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
 
     if (connections) {
         ConnectionsSheet(vm, editor, onOpen = ::open, onDismiss = { connections = false })
-    }
-    if (confirmTrash) {
-        ConfirmDialog(
-            title = tr("Move to trash?"),
-            text = tr("“{title}” will be moved to the trash. You can restore it from there.", "title" to (doc?.title?.ifBlank { tr("Untitled") } ?: "")),
-            confirm = tr("Move to trash"),
-            destructive = true,
-            onConfirm = { vm.trashNote(editor.id) },
-            onDismiss = { confirmTrash = false },
-        )
     }
     createTitle?.let { title ->
         ConfirmDialog(

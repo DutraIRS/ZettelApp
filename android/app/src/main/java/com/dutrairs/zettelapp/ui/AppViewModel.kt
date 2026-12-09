@@ -194,6 +194,9 @@ data class GraphPrefs(
 /** A vault in the synced folder this one could join, and how many notes of its own the phone has. */
 data class SyncOffer(val vault: SyncVault, val ownNotes: Int)
 
+/** A message for the snackbar, with a button ([action], such as Undo) when it has one. */
+class Message(val text: String, val action: String? = null, val onAction: (() -> Unit)? = null)
+
 class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     var info by mutableStateOf<StartInfo?>(null)
         private set
@@ -219,7 +222,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     val stack = mutableStateListOf<Route>()
 
     /** One-off messages for the snackbar. */
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    private val _messages = MutableSharedFlow<Message>(extraBufferCapacity = 8)
     val messages = _messages.asSharedFlow()
 
     // The note list.
@@ -350,7 +353,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun say(message: String) {
-        _messages.tryEmit(message)
+        _messages.tryEmit(Message(message))
+    }
+
+    /** A message with a button, such as Undo, that runs [onAction] when tapped. */
+    fun say(message: String, action: String, onAction: () -> Unit) {
+        _messages.tryEmit(Message(message, action, onAction))
     }
 
     /** Run [block] against the core, reporting a failure in the snackbar. */
@@ -986,7 +994,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         editors.remove(id)?.close()
         if (selectedNote == id) selectedNote = null
         refreshAll()
-        say(tr("Moved to the trash"))
+        sayTrashed(listOf(id))
+    }
+
+    /** Moved to the trash, with Undo: the notes come back. */
+    private fun sayTrashed(ids: List<String>) {
+        say(tr("Moved to the trash"), tr("Undo")) {
+            launchCore {
+                for (id in ids) Core.call<Ok>("restore_note", "note_id" to id)
+                refreshAll()
+            }
+        }
     }
 
     /** Search results marked relevant or not: the kinds of match they were found by count for more or less. */
@@ -1006,7 +1024,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             if (selectedNote == id) selectedNote = null
         }
         refreshAll()
-        say(tr("Moved to the trash"))
+        sayTrashed(ids)
     }
 
     /** Copy several notes at once, picked in the list; the copies join the list. */

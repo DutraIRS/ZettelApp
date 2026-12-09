@@ -65,6 +65,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -215,9 +217,17 @@ private fun App(vm: AppViewModel) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(snackbar) {
         vm.messages.collect { message ->
-            if (message.isBlank()) return@collect
+            if (message.text.isBlank()) return@collect
             snackbar.currentSnackbarData?.dismiss()
-            launch { snackbar.showSnackbar(message, withDismissAction = message.length > 60) }
+            launch {
+                val result = snackbar.showSnackbar(
+                    message.text,
+                    actionLabel = message.action,
+                    withDismissAction = message.text.length > 60,
+                    duration = if (message.action != null) SnackbarDuration.Long else SnackbarDuration.Short,
+                )
+                if (result == SnackbarResult.ActionPerformed) message.onAction?.invoke()
+            }
         }
     }
 

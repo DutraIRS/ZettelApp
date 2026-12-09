@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Android**: moving notes to the trash, from the list or from a note's menu, shows Undo in
+  the message, and neither asks first any more (the trash keeps them anyway).
 - **Android, held sideways**: a rail at the side, with New note at its top on every tab,
   replaces the bottom bar that took a quarter of the height. Back closes the note open beside
   the list before it leaves the app, and turning the phone no longer clears a mind map's undo
