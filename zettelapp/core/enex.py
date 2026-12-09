@@ -103,8 +103,9 @@ _MARKS = {"b": "**", "strong": "**", "i": "*", "em": "*", "s": "~~", "strike": "
 _HEADING = re.compile(r"h[1-6]")
 
 
-class _MarkdownWriter(HTMLParser):
-    """ENML to Markdown: the structure people write in notes, not every detail of layout."""
+class MarkdownWriter(HTMLParser):
+    """Note HTML (Evernote's ENML, Anki's fields) to Markdown: the structure people write in
+    notes, not every detail of layout."""
 
     def __init__(self, media):
         super().__init__(convert_charrefs=True)
@@ -327,7 +328,7 @@ class _MarkdownWriter(HTMLParser):
 def enml_to_markdown(enml: str, media) -> str:
     """Markdown for a note's ENML. *media(hash, mime)* gives the text for each picture or
     attachment it refers to."""
-    writer = _MarkdownWriter(media)
+    writer = MarkdownWriter(media)
     writer.feed(re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>", "", enml))
     writer.close()
     return writer.markdown()
