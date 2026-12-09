@@ -5,8 +5,10 @@ name: Release
 # update automatically. Linux packages are built first (job `linux`) and attached to the same
 # release; the Snap and the Flatpak bundle are built afterwards and attached too, and the Snap
 # is published to the Snap Store when credentials exist. The Microsoft Store package (.msix,
-# unsigned: the Store signs it) is kept as the workflow artifact `microsoft-store-package`, to
-# upload to Partner Center.
+# unsigned: the Store signs it) is kept as the workflow artifact `microsoft-store-package`, and
+# submitted to the Microsoft Store when Partner Center credentials exist (job `msstore`; secrets
+# PARTNER_CENTER_TENANT_ID, _SELLER_ID, _CLIENT_ID and _CLIENT_SECRET, from a Microsoft Entra
+# application with the Manager role in Partner Center). Without them, upload it by hand.
 #
 # Run it by hand (Actions > Release > Run workflow) for a dry run: everything is built and kept
 # as workflow artifacts, nothing is published.
@@ -232,3 +234,54 @@ jobs:
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         run: snapcraft upload --release=stable ZettelApp-Linux-amd64.snap
+
+  msstore:
+    runs-on: windows-latest
+    needs: [release]
+    # Partner Center's credentials are given only to the step that submits (see the release
+    # job). The Microsoft Store Developer CLI deletes a pending submission before it makes its
+    # own, so this job must not run while a submission made by hand is still in certification.
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check for Partner Center credentials
+        id: store
+        shell: pwsh
+        env:
+          CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          "publish=$(if ($env:CLIENT_SECRET) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+      - uses: actions/download-artifact@v8
+        if: github.event_name == 'push' && steps.store.outputs.publish == 'true'
+        with:
+          name: microsoft-store-package
+          path: dist
+      - uses: actions/setup-python@v7
+        if: github.event_name == 'push' && steps.store.outputs.publish == 'true'
+        with:
+          python-version: "3.13"
+      - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+        if: github.event_name == 'push' && steps.store.outputs.publish == 'true'
+      # The package replaces the last one, "What's new" gets the release's summary in each of the
+      # listing's languages, and the submission goes to certification.
+      - name: Submit to the Microsoft Store
+        if: github.event_name == 'push' && steps.store.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+          PRODUCT_ID: 9PB0HCDXF63D
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          msstore settings --enableTelemetry false
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID `
+            --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          msstore publish dist/ZettelApp.msix --appId $env:PRODUCT_ID --noCommit --replacePackages
+          msstore submission get $env:PRODUCT_ID |
+            Out-File -Encoding utf8 "$env:RUNNER_TEMP/submission.json"
+          python tools/msstore_notes.py "$env:RUNNER_TEMP/submission.json" website/version.json `
+            "${{ github.ref_name }}" "$env:RUNNER_TEMP/updated.json"
+          msstore submission update $env:PRODUCT_ID "$env:RUNNER_TEMP/updated.json"
+          msstore submission publish $env:PRODUCT_ID
