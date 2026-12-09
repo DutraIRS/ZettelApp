@@ -10,6 +10,9 @@ All notable changes to ZettelApp are documented here. The format follows
 
 - **Options ▸ Sync** has the Wi-Fi pairing and the paired devices on the page itself, instead
   of a button that opened a second window over Options. *Tools ▸ Sync over Wi-Fi* is as before.
+- **Graph**: a left click on a cluster only selects it. Its menu (hide, show only this group,
+  quiz, export) is now on the right button, on the cluster's area or on its name in the legend.
+  The 3D graph outlines the selected cluster.
 
 ### Fixed
 

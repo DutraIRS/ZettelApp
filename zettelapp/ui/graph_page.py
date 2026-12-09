@@ -500,6 +500,8 @@ class GraphPage(QWidget):
         self.legend.setWordWrap(True)
         self.legend.setIconSize(QSize(14, 14))
         self.legend.itemClicked.connect(self._legend_clicked)
+        self.legend.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.legend.customContextMenuRequested.connect(self._legend_menu)
         legend_layout.addWidget(self.legend, 2)
         legend_layout.addWidget(label(_("Link types"), "section"))
         self.type_legend = QListWidget()
@@ -1056,8 +1058,15 @@ class GraphPage(QWidget):
                 )
             )
 
+    def _legend_menu(self, pos) -> None:
+        """A group's name right-clicked in the legend: the menu its area has."""
+        item = self.legend.itemAt(pos)
+        group = item.data(Qt.ItemDataRole.UserRole) if item else None
+        if group is not None and group != -1:  # -1 gathers notes of no group
+            self._group_menu(group, self.legend.viewport().mapToGlobal(pos))
+
     def _group_menu(self, group, where) -> None:
-        """A click on a group's area: show or hide it, or work on its notes."""
+        """A group right-clicked: show or hide it, or work on its notes."""
         data = self._view().data
         members = {n for n in data.ids if group in data.groups_of(n)}
         if not members:

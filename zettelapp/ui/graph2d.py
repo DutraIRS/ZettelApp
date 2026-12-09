@@ -256,7 +256,7 @@ class Graph2DView(QGraphicsView):
     nodeActivated = Signal(str)
     nodeSelected = Signal(str)
     nodeMenu = Signal(str, object)
-    groupMenu = Signal(object, object)  # a group's area clicked (not dragged): group, where
+    groupMenu = Signal(object, object)  # a group's area right-clicked: group, where
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -280,7 +280,6 @@ class Graph2DView(QGraphicsView):
         self.selected_group: object = None  # a group picked by clicking its area
         self._group_drag: tuple[object, QPointF] | None = None  # group, last scene point
         self._void_press: QPointF | None = None  # a press on empty space, to tell a click
-        self._group_press = QPointF()  # where a press on a group's area began
         self.hover_set: set[str] | None = None
         self.show_groups = True
         self.show_labels = True
@@ -528,7 +527,7 @@ class Graph2DView(QGraphicsView):
                 scene.addItem(label)
                 self.overlay_items.append(label)
 
-    # --- groups: click an area to select it, drag it to move all its notes -----------
+    # --- groups: click an area to select it, drag to move its notes, right-click ------
 
     def _group_at(self, pos) -> object:
         for item in self.items(pos):
@@ -554,15 +553,26 @@ class Graph2DView(QGraphicsView):
             self._void_press = event.position() if left and not on_node else None
             super().mousePressEvent(event)
             return
+        self._pick_group(group)
+        self._group_drag = (group, self.mapToScene(event.position().toPoint()))
+        self.setCursor(Qt.CursorShape.ClosedHandCursor)
+        event.accept()
+
+    def _pick_group(self, group: object) -> None:
         self.selected_group = group
         if self.selected is not None:  # picking an area is clicking off the note
             self.hover_set = None
             self.select(None)
-        self._group_drag = (group, self.mapToScene(event.position().toPoint()))
-        self._group_press = event.position()
-        self.setCursor(Qt.CursorShape.ClosedHandCursor)
         self.schedule_edges()
+
+    def contextMenuEvent(self, event) -> None:  # noqa: N802
+        group = self._group_at(event.pos()) if self.show_groups else None
+        if group is None:  # a note shows its own menu
+            super().contextMenuEvent(event)
+            return
+        self._pick_group(group)
         event.accept()
+        self.groupMenu.emit(group, event.globalPos())
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802
         if self._group_drag is None:
@@ -589,12 +599,9 @@ class Graph2DView(QGraphicsView):
             elif press is not None:
                 self._fitted = False  # the reader panned
             return
-        group = self._group_drag[0]
         self._group_drag = None
         self.unsetCursor()
         event.accept()
-        if (event.position() - self._group_press).manhattanLength() < 5:  # a click, not a drag
-            self.groupMenu.emit(group, event.globalPosition().toPoint())
 
     def select(self, note_id: str | None) -> None:
         self.selected = note_id
