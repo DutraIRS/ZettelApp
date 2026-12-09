@@ -15,13 +15,11 @@ from zettelapp.core.wifi_sync import (
     SyncServer,
     WifiSyncError,
     asks_to_join,
-    load_offsets,
     new_pairing_code,
     pair_with,
     pairing_key,
     peer_key,
     round_with,
-    store_offsets,
     vault_ref,
 )
 
@@ -306,14 +304,52 @@ def test_another_vault_is_refused(twin_vaults):
         server.stop()
 
 
-def test_offsets_track_what_was_read(twin_vaults):
-    a, b, mirror_a, mirror_b = twin_vaults
-    assert load_offsets(mirror_b) == {}
-    store_offsets(mirror_b, {"a-dev-deadbeef.zsync": 42})
-    assert load_offsets(mirror_b) == {"a-dev-deadbeef.zsync": 42}
-    store_offsets(mirror_b, {})  # a corrupt file reads as nothing
-    (mirror_b / "wifi-offsets.json").write_text("not json", encoding="utf-8")
-    assert load_offsets(mirror_b) == {}
+class FakeRf:
+    """The reading end of a socket that says *messages*, one line each."""
+
+    def __init__(self, messages):
+        self.messages = iter(messages)
+
+    def readline(self, cap):
+        try:
+            message = next(self.messages)
+        except StopIteration:
+            return b""
+        return (json.dumps(message) + "\n").encode("utf-8")
+
+
+def _batch(lines: list[str], start: int = 0) -> dict:
+    end = start + sum(len(line.encode("utf-8")) + 1 for line in lines)
+    return {"log": "vid-c-dev.zsync", "to": end, "lines": lines}
+
+
+def test_a_log_copy_takes_only_what_it_lacks(tmp_path):
+    """Two rounds at once may bring the same lines: the copy's own size decides what is
+    new, so nothing lands twice and nothing lands past a gap."""
+    from zettelapp.core.wifi_sync import _receive_batches, held_offsets
+
+    one, two, three = '{"n": 1}', '{"n": 2, "t": "é"}', '{"n": 3}'
+    copy = tmp_path / SYNC_DIR / "vid-c-dev.zsync"
+    taken = _receive_batches(FakeRf([_batch([one, two]), {"done": True}]), tmp_path)
+    assert taken == 2
+    # Another round brings all three, then one past a gap.
+    late = _batch(['{"n": 5}'], start=10_000)
+    taken = _receive_batches(FakeRf([_batch([one, two, three]), late, {"done": True}]), tmp_path)
+    assert taken == 1
+    assert copy.read_text(encoding="utf-8").splitlines() == [one, two, three]
+    assert held_offsets(tmp_path) == {"vid-c-dev.zsync": copy.stat().st_size}
+
+
+def test_a_copy_cut_short_mid_line_is_mended(tmp_path):
+    from zettelapp.core.wifi_sync import _receive_batches, held_offsets
+
+    one, two = '{"n": 1}', '{"n": 2}'
+    copy = tmp_path / SYNC_DIR / "vid-c-dev.zsync"
+    copy.parent.mkdir(parents=True)
+    copy.write_bytes((one + "\n" + '{"n": 2').encode("utf-8"))  # the app stopped mid-write
+    assert held_offsets(tmp_path) == {"vid-c-dev.zsync": len(one) + 1}
+    _receive_batches(FakeRf([_batch([two], start=len(one) + 1), {"done": True}]), tmp_path)
+    assert copy.read_text(encoding="utf-8").splitlines() == [one, two]
 
 
 def test_malformed_log_names_are_refused(twin_vaults):
@@ -322,24 +358,10 @@ def test_malformed_log_names_are_refused(twin_vaults):
 
     mirror = twin_vaults[2]
     mirror.mkdir(parents=True, exist_ok=True)
-
-    class FakeRf:
-        def __init__(self, messages):
-            self.messages = iter(messages)
-
-        def readline(self, cap):
-            try:
-                message = next(self.messages)
-            except StopIteration:
-                return b""
-            return (json.dumps(message) + "\n").encode("utf-8")
-
-    offsets: dict[str, int] = {}
     with pytest.raises(WifiSyncError):
         _receive_batches(
             FakeRf([{"log": "../escape.zsync", "to": 10, "lines": ['{"x": 1}']}, {"done": True}]),
             mirror,
-            offsets,
         )
     assert not (mirror.parent / "escape.zsync").exists()  # nothing landed outside the logs
 

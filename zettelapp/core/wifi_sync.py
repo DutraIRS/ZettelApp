@@ -266,28 +266,34 @@ def _valid_log_name(name: str) -> bool:
     return bool(stem) and not any(bad in stem for bad in ("/", "\\", ".."))
 
 
-def _offsets_path(mirror: Path) -> Path:
-    return mirror / SYNC_DIR / "wifi-offsets.json"
+# Every append to a log copy, from the server's connections and this device's own rounds.
+_FILES_LOCK = threading.Lock()
 
 
-def load_offsets(mirror: Path) -> dict[str, int]:
-    """How far this device has read every peer log over the wire. Kept beside the
-    logs (not in the vault) so workers touch no database."""
+def _complete_size(path: Path) -> int:
+    """How many bytes of *path* end in a whole line: a copy cut short mid-line (the app
+    stopped while writing it) counts up to its last newline."""
     try:
-        raw = json.loads(_offsets_path(mirror).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(raw, dict):
-        return {}
-    return {str(k): int(v) for k, v in raw.items() if isinstance(v, int) and v >= 0}
+        size = path.stat().st_size
+    except OSError:
+        return 0
+    with open(path, "rb") as fh:
+        end = size
+        while end > 0:
+            start = max(0, end - 65536)
+            fh.seek(start)
+            cut = fh.read(end - start).rfind(b"\n")
+            if cut >= 0:
+                return start + cut + 1
+            end = start
+    return 0
 
 
-def store_offsets(mirror: Path, offsets: dict[str, int]) -> None:
-    folder = _offsets_path(mirror).parent
-    folder.mkdir(parents=True, exist_ok=True)
-    _offsets_path(mirror).write_text(
-        json.dumps(offsets, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
+def held_offsets(mirror: Path) -> dict[str, int]:
+    """How far this device holds every log: the size of its copy, in whole lines. A copy
+    is byte for byte the start of the log it copies, so its size is an offset into it;
+    nothing else is kept that two rounds at once could leave out of step."""
+    return {name: _complete_size(mirror / SYNC_DIR / name) for name in _log_sizes(mirror)}
 
 
 def _batches(path: Path, start: int):
@@ -333,7 +339,6 @@ def _run_exchange(
     ref: str,
     device: str,
     first: bool,
-    files_lock: threading.Lock | None = None,
     theirs: dict | None = None,
     own_log: str | None = None,
     name: str = "",
@@ -344,10 +349,7 @@ def _run_exchange(
     moves second has its hello read for it (*theirs*, the dispatch line). A
     device has read its own log by writing it (*own_log*), so it is never served
     it and never accepts it back."""
-    held = load_offsets(mirror)
-    if own_log is not None:
-        path = mirror / SYNC_DIR / own_log
-        held[own_log] = path.stat().st_size if path.exists() else 0
+    held = held_offsets(mirror)
     hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "name": name}
     hello["logs"] = {log: end for log, end in held.items() if _of_vault(log, ref)}
     if first:
@@ -364,14 +366,12 @@ def _run_exchange(
         for name, off in theirs.get("logs", {}).items()
         if isinstance(off, int) and off >= 0
     }
-    offsets = dict(held)
     batches = list(_lacking(mirror, wanted, ref))
     # Both directions run side by side: each side streams what the peer lacks and
     # says done, then reads the peer's batches until the peer says done.
     sent = _send_batches(wf, batches)
     _json_line(wf, {"done": True})
-    received = _receive_batches(rf, mirror, offsets, files_lock, ref=ref)
-    store_offsets(mirror, offsets)
+    received = _receive_batches(rf, mirror, own_log=own_log, ref=ref)
     # Each side says it has stored what it received, and waits to hear the same: a
     # round is over when both mirrors hold it, so a merge right after never misses it.
     _json_line(wf, {"stored": True})
@@ -401,14 +401,42 @@ def _send_batches(wf, batches) -> int:
     return count
 
 
-def _receive_batches(
-    rf, mirror: Path, offsets: dict[str, int], files_lock=None, own_log=None, ref: str = ""
-) -> int:
+def _tail_from(lines: list[str], start: int, size: int) -> list[str] | None:
+    """The *lines* (written from byte *start* of their log) that a copy *size* bytes long
+    lacks, or None when they do not line up with it: they start past its end, or its end
+    cuts one of them."""
+    pos, i = start, 0
+    while pos < size and i < len(lines):
+        pos += len(lines[i].encode("utf-8")) + 1
+        i += 1
+    return lines[i:] if pos == size else None
+
+
+def _append_batch(target: Path, lines: list[str], end: int) -> int:
+    """Append to the copy *target* what it lacks of *lines*, which reach byte *end* of
+    their log; return how many lines it took. Another round may have appended some of them
+    meanwhile, so the copy's size decides, under the lock every append takes."""
+    start = end - sum(len(line.encode("utf-8")) + 1 for line in lines)
+    if start < 0:
+        raise WifiSyncError("the peer sent a log batch that does not add up")
+    with _FILES_LOCK:
+        size = _complete_size(target)
+        new = _tail_from(lines, start, size)
+        if not new:
+            return 0
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with open(target, "ab") as fh:
+            if fh.tell() != size:
+                fh.truncate(size)  # a line cut short when the app last stopped mid-write
+            fh.write("".join(line + "\n" for line in new).encode("utf-8"))
+    return len(new)
+
+
+def _receive_batches(rf, mirror: Path, own_log=None, ref: str = "") -> int:
     """Read log batches until the peer says done, appending them to this device's
-    copy of each peer log. *files_lock* guards the mirror appends when several
-    connections write at once; a batch for this device's own log is refused —
-    the device wrote it, and a copy of it back would only duplicate it — and so is
-    one of another vault than *ref* (an older version sends all it holds)."""
+    copy of each peer log. A batch for this device's own log is refused — the device
+    wrote it, and a copy of it back would only duplicate it — and so is one of another
+    vault than *ref* (an older version sends all it holds)."""
     count = 0
     while True:
         message = _read_line(rf)
@@ -417,10 +445,10 @@ def _receive_batches(
         name = str(message.get("log", ""))
         lines = message.get("lines")
         end = message.get("to")
-        if not _valid_log_name(name) or end is None or not isinstance(lines, list):
+        if not _valid_log_name(name) or not isinstance(end, int) or not isinstance(lines, list):
             raise WifiSyncError("the peer sent a malformed log batch")
-        if name == own_log or end <= offsets.get(name, 0) or (ref and not _of_vault(name, ref)):
-            continue  # our own log, one read to this offset already, or another vault's
+        if name == own_log or (ref and not _of_vault(name, ref)):
+            continue  # our own log, or another vault's
         for line in lines:
             if not isinstance(line, str) or "\n" in line:
                 raise WifiSyncError("the peer sent a malformed log line")
@@ -432,15 +460,7 @@ def _receive_batches(
                 ) from error
             if not isinstance(parsed, dict):
                 raise WifiSyncError("the peer sent a line that is not an entry")
-        target = mirror / SYNC_DIR / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with contextlib.ExitStack() as stack:
-            if files_lock is not None:
-                stack.enter_context(files_lock)
-            with open(target, "a", encoding="utf-8", newline="\n") as fh:
-                fh.write("".join(line + "\n" for line in lines))
-        offsets[name] = int(end)
-        count += len(lines)
+        count += _append_batch(mirror / SYNC_DIR / name, lines, end)
 
 
 # --- the server ---------------------------------------------------------------------
@@ -484,7 +504,6 @@ class SyncServer:
         self._socket: socket.socket | None = None
         self.port = 0
         self._threads: list[threading.Thread] = []
-        self._files_lock = threading.Lock()  # mirror writes from several connections
 
     def start(self) -> int:
         if not PSK_AVAILABLE:
@@ -581,7 +600,6 @@ class SyncServer:
                     self.ref,
                     self.device,
                     first=False,
-                    files_lock=self._files_lock,
                     theirs=first,
                     own_log=self.own_log,
                     name=self.name,
