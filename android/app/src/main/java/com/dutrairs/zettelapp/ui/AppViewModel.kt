@@ -278,6 +278,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         private set
 
     private var listJob: Job? = null
+    private var tagsJob: Job? = null
 
     /** Ask your notes: its question and answer outlive the screen. */
     val ask = AskSession(this)
@@ -1058,11 +1059,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         refreshAll()
     }
 
-    internal fun noteSaved() {
+    /**
+     * A note changed: the list and, if [tagsChanged], the tags are read again. Each refresh
+     * replaces the one still waiting for the Python thread, so a run of autosaves while typing
+     * costs one list read, not one per save.
+     */
+    internal fun noteSaved(tagsChanged: Boolean = true) {
         wifi.noteSaved()
         generation++
-        refreshNotes()
-        viewModelScope.launch {
+        refreshNotes(debounce = true)
+        if (!tagsChanged) return
+        tagsJob?.cancel()
+        tagsJob = viewModelScope.launch {
             runCatching { tags = Core.call("tags") }
         }
     }
@@ -1122,6 +1130,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
     var missing by mutableStateOf(false)
         private set
     private var saving: Job? = null
+    private var deriving: Job? = null
     private var dirty = false
     private var closed = false
 
@@ -1225,7 +1234,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         val u = url
         saving = vm.launchCore {
             val saved: NoteDoc = try {
-                Core.call(
+                Core.first(
                     "save_note", "note_id" to id, "title" to t, "body" to b, "tags" to tags, "url" to u,
                     "follow_rename" to false, // finishTitle does it, once the title is done
                 )
@@ -1235,7 +1244,7 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
             }
             if (saved.modified != current.modified || saved.tags != current.tags) {
                 doc = saved
-                vm.noteSaved()
+                vm.noteSaved(tagsChanged = saved.tags != current.tags)
                 refreshDerived()
             }
         }
@@ -1261,8 +1270,11 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         refreshDerived()
     }
 
+    /** Read the note's links and the like (and, when reading, its rendering) again; a read still
+     * waiting for the Python thread is dropped for this one. */
     fun refreshDerived() {
-        vm.launchCore {
+        deriving?.cancel()
+        deriving = vm.launchCore {
             details = Core.call("note_details", "note_id" to id)
             if (!editing) rendered = Core.call("render", "note_id" to id)
         }
