@@ -209,7 +209,7 @@ El lápiz de la tableta dibuja más grueso cuanto más presionas, y su extremo d
 blanco, para que se vea igual en los temas claro y oscuro. Desde entonces es una imagen como cualquier otra:
 se guarda en `assets` y es la imagen de título de la nota si no tenía ninguna. Para cambiar un dibujo,
 dibújalo de nuevo. El bolígrafo, el color y el grosor que elegiste se guardan para el siguiente. En el
-teléfono, el mismo botón de la barra de formato abre el mismo bloc.
+teléfono, el mismo botón de la barra de formato abre el mismo bloc, con los seis colores.
 
 ## Listas de tareas
 

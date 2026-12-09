@@ -214,7 +214,7 @@ destra.
 bianca, perché si legga allo stesso modo nei temi chiaro e scuro. Da quel momento è un'immagine come le
 altre: salvata in `assets`, e immagine del titolo della nota se non ne aveva una. Per cambiare un disegno,
 ridisegnalo. La penna, il colore e lo spessore scelti restano per il prossimo. Sul telefono, lo stesso
-pulsante nella barra di formattazione apre lo stesso blocco.
+pulsante nella barra di formattazione apre lo stesso blocco, con i sei colori.
 
 ## Liste di controllo
 

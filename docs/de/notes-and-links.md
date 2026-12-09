@@ -212,7 +212,7 @@ die Seite leert, liegen rechts.
 Papier, damit sie im hellen wie im dunklen Design gleich aussieht. Danach ist sie ein Bild wie jedes andere:
 in `assets` gespeichert und das Titelbild der Notiz, wenn sie noch keines hatte. Um eine Zeichnung zu
 ändern, zeichnen Sie sie neu. Stift, Farbe und Stärke, die Sie gewählt haben, bleiben für die nächste. Auf
-dem Handy öffnet dieselbe Schaltfläche in der Formatleiste denselben Block.
+dem Handy öffnet dieselbe Schaltfläche in der Formatleiste denselben Block, mit den sechs Farben.
 
 ## Checklisten
 

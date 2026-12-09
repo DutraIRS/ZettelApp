@@ -209,7 +209,7 @@ droite.
 papier blanc, pour qu’elle se lise de la même façon en thème clair et en thème sombre. Dès lors, c’est une
 image comme les autres : rangée dans `assets`, et image de titre de la note si elle n’en avait pas. Pour
 modifier un dessin, redessinez-le. Le stylo, la couleur et l’épaisseur choisis sont gardés pour le suivant.
-Sur le téléphone, le même bouton de la barre de mise en forme ouvre le même bloc.
+Sur le téléphone, le même bouton de la barre de mise en forme ouvre le même bloc, avec les six couleurs.
 
 ## Listes de tâches
 

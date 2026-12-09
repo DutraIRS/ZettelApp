@@ -212,7 +212,7 @@ its eraser end erases. Undo (Ctrl+Z), Redo (Ctrl+Y) and the bin, which clears th
 it reads the same in light and dark themes. From then on it is an image like any other: stored in
 `assets`, and the note's title image if it had none. To change a drawing, draw it again. The pen, colour
 and width you chose are kept for the next one. On the phone, the same button in the format bar opens the
-same pad.
+same pad, with the six colours.
 
 ## Checklists
 

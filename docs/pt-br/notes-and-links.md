@@ -208,7 +208,7 @@ caneta da mesa desenha mais grosso quanto mais você pressiona, e a ponta de bor
 branco, para que fique igual nos temas claro e escuro. A partir daí é uma imagem como qualquer outra:
 guardada em `assets`, e a imagem de título da nota se ela ainda não tinha uma. Para mudar um desenho,
 desenhe-o de novo. A caneta, a cor e a espessura escolhidas ficam para o próximo. No celular, o mesmo botão
-na barra de formatação abre o mesmo bloco.
+na barra de formatação abre o mesmo bloco, com as seis cores.
 
 ## Checklists
 
