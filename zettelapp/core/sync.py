@@ -38,7 +38,7 @@ from pathlib import Path
 
 from zettelapp import settings
 from zettelapp.core.models import Note, utc_now
-from zettelapp.core.security import is_valid_asset_name
+from zettelapp.core.security import is_valid_asset_name, is_valid_note_id
 
 SYNC_DIR = ".zettelapp-sync"
 LOG_SUFFIX = ".zsync"
@@ -367,10 +367,10 @@ def _newest_peer_states(folder: Path, vault_id: str, device: str, cursors: dict)
                 stamp = Stamp.from_list(entry["stamp"])
             except (KeyError, TypeError, ValueError):
                 continue
-            note_state = _state_from_op(entry)
-            note_id = note_state.get("id")
-            if not note_id:
-                continue
+            note_state = entry.get("note")
+            note_id = note_state.get("id") if isinstance(note_state, dict) else None
+            if not isinstance(note_id, str) or not is_valid_note_id(note_id):
+                continue  # not a note state: an entry this version can't read
             known = best.get(note_id)
             if known is None or stamp.order() > Stamp.from_list(known["stamp"]).order():
                 best[note_id] = entry
@@ -461,26 +461,31 @@ def _apply(vault, entry: dict, conflict: bool = False) -> bool:
     """Write a peer's note state into the vault (flagged in the journal when it replaced an
     edit made here alongside it). False when the entry is unusable."""
     state = _state_from_op(entry)
+
+    def text(key: str) -> str:
+        value = state.get(key)
+        return value if isinstance(value, str) else ""
+
+    def names(key: str) -> list[str]:
+        value = state.get(key)
+        return [t for t in value if isinstance(t, str) and t] if isinstance(value, list) else []
+
+    mindmap = state.get("mindmap")
+    note = Note(
+        id=state["id"],
+        title=text("title"),
+        body=text("body"),
+        url=text("url"),
+        image=text("image"),
+        tags=sorted(set(names("tags"))),
+        mindmap=mindmap if isinstance(mindmap, dict) else None,
+        created=text("created") or utc_now(),
+        modified=text("modified") or utc_now(),
+        deleted=bool(state.get("deleted")),
+        alarm=text("alarm"),
+    )
     try:
-        note = Note(
-            id=state["id"],
-            title=state.get("title", ""),
-            body=state.get("body", ""),
-            url=state.get("url", ""),
-            image=state.get("image", ""),
-            tags=sorted({t for t in state.get("tags", []) if t}),
-            mindmap=state.get("mindmap"),
-            created=state.get("created") or utc_now(),
-            modified=state.get("modified") or utc_now(),
-            deleted=bool(state.get("deleted")),
-            alarm=state.get("alarm", ""),
-        )
-        vault.apply_sync_note(
-            note,
-            tags=[t for t in state.get("tags", []) if t],
-            manual=list(state.get("manual", [])),
-            conflict=conflict,
-        )
-        return True
-    except (KeyError, TypeError, ValueError):  # one bad entry must not stop the round
+        vault.apply_sync_note(note, tags=names("tags"), manual=names("manual"), conflict=conflict)
+    except Exception:  # noqa: BLE001 - one bad entry must not stop the round; it rolled back
         return False
+    return True

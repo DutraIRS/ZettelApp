@@ -66,6 +66,18 @@ def _second_level(linked: list[tuple[dict, list[str]]], titles: dict[str, str], 
     return left_out
 
 
+
+def _clean_fields(note: Note) -> None:
+    """Hold *note*'s fields to what the vault keeps: capped texts, a source link it can
+    open, a picture of its own, a well-formed mind map and alarm. A save made here and a
+    state from another device both pass through it."""
+    note.title = (note.title or "")[:MAX_TITLE]
+    note.body = (note.body or "")[:MAX_BODY]
+    note.url = (normalize_source_url(note.url) or "") if note.url else ""
+    note.image = note.image if is_valid_asset_name(note.image) else ""
+    note.mindmap = sanitize_mindmap(note.mindmap, strict=True) if note.mindmap else None
+    note.alarm = _clean_alarm(note.alarm)
+
 class NotesMixin(VaultBase):
     """Notes: writing them, reading them, and the trash."""
 
@@ -169,7 +181,9 @@ class NotesMixin(VaultBase):
         other notes is resolved again when the title changed. The rename is not written
         through to those notes' texts: the device that renamed it did that, and their new
         texts travel as states of their own."""
-        manual_set = {t for t in manual if t in set(tags)}
+        _clean_fields(note)  # a peer's state is held to what a save here keeps
+        tags = sorted({t for t in (normalize_tag(x) for x in tags if isinstance(x, str)) if t})
+        manual_set = {normalize_tag(x) for x in manual if isinstance(x, str)} & set(tags)
         with self.transaction():
             row = self.conn.execute(
                 "SELECT title, deleted FROM notes WHERE id = ?", (note.id,)
@@ -229,11 +243,7 @@ class NotesMixin(VaultBase):
         follow_rename: bool = True,
     ) -> None:
         before = self._note_snapshot(note.id)
-        note.title = (note.title or "")[:MAX_TITLE]
-        note.body = (note.body or "")[:MAX_BODY]
-        note.url = (normalize_source_url(note.url) or "") if note.url else ""
-        note.image = note.image if is_valid_asset_name(note.image) else ""
-        note.mindmap = sanitize_mindmap(note.mindmap, strict=True) if note.mindmap else None
+        _clean_fields(note)
         inline = set(extract_hashtags(note.body))
         if manual_tags is not None:
             manual = {t for t in (normalize_tag(x) for x in manual_tags) if t}
@@ -255,7 +265,6 @@ class NotesMixin(VaultBase):
         note.tags = sorted(manual | inline)
         if touch:
             note.modified = utc_now()
-        note.alarm = _clean_alarm(note.alarm)
         row = self.conn.execute(
             "SELECT title, alarm, alarm_fired, mindmap FROM notes WHERE id = ?", (note.id,)
         ).fetchone()

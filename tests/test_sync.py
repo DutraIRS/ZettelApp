@@ -153,6 +153,47 @@ def test_a_broken_line_never_blocks_the_round(tmp_path):
     vault.close()
 
 
+def test_a_peers_junk_entries_are_skipped_and_its_notes_cleaned(tmp_path):
+    """A peer's log may hold entries this version can't read, or fields no save here would
+    keep: the round skips the first and cleans the second, and applies the rest."""
+    from zettelapp.core.sync import append_ops
+
+    vault = Vault.open(tmp_path / "v")
+    folder = tmp_path / "folder"
+    _round(vault, folder, "devA")
+    good, odd = "20260101120000", "20260101120001"
+    wall = int(time.time() * 1000) + 1000
+
+    def state(note_id, **fields):
+        when = "2026-01-01T00:00:00+00:00"
+        return {"id": note_id, "title": "T", "created": when, "modified": when, **fields}
+
+    dirty = state(
+        odd,
+        title={"not": "text"},
+        url="javascript:alert(1)",
+        image="../../outside.png",
+        tags=["kept", 3, None],
+        mindmap="not a map",
+    )
+    append_ops(
+        folder / ".zettelapp-sync" / f"{vault.vault_id}-devB.zsync",
+        [
+            {"stamp": [wall, 0, "devB"]},  # no note at all
+            {"stamp": [wall, 1, "devB"], "note": ["not", "a", "state"]},
+            {"stamp": [wall, 2, "devB"], "note": {"id": ["not", "an", "id"]}},
+            {"stamp": [wall, 3, "devB"], "note": dirty},
+            {"stamp": [wall, 4, "devB"], "note": state(good, title="Good")},
+        ],
+    )
+    _round(vault, folder, "devA")
+    assert vault.get_note(good).title == "Good"
+    cleaned = vault.get_note(odd)
+    assert (cleaned.title, cleaned.url, cleaned.image, cleaned.mindmap) == ("", "", "", None)
+    assert cleaned.tags == ["kept"]
+    vault.close()
+
+
 def test_log_lines_are_uniqe_json_objects(tmp_path):
     vault = Vault.open(tmp_path / "v")
     note = vault.create_note("A", "body")
