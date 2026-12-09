@@ -73,6 +73,7 @@
  "2D view": "Vista 2D",
  "3D view": "Vista 3D",
  "Deleted a note for good": "Nota eliminada definitivamente",
+ "Devices that sync with this computer today would have to join it too.": "Los dispositivos que hoy se sincronizan con este equipo también tendrían que unirse a ella.",
  "Easy": "Fácil",
  "Edit Before Approving…": "Editar antes de aprobar…",
  "Edited «{title}»": "Nota «{title}» editada",
@@ -100,6 +101,7 @@
  "Markdown files": "Archivos Markdown",
  "Max": "Máximo",
  "Medium": "Medio",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "Combinar: todos los dispositivos reciben las notas de este equipo, y este equipo recibe las suyas.",
  "Moved to the trash": "Movida a la papelera",
  "Moved «{title}» to the trash": "«{title}» movida a la papelera",
  "New note «{title}»": "Nota nueva «{title}»",
@@ -114,9 +116,11 @@
  "Only a proposed note can be edited.": "Solo se puede editar una nota propuesta.",
  "Other": "Otros",
  "Other devices": "Otros dispositivos",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "Emparejado con {name}, que tiene otra bóveda. Para unirte a ella más tarde, vuelve a emparejarte con él.",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "¿Recuperar esta versión de la nota? El texto actual queda en el historial, así que puedes volver a él.",
  "Reject Ticked…": "Rechazar los marcados…",
  "Removed the link «{src}» → «{dst}» ({type})": "Enlace «{src}» → «{dst}» quitado ({type})",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "Reemplazar: las notas de este equipo se van; una copia de seguridad de ellas se queda en este equipo.",
  "Restore This Version": "Restaurar esta versión",
  "Restored an earlier version.": "Se restauró una versión anterior.",
  "Restored from the trash": "Restaurada de la papelera",
@@ -135,6 +139,10 @@
  "The link graph for Gephi, yEd, Cytoscape or NetworkX.": "El grafo de enlaces para Gephi, yEd, Cytoscape o NetworkX.",
  "The selected change": "El cambio seleccionado",
  "The source link, picture or mind map changed too.": "También cambió el enlace de la fuente, la imagen o el mapa mental.",
+ "This computer has {n} note of its own.": [
+  "Este equipo tiene {n} nota propia.",
+  "Este equipo tiene {n} notas propias."
+ ],
  "This note has no history yet.": "Esta nota aún no tiene historial.",
  "Title: {old} → {new}": "Título: {old} → {new}",
  "To approve ({n})": "Por aprobar ({n})",
@@ -1070,6 +1078,10 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} aún no es una bóveda de ZettelApp. ¿Crear una bóveda nueva ahí?",
  "{len} notes · {links} links · {cards} flashcards": "{len} notas · {links} enlaces · {cards} tarjetas",
  "{name} is no longer in that folder.": "{name} ya no está en esa carpeta.",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} tiene una bóveda con {n} nota. Para sincronizar con ella, este equipo pasa a ser uno de sus dispositivos.",
+  "{name} tiene una bóveda con {n} notas. Para sincronizar con ella, este equipo pasa a ser uno de sus dispositivos."
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} archivo adjunto que no es una imagen no se importó; su nombre queda en el texto.",
   "{n} archivos adjuntos que no son imágenes no se importaron; sus nombres quedan en el texto."

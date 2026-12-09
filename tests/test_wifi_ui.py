@@ -250,10 +250,7 @@ def test_a_device_paired_while_running_syncs_until_forgotten(window, tmp_path, m
     sync_folder(phone, phone.folder, device="p-dev", state="sync-wifi")
     try:
         key = bytes.fromhex(pair_with("127.0.0.1", port, code, "p-dev", "Phone").key_hex)
-        for _ in range(100):  # the server records the pairing just after it answers
-            if "p-dev" in paired_peers():
-                break
-            pump(20)
+        assert "p-dev" in paired_peers()  # kept before the phone heard that it worked
 
         def sync():
             ref, desk = window.vault.vault_id, window.wifi.device
@@ -342,5 +339,75 @@ def test_a_failed_round_or_pairing_says_why(window, monkeypatch):
         assert len(said) == 2 and all(s.startswith("could not reach the device") for s in said)
     finally:
         forget_peer("p-dev")
+        window.wifi.detach()
+        settings.put(settings.WIFI_SYNC_ENABLED, False)
+
+
+@needs_psk
+@pytest.mark.parametrize("choice", ["merge", "replace", ""])
+def test_a_computer_may_join_the_vault_of_the_one_whose_code_it_typed(
+    window, tmp_path, monkeypatch, choice
+):
+    import zettelapp.ui.wifi_sync as ui_wifi
+    from zettelapp.core.storage import Vault
+    from zettelapp.core.sync import sync_folder
+    from zettelapp.core.wifi_sync import PAIRING_IDENTITY, pairing_key
+
+    asked: list = []
+
+    def answer(_parent, *question) -> str:
+        asked.append(question)
+        return choice
+
+    monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
+    monkeypatch.setattr(ui_wifi, "ask_join", answer)
+    monkeypatch.setattr(ui_wifi, "backups_dir", lambda: tmp_path / "backups")
+    settings.put(settings.WIFI_SYNC_ENABLED, True)
+    window.wifi.attach(window.vault)
+    window.vault.create_note("Mine", "on this computer", note_id="20200101000001")
+    before = window.vault.vault_id
+    desk = Vault.open(tmp_path / "desk")
+    desk.create_note("Theirs", "on the other one", note_id="20200101000002")
+    sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
+    code, keys = "135792468", {}
+
+    def key_for(identity: str):
+        return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
+
+    def paired(peer: str, *_told) -> None:
+        keys[peer] = peer_key(code, "deskdev1", peer)
+
+    server = SyncServer(
+        desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Alpha", kind="computer"
+    )
+    port = server.start()
+    window.wifi.announcer.on_reach({"deskdev1": Reach("127.0.0.1", port, "Alpha", joined=False)})
+    said: list[str] = []
+    window.wifi.notice.connect(said.append)
+    window.wifi.roundFailed.connect(said.append)
+    try:
+        window.wifi.pair_with_reachable("deskdev1", code)
+        for _ in range(300):
+            pump(50)
+            if said:
+                break
+        assert [question[:2] for question in asked] == [("Alpha", 1)]
+        titles = {n.title for n in window.vault.all_notes()}
+        sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")  # it merges
+        theirs = {n.title for n in desk.all_notes()}
+        backups = list((tmp_path / "backups").rglob("zettel-*.db"))
+        if not choice:
+            assert window.vault.vault_id == before and "pair with it again" in said[0]
+            assert "Mine" in titles and theirs == {"Theirs"}  # nothing left this computer
+        else:
+            assert said[0].startswith("Joined the vault of Alpha")
+            assert window.vault.vault_id == desk.vault_id
+            kept = {"Mine", "Theirs"} if choice == "merge" else {"Theirs"}
+            assert titles == kept and theirs == kept
+        assert len(backups) == (1 if choice == "replace" else 0)
+    finally:
+        forget_peer("deskdev1")
+        server.stop()
+        desk.close()
         window.wifi.detach()
         settings.put(settings.WIFI_SYNC_ENABLED, False)

@@ -73,6 +73,7 @@
  "2D view": "2D-Ansicht",
  "3D view": "3D-Ansicht",
  "Deleted a note for good": "Notiz endgültig gelöscht",
+ "Devices that sync with this computer today would have to join it too.": "Geräte, die heute mit diesem Computer synchronisieren, müssten ihm ebenfalls beitreten.",
  "Easy": "Einfach",
  "Edit Before Approving…": "Vor der Freigabe bearbeiten…",
  "Edited «{title}»": "Notiz „{title}“ bearbeitet",
@@ -100,6 +101,7 @@
  "Markdown files": "Markdown-Dateien",
  "Max": "Maximal",
  "Medium": "Mittel",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "Zusammenführen: Jedes Gerät erhält die Notizen dieses Computers, und dieser Computer erhält ihre.",
  "Moved to the trash": "In den Papierkorb verschoben",
  "Moved «{title}» to the trash": "„{title}“ in den Papierkorb verschoben",
  "New note «{title}»": "Neue Notiz „{title}“",
@@ -114,9 +116,11 @@
  "Only a proposed note can be edited.": "Nur eine vorgeschlagene Notiz kann bearbeitet werden.",
  "Other": "Andere",
  "Other devices": "Andere Geräte",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "Mit {name} gekoppelt, das einen anderen Tresor hat. Um später beizutreten, koppeln Sie erneut damit.",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "Diese Version der Notiz wiederherstellen? Der aktuelle Text bleibt im Verlauf, Sie können also zu ihm zurückkehren.",
  "Reject Ticked…": "Angehakte ablehnen…",
  "Removed the link «{src}» → «{dst}» ({type})": "Link „{src}“ → „{dst}“ entfernt ({type})",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "Ersetzen: Die Notizen dieses Computers werden entfernt; eine Sicherungskopie davon bleibt auf diesem Computer.",
  "Restore This Version": "Diese Version wiederherstellen",
  "Restored an earlier version.": "Eine frühere Version wurde wiederhergestellt.",
  "Restored from the trash": "Aus dem Papierkorb wiederhergestellt",
@@ -135,6 +139,10 @@
  "The link graph for Gephi, yEd, Cytoscape or NetworkX.": "Der Linkgraph für Gephi, yEd, Cytoscape oder NetworkX.",
  "The selected change": "Die ausgewählte Änderung",
  "The source link, picture or mind map changed too.": "Auch der Quellenlink, das Bild oder die Mindmap hat sich geändert.",
+ "This computer has {n} note of its own.": [
+  "Dieser Computer hat {n} eigene Notiz.",
+  "Dieser Computer hat {n} eigene Notizen."
+ ],
  "This note has no history yet.": "Diese Notiz hat noch keinen Verlauf.",
  "Title: {old} → {new}": "Titel: {old} → {new}",
  "To approve ({n})": "Zur Freigabe ({n})",
@@ -1070,6 +1078,10 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} ist noch kein ZettelApp-Tresor. Dort einen neuen Tresor erstellen?",
  "{len} notes · {links} links · {cards} flashcards": "{len} Notizen · {links} Links · {cards} Lernkarten",
  "{name} is no longer in that folder.": "{name} ist nicht mehr in diesem Ordner.",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} hat einen Tresor mit {n} Notiz. Um damit zu synchronisieren, wird dieser Computer eines seiner Geräte.",
+  "{name} hat einen Tresor mit {n} Notizen. Um damit zu synchronisieren, wird dieser Computer eines seiner Geräte."
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} Anhang, der kein Bild ist, wurde nicht importiert; sein Name bleibt im Text.",
   "{n} Anhänge, die keine Bilder sind, wurden nicht importiert; ihre Namen bleiben im Text."

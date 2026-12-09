@@ -84,6 +84,7 @@
  "3D view": "3D-вид",
  "Deleted a note for good": "Заметка удалена навсегда",
  "Deleted {when}": "Удалено: {when}",
+ "Devices that sync with this computer today would have to join it too.": "Устройствам, которые сейчас синхронизируются с этим компьютером, тоже пришлось бы присоединиться к нему.",
  "Edit Before Approving…": "Изменить перед одобрением…",
  "Edited «{title}»": "Изменена заметка «{title}»",
  "Every change to your notes is kept in the vault: every version for 30 days, then the first of each day, and past a year the first of each week. Deleting a note for good, from the trash, deletes its history too. Edit ▸ Note History… shows a note's versions.": "Каждое изменение ваших заметок хранится в хранилище: каждая версия — 30 дней, затем первая за каждый день, а через год — первая за каждую неделю. Если окончательно удалить заметку из корзины, её история тоже удаляется. Правка ▸ История заметки… показывает версии заметки.",
@@ -103,6 +104,7 @@
  "Link «{src}» → «{dst}» ({type})": "Связь «{src}» → «{dst}» ({type})",
  "Linked «{src}» → «{dst}» ({type})": "Добавлена связь «{src}» → «{dst}» ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "Тип связи «{src}» → «{dst}» изменён на {type}",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "Объединить: все устройства получат заметки этого компьютера, а этот компьютер — их заметки.",
  "Moved to the trash": "Перемещена в корзину",
  "Moved «{title}» to the trash": "Заметка «{title}» перемещена в корзину",
  "New note «{title}»": "Новая заметка «{title}»",
@@ -122,11 +124,13 @@
  "Other devices": "Другие устройства",
  "Other tag": "Другой тег",
  "Otherwise lines join into paragraphs, as in standard Markdown.": "Иначе строки объединяются в абзацы, как в стандартном Markdown.",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "Связано с {name}, где другое хранилище. Чтобы присоединиться позже, выполните связывание с ним ещё раз.",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "Вернуть эту версию заметки? Текущий текст останется в истории, так что к нему можно вернуться.",
  "Reject Ticked…": "Отклонить отмеченные…",
  "Relate tags": "Связать теги",
  "Relate tags so a filter finds more: a parent finds its children's notes, a synonym finds the same notes under another name.": "Свяжите теги, чтобы фильтр находил больше: родительский тег находит заметки дочерних, а синоним — те же заметки под другим именем.",
  "Removed the link «{src}» → «{dst}» ({type})": "Удалена связь «{src}» → «{dst}» ({type})",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "Заменить: заметки этого компьютера будут заменены; их резервная копия останется на этом компьютере.",
  "Restore This Version": "Восстановить эту версию",
  "Restored an earlier version.": "Восстановлена предыдущая версия.",
  "Restored from the trash": "Восстановлена из корзины",
@@ -143,6 +147,11 @@
  "That version of the note is no longer in its history.": "Этой версии заметки больше нет в её истории.",
  "The selected change": "Выбранное изменение",
  "The source link, picture or mind map changed too.": "Также изменились ссылка на источник, картинка или ментальная карта.",
+ "This computer has {n} note of its own.": [
+  "На этом компьютере есть {n} собственная заметка.",
+  "На этом компьютере есть {n} собственные заметки.",
+  "На этом компьютере есть {n} собственных заметок."
+ ],
  "This note has no history yet.": "У этой заметки пока нет истории.",
  "Title: {old} → {new}": "Заголовок: {old} → {new}",
  "To approve ({n})": "На одобрение ({n})",
@@ -1274,6 +1283,11 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} пока не является хранилищем ZettelApp. Создать там новое хранилище?",
  "{len} notes · {links} links · {cards} flashcards": "Заметок: {len} · ссылок: {links} · карточек: {cards}",
  "{name} is no longer in that folder.": "{name} больше нет в этой папке.",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "У {name} есть хранилище с {n} заметкой. Чтобы синхронизироваться с ним, этот компьютер станет одним из его устройств.",
+  "У {name} есть хранилище с {n} заметками. Чтобы синхронизироваться с ним, этот компьютер станет одним из его устройств.",
+  "У {name} есть хранилище с {n} заметками. Чтобы синхронизироваться с ним, этот компьютер станет одним из его устройств."
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} вложение, которое не является изображением, не импортировано; его имя осталось в тексте.",
   "{n} вложения, которые не являются изображениями, не импортированы; их имена остались в тексте.",

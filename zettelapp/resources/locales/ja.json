@@ -70,6 +70,7 @@
  "2D view": "2D 表示",
  "3D view": "3D 表示",
  "Deleted a note for good": "ノートを完全に削除",
+ "Devices that sync with this computer today would have to join it too.": "現在このコンピューターと同期しているデバイスも、その保管庫に参加する必要があります。",
  "Edit Before Approving…": "承認前に編集…",
  "Edited «{title}»": "「{title}」を編集",
  "Every change to your notes is kept in the vault: every version for 30 days, then the first of each day, and past a year the first of each week. Deleting a note for good, from the trash, deletes its history too. Edit ▸ Note History… shows a note's versions.": "ノートへのすべての変更は保管庫に保存されます。30 日間はすべてのバージョン、その後は 1 日ごとに最初のもの、1 年を過ぎると 1 週間ごとに最初のものが残ります。ごみ箱からノートを完全に削除すると、その履歴も削除されます。編集 ▸ ノートの履歴… でノートのバージョンを表示できます。",
@@ -87,6 +88,7 @@
  "Link «{src}» → «{dst}» ({type})": "リンク「{src}」→「{dst}」 ({type})",
  "Linked «{src}» → «{dst}» ({type})": "「{src}」→「{dst}」をリンク ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "リンク「{src}」→「{dst}」の種類を {type} に変更",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "統合: すべてのデバイスがこのコンピューターのノートを受け取り、このコンピューターも他のデバイスのノートを受け取ります。",
  "Moved to the trash": "ごみ箱に移動",
  "Moved «{title}» to the trash": "「{title}」をごみ箱に移動",
  "New note «{title}»": "新しいノート「{title}」",
@@ -100,9 +102,11 @@
  "Only a proposed note can be edited.": "編集できるのは提案されたノートだけです。",
  "Other": "その他",
  "Other devices": "他のデバイス",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "{name} とペアになりましたが、別の保管庫を持っています。後で参加するには、もう一度ペアリングしてください。",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "このバージョンのノートに戻しますか？現在のテキストは履歴に残るので、後で戻すことができます。",
  "Reject Ticked…": "チェックした項目を却下…",
  "Removed the link «{src}» → «{dst}» ({type})": "リンク「{src}」→「{dst}」を削除 ({type})",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "置き換え: このコンピューターのノートは置き換えられます。バックアップのコピーはこのコンピューターに残ります。",
  "Restore This Version": "このバージョンを復元",
  "Restored an earlier version.": "以前のバージョンを復元しました。",
  "Restored from the trash": "ごみ箱から復元",
@@ -117,6 +121,9 @@
  "That version of the note is no longer in its history.": "そのバージョンはもうノートの履歴にありません。",
  "The selected change": "選択した変更",
  "The source link, picture or mind map changed too.": "情報源リンク、画像、またはマインドマップも変更されました。",
+ "This computer has {n} note of its own.": [
+  "このコンピューターには独自のノートが {n} 件あります。"
+ ],
  "This note has no history yet.": "このノートにはまだ履歴がありません。",
  "Title: {old} → {new}": "タイトル: {old} → {new}",
  "To approve ({n})": "承認待ち ({n})",
@@ -1038,6 +1045,9 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} はまだ ZettelApp の保管庫ではありません。そこに新しい保管庫を作成しますか？",
  "{len} notes · {links} links · {cards} flashcards": "{len} 件のノート · {links} 件のリンク · {cards} 枚のフラッシュカード",
  "{name} is no longer in that folder.": "{name} はもうそのフォルダーにありません。",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} には {n} 件のノートを含む保管庫があります。同期するには、このコンピューターをその保管庫のデバイスの 1 つにします。"
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "画像以外の添付ファイル {n} 件はインポートされませんでした。名前は本文に残ります。"
  ],

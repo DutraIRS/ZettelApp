@@ -8,14 +8,19 @@ the same pattern as the folder dialog. Rounds happen when the vault opens,
 shortly after an edit (debounced), and from *Sync now* — with every paired
 device in reach, or with one chosen in the list (at its last address if it
 was not discovered).
+
+Two computers that keep different vaults sync only once one joins the other's
+(core.sync_join): the one that typed the code is asked to.
 """
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -25,6 +30,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -32,12 +38,15 @@ from PySide6.QtWidgets import (
 
 from zettelapp import settings
 from zettelapp.core.sync import _device_id, sync_folder
+from zettelapp.core.sync_join import folder_vaults, join_vault, own_notes
+from zettelapp.core.vault.base import VaultError
 from zettelapp.core.wifi_sync import (  # noqa: F401 - the peer store, re-exported
     PAIRING_IDENTITY,
     PSK_AVAILABLE,
     Announcer,
     SyncServer,
     WifiSyncError,
+    asks_to_join,
     device_name,
     forget_peer,
     local_address,
@@ -50,6 +59,7 @@ from zettelapp.core.wifi_sync import (  # noqa: F401 - the peer store, re-export
     round_with,
 )
 from zettelapp.i18n import _, n_
+from zettelapp.paths import backups_dir
 from zettelapp.ui.widgets import label
 from zettelapp.ui.workers import run_task
 
@@ -90,6 +100,7 @@ class WifiSync(QObject):
     roundDone = Signal(list)
     roundFailed = Signal(str)
     pairedWith = Signal(str)
+    notice = Signal(str)  # something for the panel to say: how joining a vault went
     peerRound = Signal(object)  # from the server's thread: an Event to set once merged
 
     def __init__(self, window):
@@ -263,13 +274,70 @@ class WifiSync(QObject):
             port=reach.port,
         )
         self.pairedWith.emit(done.peer)
-        if self.vault is not None and done.vault_id and done.vault_id != self.vault.vault_id:
+        if self.vault is None or not done.vault_id or done.vault_id == self.vault.vault_id:
+            return
+        if asks_to_join("computer", done.kind, typed=True):  # two computers
+            self._offer_join(reach, done)
+            return
+        self.roundFailed.emit(
+            _(
+                "Paired with {name}, which keeps another vault. To sync, join this "
+                "computer's vault on it."
+            ).format(name=done.name or done.peer[:8])
+        )
+
+    # --- joining another computer's vault --------------------------------
+
+    def _offer_join(self, reach, done) -> None:
+        """Bring the other computer's notes here as logs, then ask whether to join it."""
+        vault, folder, device = self.vault, self.vault.folder, self.device
+        peer, theirs, key = done.peer, done.vault_id, bytes.fromhex(done.key_hex)
+
+        def work():
+            address, port, name = reach.address, reach.port, device_name()
+            round_with(address, port, folder, theirs, device, peer, key, name=name)
+            return folder_vaults(folder).get(theirs, {}).get("notes", 0)
+
+        def ask(notes: int) -> None:
+            if self.vault is vault and self.server is not None:  # still the one that paired
+                self._ask_join(done, notes)
+
+        run_task(work, on_done=ask, on_error=self.roundFailed.emit)
+
+    def _ask_join(self, done, notes: int) -> None:
+        name = done.name or done.peer[:8]
+        self.window.editor.flush()
+        elsewhere = set(paired_peers()) - {done.peer}
+        others = bool(elsewhere or settings.get(settings.SYNC_FOLDER, ""))
+        over = QApplication.activeModalWidget() or self.window  # Options may be open
+        choice = ask_join(over, name, notes, own_notes(self.vault), others)
+        if choice:
+            self._join(done, replace=choice == "replace")
+        else:
             self.roundFailed.emit(
                 _(
-                    "Paired with {name}, which keeps another vault. To sync, join this "
-                    "computer's vault on it."
-                ).format(name=done.name or done.peer[:8])
+                    "Paired with {name}, which keeps another vault. To join it later, pair "
+                    "with it again."
+                ).format(name=name)
             )
+
+    def _join(self, done, replace: bool) -> None:
+        """Become a device of the other computer's vault, merging this computer's notes into
+        it or replacing them after a backup, and sync with it."""
+        vault, folder = self.vault, self.vault.folder
+        try:
+            vault.end_editing_session()
+            if replace:
+                vault.backup(backups_dir() / "before-joining", keep=5)
+            self.window.editor.load(None)  # its note may be removed or get another id
+            join_vault(vault, done.vault_id, folder, replace)
+        except (OSError, sqlite3.Error, VaultError) as error:
+            self.roundFailed.emit(str(error))
+            return
+        # Opened afresh: every page forgets the old notes, and Wi-Fi sync serves the new id.
+        if self.window.open_vault(folder):
+            self._busy = False
+            self.round(only=done.peer, joined=done.name or done.peer[:8])
 
     # --- rounds ---------------------------------------------------------
 
@@ -312,8 +380,9 @@ class WifiSync(QObject):
                 targets[device] = (peer.address, peer.port)
         return targets
 
-    def round(self, only: str | None = None) -> None:
-        """Exchange and merge once with every paired device in reach, or with *only*."""
+    def round(self, only: str | None = None, joined: str = "") -> None:
+        """Exchange and merge once with every paired device in reach, or with *only*; *joined*
+        names the device whose vault was just joined."""
         if self.vault is None or self._busy or self.server is None:
             return
         peers = paired_peers()
@@ -350,19 +419,25 @@ class WifiSync(QObject):
             after = sync_folder(vault, folder, device=device, state="sync-wifi")
             result = {key: before[key] + after[key] for key in ("exported", "imported")}
             self.roundDone.emit(results)
-            self.window.statusBar().showMessage(
-                _(
-                    "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in "
-                    "({peers} devices in reach)."
-                ).format(**result, peers=len(targets)),
-                10000,
-            )
+            self._say_synced(result, len(targets), joined)
 
         def failed(message: str):
             self._busy = False
             self.roundFailed.emit(message)
 
         run_task(work, on_done=done, on_error=failed)
+
+    def _say_synced(self, result: dict, peers: int, joined: str) -> None:
+        if joined:
+            text = _("Joined the vault of {name}: {imported} notes brought in.")
+            text = text.format(name=joined, imported=result["imported"])
+            self.notice.emit(text)
+        else:
+            text = _(
+                "Synced over Wi-Fi: {exported} notes exported, {imported} notes brought in "
+                "({peers} devices in reach)."
+            ).format(**result, peers=peers)
+        self.window.statusBar().showMessage(text, 10000)
 
     # --- status ---------------------------------------------------------
 
@@ -380,6 +455,49 @@ class WifiSync(QObject):
             label.show()
         else:
             label.hide()
+
+
+# --- the question ------------------------------------------------------------------
+
+
+def ask_join(parent: QWidget, name: str, theirs: int, own: int, others: bool) -> str:
+    """Whether to join the vault of the computer *name*, which holds *theirs* notes while this
+    one holds *own*: "merge", "replace" or "" (not now). *others*: devices or a folder
+    already sync with this computer's vault."""
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Question)
+    box.setTextFormat(Qt.TextFormat.PlainText)  # the name is the other computer's to choose
+    box.setWindowTitle(_("Join the vault of {name}?").format(name=name))
+    box.setText(
+        n_(
+            "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of "
+            "its devices.",
+            "{name} keeps a vault with {n} notes. To sync with it, this computer becomes one of "
+            "its devices.",
+            theirs,
+        ).format(name=name, n=theirs)
+    )
+    lines = [
+        n_(
+            "This computer has {n} note of its own.",
+            "This computer has {n} notes of its own.",
+            own,
+        ).format(n=own),
+        _("Merge: every device gets this computer's notes, and this computer gets theirs."),
+        _("Replace: this computer's notes go; a backup copy of them stays on this computer."),
+    ]
+    if others:
+        lines.append(_("Devices that sync with this computer today would have to join it too."))
+    box.setInformativeText("\n\n".join(lines))
+    roles = QMessageBox.ButtonRole
+    merge = box.addButton(_("Merge my notes into it"), roles.AcceptRole)
+    replace = box.addButton(_("Replace my notes with its notes"), roles.DestructiveRole)
+    later = box.addButton(_("Not now"), roles.RejectRole)
+    box.setDefaultButton(later)
+    box.setEscapeButton(later)
+    box.exec()
+    clicked = box.clickedButton()
+    return "merge" if clicked is merge else "replace" if clicked is replace else ""
 
 
 # --- the panel and its dialog -------------------------------------------------------
@@ -477,7 +595,7 @@ class WifiSyncPanel(QWidget):
         box_layout.addLayout(buttons)
         outer.addWidget(self.paired_box)
 
-        self.message = label("", "secondary", wrap=True)  # why pairing or a round failed
+        self.message = label("", "secondary", wrap=True)  # why a round failed, how joining went
         self.message.hide()
         outer.addWidget(self.message)
         outer.addStretch(1)  # spare height stays below, not inside the boxes
@@ -485,7 +603,8 @@ class WifiSyncPanel(QWidget):
         # Bound methods, not lambdas: Qt drops them with the panel.
         wifi.reachChanged.connect(self._changed)
         wifi.pairedWith.connect(self._paired)
-        wifi.roundFailed.connect(self._failed)
+        wifi.roundFailed.connect(self._say)
+        wifi.notice.connect(self._say)
         wifi.roundDone.connect(self._synced)
 
     # --- behaviour ------------------------------------------------------
@@ -538,7 +657,7 @@ class WifiSyncPanel(QWidget):
         self.message.hide()
         self._changed()
 
-    def _failed(self, message: str) -> None:
+    def _say(self, message: str) -> None:
         self.message.setText(message)
         self.message.show()
 

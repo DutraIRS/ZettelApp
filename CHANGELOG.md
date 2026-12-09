@@ -6,6 +6,12 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Wi-Fi sync**: a computer that pairs with a computer keeping another vault can join that
+  vault, as a phone already could: merge its notes into it, or replace them (a backup copy stays
+  on the computer). Only the computer that typed the code is asked.
+
 ### Changed
 
 - **Options ▸ Sync** has the Wi-Fi pairing and the paired devices on the page itself, instead

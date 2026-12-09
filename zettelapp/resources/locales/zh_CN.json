@@ -70,6 +70,7 @@
  "2D view": "2D 视图",
  "3D view": "3D 视图",
  "Deleted a note for good": "永久删除了一条笔记",
+ "Devices that sync with this computer today would have to join it too.": "目前与此电脑同步的设备也需要加入它。",
  "Edit Before Approving…": "批准前编辑…",
  "Edited «{title}»": "编辑了“{title}”",
  "Every change to your notes is kept in the vault: every version for 30 days, then the first of each day, and past a year the first of each week. Deleting a note for good, from the trash, deletes its history too. Edit ▸ Note History… shows a note's versions.": "对笔记的每次更改都保存在库中：30 天内保留每个版本，之后保留每天的第一个版本，一年以后保留每周的第一个版本。从回收站永久删除笔记时，它的历史记录也会一并删除。“编辑 ▸ 笔记历史…”可查看笔记的各个版本。",
@@ -87,6 +88,7 @@
  "Link «{src}» → «{dst}» ({type})": "链接 “{src}” → “{dst}” ({type})",
  "Linked «{src}» → «{dst}» ({type})": "链接了 “{src}” → “{dst}” ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "将链接 “{src}” → “{dst}” 改为 {type} 类型",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "合并：每台设备都会得到此电脑的笔记，此电脑也会得到它们的笔记。",
  "Moved to the trash": "移到了回收站",
  "Moved «{title}» to the trash": "将“{title}”移到了回收站",
  "New note «{title}»": "新笔记“{title}”",
@@ -100,9 +102,11 @@
  "Only a proposed note can be edited.": "只能编辑提议的笔记。",
  "Other": "其他",
  "Other devices": "其他设备",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "已与 {name} 配对，但它保存着另一个库。以后要加入，请再次与它配对。",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "要将笔记恢复为此版本吗？当前文本会保留在历史记录中，你可以随时回到它。",
  "Reject Ticked…": "拒绝勾选项…",
  "Removed the link «{src}» → «{dst}» ({type})": "删除了链接 “{src}” → “{dst}” ({type})",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "替换：此电脑上的笔记会被移除，但此电脑上会保留一份备份。",
  "Restore This Version": "还原此版本",
  "Restored an earlier version.": "已还原到较早的版本。",
  "Restored from the trash": "从回收站还原",
@@ -117,6 +121,9 @@
  "That version of the note is no longer in its history.": "该版本已不在笔记的历史记录中。",
  "The selected change": "所选更改",
  "The source link, picture or mind map changed too.": "来源链接、图片或思维导图也有更改。",
+ "This computer has {n} note of its own.": [
+  "此电脑自己有 {n} 条笔记。"
+ ],
  "This note has no history yet.": "这条笔记还没有历史记录。",
  "Title: {old} → {new}": "标题：{old} → {new}",
  "To approve ({n})": "待批准 ({n})",
@@ -1038,6 +1045,9 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} 还不是 ZettelApp 库。要在那里新建一个库吗？",
  "{len} notes · {links} links · {cards} flashcards": "{len} 条笔记 · {links} 个链接 · {cards} 张闪卡",
  "{name} is no longer in that folder.": "{name} 已不在该文件夹中。",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} 有一个包含 {n} 条笔记的库。要与它同步，此电脑将成为它的设备之一。"
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} 个非图片附件未导入，其名称保留在正文中。"
  ],

@@ -73,6 +73,7 @@
  "2D view": "Visão 2D",
  "3D view": "Visão 3D",
  "Deleted a note for good": "Nota excluída permanentemente",
+ "Devices that sync with this computer today would have to join it too.": "Os dispositivos que hoje sincronizam com este computador também teriam de entrar nele.",
  "Easy": "Fácil",
  "Edit Before Approving…": "Editar antes de aprovar…",
  "Edited «{title}»": "Nota «{title}» editada",
@@ -100,6 +101,7 @@
  "Markdown files": "Arquivos Markdown",
  "Max": "Máximo",
  "Medium": "Médio",
+ "Merge: every device gets this computer's notes, and this computer gets theirs.": "Mesclar: todos os dispositivos recebem as notas deste computador, e este computador recebe as deles.",
  "Moved to the trash": "Movida para a lixeira",
  "Moved «{title}» to the trash": "«{title}» movida para a lixeira",
  "New note «{title}»": "Nova nota «{title}»",
@@ -114,9 +116,11 @@
  "Only a proposed note can be edited.": "Só uma nota proposta pode ser editada.",
  "Other": "Outros",
  "Other devices": "Outros dispositivos",
+ "Paired with {name}, which keeps another vault. To join it later, pair with it again.": "Emparelhado com {name}, que tem outro cofre. Para entrar nele depois, emparelhe com ele de novo.",
  "Put this version of the note back? The current text stays in the history, so you can come back to it.": "Voltar a nota para esta versão? O texto atual fica no histórico, então você pode voltar a ele.",
  "Reject Ticked…": "Rejeitar as marcadas…",
  "Removed the link «{src}» → «{dst}» ({type})": "Link «{src}» → «{dst}» removido ({type})",
+ "Replace: this computer's notes go; a backup copy of them stays on this computer.": "Substituir: as notas deste computador saem; uma cópia de backup delas fica neste computador.",
  "Restore This Version": "Restaurar esta versão",
  "Restored an earlier version.": "Uma versão anterior foi restaurada.",
  "Restored from the trash": "Restaurada da lixeira",
@@ -135,6 +139,10 @@
  "The link graph for Gephi, yEd, Cytoscape or NetworkX.": "O grafo de links para Gephi, yEd, Cytoscape ou NetworkX.",
  "The selected change": "A alteração selecionada",
  "The source link, picture or mind map changed too.": "O link da fonte, a imagem ou o mapa mental também mudaram.",
+ "This computer has {n} note of its own.": [
+  "Este computador tem {n} nota própria.",
+  "Este computador tem {n} notas próprias."
+ ],
  "This note has no history yet.": "Esta nota ainda não tem histórico.",
  "Title: {old} → {new}": "Título: {old} → {new}",
  "To approve ({n})": "A aprovar ({n})",
@@ -1070,6 +1078,10 @@
  "{folder} is not a ZettelApp vault yet. Create a new vault there?": "{folder} ainda não é um cofre do ZettelApp. Criar um novo cofre ali?",
  "{len} notes · {links} links · {cards} flashcards": "{len} notas · {links} links · {cards} flashcards",
  "{name} is no longer in that folder.": "{name} não está mais nessa pasta.",
+ "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": [
+  "{name} tem um cofre com {n} nota. Para sincronizar com ele, este computador passa a ser um dos dispositivos dele.",
+  "{name} tem um cofre com {n} notas. Para sincronizar com ele, este computador passa a ser um dos dispositivos dele."
+ ],
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": [
   "{n} anexo que não é imagem não foi importado; o nome dele fica no texto.",
   "{n} anexos que não são imagens não foram importados; os nomes deles ficam no texto."
