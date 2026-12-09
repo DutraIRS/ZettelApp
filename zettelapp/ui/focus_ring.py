@@ -1,8 +1,10 @@
 """A ring around the control the keyboard moved to, as Windows draws its focus visuals.
 
 Moving the focus with Tab, Ctrl+Tab, F6 or an access key turns the ring on; it follows the focus
-from then on and goes at the next click, so the mouse never brings it up. It is drawn in the
-theme's text colour, which every background of the theme contrasts with, with a line of the
+from then on and goes at the next click, so the mouse never brings it up. Nor does Qt, which moves
+the focus "by Tab" itself when a dialog opens or the focused control is hidden or disabled (as on
+a change of page): only a key press counts. A window behind a dialog is not ringed. It is drawn in
+the theme's text colour, which every background of the theme contrasts with, with a line of the
 window's colour inside it that keeps it apart from the control's own border (Windows' two-tone
 focus visual: one of the two always stands out).
 """
@@ -22,11 +24,6 @@ LINING = 1.0  # the window-coloured line inside it
 RADIUS = 7.0  # a control's 4 px corner, 3 px out
 MARGIN = 3  # how far the ring stands out of the control: the ring and its lining
 
-_BY_KEYBOARD = (
-    Qt.FocusReason.TabFocusReason,
-    Qt.FocusReason.BacktabFocusReason,
-    Qt.FocusReason.ShortcutFocusReason,
-)
 _MOVING_KEYS = (Qt.Key.Key_Tab, Qt.Key.Key_Backtab, Qt.Key.Key_F6)
 _CLICKS = (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick, QEvent.Type.TouchBegin)
 _AWAY = (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
@@ -76,7 +73,7 @@ class FocusRings(QObject):
                 self._keying = True  # until the key is handled, the focus moves by keyboard
                 QTimer.singleShot(0, self._key_handled)
         elif kind == QEvent.Type.FocusIn and isinstance(obj, QWidget):
-            if event.reason() in _BY_KEYBOARD or self._keying:
+            if self._keying or event.reason() == Qt.FocusReason.ShortcutFocusReason:
                 self.on = True
             elif event.reason() == Qt.FocusReason.MouseFocusReason:
                 self.on = False
@@ -147,7 +144,15 @@ def _ringable(widget: QWidget) -> bool:
         return False
     window = QWidget.window(widget)  # not widget.window: pages keep the main window there
     popup = window.windowType() in (Qt.WindowType.Popup, Qt.WindowType.ToolTip)
-    return not popup and window.isActiveWindow()
+    return not popup and window.isActiveWindow() and not _behind_a_dialog(window)
+
+
+def _behind_a_dialog(window: QWidget) -> bool:
+    """A modal dialog is up and *window* is neither it nor one of its own windows."""
+    modal = QApplication.activeModalWidget()
+    while window is not None and window is not modal:
+        window = window.parentWidget()
+    return modal is not None and window is None
 
 
 def _visible_rect(widget: QWidget, window: QWidget) -> QRect:
