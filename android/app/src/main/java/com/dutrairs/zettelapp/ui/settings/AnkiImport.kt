@@ -34,6 +34,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,11 +45,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import com.dutrairs.zettelapp.core.AnkiNoteType
 import com.dutrairs.zettelapp.core.AnkiPreview
 import com.dutrairs.zettelapp.core.AnkiSummary
@@ -142,8 +147,20 @@ fun AnkiImportDialog(vm: AppViewModel, job: AppViewModel.AnkiImport) {
     }
     Dialog(
         onDismissRequest = { vm.finishAnkiImport(null) },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        // The whole screen, under the system bars too, which the Scaffold keeps its content clear of.
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        // The dialog has a window of its own, whose bars' icons don't follow the app's theme.
+        val view = LocalView.current
+        val lightBars = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+        SideEffect {
+            (view.parent as? DialogWindowProvider)?.window?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = lightBars
+                    isAppearanceLightNavigationBars = lightBars
+                }
+            }
+        }
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -271,8 +288,13 @@ private fun CardChoices(summary: AnkiSummary, kind: AnkiNoteType, choices: AnkiC
 
 @Composable
 private fun PreviewCard(preview: AnkiPreview?, onStep: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { SectionLabel(tr("Preview")) }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            tr("Preview"),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f).padding(vertical = 12.dp),
+        )
         if (preview != null && preview.count > 0) {
             Text(
                 tr("Note {n} of {count}", "n" to preview.index + 1, "count" to preview.count),
