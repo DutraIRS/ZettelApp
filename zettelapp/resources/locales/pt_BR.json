@@ -1671,7 +1671,7 @@
  "Pair with the device again to join its vault.": "Emparelhe com o dispositivo de novo para entrar no cofre dele.",
  "Pair with {name}": "Emparelhar com {name}",
  "Paired devices sync by themselves when in reach; choose one to sync now.": "Os dispositivos emparelhados sincronizam sozinhos quando estão ao alcance; escolha um para sincronizar agora.",
- "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Emparelhado com {name}, que tem outro cofre. Para sincronizar, entre nele no cofre deste computador.",
+ "Paired with {name}, which keeps another vault. To sync, join this computer's vault on it.": "Emparelhado com {name}, que tem outro cofre. Para sincronizar, entre nesse dispositivo no cofre deste computador.",
  "Paired with {name}.": "Emparelhado com {name}.",
  "Ready to pair": "Pronto para emparelhar",
  "Synced with {name}: {exported} notes sent, {imported} notes brought in.": "Sincronizado com {name}: {exported} notas enviadas, {imported} notas trazidas.",
