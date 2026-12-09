@@ -1798,5 +1798,26 @@
   "{n} Ton wurde ausgelassen: Ein Tresor speichert Bilder, keine Töne.",
   "{n} Töne wurden ausgelassen: Ein Tresor speichert Bilder, keine Töne."
  ],
- "“{name}” holds {notes} and {cards}.": "„{name}“ enthält {notes} und {cards}."
+ "“{name}” holds {notes} and {cards}.": "„{name}“ enthält {notes} und {cards}.",
+ "&Drawing…": "Ze&ichnung…",
+ "Black": "Schwarz",
+ "Blue": "Blau",
+ "Clear the drawing": "Zeichnung leeren",
+ "Discard this drawing?": "Diese Zeichnung verwerfen?",
+ "Drawing": "Zeichnung",
+ "Drawing area": "Zeichenfläche",
+ "Eraser": "Radierer",
+ "Fine": "Fein",
+ "Green": "Grün",
+ "Highlighter": "Textmarker",
+ "Insert a drawing": "Zeichnung einfügen",
+ "More colours…": "Weitere Farben…",
+ "Orange": "Orange",
+ "Pen": "Stift",
+ "Pen colour": "Stiftfarbe",
+ "Red": "Rot",
+ "Redo (Ctrl+Y)": "Wiederholen (Strg+Y)",
+ "Thick": "Dick",
+ "Undo (Ctrl+Z)": "Rückgängig (Strg+Z)",
+ "Yellow": "Gelb"
 }

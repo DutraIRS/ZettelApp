@@ -1798,5 +1798,26 @@
   "{n} som ficou de fora: um cofre guarda imagens, não sons.",
   "{n} sons ficaram de fora: um cofre guarda imagens, não sons."
  ],
- "“{name}” holds {notes} and {cards}.": "“{name}” contém {notes} e {cards}."
+ "“{name}” holds {notes} and {cards}.": "“{name}” contém {notes} e {cards}.",
+ "&Drawing…": "&Desenho…",
+ "Black": "Preto",
+ "Blue": "Azul",
+ "Clear the drawing": "Limpar o desenho",
+ "Discard this drawing?": "Descartar este desenho?",
+ "Drawing": "Desenho",
+ "Drawing area": "Área de desenho",
+ "Eraser": "Borracha",
+ "Fine": "Fino",
+ "Green": "Verde",
+ "Highlighter": "Marca-texto",
+ "Insert a drawing": "Inserir um desenho",
+ "More colours…": "Mais cores…",
+ "Orange": "Laranja",
+ "Pen": "Caneta",
+ "Pen colour": "Cor da caneta",
+ "Red": "Vermelho",
+ "Redo (Ctrl+Y)": "Refazer (Ctrl+Y)",
+ "Thick": "Grosso",
+ "Undo (Ctrl+Z)": "Desfazer (Ctrl+Z)",
+ "Yellow": "Amarelo"
 }

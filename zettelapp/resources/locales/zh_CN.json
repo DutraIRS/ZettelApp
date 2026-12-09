@@ -1734,5 +1734,26 @@
  "{n} sound was left out: a vault keeps pictures, not sounds.": [
   "已略过 {n} 个声音：库只保存图片，不保存声音。"
  ],
- "“{name}” holds {notes} and {cards}.": "“{name}”包含{notes}和{cards}。"
+ "“{name}” holds {notes} and {cards}.": "“{name}”包含{notes}和{cards}。",
+ "&Drawing…": "手绘(&D)…",
+ "Black": "黑色",
+ "Blue": "蓝色",
+ "Clear the drawing": "清除手绘",
+ "Discard this drawing?": "要放弃这幅手绘吗？",
+ "Drawing": "手绘",
+ "Drawing area": "绘图区域",
+ "Eraser": "橡皮擦",
+ "Fine": "细",
+ "Green": "绿色",
+ "Highlighter": "荧光笔",
+ "Insert a drawing": "插入手绘",
+ "More colours…": "更多颜色…",
+ "Orange": "橙色",
+ "Pen": "笔",
+ "Pen colour": "笔颜色",
+ "Red": "红色",
+ "Redo (Ctrl+Y)": "重做 (Ctrl+Y)",
+ "Thick": "粗",
+ "Undo (Ctrl+Z)": "撤销 (Ctrl+Z)",
+ "Yellow": "黄色"
 }

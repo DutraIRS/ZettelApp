@@ -1734,5 +1734,26 @@
  "{n} sound was left out: a vault keeps pictures, not sounds.": [
   "音声 {n} 件を除外しました。保管庫には画像は保存できますが、音声は保存できません。"
  ],
- "“{name}” holds {notes} and {cards}.": "「{name}」には{notes}、{cards}が含まれています。"
+ "“{name}” holds {notes} and {cards}.": "「{name}」には{notes}、{cards}が含まれています。",
+ "&Drawing…": "手描き(&D)…",
+ "Black": "黒",
+ "Blue": "青",
+ "Clear the drawing": "すべて消去",
+ "Discard this drawing?": "この手描きを破棄しますか？",
+ "Drawing": "手描き",
+ "Drawing area": "描画エリア",
+ "Eraser": "消しゴム",
+ "Fine": "細",
+ "Green": "緑",
+ "Highlighter": "蛍光ペン",
+ "Insert a drawing": "手描きを挿入",
+ "More colours…": "その他の色…",
+ "Orange": "オレンジ",
+ "Pen": "ペン",
+ "Pen colour": "ペンの色",
+ "Red": "赤",
+ "Redo (Ctrl+Y)": "やり直し (Ctrl+Y)",
+ "Thick": "太",
+ "Undo (Ctrl+Z)": "元に戻す (Ctrl+Z)",
+ "Yellow": "黄"
 }

@@ -1862,5 +1862,26 @@
   "{n} звука пропущено: в хранилище хранятся изображения, а не звуки.",
   "{n} звуков пропущено: в хранилище хранятся изображения, а не звуки."
  ],
- "“{name}” holds {notes} and {cards}.": "«{name}» содержит {notes} и {cards}."
+ "“{name}” holds {notes} and {cards}.": "«{name}» содержит {notes} и {cards}.",
+ "&Drawing…": "&Рисунок…",
+ "Black": "Чёрный",
+ "Blue": "Синий",
+ "Clear the drawing": "Очистить рисунок",
+ "Discard this drawing?": "Отказаться от этого рисунка?",
+ "Drawing": "Рисунок",
+ "Drawing area": "Область рисования",
+ "Eraser": "Ластик",
+ "Fine": "Тонкое",
+ "Green": "Зелёный",
+ "Highlighter": "Маркер",
+ "Insert a drawing": "Вставить рисунок",
+ "More colours…": "Другие цвета…",
+ "Orange": "Оранжевый",
+ "Pen": "Перо",
+ "Pen colour": "Цвет пера",
+ "Red": "Красный",
+ "Redo (Ctrl+Y)": "Повторить (Ctrl+Y)",
+ "Thick": "Толстое",
+ "Undo (Ctrl+Z)": "Отменить (Ctrl+Z)",
+ "Yellow": "Жёлтый"
 }

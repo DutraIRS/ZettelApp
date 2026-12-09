@@ -1798,5 +1798,26 @@
   "{n} suono è stato escluso: un vault conserva immagini, non suoni.",
   "{n} suoni sono stati esclusi: un vault conserva immagini, non suoni."
  ],
- "“{name}” holds {notes} and {cards}.": "«{name}» contiene {notes} e {cards}."
+ "“{name}” holds {notes} and {cards}.": "«{name}» contiene {notes} e {cards}.",
+ "&Drawing…": "&Disegno…",
+ "Black": "Nero",
+ "Blue": "Blu",
+ "Clear the drawing": "Cancella tutto il disegno",
+ "Discard this drawing?": "Scartare questo disegno?",
+ "Drawing": "Disegno",
+ "Drawing area": "Area di disegno",
+ "Eraser": "Gomma",
+ "Fine": "Sottile",
+ "Green": "Verde",
+ "Highlighter": "Evidenziatore",
+ "Insert a drawing": "Inserisci un disegno",
+ "More colours…": "Altri colori…",
+ "Orange": "Arancione",
+ "Pen": "Penna",
+ "Pen colour": "Colore della penna",
+ "Red": "Rosso",
+ "Redo (Ctrl+Y)": "Ripeti (Ctrl+Y)",
+ "Thick": "Spesso",
+ "Undo (Ctrl+Z)": "Annulla (Ctrl+Z)",
+ "Yellow": "Giallo"
 }

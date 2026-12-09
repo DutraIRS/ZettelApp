@@ -2054,5 +2054,26 @@
   "استُبعد {n} صوتًا: المستودع يحفظ الصور لا الأصوات.",
   "استُبعد {n} صوت: المستودع يحفظ الصور لا الأصوات."
  ],
- "“{name}” holds {notes} and {cards}.": "تحتوي «{name}» على {notes} و{cards}."
+ "“{name}” holds {notes} and {cards}.": "تحتوي «{name}» على {notes} و{cards}.",
+ "&Drawing…": "ر&سم…",
+ "Black": "أسود",
+ "Blue": "أزرق",
+ "Clear the drawing": "مسح الرسم",
+ "Discard this drawing?": "هل تريد تجاهل هذا الرسم؟",
+ "Drawing": "رسم",
+ "Drawing area": "مساحة الرسم",
+ "Eraser": "ممحاة",
+ "Fine": "رفيع",
+ "Green": "أخضر",
+ "Highlighter": "قلم تمييز",
+ "Insert a drawing": "إدراج رسم",
+ "More colours…": "مزيد من الألوان…",
+ "Orange": "برتقالي",
+ "Pen": "قلم",
+ "Pen colour": "لون القلم",
+ "Red": "أحمر",
+ "Redo (Ctrl+Y)": "إعادة (Ctrl+Y)",
+ "Thick": "سميك",
+ "Undo (Ctrl+Z)": "تراجع (Ctrl+Z)",
+ "Yellow": "أصفر"
 }

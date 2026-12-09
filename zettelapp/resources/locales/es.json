@@ -1798,5 +1798,26 @@
   "Se omitió {n} sonido: una bóveda guarda imágenes, no sonidos.",
   "Se omitieron {n} sonidos: una bóveda guarda imágenes, no sonidos."
  ],
- "“{name}” holds {notes} and {cards}.": "«{name}» contiene {notes} y {cards}."
+ "“{name}” holds {notes} and {cards}.": "«{name}» contiene {notes} y {cards}.",
+ "&Drawing…": "&Dibujo…",
+ "Black": "Negro",
+ "Blue": "Azul",
+ "Clear the drawing": "Borrar todo el dibujo",
+ "Discard this drawing?": "¿Descartar este dibujo?",
+ "Drawing": "Dibujo",
+ "Drawing area": "Área de dibujo",
+ "Eraser": "Borrador",
+ "Fine": "Fino",
+ "Green": "Verde",
+ "Highlighter": "Resaltador",
+ "Insert a drawing": "Insertar un dibujo",
+ "More colours…": "Más colores…",
+ "Orange": "Naranja",
+ "Pen": "Bolígrafo",
+ "Pen colour": "Color del bolígrafo",
+ "Red": "Rojo",
+ "Redo (Ctrl+Y)": "Rehacer (Ctrl+Y)",
+ "Thick": "Grueso",
+ "Undo (Ctrl+Z)": "Deshacer (Ctrl+Z)",
+ "Yellow": "Amarillo"
 }

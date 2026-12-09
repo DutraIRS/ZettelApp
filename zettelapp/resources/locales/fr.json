@@ -1798,5 +1798,26 @@
   "{n} son a été laissé de côté : un coffre garde les images, pas les sons.",
   "{n} sons ont été laissés de côté : un coffre garde les images, pas les sons."
  ],
- "“{name}” holds {notes} and {cards}.": "« {name} » contient {notes} et {cards}."
+ "“{name}” holds {notes} and {cards}.": "« {name} » contient {notes} et {cards}.",
+ "&Drawing…": "&Dessin…",
+ "Black": "Noir",
+ "Blue": "Bleu",
+ "Clear the drawing": "Effacer tout le dessin",
+ "Discard this drawing?": "Abandonner ce dessin ?",
+ "Drawing": "Dessin",
+ "Drawing area": "Zone de dessin",
+ "Eraser": "Gomme",
+ "Fine": "Fin",
+ "Green": "Vert",
+ "Highlighter": "Surligneur",
+ "Insert a drawing": "Insérer un dessin",
+ "More colours…": "Plus de couleurs…",
+ "Orange": "Orange",
+ "Pen": "Stylo",
+ "Pen colour": "Couleur du stylo",
+ "Red": "Rouge",
+ "Redo (Ctrl+Y)": "Rétablir (Ctrl+Y)",
+ "Thick": "Épais",
+ "Undo (Ctrl+Z)": "Annuler (Ctrl+Z)",
+ "Yellow": "Jaune"
 }
