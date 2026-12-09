@@ -213,7 +213,7 @@ FLUENT = {
     "draw": "signature_20_regular",
     "pen": "inking_tool_20_regular",
     "highlighter": "highlight_20_regular",
-    "eraser": "eraser_tool_20_regular",
+    "eraser": "eraser_20_regular",
     "redo": "arrow_redo_20_regular",
     "palette": "color_20_regular",
     "bold_n": "text_bold_20_regular.pt",
