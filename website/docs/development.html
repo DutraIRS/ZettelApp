@@ -224,9 +224,11 @@ changed since the previous version, in every language, to <code>tools/site_conte
 from <code>zettelapp.__version__</code> and that sentence, which installed copies read to learn about new
 versions) and commit the result. The website is deployed from <code>main</code>, so merging this is what
 announces the version on Linux: merge once the stores have it. Windows copies announce the version the Microsoft Store offers
-instead (<code>&quot;windows&quot;</code> in version.json), since their <strong>Download</strong> button opens the Store: the website
-workflow (<code>.github/workflows/pages.yml</code>) asks the Store every hour and redeploys the site when its
-version changes, so the notice follows certification within about an hour.</li>
+instead (<code>&quot;windows&quot;</code> in version.json), since their <strong>Download</strong> button opens the Store: a workflow
+of its own (<code>.github/workflows/store-check.yml</code>) asks the Store every hour and redeploys the site
+when its version changes, so the notice follows certification within about an hour. GitHub turns
+off a scheduled workflow after 60 days without activity in the repository; each deployment of the
+site turns that check back on, so the next release restarts it.</li>
 <li>Commit, then tag and push: <code>git tag v1.0.1; git push origin v1.0.1</code>.</li>
 <li>GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
 dependency audit, builds the app on Windows and Linux and publishes a GitHub release with

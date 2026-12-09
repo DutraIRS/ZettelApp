@@ -12,11 +12,8 @@ on:
       - "tools/site_content/**"
       - "zettelapp/__init__.py" # the version announced to installed copies
       - ".github/workflows/pages.yml"
-  # Copies on Windows announce the version the Microsoft Store offers (version.json's "windows"),
-  # which it has only once Microsoft certifies it: hours to days after the release. Every hour,
-  # the store job below asks, and the site is rebuilt when the Store's version changed.
-  schedule:
-    - cron: "17 * * * *"
+  # Also started by the hourly Microsoft Store check (store-check.yml) when the Store's version
+  # changed: copies on Windows announce that version (version.json's "windows").
   workflow_dispatch:
 
 permissions:
@@ -24,38 +21,13 @@ permissions:
   pages: write
   id-token: write
 
-# One run at a time. A push or a manual run cancels the one in progress; the hourly check waits
-# for it instead, so it never cancels a deployment.
+# One run at a time: a newer run cancels the one in progress, and builds from the newer state.
 concurrency:
   group: pages
-  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+  cancel-in-progress: true
 
 jobs:
-  # On the schedule only: whether the Store's version differs from the deployed version.json's
-  # "windows". Nothing to install and two small requests, so the hourly run stays cheap.
-  store:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      changed: ${{ steps.compare.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: |
-            tools/microsoft_store.py
-            zettelapp/__init__.py
-          sparse-checkout-cone-mode: false
-      - id: compare
-        run: python3 tools/microsoft_store.py --changed >> "$GITHUB_OUTPUT"
-
   build:
-    needs: store
-    # A push or a manual run always builds (store is skipped then); the schedule only when the
-    # Store's version changed.
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.store.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -74,7 +46,6 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -82,3 +53,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # GitHub disables a scheduled workflow after 60 days without activity in the repository, and
+  # nothing turns it back on. Each deployment does (it changes nothing when the check is on), so
+  # after a quiet spell the next release restarts the hourly Store check by itself.
+  store-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the hourly Microsoft Store check enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable store-check.yml --repo "$GITHUB_REPOSITORY"
