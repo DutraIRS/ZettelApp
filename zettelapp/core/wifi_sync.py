@@ -28,6 +28,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import secrets
 import socket
 import ssl
@@ -462,6 +463,8 @@ class SyncServer:
         if not PSK_AVAILABLE:
             raise WifiSyncError("this Python has no TLS-PSK support (needs 3.13+)")
         server = socket.socket()
+        if os.name == "posix":  # or a restart finds its own port still closing, and moves
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             server.bind(("", DEFAULT_PORT))
         except OSError:  # taken (another vault, another app): any free port
@@ -476,6 +479,8 @@ class SyncServer:
     def stop(self) -> None:
         self._stop.set()
         if self._socket is not None:
+            with contextlib.suppress(OSError):  # Linux: lets go of the port now, not when
+                self._socket.shutdown(socket.SHUT_RDWR)  # the waiting accept() returns
             self._socket.close()
 
     def _accept_loop(self) -> None:
@@ -625,7 +630,7 @@ def round_with(
     try:
         tls = _connect(host, port, device, key)
     except (OSError, ssl.SSLError) as error:
-        raise WifiSyncError(f"could not reach {peer}: {error}") from error
+        raise WifiSyncError(f"could not reach the device: {error}") from error
     try:
         with tls, tls.makefile("rb") as rf, tls.makefile("wb") as wf:
             return _run_exchange(

@@ -21,6 +21,10 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Wi-Fi sync**: when the other device started a round, it could get none of your notes (a
   phone about to join the computer's vault was told it held 0 notes), and what it brought did
   not appear until this device started a round of its own.
+- **Wi-Fi sync**: the computer now says why pairing or a round failed, and closing the window
+  with Esc no longer leaves the pairing code answering.
+- **Wi-Fi sync**: on Android and Linux, a restart of the sync server (as after joining a vault)
+  could move it to another port, so a device that could not discover it no longer reached it.
 - A frame no longer appears around a list, a button or the graph when a window opens or you
   change page: only Tab, F6 and access keys bring up the keyboard focus outline.
 - The folder picker of *Options ▸ Sync* opens over Options.

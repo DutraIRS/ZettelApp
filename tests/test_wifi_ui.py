@@ -279,3 +279,33 @@ def test_a_device_that_starts_the_round_gets_the_notes_and_leaves_its_own(
         phone.close()
         window.wifi.detach()
         settings.put(settings.WIFI_SYNC_ENABLED, False)
+
+
+@needs_psk
+def test_a_failed_round_or_pairing_says_why(window, monkeypatch):
+    import socket
+
+    import zettelapp.ui.wifi_sync as ui_wifi
+
+    monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
+    settings.put(settings.WIFI_SYNC_ENABLED, True)
+    window.wifi.attach(window.vault)
+    with socket.socket() as closed:
+        closed.bind(("127.0.0.1", 0))
+        port = closed.getsockname()[1]  # nothing listens there once it is closed
+    remember_peer("p-dev", b"k" * 32, name="Phone", address="127.0.0.1", port=port)
+    window.wifi.reach = {"q-dev": Reach("127.0.0.1", port, "Tablet", joined=False)}
+    said: list[str] = []
+    window.wifi.roundFailed.connect(said.append)
+    try:
+        window.wifi.round(only="p-dev")
+        window.wifi.pair_with_reachable("q-dev", "135792468")
+        for _ in range(200):
+            pump(50)
+            if len(said) == 2:
+                break
+        assert len(said) == 2 and all(s.startswith("could not reach the device") for s in said)
+    finally:
+        forget_peer("p-dev")
+        window.wifi.detach()
+        settings.put(settings.WIFI_SYNC_ENABLED, False)

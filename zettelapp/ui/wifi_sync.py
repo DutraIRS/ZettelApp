@@ -223,10 +223,11 @@ class WifiSync(QObject):
             name = device_name()
             return pair_with(reach.address, reach.port, code, device, name, vault_id, serves_on)
 
-        def failed(error):
-            self.roundFailed.emit(error.args[0] if error.args else str(error))
-
-        run_task(work, on_done=lambda done: self._paired(reach, done), on_error=failed)
+        run_task(
+            work,
+            on_done=lambda done: self._paired(reach, done),
+            on_error=self.roundFailed.emit,
+        )
 
     def _paired_from_server(
         self, peer: str, name: str = "", _vault_id: str = "", host: str = "", port: int = 0
@@ -345,9 +346,8 @@ class WifiSync(QObject):
                 10000,
             )
 
-        def failed(error):
+        def failed(message: str):
             self._busy = False
-            message = error.args[0] if error.args else str(error)
             self.roundFailed.emit(message)
 
         run_task(work, on_done=done, on_error=failed)
