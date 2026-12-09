@@ -19,6 +19,9 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Wi-Fi sync**: a device paired while ZettelApp was running was refused with a handshake
   error until Wi-Fi sync restarted, on the computer and on the phone, and a device you had
   forgotten on the computer was still answered until then.
+- **Wi-Fi sync**: a computer never listed the devices it found on the network. None showed
+  under *Devices in reach*, so it could not type another device's code, and it started no
+  round by itself.
 - **Wi-Fi sync**: other devices could not find a computer by themselves, because it
   announced no network address.
 - **Wi-Fi sync**: when the other device started a round, it could get none of your notes (a

@@ -107,7 +107,7 @@ class WifiSync(QObject):
         self.edit_timer = QTimer(self, singleShot=True, interval=15_000, timeout=self.round)
         self.roundDone.connect(lambda _results: self.window.vault_changed_elsewhere())
         self.peerRound.connect(self._merge_logs)
-        self.reachChanged.connect(self._update_status)
+        self.reachChanged.connect(self._reach_changed)  # from the announcer's thread
 
     # --- lifecycle ------------------------------------------------------
 
@@ -182,6 +182,11 @@ class WifiSync(QObject):
     def shutdown(self) -> None:
         """The app is closing."""
         self.stop()
+
+    def _reach_changed(self, reach: dict) -> None:
+        """What discovery lists now. A stopped announcer's late word counts for nothing."""
+        self.reach = reach if self.announcer is not None else {}
+        self._update_status()
 
     # --- pairing --------------------------------------------------------
 
@@ -507,9 +512,11 @@ class WifiSyncPanel(QWidget):
         )
         self.address_label.setVisible(bool(address))
         peers = paired_peers()
+        chosen = self.reach_combo.currentData()
         self.reach_combo.clear()
         for device, reach in sorted(self.wifi.reach.items(), key=lambda item: item[1].name):
             self.reach_combo.addItem(reach.name or device[:8], device)
+        self.reach_combo.setCurrentIndex(max(0, self.reach_combo.findData(chosen)))
         self.pair_button.setEnabled(bool(self.reach_combo.count()))
         self.paired_list.clear()
         for device, peer in sorted(peers.items(), key=lambda item: item[1].name.lower()):

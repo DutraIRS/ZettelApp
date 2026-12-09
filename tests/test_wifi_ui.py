@@ -89,6 +89,41 @@ def test_the_status_bar_counts_the_devices_in_reach(window):
 
 
 @needs_psk
+def test_the_devices_discovery_finds_are_listed_and_counted(window, monkeypatch):
+    """What the announcer reports was never kept: no device was listed, none could be paired
+    with from here, and no round ran by itself."""
+    import zettelapp.ui.wifi_sync as ui_wifi
+
+    monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
+    settings.put(settings.WIFI_SYNC_ENABLED, True)
+    window.wifi.attach(window.vault)
+    dialog = WifiSyncDialog(window, window.wifi)
+    dialog.show()
+    try:
+        found = {"b-dev": Reach("127.0.0.1", 1, "Beta"), "c-dev": Reach("127.0.0.2", 2, "Gamma")}
+        window.wifi.announcer.on_reach(found)
+        pump(50)
+        combo = dialog.panel.reach_combo
+        assert [combo.itemText(i) for i in range(combo.count())] == ["Beta", "Gamma"]
+        assert dialog.panel.pair_button.isEnabled()
+        assert "2 devices in reach" in window.status_wifi.text()
+        combo.setCurrentIndex(1)
+        window.wifi.announcer.on_reach(dict(found))  # heard again: the choice stays
+        pump(50)
+        assert combo.currentText() == "Gamma"
+        late = window.wifi.announcer.on_reach
+        window.wifi.stop()
+        late(found)
+        pump(50)
+        assert window.wifi.reach == {}
+    finally:
+        dialog.close()
+        dialog.deleteLater()
+        window.wifi.detach()
+        settings.put(settings.WIFI_SYNC_ENABLED, False)
+
+
+@needs_psk
 def test_pairing_through_the_dialog_records_both_sides(window, tmp_path):
     from zettelapp.core.storage import Vault
 
