@@ -16,6 +16,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import com.dutrairs.zettelapp.ui.components.LabelledFab
 import com.dutrairs.zettelapp.ui.components.Selection
 import com.dutrairs.zettelapp.ui.components.SelectionBar
 import android.content.Intent
@@ -60,7 +61,6 @@ import com.dutrairs.zettelapp.core.GraphData
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -251,11 +251,7 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
         tr("Link types"),
         onBack,
         fab = {
-            ExtendedFloatingActionButton(
-                onClick = { editing = LinkType(id = "", label = "", inverseLabel = "", color = "#2a78d6") },
-                icon = { Icon(Icons.Filled.Add, null) },
-                text = { Text(tr("New type")) },
-            )
+            LabelledFab(tr("New type"), Icons.Filled.Add, { editing = LinkType(id = "", label = "", inverseLabel = "", color = "#2a78d6") })
         },
     ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -402,7 +398,7 @@ fun TagsScreen(vm: AppViewModel, onBack: () -> Unit) {
         tr("Tags and concepts"),
         onBack,
         fab = {
-            ExtendedFloatingActionButton(onClick = { adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(tr("Relate tags")) })
+            LabelledFab(tr("Relate tags"), Icons.Filled.Add, { adding = true })
         },
     ) { padding ->
       Column(Modifier.padding(padding)) {

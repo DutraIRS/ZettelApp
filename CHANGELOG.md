@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Android**: screen readers name the Edit, Restore this version, Relate tags, New type and
+  Ask your notes buttons.
 - **Notes**: a New note closed without writing anything no longer stays behind as an empty
   Untitled note, on the computer and on the phone.
 - **Wi-Fi sync**: a device paired while ZettelApp was running was refused with a handshake

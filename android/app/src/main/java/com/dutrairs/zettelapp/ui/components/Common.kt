@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -22,6 +23,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dutrairs.zettelapp.core.Tr
@@ -51,6 +54,21 @@ val LocalBottomBar = staticCompositionLocalOf { 0.dp }
 @Composable
 fun BottomBarRoom() {
     Spacer(Modifier.height(LocalBottomBar.current))
+}
+
+/**
+ * A screen's button with an icon and a label. The label is also its description, so a screen
+ * reader names it even while it shows only its icon ([expanded] false).
+ */
+@Composable
+fun LabelledFab(label: String, icon: ImageVector, onClick: () -> Unit, expanded: Boolean = true) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        expanded = expanded,
+        icon = { Icon(icon, null) },
+        text = { Text(label) },
+        modifier = Modifier.semantics { contentDescription = label },
+    )
 }
 
 /** The app's messages, for a screen's Scaffold: each screen places them above its own FAB. */

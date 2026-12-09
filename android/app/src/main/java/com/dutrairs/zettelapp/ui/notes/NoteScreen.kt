@@ -41,7 +41,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dutrairs.zettelapp.ui.components.LabelledFab
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.core.trn
@@ -238,12 +238,7 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
         },
         floatingActionButton = {
             if (!editor.editing && doc != null && !doc.deleted) {
-                ExtendedFloatingActionButton(
-                    onClick = { editor.editing = true },
-                    icon = { Icon(Icons.Outlined.Edit, null) },
-                    text = { Text(tr("Edit")) },
-                    modifier = Modifier.padding(bottom = 0.dp),
-                )
+                LabelledFab(tr("Edit"), Icons.Outlined.Edit, { editor.editing = true })
             }
         },
     ) { padding ->

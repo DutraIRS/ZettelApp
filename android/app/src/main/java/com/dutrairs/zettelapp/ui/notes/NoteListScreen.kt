@@ -51,7 +51,6 @@ import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -82,6 +81,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dutrairs.zettelapp.ui.components.LabelledFab
 import com.dutrairs.zettelapp.ui.components.AppSnackbarHost
 import com.dutrairs.zettelapp.ui.components.BottomBarRoom
 import com.dutrairs.zettelapp.core.NoteRow
@@ -313,12 +313,7 @@ private fun MoreMenu(vm: AppViewModel, expanded: Boolean, onDismiss: () -> Unit)
 @Composable
 private fun AskButton(vm: AppViewModel, expanded: Boolean, docked: Boolean) {
     if (!docked) {
-        ExtendedFloatingActionButton(
-            onClick = { vm.openAsk() },
-            expanded = expanded,
-            icon = { Icon(Icons.Outlined.AutoAwesome, null) },
-            text = { Text(tr("Ask your notes")) },
-        )
+        LabelledFab(tr("Ask your notes"), Icons.Outlined.AutoAwesome, { vm.openAsk() }, expanded)
         return
     }
     val width = LocalConfiguration.current.screenWidthDp.dp / 2 - CradleHalfWidth - 16.dp
