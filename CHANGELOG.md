@@ -4,7 +4,9 @@ All notable changes to ZettelApp are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.2] - 2026-12-09
+
+Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Added
 

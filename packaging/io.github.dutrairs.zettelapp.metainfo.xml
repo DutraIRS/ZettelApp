@@ -64,6 +64,13 @@
     <keyword>markdown</keyword>
   </keywords>
   <releases>
+    <release version="1.6.2" date="2026-12-09">
+      <description>
+        <p>Wi-Fi sync finds the other devices on the network, a computer can join another
+          computer's vault, and the graph's cluster menu and filters, the mind map's To notes and
+          smaller bugs are fixed.</p>
+      </description>
+    </release>
     <release version="1.6.1" date="2026-12-08">
       <description>
         <p>Fixes renaming, syncing and importing problems that could change or lose notes and many

@@ -153,6 +153,10 @@ hash of its vault id (the network learns no names) and finds the devices announc
 code and the other types it. The code never travels; it stretches into a key both devices keep, and
 from then on they talk only over an encrypted connection that requires that key — an unpaired device
 is answered with nothing. <em>Forget</em> ends a pairing.</p>
+<p>When the other device keeps another vault, one of the two is asked whether to join it: the phone,
+or, between two computers or two phones, the one that typed the code. <strong>Merge</strong> brings its notes
+into the other vault, <strong>Replace</strong> gives them up for the other's (a backup copy stays), and either
+way it syncs with that vault from then on. <em>Not now</em> leaves both vaults as they were.</p>
 <p>A round runs when the vault opens, again shortly after each edit, and from <em>Tools ▸ Sync Now over
 Wi-Fi</em>: each side says how far it has read the other's logs and receives only what it lacks, then the
 same merge as the synced folder's applies it. Devices relay: a note can reach the third device
