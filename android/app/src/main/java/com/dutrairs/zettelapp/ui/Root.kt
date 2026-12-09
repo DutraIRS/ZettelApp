@@ -86,6 +86,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -317,8 +318,8 @@ private fun DockedBar(vm: AppViewModel, showBar: Boolean, cardRoom: Dp, content:
                 // over the tabs has the whole window.
                 Box(Modifier.padding(bottom = if (showBar) 0.dp else cardRoom)) { content() }
                 if (showBar) {
-                    // While notes are picked New note steps aside, as on the list in a wider window.
-                    NavigationBar(Modifier.clip(Cradle)) {
+                    // While notes are picked New note steps aside, and its cradle closes over.
+                    NavigationBar(Modifier.clip(if (vm.picking) RectangleShape else Cradle)) {
                         TABS.take(2).forEach { Tab(vm, it) }
                         Spacer(Modifier.weight(1f))
                         TABS.drop(2).forEach { Tab(vm, it) }

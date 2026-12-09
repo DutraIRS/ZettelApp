@@ -63,6 +63,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -509,7 +510,15 @@ private fun GraphOptions(vm: AppViewModel, graph: GraphData) {
             ListItem(
                 headlineContent = { SliderTitle(tr("Clusters"), if (k.toInt() == 0) tr("Auto k") else "${k.toInt()}") },
                 supportingContent = {
-                    Slider(value = k, onValueChange = { k = it }, onValueChangeFinished = { vm.updateGraph { copy(k = k.toInt()) } }, valueRange = 0f..12f, steps = 11)
+                    Slider(
+                        value = k,
+                        onValueChange = { k = it },
+                        onValueChangeFinished = { vm.updateGraph { copy(k = k.toInt()) } },
+                        valueRange = 0f..12f,
+                        steps = 11,
+                        // The number on the title line says where it is; twelve dots only add noise.
+                        colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+                    )
                 },
                 colors = SheetRow,
             )
