@@ -169,7 +169,7 @@ class MindMapView(QGraphicsView):
         self.setBackgroundBrush(t.q("surface"))
         if self.root is None:
             text = scene.addText(
-                _("No mind map yet. Click “Add mind map” or press Tab to start one.")
+                _("No mind map yet. Click “Add idea” or press Tab to start one.")
             )
             text.setDefaultTextColor(t.q("text_muted"))
             text.setFont(theme.ui_font(10))
@@ -267,6 +267,7 @@ class MindMapView(QGraphicsView):
     def add_child(self) -> None:
         if self.root is None:
             self.ensure_root(_("Central idea"))
+            self.edit(self.root["id"])  # named at once, as every new idea is
             return
         if self._count() >= MAX_MINDMAP_NODES:
             return
