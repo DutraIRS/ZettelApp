@@ -62,6 +62,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -100,6 +102,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.dutrairs.zettelapp.core.Tr
 import com.dutrairs.zettelapp.core.tr
@@ -219,19 +222,28 @@ private fun App(vm: AppViewModel) {
     }
 
     val top = vm.stack.lastOrNull()
-    BackHandler(enabled = top != null || vm.tab != Tab.NOTES) {
+    BackHandler(enabled = top != null || vm.tab != Tab.NOTES || vm.selectedNote != null) {
         if (!vm.back()) vm.selectTab(Tab.NOTES)
     }
 
     // A phone's bar carries the New note button, half of it above the bar; other shapes keep M3's suite.
     // Whether the window is a phone's doesn't depend on what is open, so opening a screen never
     // moves the screens from one layout to the other: it only hides the bar.
-    val suite = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptive)
-    // Not with two panes (a phone held sideways): the list there has the button in its corner.
+    val sizes = adaptive.windowSizeClass
+    // A short, wide window (a phone held sideways) gets a rail at its side: M3 gives it a bar,
+    // which there takes a quarter of the height.
+    val sideways = sizes.windowHeightSizeClass == WindowHeightSizeClass.COMPACT &&
+        sizes.windowWidthSizeClass != WindowWidthSizeClass.COMPACT && !adaptive.windowPosture.isTabletop
+    val suite = if (sideways) NavigationSuiteType.NavigationRail else NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptive)
     val docked = suite == NavigationSuiteType.NavigationBar && !adaptive.windowPosture.isTabletop && !twoPane
+    val nav = when {
+        docked -> Nav.BAR
+        suite == NavigationSuiteType.NavigationRail -> Nav.RAIL
+        else -> Nav.OTHER
+    }
     val layout = if (top != null) NavigationSuiteType.None else suite
     // One call site for the screens under either bar, so nothing they keep is lost when the window changes shape.
-    val screens = remember(vm) { movableContentOf { wide: Boolean, inBar: Boolean -> Screens(vm, Screen(vm.stack.size, vm.top), wide, inBar) } }
+    val screens = remember(vm) { movableContentOf { wide: Boolean, at: Nav -> Screens(vm, Screen(vm.stack.size, vm.top), wide, at) } }
     // The adventure's card takes room from the screens rather than covering what they hold.
     var cardHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -240,8 +252,10 @@ private fun App(vm: AppViewModel) {
     else with(density) { cardHeight.toDp() } + 20.dp + if (docked && top == null) DockedButtonRise else navBar
     CompositionLocalProvider(LocalSnackbar provides snackbar) {
         Box(Modifier.fillMaxSize()) {
-            if (docked) {
-                DockedBar(vm, showBar = top == null, cardRoom) { screens(twoPane, true) }
+            if (nav == Nav.BAR) {
+                DockedBar(vm, showBar = top == null, cardRoom) { screens(twoPane, Nav.BAR) }
+            } else if (nav == Nav.RAIL) {
+                SideRail(vm, showRail = top == null, twoPane) { Box(Modifier.padding(bottom = cardRoom)) { screens(twoPane, Nav.RAIL) } }
             } else {
                 NavigationSuiteScaffold(
                     layoutType = layout,
@@ -256,7 +270,7 @@ private fun App(vm: AppViewModel) {
                             )
                         }
                     },
-                ) { Box(Modifier.padding(bottom = cardRoom)) { screens(twoPane, false) } }
+                ) { Box(Modifier.padding(bottom = cardRoom)) { screens(twoPane, Nav.OTHER) } }
             }
             // The adventure's card stays over whatever is open, above the phone's bar and the keyboard.
             QuestOverlay(
@@ -320,6 +334,33 @@ private fun DockedBar(vm: AppViewModel, showBar: Boolean, cardRoom: Dp, content:
     }
 }
 
+/** Where the tabs' buttons and New note are: a phone's bar, a rail at the side, or M3's suite. */
+private enum class Nav { BAR, RAIL, OTHER }
+
+/** A rail at the window's side, New note at its top, for a phone held sideways and for tablets. */
+@Composable
+private fun SideRail(vm: AppViewModel, showRail: Boolean, twoPane: Boolean, content: @Composable () -> Unit) {
+    Row(Modifier.fillMaxSize()) {
+        // A note, Ask or any other screen opened over the tabs has the whole window.
+        if (showRail) {
+            NavigationRail(header = { NewNoteButton(vm, twoPane) }) {
+                Spacer(Modifier.weight(1f))
+                TABS.forEach { item ->
+                    val selected = vm.tab == item.tab
+                    NavigationRailItem(
+                        selected = selected,
+                        onClick = { if (selected) vm.reselectTab() else vm.selectTab(item.tab) },
+                        icon = { Icon(if (selected) item.selectedIcon else item.icon, null) },
+                        label = { Text(item.label()) },
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+    }
+}
+
 /** One tab of the phone's bar. */
 @Composable
 private fun RowScope.Tab(vm: AppViewModel, item: TabItem) {
@@ -341,12 +382,14 @@ fun NewNoteButton(vm: AppViewModel, twoPane: Boolean) {
 }
 
 @Composable
-private fun Screens(vm: AppViewModel, screen: Screen, twoPane: Boolean, docked: Boolean) {
+private fun Screens(vm: AppViewModel, screen: Screen, twoPane: Boolean, nav: Nav) {
     val distance = with(LocalDensity.current) { 64.dp.roundToPx() }
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     AnimatedContent(
         targetState = screen,
-        contentKey = { it.depth to it.route },
+        // The route alone: a rotation that drops the notes under a mind map changes the depth,
+        // and must not open the mind map again (losing its undo and selection).
+        contentKey = { it.route },
         transitionSpec = {
             val forward = targetState.depth >= initialState.depth
             val step = if (forward) distance * sign else -distance * sign
@@ -356,16 +399,21 @@ private fun Screens(vm: AppViewModel, screen: Screen, twoPane: Boolean, docked: 
         label = "screens",
     ) { shown ->
         val route = shown.route
-        if (route == null) Tabs(vm, twoPane, docked) else RouteScreen(vm, route, twoPane)
+        if (route == null) Tabs(vm, twoPane, nav) else RouteScreen(vm, route, twoPane)
     }
 }
 
 @Composable
-private fun Tabs(vm: AppViewModel, twoPane: Boolean, docked: Boolean) {
+private fun Tabs(vm: AppViewModel, twoPane: Boolean, nav: Nav) {
+    // New note is in the phone's bar or the rail; elsewhere the list keeps it in its corner.
+    val listButton = nav == Nav.OTHER
     Crossfade(vm.tab, animationSpec = tween(220), label = "tabs") { tab ->
         when (tab) {
-            // On a phone the New note button is in the bar; the list keeps the corner for Ask.
-            Tab.NOTES -> if (twoPane) NotesTwoPane(vm) else NoteListScreen(vm, twoPane = false, docked = docked)
+            Tab.NOTES -> if (twoPane) {
+                NotesTwoPane(vm, listButton)
+            } else {
+                NoteListScreen(vm, twoPane = false, docked = nav == Nav.BAR, newNoteButton = listButton)
+            }
             Tab.GRAPH -> GraphScreen(vm, twoPane)
             Tab.REVIEW -> ReviewScreen(vm)
             Tab.INSIGHTS -> InsightsScreen(vm, twoPane)
@@ -398,11 +446,11 @@ private fun RouteScreen(vm: AppViewModel, route: Route, twoPane: Boolean) {
 
 /** The list and the open note side by side, on a wide screen. */
 @Composable
-private fun NotesTwoPane(vm: AppViewModel) {
+private fun NotesTwoPane(vm: AppViewModel, newNoteButton: Boolean) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val listWidth = (maxWidth * 0.38f).coerceIn(320.dp, 440.dp)
         Row(Modifier.fillMaxSize()) {
-            NoteListScreen(vm, twoPane = true, modifier = Modifier.width(listWidth).fillMaxHeight())
+            NoteListScreen(vm, twoPane = true, newNoteButton = newNoteButton, modifier = Modifier.width(listWidth).fillMaxHeight())
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 val id = vm.selectedNote

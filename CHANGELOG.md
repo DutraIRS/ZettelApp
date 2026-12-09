@@ -27,6 +27,10 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Android, held sideways**: a rail at the side, with New note at its top on every tab,
+  replaces the bottom bar that took a quarter of the height. Back closes the note open beside
+  the list before it leaves the app, and turning the phone no longer clears a mind map's undo
+  history and selection.
 - **Android graph**: the card of the selected note no longer covers it: the drawing moves the
   note up into view. A card you closed stays closed when you come back to the Graph tab.
 - **Android**: screen readers name the Edit, Restore this version, Relate tags, New type and

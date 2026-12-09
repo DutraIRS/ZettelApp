@@ -101,19 +101,28 @@ import com.dutrairs.zettelapp.ui.components.friendlyDate
 import com.dutrairs.zettelapp.ui.components.tagColor
 
 /**
- * The notes list. On a phone ([docked]) the New note button sits in the bottom bar; elsewhere
- * the list keeps it in its corner. With the option on, Ask your notes takes that corner.
+ * The notes list. On a phone ([docked]) the New note button sits in the bottom bar, and with a
+ * side rail at its top; elsewhere ([newNoteButton]) the list keeps it in its corner. With the
+ * option on, Ask your notes takes that corner.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, modifier: Modifier = Modifier) {
+fun NoteListScreen(
+    vm: AppViewModel,
+    twoPane: Boolean,
+    docked: Boolean = false,
+    newNoteButton: Boolean = !docked,
+    modifier: Modifier = Modifier,
+) {
     val listState = rememberLazyListState()
     val expandedFab by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
     // What covers the bottom of the list: the corner's buttons with their margins, or half of the docked one.
+    val corner = listOf(newNoteButton, vm.askButton).count { it }
     val bottom = when {
-        !docked && vm.askButton -> 164.dp
-        docked && !vm.askButton -> 56.dp
-        else -> 96.dp
+        docked -> if (vm.askButton) 96.dp else 56.dp
+        corner == 2 -> 164.dp
+        corner == 1 -> 96.dp
+        else -> 24.dp
     }
     val picking = remember { Selection() }
     LaunchedEffect(vm.notes) { picking.keepOnly(vm.notes.map { it.id }) }
@@ -125,7 +134,7 @@ fun NoteListScreen(vm: AppViewModel, twoPane: Boolean, docked: Boolean = false, 
         bottomBar = { BottomBarRoom() },
         floatingActionButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!docked) NewNoteButton(vm, twoPane)
+                if (newNoteButton) NewNoteButton(vm, twoPane)
                 if (vm.askButton) AskButton(vm, expandedFab, docked)
             }
         },

@@ -450,8 +450,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun back(): Boolean {
-        val gone = stack.removeLastOrNull() ?: return false
+        val gone = stack.removeLastOrNull() ?: return closeSelected()
         if (gone is Route.Note && stack.none { it is Route.Note && it.id == gone.id }) closeEditor(gone.id)
+        return true
+    }
+
+    /** With two panes, Back closes the note open beside the list before it leaves the app. */
+    private fun closeSelected(): Boolean {
+        val id = selectedNote?.takeIf { tab == Tab.NOTES } ?: return false
+        selectedNote = null
+        closeEditor(id)
         return true
     }
 
