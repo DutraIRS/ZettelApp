@@ -183,6 +183,17 @@ def _distance_param(point, target: QPointF, distance: float) -> float:
     return (lo + hi) / 2
 
 
+def _curve_segment(point, a: QPointF, control: QPointF, b: QPointF, bend: float, t0, t1):
+    """The curve from t0 to t1; its control point is the curve's blossom at (t0, t1)."""
+    path = QPainterPath(point(t0))
+    if bend:
+        mixed = t0 * (1 - t1) + t1 * (1 - t0)
+        path.quadTo(a * ((1 - t0) * (1 - t1)) + control * mixed + b * (t0 * t1), point(t1))
+    else:
+        path.lineTo(point(t1))
+    return path
+
+
 def edge_shape(
     link: Link,
     a: QPointF,
@@ -218,14 +229,7 @@ def edge_shape(
         return a * (s * s) + control * (2 * s * t) + b * (t * t)
 
     def segment(t0: float, t1: float) -> QPainterPath:
-        """The curve from t0 to t1; its control point is the curve's blossom at (t0, t1)."""
-        path = QPainterPath(point(t0))
-        if bend:
-            mixed = t0 * (1 - t1) + t1 * (1 - t0)
-            path.quadTo(a * ((1 - t0) * (1 - t1)) + control * mixed + b * (t0 * t1), point(t1))
-        else:
-            path.lineTo(point(t1))
-        return path
+        return _curve_segment(point, a, control, b, bend, t0, t1)
 
     def backwards(t: float) -> QPointF:
         return point(1 - t)

@@ -44,6 +44,7 @@ from zettelapp.core.diffusion import (
 )
 from zettelapp.core.graph import force_layout, merge_reciprocal, subgraph
 from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_shown
+from zettelapp.core.models import Note
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
 from zettelapp.ui.graph2d import Graph2DView
@@ -76,6 +77,17 @@ def _remember(cache: dict, key: tuple, value) -> None:
 
 def _checked(on: bool) -> Qt.CheckState:
     return Qt.CheckState.Checked if on else Qt.CheckState.Unchecked
+
+
+def _graph_info(notes: int, links: int, local: bool) -> str:
+    """The line under the graph: how many notes and links it draws, and whether it is local."""
+    info = [
+        n_("{n} note", "{n} notes", notes).format(n=notes),
+        n_("{n} link", "{n} links", links).format(n=links),
+    ]
+    if local:
+        info.append(_("local graph"))
+    return " · ".join(info)
 
 
 class _CenteredCheckDelegate(QStyledItemDelegate):
@@ -374,17 +386,15 @@ class GraphPage(QWidget):
             ),
         )
         head.setToolTip(2, _("Let this tag form a group and count for clusters"))
-        for column in (1, 2):
-            head.setTextAlignment(column, centered)
         header = self.tags_tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for column in (1, 2):
+        for column in (1, 2):  # the two checkbox columns
+            head.setTextAlignment(column, centered)
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+            self.tags_tree.setItemDelegateForColumn(column, _CenteredCheckDelegate(self.tags_tree))
         self.tags_tree.ensurePolished()
         self.tags_tree.itemChanged.connect(self._tag_ticked)
-        for column in (1, 2):
-            self.tags_tree.setItemDelegateForColumn(column, _CenteredCheckDelegate(self.tags_tree))
         self.any_tag_box = QCheckBox()
         self.any_tag_box.setAccessibleName(_("Tag filter rule"))
         rule_label = QLabel(_("Hide a note when any of its tags is hidden"))
@@ -774,15 +784,20 @@ class GraphPage(QWidget):
         self._sync_tag_masters()
         self._filter_timer.start()
 
-    def _sync_tag_masters(self) -> None:
-        """All is ticked only while every box of a column is, None only while none is."""
-        states = {1: [], 2: []}
+    def _tag_column_states(self) -> dict[int, list[bool]]:
+        """Whether each tag's box is ticked, in each checkbox column (All and None left out)."""
+        states: dict[int, list[bool]] = {1: [], 2: []}
         for i in range(self.tags_tree.topLevelItemCount()):
             item = self.tags_tree.topLevelItem(i)
             if item.data(0, Qt.ItemDataRole.UserRole) in (ALL_KEY, NONE_KEY):
                 continue
             for column in (1, 2):
                 states[column].append(item.checkState(column) == Qt.CheckState.Checked)
+        return states
+
+    def _sync_tag_masters(self) -> None:
+        """All is ticked only while every box of a column is, None only while none is."""
+        states = self._tag_column_states()
         if not states[1]:
             return
         self.tags_tree.blockSignals(True)
@@ -912,6 +927,22 @@ class GraphPage(QWidget):
         self.stop_diffusion()
         super().hideEvent(event)
 
+    def _scope_ids(self, local: bool, notes: dict, links: list) -> list[str]:
+        """The notes drawn, sorted: those within Depth links of the focus, or all shown."""
+        if local:
+            return sorted(subgraph([self.focus_id], links, self.depth_spin.value()))
+        return sorted(notes)
+
+    def _shown_notes(self, vault) -> dict[str, Note]:
+        """The notes neither hidden nor filtered out by their tags (the focus always shows)."""
+        any_rule = bool(settings.get(settings.GRAPH_TAGS_HIDE_ANY, True))
+        return {
+            n.id: n
+            for n in vault.all_notes()
+            if n.id not in self.hidden_notes
+            and (n.id == self.focus_id or tag_shown(n, self.hidden_tags, any_rule))
+        }
+
     def refresh(self) -> None:
         vault = self.window.vault
         if vault is None or not self.isVisible():
@@ -919,24 +950,14 @@ class GraphPage(QWidget):
         self.stop_diffusion()
         types = vault.link_types()
         type_map = {lt.id: lt for lt in types}
-        any_rule = bool(settings.get(settings.GRAPH_TAGS_HIDE_ANY, True))
-        notes = {
-            n.id: n
-            for n in vault.all_notes()
-            if n.id not in self.hidden_notes
-            and (n.id == self.focus_id or tag_shown(n, self.hidden_tags, any_rule))
-        }
+        notes = self._shown_notes(vault)
         links = merge_reciprocal(
             (l for l in vault.all_links() if l.type not in self.hidden_types),
             {lt.id for lt in types if not lt.directed},
         )
         local = self.scope_group.checkedId() == 1 and self.focus_id in notes
         self._show_center(local, notes[self.focus_id].display_title if local else "")
-        ids = (
-            sorted(subgraph([self.focus_id], links, self.depth_spin.value()))
-            if local
-            else sorted(notes)
-        )
+        ids = self._scope_ids(local, notes, links)
         id_set = set(ids)
         links = [l for l in links if l.src in id_set and l.dst in id_set]
         self._ids = ids
@@ -1009,13 +1030,7 @@ class GraphPage(QWidget):
             self._view().set_graph(data, positions, grouping, self.labels_box.isChecked())
             self._fill_legend(data, types)
             self.quality.setText(quality)
-            info = [
-                n_("{n} note", "{n} notes", len(ids)).format(n=len(ids)),
-                n_("{n} link", "{n} links", len(links)).format(n=len(links)),
-            ]
-            if local:
-                info.append(_("local graph"))
-            self.info.setText(" · ".join(info))
+            self.info.setText(_graph_info(len(ids), len(links), local))
             self.status.emit("")
 
         run_task(

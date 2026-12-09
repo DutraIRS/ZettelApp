@@ -484,6 +484,20 @@ class NoteListPanel(QWidget):
         self.empty_trash.setVisible(self.trash_mode)
         self.refresh()
 
+    def _matching_ids(self, query: str, words: str, notes: dict[str, Note]) -> list[str]:
+        """The notes the search matches: ranked by meaning and words when it has words, as the
+        vault finds them when it has only filters (tag:, link:…), and all of them without one."""
+        if words:
+            return self._ranked_ids(query, words, notes)
+        if not query:
+            return list(notes)
+        found = self.vault.search(
+            query,
+            include_deleted=self.trash_mode,
+            include_related_tags=self.related_tags.isChecked(),
+        )
+        return [i for i in found if i in notes]
+
     def refresh(self) -> None:
         if self.vault is None:
             self.model.set_rows([])
@@ -500,20 +514,7 @@ class NoteListPanel(QWidget):
         }
         words = split_query(query)[0]
         self._signals = {}
-        if words:
-            ids = self._ranked_ids(query, words, notes)
-        elif query:
-            ids = [
-                i
-                for i in self.vault.search(
-                    query,
-                    include_deleted=self.trash_mode,
-                    include_related_tags=self.related_tags.isChecked(),
-                )
-                if i in notes
-            ]
-        else:
-            ids = list(notes)
+        ids = self._matching_ids(query, words, notes)
         degree: dict[str, int] = {}
         for l in self.vault.all_links():
             degree[l.src] = degree.get(l.src, 0) + 1
