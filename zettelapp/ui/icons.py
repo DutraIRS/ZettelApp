@@ -520,6 +520,45 @@ def _pixmap(name: str, color: str, size: int, ratio: float, theme_name: str = ""
         painter.end()
 
 
+class _SizeProbe(QIconEngine):
+    """Writes down the size Qt asks it for (see _sizes_are_logical)."""
+
+    def __init__(self, seen: list[int]) -> None:
+        super().__init__()
+        self.seen = seen
+
+    def clone(self) -> QIconEngine:
+        return _SizeProbe(self.seen)
+
+    def scaledPixmap(  # noqa: N802
+        self, size: QSize, mode: QIcon.Mode, state: QIcon.State, scale: float
+    ) -> QPixmap:
+        self.seen.append(size.width())
+        return QPixmap()
+
+    def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
+        self.seen.append(size.width())
+        return QPixmap()
+
+    def paint(self, painter: QPainter, rect: QRect, mode: QIcon.Mode, state: QIcon.State) -> None:
+        pass
+
+
+@cache
+def _sizes_are_logical() -> bool:
+    """Whether Qt gives an icon engine the size it wants in logical pixels (Qt 6.12 does)
+    or in device pixels (older Qt): asked once, for 10 px at twice the scale. Drawing a
+    logical size as if it were device pixels makes the icon small, and Qt then stretches it
+    back up: blurry at 125 % and over."""
+    seen: list[int] = []
+    QIcon(_SizeProbe(seen)).pixmap(QSize(10, 10), 2.0)
+    return seen[:1] != [20]
+
+
+def _theme_name() -> str:
+    return "" if _icon_family() else QIcon.themeName()
+
+
 def _mode_color(mode: QIcon.Mode) -> str:
     t = theme.current()
     if mode == QIcon.Mode.Disabled:
@@ -540,17 +579,17 @@ class _ThemedIcon(QIconEngine):
     def scaledPixmap(
         self, size: QSize, mode: QIcon.Mode, state: QIcon.State, scale: float
     ) -> QPixmap:  # noqa: N802
-        logical = max(1, round(min(size.width(), size.height()) / scale))
-        theme_name = "" if _icon_family() else QIcon.themeName()
-        return _pixmap(self.name, _mode_color(mode), logical, scale, theme_name)
+        side = min(size.width(), size.height())
+        logical = max(1, round(side if _sizes_are_logical() else side / scale))
+        return _pixmap(self.name, _mode_color(mode), logical, scale, _theme_name())
 
     def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
         return self.scaledPixmap(size, mode, state, 1.0)
 
     def paint(self, painter: QPainter, rect: QRect, mode: QIcon.Mode, state: QIcon.State) -> None:
         ratio = painter.device().devicePixelRatioF() if painter.device() else 1.0
-        side = min(rect.width(), rect.height())
-        picture = self.scaledPixmap(QSize(side, side) * ratio, mode, state, ratio)
+        side = max(1, min(rect.width(), rect.height()))
+        picture = _pixmap(self.name, _mode_color(mode), side, ratio, _theme_name())
         painter.drawPixmap(
             rect.x() + (rect.width() - side) // 2, rect.y() + (rect.height() - side) // 2, picture
         )

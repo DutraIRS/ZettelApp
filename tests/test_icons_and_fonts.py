@@ -150,6 +150,15 @@ def test_icons_keep_their_modes_and_add_a_sharp_16_px_size():
     assert _drawn_in(tinted, "#0f7b0f")
 
 
+@pytest.mark.parametrize("ratio", [1.25, 1.5, 2.0])
+def test_an_icon_is_drawn_for_the_screens_scale(ratio):
+    """Qt 6.12 asks for the size in logical pixels: read as device pixels, a 20 px icon was
+    drawn at 16 px for a 125 % screen and stretched back, blurry."""
+    pixmap = icons.icon("delete").pixmap(QSize(20, 20), ratio)
+    assert pixmap.width() == round(20 * ratio)
+    assert pixmap.devicePixelRatio() == ratio
+
+
 @pytest.mark.usefixtures("no_icon_font")
 def test_an_icon_made_before_a_theme_switch_takes_the_new_colours(app):
     made = icons.icon("add")

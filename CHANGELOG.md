@@ -59,6 +59,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 - **Graph**: the boxes of the *Tags* and *Link types* lists, *All* and *None* included, did not
   respond to a click on them, only to one at the left edge of their column.
 - Number fields, as in *Options ▸ General*, had their text against the left border.
+- Icons were blurry on screens scaled to 125 % or more: they were drawn smaller than shown and
+  stretched to fit.
 - **Android**: when the save made as you left a note or its mind map failed (as it does while
   the source link is one the app refuses), what you had changed was lost. It is now kept while
   the app is open, and saved when you open the note again. A sync round or an undone batch no
