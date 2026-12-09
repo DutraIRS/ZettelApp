@@ -654,22 +654,28 @@ class Announcer:
         self._names: dict[str, str] = {}  # service instance name -> device id
 
     def _service_info(self, registered=None):
-        """The service record; an update keeps the host name and addresses that
-        registering filled in on the *registered* one (zeroconf refuses it without)."""
+        """The service record, with the host and address to connect to: zeroconf fills
+        in neither, and refuses an update without them, which keeps those of the
+        *registered* one."""
         from zeroconf import ServiceInfo
 
         properties = {"device": self.device, "v": str(PROTOCOL), "name": self.name}
         if self.pairing:
             properties["pair"] = "1"
-        kept = {}
         if registered is not None:
-            kept = {"server": registered.server, "addresses": registered.addresses}
+            server, addresses = registered.server, registered.addresses
+        else:
+            server = f"zettelapp-{self.device[:8]}.local."
+            # One address: a phone may pick any listed, and others can be virtual adapters.
+            host = local_address()
+            addresses = [socket.inet_aton(host)] if host else []
         return ServiceInfo(
             SERVICE_TYPE,
             f"{self.ref}-{self.device[:8]}.{SERVICE_TYPE}",
             port=self._port,
             properties=properties,
-            **kept,
+            server=server,
+            addresses=addresses,
         )
 
     def register(self, port: int) -> None:

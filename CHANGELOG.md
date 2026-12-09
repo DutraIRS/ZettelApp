@@ -11,6 +11,8 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Wi-Fi sync**: a device paired while ZettelApp was running was refused with a handshake
   error until Wi-Fi sync restarted, on the computer and on the phone, and a device you had
   forgotten on the computer was still answered until then.
+- **Wi-Fi sync**: other devices could not find a computer by themselves, because it
+  announced no network address.
 
 ## [1.6.1] - 2026-12-08
 

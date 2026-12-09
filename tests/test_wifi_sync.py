@@ -303,6 +303,18 @@ def test_opening_the_pairing_dialog_updates_the_announced_record():
     assert updates[-1].parsed_addresses() == ["192.168.1.7"]
 
 
+def test_the_announced_record_says_where_to_connect(monkeypatch):
+    """zeroconf fills in no address: a record without one is heard but cannot be used."""
+    from zettelapp.core import wifi_sync
+
+    monkeypatch.setattr(wifi_sync, "local_address", lambda: "192.168.1.7")
+    announcer = wifi_sync.Announcer("my-vault-id", "a-dev-1234", lambda reach: None)
+    announcer._port = 48713
+    info = announcer._service_info()
+    assert info.parsed_addresses() == ["192.168.1.7"]
+    assert info.server == "zettelapp-a-dev-12.local."
+
+
 def test_discovery_filters_by_vault_and_device():
     """The browser keeps only the same vault's other devices, and drops the gone ones."""
     from zettelapp.core.wifi_sync import SERVICE_TYPE, Announcer, _Listener
