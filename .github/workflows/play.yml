@@ -113,6 +113,6 @@ jobs:
           packageName: com.dutrairs.zettelapp
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           mappingFile: android/app/build/outputs/mapping/release/mapping.txt
-          track: ${{ inputs.track || 'alpha' }}
+          tracks: ${{ inputs.track || 'alpha' }}
           status: ${{ inputs.status || 'completed' }}
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
