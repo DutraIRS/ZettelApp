@@ -934,6 +934,31 @@ def test_graph_filters_hide_link_types_and_tags_and_ungroup_tags(window):
     assert set(graph.view2d.data.ids) == {a.id, b.id}
 
 
+def test_undoing_mindmap_to_notes_takes_back_that_run_only(window):
+    """The run is a batch of its own: Activity ▸ Undo This Batch used to take back everything
+    done since the app opened."""
+    from zettelapp.core.models import new_mindmap_node
+
+    earlier = window.vault.create_note("Earlier", "written before", note_id="20260101000001")
+    host = window.vault.create_note("Verbs", "", note_id="20260101000002")
+    root = new_mindmap_node("Verbs", host.id)
+    root["children"] = [new_mindmap_node("Active"), new_mindmap_node("Passive")]
+    host.mindmap = root
+    window.vault.save_note(host)
+    window.open_note(host.id)
+    window.editor.mindmap_to_notes()
+
+    run = window.vault.changes(limit=1)[0].batch
+    made = [c.target for c in window.vault.changes(batch=run) if c.action == "note.create"]
+    assert len(made) == 2 and earlier.id not in made
+
+    window.vault.revert_batch(run)
+    assert all(window.vault.get_note(note_id).deleted for note_id in made)
+    assert not window.vault.get_note(earlier.id).deleted
+    after = window.vault.get_note(host.id)
+    assert not after.deleted and not any(idea.get("note") for idea in after.mindmap["children"])
+
+
 def test_a_click_on_a_graph_filter_box_ticks_it(window):
     """The boxes are drawn in the middle of their cells, and only a click at the left edge,
     where nothing shows, used to reach them."""

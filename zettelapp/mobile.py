@@ -799,10 +799,11 @@ class Session:
         note = self._note(note_id)
         if not note.mindmap:
             raise VaultError(_("This note has no mind map. Add ideas first."))
-        created, root = self.vault.notes_from_mindmap(note.mindmap)
-        if created:
-            note.mindmap = root  # the new notes' ids are on the ideas now
-            self.vault.save_note(note)
+        with self.vault.acting():  # a batch of its own, for the history to undo as one
+            created, root = self.vault.notes_from_mindmap(note.mindmap)
+            if created:
+                note.mindmap = root  # the new notes' ids are on the ideas now
+                self.vault.save_note(note)
         return {"created": [n.id for n in created], "root": note.mindmap}
 
     @api

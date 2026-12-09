@@ -858,10 +858,13 @@ class NoteEditor(QWidget):
             self.statusMessage.emit(_("This note has no mind map. Add ideas first."))
             return
         vault = self.window.vault
-        created, root = vault.notes_from_mindmap(self.note.mindmap)
+        self.flush()  # what was typed goes first: undoing the run below leaves it
+        with vault.acting():  # a batch of its own: Activity ▸ Undo This Batch takes back the run
+            created, root = vault.notes_from_mindmap(self.note.mindmap)
+            if created:
+                self._mindmap_changed(root)  # the notes' ids are written onto the nodes
+                self.flush()
         if created:
-            self._mindmap_changed(root)  # the notes' ids are written onto the nodes
-            self.flush()
             self.mindmap.set_mindmap(root)
             self.statusMessage.emit(
                 n_(

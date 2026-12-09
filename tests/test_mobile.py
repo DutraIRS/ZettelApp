@@ -547,6 +547,11 @@ def test_mindmap_is_edited_and_turned_into_notes(s: Session) -> None:
     assert len(made["created"]) == 2  # the central idea and its branch
     assert made["root"]["children"][0]["note"] == made["created"][1]
     assert s.mindmap_to_notes(note["id"])["created"] == []  # nothing new the second time
+    run = s.vault.changes(limit=1)[0].batch  # of its own, so the history can undo just it
+    assert {c.target for c in s.vault.changes(batch=run) if c.action == "note.create"} == set(
+        made["created"]
+    )
+    assert note["id"] not in made["created"]
     assert s.save_mindmap(note["id"], None)["root"] is None
     assert s.read_note(note["id"])["has_mindmap"] is False
     with pytest.raises(mobile.VaultError):
