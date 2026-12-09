@@ -462,6 +462,10 @@ class GraphPage(QWidget):
         self.search = SearchBox(_("Find in graph"))
         self.search.setFixedWidth(200)
         self.search.returnPressed.connect(self._find)
+        # It finds as you type, a moment after the last key, as the phone does.
+        self._find_timer = QTimer(self, singleShot=True, interval=300)
+        self._find_timer.timeout.connect(lambda: self._find(quiet=True))
+        self.search.textChanged.connect(self._find_timer.start)
         group(self.search)
         layout.addLayout(bar)
 
@@ -1143,7 +1147,9 @@ class GraphPage(QWidget):
     def _selected(self, note_id: str) -> None:
         self.status.emit(self._view().data.titles.get(note_id, ""))
 
-    def _find(self) -> None:
+    def _find(self, quiet: bool = False) -> None:
+        """Select the first note whose title holds the search; *quiet* (while typing) says
+        nothing when none does."""
         text = self.search.text().strip().casefold()
         if not text:
             return
@@ -1151,7 +1157,8 @@ class GraphPage(QWidget):
             if text in (title or "").casefold():
                 self._view().focus_node(note_id)
                 return
-        self.status.emit(_("No note in the graph matches that title."))
+        if not quiet:
+            self.status.emit(_("No note in the graph matches that title."))
 
     def save_image(self) -> None:
         path, _unused = QFileDialog.getSaveFileName(

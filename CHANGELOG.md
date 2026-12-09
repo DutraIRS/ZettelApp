@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Graph**: Find in graph finds as you type, as on the phone; Enter still says when nothing
+  matches.
 - **Activity**: Edit Before Approving… is disabled when there is nothing to approve.
 - **Mind map**: the empty map's hint names the Add idea button it means, and the first idea
   opens for its name at once, as every later one does.
