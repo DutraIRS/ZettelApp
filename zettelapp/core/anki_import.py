@@ -22,8 +22,15 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import unquote
 
-from zettelapp.core.anki_package import AnkiCard, AnkiNote, AnkiPackage, NoteType, open_package
-from zettelapp.core.anki_template import is_empty, plain_text, render_card
+from zettelapp.core.anki_package import (
+    AnkiCard,
+    AnkiNote,
+    AnkiPackage,
+    NoteType,
+    Template,
+    open_package,
+)
+from zettelapp.core.anki_template import fields_shown, is_empty, plain_text, render_card
 from zettelapp.core.enex import MarkdownWriter
 from zettelapp.core.importer import ImportResult
 from zettelapp.core.models import Flashcard, ReviewState
@@ -163,21 +170,24 @@ def _deck_summary(package: AnkiPackage, notes_by_deck: dict[int, int]) -> list[d
 
 
 def _type_summary(note_type: NoteType, notes: int, cards: dict[int, int]) -> dict:
-    templates = (
-        [t.name for t in note_type.templates[:1]]
-        if note_type.cloze
-        else [t.name for t in note_type.templates]
-    )
+    templates = note_type.templates[:1] if note_type.cloze else note_type.templates
     return {
         "id": note_type.id,
         "name": note_type.name,
         "cloze": note_type.cloze,
         "fields": list(note_type.fields),
-        "templates": templates,
+        "templates": [t.name for t in templates],
+        "asks": [_asks(t, note_type.fields) for t in templates],
         "notes": notes,
         "cards": [cards.get(i, 0) for i in range(len(templates))],
         "defaults": asdict(default_type_options(note_type)),
     }
+
+
+def _asks(template: Template, fields: list[str]) -> list[list[str]]:
+    """The fields a card's question shows, and those its answer adds."""
+    question = fields_shown(template.front, fields)
+    return [question, [f for f in fields_shown(template.back, fields) if f not in question]]
 
 
 # --- notes and cards as ZettelApp writes them -------------------------------------------

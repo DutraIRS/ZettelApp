@@ -276,6 +276,7 @@ def test_the_summary_and_preview_show_the_choices(tmp_path):
         assert (summary["notes"], summary["cards"]) == (1, 2)
         assert kind["fields"] == ["Front", "Back"] and kind["templates"] == ["Card 1", "Card 2"]
         assert kind["defaults"] == {"title": 0, "body": [1], "labels": False, "cards": [0, 1]}
+        assert kind["asks"] == [[["Front"], ["Back"]], [["Back"], ["Front"]]]
         shown = preview(package, AnkiOptions(), kind["id"])
     assert shown["title"] == "Capital of France?" and len(shown["cards"]) == 2
 

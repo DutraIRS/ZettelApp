@@ -60,6 +60,20 @@ def render_card(
     return Card(question, answer_part(answer, question))
 
 
+def fields_shown(template: str, fields: list[str]) -> list[str]:
+    """The note's fields a template shows ({{Field}}, {{filter:Field}}), in template order:
+    to name a card by what it asks (Front → Back)."""
+    shown = []
+    for tag in _TAG_RE.findall(template):
+        name = tag.strip()
+        if name[:1] in "#^/!":
+            continue
+        name = name.rsplit(":", 1)[-1].strip()
+        if name in fields and name not in shown:
+            shown.append(name)
+    return shown
+
+
 def _values(
     note_type: NoteType, fields: list[str], template: Template, tags: Iterable[str], deck: str
 ) -> dict[str, str]:
