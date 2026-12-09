@@ -19,21 +19,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zettelapp.core.activity import RESTORED_FIELDS, version_label
 from zettelapp.core.history import field_changes, word_diff
 from zettelapp.core.models import Change
 from zettelapp.core.storage import Vault, VaultError
-from zettelapp.i18n import N_, _
+from zettelapp.i18n import _
 from zettelapp.ui import theme
 from zettelapp.ui.widgets import Splitter, label, read_on_one_line
-
-RESTORED_FIELDS = ("title", "body", "url", "image", "mindmap", "tags", "manual")
-
-ACTIONS = {
-    "note.create": N_("Note created"),
-    "note.edit": N_("Note edited"),
-    "note.trash": N_("Moved to the trash"),
-    "note.restore": N_("Restored from the trash"),
-}
 
 
 def who(change: Change) -> str:
@@ -102,7 +94,7 @@ class NoteHistoryDialog(QDialog):
         self.list.setSpacing(4)
         self.list.setWordWrap(True)
         for index, (change, _state) in enumerate(self.versions):
-            what = _(ACTIONS.get(change.action, change.action))
+            what = version_label(change)
             first = when(change.at)
             if index == 0:
                 first += f" · {_('Current version')}"

@@ -27,6 +27,9 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **History**: renaming a note, restoring an earlier version and undoing a change each say so
+  (“Renamed «A» to «B»”, “Restored an earlier version of «B»”, “Undid a change to «B»”),
+  where they all read “Edited”, on the computer and on the phone.
 - **Links panel**: trashing or restoring notes updates the open note's links at once, and
   suggestions show notes' current titles, never one from before a rename.
 - **Android**: choosing a tag in the tag strip scrolls the strip to it at the front, and no

@@ -93,6 +93,7 @@ class Vault(
         self._operation = 0  # counts outermost transactions
         self._batch_operation = -1  # the operation self.batch was started for
         self._session_row: int | None = None  # the journal row saves may still fold into
+        self._flag = ""  # marks the rows journaled meanwhile: restored, undone
 
     # --- lifecycle --------------------------------------------------------
 

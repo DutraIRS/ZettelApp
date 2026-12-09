@@ -67,6 +67,33 @@ def test_undoing_one_of_your_own_changes_leaves_the_rest(vault):
     assert vault.get_note(first.id).body == "kept"  # its creation is a batch of its own
 
 
+def test_the_history_says_rename_restore_and_undo(vault):
+    """Renaming, restoring a version and undoing all read “Edited «X»”."""
+    from zettelapp.core.activity import describe
+
+    def said(change):
+        titles = vault.titles(include_trashed=True)
+        return describe(change, titles.get, lambda t: t)
+
+    note = vault.create_note("Old name", "text")
+    vault.end_editing_session()
+    note.title = "New name"
+    vault.save_note(note)
+    renamed = vault.changes(limit=1)[0]
+    assert said(renamed) == "Renamed «Old name» to «New name»"
+
+    first = next(c for c in vault.changes(target=note.id) if c.action == "note.create")
+    vault.restore_version(note.id, first.id)
+    assert said(vault.changes(limit=1)[0]) == "Restored an earlier version of «Old name»"
+
+    vault.end_editing_session()
+    note = vault.get_note(note.id)
+    note.body = "more"
+    vault.save_note(note)
+    vault.revert_batch(vault.changes(limit=1)[0].batch)
+    assert said(vault.changes(limit=1)[0]) == "Undid a change to «Old name»"
+
+
 def test_an_undone_change_stays_a_version(vault):
     note = vault.create_note("Idea", "v1")
     with vault.acting("import", via="x"):

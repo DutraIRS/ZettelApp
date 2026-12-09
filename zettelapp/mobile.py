@@ -28,6 +28,7 @@ from typing import Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
+from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label
 from zettelapp.core.adaptive import FeedbackModel
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
 from zettelapp.core.models import Change, Flashcard, LinkType, Note
@@ -1545,11 +1546,11 @@ class Session:
                 "id": change.id,
                 "at": change.at,
                 "who": _who(change),
-                "what": _(_VERSION_ACTIONS.get(change.action, change.action)),
+                "what": version_label(change),
                 "current": index == 0,
                 # Restoring a version the note already matches would do nothing.
                 "restorable": index > 0
-                and any(state.get(k) != current.get(k) for k in _RESTORED_FIELDS),
+                and any(state.get(k) != current.get(k) for k in RESTORED_FIELDS),
             }
             for index, (change, state) in enumerate(versions)
         ]
@@ -1619,7 +1620,7 @@ class Session:
                     "who": _who(change),
                     "what": self._describe(change, titles, types),
                     "undone": change.status == "reverted",
-                    "conflict": bool(change.flag),
+                    "conflict": is_conflict(change),
                     "batch": change.batch,
                     "can_undo": change.batch in standing,
                     "note": note_id if note_id in live else "",
@@ -1630,27 +1631,19 @@ class Session:
     def _describe(self, change, titles: dict[str, str], types: dict[str, LinkType]) -> str:
         """What a change did, in a sentence (as the desktop's Activity page says it)."""
 
-        def title(note_id: str) -> str:
+        def title(note_id: str) -> str | None:
             if note_id in titles:
                 return titles[note_id] or _("Untitled")
             pending = self.vault.pending_note(note_id)
             if pending is not None:
                 return (pending.after or {}).get("title") or _("Untitled")
-            return note_id
+            return None
 
-        if change.action.startswith("link."):
-            link = change.after or change.before or {}
-            kind = types.get(link.get("type", ""))
-            return _(_DONE[change.action]).format(
-                src=title(link.get("src", "")),
-                dst=title(link.get("dst", "")),
-                type=kind.label if kind else link.get("type", ""),
-            )
-        if change.target in titles:
-            name = title(change.target)
-        else:  # deleted for good: the change's own snapshot still has the name
-            name = (change.after or change.before or {}).get("title") or change.target
-        return _(_DONE.get(change.action, change.action)).format(title=name)
+        def type_label(type_id: str) -> str:
+            kind = types.get(type_id)
+            return kind.label if kind else type_id
+
+        return describe(change, title, type_label)
 
     @api
     def batch_size(self, batch: str) -> dict:
@@ -2385,26 +2378,6 @@ def _graph_nodes(ids, notes, links, positions, group_of, extras) -> list[dict]:
         nodes.append(node)
     return nodes
 
-
-# The history's words, as the desktop's history dialog and Activity page say them.
-_RESTORED_FIELDS = ("title", "body", "url", "image", "mindmap", "tags", "manual")
-_VERSION_ACTIONS = {
-    "note.create": N_("Note created"),
-    "note.edit": N_("Note edited"),
-    "note.trash": N_("Moved to the trash"),
-    "note.restore": N_("Restored from the trash"),
-}
-_DONE = {
-    "note.create": N_("Created «{title}»"),
-    "note.edit": N_("Edited «{title}»"),
-    "note.trash": N_("Moved «{title}» to the trash"),
-    "note.restore": N_("Restored «{title}» from the trash"),
-    "note.purge": N_("Deleted a note for good"),
-    "link.add": N_("Linked «{src}» → «{dst}» ({type})"),
-    "link.remove": N_("Removed the link «{src}» → «{dst}» ({type})"),
-    "link.retype": N_("Made the link «{src}» → «{dst}» a {type} link"),
-    "link.reverse": N_("Reversed the link «{src}» → «{dst}» ({type})"),
-}
 
 
 def _who(change: Change) -> str:

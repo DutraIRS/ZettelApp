@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zettelapp.core.activity import describe, is_conflict
 from zettelapp.core.models import Change
 from zettelapp.core.storage import VaultError
 from zettelapp.core.textutil import normalize_tag
@@ -51,17 +52,6 @@ from zettelapp.ui.widgets import (
 ID_ROLE = Qt.ItemDataRole.UserRole
 
 # What a journal row did, with the note's title (or the link's ends) filled in.
-DONE = {
-    "note.create": N_("Created «{title}»"),
-    "note.edit": N_("Edited «{title}»"),
-    "note.trash": N_("Moved «{title}» to the trash"),
-    "note.restore": N_("Restored «{title}» from the trash"),
-    "note.purge": N_("Deleted a note for good"),
-    "link.add": N_("Linked «{src}» → «{dst}» ({type})"),
-    "link.remove": N_("Removed the link «{src}» → «{dst}» ({type})"),
-    "link.retype": N_("Made the link «{src}» → «{dst}» a {type} link"),
-    "link.reverse": N_("Reversed the link «{src}» → «{dst}» ({type})"),
-}
 FILTERS = [
     (N_("Everyone"), None),
     (N_("You"), "user"),
@@ -101,13 +91,13 @@ class ActivityPage(QWidget):
         """Every note's title, the trashed ones too: the log names notes long after they went."""
         return self.vault.titles(include_trashed=True) if self.vault else {}
 
-    def _title(self, note_id: str, titles: dict[str, str]) -> str:
+    def _title(self, note_id: str, titles: dict[str, str]) -> str | None:
         if note_id in titles:
             return titles[note_id] or _("Untitled")
         pending = self.vault.pending_note(note_id) if self.vault else None
         if pending is not None:
             return (pending.after or {}).get("title") or _("Untitled")
-        return note_id
+        return None
 
     def _type_label(self, type_id: str) -> str:
         lt = self.vault.link_type_map().get(type_id) if self.vault else None
@@ -115,18 +105,7 @@ class ActivityPage(QWidget):
 
     def describe(self, change: Change, titles: dict[str, str]) -> str:
         """What a change did, in a sentence."""
-        if change.action.startswith("link."):
-            link = change.after or change.before or {}
-            return _(DONE[change.action]).format(
-                src=self._title(link.get("src", ""), titles),
-                dst=self._title(link.get("dst", ""), titles),
-                type=self._type_label(link.get("type", "")),
-            )
-        if change.target in titles:
-            title = self._title(change.target, titles)
-        else:  # deleted for good: the change's own snapshot still has the name
-            title = (change.after or change.before or {}).get("title") or change.target
-        return _(DONE.get(change.action, change.action)).format(title=title)
+        return describe(change, lambda i: self._title(i, titles), self._type_label)
 
     # --- to approve -----------------------------------------------------------------
 
@@ -466,7 +445,7 @@ class ActivityPage(QWidget):
             what = self.describe(change, titles)
             if change.status == "reverted":
                 what += " · " + _("undone")
-            if change.flag:
+            if is_conflict(change):
                 what += " · " + _("conflict")
             item = QTreeWidgetItem([when(change.at), who(change), what])
             item.setData(0, ID_ROLE, change.id)
