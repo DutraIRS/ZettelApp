@@ -87,6 +87,9 @@ CREATE INDEX changes_status ON changes(status, id);
 Who made a change comes from the vault's identity: `user` by default; `Vault.acting(actor, via)`
 sets another for a block (the MCP server sets `mcp` and the client's name for its whole connection,
 a sync round `sync` and the device, an import `import` and the file), each in a batch of its own.
+What the user does directly is a batch per operation: each outermost transaction (a save, a trash of
+several notes, a rename with the links it rewrites) starts one, so *Undo this batch* on one of the
+user's rows takes back that one thing. Until 1.6.2 it was one batch per opening of the vault.
 
 **What is journaled:** notes (create, edit, trash, restore, purge — including the notes a rename
 rewrites, the lines *mirror links* writes into other notes, and states that arrive by sync) and links

@@ -39,6 +39,9 @@ class VaultBase:
     actor: str
     via: str
     batch: str
+    batch_fixed: bool
+    _operation: int
+    _batch_operation: int
     _session_row: int | None
 
     if TYPE_CHECKING:

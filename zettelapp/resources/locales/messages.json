@@ -531,7 +531,7 @@
  "A note this link needs no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/journal.py:395"
+   "zettelapp/core/vault/journal.py:401"
   ]
  },
  "A plain link only says that two notes are related. Say *why* by writing a link type and two colons in front of the link:": {
@@ -5452,7 +5452,7 @@
  "No vault found in {folder}": {
   "plural": null,
   "where": [
-   "zettelapp/core/storage.py:100"
+   "zettelapp/core/storage.py:105"
   ]
  },
  "None": {
@@ -5855,7 +5855,7 @@
  "Only a proposed note can be edited.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/journal.py:357"
+   "zettelapp/core/vault/journal.py:363"
   ]
  },
  "Only files on this computer's drives can be linked.": {
@@ -8081,13 +8081,13 @@
  "That change is no longer waiting for approval.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/journal.py:350"
+   "zettelapp/core/vault/journal.py:356"
   ]
  },
  "That conflict was already settled.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/journal.py:489"
+   "zettelapp/core/vault/journal.py:495"
   ]
  },
  "That device is no longer in reach.": {
@@ -8124,7 +8124,7 @@
  "That note no longer exists.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/journal.py:288",
+   "zettelapp/core/vault/journal.py:294",
    "zettelapp/core/vault/notes.py:541",
    "zettelapp/mobile.py:470",
    "zettelapp/ui/main_window.py:755",
@@ -8147,7 +8147,7 @@
  "That version of the note is no longer in its history.": {
   "plural": null,
   "where": [
-   "zettelapp/core/vault/journal.py:280",
+   "zettelapp/core/vault/journal.py:286",
    "zettelapp/mobile.py:1561"
   ]
  },

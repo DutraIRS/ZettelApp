@@ -192,6 +192,7 @@ class ZettelMcpServer:
         # Whatever this server changes is journaled as the MCP client's, in one batch per
         # connection, so the user can review or undo an agent's session as a whole.
         vault.actor, vault.via, vault.batch = "mcp", "", uuid.uuid4().hex
+        vault.batch_fixed = True
         self.allow_writes = allow_writes
         self._writes_enabled = writes_enabled
         self._switched_on = switched_on

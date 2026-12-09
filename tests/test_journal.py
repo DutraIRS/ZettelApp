@@ -353,7 +353,9 @@ def test_acting_names_the_actor_and_starts_a_batch(vault):
         ("import", "notes.zip"),
         ("user", ""),
     ]
-    assert rows[1].batch == rows[2].batch != rows[0].batch == rows[3].batch
+    assert rows[1].batch == rows[2].batch
+    # what the user does directly is a batch per operation, never the import's
+    assert len({rows[0].batch, rows[1].batch, rows[3].batch}) == 3
 
 
 def test_an_edit_by_someone_else_never_folds_into_the_users_session(vault):

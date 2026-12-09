@@ -42,6 +42,31 @@ def test_undoing_an_agents_session(vault):
     assert vault.revert_batch(batch) == 0  # nothing left to undo
 
 
+def test_undoing_one_of_your_own_changes_leaves_the_rest(vault):
+    """Everything done by hand since the vault opened used to be one batch: undoing one row
+    took back the whole session."""
+    first = vault.create_note("First", "kept")
+    second = vault.create_note("Second", "")
+    vault.end_editing_session()  # the note is opened later
+    note = vault.get_note(second.id)
+    note.body = "typed"
+    vault.save_note(note)
+    note.body = "typed more"  # the same editing session: one row
+    vault.save_note(note)
+    with vault.transaction():  # one operation (as trashing several notes at once): one batch
+        vault.trash_note(first.id)
+        vault.trash_note(second.id)
+    trashed = vault.changes(limit=1)[0].batch
+    assert len(vault.changes(batch=trashed)) == 2
+
+    assert vault.revert_batch(trashed) == 2
+    assert not vault.get_note(first.id).deleted and not vault.get_note(second.id).deleted
+    typing = next(c for c in vault.changes() if c.action == "note.edit" and c.status == "applied")
+    assert vault.revert_batch(typing.batch) == 1
+    assert vault.get_note(second.id).body == ""
+    assert vault.get_note(first.id).body == "kept"  # its creation is a batch of its own
+
+
 def test_an_undone_change_stays_a_version(vault):
     note = vault.create_note("Idea", "v1")
     with vault.acting("import", via="x"):

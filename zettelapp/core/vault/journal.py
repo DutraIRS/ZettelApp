@@ -86,7 +86,8 @@ class JournalMixin(VaultBase):
         device, a file), in a batch of their own unless *new_batch* is False — or in *batch*
         when given (an approved proposal joins the agent's session). The previous identity
         comes back afterwards."""
-        saved = (self.actor, self.via, self.batch, self._session_row)
+        saved = (self.actor, self.via, self.batch, self.batch_fixed, self._session_row)
+        self.batch_fixed = True
         if actor is not None:
             self.actor = actor
         if via is not None:
@@ -99,7 +100,7 @@ class JournalMixin(VaultBase):
         try:
             yield
         finally:
-            self.actor, self.via, self.batch, self._session_row = saved
+            self.actor, self.via, self.batch, self.batch_fixed, self._session_row = saved
 
     def end_editing_session(self) -> None:
         """The next save of any note starts a new journal row (the user opened a note)."""
@@ -191,6 +192,11 @@ class JournalMixin(VaultBase):
             ):
                 self.conn.execute("UPDATE changes SET updated = ? WHERE id = ?", (now, last["id"]))
                 return
+        if not self.batch_fixed and (
+            self._transaction_depth == 0 or self._batch_operation != self._operation
+        ):
+            self.batch = uuid.uuid4().hex  # the user's own: one batch per operation
+            self._batch_operation = self._operation
         cur = self.conn.execute(
             "INSERT INTO changes (at, updated, actor, via, batch, action, target, status,"
             " before, after, flag) VALUES (?, ?, ?, ?, ?, ?, ?, 'applied', ?, ?, ?)",

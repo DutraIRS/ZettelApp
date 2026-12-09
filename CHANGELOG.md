@@ -48,6 +48,10 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 - The folder picker of *Options ▸ Sync* opens over Options.
 - **Mind map ▸ To notes** can be undone as one step (*Activity ▸ History ▸ Undo This Batch*).
   It was filed with everything else done since the app opened, so undoing it undid all of that.
+- **Activity ▸ History ▸ Undo This Batch** on a change you made yourself undid everything you
+  had done since the app opened. Each thing you do (a save, a trash of several notes, a rename) is
+  now a batch of its own. Changes made before 1.6.2 keep their old batch: the confirmation says
+  how many changes it would undo.
 - **Mind map**: the *To notes* button, which makes a note of each idea, had no icon and
   looked like a gap in the toolbar.
 - **Mind map**: an idea whose note you deleted kept its link icon, and *To notes* made no new
