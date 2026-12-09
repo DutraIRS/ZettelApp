@@ -308,6 +308,61 @@ data class Imported(
     val opened: String? = null,
 )
 
+/** What an Anki package holds (core/anki_import.py summarize), for its import screen. */
+@Serializable
+data class AnkiSummary(
+    val name: String = "",
+    val notes: Int = 0,
+    val cards: Int = 0,
+    val suspended: Int = 0,
+    val scheduled: Int = 0,
+    val decks: List<AnkiDeck> = emptyList(),
+    val types: List<AnkiNoteType> = emptyList(),
+)
+
+@Serializable
+data class AnkiDeck(val id: Long, val name: String, val notes: Int = 0)
+
+/**
+ * A note type: its fields and card templates, with the fields each template's question shows
+ * and those its answer adds ([asks]), the cards made from each template, and the default choices.
+ */
+@Serializable
+data class AnkiNoteType(
+    val id: Long,
+    val name: String,
+    val cloze: Boolean = false,
+    val fields: List<String> = emptyList(),
+    val templates: List<String> = emptyList(),
+    val asks: List<List<List<String>>> = emptyList(),
+    val notes: Int = 0,
+    val cards: List<Int> = emptyList(),
+    val defaults: AnkiTypeChoice = AnkiTypeChoice(),
+)
+
+/** What a note of one type becomes: [title] is a field's number, or -1 for its first card's question. */
+@Serializable
+data class AnkiTypeChoice(
+    val title: Int = 0,
+    val body: List<Int> = emptyList(),
+    val labels: Boolean = false,
+    val cards: List<Int> = emptyList(),
+)
+
+/** One note as it will come in; [body] and the cards are HTML. */
+@Serializable
+data class AnkiPreview(
+    val index: Int = 0,
+    val count: Int = 0,
+    val title: String = "",
+    val body: String = "",
+    val tags: List<String> = emptyList(),
+    val cards: List<AnkiPreviewCard> = emptyList(),
+)
+
+@Serializable
+data class AnkiPreviewCard(val front: String = "", val back: String = "")
+
 /** One idea of a note's mind map; [note] is the note it is linked to, if any. */
 @Serializable
 data class MindNode(

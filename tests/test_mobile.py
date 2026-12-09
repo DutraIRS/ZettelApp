@@ -1289,7 +1289,8 @@ def test_an_anki_package_is_summed_up_previewed_and_imported_as_chosen(
     assert summary["notes"] == 1 and kind["fields"] == ["Front", "Back"]
     options = {"types": {str(kind["id"]): {"title": 1, "body": [0], "cards": [1]}}}
     shown = s.anki_preview(path, options, kind["id"])
-    assert shown["title"] == "dog" and shown["cards"] == [{"front": "dog", "back": "Hund"}]
+    assert shown["title"] == "dog" and len(shown["cards"]) == 1
+    assert "<p>dog</p>" in shown["cards"][0]["front"] and "Hund" in shown["cards"][0]["back"]
     result = s.import_file(path, options)
     assert (result["notes"], result["cards"]) == (1, 1)
     assert s._anki is None  # closed by the import

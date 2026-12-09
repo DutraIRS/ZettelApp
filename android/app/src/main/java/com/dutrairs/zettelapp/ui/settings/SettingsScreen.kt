@@ -312,7 +312,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             ) { vm.push(Route.WifiSync) }
 
             SectionLabel(tr("Import and export"))
-            Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports")) {
+            Action(Icons.Outlined.FileOpen, tr("Import notes"), tr("ZettelApp archives, Markdown files and zips of them, Evernote exports, Anki decks")) {
                 importer.launch(IMPORT_TYPES)
             }
             Action(
@@ -435,6 +435,7 @@ fun Action(icon: ImageVector, title: String, detail: String, onClick: () -> Unit
 private val IMPORT_TYPES = arrayOf(
     "application/zip", "application/x-zip-compressed", "application/json", "text/markdown", "text/x-markdown",
     "text/plain", "application/xml", "text/xml", "application/enex+xml", "application/octet-stream",
+    "application/apkg", "application/x-apkg", "application/vnd.anki",
 )
 
 @Composable

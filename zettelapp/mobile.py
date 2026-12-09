@@ -2327,13 +2327,23 @@ class Session:
     @api
     def anki_preview(self, path: str, options: dict, type_id: int, index: int = 0) -> dict:
         """What the note number *index* of a note type becomes under *options* (the
-        desktop's AnkiOptions, as JSON)."""
+        desktop's AnkiOptions, as JSON): its title and tags, and its text and flashcards as
+        HTML."""
         from zettelapp.core.anki_import import options_from_dict, preview
 
         if self._anki is None or self._anki[0] != path:
             self.anki_summary(path)
         assert self._anki is not None
-        return preview(self._anki[1], options_from_dict(options), int(type_id), int(index))
+        shown = preview(self._anki[1], options_from_dict(options), int(type_id), int(index))
+        renderer = self._renderer(reading=True)
+        if shown.get("body"):
+            shown["body"] = renderer.render(shown["body"])
+        for card in shown.get("cards", []):
+            card["front"], card["back"] = (
+                renderer.render(card["front"]),
+                renderer.render(card["back"]),
+            )
+        return shown
 
     @api
     def anki_close(self) -> dict:
