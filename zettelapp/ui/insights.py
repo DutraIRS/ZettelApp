@@ -248,6 +248,14 @@ class ColumnChart(QWidget):
         )
 
 
+MAX_NAME_COLUMN = 420  # a long note title is cut short (…) rather than pushing the numbers away
+
+
+def _column_alignment(column: int) -> Qt.AlignmentFlag:
+    side = Qt.AlignmentFlag.AlignLeft if column == 0 else Qt.AlignmentFlag.AlignRight
+    return side | Qt.AlignmentFlag.AlignVCenter
+
+
 class ChartCard(Card):
     """A titled chart with a toggle to show the same data as a table."""
 
@@ -268,19 +276,27 @@ class ChartCard(Card):
         chart.setAccessibleDescription(_("Show as table"))
         self.table.setAccessibleName(title)
         self.table.verticalHeader().setVisible(False)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        # Each heading over its column: names on the left, counts on the right, side by side
+        # (a stretched count column left its heading centred far from the numbers).
+        self.table.horizontalHeader().setStretchLastSection(False)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.stack.addWidget(chart)
         self.stack.addWidget(self.table)
         self.body.addWidget(self.stack, 1)
 
     def set_table(self, headers: list[str], rows: list[tuple]) -> None:
+        """Rows of a name and a number (a count, a share)."""
         self.table.setHorizontalHeaderLabels(headers)
+        for c in range(len(headers)):
+            self.table.horizontalHeaderItem(c).setTextAlignment(_column_alignment(c))
         self.table.setRowCount(len(rows))
         for r, row in enumerate(rows):
             for c, value in enumerate(row):
-                self.table.setItem(r, c, QTableWidgetItem(str(value)))
-        self.table.resizeColumnToContents(0)
+                item = QTableWidgetItem(str(value))
+                item.setTextAlignment(_column_alignment(c))
+                self.table.setItem(r, c, item)
+        self.table.resizeColumnsToContents()
+        self.table.setColumnWidth(0, min(self.table.columnWidth(0), MAX_NAME_COLUMN))
 
     def _toggle(self) -> None:
         self.stack.setCurrentIndex(1 if self.toggle.isChecked() else 0)

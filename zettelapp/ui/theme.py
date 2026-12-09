@@ -664,6 +664,7 @@ QListWidget::item:hover, QTreeWidget::item:hover {{ background: {t.hover}; }}
 QListWidget::item:selected, QTreeWidget::item:selected, QTableWidget::item:selected {{
     background: {t.accent_subtle}; color: {t.text}; }}
 QTreeView {{ show-decoration-selected: 0; }}
+QHeaderView {{ background: transparent; }}
 QHeaderView::section {{ background: transparent; border: none; border-bottom: 1px solid {t.border};
     padding: 6px 8px; color: {t.text_secondary}; font-weight: 600; }}
 QTabWidget::pane {{ border: none; }}
