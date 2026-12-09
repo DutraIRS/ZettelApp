@@ -355,7 +355,7 @@ class NoteEditor(QWidget):
         )
         mind_bar.addWidget(
             tool_button(
-                "note",
+                "notes",
                 _("To notes: create a note for every idea without one, linked to its parent"),
                 self.mindmap_to_notes,
             )

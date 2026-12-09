@@ -33,6 +33,8 @@ All notable changes to ZettelApp are documented here. The format follows
 - **Wi-Fi sync**: a round sent every log a device held. A phone that asked to join a computer's
   vault left a copy of its own notes' log there, even when you chose *Not now*.
 - The folder picker of *Options ▸ Sync* opens over Options.
+- **Mind map**: the *To notes* button, which makes a note of each idea, had no icon and
+  looked like a gap in the toolbar.
 - **Graph**: the boxes of the *Tags* and *Link types* lists, *All* and *None* included, did not
   respond to a click on them, only to one at the left edge of their column.
 - Number fields, as in *Options ▸ General*, had their text against the left border.

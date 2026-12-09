@@ -4,6 +4,7 @@ Icons come from the desktop's symbolic icon theme or the bundled Fluent UI Syste
 font is the desktop's own. These tests force the non-Windows path, so they run anywhere.
 """
 
+import ast
 import os
 import re
 import sys
@@ -65,6 +66,29 @@ def _drawn_in(image: QImage, colour: str) -> bool:
 
 def _small(file: str) -> str:
     return file.replace("_20_", "_16_", 1)
+
+
+def test_every_icon_name_asked_for_exists():
+    """A name in no table draws nothing: the mind map's *To notes* button was invisible."""
+    where = {"icon": 0, "tool_button": 0, "accent_button": 2}  # which argument is the name
+    unknown = []
+    for path in resource_path().parent.rglob("*.py"):
+        for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(call, ast.Call):
+                continue
+            func = call.func
+            if isinstance(func, ast.Attribute):
+                name = func.attr if getattr(func.value, "id", "") == "icons" else ""
+            else:
+                name = getattr(func, "id", "")
+            at = where.get(name)
+            if at is None or len(call.args) <= at:
+                continue
+            for part in ast.walk(call.args[at]):
+                said = part.value if isinstance(part, ast.Constant) else None
+                if isinstance(said, str) and said and said not in icons.GLYPHS:
+                    unknown.append(f"{path.name}:{call.lineno} {said}")
+    assert unknown == []
 
 
 def test_every_glyph_has_a_bundled_fluent_icon():
