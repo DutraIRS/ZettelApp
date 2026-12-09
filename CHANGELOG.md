@@ -13,6 +13,8 @@ All notable changes to ZettelApp are documented here. The format follows
   forgotten on the computer was still answered until then.
 - **Wi-Fi sync**: other devices could not find a computer by themselves, because it
   announced no network address.
+- **Android 3D graph**: nodes farther back were drawn over nearer ones, so turning it seemed to
+  go the wrong way, and dragging up or down did turn it the wrong way.
 
 ## [1.6.1] - 2026-12-08
 

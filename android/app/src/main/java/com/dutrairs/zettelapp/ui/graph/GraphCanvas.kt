@@ -181,7 +181,7 @@ fun GraphCanvas(
                     detectTransformGestures { centroid, pan, zoom, _ ->
                         if (threeD) {
                             yaw += pan.x * 0.008f
-                            pitch = (pitch + pan.y * 0.008f).coerceIn(-1.5f, 1.5f)
+                            pitch = (pitch - pan.y * 0.008f).coerceIn(-1.5f, 1.5f) // screen y points down
                             scale = (scale * zoom).coerceIn(0.1f, 6f)
                         } else {
                             val newScale = (scale * zoom).coerceIn(0.1f, 6f)
@@ -218,7 +218,7 @@ fun GraphCanvas(
                 val members = mutableMapOf<Int, MutableList<GraphNode>>()
                 palette.forEach { node -> (listOf(node.group!!) + node.extra).forEach { members.getOrPut(it) { mutableListOf() } += node } }
                 val pad = 34.dp.toPx() * scale.coerceIn(0.6f, 2f)
-                members.entries.sortedBy { (_, list) -> list.mapNotNull { placed[it.id]?.depth }.average() }.forEach { (g, list) ->
+                members.entries.sortedByDescending { (_, list) -> list.mapNotNull { placed[it.id]?.depth }.average() }.forEach { (g, list) ->
                     val pts = list.mapNotNull { placed[it.id]?.let { p -> p.at to pad * p.grow } }
                     if (pts.isEmpty()) return@forEach
                     val outline = roundedHull(pts)
@@ -269,7 +269,7 @@ fun GraphCanvas(
                 if (type?.directed == true) arrow(pa.at, pb.at, radius(b, pb.grow), color)
             }
             // Notes, the farthest first so the nearer ones cover them.
-            graph.nodes.sortedBy { placed[it.id]?.depth ?: 0f }.forEach { node ->
+            graph.nodes.sortedByDescending { placed[it.id]?.depth ?: 0f }.forEach { node ->
                 val p = placed[node.id] ?: return@forEach
                 val r = radius(node, p.grow)
                 if (p.at.x < -r || p.at.y < -r || p.at.x > size.width + r || p.at.y > size.height + r) return@forEach
