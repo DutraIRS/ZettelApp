@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Links panel**: trashing or restoring notes updates the open note's links at once, and
+  suggestions show notes' current titles, never one from before a rename.
 - **Android**: choosing a tag in the tag strip scrolls the strip to it at the front, and no
   longer puts the cursor in the search box.
 - **Android**: moving notes to the trash, from the list or from a note's menu, shows Undo in

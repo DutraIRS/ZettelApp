@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -874,6 +875,8 @@ class MainWindow(
                 self.vault.trash_note(note.id)
         if self.current_note_id() in {n.id for n in notes}:
             self.editor.load(None)
+            self.side.set_suggestions([], "")
+        self._refresh_side()  # the open note's links to those notes go with them
         self.editor.refresh_mindmap_links()
         self.list.refresh()
         self._update_counts()
@@ -894,6 +897,7 @@ class MainWindow(
         with self.vault.transaction():
             for note_id in note_ids:
                 self.vault.restore_note(note_id)
+        self._refresh_side()
         self.editor.refresh_mindmap_links()
         self.list.refresh()
         self._update_counts()
@@ -1053,6 +1057,9 @@ class MainWindow(
     def _suggestions_ready(self, note_id: str, items: list) -> None:
         if note_id != self.current_note_id():
             return
+        # Worked out from an index that may be older than a rename or a trip to the Trash.
+        titles = self.vault.titles()
+        items = [replace(s, title=titles[s.note_id]) for s in items if s.note_id in titles]
         note = self.editor.note
         empty = (
             _("Write a little more to get suggestions.")
