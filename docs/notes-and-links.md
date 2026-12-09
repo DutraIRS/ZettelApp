@@ -201,6 +201,19 @@ the note list and inside the note's circle in the graph. Right-click any image i
 and choose *Use as title image* to pick another one, or *Remove title image* to have none. Deleting the
 title image from the note's text also clears it as the title image.
 
+### Drawings
+
+*Insert ▸ Drawing…*, or the toolbar button showing a pen and a squiggle, opens a drawing pad. Draw with
+the mouse, a finger or a pen tablet: choose the pen, the highlighter or the eraser, one of six colours (or
+any other with the palette button) and a fine, medium or thick line. A tablet's pen draws thicker the harder you press, and
+its eraser end erases. Undo (Ctrl+Z), Redo (Ctrl+Y) and the bin, which clears the page, are on the right.
+
+*Insert* puts the drawing into the note as a PNG picture, cropped to what you drew and on white paper, so
+it reads the same in light and dark themes. From then on it is an image like any other: stored in
+`assets`, and the note's title image if it had none. To change a drawing, draw it again. The pen, colour
+and width you chose are kept for the next one. On the phone, the same button in the format bar opens the
+same pad.
+
 ## Checklists
 
 Start a line with `- [ ]` (or press the checklist button in the toolbar) to make a task. `- [x]` is a
