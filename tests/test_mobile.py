@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import queue
 import threading
-import time
 from datetime import date
 from pathlib import Path
 
@@ -1027,8 +1026,8 @@ def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
     def key_for(identity: str):
         return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
 
-    def paired(peer: str, name: str, vault_id: str, host: str, served: int) -> None:
-        heard.append((name, vault_id, host, served))
+    def paired(peer: str, name: str, vault_id: str, host: str, served: int, kind: str) -> None:
+        heard.append((name, vault_id, host, served, kind))
         keys[peer] = peer_key(code, "deskdev1", peer)
 
     server = SyncServer(desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Desk")
@@ -1040,7 +1039,7 @@ def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
             "name": "Desk",
             "other_vault": True,
         }
-        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port)]
+        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port, "phone")]
         assert s.wifi_offer("deskdev1", "127.0.0.1", port) == {"notes": 1, "own_notes": 1}
         joined = s.wifi_join("deskdev1", "127.0.0.1", port)
         assert s.vault.vault_id == desk.vault_id and joined["imported"] == 1
@@ -1066,12 +1065,9 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
         code = s.wifi_pairing(True)["code"]
         assert len(code) == 9 and s.wifi_status()["code"] == code
         pair_with("127.0.0.1", port, code, "deskdev1", "Desk", "abc123", serves_on=4567)
-        for _ in range(100):  # the server records the pairing just after it answers
-            status = s.wifi_status()
-            if status["paired"]:
-                break
-            time.sleep(0.02)
-        assert status["paired"] == [{"device": "deskdev1", "name": "Desk", "other_vault": True}]
+        status = s.wifi_status()  # recorded before the computer heard that it worked
+        told = {"device": "deskdev1", "name": "Desk", "other_vault": True, "offer": True}
+        assert status["paired"] == [told]
         peer = status["peers"][0]  # known by name, and where it serves
         assert (peer["name"], peer["address"], peer["port"]) == ("Desk", "127.0.0.1", 4567)
         assert s.wifi_status()["paired"] == []  # told once
@@ -1083,6 +1079,21 @@ def test_wifi_a_device_that_types_the_phones_code_is_reported(s) -> None:
     finally:
         s.wifi_stop()
         forget_peer("deskdev1")
+
+
+@needs_psk
+def test_wifi_of_two_phones_only_the_one_that_typed_is_asked_to_join(s) -> None:
+    from zettelapp.core.wifi_sync import forget_peer, pair_with
+
+    port = s.wifi_start("Phone")["port"]
+    try:
+        code = s.wifi_pairing(True)["code"]
+        done = pair_with("127.0.0.1", port, code, "phonedv2", "Other", "abc123", kind="phone")
+        assert done.kind == "phone"
+        assert s.wifi_status()["paired"][0]["offer"] is False
+    finally:
+        s.wifi_stop()
+        forget_peer("phonedv2")
 
 
 @needs_psk

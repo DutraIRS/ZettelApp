@@ -156,6 +156,7 @@ class WifiSync(QObject):
             on_pair=self._paired_from_server,
             name=device_name(),
             on_round=self._round_from_server,
+            kind="computer",
         )
         port = self.server.start()
         self.announcer = Announcer(
@@ -220,8 +221,8 @@ class WifiSync(QObject):
         serves_on = self.server.port if self.server is not None else 0
 
         def work():
-            name = device_name()
-            return pair_with(reach.address, reach.port, code, device, name, vault_id, serves_on)
+            told = {"name": device_name(), "vault_id": vault_id, "serves_on": serves_on}
+            return pair_with(reach.address, reach.port, code, device, **told, kind="computer")
 
         run_task(
             work,
@@ -230,10 +231,16 @@ class WifiSync(QObject):
         )
 
     def _paired_from_server(
-        self, peer: str, name: str = "", _vault_id: str = "", host: str = "", port: int = 0
+        self,
+        peer: str,
+        name: str = "",
+        _vault_id: str = "",
+        host: str = "",
+        port: int = 0,
+        _kind: str = "",
     ) -> None:
-        """The server thread: the peer typed our code. Compute and keep the key, and
-        where it serves. A phone that keeps another vault offers to join this one itself."""
+        """The server thread: the peer typed our code. Compute and keep the key, and where
+        it serves. A device that keeps another vault is asked on its side, not here."""
         code = self._pairing_code
         if code is None:
             return

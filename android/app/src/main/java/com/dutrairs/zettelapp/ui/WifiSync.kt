@@ -217,11 +217,13 @@ class WifiSync(private val vm: AppViewModel) {
 
     private suspend fun paired(done: WifiPaired) {
         vm.say(tr("Paired with {name}.", "name" to done.name.ifBlank { done.device.take(8) }))
-        val seen = reach[done.device]
-        when {
-            done.otherVault && seen != null -> offerJoin(done.device, seen.host, seen.port, done.name)
-            !done.otherVault -> sync(done.device, manual = false)
+        if (!done.otherVault) {
+            sync(done.device, manual = false)
+            return
         }
+        if (!done.offer) return // the other phone is asked to join this one's vault
+        val where = reach[done.device]?.let { it.host to it.port } ?: target(done.device) ?: return
+        offerJoin(done.device, where.first, where.second, done.name)
     }
 
     /** The pairing screen is open (show a code, and be listed by devices of other vaults) or closed. */

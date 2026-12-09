@@ -2033,7 +2033,8 @@ class Session:
     # The app finds the devices with Android's own service discovery (NsdManager) and
     # announces this one; the core serves the logs, pairs and exchanges (core.wifi_sync) and
     # merges through the synced folder's merge, as the desktop does. A phone that keeps
-    # another vault than the device it pairs with can join that vault (core.sync_join).
+    # another vault than the device it pairs with can join that vault (core.sync_join),
+    # when it is the one of the two that is asked (core.wifi_sync.asks_to_join).
 
     @api
     def wifi_start(self, name: str) -> dict:
@@ -2097,8 +2098,9 @@ class Session:
         if len(code) != 9:
             raise UnsafeInputError(_("The code has nine digits."))
         try:
+            mine = self.vault.vault_id
             done = pair_with(
-                host, int(port), code, wifi.device, wifi.name, self.vault.vault_id, wifi.port
+                host, int(port), code, wifi.device, wifi.name, mine, wifi.port, kind="phone"
             )
         except WifiSyncError as error:
             raise VaultError(_("Could not pair: {reason}").format(reason=error)) from error
@@ -2541,6 +2543,7 @@ class _Wifi:
             self._paired_here,
             self.name,
             self._peer_round,
+            kind="phone",
         )
         self.port = self.server.start()
 
@@ -2558,10 +2561,10 @@ class _Wifi:
         return peer.key if peer else None
 
     def _paired_here(
-        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0
+        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0, kind: str = ""
     ) -> None:
         """The server thread: a device typed this phone's code (and said where it serves)."""
-        from zettelapp.core.wifi_sync import peer_key, remember_peer
+        from zettelapp.core.wifi_sync import asks_to_join, peer_key, remember_peer
 
         code = self.code
         if code is None:
@@ -2572,7 +2575,8 @@ class _Wifi:
             if vault_id:
                 self.vaults[peer] = vault_id
             other = bool(vault_id) and vault_id != self.vault_id
-            self._paired.append({"device": peer, "name": name, "other_vault": other})
+            told = {"device": peer, "name": name, "other_vault": other}
+            self._paired.append({**told, "offer": asks_to_join("phone", kind, typed=False)})
 
     def drain(self) -> list[dict]:
         with self._lock:

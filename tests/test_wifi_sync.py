@@ -14,6 +14,7 @@ from zettelapp.core.wifi_sync import (
     Reach,
     SyncServer,
     WifiSyncError,
+    asks_to_join,
     load_offsets,
     new_pairing_code,
     pair_with,
@@ -107,21 +108,52 @@ def test_pairing_exchanges_identity_and_both_derive_the_same_key(twin_vaults):
         assert done.peer == "a-dev" and done.name == "Desk" and done.vault_id == a.vault_id
         assert bytes.fromhex(done.key_hex) == peer_key(code, "a-dev", "b-dev")
         # names and vaults go both ways; the showing side learns where the other serves
-        assert heard == [("b-dev", "Phone", "beef01", "127.0.0.1", 4567)]
+        assert heard == [("b-dev", "Phone", "beef01", "127.0.0.1", 4567, "")]
     finally:
         server.stop()
 
 
-def test_pairing_refused_without_the_code(twin_vaults):
-    a, b, mirror_a, _ = twin_vaults
-    peers = FakePeers()  # no pairing code is on the screen
-    server = _server(mirror_a, a.vault_id, "a-dev", peers)
+def test_a_pairing_says_what_each_device_is(twin_vaults):
+    a, _, mirror_a, _ = twin_vaults
+    code = new_pairing_code()
+    peers = FakePeers()
+    peers.code = code
+    heard = []
+    server = SyncServer(
+        mirror_a,
+        a.vault_id,
+        "a-dev",
+        peers.key_for,
+        on_pair=lambda *told: heard.append(told),
+        kind="computer",
+    )
     port = server.start()
     try:
-        with pytest.raises(WifiSyncError):
-            pair_with("127.0.0.1", port, new_pairing_code(), "b-dev")
+        done = pair_with("127.0.0.1", port, code, "b-dev", kind="phone")
+        assert done.kind == "computer" and heard[0][-1] == "phone"
+        assert pair_with("127.0.0.1", port, code, "c-dev", kind="toaster").kind == "computer"
+        assert heard[1][-1] == ""  # nothing but the kinds there are
     finally:
         server.stop()
+
+
+@pytest.mark.parametrize(
+    ("mine", "theirs", "typed", "asked"),
+    [
+        ("phone", "computer", True, True),  # the phone joins the computer, whoever typed
+        ("phone", "computer", False, True),
+        ("computer", "phone", True, False),
+        ("computer", "phone", False, False),
+        ("computer", "computer", True, True),  # between equals, the one that typed
+        ("computer", "computer", False, False),
+        ("phone", "phone", True, True),
+        ("phone", "phone", False, False),
+        ("phone", "", False, True),  # an older version says nothing: as before
+        ("computer", "", True, False),
+    ],
+)
+def test_only_one_of_two_paired_devices_is_asked_to_join(mine, theirs, typed, asked):
+    assert asks_to_join(mine, theirs, typed) is asked
 
 
 def test_a_round_carries_only_the_logs_of_its_vault(tmp_path):
@@ -147,6 +179,18 @@ def test_a_round_carries_only_the_logs_of_its_vault(tmp_path):
         server.stop()
         theirs.close()
         mine.close()
+
+
+def test_pairing_refused_without_the_code(twin_vaults):
+    a, b, mirror_a, _ = twin_vaults
+    peers = FakePeers()  # no pairing code is on the screen
+    server = _server(mirror_a, a.vault_id, "a-dev", peers)
+    port = server.start()
+    try:
+        with pytest.raises(WifiSyncError):
+            pair_with("127.0.0.1", port, new_pairing_code(), "b-dev")
+    finally:
+        server.stop()
 
 
 def test_entries_travel_and_merge(twin_vaults):

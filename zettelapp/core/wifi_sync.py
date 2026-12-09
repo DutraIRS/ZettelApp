@@ -47,6 +47,7 @@ BATCH_BYTES = 1_000_000  # entries travel in batches up to this size
 PSK_AVAILABLE = hasattr(ssl.SSLContext, "set_psk_client_callback")  # Python 3.13+
 DEFAULT_PORT = 48713  # tried first, so a known device's address stays right between runs
 NAME_CAP = 60  # a device name longer than this is cut
+KINDS = ("computer", "phone")  # what a pairing says each device is
 
 
 class Reach(NamedTuple):
@@ -70,12 +71,25 @@ class Peer(NamedTuple):
 
 class PairResult(NamedTuple):
     """What a pairing tells the device that typed the code: the other device, the
-    pair's lasting key (hex), the other's name, and the vault the other keeps."""
+    pair's lasting key (hex), the other's name, the vault it keeps, and its kind ("" from
+    a version that does not say)."""
 
     peer: str
     key_hex: str
     name: str
     vault_id: str
+    kind: str = ""
+
+
+def asks_to_join(mine: str, theirs: str, typed: bool) -> bool:
+    """Of two paired devices that keep different vaults, only one is asked to join the
+    other's: the phone of a phone and a computer, else the one that typed the code (*typed*
+    says whether this one did). With a device that says no kind, a phone asks either way."""
+    return typed if mine == theirs else mine == "phone"
+
+
+def _clean_kind(value) -> str:
+    return value if value in KINDS else ""
 
 
 class WifiSyncError(Exception):
@@ -449,16 +463,18 @@ class SyncServer:
         on_pair=None,
         name: str = "",
         on_round=None,
+        kind: str = "",
     ):
         self.mirror = mirror
         self.vault_id = vault_id
         self.name = name[:NAME_CAP]
+        self.kind = kind
         self.ref = vault_ref(vault_id)
         self.device = device
         self.own_log = _log_name(vault_id, device)
         self._lookup = key_for  # not self._key_for: that would hide the guard below
         # A pairing handshake finished: the UI records the peer (device, name, its vault
-        # id, and where it serves: its address here and the port it said, or "" and 0).
+        # id, where it serves: its address here and the port it said, or "" and 0, its kind).
         self._on_pair = on_pair
         # The server serves log files; only the app can open the vault. It is called on the
         # server's thread with False before a paired device reads the logs (return once this
@@ -521,8 +537,9 @@ class SyncServer:
         if not (isinstance(port, int) and 0 < port < 65536):
             port = 0
         host = str(addr[0]) if port else ""
+        vault_id, kind = _clean_vault_id(hello.get("vault")), _clean_kind(hello.get("kind"))
         try:
-            self._on_pair(peer, name, _clean_vault_id(hello.get("vault")), host, port)
+            self._on_pair(peer, name, vault_id, host, port, kind)
         except Exception:  # noqa: BLE001 - the UI records it; never crash the server here
             pass
 
@@ -550,10 +567,11 @@ class SyncServer:
                     peer = str(first.get("device", ""))[:128]
                     if not peer or peer == self.device:
                         raise WifiSyncError("the pairing device gave no device id")
-                    reply = {"pair": "ok", "device": self.device, "name": self.name}
-                    _json_line(wf, {**reply, "vault": self.vault_id})
+                    # Kept before the reply: the other may sync as soon as it hears it.
                     if self._on_pair is not None:
                         self._report_pair(peer, first, addr)
+                    reply = {"pair": "ok", "device": self.device, "name": self.name}
+                    _json_line(wf, {**reply, "vault": self.vault_id, "kind": self.kind})
                     return
                 self._report_round(arrived=False)
                 done = _run_exchange(
@@ -592,9 +610,10 @@ def pair_with(
     name: str = "",
     vault_id: str = "",
     serves_on: int = 0,
+    kind: str = "",
 ) -> PairResult:
     """Pair with the device at *host*:*port* through its code. Both sides learn each
-    other's name and vault id (only a device that knows the code hears them), and
+    other's name, vault id and kind (only a device that knows the code hears them), and
     keep the same lasting key. *serves_on* is this device's own sync port: the other
     side keeps it, so it can sync with this device later even where discovery fails."""
     if not PSK_AVAILABLE:
@@ -606,7 +625,7 @@ def pair_with(
     try:
         with tls, tls.makefile("rb") as rf, tls.makefile("wb") as wf:
             hello = {"pair": "hello", "device": device, "protocol": PROTOCOL}
-            told = {"name": name[:NAME_CAP], "vault": vault_id, "port": serves_on}
+            told = {"name": name[:NAME_CAP], "vault": vault_id, "port": serves_on, "kind": kind}
             _json_line(wf, {**hello, **told})
             reply = _read_line(rf)
             if reply.get("pair") != "ok":
@@ -618,9 +637,12 @@ def pair_with(
         raise
     except (OSError, ValueError) as error:
         raise WifiSyncError(f"the pairing broke off: {error}") from error
-    key = peer_key(code, device, peer).hex()
     return PairResult(
-        peer, key, str(reply.get("name", ""))[:NAME_CAP], _clean_vault_id(reply.get("vault"))
+        peer,
+        peer_key(code, device, peer).hex(),
+        str(reply.get("name", ""))[:NAME_CAP],
+        _clean_vault_id(reply.get("vault")),
+        _clean_kind(reply.get("kind")),
     )
 
 

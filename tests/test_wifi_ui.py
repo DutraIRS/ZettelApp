@@ -131,7 +131,7 @@ def test_pairing_through_the_dialog_records_both_sides(window, tmp_path):
         assert peer.key == peer_key("135792468", "a-dev", "b-dev")
         assert (peer.name, peer.address, peer.port) == ("Alpha", "127.0.0.1", port)
         # the showing side learned who typed its code, and which vault that device keeps
-        assert captured == [("b-dev", device_name(), window.vault.vault_id, "", 0)]
+        assert captured == [("b-dev", device_name(), window.vault.vault_id, "", 0, "computer")]
     finally:
         forget_peer("a-dev")
         server.stop()
