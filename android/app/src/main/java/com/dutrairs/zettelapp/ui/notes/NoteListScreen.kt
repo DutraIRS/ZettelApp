@@ -72,6 +72,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -346,7 +347,12 @@ private fun TagFilterRow(vm: AppViewModel) {
     val all = chosen.filter { it !in known }.map { TagCount(it, 0) } + vm.tags
     if (all.isEmpty()) return
     val ordered = all.sortedByDescending { it.tag in chosen }
+    // A chosen tag moves to the front: the strip follows it there. Tapping one leaves the search box.
+    val row = rememberLazyListState()
+    val focus = LocalFocusManager.current
+    LaunchedEffect(chosen) { if (chosen.isNotEmpty()) row.animateScrollToItem(0) }
     LazyRow(
+        state = row,
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
@@ -355,7 +361,7 @@ private fun TagFilterRow(vm: AppViewModel) {
             item(key = "match") {
                 FilterChip(
                     selected = vm.matchAllTags,
-                    onClick = { vm.matchAllTags = !vm.matchAllTags; vm.refreshNotes() },
+                    onClick = { focus.clearFocus(); vm.matchAllTags = !vm.matchAllTags; vm.refreshNotes() },
                     label = { Text(if (vm.matchAllTags) tr("All of these") else tr("Any of these")) },
                 )
             }
@@ -364,7 +370,7 @@ private fun TagFilterRow(vm: AppViewModel) {
             val selected = tag.tag in chosen
             FilterChip(
                 selected = selected,
-                onClick = { vm.toggleTag(tag.tag) },
+                onClick = { focus.clearFocus(); vm.toggleTag(tag.tag) },
                 label = { Text("#${tag.tag}") },
                 leadingIcon = if (selected) {
                     { Icon(Icons.Filled.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }

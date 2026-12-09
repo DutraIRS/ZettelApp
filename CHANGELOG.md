@@ -27,6 +27,8 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- **Android**: choosing a tag in the tag strip scrolls the strip to it at the front, and no
+  longer puts the cursor in the search box.
 - **Android**: moving notes to the trash, from the list or from a note's menu, shows Undo in
   the message, and neither asks first any more (the trash keeps them anyway).
 - **Android, held sideways**: a rail at the side, with New note at its top on every tab,
