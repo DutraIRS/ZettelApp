@@ -59,6 +59,11 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
 
 ### Windows
 
+<a href="https://get.microsoft.com/installer/download/9pb0hcdxf63d?referrer=appbadge"><picture>
+    <source srcset="website/assets/badges/ms-store-en-white.svg" media="(prefers-color-scheme: dark)">
+    <img src="website/assets/badges/ms-store-en-black.svg" alt="Get it from the Microsoft Store" height="48">
+  </picture></a>
+
 Get it from the **[Microsoft Store](https://apps.microsoft.com/detail/9PB0HCDXF63D)** (it updates
 itself and shows no SmartScreen warning), or download
 **[ZettelApp-Setup.exe](https://github.com/DutraIRS/ZettelApp/releases/latest/download/ZettelApp-Setup.exe)**
