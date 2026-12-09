@@ -128,7 +128,7 @@ class WifiSync(private val vm: AppViewModel) {
         reach = now
         val paired = peers.map { it.device }.toSet()
         val here = now.values.filter { it.joined && it.device in paired }.map { it.device }.toSet()
-        (here - greeted).forEach { sync(it, manual = false) }
+        syncEach(here - greeted)
         greeted = here
     }
 
@@ -144,7 +144,16 @@ class WifiSync(private val vm: AppViewModel) {
 
     private fun syncAll() {
         val paired = peers.map { it.device }.toSet()
-        reach.values.filter { it.joined && it.device in paired }.forEach { sync(it.device, manual = false) }
+        syncEach(reach.values.filter { it.joined && it.device in paired }.map { it.device })
+    }
+
+    /**
+     * A round with each of [devices], one after the other. Started side by side they found
+     * the lock taken and gave up, so only the first device heard of the edits.
+     */
+    private fun syncEach(devices: Collection<String>) {
+        if (devices.isEmpty()) return
+        vm.viewModelScope.launch { devices.forEach { round(it, manual = false, wait = true) } }
     }
 
     /** Where to reach [device]: where it announces this vault, else where it was last reached. */
@@ -153,12 +162,15 @@ class WifiSync(private val vm: AppViewModel) {
             ?: peers.firstOrNull { it.device == device && it.address.isNotEmpty() && it.port > 0 }?.let { it.address to it.port }
 
     /** One round with [device]. [manual] (the user tapped it) says how it went, and why not. */
-    fun sync(device: String, manual: Boolean = true): Job = vm.viewModelScope.launch {
+    fun sync(device: String, manual: Boolean = true): Job = vm.viewModelScope.launch { round(device, manual, wait = false) }
+
+    /** One round with [device], after the round under way when [wait], else only if none is. */
+    private suspend fun round(device: String, manual: Boolean, wait: Boolean) {
         val (host, port) = target(device) ?: run {
             if (manual) vm.say(tr("That device is not in reach."))
-            return@launch
+            return
         }
-        if (!lock.tryLock()) return@launch
+        if (wait) lock.lock() else if (!lock.tryLock()) return
         syncing = device
         try {
             vm.flushAll()

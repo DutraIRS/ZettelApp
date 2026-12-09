@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- Phone Wi-Fi sync: with several paired devices in reach, the phone syncs with each of them in turn; before, only the first heard of the edits.
 - Sync: an entry another device wrote that this version can't read is skipped instead of stopping the round, and notes from other devices are held to the same limits as notes saved here (text length, source link, picture, mind map, alarm, tags).
 - Wi-Fi sync: two rounds at once (two devices syncing with this one) can no longer copy the same changes twice; a device's copy of another's log now measures itself by its own size, and one cut short mid-line is mended.
 - Phone notes list: picking notes no longer moves the titles or makes the tag strip jump, and New note steps aside until the picking ends.
