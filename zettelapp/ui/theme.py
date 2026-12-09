@@ -655,7 +655,7 @@ QToolButton#Chip {{ background: {t.accent_subtle}; border-radius: 11px; padding:
 QToolButton#Chip:hover {{ background: {t.hover}; }}
 QFrame#Toast {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: 8px; }}
 QToolButton#Chip[inline="true"], QToolButton#Chip[inline="true"]:hover {{ background: transparent;
-    border: 1px dashed {t.border_strong}; color: {t.text_secondary}; padding: 1px 9px; }}
+    border: 1px solid {t.border_strong}; color: {t.text_secondary}; padding: 1px 9px; }}
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget {{
     background: transparent; border: none;
     outline: 0; alternate-background-color: {t.surface_alt}; }}
