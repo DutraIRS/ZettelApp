@@ -59,6 +59,7 @@ from zettelapp.ui.findbar import FindBar
 from zettelapp.ui.markdown_editor import MarkdownEditor, referenced_assets
 from zettelapp.ui.mindmap import MindMapView
 from zettelapp.ui.preview import NotePreview
+from zettelapp.ui.scribble import ScribbleDialog
 from zettelapp.ui.widgets import (
     FlowLayout,
     IconLineEdit,
@@ -215,6 +216,7 @@ class NoteEditor(QWidget):
             tool_button("folder", _("Link to a file"), self.insert_file_link),
             tool_button("globe", _("Insert web link"), self.insert_web_link),
             tool_button("image", _("Insert image (Ctrl+Shift+I)"), self.insert_image),
+            tool_button("draw", _("Insert a drawing"), self.insert_drawing),
             tool_button(
                 "library", _("Cite a Zotero reference"), lambda: self.window.zotero_reference()
             ),
@@ -728,6 +730,21 @@ class NoteEditor(QWidget):
             self._refresh_picture()
         name = path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
         self.body.insert_block(f"![{name}](asset:{asset})\n")
+
+    def insert_drawing(self) -> None:
+        """Draw freehand, then put the drawing into the note as a picture."""
+        if self.note is None:
+            return
+        dialog = ScribbleDialog(self.window)  # the editor's .window hides QWidget.window()
+        if not run_dialog(dialog):
+            return
+        try:
+            asset = self._store_image(dialog.png, "drawing.png")
+        except (UnsafeInputError, OSError) as exc:
+            QMessageBox.warning(self, _("Image not added"), str(exc))
+            return
+        self.body.insert_block(f"![{_('Drawing')}](asset:{asset})\n")
+        self.body.setFocus()
 
     # --- checklists, formulas, alarms, title image --------------------------------
 

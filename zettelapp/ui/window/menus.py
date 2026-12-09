@@ -211,6 +211,7 @@ class MenusMixin:
         self._action(i, "&Web Link…", self.editor.insert_web_link, None, "globe")
         self._action(i, "Link to a Fil&e…", self.editor.insert_file_link, None, "folder")
         self._action(i, "&Image…", self.editor.insert_image, "Ctrl+Shift+I", "image")
+        self._action(i, "&Drawing…", self.editor.insert_drawing, None, "draw")
         self._action(i, "&Zotero Reference…", self.zotero_reference, None, "library")
         self._action(i, "&Mind Map", self.editor.show_mindmap, None, "mindmap")
         self._action(i, "&Flashcard…", self.editor.add_card, "Ctrl+Shift+F", "cards")
