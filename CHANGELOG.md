@@ -18,6 +18,9 @@ All notable changes to ZettelApp are documented here. The format follows
   forgotten on the computer was still answered until then.
 - **Wi-Fi sync**: other devices could not find a computer by themselves, because it
   announced no network address.
+- **Wi-Fi sync**: when the other device started a round, it could get none of your notes (a
+  phone about to join the computer's vault was told it held 0 notes), and what it brought did
+  not appear until this device started a round of its own.
 - A frame no longer appears around a list, a button or the graph when a window opens or you
   change page: only Tab, F6 and access keys bring up the keyboard focus outline.
 - The folder picker of *Options ▸ Sync* opens over Options.

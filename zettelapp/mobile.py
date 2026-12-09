@@ -2179,6 +2179,17 @@ class Session:
         return sync_folder(self.vault, self.vault.folder, device=device, state="sync-wifi")
 
     @api
+    def wifi_merge_logs(self) -> dict:
+        """For a device that syncs with this phone (see wifi_listener): this phone's edits
+        into its log, and what the device left here into the vault."""
+        wifi = self._running_wifi()
+        try:
+            self.vault.end_editing_session()
+            return self._wifi_sync_logs()
+        finally:
+            wifi.merged.set()
+
+    @api
     def wifi_forget(self, device: str) -> dict:
         from zettelapp.core.wifi_sync import forget_peer
 
@@ -2492,6 +2503,16 @@ class _Ask:
             chunks.close()  # lets go of the connection, a stopped answer's too
 
 
+_WIFI_LISTENER = None
+
+
+def wifi_listener(listener) -> None:
+    """The app's: something with a run() method (a java.lang.Runnable on the phone) that makes
+    it call wifi_merge_logs soon. It runs on a server thread, which cannot open the vault."""
+    global _WIFI_LISTENER
+    _WIFI_LISTENER = listener
+
+
 class _Wifi:
     """Wi-Fi sync while it is on: the server, this device's identity, the code on screen,
     the vault each newly paired device keeps (to offer joining it), and the pairings the
@@ -2509,9 +2530,16 @@ class _Wifi:
         self.vaults: dict[str, str] = {}
         self._paired: list[dict] = []
         self._lock = threading.Lock()
+        self.merged = threading.Event()  # set by wifi_merge_logs
         self.refresh()
         self.server = SyncServer(
-            vault.folder, self.vault_id, self.device, self._key_for, self._paired_here, self.name
+            vault.folder,
+            self.vault_id,
+            self.device,
+            self._key_for,
+            self._paired_here,
+            self.name,
+            self._peer_round,
         )
         self.port = self.server.start()
 
@@ -2549,6 +2577,15 @@ class _Wifi:
         with self._lock:
             done, self._paired = self._paired, []
         return done
+
+    def _peer_round(self, arrived: bool) -> None:
+        """The server thread: a paired device syncs with this phone (see SyncServer)."""
+        if _WIFI_LISTENER is None:
+            return
+        self.merged.clear()
+        _WIFI_LISTENER.run()
+        if not arrived:
+            self.merged.wait(5)  # it is about to read this phone's log
 
 
 def call(method: str, args: str = "") -> str:

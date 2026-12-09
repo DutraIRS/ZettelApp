@@ -429,7 +429,14 @@ class SyncServer:
     """
 
     def __init__(
-        self, mirror: Path, vault_id: str, device: str, key_for, on_pair=None, name: str = ""
+        self,
+        mirror: Path,
+        vault_id: str,
+        device: str,
+        key_for,
+        on_pair=None,
+        name: str = "",
+        on_round=None,
     ):
         self.mirror = mirror
         self.vault_id = vault_id
@@ -441,6 +448,10 @@ class SyncServer:
         # A pairing handshake finished: the UI records the peer (device, name, its vault
         # id, and where it serves: its address here and the port it said, or "" and 0).
         self._on_pair = on_pair
+        # The server serves log files; only the app can open the vault. It is called on the
+        # server's thread with False before a paired device reads the logs (return once this
+        # device's latest edits are in them) and with True after one left entries (merge them).
+        self._on_round = on_round
         self._stop = threading.Event()
         self._socket: socket.socket | None = None
         self.port = 0
@@ -499,6 +510,14 @@ class SyncServer:
         except Exception:  # noqa: BLE001 - the UI records it; never crash the server here
             pass
 
+    def _report_round(self, arrived: bool) -> None:
+        if self._on_round is None:
+            return
+        try:
+            self._on_round(arrived)
+        except Exception:  # noqa: BLE001 - the round goes on with the logs as they are
+            pass
+
     def _serve(self, conn, addr) -> None:
         try:
             tls = _server_context(self._key_for).wrap_socket(conn, server_side=True)
@@ -520,7 +539,8 @@ class SyncServer:
                     if self._on_pair is not None:
                         self._report_pair(peer, first, addr)
                     return
-                _run_exchange(
+                self._report_round(arrived=False)
+                done = _run_exchange(
                     rf,
                     wf,
                     self.mirror,
@@ -532,6 +552,8 @@ class SyncServer:
                     own_log=self.own_log,
                     name=self.name,
                 )
+                if done["received"]:
+                    self._report_round(arrived=True)
         except (OSError, WifiSyncError, ValueError):
             pass  # a failed round never takes the server down
 

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import queue
+import threading
 import time
 from datetime import date
 from pathlib import Path
@@ -1128,6 +1130,49 @@ def test_wifi_a_computer_paired_from_the_phone_is_answered(s, tmp_path: Path) ->
     finally:
         s.wifi_stop()
         desk.stop()
+        wifi_sync.forget_peer("deskdev1")
+
+
+def test_wifi_a_round_the_computer_starts_reaches_the_phones_vault(
+    s: Session, tmp_path: Path
+) -> None:
+    """The computer connects to the phone: the phone's latest notes are in the round, and what
+    the computer brings is merged, with no round started on the phone."""
+    from zettelapp.core import wifi_sync
+    from zettelapp.core.sync import sync_folder
+
+    s.create_note("Phone note", "never synced")
+    desk = Vault.open(tmp_path / "desk")
+    with desk.transaction():
+        desk._set_meta("vault_id", s.vault.vault_id)
+    desk.create_note("Desk note", "from the computer", note_id="20200101000000")  # own id
+    sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
+    key = b"k" * 32
+    wifi_sync.remember_peer("deskdev1", key, name="Desk")
+    asked: queue.Queue = queue.Queue()
+
+    class Ask:  # the app's Runnable: the core is called back on its own thread (this one)
+        def run(self) -> None:
+            asked.put(None)
+
+    mobile.wifi_listener(Ask())
+    port = s.wifi_start("Phone")["port"]
+    there = ("127.0.0.1", port, desk.folder, s.vault.vault_id, "deskdev1", s._wifi.device, key)
+    done: list = []
+    computer = threading.Thread(target=lambda: done.append(wifi_sync.round_with(*there)))
+    try:
+        computer.start()
+        for _ in ("before the computer reads", "after it left its note"):
+            asked.get(timeout=10)
+            s.wifi_merge_logs()
+        computer.join(10)
+        assert done and "Desk note" in {n.title for n in s.vault.all_notes()}
+        sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
+        assert "Phone note" in {n.title for n in desk.all_notes()}
+    finally:
+        mobile.wifi_listener(None)
+        s.wifi_stop()
+        desk.close()
         wifi_sync.forget_peer("deskdev1")
 
 

@@ -87,6 +87,7 @@ class WifiSync(private val vm: AppViewModel) {
     }
 
     private suspend fun start() {
+        Core.onWifiRound { vm.viewModelScope.launch { answerRound() } }
         val now: WifiStarted = Core.call("wifi_start", "name" to name)
         announce(now)
         refresh()
@@ -187,6 +188,22 @@ class WifiSync(private val vm: AppViewModel) {
             syncing = null
             lock.unlock()
             refresh()
+        }
+    }
+
+    /** A paired device syncs with this phone: it gets the last edits, and what it brings is merged. */
+    private suspend fun answerRound() {
+        vm.flushAll()
+        val done: WifiRound = runCatching { Core.call<WifiRound>("wifi_merge_logs") }.getOrNull() ?: return
+        if (done.imported > 0) vm.reloadOpenNotes()
+        if (done.conflicts > 0) {
+            vm.say(
+                trn(
+                    "{n} replaced an edit made here: see Activity ▸ Conflicts.",
+                    "{n} replaced edits made here: see Activity ▸ Conflicts.",
+                    done.conflicts,
+                ),
+            )
         }
     }
 

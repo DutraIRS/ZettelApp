@@ -3,6 +3,7 @@
 pairing end-to-end on loopback, and forgetting a paired device."""
 
 import os
+import threading
 
 import pytest
 
@@ -228,6 +229,52 @@ def test_a_device_paired_while_running_syncs_until_forgotten(window, tmp_path, m
         with pytest.raises(WifiSyncError):
             sync()
     finally:
+        forget_peer("p-dev")
+        phone.close()
+        window.wifi.detach()
+        settings.put(settings.WIFI_SYNC_ENABLED, False)
+
+
+@needs_psk
+def test_a_device_that_starts_the_round_gets_the_notes_and_leaves_its_own(
+    window, tmp_path, monkeypatch
+):
+    """A phone that this computer cannot discover starts the round: this computer's latest notes
+    are in it, and what the phone brings shows up without a round started here."""
+    import zettelapp.ui.wifi_sync as ui_wifi
+    from zettelapp.core.storage import Vault
+    from zettelapp.core.sync import sync_folder
+
+    monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
+    settings.put(settings.WIFI_SYNC_ENABLED, True)
+    window.wifi.attach(window.vault)
+    key = b"k" * 32
+    remember_peer("p-dev", key, name="Phone")
+    window.vault.create_note("From the computer", "no round has run here")
+    phone = Vault.open(tmp_path / "phone")
+    with phone.transaction():
+        phone._set_meta("vault_id", window.vault.vault_id)
+    phone.create_note("From the phone", "text", note_id="20200101000000")  # not the same second
+    sync_folder(phone, phone.folder, device="p-dev", state="sync-wifi")
+    there = ("127.0.0.1", window.wifi.server.port, phone.folder, window.vault.vault_id)
+    there += ("p-dev", window.wifi.device, key)
+    done: list = []
+    caller = threading.Thread(target=lambda: done.append(round_with(*there)))
+
+    def titles(vault) -> set[str]:
+        return {n.title for n in vault.all_notes()}
+
+    try:
+        caller.start()
+        for _ in range(200):
+            pump(20)
+            if done and "From the phone" in titles(window.vault):
+                break
+        assert "From the phone" in titles(window.vault)
+        sync_folder(phone, phone.folder, device="p-dev", state="sync-wifi")
+        assert "From the computer" in titles(phone)
+    finally:
+        caller.join(15)
         forget_peer("p-dev")
         phone.close()
         window.wifi.detach()

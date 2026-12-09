@@ -12,6 +12,8 @@ was not discovered).
 
 from __future__ import annotations
 
+import threading
+
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -88,6 +90,7 @@ class WifiSync(QObject):
     roundDone = Signal(list)
     roundFailed = Signal(str)
     pairedWith = Signal(str)
+    peerRound = Signal(object)  # from the server's thread: an Event to set once merged
 
     def __init__(self, window):
         super().__init__(window)
@@ -103,6 +106,7 @@ class WifiSync(QObject):
         self.open_timer = QTimer(self, singleShot=True, interval=20_000, timeout=self.round)
         self.edit_timer = QTimer(self, singleShot=True, interval=15_000, timeout=self.round)
         self.roundDone.connect(lambda _results: self.window.vault_changed_elsewhere())
+        self.peerRound.connect(self._merge_logs)
         self.reachChanged.connect(self._update_status)
 
     # --- lifecycle ------------------------------------------------------
@@ -151,6 +155,7 @@ class WifiSync(QObject):
             key_for,
             on_pair=self._paired_from_server,
             name=device_name(),
+            on_round=self._round_from_server,
         )
         port = self.server.start()
         self.announcer = Announcer(
@@ -254,6 +259,27 @@ class WifiSync(QObject):
             )
 
     # --- rounds ---------------------------------------------------------
+
+    def _round_from_server(self, arrived: bool) -> None:
+        """The server thread: a paired device syncs with this computer (see SyncServer)."""
+        merged = threading.Event()
+        self.peerRound.emit(merged)  # to the GUI thread, which owns the vault
+        if not arrived:
+            merged.wait(5)  # it is about to read this computer's log
+
+    def _merge_logs(self, merged: threading.Event) -> None:
+        """This computer's edits into its log, and what devices left here into the vault."""
+        try:
+            if self.vault is None or self.server is None:
+                return
+            self.window.editor.flush(title_done=False)
+            found = sync_folder(
+                self.vault, self.vault.folder, device=self.device, state="sync-wifi"
+            )
+            if found["imported"]:
+                self.window.vault_changed_elsewhere()
+        finally:
+            merged.set()
 
     def note_saved(self) -> None:
         if self.server is not None:
