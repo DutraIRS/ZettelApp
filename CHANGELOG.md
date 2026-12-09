@@ -4,6 +4,31 @@ All notable changes to ZettelApp are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Import from Anki**: *File ▸ Import…* (and **Settings ▸ Import notes** on Android) takes Anki
+  decks (`.apkg`) and whole collections (`.colpkg`), from Anki and AnkiDroid, old and new formats.
+  A dialog asks what they become, with a note previewed as it will come in:
+  - which decks come in;
+  - for each note type, the note's title (any field, or the first card's question), the fields
+    that make its text, in any order and with or without their names as headings, and which of
+    its card types become flashcards, so a *Basic (and reversed card)* note gives both cards or
+    only one;
+  - notes only or with flashcards, Anki's schedule (due dates, intervals, ease, lapses) or new
+    cards, suspended cards or not, Anki's tags and the deck as a tag.
+
+  Cards come as Anki shows them, from their templates: a cloze note gives a flashcard for each
+  deletion, formulas become ZettelApp formulas and pictures come into the vault. Sounds and image
+  occlusion cards are left out, and the import says how many. Importing the same package again
+  skips what came in before.
+
+### Fixed
+
+- **Insights**: in the table view, each heading now sits over its column. The count column used
+  to stretch across the card with its heading centred, far from the numbers at its left edge.
+
 ## [1.6.3] - 2026-12-09
 
 Quicker saves on Android, and the Windows update notice follows the Microsoft Store.
