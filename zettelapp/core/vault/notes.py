@@ -66,7 +66,6 @@ def _second_level(linked: list[tuple[dict, list[str]]], titles: dict[str, str], 
     return left_out
 
 
-
 def _clean_fields(note: Note) -> None:
     """Hold *note*'s fields to what the vault keeps: capped texts, a source link it can
     open, a picture of its own, a well-formed mind map and alarm. A save made here and a
@@ -77,6 +76,7 @@ def _clean_fields(note: Note) -> None:
     note.image = note.image if is_valid_asset_name(note.image) else ""
     note.mindmap = sanitize_mindmap(note.mindmap, strict=True) if note.mindmap else None
     note.alarm = _clean_alarm(note.alarm)
+
 
 class NotesMixin(VaultBase):
     """Notes: writing them, reading them, and the trash."""

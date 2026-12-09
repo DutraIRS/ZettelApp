@@ -2376,7 +2376,6 @@ def _graph_nodes(ids, notes, links, positions, group_of, extras) -> list[dict]:
     return nodes
 
 
-
 def _who(change: Change) -> str:
     """Who made a change, as the history says it."""
     if change.actor == "user":

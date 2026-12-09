@@ -168,9 +168,7 @@ class MindMapView(QGraphicsView):
         t = theme.current()
         self.setBackgroundBrush(t.q("surface"))
         if self.root is None:
-            text = scene.addText(
-                _("No mind map yet. Click “Add idea” or press Tab to start one.")
-            )
+            text = scene.addText(_("No mind map yet. Click “Add idea” or press Tab to start one."))
             text.setDefaultTextColor(t.q("text_muted"))
             text.setFont(theme.ui_font(10))
             return
