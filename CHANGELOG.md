@@ -27,6 +27,7 @@ Wi-Fi sync fixes, and a computer can join another computer's vault.
 
 ### Fixed
 
+- Phone editor: tag chips line up with the tag field, and the [[ link suggestions use the full width.
 - Phone connections: the Suggestions tab shows how many suggestions there are, like the other tabs.
 - Phone trash: a note deleted moments ago says "Deleted just now" rather than "Deleted Just now".
 - Phone mind map: the bottom actions stay hidden until the map has a first idea, instead of looking usable on an empty map.
