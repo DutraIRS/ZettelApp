@@ -297,6 +297,21 @@ def _batches(path: Path, start: int):
         yield offset, batch
 
 
+def _of_vault(name: str, ref: str) -> bool:
+    """Whether the log *name* (``<vault id>-<device>``) is of the vault named *ref*."""
+    return vault_ref(name.partition("-")[0]) == ref
+
+
+def _lacking(mirror: Path, wanted: dict[str, int], ref: str):
+    """What the peer lacks of the round's vault: (log, offset it reaches, lines). Logs of
+    other vaults stay here: a device asking to join one has not handed over its own yet."""
+    for name, size in _log_sizes(mirror).items():
+        start = wanted.get(name, 0)
+        if start < size and _of_vault(name, ref):
+            for end, lines in _batches(mirror / SYNC_DIR / name, start):
+                yield name, end, lines
+
+
 def _run_exchange(
     rf,
     wf,
@@ -310,7 +325,7 @@ def _run_exchange(
     name: str = "",
 ) -> dict:
     """One exchange on an open TLS socket: both sides say how far they have read
-    every log, then, taking turns, each receives only what it lacks. Returns the
+    every log of the vault, then, taking turns, each receives only what it lacks. Returns the
     round's counts. The caller owns *rf*/*wf* and the handshake; the side that
     moves second has its hello read for it (*theirs*, the dispatch line). A
     device has read its own log by writing it (*own_log*), so it is never served
@@ -319,7 +334,8 @@ def _run_exchange(
     if own_log is not None:
         path = mirror / SYNC_DIR / own_log
         held[own_log] = path.stat().st_size if path.exists() else 0
-    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "logs": held, "name": name}
+    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "name": name}
+    hello["logs"] = {log: end for log, end in held.items() if _of_vault(log, ref)}
     if first:
         _json_line(wf, hello)
         theirs = _read_line(rf)
@@ -335,18 +351,12 @@ def _run_exchange(
         if isinstance(off, int) and off >= 0
     }
     offsets = dict(held)
-    batches: list[tuple[str, int, list[str]]] = []
-    for name, size in _log_sizes(mirror).items():
-        start = wanted.get(name, 0)
-        if start >= size:
-            continue
-        for end, lines in _batches(mirror / SYNC_DIR / name, start):
-            batches.append((name, end, lines))
+    batches = list(_lacking(mirror, wanted, ref))
     # Both directions run side by side: each side streams what the peer lacks and
     # says done, then reads the peer's batches until the peer says done.
     sent = _send_batches(wf, batches)
     _json_line(wf, {"done": True})
-    received = _receive_batches(rf, mirror, offsets, files_lock)
+    received = _receive_batches(rf, mirror, offsets, files_lock, ref=ref)
     store_offsets(mirror, offsets)
     # Each side says it has stored what it received, and waits to hear the same: a
     # round is over when both mirrors hold it, so a merge right after never misses it.
@@ -378,12 +388,13 @@ def _send_batches(wf, batches) -> int:
 
 
 def _receive_batches(
-    rf, mirror: Path, offsets: dict[str, int], files_lock=None, own_log=None
+    rf, mirror: Path, offsets: dict[str, int], files_lock=None, own_log=None, ref: str = ""
 ) -> int:
     """Read log batches until the peer says done, appending them to this device's
     copy of each peer log. *files_lock* guards the mirror appends when several
     connections write at once; a batch for this device's own log is refused —
-    the device wrote it, and a copy of it back would only duplicate it."""
+    the device wrote it, and a copy of it back would only duplicate it — and so is
+    one of another vault than *ref* (an older version sends all it holds)."""
     count = 0
     while True:
         message = _read_line(rf)
@@ -394,8 +405,8 @@ def _receive_batches(
         end = message.get("to")
         if not _valid_log_name(name) or end is None or not isinstance(lines, list):
             raise WifiSyncError("the peer sent a malformed log batch")
-        if name == own_log or end <= offsets.get(name, 0):
-            continue  # our own log, or one we have already read to this offset
+        if name == own_log or end <= offsets.get(name, 0) or (ref and not _of_vault(name, ref)):
+            continue  # our own log, one read to this offset already, or another vault's
         for line in lines:
             if not isinstance(line, str) or "\n" in line:
                 raise WifiSyncError("the peer sent a malformed log line")

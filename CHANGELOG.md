@@ -30,6 +30,8 @@ All notable changes to ZettelApp are documented here. The format follows
   could move it to another port, so a device that could not discover it no longer reached it.
 - A frame no longer appears around a list, a button or the graph when a window opens or you
   change page: only Tab, F6 and access keys bring up the keyboard focus outline.
+- **Wi-Fi sync**: a round sent every log a device held. A phone that asked to join a computer's
+  vault left a copy of its own notes' log there, even when you chose *Not now*.
 - The folder picker of *Options ▸ Sync* opens over Options.
 - Number fields, as in *Options ▸ General*, had their text against the left border.
 - The outline around tags written in the note text had gaps at its corners.

@@ -8,7 +8,7 @@ import time
 import pytest
 
 from zettelapp.core.storage import Vault
-from zettelapp.core.sync import sync_folder
+from zettelapp.core.sync import LOG_SUFFIX, SYNC_DIR, sync_folder
 from zettelapp.core.wifi_sync import (
     PAIRING_IDENTITY,
     Reach,
@@ -122,6 +122,31 @@ def test_pairing_refused_without_the_code(twin_vaults):
             pair_with("127.0.0.1", port, new_pairing_code(), "b-dev")
     finally:
         server.stop()
+
+
+def test_a_round_carries_only_the_logs_of_its_vault(tmp_path):
+    """Asking to join a vault must not leave this device's own notes there."""
+    theirs, mine = Vault.open(tmp_path / "theirs"), Vault.open(tmp_path / "mine")
+    theirs.create_note("Theirs", "on the other computer", note_id="20260101000001")
+    mine.create_note("Mine", "not handed over", note_id="20260101000002")
+    mirror_a, mirror_b = tmp_path / "mirror-a", tmp_path / "mirror-b"
+    sync_folder(theirs, mirror_a, device="a-dev", state="sync-wifi")
+    sync_folder(mine, mirror_b, device="b-dev", state="sync-wifi")
+    key = peer_key("555555555", "a-dev", "b-dev")
+    peers = FakePeers()
+    peers.peers["b-dev"] = key
+    server = _server(mirror_a, theirs.vault_id, "a-dev", peers)
+    port = server.start()
+    try:
+        done = round_with("127.0.0.1", port, mirror_b, theirs.vault_id, "b-dev", "a-dev", key)
+        assert done["sent"] == 0 and done["received"] == 1
+        assert [p.name.partition("-")[0] for p in (mirror_a / SYNC_DIR).glob("*" + LOG_SUFFIX)] == [
+            theirs.vault_id
+        ]
+    finally:
+        server.stop()
+        theirs.close()
+        mine.close()
 
 
 def test_entries_travel_and_merge(twin_vaults):
