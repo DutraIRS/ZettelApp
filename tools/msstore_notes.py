@@ -25,11 +25,28 @@ def summary_for(language: str, summaries: dict[str, str]) -> str:
     return by_code.get(language) or by_code.get(language.split("-")[0]) or by_code["en"]
 
 
+def _key(mapping: dict, name: str, upper: bool) -> str:
+    """*mapping*'s key for *name* in any casing; else *name* cased as its neighbours are.
+    `msstore submission get` writes "Listings" and "ReleaseNotes"; the API itself writes
+    "listings" and "releaseNotes"; `msstore submission update` reads either."""
+    found = next((key for key in mapping if key.lower() == name.lower()), None)
+    return found or (name[0].upper() + name[1:] if upper else name)
+
+
 def with_release_notes(submission: dict, summaries: dict[str, str], tag: str) -> dict:
-    """The submission with every listing's release notes set."""
-    for language, listing in submission.get("listings", {}).items():
+    """The submission with every listing's release notes set. A submission without listings
+    is an error, rather than a release that keeps the last version's notes unnoticed: the
+    message names the keys found, never their values (the workflow's log is public)."""
+    listings_key = _key(submission, "listings", upper=False)
+    listings = submission.get(listings_key)
+    if not isinstance(listings, dict) or not listings:
+        keys = ", ".join(sorted(submission))
+        raise SystemExit(f"No listings in the submission; its keys: {keys}")
+    upper = listings_key[0].isupper()
+    for language, listing in listings.items():
+        base = listing.setdefault(_key(listing, "baseListing", upper), {})
         notes = f"{summary_for(language, summaries)}\n\n{RELEASES}{tag}"
-        listing.setdefault("baseListing", {})["releaseNotes"] = notes
+        base[_key(base, "releaseNotes", upper)] = notes
     return submission
 
 
