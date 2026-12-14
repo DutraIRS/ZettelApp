@@ -52,7 +52,7 @@ n’importe quel autre contrôle. **Inser** ajoute une idée à la carte dans le
 boutons, de 100 à 200 %, pour que rien ne soit coupé. Elle s’applique au prochain démarrage de ZettelApp. Sur
 *Utiliser le paramètre du système*, elle suit *Paramètres ▸ Accessibilité ▸ Taille du texte* de Windows.
 
-Trois autres réglages se trouvent dans *Options ▸ Général* :
+Quatre autres réglages se trouvent dans *Options ▸ Général* :
 
 - **Thème de l’application ▸ Contraste élevé** : des couleurs franches et unies pour le texte, les bordures et
   l’accent, dans la famille sombre. Les autres thèmes (Clair, Sombre, Noir OLED) acceptent aussi des couleurs
@@ -61,6 +61,9 @@ Trois autres réglages se trouvent dans *Options ▸ Général* :
   propres couleurs de ce thème : *Désert* reste clair et *Ciel nocturne* sombre, et l’application change avec
   lui.
 - **Taille du texte de l’éditeur** : de 9 à 20 pt pour l’éditeur, l’aperçu et le mode lecture.
+- **Police du texte de l’éditeur** : toute police installée sur l’ordinateur, pour les trois mêmes ;
+  *Valeur par défaut du thème* revient à celle du thème. La liste des polices dans la barre d’outils au-dessus du titre la change aussi. Sur le téléphone, le
+  bouton de police de la barre de mise en forme propose Avec empattements, Chasse fixe et Manuscrite.
 - **Interligne** et **Espace entre les paragraphes** : des pourcentages qui aèrent le texte du mode lecture
   sans changer la taille du texte.
 

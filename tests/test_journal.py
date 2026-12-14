@@ -178,6 +178,7 @@ NOT_JOURNALED = {
     "is_vault": None,
     "last_backup_date": None,
     "new_note_id": None,
+    "bulk_writes": None,
 }
 READERS = {
     "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts", "cards_for",

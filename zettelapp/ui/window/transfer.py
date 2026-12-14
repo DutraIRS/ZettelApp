@@ -98,13 +98,45 @@ class TransferMixin:
             _("Import"),
             str(documents_dir()),
             _(
-                "Supported files (*.zip *.json *.md *.enex);;ZettelApp archive or "
-                "Markdown (*.zip);;"
-                "JSON (*.json);;Markdown (*.md);;Evernote export (*.enex)"
+                "Supported files (*.zip *.json *.md *.enex *.apkg *.colpkg);;ZettelApp archive "
+                "or Markdown (*.zip);;"
+                "JSON (*.json);;Markdown (*.md);;Evernote export (*.enex);;"
+                "Anki deck or collection (*.apkg *.colpkg)"
             ),
         )
-        if path:
+        if path and Path(path).suffix.lower() in (".apkg", ".colpkg"):
+            self._import_anki(path)
+        elif path:
             self._import(path)
+
+    def _import_anki(self, path: str) -> None:
+        """Ask what the Anki package's notes and cards become, then import it."""
+        from zettelapp.core.anki_import import summarize
+        from zettelapp.core.anki_package import open_package
+        from zettelapp.ui.anki_dialog import AnkiImportDialog
+
+        if self.vault is None:
+            return
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            package = open_package(path)
+        except (ValueError, OSError) as exc:  # or UnsafeInputError
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, _("Import failed"), str(exc))
+            return
+        with package:
+            summary = summarize(package)
+            QApplication.restoreOverrideCursor()
+            if not summary["notes"]:
+                QMessageBox.information(
+                    self, _("Import from Anki"), _("This Anki package holds no notes.")
+                )
+                return
+            dialog = AnkiImportDialog(self, package, summary)
+            if run_dialog(dialog) != AnkiImportDialog.DialogCode.Accepted:
+                return
+            options = dialog.options
+        self._import(path, options)
 
     def import_folder_dialog(self) -> None:
         folder = QFileDialog.getExistingDirectory(
@@ -113,14 +145,15 @@ class TransferMixin:
         if folder:
             self._import(folder)
 
-    def _import(self, path: str) -> None:
+    def _import(self, path: str, anki=None) -> None:
+        """Import a file or folder; *anki*, what an Anki package becomes (AnkiOptions)."""
         if self.vault is None:
             return
         self.editor.flush()
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         failure = ""
         try:
-            result = import_path(self.vault, path)
+            result = import_path(self.vault, path, anki)
         except (ValueError, OSError) as exc:  # or UnsafeInputError
             failure = str(exc)
         finally:

@@ -24,38 +24,23 @@ from PySide6.QtGui import (
 )
 
 from zettelapp import platforms
+from zettelapp.core.mathml import (
+    BIG,
+    BINARY,
+    FUNCTIONS,
+    GREEK,
+    INTEGRALS,
+    LIMITS_ABOVE,
+    MAX_DEPTH,
+    MAX_LATEX,
+    RELATION,
+)
 
-MAX_LATEX = 2000
-MAX_DEPTH = 24
 SCALE = 2  # drawn at twice the size so it stays sharp on high-DPI screens
 FAMILIES = platforms.current().fonts().math
 _CODE_FAMILIES = platforms.current().fonts().math_code  # \texttt; None: the code fonts
 AXIS = 0.25  # height of the fraction bar and minus sign above the baseline, in em
 
-GREEK = {
-    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ϵ", "varepsilon": "ε",
-    "zeta": "ζ", "eta": "η", "theta": "θ", "vartheta": "ϑ", "iota": "ι", "kappa": "κ",
-    "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π", "varpi": "ϖ", "rho": "ρ",
-    "varrho": "ϱ", "sigma": "σ", "varsigma": "ς", "tau": "τ", "upsilon": "υ", "phi": "ϕ",
-    "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
-    "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ", "Pi": "Π",
-    "Sigma": "Σ", "Upsilon": "Υ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
-}  # fmt: skip
-BINARY = {
-    "pm": "±", "mp": "∓", "times": "×", "div": "÷", "cdot": "⋅", "ast": "∗", "star": "⋆",
-    "circ": "∘", "bullet": "∙", "cup": "∪", "cap": "∩", "wedge": "∧", "land": "∧",
-    "vee": "∨", "lor": "∨", "oplus": "⊕", "otimes": "⊗", "setminus": "∖", "dagger": "†",
-}  # fmt: skip
-RELATION = {
-    "leq": "≤", "le": "≤", "geq": "≥", "ge": "≥", "neq": "≠", "ne": "≠", "approx": "≈",
-    "equiv": "≡", "sim": "∼", "simeq": "≃", "cong": "≅", "propto": "∝", "ll": "≪", "gg": "≫",
-    "in": "∈", "notin": "∉", "ni": "∋", "subset": "⊂", "supset": "⊃", "subseteq": "⊆",
-    "supseteq": "⊇", "perp": "⊥", "parallel": "∥", "mid": "∣", "to": "→",
-    "rightarrow": "→", "leftarrow": "←", "gets": "←", "leftrightarrow": "↔",
-    "Rightarrow": "⇒", "Leftarrow": "⇐", "Leftrightarrow": "⇔", "implies": "⟹",
-    "iff": "⟺", "mapsto": "↦", "uparrow": "↑", "downarrow": "↓", "longrightarrow": "⟶",
-    "longleftarrow": "⟵", "vdash": "⊢", "models": "⊨", "colon": ":",
-}  # fmt: skip
 ORDINARY = {
     "infty": "∞", "partial": "∂", "nabla": "∇", "forall": "∀", "exists": "∃", "nexists": "∄",
     "emptyset": "∅", "varnothing": "∅", "neg": "¬", "lnot": "¬", "hbar": "ℏ", "ell": "ℓ",
@@ -66,16 +51,6 @@ ORDINARY = {
     "lceil": "⌈", "rceil": "⌉", "vert": "|", "Vert": "‖", "|": "‖",
     "%": "%", "$": "$", "&": "&", "#": "#", "_": "_",
 }  # fmt: skip
-BIG = {"sum": "∑", "prod": "∏", "coprod": "∐", "int": "∫", "iint": "∬", "iiint": "∭",
-       "oint": "∮", "bigcup": "⋃", "bigcap": "⋂", "bigoplus": "⨁", "bigotimes": "⨂",
-       "bigvee": "⋁", "bigwedge": "⋀"}  # fmt: skip
-INTEGRALS = {"int", "iint", "iiint", "oint"}
-FUNCTIONS = {
-    "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh",
-    "tanh", "coth", "log", "ln", "lg", "exp", "min", "max", "sup", "inf", "lim", "limsup",
-    "liminf", "det", "dim", "ker", "deg", "gcd", "arg", "Pr", "mod", "hom",
-}  # fmt: skip
-LIMITS_ABOVE = {"lim", "limsup", "liminf", "min", "max", "sup", "inf", "det", "gcd", "Pr"}
 SPACES = {",": 0.17, ":": 0.22, ";": 0.28, "!": -0.17, "quad": 1.0, "qquad": 2.0, " ": 0.28}
 ACCENTS = {"hat": "^", "widehat": "^", "bar": "‾", "tilde": "~", "widetilde": "~",
            "vec": "→", "dot": "˙", "ddot": "¨", "overline": "‾", "check": "ˇ", "acute": "´",

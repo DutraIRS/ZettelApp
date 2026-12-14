@@ -4,6 +4,50 @@ All notable changes to ZettelApp are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.7.0] - 2026-12-14
+
+Import from Anki, drawings in your notes, a choice of font, and much faster large imports.
+
+### Changed
+
+- Large imports are much faster: 10,000 Anki notes come in in about 7 seconds instead of 52,
+  and a first sync no longer slows down as the vault fills.
+- Options' pages scroll when they grow past the dialog's height, so no choice at the bottom
+  (the new editor text font, the update check) can fall off the dialog.
+
+### Added
+
+- **Editor text font**: choose the font of the note text. On the desktop, any installed font, from
+  the toolbar above the title or Options ▸ General; on the phone, Serif, Monospace or Cursive,
+  from the format bar. *Theme default* goes back to the theme's own.
+- **Import from Anki**: *File ▸ Import…* (and **Settings ▸ Import notes** on Android) takes Anki
+  decks (`.apkg`) and whole collections (`.colpkg`), from Anki and AnkiDroid, old and new formats.
+  A dialog asks what they become, with a note previewed as it will come in:
+  - which decks come in;
+  - for each note type, the note's title (any field, or the first card's question), the fields
+    that make its text, in any order and with or without their names as headings, and which of
+    its card types become flashcards, so a *Basic (and reversed card)* note gives both cards or
+    only one;
+  - notes only or with flashcards, Anki's schedule (due dates, intervals, ease, lapses) or new
+    cards, suspended cards or not, Anki's tags and the deck as a tag.
+
+  Cards come as Anki shows them, from their templates: a cloze note gives a flashcard for each
+  deletion, formulas become ZettelApp formulas and pictures come into the vault. Sounds and image
+  occlusion cards are left out, and the import says how many. Importing the same package again
+  skips what came in before.
+- **Drawings**: *Insert ▸ Drawing…*, and a button in the toolbar and in the phone's format bar,
+  opens a drawing pad. Draw with the mouse, a finger or a pen: the pen, the highlighter or the
+  eraser, six colours (and any other on the desktop) and three line widths, with undo and redo. A tablet pen draws
+  thicker the harder you press, and its eraser end erases. The drawing goes into the note as a
+  picture, cropped to the ink and on white paper.
+
+### Fixed
+
+- **Insights**: in the table view, each heading now sits over its column. The count column used
+  to stretch across the card with its heading centred, far from the numbers at its left edge.
+
 ## [1.6.3] - 2026-12-09
 
 Quicker saves on Android, and the Windows update notice follows the Microsoft Store.

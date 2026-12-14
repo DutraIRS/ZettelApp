@@ -9,6 +9,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Looper
+import com.dutrairs.zettelapp.ui.settings.AnkiImportDialog
 import com.dutrairs.zettelapp.ui.settings.SyncOfferDialog
 import com.dutrairs.zettelapp.ui.settings.WifiJoinDialog
 import com.dutrairs.zettelapp.ui.settings.WifiSyncScreen
@@ -297,6 +298,7 @@ private fun App(vm: AppViewModel) {
     }
     vm.syncOffer?.let { offer -> SyncOfferDialog(offer, vm::answerSyncOffer) }
     vm.wifi.offer?.let { offer -> WifiJoinDialog(offer, vm.wifi::answerOffer) }
+    vm.ankiImport?.let { job -> AnkiImportDialog(vm, job) }
 }
 
 /**

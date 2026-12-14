@@ -10,6 +10,8 @@ import difflib
 import re
 from dataclasses import dataclass, field
 
+from zettelapp.i18n import _
+
 # Words, runs of white space, and single other characters: a diff at this grain reads like
 # track changes ("fox" became "dog"), not like a line diff.
 _TOKEN_RE = re.compile(r"\w+|\s+|[^\w\s]")
@@ -68,3 +70,20 @@ def field_changes(before: dict | None, after: dict | None) -> FieldChanges:
     changes.tags_removed = sorted(old_tags - new_tags)
     changes.other = any(before.get(k) != after.get(k) for k in ("url", "image", "mindmap"))
     return changes
+
+
+def field_summary(earlier: dict | None, state: dict) -> list[str]:
+    """What changed besides the text, a line each: title, tags and the other fields. Compared
+    with nothing (a creation), only the tags it was given are listed."""
+    summary = []
+    fields = field_changes(earlier, state)
+    if fields.title and earlier is not None:
+        old, new = fields.title
+        summary.append(_("Title: {old} → {new}").format(old=old or "—", new=new or "—"))
+    if fields.tags_added:
+        summary.append(_("Tags added: {tags}").format(tags=", ".join(fields.tags_added)))
+    if fields.tags_removed and earlier is not None:
+        summary.append(_("Tags removed: {tags}").format(tags=", ".join(fields.tags_removed)))
+    if fields.other and earlier is not None:
+        summary.append(_("The source link, picture or mind map changed too."))
+    return summary

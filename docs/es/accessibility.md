@@ -50,7 +50,7 @@ cualquier otro control. **Insert** añade una idea al mapa en ambos casos.
 del 100 al 200 %, para que nada quede cortado. Se aplica cuando ZettelApp vuelve a iniciarse. Con *Usar la
 configuración del sistema* sigue el ajuste de Windows *Configuración ▸ Accesibilidad ▸ Tamaño del texto*.
 
-Hay tres ajustes más en *Opciones ▸ General*:
+Hay cuatro ajustes más en *Opciones ▸ General*:
 
 - **Tema de la aplicación ▸ Alto contraste**: colores fuertes y lisos para el texto, los bordes y el color de
   acento, en la familia oscura. Los demás temas (Claro, Oscuro, Negro (OLED)) también admiten colores
@@ -58,6 +58,9 @@ Hay tres ajustes más en *Opciones ▸ General*:
   tema en *Usar la configuración del sistema*, ZettelApp sigue un tema de contraste de Windows con los colores de
   ese tema, así que *Desierto* sigue claro y *Cielo nocturno* oscuro, y cambia con él.
 - **Tamaño del texto del editor**: de 9 a 20 pt para el editor, la vista previa y la vista de lectura.
+- **Fuente del texto del editor**: cualquier fuente instalada en el equipo, para los mismos tres;
+  *Predeterminado del tema* vuelve a la del tema. El cuadro de fuente de la barra de herramientas sobre el título también la cambia. En el teléfono, el
+  botón de fuente de la barra de formato ofrece Con serifa, Monoespaciada y Cursiva.
 - **Interlineado** y **Espacio entre párrafos**: porcentajes que esponjan el texto de la vista de lectura sin
   cambiar el tamaño del texto.
 

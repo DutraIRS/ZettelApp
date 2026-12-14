@@ -18,7 +18,7 @@ bleibt, steht weiter unten.
   den Papierkorb. Der Papierkorb stellt Notizen wieder her oder löscht sie endgültig, ebenfalls mehrere auf einmal.
 - Der **Editor** färbt das Markdown beim Tippen ein: Überschriften, Listen und Checklisten, `[[Links]]`, Tags,
   Lernkartenzeilen und Lückentexte, Formeln, Code, Zitate, Fett- und Kursivschrift. Wenn Sie `[[` tippen, werden
-  Titel zum Verknüpfen angeboten. Die Symbolleiste formatiert Text, rückt Listen ein und fügt Bilder, Weblinks und
+  Titel zum Verknüpfen angeboten. Die Symbolleiste formatiert Text, rückt Listen ein und fügt Bilder, Zeichnungen, Weblinks und
   Formeln (mit Vorschau) ein. **Suchen und Ersetzen** funktioniert in der geöffneten Notiz. Eine Notiz hat außerdem
   einen Quelllink und ein Titelbild.
 - Die **Leseansicht** stellt die Notiz wie der Desktop dar. Formeln (`$…$` und `$$…$$`) erscheinen als MathML,

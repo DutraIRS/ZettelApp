@@ -1,5 +1,9 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import com.dutrairs.zettelapp.core.SourceCheck
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,6 +61,7 @@ import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.outlined.AddLink
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Public
@@ -111,6 +116,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     var sourcing by remember { mutableStateOf(false) }
     var webLink by remember { mutableStateOf(false) }
     var formula by remember { mutableStateOf<String?>(null) } // the LaTeX it starts from
+    var drawing by remember { mutableStateOf(false) }
     val completions = remember { mutableStateOf<List<TitleMatch>>(emptyList()) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) editor.insertImage(uri)
@@ -164,7 +170,9 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             PlainField(
                 state = editor.body,
                 placeholder = tr("Write one idea. Link it with [[Another note]], tag it with #tag, quiz yourself with Q: and A:."),
-                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp).let { style ->
+                    noteFontFamily(vm.noteFont)?.let { style.copy(fontFamily = it) } ?: style
+                },
                 singleLine = false,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp).indentKeys(editor.body).focusRequester(editor.find.bodyFocus),
                 inputTransformation = ListContinuation,
@@ -178,10 +186,13 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
         if (editor.find.open) FindBar(editor.find, editor.body)
         FormatBar(
             editor = editor,
+            font = vm.noteFont,
+            onFont = vm::chooseNoteFont,
             onLink = { linking = true },
             onWebLink = { webLink = true },
             onFormula = { formula = editor.selectedText().trim('$', ' ') },
             onImage = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onDrawing = { drawing = true },
         )
     }
 
@@ -194,6 +205,12 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
         }
     }
     if (webLink) WebLinkDialog(onDismiss = { webLink = false }) { editor.insertWebLink(it) }
+    if (drawing) {
+        DrawingDialog(onDismiss = { drawing = false }) { png ->
+            drawing = false
+            editor.insertDrawing(png)
+        }
+    }
     formula?.let { latex ->
         FormulaDialog(latex, vm.info?.assets ?: "", vm.readingTextSize, onDismiss = { formula = null }) { markdown, block ->
             editor.insertFormula(markdown, block)
@@ -389,7 +406,16 @@ private fun insertBlock(state: TextFieldState, block: String, cursorOffset: Int)
 
 @OptIn(ExperimentalFoundationApi::class) // the undo history
 @Composable
-private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onWebLink: () -> Unit, onFormula: () -> Unit, onImage: () -> Unit) {
+private fun FormatBar(
+    editor: NoteEditor,
+    font: String,
+    onFont: (String) -> Unit,
+    onLink: () -> Unit,
+    onWebLink: () -> Unit,
+    onFormula: () -> Unit,
+    onImage: () -> Unit,
+    onDrawing: () -> Unit,
+) {
     val body = editor.body
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         Column(Modifier.navigationBarsPadding()) {
@@ -404,6 +430,7 @@ private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onWebLink: () -> U
                 IconButton(onClick = { body.undoState.redo() }, enabled = body.undoState.canRedo) {
                     Icon(Icons.AutoMirrored.Filled.Redo, tr("Redo"))
                 }
+                FontButton(font, onFont)
                 IconButton(onClick = onLink) { Icon(Icons.Outlined.AddLink, tr("Link to a note")) }
                 IconButton(onClick = onWebLink) { Icon(Icons.Outlined.Public, tr("Insert web link")) }
                 IconButton(onClick = { wrap(body, "**") }) { Icon(Icons.Filled.FormatBold, tr("Bold")) }
@@ -423,7 +450,28 @@ private fun FormatBar(editor: NoteEditor, onLink: () -> Unit, onWebLink: () -> U
                     Icon(Icons.Outlined.ShortText, tr("Cloze deletion"))
                 }
                 IconButton(onClick = onImage) { Icon(Icons.Outlined.Image, tr("Picture")) }
+                IconButton(onClick = onDrawing) { Icon(Icons.Outlined.Draw, tr("Insert a drawing")) }
                 IconButton(onClick = onFormula) { Icon(Icons.Outlined.Functions, tr("Insert formula")) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FontButton(font: String, onFont: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Outlined.FontDownload, tr("Editor text font")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            NOTE_FONTS.forEach { key ->
+                DropdownMenuItem(
+                    text = { Text(noteFontName(key), fontFamily = noteFontFamily(key)) },
+                    trailingIcon = { if (key == font) Icon(Icons.Filled.Check, null) },
+                    onClick = {
+                        open = false
+                        onFont(key)
+                    },
+                )
             }
         }
     }

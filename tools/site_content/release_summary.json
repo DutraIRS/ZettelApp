@@ -1,4 +1,17 @@
 {
+  "1.7.0": {
+    "en": "Import your Anki decks, draw by hand in notes and choose the note font; large imports are much faster.",
+    "es": "Importa tus mazos de Anki, dibuja a mano en las notas y elige la fuente; las importaciones grandes son mucho más rápidas.",
+    "pt_BR": "Importe seus baralhos do Anki, desenhe à mão nas notas e escolha a fonte; importações grandes ficaram muito mais rápidas.",
+    "fr": "Importez vos paquets Anki, dessinez à la main dans les notes et choisissez la police ; les grands imports sont bien plus rapides.",
+    "de": "Anki-Stapel importieren, in Notizen zeichnen und die Schrift wählen; große Importe sind viel schneller.",
+    "it": "Importa i mazzi di Anki, disegna a mano nelle note e scegli il carattere; le importazioni grandi sono molto più veloci.",
+    "ru": "Импортируйте колоды Anki, рисуйте в заметках и выбирайте шрифт; большой импорт стал намного быстрее.",
+    "zh_CN": "可导入 Anki 牌组、在笔记中手绘并选择正文字体；大批量导入快了很多。",
+    "ja": "Anki のデッキを読み込み、ノートに手描きし、フォントを選べます。大量の読み込みもずっと速くなりました。",
+    "ko": "Anki 덱을 가져오고 노트에 손으로 그리고 글꼴을 고를 수 있습니다. 대량 가져오기도 훨씬 빨라졌습니다.",
+    "ar": "استورد رزم Anki، وارسم بيدك في الملاحظات، واختر الخط؛ وأصبح الاستيراد الكبير أسرع بكثير."
+  },
   "1.6.3": {
     "en": "Saves on Android no longer wait behind slower work, and on Windows the update notice comes once the Microsoft Store offers the new version.",
     "es": "En Android, guardar ya no espera detrás de tareas más lentas, y en Windows el aviso de actualización llega cuando Microsoft Store ofrece la nueva versión.",

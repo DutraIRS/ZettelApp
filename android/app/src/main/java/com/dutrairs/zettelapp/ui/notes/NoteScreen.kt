@@ -265,6 +265,7 @@ fun NoteScreen(vm: AppViewModel, editor: NoteEditor, twoPane: Boolean, onBack: (
                         justify = rendered.justify,
                         lineSpacing = rendered.lineSpacing,
                         paragraphSpacing = rendered.paragraphSpacing,
+                        font = vm.noteFont,
                         onLink = ::onLink,
                         modifier = Modifier.fillMaxSize(),
                     )

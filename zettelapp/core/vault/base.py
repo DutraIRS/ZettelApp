@@ -36,6 +36,7 @@ class VaultBase:
     _rollback_paths: set[Path]
     _owners: tuple[int, dict[str, str]] | None
     _ids_taken: tuple[str, datetime] | None
+    _bulk: tuple[set[str], set[str]] | None
     actor: str
     via: str
     batch: str

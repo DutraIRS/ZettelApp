@@ -18,8 +18,8 @@ listed further down.
   Trash. The Trash restores notes or deletes them for good, several at a time too.
 - The **editor** colours the Markdown as you type: headings, lists and checklists, `[[links]]`,
   tags, flashcard lines and clozes, formulas, code, quotes, bold and italics. Typing `[[` offers
-  titles to link to. The toolbar formats text, indents lists, and inserts pictures, web links and
-  formulas (with a preview). **Find and replace** works in the open note. A note also has a
+  titles to link to. The toolbar formats text, indents lists, and inserts pictures, drawings, web
+  links and formulas (with a preview). **Find and replace** works in the open note. A note also has a
   source link and a title picture.
 - **Reading view** renders the note as the desktop does. Formulas (`$…$` and `$$…$$`) show as
   MathML, laid out by the WebView with JavaScript still off. `zettelapp/core/mathml.py` reads the

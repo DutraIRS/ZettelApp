@@ -26,6 +26,7 @@ from PySide6.QtGui import (
     QAccessibleAnnouncementEvent,
     QAccessibleInterface,
     QAction,
+    QFontDatabase,
     QFontMetrics,
     QIcon,
     QPainter,
@@ -151,6 +152,21 @@ def save_dialog_place(dialog: QDialog, key: str) -> None:
     from zettelapp import settings
 
     settings.put(key, dialog.saveGeometry())
+
+
+def font_family_box() -> QComboBox:
+    """The installed fonts, to choose the note text's from; the first entry, with "" as its
+    data, leaves the theme's own. select_font_family() shows the chosen one."""
+    box = QComboBox()
+    box.setAccessibleName(_("Editor text font"))
+    box.addItem(_("Theme default"), "")
+    for family in sorted(QFontDatabase.families(), key=str.casefold):
+        box.addItem(family, family)
+    return box
+
+
+def select_font_family(box: QComboBox, family: str) -> None:
+    box.setCurrentIndex(max(0, box.findData(family)))
 
 
 def run_dialog(dialog: QDialog) -> int:

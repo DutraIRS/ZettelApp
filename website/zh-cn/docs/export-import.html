@@ -79,6 +79,7 @@
 <li><strong>ZettelApp 归档</strong>（<code>.zip</code>）和 <strong>JSON</strong> 导出文件；</li>
 <li><strong>Markdown 文件</strong>（<code>.md</code>）或<strong>由 Markdown 文件打包的 <code>.zip</code></strong>；</li>
 <li><strong>Evernote 导出文件</strong>（<code>.enex</code>）；</li>
+<li><strong>Anki 牌组和收藏</strong>（<code>.apkg</code>、<code>.colpkg</code>）及其卡片：见 <a href="#%E4%BB%8E-anki-%E5%AF%BC%E5%85%A5">从 Anki 导入</a>；</li>
 <li><em>文件 ▸ 导入 Markdown 文件夹…</em> 用于导入 Markdown 文件夹，例如 <strong>Obsidian 库</strong>；</li>
 <li>其他能导出 Markdown 的应用，例如 <strong>Notion</strong>、Joplin、Bear 或 Logseq，也可以用同样的方式导入。</li>
 </ul>
@@ -99,6 +100,33 @@
 </li>
 <li><strong>来自 Evernote</strong>：每条笔记保留标题、正文（标题、列表、清单、粗体、斜体、链接，以及转为普通文本行的表格）、标签、来源链接和创建日期。图片会复制到库中；其他附件不会，它们的文件名保留在正文中。加密文本会被省略。</li>
 </ul>
+<h3 id="从-anki-导入">从 Anki 导入</h3>
+<p>选择从 Anki 或 AnkiDroid 导出的牌组（<code>.apkg</code>）或整个收藏（<code>.colpkg</code>）。导入任何内容之前，会有一个对话框
+询问它们变成什么，并显示一条笔记导入后的样子（用<strong>上一个</strong>和<strong>下一个</strong>浏览笔记）：</p>
+<ul>
+<li><strong>牌组</strong>：取消勾选要排除的牌组。牌组中的牌组显示为 <em>父 ▸ 子</em>。</li>
+<li><strong>每条笔记</strong>，按笔记类型（<em>Basic</em>、<em>Basic (and reversed card)</em>、<em>Cloze</em> 以及你自己的类型）分别选择：
+<ul>
+<li><strong>标题</strong>：任意一个字段，或<strong>第一张卡片的问题</strong>。默认是 Anki 的排序字段（Basic 中为 <em>Front</em>）。
+该字段为空时，使用第一个有文本的字段。</li>
+<li><strong>文本</strong>：组成笔记文本的字段，按你定的顺序排列（电脑上拖动，Android 上用箭头）。
+<strong>每个字段置于其名称标题下</strong>会把每个字段放在 <code>### 字段名</code> 标题下。</li>
+<li><strong>卡片类型</strong>：笔记类型中的哪些卡片成为闪卡，按它们问的内容显示：<em>Card 1 · Front → Back</em>、
+<em>Card 2 · Back → Front</em>。因此一条 <em>Basic (and reversed card)</em> 笔记会得到两张闪卡，或只得到你保留的那张。</li>
+</ul>
+</li>
+<li><strong>闪卡</strong>：取消<strong>创建闪卡</strong>则只导入笔记。<strong>保留 Anki 的复习安排</strong>会带上每张卡片的到期日、间隔、难易度和
+遗忘次数；<strong>作为新卡片开始</strong>会让它们都等待第一次复习。已暂停的卡片不导入，除非你勾选它们。</li>
+<li><strong>标签</strong>：Anki 的标签会一并导入（<code>lang::spanish</code> 变成 <code>lang/spanish</code>），<strong>为每条笔记添加其牌组的标签</strong>
+会把牌组名作为标签加上。</li>
+</ul>
+<p>每张卡片都成为 Anki 所显示的闪卡：问题和答案取自卡片的模板，保留粗体、斜体、列表和图片。<strong>填空</strong>笔记的
+每个填空生成一张闪卡，被遮住的部分在问题中显示为 <strong>[…]</strong>（或 <strong>[提示]</strong>），在答案中显示为粗体；在笔记文本
+中，填空读作普通文字。MathJax 和 LaTeX 公式会变成 ZettelApp 公式。</p>
+<p>图片会复制到库中。声音会被略过，因为库只保存图片，不保存声音；只有 Anki 能绘制的图像遮挡卡片也会被略过
+（其笔记仍会导入）；导入后会告诉你数量。再次导入同一个包时，已导入的笔记会被跳过。如果包无法读取，请在
+Anki 中勾选<strong>支持旧版 Anki</strong>后重新导出。</p>
+<p>在 Android 上，打开<strong>设置 ▸ 导入笔记</strong>并选择文件：同样的选项会显示在一个页面中。</p>
 <h3 id="安全">安全</h3>
 <p>导入的文件一律被视为不可信：</p>
 <ul>

@@ -40,6 +40,8 @@ can be saved as a PNG image.
 - **ZettelApp archives** (`.zip`) and **JSON** exports;
 - **Markdown files** (`.md`) or a **`.zip` of Markdown files**;
 - **Evernote exports** (`.enex`);
+- **Anki decks and collections** (`.apkg`, `.colpkg`), with their flashcards: see
+  [From Anki](#from-anki);
 - *File ▸ Import Markdown Folder…* for a folder of Markdown files, such as an **Obsidian vault**.
 - Other apps that export Markdown, such as **Notion**, Joplin, Bear or Logseq, import the same way.
 
@@ -63,6 +65,44 @@ What is kept:
 - **From Evernote:** each note keeps its title, text (headings, lists, checklists, bold, italics,
   links and tables as plain rows), tags, source link and creation date. Pictures are copied into the
   vault; other attachments aren't, and their file names stay in the text. Encrypted text is left out.
+
+### From Anki
+
+Choose a deck (`.apkg`) or a whole collection (`.colpkg`) exported from Anki or AnkiDroid. Before
+anything is imported, a dialog asks what it becomes, and shows a note as it will come in (step through
+the notes with **Previous** and **Next**):
+
+- **Decks**: untick the decks to leave out. A deck inside another shows as *Parent ▸ Child*.
+- **Each note**, chosen for each note type (*Basic*, *Basic (and reversed card)*, *Cloze*, your own):
+  - **Title**: any of its fields, or **The first card's question**. Anki's sort field (*Front* in
+    Basic) is the default. When the field is empty, the first field with text is used.
+  - **Text**: the fields that make the note's text, in the order you put them (drag them on the
+    desktop, use the arrows on Android). **Each field under its name, as a heading** writes each one
+    under a `### Field name` heading.
+  - **Card types**: which of the note type's cards become flashcards, shown by what they ask:
+    *Card 1 · Front → Back*, *Card 2 · Back → Front*. So a *Basic (and reversed card)* note gives
+    two flashcards, or only the one you keep.
+- **Flashcards**: untick **Create flashcards** to import notes only. **Keep Anki's schedule** brings
+  each card's due date, interval, ease and lapses along; **Start them as new cards** makes them all
+  due for a first review. Suspended cards stay out unless you tick **Include the suspended cards**.
+- **Tags**: Anki's tags come along (`lang::spanish` becomes `lang/spanish`), and **Tag each note with
+  its deck** adds the deck's name as a tag.
+
+Each card becomes the flashcard Anki shows: its question and its answer drawn from the card's
+template, with bold, italics, lists and pictures. A **cloze** note gives a flashcard for each
+deletion, the hidden part shown as **[…]** (or **[hint]**) on the question and in bold on the answer;
+in the note's text the deletions read as plain text. Type-in answers show the expected answer; MathJax
+and LaTeX formulas become ZettelApp formulas.
+
+Pictures are copied into the vault. Sounds are left out, since a vault keeps pictures, not sounds,
+and so are image occlusion cards, which only Anki can draw (their notes still come in); the import
+says how many. Importing the same package again skips the notes that came in before.
+
+Anki 2.1.50 and later compress their packages with Zstandard, which ZettelApp reads. If a package
+still can't be read, export it again in Anki with **Support older Anki versions** ticked.
+
+On Android, open **Settings ▸ Import notes** and choose the file: the same choices appear on one
+screen.
 
 ### Safety
 

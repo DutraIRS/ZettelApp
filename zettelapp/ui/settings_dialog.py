@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -99,7 +100,11 @@ class OptionsDialog(
             lay.addWidget(label(_(name), "heading"))
             build(lay)
             lay.addStretch(1)
-            self.pages.addWidget(holder)
+            scroll = QScrollArea()  # the longest pages grow past the dialog's height
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+            scroll.setWidget(holder)
+            self.pages.addWidget(scroll)
         self.nav.currentRowChanged.connect(self.pages.setCurrentIndex)
         self.nav.setCurrentRow(PAGES.index(page) if page in PAGES else 0)
         body.addWidget(self.nav)
@@ -148,6 +153,7 @@ class OptionsDialog(
         if restart:
             QMessageBox.information(self, _("Options"), "\n\n".join(restart))
         settings.put(settings.EDITOR_FONT_SIZE, self.font_size.value())
+        settings.put(settings.EDITOR_FONT_FAMILY, self.font_family.currentData())
         settings.put(settings.PREVIEW_LINE_BREAKS, self.line_breaks.currentData())
         settings.put(settings.PREVIEW_ALIGN, self.text_align.currentData())
         settings.put(settings.PREVIEW_LINE_SPACING, self.line_spacing.value())

@@ -1,5 +1,6 @@
 package com.dutrairs.zettelapp.ui
 
+import com.dutrairs.zettelapp.ui.notes.NOTE_FONTS
 import android.app.Application
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
@@ -8,6 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.theme.THEME_COLOURS
 import com.dutrairs.zettelapp.core.Imported
+import com.dutrairs.zettelapp.core.AnkiPreview
+import com.dutrairs.zettelapp.core.AnkiSummary
 import com.dutrairs.zettelapp.core.Exported
 import com.dutrairs.zettelapp.core.ExportRequest
 import com.dutrairs.zettelapp.core.AnkiSent
@@ -141,6 +144,7 @@ object Keys {
     const val COLOUR = "ui/colour/" // + a name from THEME_COLOURS: "#rrggbb", or "" for the theme's
     const val LANGUAGE = "ui/language"
     const val SORT = "notes/sort"
+    const val FONT = "editor/fontFamily" // the note text's: a key of NOTE_FONTS
     const val LINE_BREAKS = "preview/lineBreaks"
     const val ALIGN = "preview/align"
     const val LINE_SPACING = "preview/lineSpacing" // percent of the text size
@@ -209,6 +213,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** The colours chosen over the theme, by name (THEME_COLOURS): "#rrggbb", none for the theme's. */
     var themeColours by mutableStateOf<Map<String, String>>(emptyMap())
     var readingTextSize by mutableStateOf(17)
+    var noteFont by mutableStateOf("")
+        private set
     var openInEditing by mutableStateOf(false)
     /** How long after the last keystroke a note is saved, as the desktop's editor/autosaveMs. */
     var autosaveMs by mutableStateOf(800)
@@ -314,7 +320,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val prefs: Map<String, JsonElement> = Core.call(
                 "get_settings",
                 "keys" to listOf(
-                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
+                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.FONT, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
                     Keys.SEARCH_ADAPTIVE, Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.SYNC_VAULT, Keys.WIFI,
                 ) + THEME_COLOURS.map { Keys.COLOUR + it },
             )
@@ -322,6 +328,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             wallpaperColors = prefs[Keys.WALLPAPER].asBoolOr(true)
             themeColours = THEME_COLOURS.associateWith { prefs[Keys.COLOUR + it].asStringOr("") }.filterValues { it.isNotBlank() }
             readingTextSize = prefs[Keys.TEXT_SIZE].asStringOr("17").toIntOrNull() ?: 17
+            noteFont = prefs[Keys.FONT].asStringOr("").takeIf { it in NOTE_FONTS } ?: ""
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
             autosaveMs = (prefs[Keys.AUTOSAVE].asStringOr("800").toIntOrNull() ?: 800).coerceIn(300, 10000)
             askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
@@ -391,6 +398,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun putSetting(key: String, value: Any) = launchCore {
         Core.call<Ok>("put_setting", "key" to key, "value" to value)
+    }
+
+    /** The note text's font, a key of NOTE_FONTS ("" is the theme's), for every note. */
+    fun chooseNoteFont(name: String) {
+        noteFont = name
+        putSetting(Keys.FONT, name)
     }
 
     /** Choose colour [name] over the theme ("" goes back to the theme's), and keep it. */
@@ -596,11 +609,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * zip of them, an Evernote export. It is copied into the cache under its own name first
      * (Python can't read content:// addresses; the history names the import after the file).
      * With [open], a single new note opens, as when a Markdown file comes from another app.
+     * An Anki package stays there while its import screen ([ankiImport]) asks what it becomes.
      */
     fun importFile(source: Uri, twoPane: Boolean, open: Boolean = false) = launchCore {
         val context = getApplication<Application>()
-        val folder = File(context.cacheDir, "import").apply { deleteRecursively(); mkdirs() }
-        val staged = File(folder, displayName(source))
+        val name = displayName(source)
+        val anki = name.substringAfterLast('.', "").lowercase() in ANKI_PACKAGES
+        val folder = File(context.cacheDir, if (anki) "anki-import" else "import").apply { deleteRecursively(); mkdirs() }
+        val staged = File(folder, name)
+        var kept = false
         try {
             withContext(Dispatchers.IO) {
                 telling(tr("The file could not be read.")) {
@@ -609,13 +626,58 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     } ?: throw CoreException(tr("The file could not be read."))
                 }
             }
+            if (anki) {
+                kept = askAnki(staged)
+                return@launchCore
+            }
             val done: Imported = Core.call("import_file", "path" to staged.absolutePath)
             refreshAll()
             say(importSummary(done))
             val opened = done.opened
             if (open && opened != null) openNote(opened, twoPane)
         } finally {
-            folder.deleteRecursively()
+            if (!kept) folder.deleteRecursively()
+        }
+    }
+
+    /** An Anki package staged for import, and what it holds; its import screen shows while set. */
+    data class AnkiImport(val path: String, val summary: AnkiSummary)
+
+    var ankiImport by mutableStateOf<AnkiImport?>(null)
+        private set
+
+    /** Open the import screen for the package at [staged]; false when there is nothing in it. */
+    private suspend fun askAnki(staged: File): Boolean {
+        val summary: AnkiSummary = Core.call("anki_summary", "path" to staged.absolutePath)
+        if (summary.notes == 0) {
+            Core.call<Ok>("anki_close")
+            say(tr("This Anki package holds no notes."))
+            return false
+        }
+        ankiImport = AnkiImport(staged.absolutePath, summary)
+        return true
+    }
+
+    /** One note of the package being imported as [choices] make it (core AnkiOptions, as a map). */
+    suspend fun ankiPreview(choices: Map<String, Any?>, typeId: Long, index: Int): AnkiPreview {
+        val path = ankiImport?.path ?: return AnkiPreview()
+        return Core.call("anki_preview", "path" to path, "options" to choices, "type_id" to typeId, "index" to index)
+    }
+
+    /** Import the package as [choices] say, or with null leave it; either way the staged copy goes. */
+    fun finishAnkiImport(choices: Map<String, Any?>?) = launchCore {
+        val job = ankiImport ?: return@launchCore
+        ankiImport = null
+        try {
+            if (choices == null) {
+                Core.call<Ok>("anki_close")
+                return@launchCore
+            }
+            val done: Imported = Core.call("import_file", "path" to job.path, "anki" to choices)
+            refreshAll()
+            say(importSummary(done))
+        } finally {
+            File(job.path).parentFile?.deleteRecursively()
         }
     }
 
@@ -1092,6 +1154,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         private const val MAX_MARKDOWN_BYTES = 5L * 1024 * 1024 // the core's, for one file
         private const val MAX_PICTURE_BYTES = 25L * 1024 * 1024 // core/security.py's MAX_IMAGE_BYTES
         private val FOLDER_PICTURES = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
+        private val ANKI_PACKAGES = setOf("apkg", "colpkg")
     }
 }
 
@@ -1368,6 +1431,18 @@ class NoteEditor(val id: String, private val vm: AppViewModel) {
         try {
             val added: ImageAdded = Core.call("add_image", "path" to tmp.absolutePath, "note_id" to id)
             insertAtCursor("\n" + added.markdown + "\n")
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Put a drawing (PNG bytes, from the drawing pad) into the vault and at the cursor. */
+    fun insertDrawing(png: ByteArray) = vm.launchCore {
+        val tmp = File(vm.getApplication<Application>().cacheDir, "drawing.png")
+        withContext(Dispatchers.IO) { tmp.writeBytes(png) }
+        try {
+            val added: ImageAdded = Core.call("add_image", "path" to tmp.absolutePath, "note_id" to id)
+            insertAtCursor("\n![${tr("Drawing")}](asset:${added.name})\n")
         } finally {
             tmp.delete()
         }

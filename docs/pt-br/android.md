@@ -18,7 +18,7 @@ está listado mais abaixo.
   Lixeira. A Lixeira restaura notas ou as exclui de vez, também várias de uma só vez.
 - O **editor** colore o Markdown enquanto você digita: títulos, listas e checklists, `[[links]]`, tags, linhas
   de flashcard e lacunas (cloze), fórmulas, código, citações, negrito e itálico. Digitar `[[` sugere títulos
-  para ligar. A barra de ferramentas formata o texto, recua listas e insere imagens, links da web e fórmulas
+  para ligar. A barra de ferramentas formata o texto, recua listas e insere imagens, desenhos, links da web e fórmulas
   (com pré-visualização). **Localizar e substituir** funciona na nota aberta. Uma nota também tem um link de
   origem e uma imagem de título.
 - O **modo leitura** renderiza a nota como o desktop. As fórmulas (`$…$` e `$$…$$`) aparecem como MathML,
