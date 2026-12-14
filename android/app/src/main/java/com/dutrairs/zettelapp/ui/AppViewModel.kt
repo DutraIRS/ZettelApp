@@ -1,5 +1,6 @@
 package com.dutrairs.zettelapp.ui
 
+import com.dutrairs.zettelapp.ui.notes.NOTE_FONTS
 import android.app.Application
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
@@ -143,6 +144,7 @@ object Keys {
     const val COLOUR = "ui/colour/" // + a name from THEME_COLOURS: "#rrggbb", or "" for the theme's
     const val LANGUAGE = "ui/language"
     const val SORT = "notes/sort"
+    const val FONT = "editor/fontFamily" // the note text's: a key of NOTE_FONTS
     const val LINE_BREAKS = "preview/lineBreaks"
     const val ALIGN = "preview/align"
     const val LINE_SPACING = "preview/lineSpacing" // percent of the text size
@@ -211,6 +213,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** The colours chosen over the theme, by name (THEME_COLOURS): "#rrggbb", none for the theme's. */
     var themeColours by mutableStateOf<Map<String, String>>(emptyMap())
     var readingTextSize by mutableStateOf(17)
+    var noteFont by mutableStateOf("")
+        private set
     var openInEditing by mutableStateOf(false)
     /** How long after the last keystroke a note is saved, as the desktop's editor/autosaveMs. */
     var autosaveMs by mutableStateOf(800)
@@ -316,7 +320,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val prefs: Map<String, JsonElement> = Core.call(
                 "get_settings",
                 "keys" to listOf(
-                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
+                    Keys.THEME, Keys.LANGUAGE, Keys.SORT, Keys.WALLPAPER, Keys.TEXT_SIZE, Keys.FONT, Keys.OPEN_IN, Keys.ASK_BUTTON, Keys.GRAPH, Keys.AUTOSAVE,
                     Keys.SEARCH_ADAPTIVE, Keys.SYNC_FOLDER, Keys.SYNC_DECLINED, Keys.SYNC_VAULT, Keys.WIFI,
                 ) + THEME_COLOURS.map { Keys.COLOUR + it },
             )
@@ -324,6 +328,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             wallpaperColors = prefs[Keys.WALLPAPER].asBoolOr(true)
             themeColours = THEME_COLOURS.associateWith { prefs[Keys.COLOUR + it].asStringOr("") }.filterValues { it.isNotBlank() }
             readingTextSize = prefs[Keys.TEXT_SIZE].asStringOr("17").toIntOrNull() ?: 17
+            noteFont = prefs[Keys.FONT].asStringOr("").takeIf { it in NOTE_FONTS } ?: ""
             openInEditing = prefs[Keys.OPEN_IN].asStringOr("reading") == "editing"
             autosaveMs = (prefs[Keys.AUTOSAVE].asStringOr("800").toIntOrNull() ?: 800).coerceIn(300, 10000)
             askButton = prefs[Keys.ASK_BUTTON].asBoolOr(false)
@@ -393,6 +398,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun putSetting(key: String, value: Any) = launchCore {
         Core.call<Ok>("put_setting", "key" to key, "value" to value)
+    }
+
+    /** The note text's font, a key of NOTE_FONTS ("" is the theme's), for every note. */
+    fun chooseNoteFont(name: String) {
+        noteFont = name
+        putSetting(Keys.FONT, name)
     }
 
     /** Choose colour [name] over the theme ("" goes back to the theme's), and keep it. */

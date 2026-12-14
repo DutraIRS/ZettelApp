@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp.core.activity import RESTORED_FIELDS, version_label
-from zettelapp.core.history import field_changes, word_diff
+from zettelapp.core.history import field_summary, word_diff
 from zettelapp.core.models import Change
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.i18n import _
@@ -71,23 +71,6 @@ def diff_html(old: str, new: str) -> str:
         mark = (removed if op == "-" else added).format(html.escape(core))
         parts.append(html.escape(lead) + mark + html.escape(trail))
     return "".join(parts)
-
-
-def _field_summary(earlier: dict | None, state: dict) -> list[str]:
-    """What changed besides the text, a line each: title, tags and the other fields. Compared
-    with nothing (a creation), only the tags it was given are listed."""
-    summary = []
-    fields = field_changes(earlier, state)
-    if fields.title and earlier is not None:
-        old, new = fields.title
-        summary.append(_("Title: {old} → {new}").format(old=old or "—", new=new or "—"))
-    if fields.tags_added:
-        summary.append(_("Tags added: {tags}").format(tags=", ".join(fields.tags_added)))
-    if fields.tags_removed and earlier is not None:
-        summary.append(_("Tags removed: {tags}").format(tags=", ".join(fields.tags_removed)))
-    if fields.other and earlier is not None:
-        summary.append(_("The source link, picture or mind map changed too."))
-    return summary
 
 
 class NoteHistoryDialog(QDialog):
@@ -158,7 +141,7 @@ class NoteHistoryDialog(QDialog):
         self.restore.setEnabled(  # restoring a version the note already matches does nothing
             index > 0 and any(state.get(k) != current.get(k) for k in RESTORED_FIELDS)
         )
-        summary = _field_summary(earlier, state)
+        summary = field_summary(earlier, state)
         old_body = earlier["body"] if earlier else ""
         new_body = state.get("body", "")
         if earlier is not None and old_body == new_body:

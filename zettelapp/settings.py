@@ -32,6 +32,7 @@ THEME_COLOURS = ("primary", "secondary", "highlight", "text")
 UI_LANGUAGE = "ui/language"  # system, a code from i18n.LANGUAGES, or the installer's choice
 UI_SCALE = "ui/scale"  # 0 follows the system's text size, else a percentage
 EDITOR_FONT_SIZE = "editor/fontSize"
+EDITOR_FONT_FAMILY = "editor/fontFamily"  # "" follows the theme
 TAB_MOVES_FOCUS = "ui/tabMovesFocus"  # also out of the note text and the mind map
 AUTOSAVE_MS = "editor/autosaveMs"
 SUGGEST_ENABLED = "suggest/enabled"
@@ -114,6 +115,7 @@ DEFAULTS: dict[str, Any] = {
     UI_SCALE: 0,
     TAB_MOVES_FOCUS: False,
     EDITOR_FONT_SIZE: 11,
+    EDITOR_FONT_FAMILY: "",
     AUTOSAVE_MS: 800,
     SUGGEST_ENABLED: True,
     SUGGEST_LIMIT: 8,

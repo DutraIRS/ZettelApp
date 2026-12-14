@@ -486,9 +486,16 @@ def current() -> Theme:
     return _current
 
 
-def ui_font(point_size: float = 10.0, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
+def ui_font(
+    point_size: float = 10.0,
+    weight: QFont.Weight = QFont.Weight.Normal,
+    family: str = "",
+) -> QFont:
     font = QFont()
-    font.setFamilies(UI_FONTS)
+    if family:
+        font.setFamilies([family, *(f for f in UI_FONTS if f.casefold() != family.casefold())])
+    else:
+        font.setFamilies(UI_FONTS)
     font.setPointSizeF(point_size)
     font.setWeight(weight)
     return font

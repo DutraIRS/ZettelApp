@@ -23,6 +23,7 @@
  "Copy as Text": "テキストとしてコピー",
  "Created «{title}»": "「{title}」を作成",
  "Current version": "現在のバージョン",
+ "Cursive": "筆記体",
  "D&onate (Ko-fi)…": "寄付 (Ko-fi)(&O)…",
  "&Duplicate Note": "ノートを複製(&D)",
  "&Edit": "編集(&E)",
@@ -92,6 +93,7 @@
  "Linked «{src}» → «{dst}» ({type})": "「{src}」→「{dst}」をリンク ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "リンク「{src}」→「{dst}」の種類を {type} に変更",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "統合: すべてのデバイスがこのコンピューターのノートを受け取り、このコンピューターも他のデバイスのノートを受け取ります。",
+ "Monospace": "等幅",
  "Moved to the trash": "ごみ箱に移動",
  "Moved «{title}» to the trash": "「{title}」をごみ箱に移動",
  "New note «{title}»": "新しいノート「{title}」",
@@ -120,6 +122,7 @@
  "Restored from the trash": "ごみ箱から復元",
  "Restored «{title}» from the trash": "「{title}」をごみ箱から復元",
  "Reversed the link «{src}» → «{dst}» ({type})": "リンク「{src}」→「{dst}」の向きを反転 ({type})",
+ "Serif": "セリフ体",
  "Show changes by": "表示する変更元",
  "Tags added: {tags}": "追加したタグ: {tags}",
  "Tags removed: {tags}": "削除したタグ: {tags}",
@@ -1756,5 +1759,7 @@
  "Thick": "太",
  "Undo (Ctrl+Z)": "元に戻す (Ctrl+Z)",
  "Yellow": "黄",
- "Discard": "破棄"
+ "Discard": "破棄",
+ "Editor text font": "エディターの文字のフォント",
+ "Theme default": "テーマの既定"
 }

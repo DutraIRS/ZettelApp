@@ -1,5 +1,9 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import com.dutrairs.zettelapp.core.SourceCheck
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -166,7 +170,9 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             PlainField(
                 state = editor.body,
                 placeholder = tr("Write one idea. Link it with [[Another note]], tag it with #tag, quiz yourself with Q: and A:."),
-                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp).let { style ->
+                    noteFontFamily(vm.noteFont)?.let { style.copy(fontFamily = it) } ?: style
+                },
                 singleLine = false,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp).indentKeys(editor.body).focusRequester(editor.find.bodyFocus),
                 inputTransformation = ListContinuation,
@@ -180,6 +186,8 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
         if (editor.find.open) FindBar(editor.find, editor.body)
         FormatBar(
             editor = editor,
+            font = vm.noteFont,
+            onFont = vm::chooseNoteFont,
             onLink = { linking = true },
             onWebLink = { webLink = true },
             onFormula = { formula = editor.selectedText().trim('$', ' ') },
@@ -400,6 +408,8 @@ private fun insertBlock(state: TextFieldState, block: String, cursorOffset: Int)
 @Composable
 private fun FormatBar(
     editor: NoteEditor,
+    font: String,
+    onFont: (String) -> Unit,
     onLink: () -> Unit,
     onWebLink: () -> Unit,
     onFormula: () -> Unit,
@@ -420,6 +430,7 @@ private fun FormatBar(
                 IconButton(onClick = { body.undoState.redo() }, enabled = body.undoState.canRedo) {
                     Icon(Icons.AutoMirrored.Filled.Redo, tr("Redo"))
                 }
+                FontButton(font, onFont)
                 IconButton(onClick = onLink) { Icon(Icons.Outlined.AddLink, tr("Link to a note")) }
                 IconButton(onClick = onWebLink) { Icon(Icons.Outlined.Public, tr("Insert web link")) }
                 IconButton(onClick = { wrap(body, "**") }) { Icon(Icons.Filled.FormatBold, tr("Bold")) }
@@ -441,6 +452,26 @@ private fun FormatBar(
                 IconButton(onClick = onImage) { Icon(Icons.Outlined.Image, tr("Picture")) }
                 IconButton(onClick = onDrawing) { Icon(Icons.Outlined.Draw, tr("Insert a drawing")) }
                 IconButton(onClick = onFormula) { Icon(Icons.Outlined.Functions, tr("Insert formula")) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FontButton(font: String, onFont: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Outlined.FontDownload, tr("Editor text font")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            NOTE_FONTS.forEach { key ->
+                DropdownMenuItem(
+                    text = { Text(noteFontName(key), fontFamily = noteFontFamily(key)) },
+                    trailingIcon = { if (key == font) Icon(Icons.Filled.Check, null) },
+                    onClick = {
+                        open = false
+                        onFont(key)
+                    },
+                )
             }
         }
     }

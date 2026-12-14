@@ -55,7 +55,7 @@ gemeinsam, von 100 bis 200 %, sodass nichts abgeschnitten wird. Sie gilt ab dem 
 ZettelApp. Bei *Systemeinstellung verwenden* folgt sie der Einstellung *Einstellungen ▸ Barrierefreiheit ▸
 Textgröße* von Windows.
 
-Drei weitere Einstellungen finden Sie unter *Optionen ▸ Allgemein*:
+Vier weitere Einstellungen finden Sie unter *Optionen ▸ Allgemein*:
 
 - **Design der App ▸ Hoher Kontrast**: kräftige, schlichte Farben für Text, Rahmen und die Akzentfarbe,
   aus der dunklen Familie. Die anderen Designs (Hell, Dunkel, Schwarz (OLED)) können ebenfalls eigene
@@ -63,6 +63,9 @@ Drei weitere Einstellungen finden Sie unter *Optionen ▸ Allgemein*:
   das Design auf *Systemeinstellung verwenden*, folgt ZettelApp einem Kontrastdesign von Windows in dessen
   eigenen Farben, sodass *Wüste* hell und *Nachthimmel* dunkel bleibt, und wechselt mit ihm.
 - **Textgröße im Editor**: 9–20 pt für den Editor, die Vorschau und die Leseansicht.
+- **Editor-Schrift**: jede auf dem Computer installierte Schrift, für dieselben drei; *Theme-Standard*
+  kehrt zur Schrift des Designs zurück. Das Schriftfeld in der Symbolleiste über dem Titel ändert sie ebenfalls. Auf dem Handy bietet die
+  Schriftschaltfläche der Formatleiste Serifenschrift, Feste Breite und Schreibschrift an.
 - **Zeilenabstand** und **Abstand zwischen Absätzen**: Prozentwerte, die den Text der Leseansicht
   auflockern, ohne die Textgröße zu ändern.
 

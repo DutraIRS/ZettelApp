@@ -327,8 +327,8 @@ class MarkdownEditor(QPlainTextEdit):
         self.completer.activated.connect(self._insert_completion)
         self.textChanged.connect(self._maybe_complete)
 
-    def set_font_size(self, size: float) -> None:
-        self.setFont(theme.ui_font(size))
+    def set_font_size(self, size: float, family: str = "") -> None:
+        self.setFont(theme.ui_font(size, family=family))
         self.highlighter.base_size = size
         self.highlighter.rebuild()
 

@@ -99,7 +99,8 @@ def import_path(vault: Vault, path: str | Path, anki=None) -> ImportResult:
     path = Path(path)
     with vault.acting("import", via=path.name):
         try:
-            return _import_path(vault, path, anki)
+            with vault.bulk_writes():
+                return _import_path(vault, path, anki)
         except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, LookupError) as exc:
             # damaged, compressed in a way Python can't read, or in an unknown encoding
             raise UnsafeInputError(str(exc)) from exc

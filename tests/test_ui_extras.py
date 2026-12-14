@@ -479,6 +479,37 @@ def test_the_editor_text_size_applies_from_the_start(tmp_path, monkeypatch):
         w.deleteLater()
 
 
+def test_the_editor_font_family_applies_and_the_default_falls_back(tmp_path, monkeypatch):
+    """Options ▸ Editor text font leads the editor's and the preview's font families; the
+    empty choice follows the theme."""
+    monkeypatch.setenv("ZETTELAPP_SETTINGS_FILE", str(tmp_path / "settings.ini"))
+    from PySide6.QtWidgets import QApplication
+
+    from zettelapp import settings
+    from zettelapp.ui import theme
+    from zettelapp.ui.main_window import MainWindow
+
+    QApplication.instance() or QApplication(["test"])
+    settings.put(settings.EDITOR_FONT_FAMILY, "Comic Sans MS")
+    font = theme.ui_font(11, family="Comic Sans MS")
+    assert font.families()[0] == "Comic Sans MS"
+    assert theme.ui_font(11).families() == font.families()[1:]
+    w = MainWindow()
+    try:
+        assert w.editor.body.font().families()[0] == "Comic Sans MS"
+        assert w.editor.preview.font().families()[0] == "Comic Sans MS"
+    finally:
+        w.close()
+        w.deleteLater()
+    settings.put(settings.EDITOR_FONT_FAMILY, "")
+    w = MainWindow()
+    try:
+        assert "Comic Sans MS" not in w.editor.body.font().families()
+    finally:
+        w.close()
+        w.deleteLater()
+
+
 def test_closing_the_vault_drops_a_pending_reorder(window, monkeypatch):
     """Ordered by closeness, opening a note reorders the list a moment later; closing the vault
     in that moment let the reorder read the closed database."""
@@ -711,3 +742,20 @@ def test_a_sync_round_does_not_silently_drop_the_other_devices_edit(window, tmp_
         assert any("theirs" in t for t in texts) and any("mine" in t for t in texts)
     finally:
         peer.close()
+
+
+def test_the_toolbar_font_box_changes_the_note_text_font(window):
+    from zettelapp import settings
+
+    box = window.editor.font_box
+    assert box.currentData() == ""
+    family = "Comic Sans MS"  # offscreen Qt lists no fonts of its own
+    box.addItem(family, family)
+    box.setCurrentIndex(box.count() - 1)
+    box.activated.emit(box.currentIndex())
+    assert settings.get(settings.EDITOR_FONT_FAMILY) == family
+    assert window.editor.body.font().families()[0] == family
+    assert window.editor.preview.font().families()[0] == family
+    settings.put(settings.EDITOR_FONT_FAMILY, "")  # as Options does, then apply
+    window.settings_changed()
+    assert box.currentData() == ""

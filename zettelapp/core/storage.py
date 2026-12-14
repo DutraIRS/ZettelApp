@@ -82,6 +82,7 @@ class Vault(
         self._rollback_paths: set[Path] = set()
         self._owners: tuple[int, dict[str, str]] | None = None  # see _title_owners
         self._ids_taken: tuple[str, datetime] | None = None  # see new_note_id
+        self._bulk: tuple[set[str], set[str]] | None = None  # see bulk_writes
         # Who the journal says made the changes: the user, unless a caller says otherwise
         # (see acting). What the user does directly is a batch per operation (an outermost
         # transaction), so "undo this batch" takes back that one thing; a fixed batch (an

@@ -50,7 +50,7 @@ dal 100 al 200 %, così nulla viene tagliato. Si applica al prossimo avvio di
 ZettelApp. Con *Usa l'impostazione di sistema* segue *Impostazioni ▸ Accessibilità ▸ Dimensioni
 testo* di Windows.
 
-Altre tre impostazioni si trovano in *Opzioni ▸ Generale*:
+Altre quattro impostazioni si trovano in *Opzioni ▸ Generale*:
 
 - **Tema dell'app ▸ Contrasto elevato**: colori forti e semplici per testo, bordi e accento, della famiglia
   dei temi scuri. Anche gli altri temi (Chiaro, Scuro, Nero (OLED)) accettano colori personalizzati. *Colori a contrasto
@@ -58,6 +58,9 @@ Altre tre impostazioni si trovano in *Opzioni ▸ Generale*:
   sistema*, ZettelApp segue un tema a contrasto di Windows con i colori di quel tema, così *Deserto*
   resta chiaro e *Cielo notturno* scuro, e cambia insieme a esso.
 - **Dimensione del testo dell'editor**: da 9 a 20 pt per l'editor, l'anteprima e la vista lettura.
+- **Carattere del testo dell'editor**: qualsiasi carattere installato nel computer, per gli stessi tre;
+  *Predefinito del tema* torna a quello del tema. Anche la casella dei caratteri nella barra degli strumenti sopra il titolo lo cambia. Sul telefono, il
+  pulsante del carattere nella barra di formattazione offre Con grazie, A spaziatura fissa e Corsivo.
 - **Interlinea** e **Spazio tra i paragrafi**: percentuali che rendono più arioso il testo della vista lettura
   senza cambiare la dimensione del testo.
 

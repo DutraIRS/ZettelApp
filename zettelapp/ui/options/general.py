@@ -19,7 +19,12 @@ from PySide6.QtWidgets import (
 from zettelapp import i18n, settings
 from zettelapp.i18n import N_, _
 from zettelapp.ui import theme
-from zettelapp.ui.widgets import label, link_button
+from zettelapp.ui.widgets import (
+    font_family_box,
+    label,
+    link_button,
+    select_font_family,
+)
 
 COLOUR_CHOICES = (
     ("primary", N_("Primary colour"), N_("Buttons, check boxes, tabs and the other accents")),
@@ -101,6 +106,9 @@ class GeneralPage:
         self.font_size.setValue(settings.get(settings.EDITOR_FONT_SIZE))
         self.font_size.setSuffix(" pt")
         form.addRow(_("Editor text size"), self.font_size)
+        self.font_family = font_family_box()
+        select_font_family(self.font_family, settings.get(settings.EDITOR_FONT_FAMILY))
+        form.addRow(_("Editor text font"), self.font_family)
         self.autosave = QSpinBox()
         self.autosave.setRange(300, 10000)
         self.autosave.setSingleStep(100)

@@ -17,6 +17,7 @@ from zettelapp.ui.graph_common import (
     draw_edge_label,
     edge_shape,
     label_point,
+    neighbours,
     padded_hull,
     parallel_lanes,
 )
@@ -78,10 +79,7 @@ class Graph3DView(QWidget):
             pts /= radius if radius > 0 else 1.0
         self.points = pts
         self._index = {node: i for i, node in enumerate(data.ids)}
-        self._neighbors = {}
-        for l in data.links:
-            self._neighbors.setdefault(l.src, set()).add(l.dst)
-            self._neighbors.setdefault(l.dst, set()).add(l.src)
+        self._neighbors = neighbours(data.links)
         self._lanes = parallel_lanes(data.links)
         self._label_texts = {}
         self.update()

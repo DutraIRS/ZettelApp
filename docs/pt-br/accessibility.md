@@ -50,7 +50,7 @@ de 100 a 200 %, para que nada fique cortado. Ele vale quando o ZettelApp for abe
 de novo. Em *Usar a configuração do sistema*, ele segue *Configurações ▸ Acessibilidade ▸ Tamanho do
 texto* do Windows.
 
-Outras três configurações ficam em *Opções ▸ Geral*:
+Outras quatro configurações ficam em *Opções ▸ Geral*:
 
 - **Tema do aplicativo ▸ Alto contraste**: cores fortes e simples para o texto, as bordas e a cor de destaque, na
   família escura. Os outros temas (Claro, Escuro, Preto (OLED)) também aceitam cores personalizadas. *Cores de alto
@@ -58,6 +58,9 @@ Outras três configurações ficam em *Opções ▸ Geral*:
   sistema*, o ZettelApp segue um tema de contraste do Windows nas cores do próprio tema, então *Deserto*
   continua claro e *Céu noturno* escuro, e muda junto com ele.
 - **Tamanho do texto do editor**: de 9 a 20 pt para o editor, a pré-visualização e o modo leitura.
+- **Fonte do texto do editor**: qualquer fonte instalada no computador, para os mesmos três; *Padrão do
+  tema* volta à fonte do tema. A caixa de fonte na barra de ferramentas acima do título também a muda. No celular, o botão de
+  fonte na barra de formatação oferece Com serifa, Monoespaçada e Cursiva.
 - **Espaçamento entre linhas** e **Espaço entre parágrafos**: porcentagens que deixam o texto do modo leitura
   mais espaçado sem mudar o tamanho do texto.
 

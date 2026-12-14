@@ -24,6 +24,7 @@
  "Copy as Text": "Копировать как текст",
  "Created «{title}»": "Создана заметка «{title}»",
  "Current version": "Текущая версия",
+ "Cursive": "Рукописный",
  "D&onate (Ko-fi)…": "По&жертвовать (Ko-fi)…",
  "&Duplicate Note": "&Дублировать заметку",
  "&Edit": "&Правка",
@@ -108,6 +109,7 @@
  "Linked «{src}» → «{dst}» ({type})": "Добавлена связь «{src}» → «{dst}» ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "Тип связи «{src}» → «{dst}» изменён на {type}",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "Объединить: все устройства получат заметки этого компьютера, а этот компьютер — их заметки.",
+ "Monospace": "Моноширинный",
  "Moved to the trash": "Перемещена в корзину",
  "Moved «{title}» to the trash": "Заметка «{title}» перемещена в корзину",
  "New note «{title}»": "Новая заметка «{title}»",
@@ -144,6 +146,7 @@
  "Restored from the trash": "Восстановлена из корзины",
  "Restored «{title}» from the trash": "Заметка «{title}» восстановлена из корзины",
  "Reversed the link «{src}» → «{dst}» ({type})": "Изменено направление связи «{src}» → «{dst}» ({type})",
+ "Serif": "С засечками",
  "Show changes by": "Чьи изменения показывать",
  "Tags added: {tags}": "Добавлены теги: {tags}",
  "Tags and concepts": "Теги и понятия",
@@ -1884,5 +1887,7 @@
  "Thick": "Толстое",
  "Undo (Ctrl+Z)": "Отменить (Ctrl+Z)",
  "Yellow": "Жёлтый",
- "Discard": "Отказаться"
+ "Discard": "Отказаться",
+ "Editor text font": "Шрифт текста редактора",
+ "Theme default": "По умолчанию для темы"
 }

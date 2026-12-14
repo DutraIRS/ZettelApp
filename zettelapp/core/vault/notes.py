@@ -3,6 +3,7 @@ that link to it, and the trash."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import sqlite3
@@ -99,6 +100,39 @@ class NotesMixin(VaultBase):
                 self._ids_taken = (first, when)
                 return candidate
             when += timedelta(seconds=1)
+
+    @contextlib.contextmanager
+    def bulk_writes(self):
+        """One transaction for many new notes, as an import makes them: the search index and
+        the [[Title]] links to them are brought up to date once, at the end. Done note by note,
+        each of the two reads the whole vault, and a large import takes the square of its
+        size. Not to be nested, and a search inside it misses what it wrote."""
+        with self.transaction():
+            unindexed: set[str] = set()
+            unresolved: set[str] = set()
+            self._bulk = (unindexed, unresolved)
+            try:
+                yield
+            finally:
+                self._bulk = None
+            self._index_notes(unindexed)
+            self._resync_all_references(unresolved)
+
+    def _index_notes(self, ids: set[str]) -> None:
+        """Write these notes' rows of the full-text index, taking out their old ones in one
+        pass over the index: its note_id column can't be looked up."""
+        if not (self.has_fts and ids):
+            return
+        self.conn.execute("CREATE TEMP TABLE IF NOT EXISTS reindexed (id TEXT PRIMARY KEY)")
+        self.conn.execute("DELETE FROM temp.reindexed")
+        self.conn.executemany("INSERT INTO temp.reindexed VALUES (?)", [(i,) for i in ids])
+        self.conn.execute("DELETE FROM notes_fts WHERE note_id IN (SELECT id FROM temp.reindexed)")
+        self.conn.execute(
+            "INSERT INTO notes_fts (note_id, title, body, tags) "
+            "SELECT n.id, n.title, n.body, "
+            "COALESCE((SELECT group_concat(tag, ' ') FROM tags WHERE note_id = n.id), '') "
+            "FROM notes n WHERE n.id IN (SELECT id FROM temp.reindexed)"
+        )
 
     def create_note(
         self,
@@ -219,7 +253,8 @@ class NotesMixin(VaultBase):
                 ],
             )
             if self.has_fts:
-                self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note.id,))
+                if row is not None:  # a new note has no row to find, by reading them all
+                    self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note.id,))
                 self.conn.execute(
                     "INSERT INTO notes_fts (note_id, title, body, tags) VALUES (?, ?, ?, ?)",
                     (note.id, note.title, note.body, " ".join(sorted(set(tags)))),
@@ -292,7 +327,9 @@ class NotesMixin(VaultBase):
             "INSERT INTO tags (note_id, tag, source) VALUES (?, ?, ?)",
             [(note.id, t, "manual" if t in manual else "inline") for t in note.tags],
         )
-        if self.has_fts:
+        if self._bulk:
+            self._bulk[0].add(note.id)
+        elif self.has_fts:
             self.conn.execute("DELETE FROM notes_fts WHERE note_id = ?", (note.id,))
             self.conn.execute(
                 "INSERT INTO notes_fts (note_id, title, body, tags) VALUES (?, ?, ?, ?)",
@@ -308,6 +345,9 @@ class NotesMixin(VaultBase):
 
     def _resync_references(self, titles: set[str], skip: str) -> None:
         """Re-resolve [[Title]] links in other notes after a note is created or renamed."""
+        if self._bulk:
+            self._bulk[1].update(titles)
+            return
         for title in titles:
             pattern = "%[[" + _like_escape(title) + "%"
             rows = self.conn.execute(
@@ -316,6 +356,19 @@ class NotesMixin(VaultBase):
                 (skip, pattern),
             ).fetchall()
             for r in rows:
+                self._sync_inline_links(Note(id=r["id"], body=r["body"]))
+
+    def _resync_all_references(self, titles: set[str]) -> None:
+        """_resync_references for many titles at once, reading each note's text one time."""
+        wanted = {fold(title) for title in titles}
+        if not wanted:
+            return
+        rows = self.conn.execute(
+            "SELECT id, body FROM notes WHERE deleted = 0 AND body LIKE '%[[%'"
+        ).fetchall()
+        for r in rows:
+            found = (fold(m.group("target").strip()) for m in WIKILINK_RE.finditer(r["body"]))
+            if not wanted.isdisjoint(found):
                 self._sync_inline_links(Note(id=r["id"], body=r["body"]))
 
     def _retarget_wikilinks(self, old_title: str, note: Note) -> dict[str, str]:

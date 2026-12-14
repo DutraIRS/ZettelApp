@@ -67,13 +67,14 @@ fun ReadingView(
     justify: Boolean = false,
     lineSpacing: Int = 160, // percent of the text size
     paragraphSpacing: Int = 80, // the space under a paragraph, percent of the text size
+    font: String = "", // a key of NOTE_FONTS
 ) {
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val onLinkState = rememberUpdatedState(onLink)
     val zettel = LocalZettelColors.current
-    val page = remember(header, html, colors, zettel, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing) {
-        val spacing = PageStyle(lineSpacing, paragraphSpacing, zettel.link, zettel.highlight)
+    val page = remember(header, html, colors, zettel, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing, font) {
+        val spacing = PageStyle(lineSpacing, paragraphSpacing, zettel.link, zettel.highlight, font.ifEmpty { "sans-serif" })
         page(header, html, colors, textSize, with(density) { bottomPadding.toPx() / density.density }, justify, spacing)
     }
     // A WebView's first page can take a moment (Chromium starting): fade it in once drawn.
@@ -193,7 +194,7 @@ private fun esc(text: String): String =
  * The reading view's line height and the space under a paragraph (percent of the text size),
  * and the colours of links and of selected text.
  */
-private data class PageStyle(val line: Int, val paragraph: Int, val link: Color, val highlight: Color)
+private data class PageStyle(val line: Int, val paragraph: Int, val link: Color, val highlight: Color, val font: String)
 
 private fun page(
     header: ReadingHeader?,
@@ -224,7 +225,7 @@ private fun page(
 @font-face { font-family: "Noto Sans Math"; src: url("/fonts/$MATH_FONT"); }
 :root { color-scheme: light dark; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0 auto; max-width: 36em; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: sans-serif;
+body { margin: 0 auto; max-width: 36em; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: ${spacing.font};
   font-size: ${textSize}px; line-height: ${spacing.line / 100.0}; color: ${c.onSurface.css()}; background: transparent;
   overflow-wrap: anywhere; ${if (justify) "text-align: justify; hyphens: auto;" else ""} }
 .cover { width: 100%; max-height: 240px; object-fit: cover; border-radius: 20px; margin: 8px 0 4px; }

@@ -1557,7 +1557,7 @@ class Session:
     def note_version(self, note_id: str, change_id: int) -> dict:
         """What one change did to a note: a summary of its fields, and its text as runs of
         ("=", kept), ("-", removed) and ("+", added) words, compared with the version before."""
-        from zettelapp.core.history import field_changes, word_diff
+        from zettelapp.core.history import field_summary, word_diff
 
         versions = self.vault.note_versions(note_id)
         index = next((i for i, (c, _s) in enumerate(versions) if c.id == change_id), None)
@@ -1567,17 +1567,7 @@ class Session:
         earlier = versions[index + 1][1] if index + 1 < len(versions) else None
         if change.action == "note.create":
             earlier = None  # a creation is compared with nothing
-        summary = []
-        fields = field_changes(earlier, state)
-        if fields.title and earlier is not None:
-            old, new = fields.title
-            summary.append(_("Title: {old} → {new}").format(old=old or "—", new=new or "—"))
-        if fields.tags_added:
-            summary.append(_("Tags added: {tags}").format(tags=", ".join(fields.tags_added)))
-        if fields.tags_removed and earlier is not None:
-            summary.append(_("Tags removed: {tags}").format(tags=", ".join(fields.tags_removed)))
-        if fields.other and earlier is not None:
-            summary.append(_("The source link, picture or mind map changed too."))
+        summary = field_summary(earlier, state)
         old_body, new_body = (earlier or {}).get("body", ""), state.get("body", "")
         if earlier is not None and old_body == new_body:
             summary.append(_("Text unchanged."))

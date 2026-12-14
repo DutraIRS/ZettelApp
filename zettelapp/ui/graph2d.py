@@ -32,6 +32,7 @@ from zettelapp.ui.graph_common import (
     draw_edge_label,
     edge_shape,
     label_point,
+    neighbours,
     padded_hull,
     parallel_lanes,
     render_scene,
@@ -304,10 +305,7 @@ class Graph2DView(QGraphicsView):
         self.show_groups = show_groups
         self.selected_group, self._group_drag = None, None
         self.show_labels = show_labels
-        self._neighbors = {}
-        for l in data.links:
-            self._neighbors.setdefault(l.src, set()).add(l.dst)
-            self._neighbors.setdefault(l.dst, set()).add(l.src)
+        self._neighbors = neighbours(data.links)
         self._lanes = parallel_lanes(data.links)
         self._shapes = {}
         scene = self.scene()

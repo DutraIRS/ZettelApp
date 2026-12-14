@@ -50,7 +50,7 @@ together, from 100 to 200 %, so nothing is cut off. It applies when ZettelApp st
 again. On *Use system setting* it follows Windows' *Settings ▸ Accessibility ▸ Text
 size*.
 
-Three more settings are in *Options ▸ General*:
+Four more settings are in *Options ▸ General*:
 
 - **App theme ▸ High contrast**: strong, plain colours for text, borders and the accent, in the dark
   family. The other themes (Light, Dark, Black OLED) can also take custom colours. *High contrast
@@ -58,6 +58,9 @@ Three more settings are in *Options ▸ General*:
   setting*, ZettelApp follows a Windows contrast theme in that theme's own colours, so *Desert*
   stays light and *Night sky* dark, and switches with it.
 - **Editor text size**: 9–20 pt for the editor, the preview and the reading view.
+- **Editor text font**: any font installed on the computer, for the same three; *Theme default* goes
+  back to the theme's own. The font box in the toolbar above the title changes it too. On the phone, the font button
+  in the format bar offers Serif, Monospace and Cursive.
 - **Line spacing** and **Space between paragraphs**: percentages that loosen the reading view's
   text without changing the text size.
 

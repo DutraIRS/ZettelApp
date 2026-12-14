@@ -68,10 +68,12 @@ from zettelapp.ui.widgets import (
     accent_button,
     decorative,
     dialog_start,
+    font_family_box,
     label,
     read_as,
     remember_folder,
     run_dialog,
+    select_font_family,
     tool_button,
 )
 
@@ -210,6 +212,12 @@ class NoteEditor(QWidget):
             tool_button("code", _("Code"), lambda: self.body.wrap_selection("`")),
             tool_button("formula", _("Insert formula (LaTeX)"), self.insert_formula),
         ]
+        self.font_box = font_family_box()
+        self.font_box.setToolTip(_("Editor text font"))
+        self.font_box.setFixedWidth(160)
+        self.font_box.view().setMinimumWidth(280)  # long names, whole
+        self.font_box.activated.connect(self._choose_font)
+        group(self.font_box)
         group(*self.fmt_buttons)
         group(
             tool_button("relationship", _("Link to note (Ctrl+K)"), self.linkNoteRequested.emit),
@@ -315,9 +323,7 @@ class NoteEditor(QWidget):
         self.body.caretPlaced.connect(self._center_preview_on_caret)
         self.preview.sourceClicked.connect(self._center_text_on_source)
         self._syncing = False  # a panel the user just moved must not be moved again by the echo
-        size = settings.get(settings.EDITOR_FONT_SIZE)  # Options ▸ General ▸ Editor text size
-        self.body.set_font_size(size)
-        self.preview.set_font_size(size)
+        self.apply_font()
         self.body.image_actions = self._image_actions
         # The note text with its find bar (Ctrl+F / Ctrl+H) above it.
         self.text_pane = text_pane = QWidget()
@@ -730,6 +736,20 @@ class NoteEditor(QWidget):
             self._refresh_picture()
         name = path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
         self.body.insert_block(f"![{name}](asset:{asset})\n")
+
+    def apply_font(self) -> None:
+        """The note text in the chosen size and font (Options ▸ General, or the toolbar)."""
+        size = settings.get(settings.EDITOR_FONT_SIZE)
+        family = settings.get(settings.EDITOR_FONT_FAMILY)
+        self.body.set_font_size(size, family)
+        self.preview.set_font_size(size, family)
+        select_font_family(self.font_box, family)
+
+    def _choose_font(self, _index: int) -> None:
+        settings.put(settings.EDITOR_FONT_FAMILY, self.font_box.currentData())
+        self.apply_font()
+        self.refresh_style()  # the preview takes a new font at its next rendering
+        self.body.setFocus()
 
     def insert_drawing(self) -> None:
         """Draw freehand, then put the drawing into the note as a picture."""

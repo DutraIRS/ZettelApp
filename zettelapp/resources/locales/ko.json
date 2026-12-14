@@ -23,6 +23,7 @@
  "Copy as Text": "텍스트로 복사",
  "Created «{title}»": "“{title}”을(를) 만듦",
  "Current version": "현재 버전",
+ "Cursive": "필기체",
  "D&onate (Ko-fi)…": "후원하기 (Ko-fi)(&O)…",
  "&Duplicate Note": "노트 복제(&D)",
  "&Edit": "편집(&E)",
@@ -92,6 +93,7 @@
  "Linked «{src}» → «{dst}» ({type})": "“{src}” → “{dst}” 연결함({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "링크 “{src}” → “{dst}”의 유형을 {type}(으)로 바꿈",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "합치기: 모든 기기가 이 컴퓨터의 노트를 받고, 이 컴퓨터는 다른 기기의 노트를 받아요.",
+ "Monospace": "고정폭",
  "Moved to the trash": "휴지통으로 이동함",
  "Moved «{title}» to the trash": "“{title}”을(를) 휴지통으로 이동함",
  "New note «{title}»": "새 노트 “{title}”",
@@ -120,6 +122,7 @@
  "Restored from the trash": "휴지통에서 복원함",
  "Restored «{title}» from the trash": "“{title}”을(를) 휴지통에서 복원함",
  "Reversed the link «{src}» → «{dst}» ({type})": "링크 “{src}” → “{dst}”의 방향을 바꿈({type})",
+ "Serif": "세리프체",
  "Show changes by": "표시할 변경 주체",
  "Tags added: {tags}": "추가된 태그: {tags}",
  "Tags removed: {tags}": "제거된 태그: {tags}",
@@ -1756,5 +1759,7 @@
  "Thick": "두껍게",
  "Undo (Ctrl+Z)": "실행 취소(Ctrl+Z)",
  "Yellow": "노랑",
- "Discard": "버리기"
+ "Discard": "버리기",
+ "Editor text font": "편집기 텍스트 글꼴",
+ "Theme default": "테마 기본값"
 }

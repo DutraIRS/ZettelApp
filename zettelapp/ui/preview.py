@@ -123,9 +123,9 @@ class NotePreview(QTextBrowser):
         # Where each source line starts to show: (position, line), in document order.
         self._line_starts: list[tuple[int, int]] = []
 
-    def set_font_size(self, size: float) -> None:
+    def set_font_size(self, size: float, family: str = "") -> None:
         """Read in the editor's font size (points); shown from the next render."""
-        self.setFont(theme.ui_font(size))
+        self.setFont(theme.ui_font(size, family=family))
 
     def set_reading(self, reading: bool) -> None:
         """Lay the note out as a centred column of comfortable width, to read it."""

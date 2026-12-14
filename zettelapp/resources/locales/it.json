@@ -23,6 +23,7 @@
  "Copy as Text": "Copia come testo",
  "Created «{title}»": "Nota «{title}» creata",
  "Current version": "Versione attuale",
+ "Cursive": "Corsivo",
  "D&onate (Ko-fi)…": "&Dona (Ko-fi)…",
  "&Duplicate Note": "&Duplica nota",
  "&Edit": "&Modifica",
@@ -92,6 +93,7 @@
  "Linked «{src}» → «{dst}» ({type})": "Collegamento «{src}» → «{dst}» creato ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "Tipo del collegamento «{src}» → «{dst}» cambiato in {type}",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "Unisci: ogni dispositivo riceve le note di questo computer, e questo computer riceve le loro.",
+ "Monospace": "A spaziatura fissa",
  "Moved to the trash": "Spostata nel cestino",
  "Moved «{title}» to the trash": "«{title}» spostata nel cestino",
  "New note «{title}»": "Nuova nota «{title}»",
@@ -120,6 +122,7 @@
  "Restored from the trash": "Ripristinata dal cestino",
  "Restored «{title}» from the trash": "«{title}» ripristinata dal cestino",
  "Reversed the link «{src}» → «{dst}» ({type})": "Collegamento «{src}» → «{dst}» invertito ({type})",
+ "Serif": "Con grazie",
  "Show changes by": "Mostra modifiche di",
  "Tags added: {tags}": "Tag aggiunti: {tags}",
  "Tags removed: {tags}": "Tag rimossi: {tags}",
@@ -1820,5 +1823,7 @@
  "Thick": "Spesso",
  "Undo (Ctrl+Z)": "Annulla (Ctrl+Z)",
  "Yellow": "Giallo",
- "Discard": "Scarta"
+ "Discard": "Scarta",
+ "Editor text font": "Carattere del testo dell'editor",
+ "Theme default": "Predefinito del tema"
 }

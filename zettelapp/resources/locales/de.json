@@ -26,6 +26,7 @@
  "Copy as Text": "Als Text kopieren",
  "Created «{title}»": "Notiz „{title}“ erstellt",
  "Current version": "Aktuelle Version",
+ "Cursive": "Schreibschrift",
  "D&onate (Ko-fi)…": "&Spenden (Ko-fi)…",
  "&Duplicate Note": "Notiz &duplizieren",
  "&Edit": "&Bearbeiten",
@@ -105,6 +106,7 @@
  "Max": "Maximal",
  "Medium": "Mittel",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "Zusammenführen: Jedes Gerät erhält die Notizen dieses Computers, und dieser Computer erhält ihre.",
+ "Monospace": "Feste Breite",
  "Moved to the trash": "In den Papierkorb verschoben",
  "Moved «{title}» to the trash": "„{title}“ in den Papierkorb verschoben",
  "New note «{title}»": "Neue Notiz „{title}“",
@@ -134,6 +136,7 @@
  "Restored from the trash": "Aus dem Papierkorb wiederhergestellt",
  "Restored «{title}» from the trash": "„{title}“ aus dem Papierkorb wiederhergestellt",
  "Reversed the link «{src}» → «{dst}» ({type})": "Link „{src}“ → „{dst}“ umgekehrt ({type})",
+ "Serif": "Serifenschrift",
  "Show changes by": "Änderungen anzeigen von",
  "Structured data for scripts and other tools (images not included).": "Strukturierte Daten für Skripte und andere Tools (ohne Bilder).",
  "Tags added: {tags}": "Tags hinzugefügt: {tags}",
@@ -1820,5 +1823,7 @@
  "Thick": "Dick",
  "Undo (Ctrl+Z)": "Rückgängig (Strg+Z)",
  "Yellow": "Gelb",
- "Discard": "Verwerfen"
+ "Discard": "Verwerfen",
+ "Editor text font": "Editor-Schrift",
+ "Theme default": "Theme-Standard"
 }

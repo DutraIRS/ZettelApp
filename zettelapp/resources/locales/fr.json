@@ -26,6 +26,7 @@
  "Copy as Text": "Copier comme texte",
  "Created «{title}»": "Note « {title} » créée",
  "Current version": "Version actuelle",
+ "Cursive": "Manuscrite",
  "D&onate (Ko-fi)…": "Faire un d&on (Ko-fi)…",
  "&Duplicate Note": "&Dupliquer la note",
  "&Edit": "&Édition",
@@ -105,6 +106,7 @@
  "Max": "Maximum",
  "Medium": "Moyen",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "Fusionner : chaque appareil reçoit les notes de cet ordinateur, et cet ordinateur reçoit les leurs.",
+ "Monospace": "Chasse fixe",
  "Moved to the trash": "Mise à la corbeille",
  "Moved «{title}» to the trash": "Note « {title} » mise à la corbeille",
  "New note «{title}»": "Nouvelle note « {title} »",
@@ -134,6 +136,7 @@
  "Restored from the trash": "Restaurée depuis la corbeille",
  "Restored «{title}» from the trash": "Note « {title} » restaurée depuis la corbeille",
  "Reversed the link «{src}» → «{dst}» ({type})": "Lien « {src} » → « {dst} » inversé ({type})",
+ "Serif": "Avec empattements",
  "Show changes by": "Afficher les modifications de",
  "Structured data for scripts and other tools (images not included).": "Données structurées pour les scripts et autres outils (images non incluses).",
  "Tags added: {tags}": "Tags ajoutés : {tags}",
@@ -1820,5 +1823,7 @@
  "Thick": "Épais",
  "Undo (Ctrl+Z)": "Annuler (Ctrl+Z)",
  "Yellow": "Jaune",
- "Discard": "Abandonner"
+ "Discard": "Abandonner",
+ "Editor text font": "Police du texte de l'éditeur",
+ "Theme default": "Valeur par défaut du thème"
 }

@@ -6,8 +6,22 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
+Import from Anki, drawings in your notes, a choice of font, and much faster large imports.
+
+### Changed
+
+- Large imports are much faster: 10,000 Anki notes come in in about 7 seconds instead of 52,
+  and a first sync no longer slows down as the vault fills.
+- Options' pages scroll when they grow past the dialog's height, so no choice at the bottom
+  (the new editor text font, the update check) can fall off the dialog.
+
 ### Added
 
+- **Editor text font**: choose the font of the note text. On the desktop, any installed font, from
+  the toolbar above the title or Options ▸ General; on the phone, Serif, Monospace or Cursive,
+  from the format bar. *Theme default* goes back to the theme's own.
 - **Import from Anki**: *File ▸ Import…* (and **Settings ▸ Import notes** on Android) takes Anki
   decks (`.apkg`) and whole collections (`.colpkg`), from Anki and AnkiDroid, old and new formats.
   A dialog asks what they become, with a note previewed as it will come in:

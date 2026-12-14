@@ -1,17 +1,17 @@
 {
   "name": "ZettelApp",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "summary": {
-    "en": "Saves on Android no longer wait behind slower work, and on Windows the update notice comes once the Microsoft Store offers the new version.",
-    "es": "En Android, guardar ya no espera detrás de tareas más lentas, y en Windows el aviso de actualización llega cuando Microsoft Store ofrece la nueva versión.",
-    "pt_BR": "No Android, salvar não espera mais atrás de tarefas mais lentas, e no Windows o aviso de atualização chega quando a Microsoft Store oferece a nova versão.",
-    "fr": "Sur Android, l’enregistrement n’attend plus derrière des tâches plus lentes, et sous Windows l’avis de mise à jour arrive quand le Microsoft Store propose la nouvelle version.",
-    "de": "Unter Android wartet das Speichern nicht mehr hinter langsameren Aufgaben, und unter Windows kommt der Update-Hinweis erst, wenn der Microsoft Store die neue Version anbietet.",
-    "it": "Su Android il salvataggio non attende più dietro operazioni più lente, e su Windows l’avviso di aggiornamento arriva quando il Microsoft Store offre la nuova versione.",
-    "ru": "На Android сохранение больше не ждёт более медленных задач, а в Windows уведомление об обновлении приходит, когда новая версия появляется в Microsoft Store.",
-    "zh_CN": "Android 上的保存不再排在较慢的任务之后；Windows 上的更新提示会在 Microsoft Store 提供新版本后才出现。",
-    "ja": "Android では保存が時間のかかる処理の後ろで待たなくなり、Windows では Microsoft Store が新しいバージョンを配信してから更新通知が届くようになりました。",
-    "ko": "Android에서 저장이 더 느린 작업 뒤에서 기다리지 않고, Windows에서는 Microsoft Store가 새 버전을 제공할 때 업데이트 알림이 와요.",
-    "ar": "لم يعد الحفظ على Android ينتظر خلف المهام الأبطأ، وعلى Windows يظهر إشعار التحديث عندما يتيح Microsoft Store الإصدار الجديد."
+    "en": "Import your Anki decks, draw by hand in notes and choose the note font; large imports are much faster.",
+    "es": "Importa tus mazos de Anki, dibuja a mano en las notas y elige la fuente; las importaciones grandes son mucho más rápidas.",
+    "pt_BR": "Importe seus baralhos do Anki, desenhe à mão nas notas e escolha a fonte; importações grandes ficaram muito mais rápidas.",
+    "fr": "Importez vos paquets Anki, dessinez à la main dans les notes et choisissez la police ; les grands imports sont bien plus rapides.",
+    "de": "Anki-Stapel importieren, in Notizen zeichnen und die Schrift wählen; große Importe sind viel schneller.",
+    "it": "Importa i mazzi di Anki, disegna a mano nelle note e scegli il carattere; le importazioni grandi sono molto più veloci.",
+    "ru": "Импортируйте колоды Anki, рисуйте в заметках и выбирайте шрифт; большой импорт стал намного быстрее.",
+    "zh_CN": "可导入 Anki 牌组、在笔记中手绘并选择正文字体；大批量导入快了很多。",
+    "ja": "Anki のデッキを読み込み、ノートに手描きし、フォントを選べます。大量の読み込みもずっと速くなりました。",
+    "ko": "Anki 덱을 가져오고 노트에 손으로 그리고 글꼴을 고를 수 있습니다. 대량 가져오기도 훨씬 빨라졌습니다.",
+    "ar": "استورد رزم Anki، وارسم بيدك في الملاحظات، واختر الخط؛ وأصبح الاستيراد الكبير أسرع بكثير."
   }
 }

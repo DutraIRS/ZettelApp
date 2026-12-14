@@ -23,6 +23,7 @@
  "Copy as Text": "复制为文本",
  "Created «{title}»": "创建了“{title}”",
  "Current version": "当前版本",
+ "Cursive": "手写体",
  "D&onate (Ko-fi)…": "捐赠 (Ko-fi)(&O)…",
  "&Duplicate Note": "创建笔记副本(&D)",
  "&Edit": "编辑(&E)",
@@ -92,6 +93,7 @@
  "Linked «{src}» → «{dst}» ({type})": "链接了 “{src}” → “{dst}” ({type})",
  "Made the link «{src}» → «{dst}» a {type} link": "将链接 “{src}” → “{dst}” 改为 {type} 类型",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "合并：每台设备都会得到此电脑的笔记，此电脑也会得到它们的笔记。",
+ "Monospace": "等宽",
  "Moved to the trash": "移到了回收站",
  "Moved «{title}» to the trash": "将“{title}”移到了回收站",
  "New note «{title}»": "新笔记“{title}”",
@@ -120,6 +122,7 @@
  "Restored from the trash": "从回收站还原",
  "Restored «{title}» from the trash": "从回收站还原了“{title}”",
  "Reversed the link «{src}» → «{dst}» ({type})": "反转了链接 “{src}” → “{dst}” 的方向 ({type})",
+ "Serif": "衬线",
  "Show changes by": "显示谁的更改",
  "Tags added: {tags}": "添加的标签：{tags}",
  "Tags removed: {tags}": "移除的标签：{tags}",
@@ -1756,5 +1759,7 @@
  "Thick": "粗",
  "Undo (Ctrl+Z)": "撤销 (Ctrl+Z)",
  "Yellow": "黄色",
- "Discard": "放弃"
+ "Discard": "放弃",
+ "Editor text font": "编辑器正文字体",
+ "Theme default": "主题默认"
 }

@@ -37,7 +37,9 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
 - **Mind maps** inside notes, with links to notes and PNG/SVG/FreeMind export.
 - **Flashcards and quizzes**: `Q:`/`A:` and `{{c1::cloze}}` cards from your text, SM-2 spaced repetition,
   multiple choice, typed answers and *Name that note*.
-- **Anki**: sync through AnkiConnect or export `.apkg` decks; links on cards open the note.
+- **Drawings**: sketch or write by hand into a note.
+- **Anki**: sync through AnkiConnect, export `.apkg` decks, or import decks and whole collections with
+  their schedule; links on cards open the note.
 - **Zotero**: cite references and create literature notes linked to the item and its PDF.
 - **Ask your notes**: answers with citations from Anthropic Claude, OpenAI or Z.ai using your own key, or
   from a local model with Ollama. Keys are stored in the system keyring (Windows Credential Manager, or
@@ -47,7 +49,7 @@ Atomic notes, typed links, mind maps, flashcards, a 2D/3D knowledge graph, and l
 - **Learn by doing** with *The Lost Prince of the Archive*, an optional first-run adventure that guides
   you through ZettelApp's main features.
 - **Export the whole collection or any subgraph**: ZettelApp archive, Markdown (Obsidian), static website,
-  JSON, GraphML, Graphviz and Anki. Imports Markdown folders and Obsidian vaults.
+  JSON, GraphML, Graphviz and Anki. Imports Markdown folders, Obsidian vaults and Anki packages.
 - **At home on your desktop**: follows your light/dark theme and accent colour (Windows, GNOME and
   KDE), or a black theme for OLED screens and colours of your own, with standard menus and shortcuts,
   per-user installers and daily backups.

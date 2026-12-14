@@ -26,6 +26,7 @@
  "Copy as Text": "Copiar como texto",
  "Created «{title}»": "Nota «{title}» creada",
  "Current version": "Versión actual",
+ "Cursive": "Cursiva",
  "D&onate (Ko-fi)…": "Do&nar (Ko-fi)…",
  "&Duplicate Note": "Dup&licar nota",
  "&Edit": "&Editar",
@@ -105,6 +106,7 @@
  "Max": "Máximo",
  "Medium": "Medio",
  "Merge: every device gets this computer's notes, and this computer gets theirs.": "Combinar: todos los dispositivos reciben las notas de este equipo, y este equipo recibe las suyas.",
+ "Monospace": "Monoespaciada",
  "Moved to the trash": "Movida a la papelera",
  "Moved «{title}» to the trash": "«{title}» movida a la papelera",
  "New note «{title}»": "Nota nueva «{title}»",
@@ -134,6 +136,7 @@
  "Restored from the trash": "Restaurada de la papelera",
  "Restored «{title}» from the trash": "«{title}» restaurada de la papelera",
  "Reversed the link «{src}» → «{dst}» ({type})": "Enlace «{src}» → «{dst}» invertido ({type})",
+ "Serif": "Con serifa",
  "Show changes by": "Mostrar cambios de",
  "Structured data for scripts and other tools (images not included).": "Datos estructurados para scripts y otras herramientas (sin las imágenes).",
  "Tags added: {tags}": "Etiquetas añadidas: {tags}",
@@ -1820,5 +1823,7 @@
  "Thick": "Grueso",
  "Undo (Ctrl+Z)": "Deshacer (Ctrl+Z)",
  "Yellow": "Amarillo",
- "Discard": "Descartar"
+ "Discard": "Descartar",
+ "Editor text font": "Fuente del texto del editor",
+ "Theme default": "Predeterminado del tema"
 }

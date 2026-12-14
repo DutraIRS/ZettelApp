@@ -134,6 +134,15 @@ def _blend(color: QColor, background: QColor, share: float) -> QColor:
     )
 
 
+def neighbours(links: list[Link]) -> dict[str, set[str]]:
+    """Who each linked note touches, whichever way the link points."""
+    found: dict[str, set[str]] = {}
+    for l in links:
+        found.setdefault(l.src, set()).add(l.dst)
+        found.setdefault(l.dst, set()).add(l.src)
+    return found
+
+
 def parallel_lanes(links: list[Link]) -> list[float]:
     """Each link's lane among the links joining the same two notes.
 
