@@ -4,6 +4,7 @@ or by cluster). The desktop's graph page and the Android app share these."""
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Collection
 
 from zettelapp.i18n import _, n_
 
@@ -19,9 +20,18 @@ def tag_shown(note, hidden: set[str], any_rule: bool) -> bool:
     return not note.tags or not set(note.tags) <= hidden
 
 
-def tag_groups(ids: list[str], notes: dict, canon: dict, overlap: bool, ontology_merges: bool):
-    """Groups by tag: each note in its most common tag's group (and, with overlap, in every
-    tag group it has). Returns group_of, names, quality, extras."""
+def tag_stand_ins(ids: list[str], notes: dict, ontology, ungrouped: Collection[str]) -> dict:
+    """The tag whose group each of the notes' tags sits in: its root tag in the ontology, or
+    its synonyms' first name. An *ungrouped* tag has no group, neither its own nor for the
+    tags under it."""
+    tags = {t for i in ids for t in notes[i].tags if t not in ungrouped}
+    return {t: ontology.canonical(t, ungrouped) for t in tags}
+
+
+def tag_groups(ids: list[str], notes: dict, canon: dict, overlap: bool):
+    """Groups by tag, as *canon* (from tag_stand_ins) joins them: each note in its most common
+    tag's group (and, with overlap, in every tag group it has). Returns group_of, names,
+    quality, extras."""
     group_of: dict[str, int | None] = {}
     extras: dict[str, set[int]] = {}
     counts = Counter(canon[t] for i in ids for t in notes[i].tags if t in canon)
@@ -36,7 +46,7 @@ def tag_groups(ids: list[str], notes: dict, canon: dict, overlap: bool, ontology
             extras[i] = set(groups[1:])  # a note joins every tag group it has
     names = [f"#{t}" for t in top]
     quality = _("Each note takes the colour of its most common tag.")
-    if ontology_merges:
+    if any(stand_in != tag for tag, stand_in in canon.items()):
         quality += " " + _("Tags related as synonyms or as child and parent share a group.")
     return group_of, names, quality, extras
 

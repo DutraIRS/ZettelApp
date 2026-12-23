@@ -89,3 +89,26 @@ def test_ontology_synonyms_and_children_share_a_graph_group(window):
     }
     assert groups["Child note"] == groups["Root note"] == groups["Alias note"]
     assert "Tags related as synonyms" in graph.quality.text()
+
+
+def test_a_parent_tag_unticked_under_group_gathers_no_child_tags(window):
+    from PySide6.QtCore import Qt
+
+    window.vault.create_note("Rosa", "r", tags=["idiomas", "latim"])
+    window.vault.create_note("Logos", "l", tags=["idiomas", "grego"])
+    window.vault.create_note("Esperanto", "e", tags=["idiomas"])
+    window.vault.add_tag_relationship("idiomas", "latim", "parent")
+    window.vault.add_tag_relationship("idiomas", "grego", "parent")
+    window.show_page(1)
+    pump(400)
+    graph = window.graph
+    assert graph.view2d.data.group_names == ["#idiomas"]
+    graph._fill_tags()
+    _tree_item(graph, "idiomas").setCheckState(2, Qt.CheckState.Unchecked)  # the Group column
+    pump(400)
+    data = graph.view2d.data
+    assert sorted(data.group_names) == ["#grego", "#latim"]
+    groups = {title: data.group_of.get(nid) for nid, title in data.titles.items()}
+    assert groups["Esperanto"] is None
+    assert None not in (groups["Rosa"], groups["Logos"]) and groups["Rosa"] != groups["Logos"]
+    assert "Tags related as synonyms" not in graph.quality.text()  # nothing is gathered now

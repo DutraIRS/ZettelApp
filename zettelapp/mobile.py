@@ -1115,14 +1115,11 @@ class Session:
 
     def _graph_groups(self, ids: list[str], notes: dict, options: GraphOptions) -> tuple:
         """group_of, names, quality and extras, as the desktop's graph page makes them."""
-        from zettelapp.core.graph_view import cluster_groups, tag_groups
+        from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_stand_ins
 
         if options.color_by == "tag":
-            onto = self.vault.tag_graph()
-            tags = {t for i in ids for t in notes[i].tags if t not in options.ungrouped}
-            canon = {t: onto.canonical(t) for t in tags}
-            merges = any(c != t for t, c in canon.items())
-            return tag_groups(ids, notes, canon, options.overlap, merges)
+            canon = tag_stand_ins(ids, notes, self.vault.tag_graph(), options.ungrouped)
+            return tag_groups(ids, notes, canon, options.overlap)
         if options.color_by in ("kmeans", "hierarchical"):
             from zettelapp.core.cluster import cluster_notes
 

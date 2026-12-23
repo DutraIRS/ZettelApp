@@ -418,6 +418,17 @@ def test_the_graph_has_the_desktops_tools(s: Session) -> None:
     assert {n["id"]: (n["x"], n["y"]) for n in s.graph()["nodes"]} != where
 
 
+def test_an_ungrouped_parent_tag_gathers_no_child_tags(s: Session) -> None:
+    s.create_note("Rosa", "", tags=["languages", "latin"])
+    s.create_note("Logos", "", tags=["languages", "greek"])
+    s.vault.add_tag_relationship("languages", "latin", "parent")
+    s.vault.add_tag_relationship("languages", "greek", "parent")
+    assert s.graph()["groups"] == ["#languages"]
+    assert sorted(s.graph(ungrouped_tags=["languages"])["groups"]) == ["#greek", "#latin"]
+    both = s.graph(ungrouped_tags=["languages"], overlap=True)
+    assert sorted(both["groups"]) == ["#greek", "#latin"]
+
+
 def test_the_tag_ontology_is_a_graph_too(s: Session) -> None:
     s.create_note("Bees", "", tags=["bees"])
     s.add_tag_relationship("insects", "bees", "parent")

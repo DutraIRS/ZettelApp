@@ -43,7 +43,7 @@ from zettelapp.core.diffusion import (
     weighted_frames,
 )
 from zettelapp.core.graph import force_layout, merge_reciprocal, subgraph
-from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_shown
+from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_shown, tag_stand_ins
 from zettelapp.core.models import Note
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
@@ -972,12 +972,8 @@ class GraphPage(QWidget):
         self.status.emit(_("Computing graph layout…"))
 
         ungrouped = frozenset(self.ungrouped_tags)
-        tag_counts = Counter(t for i in ids for t in notes[i].tags if t not in ungrouped)
-        # The ontology shapes tag groups: synonyms and child tags sit in their root tag's
-        # group (resolved here, on this thread; the worker only reads the mapping).
-        onto = vault.tag_graph()
-        canon = {t: onto.canonical(t) for t in tag_counts}
-        ontology_merges = any(c != t for t, c in canon.items())
+        # Read here, on this thread: the worker only looks tags up in it.
+        canon = tag_stand_ins(ids, notes, vault.tag_graph(), ungrouped)
         note_payload = [notes[i] for i in ids]
         cluster_key = (
             mode,
@@ -999,9 +995,7 @@ class GraphPage(QWidget):
             extras: dict[str, set[int]] = {}
             overlap = self.overlap_box.isChecked()
             if mode == "tag":
-                group_of, names, quality, extras = tag_groups(
-                    ids, notes, canon, overlap, ontology_merges
-                )
+                group_of, names, quality, extras = tag_groups(ids, notes, canon, overlap)
             elif mode in ("kmeans", "hierarchical"):
                 cluster_result = cached_clusters or cluster_notes(
                     note_payload,

@@ -40,6 +40,8 @@ phone, and notes made to freeze the app no longer do.
   one run of words, and the rest was left out. The preview of an Anki import had the same problem.
 - **The preview shows the note you open** while the mind map or the flashcards are in front. Back on
   the note's text, it still showed the note before.
+- **A tag unticked under *Group*** in the graph's **Tags** menu no longer forms a group through its
+  child tags or synonyms. Each tag still ticked has its own group, or its next ticked parent's.
 - **Sync over Wi-Fi** no longer stalls when both devices have a lot to send, as on a first sync of
   two large vaults.
 - One synced entry this version can't read no longer stops the ones after it.
