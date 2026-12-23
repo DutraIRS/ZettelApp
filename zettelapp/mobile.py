@@ -840,7 +840,7 @@ class Session:
 
     @api
     def note_details(self, note_id: str) -> dict:
-        """Links, backlinks and flashcards attached to a note."""
+        """Links, backlinks, the links that follow from others, and flashcards of a note."""
         vault = self.vault
         self._note(note_id)
         titles = vault.labels()
@@ -865,9 +865,16 @@ class Session:
             (l.dst, l.type) for l in outgoing if l.type in types and not types[l.type].directed
         }
         incoming = [l for l in vault.links_to(note_id) if (l.src, l.type) not in mutual]
+        implied, more = vault.implied_links(note_id)
         return {
             "links": [link_dict(l, True) for l in outgoing],
             "backlinks": [link_dict(l, False) for l in incoming],
+            "implied": [
+                link_dict(link, link.src == note_id)
+                | {"via": " → ".join(titles.get(n) or _("Untitled") for n in through)}
+                for link, through in implied
+            ],
+            "implied_cut": more,
             "cards": [_card_dict(c) for c in vault.cards_for(note_id)],
         }
 
@@ -908,14 +915,18 @@ class Session:
         line_style: str = "solid",
         arrow: str = "triangle",
         start_arrow: str | None = None,
+        transitive: bool | None = None,
     ) -> dict:
-        """Add or change a link type: its names, colour, direction, line pattern and the
-        tips at its ends (*start_arrow* None keeps the start tip it had)."""
+        """Add or change a link type: its names, colour, direction, line pattern, the tips at
+        its ends and whether it is transitive (*start_arrow* and *transitive* None keep what
+        it had)."""
         from zettelapp.core.models import ARROW_TIPS, LINE_STYLES, START_TIPS, TARGET_TIPS
 
         existing = self.vault.link_type_map().get(type_id)
         if start_arrow is None:
             start_arrow = existing.start_arrow if existing else "none"
+        if transitive is None:
+            transitive = existing.transitive if existing else False
         if line_style not in LINE_STYLES or arrow not in (*TARGET_TIPS, *ARROW_TIPS):
             raise UnsafeInputError(f"Unknown line style or tip: {line_style}, {arrow}")
         if start_arrow not in START_TIPS:
@@ -930,6 +941,7 @@ class Session:
             line_style=line_style,
             arrow=arrow,
             start_arrow=start_arrow,
+            transitive=transitive,
         )
         return _type_dict(self.vault.save_link_type(lt), 0)
 
@@ -1054,14 +1066,16 @@ class Session:
         overlap: bool = False,
         group: bool = False,
         dims: int = 2,
+        implied: bool = False,
     ) -> dict:
         """The graph view as the desktop shows it: notes and links laid out by the
         force-directed layout, with x, y (and z in 3D) from 0 to 1, each note in a group (by
         its tags or by clustering) for its colour. With *center*, only the notes within
         *depth* links of it (a local graph). *hidden_types* and *hidden_tags* leave links
         and notes out (*any_tag*: a note goes when any of its tags is hidden, else when all
-        are); *group* pulls a group's notes together. The layout is kept until the vault or
-        the options change, so opening the graph again is instant."""
+        are); *group* pulls a group's notes together; *implied* adds the links that follow
+        from others, which move no note. The layout is kept until the vault or the options
+        change, so opening the graph again is instant."""
         from zettelapp.core.graph import hop_distances
 
         vault = self.vault
@@ -1084,9 +1098,13 @@ class Session:
         )
         group_of, names, quality, extras = self._groups_for(ids, notes, options)
         positions = self._positions_for(ids, links, group_of, options)
+        follow = vault.implied_between(ids, hidden_types or ()) if implied else []
         return {
             "nodes": _graph_nodes(ids, notes, links, positions, group_of, extras),
-            "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
+            "edges": [
+                {"src": l.src, "dst": l.dst, "type": l.type, "implied": l.implied}
+                for l in links + follow
+            ],
             "types": [_type_dict(lt, 0) for lt in types.values()],
             "groups": names[:MAX_GROUP_COLORS],
             "quality": quality,
@@ -2459,6 +2477,7 @@ def _type_dict(lt: LinkType, count: int) -> dict:
         "line_style": lt.line_style,
         "arrow": lt.arrow,
         "start_arrow": lt.start_arrow,
+        "transitive": lt.transitive,
         "count": count,
     }
 

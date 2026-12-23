@@ -263,6 +263,7 @@ def bundle_to_dict(bundle: Bundle) -> dict:
                 "line_style": t.line_style,
                 "arrow": t.arrow,
                 "start_arrow": t.start_arrow,
+                "transitive": t.transitive,
             }
             for t in bundle.link_types
         ],

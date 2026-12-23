@@ -61,7 +61,8 @@ CREATE TABLE IF NOT EXISTS link_types (
     position INTEGER NOT NULL DEFAULT 0,
     line_style TEXT NOT NULL DEFAULT 'solid',
     arrow TEXT NOT NULL DEFAULT 'triangle',
-    start_arrow TEXT NOT NULL DEFAULT 'none'
+    start_arrow TEXT NOT NULL DEFAULT 'none',
+    transitive INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS links (
     src TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
@@ -144,10 +145,10 @@ class SchemaMixin(VaultBase):
         # executescript() commits any open transaction first, so the idempotent
         # CREATE ... IF NOT EXISTS scripts run on their own; upgrades run in one transaction.
         self.conn.executescript(_SCHEMA)
-        columns = {r["name"] for r in self.conn.execute("PRAGMA table_info(changes)")}
-        if "flag" not in columns:  # vaults journaled before sync conflicts were flagged
-            self.conn.execute("ALTER TABLE changes ADD COLUMN flag TEXT NOT NULL DEFAULT ''")
-            self.conn.commit()
+        # Columns that older versions do without: they still open the vault, so the schema's
+        # version stays. The first came with sync conflicts, the second with transitive types.
+        self._add_column("changes", "flag", "TEXT NOT NULL DEFAULT ''")
+        self._add_column("link_types", "transitive", "INTEGER NOT NULL DEFAULT 0")
         try:
             self.conn.executescript(_FTS_SCHEMA)
         except sqlite3.OperationalError:
@@ -161,6 +162,12 @@ class SchemaMixin(VaultBase):
             elif int(version) < SCHEMA_VERSION:
                 self._upgrade_from(int(version))
                 self._set_meta("schema_version", str(SCHEMA_VERSION))
+
+    def _add_column(self, table: str, name: str, kind: str) -> None:
+        columns = {r["name"] for r in self.conn.execute(f"PRAGMA table_info({table})")}
+        if name not in columns:
+            self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+            self.conn.commit()
 
     def _start_new_vault(self) -> None:
         """A new vault's version, identity and date, and the default link types."""

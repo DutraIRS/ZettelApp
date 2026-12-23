@@ -4,8 +4,10 @@ text ([[Title]], supports::[[Title]]), and mirrored into the linked note's text 
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 
 from zettelapp import settings
+from zettelapp.core.implied import Implications, Implied
 from zettelapp.core.models import (
     LINE_STYLES,
     START_TIPS,
@@ -69,7 +71,8 @@ class LinksMixin(VaultBase):
         self.conn.execute(
             "INSERT OR REPLACE INTO link_types (id, label, inverse_label, color, "
             "directed, builtin, "
-            "position, line_style, arrow, start_arrow) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "position, line_style, arrow, start_arrow, transitive) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 lt.id,
                 lt.label,
@@ -81,6 +84,7 @@ class LinksMixin(VaultBase):
                 lt.line_style,
                 lt.arrow,
                 lt.start_arrow,
+                int(lt.transitive),
             ),
         )
 
@@ -96,6 +100,8 @@ class LinksMixin(VaultBase):
                 r["line_style"] if r["line_style"] in LINE_STYLES else "solid",
                 r["arrow"] if r["arrow"] in TARGET_TIPS else "triangle",
                 r["start_arrow"] if r["start_arrow"] in START_TIPS else "none",
+                # An older vault opened only to be read has no such column.
+                bool(r["transitive"]) if "transitive" in r.keys() else False,  # noqa: SIM118
             )
             for r in self.conn.execute("SELECT * FROM link_types ORDER BY position, label")
         ]
@@ -314,6 +320,24 @@ class LinksMixin(VaultBase):
 
         undirected = {t for t, lt in self.link_type_map().items() if not lt.directed}
         return merge_reciprocal(self.all_links(), undirected)
+
+    def implied_links(self, note_id: str) -> tuple[list[Implied], bool]:
+        """What the links of transitive types imply from and to a note, and whether there is
+        more than these (see core/implied.py)."""
+        return self._implications().of(note_id)
+
+    def implied_between(self, ids: Collection[str], hidden: Collection[str] = ()) -> list[Link]:
+        """What they imply between any two of these notes, for the graph: none of the types
+        *hidden* there."""
+        return self._implications(hidden).between(ids)
+
+    def _implications(self, hidden: Collection[str] = ()) -> Implications:
+        types = [lt for lt in self.link_types() if lt.transitive and lt.id not in hidden]
+        marks = ", ".join("?" * len(types))
+        links = (
+            self._links(f" AND l.type IN ({marks})", tuple(t.id for t in types)) if types else ()
+        )
+        return Implications(links, types)
 
     def count_links(self) -> int:
         """How many links all_links() lists: those between notes not in the Trash."""

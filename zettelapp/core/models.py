@@ -50,6 +50,7 @@ class Note:
 # source note; "inline-reverse" in the text of its target, with the type's reverse name
 # (discussed_by::[[A]] in B is the link A -> B of type "discusses").
 TEXT_ORIGINS = ("inline", "inline-reverse")
+IMPLIED_ORIGIN = "implied"  # of a link that is only worked out from others (core/implied.py)
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,10 @@ class Link:
     def from_text(self) -> bool:
         """Written in a note's text: it changes by editing the text, not by hand."""
         return self.origin in TEXT_ORIGINS
+
+    @property
+    def implied(self) -> bool:
+        return self.origin == IMPLIED_ORIGIN
 
 
 TAG_RELATION_TYPES = ("parent", "related", "synonym")
@@ -195,6 +200,7 @@ class LinkType:
     line_style: str = "solid"
     arrow: str = "triangle"
     start_arrow: str = "none"
+    transitive: bool = False  # A to B and B to C also mean A to C (core/implied.py)
 
     def label_for(self, outgoing: bool) -> str:
         return self.label if outgoing or not self.directed else self.inverse_label

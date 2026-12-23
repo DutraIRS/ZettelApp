@@ -333,6 +333,7 @@ def _import_link_types(vault: Vault, raw_types: list) -> None:
                 arrow=raw.get("arrow") or (existing.arrow if existing else "triangle"),
                 start_arrow=raw.get("start_arrow")
                 or (existing.start_arrow if existing else "none"),
+                transitive=bool(raw.get("transitive", existing.transitive if existing else False)),
             )
         )
         existing_types[imported.id] = imported

@@ -185,7 +185,7 @@ READERS = {
     "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts", "cards_for",
     "cards_for_notes", "change", "changes", "conflicts", "count_links", "count_notes", "due_alarms",
     "due_cards", "feedback", "get_meta", "get_note", "labels", "link_choices", "link_text",
-    "link_type_map", "link_types", "links_from",
+    "implied_between", "implied_links", "link_type_map", "link_types", "links_from",
     "links_to", "live_mindmap", "manual_tags", "mindmap_from_links", "neighbors", "note_exists",
     "note_versions",
     "notes_by_ids", "notes_by_tag", "notes_with_tags", "pending_alarm_count", "pending_alarms",
