@@ -526,6 +526,10 @@ data class SyncRound(
     val assets: String = "",
 )
 
+/** How many of the staged pictures were what their names say, and are in the vault now. */
+@Serializable
+data class SyncPictures(val received: Int = 0)
+
 /** A source link as the core would save it, or why it can't be one. */
 @Serializable
 data class SourceCheck(val url: String? = null, val error: String = "")

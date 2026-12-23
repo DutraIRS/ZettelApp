@@ -76,14 +76,15 @@ class SyncFolder(private val context: Context, val tree: Uri) {
     }
 
     /**
-     * Put this device's log back if it grew, send the pictures in [have] the folder lacks, and
-     * bring the ones in [need] the folder has into [assets]. How many pictures came in.
+     * Put this device's log back if it grew, send the pictures in [have] the folder lacks (from
+     * [assets]), and stage the ones in [need] the folder has. Returns the staged ones: the core
+     * checks what they hold before the vault takes them (sync_pictures).
      */
-    fun copyOut(ownLog: String, have: List<String>, need: List<String>, assets: File): Int {
+    fun copyOut(ownLog: String, have: List<String>, need: List<String>, assets: File): List<String> {
         val staged = File(stagedLogs, ownLog)
         val sending = staged.isFile && safe(ownLog)
-        if (!sending && need.isEmpty() && have.isEmpty()) return 0
-        val logs = logsFolder(create = sending || have.isNotEmpty()) ?: return 0
+        if (!sending && need.isEmpty() && have.isEmpty()) return emptyList()
+        val logs = logsFolder(create = sending || have.isNotEmpty()) ?: return emptyList()
         val present = children(logs)
         if (sending) {
             val there = present.firstOrNull { !it.folder && it.name == ownLog }
@@ -94,7 +95,7 @@ class SyncFolder(private val context: Context, val tree: Uri) {
                 resolver.openOutputStream(target, "wt")?.use { out -> staged.inputStream().use { it.copyTo(out) } }
             }
         }
-        val pictures = folder(logs, PICTURES_DIR, create = have.isNotEmpty()) ?: return 0
+        val pictures = folder(logs, PICTURES_DIR, create = have.isNotEmpty()) ?: return emptyList()
         val shared = children(pictures).filter { !it.folder && safe(it.name) }.associateBy { it.name }
         for (name in have) {
             if (name in shared || !safe(name)) continue
@@ -102,14 +103,10 @@ class SyncFolder(private val context: Context, val tree: Uri) {
             val made = DocumentsContract.createDocument(resolver, document(pictures), mime(name), name) ?: continue
             resolver.openOutputStream(made, "w")?.use { out -> source.inputStream().use { it.copyTo(out) } }
         }
-        var received = 0
-        for (name in need) {
-            val entry = shared[name] ?: continue
-            assets.mkdirs()
-            copy(document(entry.id), File(assets, name))
-            received++
-        }
-        return received
+        val stagedPictures = File(stagedLogs, PICTURES_DIR).apply { mkdirs() }
+        val coming = need.filter { name -> shared[name]?.let { it.size <= MAX_PICTURE_BYTES } == true }
+        for (name in coming) copy(document(shared.getValue(name).id), File(stagedPictures, name))
+        return coming
     }
 
     /** Copy under a temporary name, so a half-copied file is never taken for a whole one. */
@@ -132,6 +129,7 @@ class SyncFolder(private val context: Context, val tree: Uri) {
         const val SYNC_DIR = ".zettelapp-sync"
         private const val PICTURES_DIR = "assets"
         private const val LOG_SUFFIX = ".zsync"
+        private const val MAX_PICTURE_BYTES = 25L * 1024 * 1024 // core/security.py's MAX_IMAGE_BYTES
         private val SAFE_NAME = Regex("""[A-Za-z0-9][A-Za-z0-9._-]{0,120}""")
 
         private fun safe(name: String) = SAFE_NAME.matches(name) && ".." !in name

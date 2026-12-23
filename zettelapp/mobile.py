@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import sqlite3
 import threading
 import uuid
@@ -28,10 +29,10 @@ from typing import Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
-from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label
+from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label, who
 from zettelapp.core.adaptive import FeedbackModel
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
-from zettelapp.core.models import Change, Flashcard, LinkType, Note
+from zettelapp.core.models import Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import (
@@ -1543,7 +1544,7 @@ class Session:
             {
                 "id": change.id,
                 "at": change.at,
-                "who": _who(change),
+                "who": who(change),
                 "what": version_label(change),
                 "current": index == 0,
                 # Restoring a version the note already matches would do nothing.
@@ -1605,7 +1606,7 @@ class Session:
                 {
                     "id": change.id,
                     "at": change.at,
-                    "who": _who(change),
+                    "who": who(change),
                     "what": self._describe(change, titles, types),
                     "undone": change.status == "reverted",
                     "conflict": is_conflict(change),
@@ -2000,9 +2001,9 @@ class Session:
     @api
     def sync_round(self, folder: str, target: str = "") -> dict:
         """One round on the staged logs; then the log to copy back, and the pictures the
-        notes show that this vault holds (*have*) and lacks (*need*), with the folder the
-        app puts the ones it brings in. *target* names the folder the user picked, which
-        the staged copy stands for."""
+        notes show that this vault holds (*have*, in *assets*) and lacks (*need*: the app
+        stages the ones the folder has for sync_pictures). *target* names the folder the user
+        picked, which the staged copy stands for."""
         from zettelapp.core.sync import own_log_name, picture_needs, sync_folder
 
         self.vault.end_editing_session()
@@ -2015,6 +2016,16 @@ class Session:
             "need": need,
             "assets": str(self.vault.assets_dir),
         }
+
+    @api
+    def sync_pictures(self, folder: str, names: list[str]) -> dict:
+        """Take in the pictures *names* the app copied from the synced folder into the staged
+        one (core.sync.take_in_pictures checks each), and clear them from there."""
+        from zettelapp.core.sync import PICTURES_DIR, SYNC_DIR, take_in_pictures
+
+        received = take_in_pictures(self.vault, Path(folder), names)
+        shutil.rmtree(Path(folder) / SYNC_DIR / PICTURES_DIR, ignore_errors=True)
+        return {"received": received}
 
     # --- sync over Wi-Fi ------------------------------------------------------
     # The app finds the devices with Android's own service discovery (NsdManager) and
@@ -2414,19 +2425,6 @@ def _graph_nodes(ids, notes, links, positions, group_of, extras) -> list[dict]:
             node["z"] = round(p[2], 4)
         nodes.append(node)
     return nodes
-
-
-def _who(change: Change) -> str:
-    """Who made a change, as the history says it."""
-    if change.actor == "user":
-        return _("You")
-    if change.actor == "mcp":
-        return change.via or _("AI agent")
-    if change.actor == "sync":
-        return _("Another device")
-    if change.actor == "import":
-        return _("Import of {name}").format(name=change.via) if change.via else change.actor
-    return change.actor
 
 
 def _card_dict(card: Flashcard) -> dict:

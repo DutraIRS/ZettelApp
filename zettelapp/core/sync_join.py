@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta
+from itertools import chain
 from pathlib import Path
 
 from zettelapp.core.models import Flashcard, Note
@@ -24,7 +25,7 @@ from zettelapp.core.sync import (
     LOG_SUFFIX,
     STATE_DIR,
     SYNC_DIR,
-    Stamp,
+    newest_entries,
     read_ops,
     separate_if_shared,
 )
@@ -44,18 +45,8 @@ def _logs_by_vault(folder: Path) -> dict[str, list[Path]]:
 
 def _newest_states(logs: list[Path]) -> dict[str, dict]:
     """The newest state of every note the logs hold, by note id."""
-    best: dict[str, tuple[tuple, dict]] = {}
-    for path in logs:
-        for entry in read_ops(path)[0]:
-            try:
-                order = Stamp.from_list(entry["stamp"]).order()
-                state = entry["note"]
-                note_id = state["id"]
-            except (KeyError, TypeError, ValueError):
-                continue
-            if note_id not in best or order > best[note_id][0]:
-                best[note_id] = (order, state)
-    return {note_id: state for note_id, (_, state) in best.items()}
+    entries = newest_entries(chain.from_iterable(read_ops(path)[0] for path in logs))
+    return {note_id: entry["note"] for note_id, entry in entries.items()}
 
 
 def folder_vaults(folder: Path) -> dict[str, dict[str, int]]:

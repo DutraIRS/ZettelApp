@@ -25,8 +25,9 @@ WEB_SCHEMES = frozenset({"http", "https", "mailto"})
 MAX_URL_LENGTH = 2048
 IS_POSIX = sys.platform != "win32"
 
-NOTE_ID_RE = re.compile(r"^\d{14}(?:-\d{1,4})?$")
-ASSET_NAME_RE = re.compile(r"^[0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp)$")
+# Matched whole: "$" would also accept a line break at the end.
+NOTE_ID_RE = re.compile(r"[0-9]{14}(?:-[0-9]{1,4})?")
+ASSET_NAME_RE = re.compile(r"[0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp)")
 
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 
@@ -55,11 +56,11 @@ def loopback_http(port: int, path: str = "") -> tuple[str, urllib.request.Opener
 
 
 def is_valid_note_id(value: object) -> TypeGuard[str]:
-    return isinstance(value, str) and bool(NOTE_ID_RE.match(value))
+    return isinstance(value, str) and bool(NOTE_ID_RE.fullmatch(value))
 
 
 def is_valid_asset_name(value: object) -> bool:
-    return isinstance(value, str) and bool(ASSET_NAME_RE.match(value))
+    return isinstance(value, str) and bool(ASSET_NAME_RE.fullmatch(value))
 
 
 def is_safe_web_url(url: str) -> bool:

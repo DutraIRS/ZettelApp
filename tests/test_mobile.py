@@ -997,6 +997,20 @@ def test_a_phone_joins_the_desktop_s_vault_through_staged_logs(s: Session, tmp_p
     assert s.sync_check(str(staging))["joined"] is True
     s.create_note("Back on the phone", "")
     assert s.sync_round(str(staging))["exported"] == 1 and own_log.is_file()
+
+    from tests.conftest import tiny_png
+
+    real = desktop.add_image(tiny_png((9, 9, 9)))
+    s.create_note("With a picture", f"![](asset:{real})")
+    assert s.sync_round(str(staging))["need"] == [real]
+    pictures = staging / ".zettelapp-sync" / "assets"
+    pictures.mkdir()
+    (pictures / real).write_bytes(b"not the picture")
+    assert s.sync_pictures(str(staging), [real, "../../elsewhere.png"]) == {"received": 0}
+    pictures.mkdir()
+    (pictures / real).write_bytes((desktop.assets_dir / real).read_bytes())
+    assert s.sync_pictures(str(staging), [real]) == {"received": 1} and not pictures.exists()
+    assert s.sync_round(str(staging))["need"] == []
     desktop.close()
 
 
