@@ -25,7 +25,7 @@ phone, and notes made to freeze the app no longer do.
 
 ### Changed
 
-- **Large vaults are faster.** The graph of 5,000 notes is laid out in about 3 seconds, where it took
+- **Large vaults are faster.** On a computer, the graph of 5,000 notes is laid out in seconds, where it took
   minutes; renaming a note in such a vault takes a fraction of a second instead of nearly two; and on
   Android, a search after an edit no longer waits for the whole vault to be read again. A graph's
   notes may sit in other places than before.
