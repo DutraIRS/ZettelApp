@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import sqlite3
 import zipfile
 from datetime import date, datetime, timedelta
 
@@ -267,6 +268,56 @@ def test_what_isnt_an_anki_package_is_refused(vault, tmp_path):
     with pytest.raises(UnsafeInputError):
         import_path(vault, damaged)
     assert vault.all_notes() == []
+
+
+def _tampered(tmp_path, *statements):
+    """A good package whose database then had *statements* run on it."""
+    package, db = _basic_package(tmp_path), tmp_path / "collection.db"
+    with zipfile.ZipFile(package) as zf:
+        db.write_bytes(zf.read("collection.anki2"))
+    conn = sqlite3.connect(db)
+    for statement in statements:
+        conn.execute(statement)
+    conn.commit()
+    conn.close()
+    with zipfile.ZipFile(package, "w") as zf:
+        zf.writestr("collection.anki2", db.read_bytes())
+    return package
+
+
+ENDLESS = "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT"
+
+
+@pytest.mark.parametrize(
+    "statements",
+    [
+        [  # rows without end
+            "ALTER TABLE notes RENAME TO old",
+            f"CREATE VIEW notes AS {ENDLESS} i AS id, 1001 AS mid, 0 AS mod, '' AS tags, "
+            "'a' AS flds FROM n",
+        ],
+        ["DROP TABLE notes", "CREATE VIRTUAL TABLE notes USING fts5(id, mid, mod, tags, flds)"],
+        ["UPDATE col SET models = '" + "[" * 100_000 + "'"],  # nested deeper than Python follows
+        ["UPDATE notes SET mod = 9e999"],
+        ["UPDATE cards SET due = 9e999"],
+        ["UPDATE cards SET type = 2, ivl = 'soon'"],
+    ],
+    ids=["view", "virtual", "nested", "endless-date", "endless-due", "text-for-a-number"],
+)
+def test_a_package_made_to_break_the_app_is_refused(vault, tmp_path, statements):
+    with pytest.raises(UnsafeInputError):
+        import_path(vault, _tampered(tmp_path, *statements))
+    assert vault.all_notes() == []
+
+
+def test_a_package_with_too_many_cards_or_too_long_a_text_is_refused(vault, tmp_path, monkeypatch):
+    monkeypatch.setattr("zettelapp.core.anki_package.MAX_CARDS", 1)
+    with pytest.raises(UnsafeInputError):
+        import_path(vault, _tampered(tmp_path))
+    monkeypatch.undo()
+    monkeypatch.setattr("zettelapp.core.anki_package.MAX_VALUE_BYTES", 10_000)
+    with pytest.raises(UnsafeInputError):
+        import_path(vault, _tampered(tmp_path, "UPDATE notes SET flds = hex(zeroblob(10000))"))
 
 
 def test_the_summary_and_preview_show_the_choices(tmp_path):

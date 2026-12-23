@@ -106,6 +106,8 @@ def import_path(vault: Vault, path: str | Path, anki=None) -> ImportResult:
         except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, LookupError) as exc:
             # damaged, compressed in a way Python can't read, or in an unknown encoding
             raise UnsafeInputError(str(exc)) from exc
+        except RecursionError as exc:  # lists inside lists without end, made to break the app
+            raise UnsafeInputError(_("The file is too large to import.")) from exc
 
 
 def _import_path(vault: Vault, path: Path, anki=None) -> ImportResult:

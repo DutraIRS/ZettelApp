@@ -30,6 +30,8 @@ from zettelapp.i18n import _
 MAX_COLLECTION_BYTES = 2 * 1024**3
 MAX_MEMBERS = 500_000
 MAX_NOTES = 200_000
+MAX_CARDS = 1_000_000
+MAX_VALUE_BYTES = 32 * 1024**2  # of one value: an old package has all its note types in one
 MAX_MEDIA_MAP_BYTES = 64 * 1024**2
 _CHUNK = 1024 * 1024
 
@@ -175,7 +177,15 @@ def _read(zf: zipfile.ZipFile, tmp: Path, name: str) -> AnkiPackage:
         package = _read_collection(db_path, name)
     except UnsafeInputError:
         raise
-    except (sqlite3.Error, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (
+        sqlite3.Error,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        OverflowError,
+        RecursionError,
+    ) as exc:
         raise _unreadable(exc) from exc
     package.latest = latest
     package._zip, package._tmp = zf, tmp
@@ -279,6 +289,7 @@ def _connect(path: Path) -> sqlite3.Connection:
     defensive = getattr(sqlite3, "SQLITE_DBCONFIG_DEFENSIVE", None)
     if defensive is not None and hasattr(conn, "setconfig"):
         conn.setconfig(defensive, True)
+    conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
     conn.execute("PRAGMA trusted_schema = OFF")
     conn.create_collation("unicase", _unicase)  # Anki's own, in its newer tables' indexes
     conn.row_factory = sqlite3.Row
@@ -290,11 +301,22 @@ def _unicase(a: str, b: str) -> int:
     return (a > b) - (a < b)
 
 
+def _tables(conn: sqlite3.Connection) -> set[str]:
+    """The database's tables. Anki makes no views and no virtual tables, which a package could
+    use to give rows without end. What a row makes is in its SQL: its type can say otherwise."""
+    rows = conn.execute("SELECT type, name, sql FROM sqlite_master").fetchall()
+    for _kind, name, sql in rows:
+        made = str(sql or "CREATE INDEX").upper().split()[:2]  # an automatic index has no SQL
+        if made not in (["CREATE", "TABLE"], ["CREATE", "INDEX"], ["CREATE", "UNIQUE"]):
+            raise ValueError(f"unexpected in the database: {name}")
+    return {name for kind, name, _sql in rows if kind == "table"}
+
+
 def _read_collection(path: Path, name: str) -> AnkiPackage:
     conn = _connect(path)
     try:
+        tables = _tables(conn)
         col = conn.execute("SELECT * FROM col").fetchone()
-        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         if "notetypes" in tables:
             note_types, decks = _latest_note_types(conn), _latest_decks(conn)
         else:
@@ -394,28 +416,15 @@ def _notes(conn: sqlite3.Connection) -> list[AnkiNote]:
 
 def _cards(conn: sqlite3.Connection) -> dict[int, list[AnkiCard]]:
     cards: dict[int, list[AnkiCard]] = {}
-    query = (
-        "SELECT id, nid, did, ord, type, queue, due, ivl, factor, reps, lapses, odue, odid "
+    if conn.execute("SELECT count(*) FROM cards").fetchone()[0] > MAX_CARDS:
+        raise UnsafeInputError(_("The archive is too large to import."))
+    query = (  # in the order of AnkiCard's fields
+        "SELECT id, nid, did, ord, type, queue, due, ivl, factor, reps, lapses, odid, odue "
         "FROM cards ORDER BY nid, ord"
     )
-    for r in conn.execute(query):
-        cards.setdefault(r["nid"], []).append(
-            AnkiCard(
-                id=r["id"],
-                note_id=r["nid"],
-                deck_id=r["did"],
-                ord=r["ord"],
-                type=r["type"],
-                queue=r["queue"],
-                due=r["due"],
-                interval=r["ivl"],
-                factor=r["factor"],
-                reps=r["reps"],
-                lapses=r["lapses"],
-                home_deck=r["odid"] or 0,
-                home_due=r["odue"] or 0,
-            )
-        )
+    for row in conn.execute(query):
+        card = AnkiCard(*(int(value or 0) for value in row))  # a column can hold anything
+        cards.setdefault(card.note_id, []).append(card)
     return cards
 
 
