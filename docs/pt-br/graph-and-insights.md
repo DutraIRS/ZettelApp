@@ -17,7 +17,7 @@ que ela tem, e cada linha é um link.
 | **k** | Número de clusters. *k automático* escolhe por você (veja abaixo). |
 | **Grupo** | Junta notas do mesmo grupo e sombreia a área de cada grupo. Em 2D, clique em uma área para selecioná-la e arraste-a para mover todas as suas notas. |
 | **Rótulos** | Mostra os títulos das notas. Em grafos grandes, somente as notas mais conectadas recebem rótulo até você passar o mouse. |
-| **Tipos de link** | Marque os tipos de link a mostrar. |
+| **Tipos de link** | Marque os tipos de link a mostrar. Quando um tipo é transitivo, **Mostrar links implícitos** desenha também os [links que decorrem](notes-and-links.md#links-implícitos) dele, mais fracos que os outros. |
 | **Tags** | Duas caixas por tag. **Mostrar**: desmarque para ocultar as notas com essa tag. **Agrupar**: desmarque para que a tag não forme grupo ao colorir por tag nem conte para os clusters (útil para tags como `#todo`). |
 | **Buscar no grafo** | Digite parte de um título e pressione Enter para ir até a nota. |
 

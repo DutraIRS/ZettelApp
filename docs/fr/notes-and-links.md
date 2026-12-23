@@ -111,6 +111,25 @@ Pour garder le texte des deux notes en accord, réglez *Outils ▸ Options ▸ T
 Pour inverser un lien orienté dans le mauvais sens, faites un clic droit dessus dans le panneau latéral et choisissez
 **Inverser le sens**. Pour inverser un lien écrit dans le texte, modifiez le texte.
 
+### Liens implicites
+
+Un type de lien peut être **transitif** : un lien de A vers B et un autre de B vers C signifient alors aussi un lien de A vers C.
+Cochez **Transitif** pour ce type dans *Outils ▸ Options ▸ Types de lien*. L’option est désactivée pour tous les types tant que vous ne l’avez pas cochée.
+
+- Un type **non orienté** est suivi dans les deux sens. Avec un type *Équivalent à*, si A équivaut à B et B à C, les trois
+  sont équivalentes, quelle que soit la note où chaque lien a été écrit.
+- Un type **orienté** n’est suivi que dans son sens. Si une roue *fait partie d’*une voiture et la voiture d’une flotte,
+  la roue fait partie de la flotte ; la flotte ne fait pas partie de la roue, et deux parties de la même voiture ne sont
+  pas liées entre elles.
+
+Le panneau latéral affiche ces liens sous **Liens implicites**, avec les notes par lesquelles ils passent. Ils sont déduits de
+vos liens, jamais écrits dans vos notes et ne comptent pas comme des liens ; pour en retirer un, retirez un lien dont il
+découle. Le graphe les trace, plus pâles que les autres, quand vous cochez **Afficher les liens implicites** dans son menu
+**Types de lien**.
+
+Laissez la case décochée là où la règle est fausse : une note qui contredit ce qui contredit la vôtre peut très bien être
+d’accord avec vous.
+
 ### Liens dans le panneau latéral
 
 Le panneau latéral répertorie les **Liens** sortants et les **Rétroliens** entrants de la note, chacun accompagné
@@ -129,6 +148,7 @@ un type dans la liste et modifiez ses propriétés à côté :
 - **Nom** et **Nom inverse** : libellés du lien depuis sa source et sa cible. Le nom inverse (et la pointe de flèche) n’apparaissent que pour
   les types orientés ; tant que vous n’en définissez pas un, il reprend le nom (« Nameon » se lit alors « Nameon (inverse) »). Dans le texte, `reverse_nameon::` fonctionne toujours pour le sens inverse, quel que soit le nom inverse.
 - **Orienté** : indique si le type se lit différemment dans les deux sens et possède une pointe de flèche.
+- **Transitif** : indique si A vers B et B vers C signifient aussi A vers C (voir [Liens implicites](#liens-implicites)).
 - **Couleur** : cliquez sur le bouton de couleur pour choisir une couleur.
 - **Ligne** : ligne continue, tiretée, pointillée, tiret-point, tiret-point-point ou à tirets longs.
 - **Pointe de flèche** : pointe à l’arrivée d’un lien orienté : triangle plein, flèche ouverte, losange, cercle ou barre.

@@ -141,6 +141,20 @@ Os tipos <strong>não direcionados</strong>, como <em>Relacionada a</em> e <em>C
 <p>Para manter o texto das duas notas em sintonia, ajuste <em>Ferramentas ▸ Opções ▸ Tipos de link ▸ Quando uma nota liga outra no texto</em> para escrever o link no fim ou no início da nota ligada: escrever <code>discusses:: [[B]]</code> em A então acrescenta <code>discussed_by:: [[A]]</code> a B (e <code>related:: [[A]]</code> para um link simples), e apagar o link do texto de A tira essa linha de B de novo. Vem desligado.</p>
 <p>Para inverter um link direcionado criado ao contrário, clique com o botão direito nele no painel lateral e escolha
 <strong>Inverter direção</strong>. Os links escritos no texto são invertidos editando-se o texto.</p>
+<h3 id="links-implícitos">Links implícitos</h3>
+<p>Um tipo de link pode ser <strong>transitivo</strong>: então um link de A para B e outro de B para C significam também um de A para C.
+Marque <strong>Transitivo</strong> para o tipo em <em>Ferramentas ▸ Opções ▸ Tipos de link</em>. Fica desligado em todos os tipos até você marcar.</p>
+<ul>
+<li>Um tipo <strong>não direcionado</strong> é seguido nos dois sentidos. Com um tipo <em>Equivalente a</em>, se A equivale a B e B a C, as três são
+equivalentes, seja qual for a nota em que cada link foi escrito.</li>
+<li>Um tipo <strong>direcionado</strong> é seguido só na sua direção. Se uma roda é <em>parte de</em> um carro e o carro é <em>parte de</em> uma frota, a
+roda é parte da frota; a frota não é parte da roda, e duas partes do mesmo carro não ficam ligadas entre si.</li>
+</ul>
+<p>O painel lateral lista esses links em <strong>Links implícitos</strong>, com as notas por onde passam. Eles são deduzidos dos seus links,
+nunca escritos nas suas notas, e não contam como links; para remover um, remova um link do qual ele decorre. O grafo os
+desenha, mais fracos que os outros, quando você marca <strong>Mostrar links implícitos</strong> no menu <strong>Tipos de link</strong> dele.</p>
+<p>Deixe a caixa desmarcada onde a regra não vale: uma nota que contradiz o que contradiz a sua pode muito bem concordar com
+você.</p>
 <h3 id="links-no-painel-lateral">Links no painel lateral</h3>
 <p>O painel lateral lista os <strong>Links</strong> da nota (saída) e os <strong>Backlinks</strong> (entrada), cada um com seu tipo.</p>
 <ul>
@@ -158,6 +172,7 @@ inverso (e a ponta da seta) só aparecem em tipos direcionados; até você dar u
 &quot;Nomeon (inverso)&quot;). No texto, <code>reverse_nomeon::</code> sempre funciona para a direção inversa, seja qual for o
 nome inverso.</li>
 <li><strong>Direcionado</strong>: se o tipo se lê de forma diferente de cada lado e ganha uma ponta de seta.</li>
+<li><strong>Transitivo</strong>: se de A para B e de B para C significa também de A para C (veja <a href="#links-impl%C3%ADcitos">Links implícitos</a>).</li>
 <li><strong>Cor</strong>: clique no botão de cor para escolher qualquer cor.</li>
 <li><strong>Linha</strong>: sólida, tracejada, pontilhada, traço-ponto, traço-ponto-ponto ou traço longo.</li>
 <li><strong>Ponta da seta</strong>: a ponta desenhada onde um link direcionado chega: um triângulo preenchido, uma seta aberta, um

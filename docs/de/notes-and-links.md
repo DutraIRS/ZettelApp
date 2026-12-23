@@ -113,6 +113,25 @@ Um die Richtung eines falsch herum angelegten gerichteten Links umzukehren, klic
 mit der rechten Maustaste darauf und wählen **Richtung umkehren**. Links im Text kehren Sie um, indem Sie
 den Text bearbeiten.
 
+### Abgeleitete Links
+
+Ein Linktyp kann **transitiv** sein: Ein Link von A zu B und einer von B zu C bedeuten dann auch einen von A zu C.
+Aktivieren Sie **Transitiv** für den Typ unter *Extras ▸ Optionen ▸ Linktypen*. Bis dahin ist es bei jedem Typ ausgeschaltet.
+
+- Einem **ungerichteten** Typ wird in beide Richtungen gefolgt. Ist bei einem Typ *Entspricht* A gleichbedeutend mit B
+  und B mit C, dann sind es alle drei, egal in welcher Notiz der jeweilige Link steht.
+- Einem **gerichteten** Typ wird nur in seiner Richtung gefolgt. Ist ein Rad *Teil von* einem Auto und das Auto *Teil von*
+  einem Fuhrpark, dann ist das Rad Teil des Fuhrparks; der Fuhrpark ist nicht Teil des Rads, und zwei Teile desselben
+  Autos sind nicht miteinander verknüpft.
+
+Die Seitenleiste führt diese Links unter **Abgeleitete Links** auf, zusammen mit den Notizen, über die sie führen. Sie werden
+aus Ihren Links ermittelt, nie in Ihre Notizen geschrieben und nicht als Links gezählt; um einen zu entfernen, entfernen
+Sie einen Link, aus dem er folgt. Der Graph zeichnet sie blasser als die übrigen, wenn Sie in seinem Menü **Linktypen**
+die Option **Abgeleitete Links anzeigen** aktivieren.
+
+Lassen Sie das Kästchen leer, wo die Regel nicht stimmt: Eine Notiz, die dem widerspricht, was Ihrer widerspricht, kann
+durchaus mit Ihrer übereinstimmen.
+
 ### Links in der Seitenleiste
 
 Die Seitenleiste listet die **Links** (ausgehend) und **Rückverweise** (eingehend) der Notiz jeweils mit ihrem Typ auf.
@@ -128,6 +147,7 @@ entfernen. Wählen Sie einen Typ in der Liste aus und ändern Sie die Einstellun
 
 - **Name** und **Name in Gegenrichtung**: So wird der Link von der Quelle bzw. vom Ziel aus gelesen. Der Name in Gegenrichtung (und die Pfeilspitze) erscheinen nur bei gerichteten Typen; solange Sie keinen festlegen, richtet er sich nach dem Namen („Nameon“ wird zu „Nameon (umgekehrt)“). Im Text funktioniert `reverse_nameon::` immer für die Gegenrichtung, unabhängig vom Namen in Gegenrichtung.
 - **Gerichtet**: Legt fest, ob der Typ von jeder Seite aus anders gelesen wird und eine Pfeilspitze erhält.
+- **Transitiv**: Legt fest, ob A zu B und B zu C auch A zu C bedeuten (siehe [Abgeleitete Links](#abgeleitete-links)).
 - **Farbe**: Klicken Sie auf die Farbschaltfläche, um eine beliebige Farbe zu wählen.
 - **Linie**: durchgezogen, gestrichelt, gepunktet, Strich-Punkt, Strich-Punkt-Punkt oder langer Strich.
 - **Pfeilspitze**: Die Spitze am Ziel eines gerichteten Links: ausgefülltes Dreieck, offener Pfeil, Raute, Kreis oder Balken.

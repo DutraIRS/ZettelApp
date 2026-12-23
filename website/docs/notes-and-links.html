@@ -145,6 +145,22 @@ adds <code>discussed_by:: [[A]]</code> to B (and <code>related:: [[A]]</code> fo
 A's text takes that line out of B again. It is off by default.</p>
 <p>To flip a directed link created the wrong way round, right-click it in the side panel and choose
 <strong>Reverse direction</strong>. Links written in the text are reversed by editing the text.</p>
+<h3 id="implied-links">Implied links</h3>
+<p>A link type can be <strong>transitive</strong>: a link from A to B and one from B to C then also mean one from A to C.
+Tick <strong>Transitive</strong> for the type in <em>Tools ▸ Options ▸ Link types</em>. It is off for every type until you do.</p>
+<ul>
+<li>An <strong>undirected</strong> type is followed both ways. With a type <em>Equivalent to</em>, if A is equivalent to B and B
+to C, then all three are equivalent, whichever note each link was written in.</li>
+<li>A <strong>directed</strong> type is followed only in its own direction. If a wheel is <em>part of</em> a car and the car <em>part of</em>
+a fleet, the wheel is part of the fleet; the fleet isn't part of the wheel, and two parts of the same car
+aren't linked to each other.</li>
+</ul>
+<p>The side panel lists these links under <strong>Implied links</strong>, with the notes they go through, as in
+<em>Part of · via Car</em>. They are worked out from your links, never written into your notes and not counted as
+links; to remove one, remove a link it follows from. The graph draws them, fainter than the rest, when you tick
+<strong>Show implied links</strong> in its <strong>Link types</strong> menu.</p>
+<p>Leave the box unticked where the rule isn't true: a note that contradicts what contradicts yours may well agree
+with you.</p>
 <h3 id="links-in-the-side-panel">Links in the side panel</h3>
 <p>The side panel lists the note's <strong>Links</strong> (outgoing) and <strong>Backlinks</strong> (incoming), each with its type.</p>
 <ul>
@@ -162,6 +178,7 @@ name (and the arrow tip) appear only for directed types; until you give one, it 
 &quot;Reverse Nameon&quot;). In text, <code>reverse_nameon::</code> always works for the reverse direction, whatever the
 reverse name.</li>
 <li><strong>Directed</strong>: whether the type reads differently from each side and gets an arrow tip.</li>
+<li><strong>Transitive</strong>: whether A to B and B to C also mean A to C (see <a href="#implied-links">Implied links</a>).</li>
 <li><strong>Colour</strong>: click the colour button to choose any colour.</li>
 <li><strong>Line</strong>: solid, dashed, dotted, dash-dot, dash-dot-dot or long dash.</li>
 <li><strong>Arrow tip</strong>: the tip drawn where a directed link arrives: a filled triangle, an open arrow, a

@@ -114,6 +114,25 @@ A's text takes that line out of B again. It is off by default.
 To flip a directed link created the wrong way round, right-click it in the side panel and choose
 **Reverse direction**. Links written in the text are reversed by editing the text.
 
+### Implied links
+
+A link type can be **transitive**: a link from A to B and one from B to C then also mean one from A to C.
+Tick **Transitive** for the type in *Tools ▸ Options ▸ Link types*. It is off for every type until you do.
+
+- An **undirected** type is followed both ways. With a type *Equivalent to*, if A is equivalent to B and B
+  to C, then all three are equivalent, whichever note each link was written in.
+- A **directed** type is followed only in its own direction. If a wheel is *part of* a car and the car *part of*
+  a fleet, the wheel is part of the fleet; the fleet isn't part of the wheel, and two parts of the same car
+  aren't linked to each other.
+
+The side panel lists these links under **Implied links**, with the notes they go through, as in
+*Part of · via Car*. They are worked out from your links, never written into your notes and not counted as
+links; to remove one, remove a link it follows from. The graph draws them, fainter than the rest, when you tick
+**Show implied links** in its **Link types** menu.
+
+Leave the box unticked where the rule isn't true: a note that contradicts what contradicts yours may well agree
+with you.
+
 ### Links in the side panel
 
 The side panel lists the note's **Links** (outgoing) and **Backlinks** (incoming), each with its type.
@@ -133,6 +152,7 @@ change it beside the list:
   "Reverse Nameon"). In text, `reverse_nameon::` always works for the reverse direction, whatever the
   reverse name.
 - **Directed**: whether the type reads differently from each side and gets an arrow tip.
+- **Transitive**: whether A to B and B to C also mean A to C (see [Implied links](#implied-links)).
 - **Colour**: click the colour button to choose any colour.
 - **Line**: solid, dashed, dotted, dash-dot, dash-dot-dot or long dash.
 - **Arrow tip**: the tip drawn where a directed link arrives: a filled triangle, an open arrow, a

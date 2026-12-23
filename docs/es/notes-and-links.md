@@ -110,6 +110,23 @@ Para que el texto de ambas notas vaya a la par, ajusta *Herramientas ▸ Opcione
 Para invertir un enlace dirigido creado al revés, haz clic derecho en él en el panel lateral y elige
 **Invertir dirección**. Los enlaces escritos en el texto se invierten editando el texto.
 
+### Enlaces implícitos
+
+Un tipo de enlace puede ser **transitivo**: entonces un enlace de A a B y otro de B a C significan también uno de A a C.
+Marca **Transitivo** para ese tipo en *Herramientas ▸ Opciones ▸ Tipos de enlace*. Está desactivado en todos hasta que lo hagas.
+
+- Un tipo **no dirigido** se sigue en ambos sentidos. Con un tipo *Equivale a*, si A equivale a B y B a C, las tres son
+  equivalentes, sea cual sea la nota en la que se escribió cada enlace.
+- Un tipo **dirigido** se sigue solo en su dirección. Si una rueda es *parte de* un coche y el coche es *parte de* una flota,
+  la rueda es parte de la flota; la flota no es parte de la rueda, y dos partes del mismo coche no quedan enlazadas entre sí.
+
+El panel lateral muestra estos enlaces en **Enlaces implícitos**, con las notas por las que pasan. Se deducen de tus
+enlaces, nunca se escriben en tus notas y no cuentan como enlaces; para quitar uno, quita un enlace del que se deduce. El
+grafo los dibuja, más tenues que el resto, cuando marcas **Mostrar enlaces implícitos** en su menú **Tipos de enlace**.
+
+Deja la casilla sin marcar donde la regla no se cumple: una nota que contradice a la que contradice la tuya bien puede
+estar de acuerdo contigo.
+
 ### Enlaces en el panel lateral
 
 El panel lateral enumera los **Enlaces** (salientes) de la nota y sus **Retroenlaces** (entrantes), cada uno con su tipo.
@@ -129,6 +146,7 @@ cámbialo junto a la lista:
   «Nameon (inverso)»). En el texto, `reverse_nameon::` siempre sirve para la dirección inversa, sea cual sea el
   nombre inverso.
 - **Dirigido**: si el tipo se lee distinto desde cada lado y tiene punta de flecha.
+- **Transitivo**: si de A a B y de B a C significa también de A a C (consulta [Enlaces implícitos](#enlaces-implícitos)).
 - **Color**: haz clic en el botón de color para elegir cualquier color.
 - **Línea**: continua, guiones, punteada, guion-punto, guion-punto-punto o guion largo.
 - **Punta de flecha**: la punta que se dibuja donde llega un enlace dirigido: un triángulo relleno, una flecha abierta, un

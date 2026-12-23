@@ -145,6 +145,21 @@ in modo che il collegamento venga scritto alla fine o all'inizio della nota coll
 testo di A toglie di nuovo quella riga da B. Per impostazione predefinita è disattivato.</p>
 <p>Per invertire un collegamento orientato creato nel verso sbagliato, fai clic destro su di esso nel pannello laterale e scegli
 <strong>Inverti direzione</strong>. I collegamenti scritti nel testo si invertono modificando il testo.</p>
+<h3 id="collegamenti-impliciti">Collegamenti impliciti</h3>
+<p>Un tipo di collegamento può essere <strong>transitivo</strong>: allora un collegamento da A a B e uno da B a C significano anche uno da A a C.
+Spunta <strong>Transitivo</strong> per il tipo in <em>Strumenti ▸ Opzioni ▸ Tipi di collegamento</em>. È disattivato per tutti i tipi finché non lo fai.</p>
+<ul>
+<li>Un tipo <strong>non orientato</strong> si segue in entrambi i versi. Con un tipo <em>Equivale a</em>, se A equivale a B e B a C, tutte e tre
+sono equivalenti, qualunque sia la nota in cui è scritto ciascun collegamento.</li>
+<li>Un tipo <strong>orientato</strong> si segue solo nella sua direzione. Se una ruota è <em>parte di</em> un'auto e l'auto è <em>parte di</em> una flotta,
+la ruota è parte della flotta; la flotta non è parte della ruota, e due parti della stessa auto non sono collegate tra loro.</li>
+</ul>
+<p>Il pannello laterale elenca questi collegamenti in <strong>Collegamenti impliciti</strong>, con le note attraverso cui passano. Vengono
+dedotti dai tuoi collegamenti, mai scritti nelle tue note, e non contano come collegamenti; per rimuoverne uno, rimuovi un
+collegamento da cui deriva. Il grafo li disegna, più tenui degli altri, quando spunti <strong>Mostra i collegamenti impliciti</strong> nel
+suo menu <strong>Tipi di collegamento</strong>.</p>
+<p>Lascia la casella vuota dove la regola non vale: una nota che contraddice ciò che contraddice la tua può benissimo essere
+d'accordo con te.</p>
 <h3 id="collegamenti-nel-pannello-laterale">Collegamenti nel pannello laterale</h3>
 <p>Il pannello laterale elenca i <strong>Collegamenti</strong> (in uscita) e i <strong>Collegamenti in entrata</strong> della nota, ciascuno con il suo tipo.</p>
 <ul>
@@ -162,6 +177,7 @@ inverso (e la punta della freccia) compaiono solo per i tipi orientati; finché 
 &quot;Nameon (inverso)&quot;). Nel testo, <code>reverse_nameon::</code> funziona sempre per la direzione inversa, qualunque sia il
 nome inverso.</li>
 <li><strong>Orientato</strong>: se il tipo si legge in modo diverso da ciascun lato e ha una punta di freccia.</li>
+<li><strong>Transitivo</strong>: se da A a B e da B a C significa anche da A a C (vedi <a href="#collegamenti-impliciti">Collegamenti impliciti</a>).</li>
 <li><strong>Colore</strong>: clicca il pulsante del colore per sceglierne uno qualsiasi.</li>
 <li><strong>Linea</strong>: continua, tratteggiata, punteggiata, tratto-punto, tratto-punto-punto o tratto lungo.</li>
 <li><strong>Punta della freccia</strong>: la punta disegnata dove arriva un collegamento orientato: un triangolo pieno, una freccia aperta, un

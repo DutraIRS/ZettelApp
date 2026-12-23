@@ -142,6 +142,22 @@ dans les deux sens. Quand les deux notes s’écrivent mutuellement un lien non 
 <p>Pour garder le texte des deux notes en accord, réglez <em>Outils ▸ Options ▸ Types de lien ▸ Quand une note en lie une autre dans son texte</em> pour écrire le lien à la fin ou au début de la note liée : écrire <code>discute:: [[B]]</code> dans A ajoute alors <code>discute_par:: [[A]]</code> à B (et <code>related:: [[A]]</code> pour un lien simple), et supprimer le lien du texte de A retire cette ligne de B. C’est désactivé par défaut.</p>
 <p>Pour inverser un lien orienté dans le mauvais sens, faites un clic droit dessus dans le panneau latéral et choisissez
 <strong>Inverser le sens</strong>. Pour inverser un lien écrit dans le texte, modifiez le texte.</p>
+<h3 id="liens-implicites">Liens implicites</h3>
+<p>Un type de lien peut être <strong>transitif</strong> : un lien de A vers B et un autre de B vers C signifient alors aussi un lien de A vers C.
+Cochez <strong>Transitif</strong> pour ce type dans <em>Outils ▸ Options ▸ Types de lien</em>. L’option est désactivée pour tous les types tant que vous ne l’avez pas cochée.</p>
+<ul>
+<li>Un type <strong>non orienté</strong> est suivi dans les deux sens. Avec un type <em>Équivalent à</em>, si A équivaut à B et B à C, les trois
+sont équivalentes, quelle que soit la note où chaque lien a été écrit.</li>
+<li>Un type <strong>orienté</strong> n’est suivi que dans son sens. Si une roue *fait partie d’*une voiture et la voiture d’une flotte,
+la roue fait partie de la flotte ; la flotte ne fait pas partie de la roue, et deux parties de la même voiture ne sont
+pas liées entre elles.</li>
+</ul>
+<p>Le panneau latéral affiche ces liens sous <strong>Liens implicites</strong>, avec les notes par lesquelles ils passent. Ils sont déduits de
+vos liens, jamais écrits dans vos notes et ne comptent pas comme des liens ; pour en retirer un, retirez un lien dont il
+découle. Le graphe les trace, plus pâles que les autres, quand vous cochez <strong>Afficher les liens implicites</strong> dans son menu
+<strong>Types de lien</strong>.</p>
+<p>Laissez la case décochée là où la règle est fausse : une note qui contredit ce qui contredit la vôtre peut très bien être
+d’accord avec vous.</p>
 <h3 id="liens-dans-le-panneau-latéral">Liens dans le panneau latéral</h3>
 <p>Le panneau latéral répertorie les <strong>Liens</strong> sortants et les <strong>Rétroliens</strong> entrants de la note, chacun accompagné
 de son type.</p>
@@ -158,6 +174,7 @@ un type dans la liste et modifiez ses propriétés à côté :</p>
 <li><strong>Nom</strong> et <strong>Nom inverse</strong> : libellés du lien depuis sa source et sa cible. Le nom inverse (et la pointe de flèche) n’apparaissent que pour
 les types orientés ; tant que vous n’en définissez pas un, il reprend le nom (« Nameon » se lit alors « Nameon (inverse) »). Dans le texte, <code>reverse_nameon::</code> fonctionne toujours pour le sens inverse, quel que soit le nom inverse.</li>
 <li><strong>Orienté</strong> : indique si le type se lit différemment dans les deux sens et possède une pointe de flèche.</li>
+<li><strong>Transitif</strong> : indique si A vers B et B vers C signifient aussi A vers C (voir <a href="#liens-implicites">Liens implicites</a>).</li>
 <li><strong>Couleur</strong> : cliquez sur le bouton de couleur pour choisir une couleur.</li>
 <li><strong>Ligne</strong> : ligne continue, tiretée, pointillée, tiret-point, tiret-point-point ou à tirets longs.</li>
 <li><strong>Pointe de flèche</strong> : pointe à l’arrivée d’un lien orienté : triangle plein, flèche ouverte, losange, cercle ou barre.</li>

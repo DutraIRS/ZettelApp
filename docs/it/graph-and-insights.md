@@ -17,7 +17,7 @@ che ha, e ogni linea è un collegamento.
 | **k** | Numero di gruppi. *k automatico* lo sceglie per te (vedi sotto). |
 | **Raggruppa** | Avvicina le note dello stesso gruppo e colora l'area di ciascun gruppo. In 2D, clicca un'area per selezionarla e trascinala per spostare tutte le sue note. |
 | **Etichette** | Mostra i titoli delle note. Nei grafi grandi, solo le note più collegate hanno un'etichetta finché non ci passi sopra con il mouse. |
-| **Tipi di collegamento** | Spunta i tipi di collegamento da mostrare. |
+| **Tipi di collegamento** | Spunta i tipi di collegamento da mostrare. Quando un tipo è transitivo, **Mostra i collegamenti impliciti** disegna anche i [collegamenti che ne derivano](notes-and-links.md#collegamenti-impliciti), più tenui degli altri. |
 | **Tag** | Due caselle per ogni tag. **Mostra**: togli la spunta per nascondere le note con quel tag. **Raggruppa**: togli la spunta perché il tag non formi un gruppo quando si colora per tag e non conti nei gruppi per significato (utile per tag come `#todo`). |
 | **Cerca nel grafo** | Scrivi parte di un titolo e premi Enter per saltare alla nota. |
 

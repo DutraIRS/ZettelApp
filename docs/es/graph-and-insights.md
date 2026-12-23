@@ -17,7 +17,7 @@ tiene, y cada línea es un enlace.
 | **k** | Número de grupos. *k automático* lo elige por ti (ver más abajo). |
 | **Agrupar** | Junta las notas del mismo grupo y sombrea el área de cada grupo. En 2D, haz clic en un área para seleccionarla y arrástrala para mover todas sus notas. |
 | **Etiquetas de texto** | Muestra los títulos de las notas. En grafos grandes, solo se rotulan las notas mejor conectadas hasta que pasas el cursor. |
-| **Tipos de enlace** | Marca los tipos de enlace que quieres mostrar. |
+| **Tipos de enlace** | Marca los tipos de enlace que quieres mostrar. Cuando un tipo es transitivo, **Mostrar enlaces implícitos** dibuja también los [enlaces que se deducen](notes-and-links.md#enlaces-implícitos) de él, más tenues que el resto. |
 | **Etiquetas** | Dos casillas por etiqueta. **Mostrar**: desmárcala para ocultar las notas con esa etiqueta. **Agrupar**: desmárcala para que la etiqueta no forme grupo al colorear por etiquetas ni cuente para los clústeres (útil para etiquetas como `#todo`). |
 | **Buscar en el grafo** | Escribe parte de un título y pulsa Enter para saltar a la nota. |
 

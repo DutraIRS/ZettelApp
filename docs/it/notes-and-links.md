@@ -114,6 +114,24 @@ testo di A toglie di nuovo quella riga da B. Per impostazione predefinita è dis
 Per invertire un collegamento orientato creato nel verso sbagliato, fai clic destro su di esso nel pannello laterale e scegli
 **Inverti direzione**. I collegamenti scritti nel testo si invertono modificando il testo.
 
+### Collegamenti impliciti
+
+Un tipo di collegamento può essere **transitivo**: allora un collegamento da A a B e uno da B a C significano anche uno da A a C.
+Spunta **Transitivo** per il tipo in *Strumenti ▸ Opzioni ▸ Tipi di collegamento*. È disattivato per tutti i tipi finché non lo fai.
+
+- Un tipo **non orientato** si segue in entrambi i versi. Con un tipo *Equivale a*, se A equivale a B e B a C, tutte e tre
+  sono equivalenti, qualunque sia la nota in cui è scritto ciascun collegamento.
+- Un tipo **orientato** si segue solo nella sua direzione. Se una ruota è *parte di* un'auto e l'auto è *parte di* una flotta,
+  la ruota è parte della flotta; la flotta non è parte della ruota, e due parti della stessa auto non sono collegate tra loro.
+
+Il pannello laterale elenca questi collegamenti in **Collegamenti impliciti**, con le note attraverso cui passano. Vengono
+dedotti dai tuoi collegamenti, mai scritti nelle tue note, e non contano come collegamenti; per rimuoverne uno, rimuovi un
+collegamento da cui deriva. Il grafo li disegna, più tenui degli altri, quando spunti **Mostra i collegamenti impliciti** nel
+suo menu **Tipi di collegamento**.
+
+Lascia la casella vuota dove la regola non vale: una nota che contraddice ciò che contraddice la tua può benissimo essere
+d'accordo con te.
+
 ### Collegamenti nel pannello laterale
 
 Il pannello laterale elenca i **Collegamenti** (in uscita) e i **Collegamenti in entrata** della nota, ciascuno con il suo tipo.
@@ -133,6 +151,7 @@ modificalo accanto all'elenco:
   "Nameon (inverso)"). Nel testo, `reverse_nameon::` funziona sempre per la direzione inversa, qualunque sia il
   nome inverso.
 - **Orientato**: se il tipo si legge in modo diverso da ciascun lato e ha una punta di freccia.
+- **Transitivo**: se da A a B e da B a C significa anche da A a C (vedi [Collegamenti impliciti](#collegamenti-impliciti)).
 - **Colore**: clicca il pulsante del colore per sceglierne uno qualsiasi.
 - **Linea**: continua, tratteggiata, punteggiata, tratto-punto, tratto-punto-punto o tratto lungo.
 - **Punta della freccia**: la punta disegnata dove arriva un collegamento orientato: un triangolo pieno, una freccia aperta, un
