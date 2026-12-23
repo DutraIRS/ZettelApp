@@ -31,6 +31,10 @@ phone, and notes made to freeze the app no longer do.
   minutes; renaming a note in such a vault takes a fraction of a second instead of nearly two; and on
   Android, a search after an edit no longer waits for the whole vault to be read again. A graph's
   notes may sit in other places than before.
+- **Notes with the same title** are told apart wherever you pick or list links: after `[[`, in
+  *Link to Note…*, in the links panel, in the suggestions and on the phone. Each shows a tag that the
+  others don't have, as in *Imperative (latin)*, or the date it was created. The link leads to the
+  note you picked, whatever happens to the others.
 - A table reads as plain words in the note list, in reminders and in quiz choices, without its bars
   and dashes. They no longer count as words.
 
@@ -42,6 +46,9 @@ phone, and notes made to freeze the app no longer do.
   the note's text, it still showed the note before.
 - **A tag unticked under *Group*** in the graph's **Tags** menu no longer forms a group through its
   child tags or synonyms. Each tag still ticked has its own group, or its next ticked parent's.
+- **Renaming a note to a title another note has** no longer breaks the links to it.
+- Notes that arrive from a sync or an AI client are offered after `[[` at once, not only after the
+  next edit.
 - **Sync over Wi-Fi** no longer stalls when both devices have a lot to send, as on a first sync of
   two large vaults.
 - One synced entry this version can't read no longer stops the ones after it.
