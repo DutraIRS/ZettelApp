@@ -1761,5 +1761,10 @@
  "Yellow": "黄",
  "Discard": "破棄",
  "Editor text font": "エディターの文字のフォント",
- "Theme default": "テーマの既定"
+ "Theme default": "テーマの既定",
+ "That device shows no code now. Open pairing on it and try again.": "そのデバイスには今コードが表示されていません。そのデバイスでペアリングを開いて、もう一度お試しください。",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "2 台のうち 1 台の ZettelApp が古いバージョンです。更新してから、もう一度ペアリングしてください。",
+ "That is not the code on the other device's screen, or it has changed.": "もう一方のデバイスの画面に表示されているコードと違うか、コードが変わっています。",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "この印のあるデバイスはもう一度ペアリングしてください。以前のバージョンが、ネットワーク上の誰かに割り出されるおそれのある鍵でペアリングしていました。",
+ "pair again": "再ペアリングが必要"
 }

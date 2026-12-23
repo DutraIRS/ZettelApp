@@ -1825,5 +1825,10 @@
  "Yellow": "Amarillo",
  "Discard": "Descartar",
  "Editor text font": "Fuente del texto del editor",
- "Theme default": "Predeterminado del tema"
+ "Theme default": "Predeterminado del tema",
+ "That device shows no code now. Open pairing on it and try again.": "Ese dispositivo no muestra ningún código ahora. Abre el emparejamiento en él e inténtalo de nuevo.",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "Uno de los dos dispositivos tiene un ZettelApp más antiguo. Actualízalo y vuelve a emparejarlos.",
+ "That is not the code on the other device's screen, or it has changed.": "Ese no es el código de la pantalla del otro dispositivo, o ha cambiado.",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "Vuelve a emparejar los dispositivos marcados así: una versión anterior los emparejó con una clave que alguien en la red podría haber averiguado.",
+ "pair again": "volver a emparejar"
 }

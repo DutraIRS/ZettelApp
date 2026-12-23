@@ -2081,5 +2081,10 @@
  "Yellow": "أصفر",
  "Discard": "تجاهل",
  "Editor text font": "خط نص المحرر",
- "Theme default": "افتراضي السمة"
+ "Theme default": "افتراضي السمة",
+ "That device shows no code now. Open pairing on it and try again.": "لا يعرض ذلك الجهاز رمزًا الآن. افتح الاقتران عليه وحاول مجددًا.",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "على أحد الجهازين إصدار أقدم من ZettelApp. حدّثه، ثم أعد الاقتران.",
+ "That is not the code on the other device's screen, or it has changed.": "ليس هذا الرمز المعروض على شاشة الجهاز الآخر، أو أنه تغيّر.",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "أعد الاقتران مع الأجهزة التي تحمل هذه العلامة: قرنها إصدار أقدم بمفتاح كان يمكن لشخص على الشبكة أن يستنتجه.",
+ "pair again": "أعد الاقتران"
 }

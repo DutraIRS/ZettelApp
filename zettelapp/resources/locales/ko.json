@@ -1761,5 +1761,10 @@
  "Yellow": "노랑",
  "Discard": "버리기",
  "Editor text font": "편집기 텍스트 글꼴",
- "Theme default": "테마 기본값"
+ "Theme default": "테마 기본값",
+ "That device shows no code now. Open pairing on it and try again.": "그 기기에는 지금 코드가 표시되어 있지 않아요. 그 기기에서 페어링을 열고 다시 시도하세요.",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "두 기기 중 하나의 ZettelApp이 이전 버전이에요. 업데이트한 다음 다시 페어링하세요.",
+ "That is not the code on the other device's screen, or it has changed.": "다른 기기의 화면에 있는 코드가 아니거나 코드가 바뀌었어요.",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "이렇게 표시된 기기는 다시 페어링하세요. 이전 버전이 네트워크의 누군가가 알아낼 수 있는 키로 페어링했어요.",
+ "pair again": "다시 페어링"
 }

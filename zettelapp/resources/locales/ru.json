@@ -1889,5 +1889,10 @@
  "Yellow": "Жёлтый",
  "Discard": "Отказаться",
  "Editor text font": "Шрифт текста редактора",
- "Theme default": "По умолчанию для темы"
+ "Theme default": "По умолчанию для темы",
+ "That device shows no code now. Open pairing on it and try again.": "Это устройство сейчас не показывает код. Откройте на нём связывание и попробуйте снова.",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "На одном из двух устройств более старая версия ZettelApp. Обновите её, затем свяжите устройства снова.",
+ "That is not the code on the other device's screen, or it has changed.": "Это не тот код, что на экране другого устройства, или он изменился.",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "Свяжите заново устройства с этой пометкой: старая версия связала их ключом, который мог бы вычислить кто-то в сети.",
+ "pair again": "связать заново"
 }
