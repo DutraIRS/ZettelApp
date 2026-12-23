@@ -62,6 +62,11 @@ Ctrl+K (*Inserir ▸ Link para nota…*) abre um seletor que busca em títulos e
 tipo de link. Um link para um título que ainda não existe aparece em cinza na pré-visualização; clique nele para criar
 essa nota. Quando você criar ou renomear uma nota depois, os links que mencionam o título dela são atualizados.
 
+Se várias notas têm o mesmo título, cada uma aparece com uma tag que as outras não têm, como em
+*Imperativo (latim)*, ou com a data em que foi criada. Escolher uma escreve um link com o ID da nota,
+`[[20261027153012|Imperativo (latim)]]`, que sempre leva a essa nota; o texto depois de `|` você pode mudar.
+Um título digitado à mão, `[[Imperativo]]`, leva à mais antiga delas.
+
 ### Links tipados
 
 Os links podem dizer **como** duas notas se relacionam. Coloque o tipo de link antes do link, seguido de `::`:

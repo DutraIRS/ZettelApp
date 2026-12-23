@@ -62,6 +62,11 @@ Ctrl+K (*Insertar ▸ Enlazar a nota…*) abre un selector que busca en títulos
 tipo de enlace. Un enlace a un título que aún no existe se muestra en gris en la vista previa; haz clic en él para crear
 esa nota. Cuando más tarde creas o renombras una nota, se actualizan los enlaces que mencionan su título.
 
+Si varias notas tienen el mismo título, cada una aparece con una etiqueta que las demás no tienen, como en
+*Imperativo (latín)*, o con la fecha en que se creó. Al elegir una se escribe un enlace con el ID de la nota,
+`[[20261027153012|Imperativo (latín)]]`, que siempre lleva a esa nota; el texto después de `|` puedes cambiarlo.
+Un título escrito a mano, `[[Imperativo]]`, lleva a la más antigua de ellas.
+
 ### Enlaces con tipo
 
 Los enlaces pueden decir **cómo** se relacionan dos notas. Pon el tipo de enlace delante del enlace, seguido de `::`:

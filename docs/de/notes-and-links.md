@@ -24,6 +24,11 @@ Siehe [Datenschutz und Sicherheit](privacy-and-security.md).
 - **Im Editor** folgt **Strg+Klick** einem `[[Notizlink]]` (und erstellt die Notiz, falls sie noch nicht existiert), einem Web-, E-Mail- oder Zotero-Link, einem Link zu einer lokalen Datei oder einem `#tag` (und listet Notizen mit diesem Tag auf). Wenn Sie auf den Text zeigen, erklärt ein Tooltip, was beim Klicken geschieht. Ein normaler Klick setzt nur den Cursor, sodass Sie den Linktext weiterhin bearbeiten können.
 - **In der Vorschau** folgen Sie Links mit einem normalen Klick.
 
+Haben mehrere Notizen denselben Titel, wird jede mit einem Tag aufgeführt, das die anderen nicht haben, etwa
+*Imperativ (latein)*, oder mit ihrem Erstellungsdatum. Bei der Auswahl wird ein Link mit der ID der Notiz
+geschrieben, `[[20261027153012|Imperativ (latein)]]`, der immer zu dieser Notiz führt; den Text nach dem `|`
+können Sie ändern. Ein von Hand eingegebener Titel, `[[Imperativ]]`, führt zur ältesten von ihnen.
+
 ### Links zu lokalen Dateien
 
 Mit *Einfügen ▸ Link zu einer Datei…* (oder der Ordnerschaltfläche in der Symbolleiste) wählen Sie eine

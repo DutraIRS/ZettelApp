@@ -65,6 +65,11 @@ Ctrl+K (*Insertion ▸ Lien vers une note…*) ouvre un sélecteur qui recherche
 le type de lien. Dans l’aperçu, un lien vers un titre inexistant apparaît en gris ; cliquez dessus pour créer la note.
 Lorsque vous créez ou renommez ensuite une note, les liens mentionnant son titre sont mis à jour.
 
+Si plusieurs notes ont le même titre, chacune est affichée avec un tag que les autres n’ont pas, comme
+*Impératif (latin)*, ou avec sa date de création. En choisir une écrit un lien avec l’identifiant de la note,
+`[[20261027153012|Impératif (latin)]]`, qui mène toujours à cette note ; vous pouvez modifier le texte après `|`.
+Un titre saisi à la main, `[[Impératif]]`, mène à la plus ancienne d’entre elles.
+
 ### Liens typés
 
 Les liens peuvent préciser **comment** deux notes sont liées. Placez le type de lien avant celui-ci, suivi de `::` :

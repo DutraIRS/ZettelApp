@@ -62,6 +62,11 @@ Ctrl+K (*Inserisci ▸ Collega a nota…*) apre un selettore che cerca nei titol
 tipo di collegamento. Un collegamento a un titolo che non esiste ancora è mostrato in grigio nell'anteprima; cliccalo per creare
 quella nota. Quando in seguito crei o rinomini una nota, i collegamenti che ne citano il titolo vengono aggiornati.
 
+Se più note hanno lo stesso titolo, ciascuna è elencata con un tag che le altre non hanno, come in
+*Imperativo (latino)*, o con la data in cui è stata creata. Sceglierne una scrive un collegamento con l'ID della nota,
+`[[20261027153012|Imperativo (latino)]]`, che porta sempre a quella nota; il testo dopo `|` puoi cambiarlo.
+Un titolo scritto a mano, `[[Imperativo]]`, porta alla più vecchia.
+
 ### Collegamenti tipizzati
 
 I collegamenti possono dire **come** sono in relazione due note. Metti il tipo di collegamento davanti al collegamento, seguito da `::`:

@@ -62,6 +62,11 @@ Ctrl+K (*Insert ▸ Link to Note…*) opens a picker that searches titles and te
 link type. A link to a title that doesn't exist yet is shown in grey in the preview; click it to create
 that note. When you later create or rename a note, links that mention its title are updated.
 
+If several notes have the same title, each is listed with a tag that the others don't have, as in
+*Imperative (latin)*, or with the date it was created. Picking one writes a link with the note's ID,
+`[[20261027153012|Imperative (latin)]]`, so it always leads to that note; the text after the `|` is yours
+to change. A title typed by hand, `[[Imperative]]`, leads to the oldest of them.
+
 ### Typed links
 
 Links can say **how** two notes relate. Put the link type in front of the link, followed by `::`:
