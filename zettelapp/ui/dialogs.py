@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
 from zettelapp import APP_NAME, DOCS_URL, HOMEPAGE_URL, REPO_URL, SPONSOR_URL, __version__
 from zettelapp.core.export import FORMATS, FORMATS_BY_KEY
 from zettelapp.core.graph import force_layout
-from zettelapp.core.models import Flashcard, Link, LinkType
+from zettelapp.core.models import Flashcard, Link, LinkType, local_time
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.core.textutil import fold
 from zettelapp.i18n import N_, _
@@ -746,12 +746,7 @@ class AlarmDialog(QDialog):
                 wrap=True,
             )
         )
-        existing = None
-        if current:
-            try:
-                existing = datetime.fromisoformat(current).astimezone()
-            except ValueError:
-                existing = None
+        existing = local_time(current)
         base = existing or (datetime.now().astimezone() + timedelta(days=1))
         self.when = QDateTimeEdit(QDateTime(base.replace(tzinfo=None)))
         self.when.setCalendarPopup(True)

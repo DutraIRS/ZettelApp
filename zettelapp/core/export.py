@@ -30,6 +30,7 @@ from zettelapp.core.models import (
     LinkType,
     Note,
     TagRelationship,
+    local_time,
     stroke_dashes,
 )
 from zettelapp.core.render import NoteRenderer, mindmap_to_freemind, mindmap_to_html
@@ -484,10 +485,8 @@ def _page(title: str, body: str, root: str) -> str:
 
 
 def _fmt_date(iso: str) -> str:
-    try:
-        return datetime.fromisoformat(iso).astimezone().strftime("%d %b %Y")
-    except ValueError:
-        return iso
+    when = local_time(iso)
+    return when.strftime("%d %b %Y") if when else iso
 
 
 # Arrow tips drawn with the tip at (0, 0), pointing along +x: outline, whether it is

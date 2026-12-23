@@ -17,6 +17,16 @@ def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def local_time(iso: object) -> datetime | None:
+    """A stored ISO time in this computer's time zone (one without a zone is taken as local),
+    or None when it isn't a time this computer can show: a note that was synced or imported
+    may say anything, and Windows can't show the year 9999."""
+    try:
+        return datetime.fromisoformat(iso).astimezone() if isinstance(iso, str) else None
+    except (OSError, OverflowError, ValueError):
+        return None
+
+
 @dataclass
 class Note:
     id: str

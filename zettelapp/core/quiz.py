@@ -96,9 +96,7 @@ def _card_items(card: Flashcard) -> list[tuple[str, str, str]]:
     if card.kind == "cloze":
         items = []
         for number in cloze_numbers(card.front):
-            answers = [
-                cloze.text for cloze in find_clozes(card.front) if cloze.number == number
-            ]
+            answers = [cloze.text for cloze in find_clozes(card.front) if cloze.number == number]
             short = ", ".join(answers)
             items.append(
                 (

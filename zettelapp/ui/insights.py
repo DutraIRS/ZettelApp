@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from datetime import date, datetime
+from datetime import date
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QPainterPath, QPen
@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp.core.cluster import cluster_notes
+from zettelapp.core.models import local_time
 from zettelapp.core.network import NetworkStats, degree_columns, network_stats
 from zettelapp.i18n import _, n_
 from zettelapp.ui import theme
@@ -529,11 +530,8 @@ class InsightsPage(QWidget):
         months.reverse()
         per_month: Counter[tuple[int, int]] = Counter()
         for n in notes:
-            try:
-                when = datetime.fromisoformat(n.created).astimezone()
-            except ValueError:
-                continue
-            per_month[(when.year, when.month)] += 1
+            if when := local_time(n.created):
+                per_month[(when.year, when.month)] += 1
         rows = [(date(yy, mm, 1).strftime("%b"), per_month[(yy, mm)]) for yy, mm in months]
         self.timeline.set_rows(rows)
         self.timeline_card.set_table(

@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp import i18n, settings
-from zettelapp.core.models import Flashcard, Note
+from zettelapp.core.models import Flashcard, Note, local_time
 from zettelapp.core.security import (
     MAX_IMAGE_BYTES,
     UnsafeInputError,
@@ -79,12 +79,10 @@ from zettelapp.ui.widgets import (
 
 
 def friendly_time(iso: str) -> str:
-    try:
-        when = datetime.fromisoformat(iso)
-    except ValueError:
+    when = local_time(iso)
+    if when is None:
         return iso
-    # astimezone() reads a time without a zone as local, as imports do.
-    delta = datetime.now(UTC) - when.astimezone()
+    delta = datetime.now(UTC) - when
     seconds = delta.total_seconds()
     if seconds < 60:
         return _("just now")
@@ -537,16 +535,10 @@ class NoteEditor(QWidget):
         n = self.note
         words = len(strip_markdown(n.body).split())
         alarm = ""
-        if n.alarm:
-            try:
-                when = datetime.fromisoformat(n.alarm).astimezone()
-                alarm = "  ·  " + _("Alarm {when}").format(
-                    when=QLocale().toString(
-                        when.replace(tzinfo=None), QLocale.FormatType.ShortFormat
-                    )
-                )
-            except ValueError:
-                alarm = ""
+        if when := local_time(n.alarm):
+            alarm = "  ·  " + _("Alarm {when}").format(
+                when=QLocale().toString(when.replace(tzinfo=None), QLocale.FormatType.ShortFormat)
+            )
         self.meta.setText(
             _(
                 "Created {friendly_time}  ·  Edited {friendly_time2}  ·  {words} words  ·  ID {id}"
