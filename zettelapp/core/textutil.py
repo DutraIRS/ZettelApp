@@ -197,10 +197,13 @@ MATH_RE = re.compile(
 
 # --- wiki links -------------------------------------------------------------
 
-WIKILINK_RE = re.compile(
-    r"(?:(?P<type>[A-Za-z][\w-]{0,30})::[ \t]*)?"
+_WIKILINK = (
     r"\[\[(?P<target>[^\[\]|#\n]{1,200})(?:#[^\[\]|\n]*)?(?:\|(?P<alias>[^\[\]\n]{0,200}))?\]\]"
 )
+WIKILINK_RE = re.compile(r"(?:(?P<type>[A-Za-z][\w-]{0,30})::[ \t]*)?" + _WIKILINK)
+# The same links without their types. A search for them goes from "[[" to "[[", where the one
+# above tries every word as the start of a type: for reading a whole vault's texts.
+UNTYPED_WIKILINK_RE = re.compile(_WIKILINK)
 
 
 # What [[title]] cannot name: these characters, or more than 200 of any (see WIKILINK_RE).

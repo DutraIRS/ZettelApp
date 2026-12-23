@@ -27,7 +27,7 @@ from zettelapp.core.security import (
     normalize_source_url,
 )
 from zettelapp.core.textutil import (
-    WIKILINK_RE,
+    UNTYPED_WIKILINK_RE,
     extract_hashtags,
     fold,
     link_names,
@@ -35,7 +35,7 @@ from zettelapp.core.textutil import (
     normalize_tag,
 )
 from zettelapp.core.vault.alarms import _clean_alarm
-from zettelapp.core.vault.base import VaultBase, VaultError, _like_escape
+from zettelapp.core.vault.base import VaultBase, VaultError
 from zettelapp.i18n import _
 
 MAX_TITLE = 500
@@ -116,7 +116,7 @@ class NotesMixin(VaultBase):
             finally:
                 self._bulk = None
             self._index_notes(unindexed)
-            self._resync_all_references(unresolved)
+            self._resync_references(unresolved)
 
     def _index_notes(self, ids: set[str]) -> None:
         """Write these notes' rows of the full-text index, taking out their old ones in one
@@ -343,32 +343,22 @@ class NotesMixin(VaultBase):
             self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
         self._journal_note(note.id, before)
 
-    def _resync_references(self, titles: set[str], skip: str) -> None:
-        """Re-resolve [[Title]] links in other notes after a note is created or renamed."""
+    def _resync_references(self, titles: set[str], skip: str = "") -> None:
+        """Re-resolve [[Title]] links in other notes after a note is created or renamed: *skip*,
+        or many of them when a bulk write ends, each note's text read one time."""
         if self._bulk:
             self._bulk[1].update(titles)
             return
-        for title in titles:
-            pattern = "%[[" + _like_escape(title) + "%"
-            rows = self.conn.execute(
-                "SELECT id, body FROM notes WHERE deleted = 0 AND id != ? AND body LIKE "
-                "? ESCAPE '\\'",
-                (skip, pattern),
-            ).fetchall()
-            for r in rows:
-                self._sync_inline_links(Note(id=r["id"], body=r["body"]))
-
-    def _resync_all_references(self, titles: set[str]) -> None:
-        """_resync_references for many titles at once, reading each note's text one time."""
         wanted = {fold(title) for title in titles}
         if not wanted:
             return
         rows = self.conn.execute(
-            "SELECT id, body FROM notes WHERE deleted = 0 AND body LIKE '%[[%'"
+            "SELECT id, body FROM notes WHERE deleted = 0 AND id != ? AND body LIKE '%[[%'",
+            (skip,),
         ).fetchall()
         for r in rows:
-            found = (fold(m.group("target").strip()) for m in WIKILINK_RE.finditer(r["body"]))
-            if not wanted.isdisjoint(found):
+            links = UNTYPED_WIKILINK_RE.finditer(r["body"])
+            if not wanted.isdisjoint(fold(m["target"].strip()) for m in links):
                 self._sync_inline_links(Note(id=r["id"], body=r["body"]))
 
     def _retarget_wikilinks(self, old_title: str, note: Note) -> dict[str, str]:
@@ -399,10 +389,10 @@ class NotesMixin(VaultBase):
             return whole[:start] + target + whole[start + len(target_text) :]
 
         for row in self.conn.execute(
-            "SELECT id, body FROM notes WHERE id != ?",
+            "SELECT id, body FROM notes WHERE id != ? AND body LIKE '%[[%'",
             (note.id,),  # the Trash's too
         ).fetchall():
-            body = WIKILINK_RE.sub(swap, row["body"])
+            body = UNTYPED_WIKILINK_RE.sub(swap, row["body"])
             if body != row["body"]:
                 before = self._note_snapshot(row["id"])
                 self.conn.execute(
