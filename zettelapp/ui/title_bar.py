@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 
 from zettelapp.i18n import _
 from zettelapp.ui import icons
-from zettelapp.ui.widgets import decorative
+from zettelapp.ui.widgets import decorative, label
 
 HEIGHT = 32
 """The row's height in pixels, as Windows' own caption."""
@@ -119,12 +119,12 @@ class TitleBar(QWidget):
         row.setSpacing(4)
         self._icon = decorative(QLabel())
         self._icon.setPixmap(window.windowIcon().pixmap(16, 16))
-        self._title = QLabel(window.windowTitle())
+        self._title = label(window.windowTitle())
         self._title.setObjectName("TitleText")
         self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        for label in (self._icon, self._title):
-            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        for part in (self._icon, self._title):
+            part.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         row.addWidget(self._icon, 0, Qt.AlignmentFlag.AlignVCenter)
         # Centred: the menu bar is shorter than the row, and a row lays it out at the top.
         row.addWidget(menus, 0, Qt.AlignmentFlag.AlignVCenter)

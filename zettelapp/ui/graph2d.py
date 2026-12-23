@@ -39,6 +39,7 @@ from zettelapp.ui.graph_common import (
 )
 from zettelapp.ui.graph_paint import LinkLines, draw_title
 from zettelapp.ui.link_style import link_pen, tip_pen
+from zettelapp.ui.widgets import plain
 
 LANE_SPREAD = 20.0  # scene units between links that join the same two notes
 GLOW = 9.0  # how far a diffusion's glow reaches past the most influenced note
@@ -182,7 +183,7 @@ class NodeItem(QGraphicsObject):
         )
         self.setAcceptHoverEvents(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(self.title)
+        self.setToolTip(plain(self.title))
         self.setZValue(2)
         self.label = NodeLabel(self)
 

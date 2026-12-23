@@ -39,6 +39,7 @@ from zettelapp.ui.widgets import (
     count_unit,
     label,
     link_button,
+    plain,
 )
 from zettelapp.ui.workers import run_task
 
@@ -528,6 +529,6 @@ class ReviewPage(QWidget):
 
         def failed(message: str) -> None:
             self.status.emit("")
-            QMessageBox.warning(self, _("Anki"), message)
+            QMessageBox.warning(self, _("Anki"), plain(message))
 
         run_task(work, on_done=done, on_error=failed)

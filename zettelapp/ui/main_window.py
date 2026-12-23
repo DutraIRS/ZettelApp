@@ -68,6 +68,7 @@ from zettelapp.ui.widgets import (
     StatusBar,
     label,
     link_button,
+    plain,
     read_as,
     run_dialog,
 )
@@ -931,7 +932,7 @@ class MainWindow(
             QMessageBox.warning(
                 self,
                 _("Delete permanently"),
-                question,
+                plain(question),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )

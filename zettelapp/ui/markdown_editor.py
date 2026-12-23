@@ -48,6 +48,7 @@ from zettelapp.core.textutil import (
 )
 from zettelapp.i18n import _
 from zettelapp.ui import theme
+from zettelapp.ui.widgets import plain
 
 _IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 MAX_COMPLETIONS = 100
@@ -664,7 +665,8 @@ class MarkdownEditor(QPlainTextEdit):
             if link is None:
                 QToolTip.hideText()
             else:
-                QToolTip.showText(event.globalPos(), self._link_tip(*link), self.viewport())
+                tip = plain(self._link_tip(*link))
+                QToolTip.showText(event.globalPos(), tip, self.viewport())
             return True
         return super().viewportEvent(event)
 

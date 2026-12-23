@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import functools
+import html
 from collections.abc import Callable
 from pathlib import Path
 
@@ -177,8 +178,19 @@ def run_dialog(dialog: QDialog) -> int:
     return result
 
 
+def plain(text: str) -> str:
+    """*text* for a tooltip or a message box, where Qt takes anything with a tag in it for HTML:
+    a note called <img src=…> would have its picture loaded, from another computer too."""
+    if "<" not in text and "&" not in text:
+        return text
+    return f'<p style="white-space:pre-wrap">{html.escape(text)}</p>'
+
+
 def label(text: str = "", role: str | None = None, wrap: bool = False) -> QLabel:
-    w = QLabel(text)
+    """A label that shows *text* as it is written, never as HTML (see plain)."""
+    w = QLabel()
+    w.setTextFormat(Qt.TextFormat.PlainText)
+    w.setText(text)
     if role:
         w.setProperty("role", role)
     w.setWordWrap(wrap)
@@ -774,8 +786,7 @@ class InfoBar(QFrame):
         row = QHBoxLayout(self)
         row.setContentsMargins(12, 6, 6, 6)
         self.icon = decorative(QLabel())
-        self.text = QLabel()
-        self.text.setWordWrap(True)
+        self.text = label(wrap=True)
         self.action = link_button("")
         self.close_button = tool_button("cancel", _("Dismiss"), self.hide)
         row.addWidget(self.icon)

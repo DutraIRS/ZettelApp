@@ -23,6 +23,7 @@ from zettelapp.ui.graph_common import (
 )
 from zettelapp.ui.graph_paint import draw_title
 from zettelapp.ui.link_style import draw_tip, link_pen
+from zettelapp.ui.widgets import plain
 
 
 class Graph3DView(QWidget):
@@ -436,7 +437,7 @@ class Graph3DView(QWidget):
         node = self._node_at(event.position())
         if node != self.hovered:
             self.hovered = node
-            self.setToolTip(self.data.titles.get(node, "") if node else "")
+            self.setToolTip(plain(self.data.titles.get(node, "")) if node else "")
             self.setCursor(
                 Qt.CursorShape.PointingHandCursor if node else Qt.CursorShape.OpenHandCursor
             )

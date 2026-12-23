@@ -74,7 +74,8 @@ class Linux(Platform):
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
 
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path if path.is_dir() else path.parent)))
+        if (folder := path if path.is_dir() else path.parent).is_dir():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     # --- zettelapp:// links ---------------------------------------------------------------
 

@@ -31,7 +31,7 @@ from zettelapp.core.models import local_time
 from zettelapp.core.network import NetworkStats, degree_columns, network_stats
 from zettelapp.i18n import _, n_
 from zettelapp.ui import theme
-from zettelapp.ui.widgets import Card, label, tool_button
+from zettelapp.ui.widgets import Card, label, plain, tool_button
 from zettelapp.ui.workers import run_task
 
 BAR = 18.0  # bar thickness (capped below 24 px)
@@ -162,7 +162,7 @@ class BarChart(QWidget):
             return
         text, value, _unused, payload = self.rows[i]
         QToolTip.showText(
-            event.globalPosition().toPoint(), f"{text}: {_counted(self.unit, value)}", self
+            event.globalPosition().toPoint(), plain(f"{text}: {_counted(self.unit, value)}"), self
         )
         self.setCursor(Qt.CursorShape.PointingHandCursor if payload else Qt.CursorShape.ArrowCursor)
 
@@ -245,7 +245,7 @@ class ColumnChart(QWidget):
         )
         name, value = self.rows[i]
         QToolTip.showText(
-            event.globalPosition().toPoint(), f"{name}: {_counted('notes', value)}", self
+            event.globalPosition().toPoint(), plain(f"{name}: {_counted('notes', value)}"), self
         )
 
 

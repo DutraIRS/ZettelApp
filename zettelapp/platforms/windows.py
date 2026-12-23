@@ -72,8 +72,8 @@ class Windows(Platform):
             # Full path: a bare "explorer" would be looked up in the current folder first.
             explorer = Path(os.environ.get("WINDIR", r"C:\Windows")) / "explorer.exe"
             subprocess.Popen([str(explorer), "/select,", str(path)])  # noqa: S603 - list args
-        else:
-            os.startfile(str(path if path.is_dir() else path.parent))  # noqa: S606
+        elif (folder := path if path.is_dir() else path.parent).is_dir():
+            os.startfile(str(folder))  # noqa: S606 - a folder: anything else would be run
 
     # --- zettelapp:// links ---------------------------------------------------------------
 

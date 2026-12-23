@@ -29,6 +29,7 @@ from zettelapp.ui.widgets import (
     decorative,
     label,
     link_button,
+    plain,
     read_on_one_line,
     tool_button,
 )
@@ -241,7 +242,7 @@ class SidePanel(QWidget):
                 other = link.dst if out else link.src
                 item.setData(Qt.ItemDataRole.UserRole, (link, other))
                 item.setToolTip(
-                    f"{verb} “{title}”"
+                    plain(f"{verb} “{title}”")
                     + ("  " + _("(from a [[link]] in the text)") if link.from_text else "")
                 )
                 widget.addItem(item)
