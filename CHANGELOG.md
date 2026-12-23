@@ -38,6 +38,8 @@ phone, and notes made to freeze the app no longer do.
 
 - **Flashcards on the phone** show their tables, pictures, formulas and code. A table came out as
   one run of words, and the rest was left out. The preview of an Anki import had the same problem.
+- **The preview shows the note you open** while the mind map or the flashcards are in front. Back on
+  the note's text, it still showed the note before.
 - **Sync over Wi-Fi** no longer stalls when both devices have a lot to send, as on a first sync of
   two large vaults.
 - One synced entry this version can't read no longer stops the ones after it.
