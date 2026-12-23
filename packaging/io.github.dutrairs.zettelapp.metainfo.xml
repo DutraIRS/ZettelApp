@@ -64,6 +64,25 @@
     <keyword>markdown</keyword>
   </keywords>
   <releases>
+    <release version="1.7.1" date="2026-12-23">
+      <description>
+        <p>Safer pairing over Wi-Fi (pair your devices again), stricter checks of notes, imports and
+          synced entries made to break the app, a Wi-Fi sync that no longer stalls on large vaults,
+          and much faster graphs and renames in them.</p>
+      </description>
+    </release>
+    <release version="1.7.0" date="2026-12-14">
+      <description>
+        <p>Import from Anki, drawings in notes, a choice of font for the note text, and much faster
+          large imports.</p>
+      </description>
+    </release>
+    <release version="1.6.3" date="2026-12-09">
+      <description>
+        <p>Quicker saves on Android, and update notices on Windows that follow the Microsoft
+          Store.</p>
+      </description>
+    </release>
     <release version="1.6.2" date="2026-12-09">
       <description>
         <p>Wi-Fi sync finds the other devices on the network, a computer can join another

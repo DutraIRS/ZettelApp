@@ -6,6 +6,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-23
+
 A round of security, bug fixes and speed: safer pairing over Wi-Fi, flashcards with tables on the
 phone, and notes made to freeze the app no longer do.
 

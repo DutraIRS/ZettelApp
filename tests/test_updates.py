@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import sys
 import urllib.error
 
@@ -153,6 +154,20 @@ def test_every_release_says_what_changed_in_every_language():
         )
     # from 1.6.1 on, a release without its sentence fails here
     assert updates.__version__ == "1.6.0" or updates.__version__ in summaries
+
+
+def test_the_changelog_and_the_linux_package_name_this_version():
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    metainfo = root / "packaging" / "io.github.dutrairs.zettelapp.metainfo.xml"
+    for path, newest in (
+        (root / "CHANGELOG.md", r"^## \[(\d[^\]]*)\] - (\S+)$"),
+        (metainfo, r'<release version="([^"]+)" date="([^"]+)">'),
+    ):
+        found = re.findall(newest, path.read_text(encoding="utf-8"), re.M)
+        assert found[0][0] == updates.__version__, path.name
+        assert found == sorted(found, key=lambda release: release[1], reverse=True)
 
 
 def test_every_windows_copy_is_sent_to_the_microsoft_store(tmp_path, monkeypatch):
