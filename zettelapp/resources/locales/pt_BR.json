@@ -1830,5 +1830,12 @@
  "One of the two devices has an older ZettelApp. Update it, then pair again.": "Um dos dois dispositivos tem um ZettelApp mais antigo. Atualize-o e emparelhe de novo.",
  "That is not the code on the other device's screen, or it has changed.": "Esse não é o código na tela do outro dispositivo, ou ele mudou.",
  "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "Emparelhe de novo os dispositivos marcados assim: uma versão anterior os emparelhou com uma chave que alguém na rede poderia ter descoberto.",
- "pair again": "emparelhar de novo"
+ "pair again": "emparelhar de novo",
+ "Implied links": "Links implícitos",
+ "{relation} · via {notes}": "{relation} · via {notes}",
+ "Only the nearest are listed: more links follow from these.": "Só os mais próximos aparecem: outros links decorrem destes.",
+ "Transitive: {chain} means {link}": "Transitivo: {chain} significa {link}",
+ "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "Os links que decorrem disso aparecem em Links implícitos e podem ser mostrados no grafo. Eles são deduzidos, nunca escritos nas suas notas.",
+ "Show implied links": "Mostrar links implícitos",
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Desenha os links que decorrem dos de um tipo transitivo, mais fracos que os outros"
 }

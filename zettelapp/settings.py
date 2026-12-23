@@ -73,6 +73,7 @@ WIFI_SYNC_ENABLED = (
 SYNC_FOLDER = "sync/folder"  # the synced folder chosen last (Tools ▸ Sync with a folder)
 WIFI_PEERS = "sync/wifiPeers"  # paired devices: device id -> key (hex), name, last address
 GRAPH_HIDDEN_TYPES = "graph/hiddenTypes"  # link types left out of the graph
+GRAPH_IMPLIED = "graph/implied"  # draw the links that follow from those of a transitive type
 GRAPH_HIDDEN_TAGS = "graph/hiddenTags"  # notes with these tags are left out of the graph
 GRAPH_UNGROUPED_TAGS = "graph/ungroupedTags"  # tags that don't form groups or clusters
 NOTE_LIST_HIDDEN = "layout/noteListHidden"  # the note list is folded away

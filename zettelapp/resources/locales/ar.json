@@ -2086,5 +2086,12 @@
  "One of the two devices has an older ZettelApp. Update it, then pair again.": "على أحد الجهازين إصدار أقدم من ZettelApp. حدّثه، ثم أعد الاقتران.",
  "That is not the code on the other device's screen, or it has changed.": "ليس هذا الرمز المعروض على شاشة الجهاز الآخر، أو أنه تغيّر.",
  "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "أعد الاقتران مع الأجهزة التي تحمل هذه العلامة: قرنها إصدار أقدم بمفتاح كان يمكن لشخص على الشبكة أن يستنتجه.",
- "pair again": "أعد الاقتران"
+ "pair again": "أعد الاقتران",
+ "Implied links": "الروابط الضمنية",
+ "{relation} · via {notes}": "{relation} · عبر {notes}",
+ "Only the nearest are listed: more links follow from these.": "تُعرض الأقرب فقط: هناك روابط أخرى تترتب عليها.",
+ "Transitive: {chain} means {link}": "متعدٍّ: {chain} يعني {link}",
+ "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "تُدرج الروابط المترتبة ضمن الروابط الضمنية ويمكن إظهارها في الرسم البياني. وهي تُستنتج فقط ولا تُكتب أبدًا في ملاحظاتك.",
+ "Show implied links": "إظهار الروابط الضمنية",
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "رسم الروابط المترتبة على روابط نوع متعدٍّ، بلون أخفت من غيرها"
 }

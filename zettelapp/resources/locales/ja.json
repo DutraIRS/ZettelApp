@@ -1766,5 +1766,12 @@
  "One of the two devices has an older ZettelApp. Update it, then pair again.": "2 台のうち 1 台の ZettelApp が古いバージョンです。更新してから、もう一度ペアにしてください。",
  "That is not the code on the other device's screen, or it has changed.": "もう一方のデバイスの画面に表示されているコードと違うか、コードが変わっています。",
  "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "この印のあるデバイスはもう一度ペアにしてください。以前のバージョンが、ネットワーク上の誰かに割り出されるおそれのある鍵でペアにしていました。",
- "pair again": "もう一度ペアにする"
+ "pair again": "もう一度ペアにする",
+ "Implied links": "暗黙のリンク",
+ "{relation} · via {notes}": "{relation} · {notes} 経由",
+ "Only the nearest are listed: more links follow from these.": "近いものだけを表示しています。ほかにも導かれるリンクがあります。",
+ "Transitive: {chain} means {link}": "推移的: {chain} なら {link}",
+ "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "導かれるリンクは「暗黙のリンク」に表示され、グラフにも表示できます。計算で求めるだけで、ノートに書き込まれることはありません。",
+ "Show implied links": "暗黙のリンクを表示",
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "推移的な種類のリンクから導かれるリンクを、ほかより薄く描きます"
 }

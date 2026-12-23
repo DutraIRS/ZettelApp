@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QWidget
 
 from zettelapp.i18n import _
 from zettelapp.ui import theme
-from zettelapp.ui.graph2d import LANE_SPREAD, MAX_LABELS, Taken, node_radius
+from zettelapp.ui.graph2d import IMPLIED_FADE, LANE_SPREAD, MAX_LABELS, Taken, node_radius
 from zettelapp.ui.graph_common import (
     GraphData,
     draw_edge_label,
@@ -216,6 +216,7 @@ class Graph3DView(QWidget):
             highlighted = focus is not None and focus in (link.src, link.dst)
             color = QColor(self.data.link_color(link))
             alpha = 0.95 if highlighted else 0.12 + 0.45 * d
+            alpha *= IMPLIED_FADE if link.implied else 1.0
             color.setAlphaF(alpha * (0.35 if focus is not None and not highlighted else 1.0))
             width = 2.4 if highlighted else 1.0 + d
             painter.setPen(link_pen(color, width, self.data.link_style(link)))

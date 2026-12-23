@@ -168,7 +168,16 @@ class LinkTypesPage:
         # type doesn't have (it reads the same from both notes).
         self.type_directed = QCheckBox(_("Directed: reads differently from each side"))
         self.type_directed.toggled.connect(self._type_edited)
-        form.addRow("", self.type_directed)
+        form.addRow(self.type_directed)  # across the whole form: the texts are long
+        self.type_transitive = QCheckBox()  # its text follows the direction, see _refresh_type
+        self.type_transitive.setToolTip(
+            _(
+                "The links that follow are listed under Implied links and can be shown in the "
+                "graph. They are worked out, never written into your notes."
+            )
+        )
+        self.type_transitive.toggled.connect(self._type_edited)
+        form.addRow(self.type_transitive)
         form.addRow(_("Reverse name"), self.type_reverse)
         self._type_form = form
         self.type_colour = QPushButton()
@@ -274,6 +283,7 @@ class LinkTypesPage:
         self.type_name.setText(lt.label)
         self.type_reverse.setText(lt.inverse_label)
         self.type_directed.setChecked(lt.directed)
+        self.type_transitive.setChecked(lt.transitive)
         self.type_line.setCurrentIndex(max(0, self.type_line.findData(lt.line_style)))
         self.type_arrow.setCurrentIndex(max(0, self.type_arrow.findData(lt.arrow)))
         self.type_start.setCurrentIndex(max(0, self.type_start.findData(lt.start_arrow)))
@@ -295,6 +305,7 @@ class LinkTypesPage:
         lt.label = self.type_name.text()
         lt.inverse_label = self.type_reverse.text()
         lt.directed = self.type_directed.isChecked()
+        lt.transitive = self.type_transitive.isChecked()
         if follows and lt.directed:
             lt.inverse_label = default_reverse_name(lt.label.strip())
             self.type_reverse.setText(lt.inverse_label)
@@ -314,6 +325,13 @@ class LinkTypesPage:
         item.setIcon(type_icon(lt))
         self._type_form.setRowVisible(self.type_reverse, lt.directed)
         self._type_form.setRowVisible(self.type_arrow, lt.directed)  # no arrow without a direction
+        # A directed type is followed one way, an undirected one both ways
+        arrow = " → " if lt.directed else " – "
+        self.type_transitive.setText(
+            _("Transitive: {chain} means {link}").format(
+                chain=arrow.join("ABC"), link=arrow.join("AC")
+            )
+        )
         # an undirected type's tips look the same from both notes
         self._type_form.labelForField(self.type_start).setText(
             _("Tip at the start") if lt.directed else _("Tips at both ends")

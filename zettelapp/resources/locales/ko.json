@@ -1766,5 +1766,12 @@
  "One of the two devices has an older ZettelApp. Update it, then pair again.": "두 기기 중 하나의 ZettelApp이 이전 버전이에요. 업데이트한 다음 다시 페어링하세요.",
  "That is not the code on the other device's screen, or it has changed.": "다른 기기의 화면에 있는 코드가 아니거나 코드가 바뀌었어요.",
  "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "이렇게 표시된 기기는 다시 페어링하세요. 이전 버전이 네트워크의 누군가가 알아낼 수 있는 키로 페어링했어요.",
- "pair again": "다시 페어링"
+ "pair again": "다시 페어링",
+ "Implied links": "암시된 링크",
+ "{relation} · via {notes}": "{relation} · {notes} 경유",
+ "Only the nearest are listed: more links follow from these.": "가장 가까운 것만 표시돼요. 여기서 이어지는 링크가 더 있어요.",
+ "Transitive: {chain} means {link}": "추이적: {chain}이면 {link}",
+ "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "여기서 따라 나오는 링크는 ‘암시된 링크’에 표시되고 그래프에도 표시할 수 있어요. 계산해서 보여 줄 뿐 노트에 쓰지 않아요.",
+ "Show implied links": "암시된 링크 표시",
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "추이적 유형의 링크에서 따라 나오는 링크를 다른 링크보다 흐리게 그려요"
 }

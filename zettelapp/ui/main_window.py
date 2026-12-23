@@ -812,11 +812,13 @@ class MainWindow(
         note = self.editor.note
         if self.vault is None or note is None:
             self.side.set_links("", [], [])
+            self.side.set_implied("", [], False, {})
             return
         titles = self.vault.labels()
         out = [(l, titles.get(l.dst, "")) for l in self.vault.links_from(note.id)]
         inc = [(l, titles.get(l.src, "")) for l in self.vault.links_to(note.id)]
         self.side.set_links(note.id, out, inc)
+        self.side.set_implied(note.id, *self.vault.implied_links(note.id), titles)
 
     def _vault_settled(self) -> None:
         """After a change to the vault: the status bar's counts and the notes [[ offers."""
