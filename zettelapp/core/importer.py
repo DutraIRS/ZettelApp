@@ -64,12 +64,14 @@ MAX_MARKDOWN_BYTES = 5 * 1024 * 1024
 
 _FRONT_MATTER_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 _HEADING_RE = re.compile(r"^#\s+(.+)$", re.M)
-_MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(<?([^)>\s]+)>?(?:\s+\"[^\"]*\")?\)")
-_EMBED_RE = re.compile(r"!\[\[([^\]|]+?\.(?:png|jpe?g|gif|webp|bmp))(?:\|[^\]]*)?\]\]", re.I)
+_MD_IMAGE_RE = re.compile(r"!\[([^\[\]]*)\]\(<?((?:[^)>\s\]]|\](?!\())++)>?(?:\s+\"[^\"]*\")?\)")
+_EMBED_RE = re.compile(r"!\[\[([^\[\]|]+?\.(?:png|jpe?g|gif|webp|bmp))(?:\|[^\[\]]*)?\]\]", re.I)
 # An embedded note (![[Other note]]): ZettelApp links to it instead.
-_NOTE_EMBED_RE = re.compile(r"!(?=\[\[(?![^\]|]+?\.(?:png|jpe?g|gif|webp|bmp)[\]|]))", re.I)
+_NOTE_EMBED_RE = re.compile(r"!(?=\[\[(?![^\[\]|]+?\.(?:png|jpe?g|gif|webp|bmp)[\]|]))", re.I)
 # A relative link to another Markdown file, as Notion writes them and Obsidian can.
-_MD_LINK_RE = re.compile(r"(?<!!)\[([^\]\n]*)\]\(<?([^)<>\s:]+\.md)>?\)", re.I)
+_MD_LINK_RE = re.compile(
+    r"(?<!!)\[([^\[\]\n]*)\]\(<?((?:[^)<>\s:\]]|\](?!\())+(?<=\.md))>?\)", re.I
+)
 # Notion adds a 32-digit ID to every file name: "Reading list 0a1b….md".
 _NOTION_ID_RE = re.compile(r"\s+[0-9a-f]{32}$")
 # A file name Windows can't create: such a character, a trailing dot or space, a device name.

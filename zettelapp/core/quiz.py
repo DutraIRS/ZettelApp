@@ -13,10 +13,10 @@ import numpy as np
 from zettelapp.core.models import Flashcard, Note, ReviewState
 from zettelapp.core.similarity import SemanticIndex, levenshtein_similarity
 from zettelapp.core.textutil import (
-    CLOZE_RE,
     cloze_back,
     cloze_front,
     cloze_numbers,
+    find_clozes,
     fold,
     normalize,
     strip_markdown,
@@ -97,7 +97,7 @@ def _card_items(card: Flashcard) -> list[tuple[str, str, str]]:
         items = []
         for number in cloze_numbers(card.front):
             answers = [
-                m.group(2) for m in CLOZE_RE.finditer(card.front) if int(m.group(1)) == number
+                cloze.text for cloze in find_clozes(card.front) if cloze.number == number
             ]
             short = ", ".join(answers)
             items.append(

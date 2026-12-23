@@ -101,6 +101,7 @@ def read_enex(path: Path) -> Iterator[EnexNote]:
 # Inline marks, the same Markdown on both sides of the text.
 _MARKS = {"b": "**", "strong": "**", "i": "*", "em": "*", "s": "~~", "strike": "~~", "del": "~~"}
 _HEADING = re.compile(r"h[1-6]")
+MAX_LIST_DEPTH = 30  # deeper lists are indented no further: no one writes them, a trap does
 
 
 class MarkdownWriter(HTMLParser):
@@ -121,20 +122,25 @@ class MarkdownWriter(HTMLParser):
         self.cell = -1  # where the open cell's text starts
 
     def _newline(self, blank: bool = False) -> None:
-        text = "".join(self.out)
-        if not text:
-            return
-        wanted = "\n\n" if blank else "\n"
-        tail = len(text) - len(text.rstrip("\n"))
-        if tail < len(wanted):
-            self.out.append(wanted[tail:])
+        wanted = 2 if blank else 1
+        tail, empty = 0, True
+        for piece in reversed(self.out):  # only as far back as the last text
+            rest = piece.rstrip("\n")
+            tail += len(piece) - len(rest)
+            empty = empty and not piece
+            if rest or tail >= wanted:
+                break
+        if not empty and tail < wanted:
+            self.out.append("\n" * (wanted - tail))
 
     def handle_starttag(self, tag: str, attrs) -> None:
         a = dict(attrs)
         if self._skipping(tag, opening=True):
             return
         # Evernote 10 wraps each list item's text in a <div> (or <p>): it is not a new line.
-        item_start = self.item >= 0 and not "".join(self.out[self.item :]).strip()
+        item_start = self.item >= 0 and not any(s.strip() for s in self.out[self.item :])
+        if not item_start:
+            self.item = -1
         if tag == "div" and self._open_div(a):
             return
         self._break_before(tag, item_start)
@@ -216,7 +222,7 @@ class MarkdownWriter(HTMLParser):
         """A list item's bullet or number, indented by how deep the list is."""
         self._newline()
         kind = self.lists[-1] if self.lists else ["ul", 1]
-        indent = "  " * max(0, len(self.lists) - 1)
+        indent = "  " * min(max(0, len(self.lists) - 1), MAX_LIST_DEPTH)
         if kind[0] == "ol":
             self.out.append(f"{indent}{kind[1]}. ")
             kind[1] += 1
@@ -329,6 +335,6 @@ def enml_to_markdown(enml: str, media) -> str:
     """Markdown for a note's ENML. *media(hash, mime)* gives the text for each picture or
     attachment it refers to."""
     writer = MarkdownWriter(media)
-    writer.feed(re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>", "", enml))
+    writer.feed(re.sub(r"<\?xml[^<>]*\?>|<!DOCTYPE[^<>]*>", "", enml))
     writer.close()
     return writer.markdown()

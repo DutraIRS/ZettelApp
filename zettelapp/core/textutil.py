@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from bisect import bisect_right
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from itertools import accumulate
 
@@ -70,14 +70,20 @@ def tokenize(text: str) -> list[str]:
 
 # --- markdown helpers -------------------------------------------------------
 
+# Notes come from imports and other devices too, so a text made to be slow to read must not
+# freeze the app. A pattern that starts at an opening mark and looks for its closing one stops
+# at the next opening mark: past it, each of a thousand "[" would read the rest of the note.
+
+# A link's or a picture's address, brackets included: up to the ")", or the next "](".
+ADDRESS = r"\((?:[^)\]\n]|\](?!\())*+\)"
+
 _MD_NOISE = [
     (re.compile(r"```.*?```", re.S), " "),
-    (re.compile(r"!\[[^\]]*\]\([^)]*\)"), " "),
-    (re.compile(r"\[([^\]]*)\]\([^)]*\)"), r"\1"),
+    (re.compile(rf"!\[[^\[\]]*\]{ADDRESS}"), " "),
+    (re.compile(rf"\[([^\[\]]*)\]{ADDRESS}"), r"\1"),
     # A typed link's type (extends::[[A]]) is markup, as its brackets are: the title stays.
     (re.compile(r"(?<![\w-])[A-Za-z][\w-]{0,30}::[ \t]*(?=\[\[)"), ""),
-    (re.compile(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]"), lambda m: m.group(2) or m.group(1)),
-    (re.compile(r"\{\{c\d+::(.*?)(?:::[^}]*)?\}\}"), r"\1"),
+    (re.compile(r"\[\[([^\[\]|]*)(?:\|([^\[\]]*))?\]\]"), lambda m: m.group(2) or m.group(1)),
     (re.compile(r"^(\s{0,3}(?:[-*+]|\d+[.)])\s+)\[[ xX]\]\s*", re.M), r"\1"),
     (re.compile(r"^\s{0,3}(?:#{1,6}|>|[-*+]|\d+[.)])\s+", re.M), ""),
     (re.compile(r"[*`~]+"), ""),
@@ -87,8 +93,9 @@ _MD_NOISE = [
 
 
 def strip_markdown(text: str) -> str:
+    text = replace_clozes(text or "", lambda cloze: cloze.text)
     for pattern, repl in _MD_NOISE:
-        text = pattern.sub(repl, text or "")
+        text = pattern.sub(repl, text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -251,7 +258,7 @@ def find_wikilinks(text: str) -> list[WikiLink]:
 # --- bold and italics -------------------------------------------------------
 
 # Where * and _ mean nothing: a link's address and an <autolink>.
-_LINK_ADDRESS_RE = re.compile(r"\]\([^)\n]*\)|<[A-Za-z][\w+.-]{1,31}:[^\s<>]*>")
+_LINK_ADDRESS_RE = re.compile(rf"\]{ADDRESS}|<[A-Za-z][\w+.-]{{1,31}}:[^\s<>]*>")
 
 
 def code_spans(line: str) -> list[tuple[int, int]]:
@@ -358,12 +365,18 @@ def _paired_spans(runs: list[_Markers]) -> list[tuple[int, int, bool]]:
     """Pair the runs' markers, innermost first, into (start, end, bold) spans."""
     spans: list[tuple[int, int, bool]] = []
     openers: list[_Markers] = []
+    # For each kind of closer, how many of the first openers it is known not to pair with:
+    # without it, every closer of a line of "_a a*" looks through all of them again.
+    barren: dict[tuple[str, bool, int], int] = {}
     for run in runs:
+        kind = (run.char, run.can_open, run.size % 3)
         while run.can_close and run.count:
             k = len(openers) - 1
-            while k >= 0 and not _pairs(openers[k], run):
+            floor = min(barren.get(kind, 0), len(openers))
+            while k >= floor and not _pairs(openers[k], run):
                 k -= 1
-            if k < 0:
+            if k < floor:
+                barren[kind] = len(openers)
                 break
             opener = openers[k]
             used = 2 if opener.count >= 2 and run.count >= 2 else 1
@@ -374,6 +387,7 @@ def _paired_spans(runs: list[_Markers]) -> list[tuple[int, int, bool]]:
             del openers[k + 1 :]  # markers between the pair stay plain text
             if not opener.count:
                 del openers[k]
+            barren = {closer: min(n, len(openers)) for closer, n in barren.items()}
         if run.can_open and run.count:
             openers.append(run)
     return spans
@@ -382,7 +396,7 @@ def _paired_spans(runs: list[_Markers]) -> list[tuple[int, int, bool]]:
 # --- inline flashcards ------------------------------------------------------
 
 # A picture kept in the vault: ![caption](asset:name).
-ASSET_IMAGE_RE = re.compile(r"!\[[^\]\n]*\]\(asset:([^)\s]+)\)")
+ASSET_IMAGE_RE = re.compile(r"!\[[^\[\]\n]*\]\(asset:([^)\s]+)\)")
 
 
 def picture_names(text: str) -> list[str]:
@@ -390,7 +404,45 @@ def picture_names(text: str) -> list[str]:
     return list(dict.fromkeys(ASSET_IMAGE_RE.findall(text)))
 
 
-CLOZE_RE = re.compile(r"\{\{c(\d+)::(.+?)(?:::([^}]*))?\}\}", re.S)
+_CLOZE_OPEN_RE = re.compile(r"\{\{c(\d+)::")
+
+
+@dataclass(frozen=True)
+class Cloze:
+    """A deletion, {{c1::text}} or {{c1::text::hint}}, and where it is."""
+
+    number: int
+    text: str
+    hint: str
+    start: int
+    end: int
+
+
+def find_clozes(text: str) -> Iterator[Cloze]:
+    """The cloze deletions of *text*, in order. Each ends at the first }} after some text, and
+    its hint starts at the first :: with no } after it."""
+    at = 0
+    while opening := _CLOZE_OPEN_RE.search(text, at):
+        start = opening.end()
+        end = text.find("}}", start + 1)
+        if end < 0:
+            return  # nothing after this closes either
+        inside = text[start:end]
+        cut = inside.find("::", max(1, inside.rfind("}") + 1))
+        hidden, hint = (inside, "") if cut < 0 else (inside[:cut], inside[cut + 2 :])
+        at = end + 2
+        yield Cloze(int(opening.group(1)), hidden, hint, opening.start(), at)
+
+
+def replace_clozes(text: str, replacement: Callable[[Cloze], str]) -> str:
+    """*text* with each cloze deletion replaced by what *replacement* gives for it."""
+    out, last = [], 0
+    for cloze in find_clozes(text):
+        out += [text[last : cloze.start], replacement(cloze)]
+        last = cloze.end
+    return "".join(out) + text[last:]
+
+
 _Q_RE = re.compile(r"^\s*(?:Q|Question)\s*:\s*(.*)$", re.I)
 _A_RE = re.compile(r"^\s*(?:A|Answer)\s*:\s*(.*)$", re.I)
 
@@ -446,7 +498,7 @@ def _cloze_cards(body: str) -> list[InlineCard]:
     return [
         InlineCard(paragraph.strip(), "", "cloze")
         for paragraph in re.split(r"\n\s*\n", body or "")
-        if CLOZE_RE.search(paragraph) and not paragraph.lstrip().startswith("```")
+        if cloze_numbers(paragraph) and not paragraph.lstrip().startswith("```")
     ]
 
 
@@ -454,35 +506,33 @@ def cloze_front(text: str, number: int | None = None, emphasize: bool = False) -
     """Hide cloze deletions ("[...]" or the hint) for quizzing; *emphasize* makes the
     blanks bold so they stand out in a long text or a table."""
 
-    def repl(m: re.Match) -> str:
-        if number is not None and int(m.group(1)) != number:
-            return m.group(2)
-        blank = f"[{m.group(3)}]" if m.group(3) else "[…]"
+    def blanked(cloze: Cloze) -> str:
+        if number is not None and cloze.number != number:
+            return cloze.text
+        blank = f"[{cloze.hint}]" if cloze.hint else "[…]"
         return f"**{blank}**" if emphasize else blank
 
-    return CLOZE_RE.sub(repl, text)
+    return replace_clozes(text, blanked)
 
 
 def cloze_back(text: str, number: int | None = None) -> str:
     """The text with every deletion filled in; with *number*, that deletion's answers are
     bold, so the answer shows where the blank was."""
 
-    def repl(m: re.Match) -> str:
-        if number is not None and int(m.group(1)) == number:
-            return f"**{m.group(2)}**"
-        return m.group(2)
+    def filled(cloze: Cloze) -> str:
+        return f"**{cloze.text}**" if cloze.number == number else cloze.text
 
-    return CLOZE_RE.sub(repl, text)
+    return replace_clozes(text, filled)
 
 
 def cloze_numbers(text: str) -> list[int]:
-    return sorted({int(m.group(1)) for m in CLOZE_RE.finditer(text)})
+    return sorted({cloze.number for cloze in find_clozes(text)})
 
 
 HASHTAG_RE = re.compile(r"(?<![\w#&/])#([^\W\d_][\w/-]{0,60})", re.UNICODE)
 _CODE_RE = re.compile(r"```.*?```|~~~.*?~~~|`[^`\n]*`", re.S)
-_WIKI_SPAN_RE = re.compile(r"\[\[[^\]\n]*\]\]")
-_LINK_TARGET_RE = re.compile(r"\]\([^)\n]*\)")
+_WIKI_SPAN_RE = re.compile(r"\[\[[^\[\]\n]*\]\]")
+_LINK_TARGET_RE = re.compile(rf"\]{ADDRESS}")
 
 
 def normalize_tag(tag: str) -> str:

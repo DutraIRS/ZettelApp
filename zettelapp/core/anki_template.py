@@ -17,14 +17,15 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from zettelapp.core.anki_package import NoteType, Template
-from zettelapp.core.textutil import CLOZE_RE
+from zettelapp.core.textutil import Cloze, find_clozes, replace_clozes
 
-_TAG_RE = re.compile(r"\{\{(.*?)\}\}", re.S)
+_TAG_RE = re.compile(r"\{\{((?:(?!\{\{).)*?)\}\}", re.S)
 # Anki puts the question above the answer, then this rule: the answer proper starts after it.
-_ANSWER_RULE_RE = re.compile(r"<hr\b[^>]*\bid\s*=\s*['\"]?answer\b[^>]*>", re.I)
+_ANSWER_RULE_RE = re.compile(r"<hr\b[^<>]*\bid\s*=\s*['\"]?answer\b[^<>]*>", re.I)
 # A field Anki counts as empty: nothing but spaces, line breaks and empty <div>s.
 _EMPTY_RE = re.compile(r"(?:\s|&nbsp;|</?(?:br|div)\s*/?>)*", re.I)
-_RUBY_RE = re.compile(r" ?([^ >]+?)\[(.+?)\]")  # furigana: 漢字[かんじ]
+# Furigana: 漢字[かんじ], from the start of a word.
+_RUBY_RE = re.compile(r" ?(?<![^ >\[\]])([^ >\[\]]+)\[([^\[\]]+)\]")
 _OCCLUSION = "::image-occlusion:"
 
 
@@ -108,7 +109,7 @@ def is_empty(value: str) -> bool:
 def plain_text(value: str) -> str:
     """The text of some HTML, on one line."""
     value = re.sub(r"<br\s*/?>|</(?:div|p|li|tr|h\d)>", " ", value or "", flags=re.I)
-    value = re.sub(r"<[^>]*>", "", value)
+    value = re.sub(r"<[^<>]*>", "", value)
     return re.sub(r"\s+", " ", html.unescape(value)).strip()
 
 
@@ -183,21 +184,21 @@ def _cloze(value: str, context: _Context) -> str:
     if context.cloze is None:
         return value
 
-    def deletion(m: re.Match) -> str:
-        if int(m.group(1)) != context.cloze:
-            return m.group(2)
+    def deletion(cloze: Cloze) -> str:
+        if cloze.number != context.cloze:
+            return cloze.text
         if context.answer:
-            return f"<b>{m.group(2)}</b>"
-        return f"<b>[{m.group(3)}]</b>" if m.group(3) else "<b>[…]</b>"
+            return f"<b>{cloze.text}</b>"
+        return f"<b>[{cloze.hint or '…'}]</b>"
 
-    return CLOZE_RE.sub(deletion, value)
+    return replace_clozes(value, deletion)
 
 
 def _cloze_only(value: str, context: _Context) -> str:
     return ", ".join(
-        plain_text(m.group(2))
-        for m in CLOZE_RE.finditer(value)
-        if context.cloze is None or int(m.group(1)) == context.cloze
+        plain_text(cloze.text)
+        for cloze in find_clozes(value)
+        if context.cloze is None or cloze.number == context.cloze
     )
 
 

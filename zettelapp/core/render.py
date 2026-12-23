@@ -28,7 +28,13 @@ from zettelapp.core.security import (
     local_file_path,
 )
 from zettelapp.core.sourcemap import anchor_name
-from zettelapp.core.textutil import CLOZE_RE, MATH_RE, WIKILINK_RE, find_tasks, slugify_type
+from zettelapp.core.textutil import (
+    MATH_RE,
+    WIKILINK_RE,
+    find_tasks,
+    replace_clozes,
+    slugify_type,
+)
 
 NOTE_SCHEME = "zettel:"
 NEW_NOTE_SCHEME = "zettel-new:"
@@ -40,7 +46,7 @@ CHECKED_BOX, UNCHECKED_BOX = "\u2611", "\u2610"
 
 _CODE_SPLIT = re.compile(r"(```[\s\S]*?(?:```|$)|`[^`\n]*`)")
 _MD_ESCAPE = re.compile(r"([\\`*_\[\]<>()#!|])")
-_QA_PREFIX = re.compile(r"^(\s*)(Q|A|Question|Answer)\s*:", re.I | re.M)
+_QA_PREFIX = re.compile(r"^([^\S\n]*)(Q|A|Question|Answer)\s*:", re.I | re.M)
 # The source-line anchors (render(..., source_lines=True)) may sit around a picture alone.
 _ANCHORS = r'((?:\s*<a name="zl-\d+"></a>)*)'
 _DISPLAY_ALONE = re.compile(
@@ -159,7 +165,7 @@ class NoteRenderer:
             segment = MATH_RE.sub(self._math, parts[i])
             segment = WIKILINK_RE.sub(self._wikilink, segment)
             if not self.keep_cloze:
-                segment = CLOZE_RE.sub(lambda m: f"**{m.group(2)}**", segment)
+                segment = replace_clozes(segment, lambda cloze: f"**{cloze.text}**")
             parts[i] = _QA_PREFIX.sub(lambda m: f"{m.group(1)}**{m.group(2)}:**", segment)
         return "".join(parts)
 

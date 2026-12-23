@@ -32,6 +32,7 @@ from PySide6.QtWidgets import QCompleter, QPlainTextEdit, QTextEdit, QToolTip
 from zettelapp import settings
 from zettelapp.core.security import file_url, local_file_path
 from zettelapp.core.textutil import (
+    ADDRESS,
     ASSET_IMAGE_RE,
     HASHTAG_RE,
     MATH_RE,
@@ -118,7 +119,10 @@ def _split_emphasis(text: str, s: int, e: int, a: int, b: int, size: int) -> tup
     return out, start, end
 
 
-_MD_LINK_RE = re.compile(r"(?<!!)\[[^\]\n]*\]\((?:<([^>\n]+)>|([^)\s]+))(?:\s+\"[^\"\n]*\")?\)")
+_MD_LINK_RE = re.compile(
+    r"(?<!!)\[[^\[\]\n]*\]"
+    r"\((?:<([^<>\n]+)>|((?:[^)\s\]]|\](?!\())++))(?:\s+\"[^\"\n]*\")?\)"
+)
 _URL_RE = re.compile(r"\b(?:https?://|mailto:|file:///)[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'\"]")
 _PATH_RE = re.compile(r"(?<![\w/\\])[A-Za-z]:\\[^\s<>\"|?*]*[^\s<>\"|?*.,;:!']")  # C:\no\spaces
 
@@ -164,12 +168,15 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             (MATH_RE, _fmt("accent")),
             (re.compile(r"^>.*$"), _fmt("text_secondary", italic=True)),
             (re.compile(r"`[^`\n]+`"), _fmt("text_secondary", background="hover")),
-            (re.compile(r"!?\[[^\]\n]*\]\([^)\n]*\)"), _fmt("link")),
+            (re.compile(rf"!?\[[^\[\]\n]*\]{ADDRESS}"), _fmt("link")),
             (
-                re.compile(r"(?:[A-Za-z][\w-]{0,30}::[ \t]*)?\[\[[^\]\n]+\]\]"),
+                re.compile(r"(?:[A-Za-z][\w-]{0,30}::[ \t]*)?\[\[[^\[\]\n]+\]\]"),
                 _fmt("link", underline=True),
             ),
-            (re.compile(r"\{\{c\d+::.*?\}\}"), _fmt(bold=True, background="accent_subtle")),
+            (
+                re.compile(r"\{\{c\d+::(?:(?!\{\{c\d).)*?\}\}"),
+                _fmt(bold=True, background="accent_subtle"),
+            ),
             (re.compile(r"^\s*(?:Q|A|Question|Answer)\s*:", re.I), _fmt("accent", bold=True)),
             (re.compile(r"(?<![\w#&/])#[^\W\d_][\w/-]*"), _fmt("text_secondary", bold=True)),
         ]

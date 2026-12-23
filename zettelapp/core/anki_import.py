@@ -37,19 +37,27 @@ from zettelapp.core.models import Flashcard, ReviewState
 from zettelapp.core.quiz import MAX_INTERVAL
 from zettelapp.core.security import UnsafeInputError, is_openable_url
 from zettelapp.core.storage import MAX_BODY, MAX_TITLE, Vault
-from zettelapp.core.textutil import CLOZE_RE, normalize_tag
+from zettelapp.core.textutil import normalize_tag, replace_clozes
 from zettelapp.i18n import _, n_
 
 FIRST_QUESTION = -1  # TypeOptions.title: the question of the note's first card
 MAX_CARD_TEXT = 20_000
 PREVIEW_IMAGE = "🖼 {name}"
 
-_SOUND_RE = re.compile(r"\[sound:[^\]]*\]")
+_SOUND_RE = re.compile(r"\[sound:[^\[\]]*\]")
+
+
+def _between(opening: str, closing: str) -> re.Pattern:
+    """What is between two marks, without another *opening* in it (see textutil.ADDRESS)."""
+    start, end = re.escape(opening), re.escape(closing)
+    return re.compile(rf"{start}((?:(?!{start}).)+?){end}", re.S)
+
+
 _MATH = (  # MathJax and Anki's older LaTeX markers, as ZettelApp writes formulas
-    (re.compile(r"\\\((.+?)\\\)", re.S), "${}$"),
-    (re.compile(r"\\\[(.+?)\\\]", re.S), "$${}$$"),
-    (re.compile(r"\[\$\$\](.+?)\[/\$\$\]", re.S), "$${}$$"),
-    (re.compile(r"\[\$\](.+?)\[/\$\]", re.S), "${}$"),
+    (_between(r"\(", r"\)"), "${}$"),
+    (_between(r"\[", r"\]"), "$${}$$"),
+    (_between("[$$]", "[/$$]"), "$${}$$"),
+    (_between("[$]", "[/$]"), "${}$"),
 )
 
 
@@ -255,7 +263,7 @@ class _Converter:
         for index in options.body:
             if index >= len(note.fields) or index >= len(note_type.fields):
                 continue
-            text = self.markdown(CLOZE_RE.sub(lambda m: m.group(2), note.fields[index]))
+            text = self.markdown(replace_clozes(note.fields[index], lambda cloze: cloze.text))
             if text:
                 parts.append(f"### {note_type.fields[index]}\n\n{text}" if options.labels else text)
         return "\n\n".join(parts)[:MAX_BODY]
@@ -289,7 +297,7 @@ class _Converter:
 
 
 def _plain(value: str) -> str:
-    return plain_text(_SOUND_RE.sub("", CLOZE_RE.sub(lambda m: m.group(2), value)))
+    return plain_text(_SOUND_RE.sub("", replace_clozes(value, lambda cloze: cloze.text)))
 
 
 class _AnkiMarkdown(MarkdownWriter):
