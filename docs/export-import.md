@@ -149,9 +149,14 @@ deliver them to each other. A vault whose Wi-Fi sync is on announces itself on t
 hash of its vault id (the network learns no names) and finds the devices announcing the same hash.
 
 Pairing happens once for each pair of devices: with the dialog open on both, one shows a nine-digit
-code and the other types it. The code never travels; it stretches into a key both devices keep, and
-from then on they talk only over an encrypted connection that requires that key — an unpaired device
+code and the other types it. The code never travels: it proves the
+two devices to each other while they agree on a random key, which someone listening on the network can't
+work out. Both keep that key, and from then on they talk only over an encrypted connection that requires that key — an unpaired device
 is answered with nothing. *Forget* ends a pairing.
+
+After five wrong tries the code changes. If one of the two devices has an older ZettelApp, update it before
+pairing. Devices marked *pair again* were paired by an older version, with a key that someone who was on
+the network at that moment could have worked out: pair with them once more.
 
 When the other device keeps another vault, one of the two is asked whether to join it: the phone,
 or, between two computers or two phones, the one that typed the code. **Merge** brings its notes

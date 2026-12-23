@@ -146,10 +146,15 @@ Netzwerk unter einem Hash seiner Tresor-ID an (das Netzwerk erfährt keine Namen
 denselben Hash melden.
 
 Die Kopplung geschieht einmal für jedes Gerätepaar: Bei auf beiden Geräten geöffnetem Dialog zeigt eines
-einen neunstelligen Code, und das andere tippt ihn ein. Der Code wird nie übertragen; aus ihm wird ein
-Schlüssel abgeleitet, den beide Geräte aufbewahren, und von da an sprechen sie nur über eine verschlüsselte
+einen neunstelligen Code, und das andere tippt ihn ein. Der Code wird nie übertragen: Mit ihm
+erkennen sich die beiden Geräte, während sie einen zufälligen Schlüssel vereinbaren, den niemand, der im Netzwerk
+mithört, herausfinden kann. Beide bewahren diesen Schlüssel auf, und von da an sprechen sie nur über eine verschlüsselte
 Verbindung miteinander, die diesen Schlüssel verlangt — ein nicht gekoppeltes Gerät erhält keine Antwort.
 *Vergessen* beendet eine Kopplung.
+
+Nach fünf falschen Versuchen ändert sich der Code. Läuft auf einem der beiden Geräte ein älteres ZettelApp, aktualisieren
+Sie es vor dem Koppeln. Mit *erneut koppeln* markierte Geräte wurden von einer älteren Version gekoppelt, mit einem
+Schlüssel, den jemand, der in diesem Moment im Netzwerk war, hätte herausfinden können: Koppeln Sie sie noch einmal.
 
 Ein Abgleich läuft beim Öffnen des Tresors, erneut kurz nach jeder Bearbeitung und über *Extras ▸ Jetzt
 über WLAN synchronisieren*: Jede Seite sagt, wie weit sie die Protokolle der anderen gelesen hat, und

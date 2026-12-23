@@ -6,6 +6,38 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+A round of security, bug fixes and speed: safer pairing over Wi-Fi, flashcards with tables on the
+phone, and notes made to freeze the app no longer do.
+
+### Security
+
+- **Pairing over Wi-Fi gives nothing away.** Someone on the same network at the moment of pairing
+  could record it and work out the key afterwards, from the nine-digit code. The two devices now
+  agree on a random key, and the code changes after five wrong tries. Both devices need this
+  version to pair. Devices already paired keep syncing, marked *pair again*: do it once more.
+- **Notes, imports and synced entries made to freeze the app no longer do.** Text with thousands of
+  unclosed brackets or marks could stop the app for half a minute; it now takes a fraction of a second.
+- **Anki packages** are read more strictly: one built with endless rows or huge values is refused.
+- **What comes from another device is checked** before it is used: note entries, dates and pictures.
+- **Titles and messages show as plain text** on the desktop. A title written as HTML could load a
+  picture from a network address, which gives that computer your Windows sign-in's hash.
+- On Android, only files lent by other apps can be opened or shared into ZettelApp.
+
+### Changed
+
+- A table reads as plain words in the note list, in reminders and in quiz choices, without its bars
+  and dashes. They no longer count as words.
+
+### Fixed
+
+- **Flashcards on the phone** show their tables, pictures, formulas and code. A table came out as
+  one run of words, and the rest was left out. The preview of an Anki import had the same problem.
+- **Sync over Wi-Fi** no longer stalls when both devices have a lot to send, as on a first sync of
+  two large vaults.
+- One synced entry this version can't read no longer stops the ones after it.
+- A stored date that can't be shown no longer keeps the vault, the history or Insights from opening.
+- A very deeply nested JSON file says it can't be imported instead of failing without a reason.
+
 ## [1.7.0] - 2026-12-14
 
 Import from Anki, drawings in your notes, a choice of font, and much faster large imports.

@@ -149,9 +149,14 @@ hash del identificador de su bóveda (la red no conoce ningún nombre) y encuent
 mismo hash.
 
 El emparejamiento se hace una sola vez por cada par de dispositivos: con el diálogo abierto en ambos, uno muestra un
-código de nueve cifras y el otro lo escribe. El código nunca viaja; se convierte en una clave que ambos dispositivos
-conservan, y a partir de entonces solo se comunican por una conexión cifrada que exige esa clave: a un dispositivo
+código de nueve cifras y el otro lo escribe. El código nunca viaja: sirve para que los dos dispositivos se
+reconozcan mientras acuerdan una clave aleatoria, que nadie que escuche en la red puede averiguar. Ambos conservan
+esa clave, y a partir de entonces solo se comunican por una conexión cifrada que exige esa clave: a un dispositivo
 no emparejado no se le responde nada. *Olvidar* pone fin a un emparejamiento.
+
+Tras cinco intentos fallidos, el código cambia. Si uno de los dos dispositivos tiene un ZettelApp más antiguo, actualízalo
+antes de emparejarlos. Los dispositivos marcados con *volver a emparejar* se emparejaron con una versión anterior, con una
+clave que alguien que estuviera en la red en ese momento podría haber averiguado: emparéjalos una vez más.
 
 Una ronda se ejecuta al abrir la bóveda, de nuevo poco después de cada edición y desde *Herramientas ▸ Sincronizar
 ahora por Wi-Fi*: cada lado dice hasta dónde ha leído los registros del otro y recibe solo lo que le falta; luego la

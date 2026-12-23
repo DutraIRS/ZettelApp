@@ -186,9 +186,13 @@ mancano; le immagini prendono il nome dal loro contenuto, quindi una copia non s
 se li consegnano a vicenda. Un vault con la sincronizzazione Wi-Fi attiva si annuncia sulla rete con un
 hash dell'id del vault (la rete non viene a sapere nessun nome) e trova i dispositivi che annunciano lo stesso hash.</p>
 <p>L'abbinamento avviene una sola volta per ogni coppia di dispositivi: con la finestra aperta su entrambi, uno mostra un codice
-di nove cifre e l'altro lo digita. Il codice non viaggia mai: viene trasformato in una chiave che entrambi i dispositivi conservano, e
-da quel momento comunicano solo tramite una connessione cifrata che richiede quella chiave; a un dispositivo non abbinato
+di nove cifre e l'altro lo digita. Il codice non viaggia mai: serve ai due dispositivi per
+riconoscersi mentre concordano una chiave casuale, che nessuno in ascolto sulla rete può ricavare. Entrambi conservano
+quella chiave, e da quel momento comunicano solo tramite una connessione cifrata che richiede quella chiave; a un dispositivo non abbinato
 non viene data alcuna risposta. <em>Dimentica</em> annulla un abbinamento.</p>
+<p>Dopo cinque tentativi sbagliati il codice cambia. Se uno dei due dispositivi ha una versione precedente di ZettelApp,
+aggiornala prima di abbinarli. I dispositivi contrassegnati con <em>abbina di nuovo</em> sono stati abbinati da una versione precedente,
+con una chiave che qualcuno presente sulla rete in quel momento avrebbe potuto ricavare: abbinali ancora una volta.</p>
 <p>Un giro di sincronizzazione avviene all'apertura del vault, di nuovo poco dopo ogni modifica, e con <em>Strumenti ▸ Sincronizza ora
 via Wi-Fi</em>: ciascun lato dice fin dove ha letto i registri dell'altro e riceve solo ciò che gli manca, poi la
 stessa unione usata per la cartella sincronizzata lo applica. I dispositivi fanno da tramite: una nota può raggiungere il terzo dispositivo

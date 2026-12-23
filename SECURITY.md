@@ -23,7 +23,7 @@ in the changelog unless you prefer otherwise.
 
 | Version | Supported |
 |---|---|
-| 1.6.x | ✅ |
+| 1.7.x | ✅ |
 | older | ❌ |
 
 Security fixes go into the latest release. Please update through *Help ▸ Check for Updates*.
@@ -43,6 +43,8 @@ responses from local or remote services as **untrusted**:
 - Database access uses bound parameters only.
 - The `zettelapp://` handler can only open a note by its ID, and the single-instance channel is
   restricted to the current user.
+- Sync over Wi-Fi talks only to paired devices, over TLS 1.3 with a key the two agreed on when they were
+  paired. Entries and pictures that come from another device are checked like any import.
 - Connections to Anki and Zotero are restricted to `127.0.0.1` and never use a proxy.
 - AI models get no tools.
 - API keys are stored in the system keyring (Windows Credential Manager, or the Linux Secret Service

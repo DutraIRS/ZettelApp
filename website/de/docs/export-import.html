@@ -186,10 +186,14 @@ lokalen Netzwerk liefern sie einander zu. Ein Tresor mit eingeschalteter WLAN-Sy
 Netzwerk unter einem Hash seiner Tresor-ID an (das Netzwerk erfährt keine Namen) und findet die Geräte, die
 denselben Hash melden.</p>
 <p>Die Kopplung geschieht einmal für jedes Gerätepaar: Bei auf beiden Geräten geöffnetem Dialog zeigt eines
-einen neunstelligen Code, und das andere tippt ihn ein. Der Code wird nie übertragen; aus ihm wird ein
-Schlüssel abgeleitet, den beide Geräte aufbewahren, und von da an sprechen sie nur über eine verschlüsselte
+einen neunstelligen Code, und das andere tippt ihn ein. Der Code wird nie übertragen: Mit ihm
+erkennen sich die beiden Geräte, während sie einen zufälligen Schlüssel vereinbaren, den niemand, der im Netzwerk
+mithört, herausfinden kann. Beide bewahren diesen Schlüssel auf, und von da an sprechen sie nur über eine verschlüsselte
 Verbindung miteinander, die diesen Schlüssel verlangt — ein nicht gekoppeltes Gerät erhält keine Antwort.
 <em>Vergessen</em> beendet eine Kopplung.</p>
+<p>Nach fünf falschen Versuchen ändert sich der Code. Läuft auf einem der beiden Geräte ein älteres ZettelApp, aktualisieren
+Sie es vor dem Koppeln. Mit <em>erneut koppeln</em> markierte Geräte wurden von einer älteren Version gekoppelt, mit einem
+Schlüssel, den jemand, der in diesem Moment im Netzwerk war, hätte herausfinden können: Koppeln Sie sie noch einmal.</p>
 <p>Ein Abgleich läuft beim Öffnen des Tresors, erneut kurz nach jeder Bearbeitung und über <em>Extras ▸ Jetzt
 über WLAN synchronisieren</em>: Jede Seite sagt, wie weit sie die Protokolle der anderen gelesen hat, und
 erhält nur, was ihr fehlt; dann wendet dieselbe Zusammenführung wie beim synchronisierten Ordner es an.
