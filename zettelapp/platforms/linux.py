@@ -240,7 +240,7 @@ def _dolphin_select(target: Path) -> bool:
 def _default_folder_handler() -> str:
     """The desktop file that opens folders (inode/directory), as xdg-mime reports it."""
     try:
-        result = subprocess.run(  # noqa: S603 - fixed argument list
+        result = subprocess.run(
             ["xdg-mime", "query", "default", "inode/directory"],  # noqa: S607
             capture_output=True,
             text=True,

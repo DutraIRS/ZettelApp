@@ -45,7 +45,7 @@ class _Task(QRunnable):
     def run(self) -> None:
         try:
             result = self.fn(*self.args, **self.kwargs)
-        except Exception as exc:  # noqa: BLE001 - reported to the UI
+        except Exception as exc:
             log.exception("Background task failed")
             self._report("failed", str(exc) or exc.__class__.__name__)
         else:

@@ -8,13 +8,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtCore import QUrl  # noqa: E402
-from PySide6.QtGui import QTextBlockFormat, QTextDocument  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QTextBlockFormat, QTextDocument
+from PySide6.QtWidgets import QApplication
 
-from tests.conftest import tiny_png  # noqa: E402
-from zettelapp import settings  # noqa: E402
-from zettelapp.core.render import ASSET_SCHEME, NoteRenderer  # noqa: E402
+from tests.conftest import tiny_png
+from zettelapp import settings
+from zettelapp.core.render import ASSET_SCHEME, NoteRenderer
 
 TEXT = "One line\nthe next line\n\n- an item\n\n$$x^2$$"
 

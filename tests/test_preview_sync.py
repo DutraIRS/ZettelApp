@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-from zettelapp.core.render import NoteRenderer  # noqa: E402
-from zettelapp.core.sourcemap import matching_offset, word_span  # noqa: E402
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from zettelapp.core.render import NoteRenderer
+from zettelapp.core.sourcemap import matching_offset, word_span
 
 # --- the pure parts -----------------------------------------------------------------------
 

@@ -371,7 +371,7 @@ class FoldedTags(QAbstractListModel):
     def rowCount(self, parent: QModelIndex | None = None) -> int:  # noqa: N802 - Qt API
         return 0 if parent is not None and parent.isValid() else len(self._tags)
 
-    def data(self, index, role=Qt.ItemDataRole.DisplayRole):  # noqa: N802 - Qt API
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
         tag = self._tags[index.row()]

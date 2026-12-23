@@ -11,13 +11,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6 import QtGui  # noqa: E402
-from PySide6.QtCore import QEvent, QPoint, QPointF, Qt  # noqa: E402
-from PySide6.QtGui import QHelpEvent, QMouseEvent, QTextDocument  # noqa: E402
-from PySide6.QtWidgets import QMessageBox, QToolTip  # noqa: E402
+from PySide6 import QtGui
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QHelpEvent, QMouseEvent, QTextDocument
+from PySide6.QtWidgets import QMessageBox, QToolTip
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-from zettelapp.ui.widgets import InfoBar, label, plain  # noqa: E402
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from zettelapp.ui.widgets import InfoBar, label, plain
 
 TITLE = '<img src="//server.invalid/share/x.png"> & <b>bold</b>'
 

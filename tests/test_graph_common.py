@@ -7,10 +7,10 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6.QtGui")
 
-from PySide6.QtCore import QPointF  # noqa: E402
+from PySide6.QtCore import QPointF
 
-from zettelapp.core.models import DEFAULT_LINK_TYPES, Link  # noqa: E402
-from zettelapp.ui.graph_common import (  # noqa: E402
+from zettelapp.core.models import DEFAULT_LINK_TYPES, Link
+from zettelapp.ui.graph_common import (
     GraphData,
     edge_shape,
     label_point,

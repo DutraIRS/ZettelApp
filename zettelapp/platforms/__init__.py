@@ -301,7 +301,7 @@ class Platform:
 def _xdg_documents() -> Path | None:
     """The desktop's Documents folder (localised or redirected), via xdg-user-dir."""
     try:
-        result = subprocess.run(  # noqa: S603 - fixed argument list
+        result = subprocess.run(
             ["xdg-user-dir", "DOCUMENTS"],  # noqa: S607 - always on PATH on Linux desktops
             capture_output=True,
             text=True,

@@ -12,10 +12,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-from zettelapp import settings  # noqa: E402
-from zettelapp.core.pairing import TRIES, PairingCode  # noqa: E402
-from zettelapp.core.wifi_sync import (  # noqa: E402
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from zettelapp import settings
+from zettelapp.core.pairing import TRIES, PairingCode
+from zettelapp.core.wifi_sync import (
     PSK_AVAILABLE,
     Reach,
     SyncServer,
@@ -24,7 +24,7 @@ from zettelapp.core.wifi_sync import (  # noqa: E402
     pair_with,
     round_with,
 )
-from zettelapp.ui.wifi_sync import (  # noqa: E402
+from zettelapp.ui.wifi_sync import (
     WifiSyncDialog,
     forget_peer,
     paired_peers,

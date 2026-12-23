@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import window  # noqa: E402, F401
+from tests.test_ui_smoke import window  # noqa: F401
 
 
 @pytest.fixture

@@ -15,12 +15,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtSvg")
 
-from PySide6.QtCore import QRectF, QSize, Qt  # noqa: E402
-from PySide6.QtGui import QColor, QFont, QFontInfo, QIcon, QImage, QPainter  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QFontInfo, QIcon, QImage, QPainter
+from PySide6.QtWidgets import QApplication
 
-from zettelapp.paths import resource_path  # noqa: E402
-from zettelapp.ui import icons, theme  # noqa: E402
+from zettelapp.paths import resource_path
+from zettelapp.ui import icons, theme
 
 _linux = pytest.mark.skipif(sys.platform != "linux", reason="Linux-specific behaviour")
 GREY = '<path fill="#2e3436" d="M2 7h12v2H2z"/>'

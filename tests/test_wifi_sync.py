@@ -23,7 +23,7 @@ from zettelapp.core.wifi_sync import (
 )
 
 pytest.importorskip("ssl", reason="TLS-PSK needs Python 3.13+")
-from zettelapp.core.wifi_sync import PSK_AVAILABLE  # noqa: E402
+from zettelapp.core.wifi_sync import PSK_AVAILABLE
 
 pytestmark = pytest.mark.skipif(not PSK_AVAILABLE, reason="TLS-PSK needs Python 3.13+")
 

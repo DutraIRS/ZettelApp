@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
 
 
 def _tree_item(graph, tag):

@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: E402, F401
+from tests.test_ui_smoke import pump, window  # noqa: F401
 
 
 def test_tabs_and_menu_fold_each_panel_and_the_choice_is_remembered(window):

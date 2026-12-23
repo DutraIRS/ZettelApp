@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("PySide6.QtSvg")
 
-from tools import make_icon  # noqa: E402
+from tools import make_icon
 
 ROOT = Path(__file__).resolve().parents[1]
 SVG_FILES = [

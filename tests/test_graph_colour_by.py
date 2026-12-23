@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtCore import QPoint, Qt  # noqa: E402
+from PySide6.QtCore import QPoint, Qt
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
 
 
 def test_colour_by_redraws_the_graph(window):

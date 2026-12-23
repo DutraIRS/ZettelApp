@@ -454,7 +454,7 @@ class MainWindow(
             log.exception("Could not open vault")
             QMessageBox.critical(self, _("Could not open vault"), f"{folder}\n\n{exc}")
             return False
-        except Exception as exc:  # noqa: BLE001 - last-resort boundary, never crash the UI
+        except Exception as exc:
             log.exception("Unexpected error opening vault")
             QMessageBox.critical(self, _("Could not open vault"), f"{folder}\n\n{exc}")
             return False
