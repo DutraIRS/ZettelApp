@@ -88,23 +88,49 @@ def _place(
             pos[index[node]] = xy
 
 
-_ROWS = 128  # of the all-pairs repulsion, worked out at once
+_ROWS = 256  # pushed at once: the memory grows with the number of nodes, not with its square
+_EXACT_NODES = 1000  # up to here every node pushes every other; past it, far ones push together
+_GRID = {2: 16, 3: 8}  # cells along each side of a large graph, by its dimensions
+
+
+def _pushed(at: np.ndarray, by: np.ndarray, weight: np.ndarray, k: float) -> np.ndarray:
+    """How the points *by* push those *at* away: k² / distance, *weight* times over, along the
+    line between the two. With w = k² / distance², a point's sum of w (its place - the other's)
+    is its place times the sum of w, less the sum of w times the others' places: products of
+    matrices, far quicker than each pair's vector. (A point among *by* doesn't push itself.)"""
+    push = np.empty_like(at)
+    squares = (by * by).sum(axis=1)
+    for first in range(0, len(at), _ROWS):
+        rows = at[first : first + _ROWS]
+        w = (rows * rows).sum(axis=1)[:, None] + squares - 2.0 * (rows @ by.T)
+        w = (k * k) * weight / np.maximum(w, 1e-4)
+        push[first : first + _ROWS] = rows * w.sum(axis=1)[:, None] - w @ by
+    return push
 
 
 def _repulsion(pos: np.ndarray, k: float) -> np.ndarray:
-    """Every node pushed away by every other. A block of rows at a time, so the memory grows
-    with the number of nodes and not with its square; the sums are the same either way."""
-    parts = []
-    for first in range(0, len(pos), _ROWS):
-        delta = pos[first : first + _ROWS, None, :] - pos[None, :, :]
-        dist = np.sqrt((delta**2).sum(axis=2))
-        own = np.arange(len(delta))  # each row's node among the columns
-        dist[own, own + first] = 1.0
-        dist = np.maximum(dist, 0.01)
-        force = (k * k) / dist
-        force[own, own + first] = 0.0
-        parts.append((delta * (force / dist)[:, :, None]).sum(axis=1))
-    return np.concatenate(parts)
+    """Every node pushed away by every other. In a large graph a grid is laid over the nodes:
+    those in a node's cell and the ones around it push it one by one, those of each cell
+    further off as one, from their middle."""
+    pos = pos.astype(np.float64)  # the difference of two close squares needs the digits
+    n, dims = pos.shape
+    if n <= _EXACT_NODES:
+        return _pushed(pos, pos, np.ones(n), k)
+    low = pos.min(axis=0)
+    side = max(float((pos.max(axis=0) - low).max()), 1e-6) / _GRID[dims]
+    square = np.minimum((pos - low) // side, _GRID[dims] - 1).astype(np.int64)
+    cells, cell_of, count = np.unique(square, axis=0, return_inverse=True, return_counts=True)
+    middle = np.zeros((len(cells), dims))
+    np.add.at(middle, cell_of, pos)
+    middle /= count[:, None]
+    push = np.empty_like(pos)
+    for i, cell in enumerate(cells):
+        inside = cell_of == i
+        near = (np.abs(cells - cell) <= 1).all(axis=1)
+        close = pos[near[cell_of]]
+        push[inside] = _pushed(pos[inside], close, np.ones(len(close)), k)
+        push[inside] += _pushed(pos[inside], middle[~near], count[~near], k)
+    return push
 
 
 def force_layout(
