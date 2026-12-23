@@ -112,7 +112,7 @@ _BINARY_CHARS = set(BINARY.values()) | {"+", "−", "∗"}
 _RELATION_CHARS = set(RELATION.values()) | {"=", "<", ">"}
 _BIG_CHARS = {v: k for k, v in BIG.items()}
 _TOKEN = re.compile(r"\\([A-Za-z]+\*?|.)|(.)", re.S)
-_BLANKS = (" ", "\n", "\t", "\r")
+BLANKS = (" ", "\n", "\t", "\r")
 
 # The kinds of atom TeX spaces differently, and a space between atoms (not an atom itself).
 ORD, OP, BIN, REL, OPEN, CLOSE, PUNCT, INNER, SPACE = (
@@ -218,16 +218,24 @@ _FONT_KINDS = {
 }  # fmt: skip
 
 
-class _Parser:
+class LatexReader:
+    """A formula's tokens and how its groups are read: what this module's writer (MathML) and
+    the desktop's (ui/mathrender.py, which draws) share. A writer adds `row`, the atoms up to a
+    stop token, and `single`, one atom with no scripts."""
+
     def __init__(self, source: str):
-        self.tokens = [(m.group(1) or m.group(2), m.group(1) is not None) for m in
-                       _TOKEN.finditer(source)]  # fmt: skip
+        self.tokens = [(m[1] or m[2], m[1] is not None) for m in _TOKEN.finditer(source)]
         self.pos = 0
         self.depth = 0
 
-    # --- tokens ---------------------------------------------------------------
+    def row(self, st, stop: tuple[str, ...]):
+        raise NotImplementedError
+
+    def single(self, st):
+        raise NotImplementedError
 
     def peek(self) -> tuple[str | None, bool]:
+        """The next token, and whether it is a command."""
         return self.tokens[self.pos] if self.pos < len(self.tokens) else (None, False)
 
     def next(self) -> tuple[str | None, bool]:
@@ -239,17 +247,54 @@ class _Parser:
         return self.peek() == (text, command)
 
     def skip_space(self) -> None:
-        while self.peek()[0] in _BLANKS and not self.peek()[1]:
+        while self.peek()[0] in BLANKS and not self.peek()[1]:
             self.pos += 1
 
-    # --- grammar ----------------------------------------------------------------
-
-    def parse(self, st: _Style) -> str:
+    def parse(self, st):
         body = self.row(st, stop=())
         if self.pos < len(self.tokens):
             raise MathError("Unexpected " + str(self.peek()[0]))
         return body
 
+    def argument(self, st):
+        """One group `{...}` or one token, as the argument of a command or a script."""
+        self.skip_space()
+        if self.peek()[0] is None:
+            raise MathError("Missing argument")
+        if not self.at("{"):
+            return self.single(st)
+        self.next()
+        body = self.row(st, stop=("}",))
+        if not self.at("}"):
+            raise MathError("Missing }")
+        self.next()
+        return body
+
+    def optional(self, st):
+        """An `[...]` argument, or None when there is none."""
+        self.skip_space()
+        if not self.at("["):
+            return None
+        self.next()
+        body = self.row(st, stop=("]",))
+        if self.at("]"):
+            self.next()
+        return body
+
+    def raw_group(self) -> str:
+        """The text of a `{...}` group, unformatted: an environment's name."""
+        self.skip_space()
+        if not self.at("{"):
+            raise MathError("Missing {")
+        self.next()
+        out = []
+        while self.pos < len(self.tokens) and not self.at("}"):
+            out.append(self.next()[0] or "")
+        self.next()
+        return "".join(out).strip()
+
+
+class _Parser(LatexReader):
     def row(self, st: _Style, stop: tuple[str, ...], first: str | None = None) -> str:
         """The atoms up to a stop token (`}`, `&`, `\\\\`, `\\end`…), which stays unread."""
         self.depth += 1
@@ -260,7 +305,7 @@ class _Parser:
             tok, is_cmd = self.peek()
             if (("\\" + tok) if is_cmd else tok) in stop:
                 break
-            if tok in _BLANKS and not is_cmd:
+            if tok in BLANKS and not is_cmd:
                 self.pos += 1
                 continue
             if is_cmd and tok == "displaystyle":  # the rest of the group, in display style
@@ -295,45 +340,11 @@ class _Parser:
         kind = ORD if kind == SPACE else kind
         return kind, _scripted(base, sub, sup, under_over)
 
-    def argument(self, st: _Style) -> str:
-        """One group `{...}` or one token, as the argument of a command or a script."""
-        self.skip_space()
-        tok, is_cmd = self.peek()
-        if tok is None:
-            raise MathError("Missing argument")
-        if tok == "{" and not is_cmd:
-            self.next()
-            body = self.row(st, stop=("}",))
-            if not self.at("}"):
-                raise MathError("Missing }")
-            self.next()
-            return body
+    def single(self, st: _Style) -> str:
         atom = self.atom(st, merge=False)  # x^12 raises the 1 alone, as LaTeX does
         if atom is None:
             raise MathError("Missing argument")
         return atom[1]
-
-    def optional(self, st: _Style) -> str | None:
-        self.skip_space()
-        if not self.at("["):
-            return None
-        self.next()
-        body = self.row(st, stop=("]",))
-        if self.at("]"):
-            self.next()
-        return body
-
-    def raw_group(self) -> str:
-        """The text of a `{...}` group, unformatted: an environment's name."""
-        self.skip_space()
-        if not self.at("{"):
-            raise MathError("Missing {")
-        self.next()
-        out = []
-        while self.pos < len(self.tokens) and not self.at("}"):
-            out.append(self.next()[0] or "")
-        self.next()
-        return "".join(out).strip()
 
     def text_group(self, st: _Style, mono: bool = False) -> str:
         """`\\text{...}`: the characters as written, spaces included."""
@@ -353,7 +364,7 @@ class _Parser:
                 continue
             if is_cmd:  # \% \$ \_ \{ and "\ " stand for themselves; other commands for nothing
                 tok = tok if len(tok) == 1 and not tok.isalpha() else ""
-            out.append(" " if tok in _BLANKS else tok)
+            out.append(" " if tok in BLANKS else tok)
         text = "".join(out)
         if mono:
             text = "".join(ALPHABETS["tt"].get(c, c) for c in text)

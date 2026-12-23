@@ -9,7 +9,6 @@ the live preview of the formula dialog, so a typo never loses the formula.
 from __future__ import annotations
 
 import base64
-import re
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QPointF, Qt
@@ -27,6 +26,7 @@ from zettelapp import platforms
 from zettelapp.core.mathml import (
     BIG,
     BINARY,
+    BLANKS,
     FUNCTIONS,
     GREEK,
     INTEGRALS,
@@ -34,6 +34,8 @@ from zettelapp.core.mathml import (
     MAX_DEPTH,
     MAX_LATEX,
     RELATION,
+    LatexReader,
+    MathError,
 )
 
 SCALE = 2  # drawn at twice the size so it stays sharp on high-DPI screens
@@ -63,7 +65,6 @@ MATRICES = {
     "split": ("", ""), "smallmatrix": ("", ""),
 }  # fmt: skip
 DOUBLE_STRUCK = {"C": "ℂ", "H": "ℍ", "N": "ℕ", "P": "ℙ", "Q": "ℚ", "R": "ℝ", "Z": "ℤ"}
-_TOKEN = re.compile(r"\\([A-Za-z]+\*?|.)|(.)", re.S)
 
 
 def encode(latex: str) -> str:
@@ -479,10 +480,6 @@ class Grid(Box):
 # --- parser -----------------------------------------------------------------
 
 
-class MathError(ValueError):
-    pass
-
-
 # Commands that set the font of their argument, and the kind of letters they give.
 FONT_COMMANDS = {
     **dict.fromkeys(("mathrm", "textrm", "operatorname", "mathop"), "rm"),
@@ -516,38 +513,7 @@ _TYPED_SIGNS = {
 }  # fmt: skip
 
 
-class Parser:
-    def __init__(self, source: str, style: Style):
-        self.tokens = [(m.group(1) or m.group(2), m.group(1) is not None) for m in
-                       _TOKEN.finditer(source)]  # fmt: skip
-        self.pos = 0
-        self.root = style
-        self.depth = 0
-
-    # token helpers
-    def peek(self):
-        return self.tokens[self.pos] if self.pos < len(self.tokens) else (None, False)
-
-    def next(self):
-        tok = self.peek()
-        self.pos += 1
-        return tok
-
-    def at(self, text: str, command: bool = False) -> bool:
-        tok, is_cmd = self.peek()
-        return tok == text and is_cmd == command
-
-    def skip_space(self):
-        while self.peek()[0] in (" ", "\n", "\t", "\r") and not self.peek()[1]:
-            self.pos += 1
-
-    # grammar
-    def parse(self) -> Box:
-        box = self.row(self.root, stop=())
-        if self.pos < len(self.tokens):
-            raise MathError("Unexpected " + str(self.peek()[0]))
-        return box
-
+class Parser(LatexReader):
     def row(self, st: Style, stop: tuple[str, ...]) -> Box:
         """Atoms until a stop token (`}`, `&`, `\\\\`, `\\end`, ...). It is not consumed."""
         self.depth += 1
@@ -559,7 +525,7 @@ class Parser:
             tok, is_cmd = self.peek()
             if (("\\" + tok) if is_cmd else tok) in stop:
                 break
-            if tok in (" ", "\n", "\t", "\r") and not is_cmd:
+            if tok in BLANKS and not is_cmd:
                 self.pos += 1
                 continue
             atom, kind = self.atom(st, prev)
@@ -597,43 +563,8 @@ class Parser:
             return UnderOver(base, sup, sub, st.size)
         return Scripts(base, sup, sub, st.size)
 
-    def argument(self, st: Style) -> Box:
-        """One group `{...}` or one token, as the argument of a command or script."""
-        self.skip_space()
-        tok, is_cmd = self.peek()
-        if tok is None:
-            raise MathError("Missing argument")
-        if tok == "{" and not is_cmd:
-            self.next()
-            box = self.row(st, stop=("}",))
-            if not self.at("}"):
-                raise MathError("Missing }")
-            self.next()
-            return box
-        atom, _kind = self.atom(st, "open")
-        return atom
-
-    def optional(self, st: Style) -> Box | None:
-        self.skip_space()
-        if self.at("["):
-            self.next()
-            box = self.row(st, stop=("]",))
-            if self.at("]"):
-                self.next()
-            return box
-        return None
-
-    def raw_group(self) -> str:
-        """The text of a `{...}` group with no formatting, e.g. an environment name."""
-        self.skip_space()
-        if not self.at("{"):
-            raise MathError("Missing {")
-        self.next()
-        out = []
-        while self.pos < len(self.tokens) and not self.at("}"):
-            out.append(self.next()[0])
-        self.next()
-        return "".join(out).strip()
+    def single(self, st: Style) -> Box:
+        return self.atom(st, "open")[0]
 
     def text_group(self, st: Style, kind: str) -> Box:
         """`\\text{...}`: the characters as written, spaces included."""
@@ -869,7 +800,7 @@ def layout(latex: str, size: float, display: bool) -> tuple[Box, str]:
     style = Style(size=size, display=display)
     latex = latex.strip()[:MAX_LATEX]
     try:
-        return Parser(latex, style).parse(), ""
+        return Parser(latex).parse(style), ""
     except (MathError, RecursionError, IndexError) as exc:
         return _fallback(latex, style, str(exc) or "Invalid formula")
 
