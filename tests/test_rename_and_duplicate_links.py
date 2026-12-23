@@ -28,13 +28,17 @@ def test_rename_keeps_anchors_and_neighbour_text(vault):
     assert vault.get_note(b.id).body == "x [[Delta#part]] y and [[Other]]"
 
 
-def test_rename_skipped_when_the_new_title_is_taken(vault):
-    a = vault.create_note("Alpha", "")
+def test_a_rename_to_a_title_already_taken_keeps_the_links(vault):
+    a = vault.create_note("Alpha", "", tags=["greek"])
     vault.create_note("Gamma", "already here")
-    b = vault.create_note("B", "ref [[Alpha]]")
+    b = vault.create_note("B", "[[Alpha]], [[Alpha#part]], [[Alpha#part|the start]], [[Alpha|]]")
     a.title = "Gamma"
     vault.save_note(a)
-    assert vault.get_note(b.id).body == "ref [[Alpha]]"
+    link = f"[[{a.id}|Gamma (greek)]]"
+    assert vault.get_note(b.id).body == (
+        f"{link}, [[{a.id}#part|Gamma (greek)]], [[{a.id}#part|the start]], {link}"
+    )
+    assert [l.dst for l in vault.links_from(b.id)] == [a.id]
 
 
 def test_rename_with_unsafe_title_writes_the_id(vault):
@@ -190,3 +194,57 @@ def test_a_rename_to_a_title_too_long_for_a_link_keeps_the_links(vault):
     vault.save_note(note)
     assert vault.get_note(reader.id).body == f"See [[{note.id}]]."
     assert [link.dst for link in vault.links_from(reader.id)] == [note.id]
+
+
+# --- notes with the same title ----------------------------------------------------------------
+
+
+def test_notes_of_one_title_are_told_apart_by_a_tag_only_one_has(vault):
+    italian = vault.create_note("Imperativo", tags=["verbi", "italiano"])
+    latin = vault.create_note("imperativo ", tags=["latim", "verbum"])
+    spanish = vault.create_note("Imperativo", tags=["verbum", "español"])
+    vault.create_note("Presente", tags=["italiano"])  # the more used of the Italian one's two
+    labels = vault.labels()
+    assert labels[italian.id] == "Imperativo (italiano)"
+    assert labels[latin.id] == "imperativo (latim)"  # verbum is the Spanish one's too
+    assert labels[spanish.id] == "Imperativo (español)"
+    assert "Presente" in labels.values()  # a title of its own stays as it is
+
+
+def test_notes_of_one_title_and_the_same_tags_are_told_apart_by_their_dates(vault):
+    notes = [vault.create_note("Meeting", tags=["work"]) for _ in range(5)]
+    days = ["2026-12-01T12:00", "2026-12-02T12:00", "2026-12-02T15:30", "broken", "broken"]
+    for note, day in zip(notes, days, strict=True):
+        vault.conn.execute("UPDATE notes SET created = ? WHERE id = ?", (day, note.id))
+    labels = vault.labels()
+    assert [labels[n.id] for n in notes[:3]] == [
+        "Meeting (2026-12-01)",
+        "Meeting (2026-12-02 12:00)",
+        "Meeting (2026-12-02 15:30)",
+    ]
+    assert [labels[n.id] for n in notes[3:]] == [f"Meeting ({n.id})" for n in notes[3:]]
+
+
+def test_a_link_to_one_of_several_notes_of_a_title_keeps_leading_to_it(vault):
+    oldest = vault.create_note("Imperativo", tags=["italiano"])
+    latin = vault.create_note("Imperativo", tags=["latim"])
+    spanish = vault.create_note("Modo imperativo", tags=["español"])
+    links = {note.id: vault.link_text(note.id) for note in (oldest, latin)}
+    assert links[latin.id] == f"{latin.id}|Imperativo (latim)"
+    assert links == {i: link for i, _label, link in vault.link_choices() if i in links}
+    # As typed in the editor, before it is saved
+    assert vault.link_text(spanish.id, "Imperativo") == f"{spanish.id}|Imperativo (español)"
+    reader = vault.create_note("Reader", f"See [[{links[oldest.id]}]].")
+    vault.trash_note(oldest.id)
+    reader = vault.get_note(reader.id)
+    reader.body += " (edited while it was away)"
+    vault.save_note(reader)
+    assert not vault.links_from(reader.id)  # not a link to the Latin one meanwhile
+    vault.restore_note(oldest.id)
+    assert [l.dst for l in vault.links_from(reader.id)] == [oldest.id]
+
+
+def test_notes_without_a_title_have_no_label_to_show(vault):
+    blank = [vault.create_note("", tags=[tag]).id for tag in ("a", "b")]
+    assert {i: link for i, _label, link in vault.link_choices()} == {i: i for i in blank}
+    assert set(vault.labels().values()) == {""}

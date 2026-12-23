@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import ntpath
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from PySide6.QtCore import (
     QBuffer,
     QByteArray,
     QEvent,
     QIODevice,
+    QModelIndex,
     QPoint,
     QStringListModel,
     Qt,
@@ -38,11 +39,9 @@ from zettelapp.core.textutil import (
     MATH_RE,
     emphasis_spans,
     find_wikilinks,
-    fold,
     index_at_utf16,
-    link_names,
-    link_target,
     normalize_tag,
+    picker_key,
     picture_names,
     utf16_offsets,
 )
@@ -325,14 +324,18 @@ class MarkdownEditor(QPlainTextEdit):
         self.setFont(font)
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * 4)
         self.highlighter = MarkdownHighlighter(self.document(), size)
-        self.titles: list[tuple[str, str]] = []  # (title, folded title), sorted
-        # The popup lists only what _maybe_complete puts here, so refreshing the titles after
+        self.note_id = ""  # the note being written, which [[ doesn't offer
+        self.link_choices: list[tuple[str, str, str, str]] = []  # (key, id, label, link), sorted
+        # The popup lists only what _maybe_complete puts here, so refreshing the choices after
         # an autosave can't reset it while someone is picking a note.
+        self._offered: list[tuple[str, str]] = []  # its rows: (label, link)
         self.matches_model = QStringListModel(self)
         self.completer = QCompleter(self.matches_model, self)
         self.completer.setWidget(self)
         self.completer.setCompletionMode(QCompleter.CompletionMode.UnfilteredPopupCompletion)
-        self.completer.activated.connect(self._insert_completion)
+        self.completer.activated[QModelIndex].connect(
+            lambda index: self._insert_completion(self._offered[index.row()][1])
+        )
         self.textChanged.connect(self._maybe_complete)
 
     def set_font_size(self, size: float, family: str = "") -> None:
@@ -340,9 +343,12 @@ class MarkdownEditor(QPlainTextEdit):
         self.highlighter.base_size = size
         self.highlighter.rebuild()
 
-    def set_titles(self, titles: list[str]) -> None:
-        names = sorted({t for t in titles if t.strip()}, key=str.casefold)
-        self.titles = [(t, fold(t)) for t in names]
+    def set_link_choices(self, choices: Iterable[tuple[str, str, str]]) -> None:
+        """The notes [[ offers, as Vault.link_choices() has them; those without a title have
+        nothing to be found by."""
+        named = [choice for choice in choices if choice[1].strip()]
+        named.sort(key=lambda choice: choice[1].casefold())
+        self.link_choices = [(picker_key(label), i, label, link) for i, label, link in named]
 
     # --- [[ completion ------------------------------------------------------
 
@@ -356,20 +362,20 @@ class MarkdownEditor(QPlainTextEdit):
         prefix = block[start + 2 :]
         return prefix if len(prefix) <= 80 and "\n" not in prefix else None
 
-    def _matches(self, typed: str) -> list[str]:
-        """Titles containing *typed*, ignoring case and accents: those that start with it
-        first, then those with a word that does."""
-        key = fold(typed).strip()
+    def _matches(self, typed: str) -> list[tuple[str, str]]:
+        """The notes, as (label, link), whose label contains *typed*, ignoring case and accents:
+        those that start with it first, then those with a word that does."""
+        key = picker_key(typed)
         ranked = []
-        for title, folded in self.titles:
-            at = folded.find(key)
+        for folded, note_id, label, link in self.link_choices:
+            at = folded.find(key) if note_id != self.note_id else -1
             if at == 0:
-                ranked.append((0, title))
+                ranked.append((0, label, link))
             elif at > 0:
                 word = any(w.startswith(key) for w in re.split(r"[\W_]+", folded))
-                ranked.append((1 if word else 2, title))
+                ranked.append((1 if word else 2, label, link))
         ranked.sort(key=lambda r: r[0])  # stable: alphabetical within each group
-        return [title for _rank, title in ranked[:MAX_COMPLETIONS]]
+        return [(label, link) for _rank, label, link in ranked[:MAX_COMPLETIONS]]
 
     def _maybe_complete(self) -> None:
         prefix = self._link_prefix()
@@ -378,21 +384,20 @@ class MarkdownEditor(QPlainTextEdit):
         if not matches:
             popup.hide()
             return
-        self.matches_model.setStringList(matches)
+        self._offered = matches
+        self.matches_model.setStringList([label for label, _link in matches])
         rect = self.cursorRect()
         rect.setWidth(max(280, popup.sizeHintForColumn(0) + 30))
         self.completer.complete(rect)
         # The best match starts highlighted, so Enter or Tab takes it.
         popup.setCurrentIndex(self.matches_model.index(0, 0))
 
-    def _insert_completion(self, title: str) -> None:
+    def _insert_completion(self, link: str) -> None:
         prefix = self._link_prefix() or ""
         cursor = self.textCursor()
         start = cursor.position() - utf16_offsets(prefix)[-1]
         cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
-        unnameable = not link_names(title) and self.resolve_note is not None
-        note_id = self.resolve_note(title) if unnameable else None
-        cursor.insertText(link_target(title, note_id, owns_title=note_id is None) + "]]")
+        cursor.insertText(link + "]]")
         self.setTextCursor(cursor)
 
     # --- highlights and several carets -----------------------------------------------

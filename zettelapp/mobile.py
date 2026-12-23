@@ -38,8 +38,8 @@ from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import (
     Snippets,
     fold,
-    link_target,
     normalize_tag,
+    picker_key,
     picture_names,
     strip_markdown,
 )
@@ -706,21 +706,17 @@ class Session:
     @api
     def titles(self, prefix: str = "", limit: int = 30, exclude: str = "") -> list[dict]:
         """Notes whose title starts with (then contains) *prefix*, for [[link]] completion."""
-        wanted = prefix.casefold().strip()
-        every = self.vault.titles()
-        found = [(i, t) for i, t in every.items() if wanted in t.casefold() and i != exclude]
-        found.sort(key=lambda it: (not it[1].casefold().startswith(wanted), it[1].casefold()))
-        owners: dict[str, str] = {}
-        for i in sorted(every):
-            owners.setdefault(fold(every[i].strip()), i)  # as resolve_title(): the oldest
+        wanted = picker_key(prefix)
+        choices = self._until_changed("link choices", self._link_choices)  # asked at every key
+        found = [choice for choice in choices if wanted in choice[0] and choice[1] != exclude]
+        found.sort(key=lambda choice: (not choice[0].startswith(wanted), choice[0]))
         return [
-            {
-                "id": i,
-                "title": t or _("Untitled"),
-                "link": link_target(t, i, owners[fold(t.strip())] == i),
-            }
-            for i, t in found[:limit]
+            {"id": i, "title": label or _("Untitled"), "link": link}
+            for _key, i, label, link in found[:limit]
         ]
+
+    def _link_choices(self) -> list[tuple[str, str, str, str]]:
+        return [(picker_key(label), i, label, link) for i, label, link in self.vault.link_choices()]
 
     # --- rendering ----------------------------------------------------------
 
@@ -847,7 +843,7 @@ class Session:
         """Links, backlinks and flashcards attached to a note."""
         vault = self.vault
         self._note(note_id)
-        titles = vault.titles()
+        titles = vault.labels()
         types = vault.link_type_map()
 
         def link_dict(link, outgoing: bool) -> dict:
@@ -996,7 +992,7 @@ class Session:
             limit=settings.get(settings.SUGGEST_LIMIT),
             min_probability=settings.get(settings.SUGGEST_MIN_PROB),
         )
-        titles = self.vault.titles()
+        titles = self.vault.labels()
         return [
             {
                 "id": s.note_id,
@@ -1217,7 +1213,6 @@ class Session:
         import math
 
         from zettelapp.core.graph import force_layout
-        from zettelapp.core.textutil import fold
 
         vault = self.vault
         relationships = vault.tag_relationships()
@@ -1479,7 +1474,7 @@ class Session:
 
     def _until_changed(self, name: str, work: Callable[[], Any]) -> Any:
         """*work*()'s answer, kept until the vault changes: Insights asks again every time it
-        is opened, and grouping a large vault takes seconds."""
+        is opened, and grouping a large vault takes seconds; [[ asks again at every key."""
         key = (self.vault, self.vault.generation)
         kept = self._analyses.get(name)
         if kept is None or kept[0] != key:

@@ -289,11 +289,15 @@ def _suggestions(ed):
     return [model.index(i, 0).data() for i in range(model.rowCount())]
 
 
+def _offer(ed, *titles):
+    ed.set_link_choices((title, title, title) for title in titles)
+
+
 def test_the_best_match_comes_first_and_is_highlighted(editor):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    editor.set_titles(["Pronomes subjetivos", "Substantivos", "Ação", "Sub"])
+    _offer(editor, "Pronomes subjetivos", "Substantivos", "Ação", "Sub")
     editor.setFocus()
     QTest.keyClicks(editor, "Veja [[sub")
     popup = editor.completer.popup()
@@ -310,11 +314,35 @@ def test_completion_ignores_accents(editor):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    editor.set_titles(["Ação", "Outra"])
+    _offer(editor, "Ação", "Outra")
     editor.setFocus()
     QTest.keyClicks(editor, "[[acao")
     QTest.keyClick(editor.completer.popup(), Qt.Key.Key_Tab)
     assert editor.toPlainText() == "[[Ação]]"
+
+
+def test_each_note_of_a_title_is_offered_and_the_one_picked_is_linked(window):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    vault = window.vault
+    vault.create_note("Imperativo", tags=["italiano"])
+    latin = vault.create_note("Imperativo", tags=["latim"])
+    spanish = vault.create_note("Imperativo", tags=["español"])
+    window.vault_changed_elsewhere()
+    window.open_note(spanish.id)
+    body = window.editor.body
+    body.setFocus()
+    QTest.keyClicks(body, "[[imperativo")
+    assert _suggestions(body) == ["Imperativo (italiano)", "Imperativo (latim)"]  # not itself
+    QTest.keyClicks(body, " lat")  # typing on narrows it down, without the bracket
+    assert _suggestions(body) == ["Imperativo (latim)"]
+    QTest.keyClick(body.completer.popup(), Qt.Key.Key_Return)
+    assert body.toPlainText() == f"[[{latin.id}|Imperativo (latim)]]"
+    window.editor.flush()
+    assert [l.dst for l in vault.links_from(spanish.id)] == [latin.id]
+    window._refresh_side()
+    assert "Imperativo (latim)" in window.side.outgoing.item(0).text()
 
 
 def test_an_autosave_does_not_reset_the_note_being_picked(window):

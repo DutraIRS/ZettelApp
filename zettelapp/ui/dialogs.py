@@ -307,7 +307,7 @@ class LinkPickerDialog(QDialog):
             row.addWidget(self.type_combo, 1)
             layout.addLayout(row)
         layout.addWidget(_buttons(self, "Link"))
-        self.titles = {i: t for i, t in vault.titles().items() if i not in exclude}
+        self.titles = {i: t for i, t in vault.labels().items() if i not in exclude}
         self.search.textChanged.connect(self._refresh)
         self.list.itemDoubleClicked.connect(lambda _unused: self.accept())
         self._refresh()

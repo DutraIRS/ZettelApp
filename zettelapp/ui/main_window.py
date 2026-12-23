@@ -232,9 +232,9 @@ class MainWindow(
         self.refresh_timer = QTimer(
             self, singleShot=True, interval=400, timeout=self._refresh_after_save
         )
-        # The status bar's counts follow every change, however it was made (a [[link]] typed,
-        # a suggestion accepted, a change from an MCP client), once a burst of them is over.
-        self.counts_timer = QTimer(self, singleShot=True, interval=300, timeout=self._update_counts)
+        # The status bar's counts and the notes [[ offers follow every change, however it was
+        # made (a [[link]] typed, a suggestion accepted), once a burst of them is over.
+        self.counts_timer = QTimer(self, singleShot=True, interval=300, timeout=self._vault_settled)
         self.semantic = SemanticService(local_data_dir() / "Search", self)
         # Index once editing has paused, not on every autosave.
         self.semantic_timer = QTimer(
@@ -484,10 +484,9 @@ class MainWindow(
         self.list.set_vault(vault)
         self.suggestions.invalidate()
         self.graph.invalidate()
-        self._update_counts()
+        self._vault_settled()
         if self.pages.currentWidget() is self.review:
             self.review.refresh()  # an empty vault opens no note, so this page stays up
-        self.editor.body.set_titles(list(vault.titles().values()))
         first = self.list.model.rows[0]["id"] if self.list.model.rows else None
         self.open_note(first) if first else self.editor.load(None)
         QTimer.singleShot(1500, self.check_alarms)
@@ -603,8 +602,7 @@ class MainWindow(
         ids = create_starter_notes(self.vault)
         self.list.refresh()
         self.list.refresh_tags()
-        self._update_counts()
-        self.editor.body.set_titles(list(self.vault.titles().values()))
+        self._vault_settled()
         self.open_note(ids[STARTER_HUB])
 
     def _maybe_backup(self) -> None:
@@ -656,7 +654,7 @@ class MainWindow(
         self.suggestions.invalidate()
         self.suggest_timer.start()  # asks again: an answer on its way was just dropped
         self.graph.invalidate()
-        self._update_counts()
+        self._vault_settled()
         note_id = self.current_note_id()
         if note_id and not self.editor._dirty:
             note = self.vault.get_note(note_id)
@@ -805,10 +803,9 @@ class MainWindow(
     def _refresh_after_save(self) -> None:
         self.list.refresh()
         self.list.refresh_tags()
-        self._update_counts()
+        self._vault_settled()
         self._refresh_side()
         if self.vault:
-            self.editor.body.set_titles(list(self.vault.titles().values()))
             self.editor.tags.set_known_tags([t for t, _unused in self.vault.all_tags()])
 
     def _refresh_side(self) -> None:
@@ -816,13 +813,15 @@ class MainWindow(
         if self.vault is None or note is None:
             self.side.set_links("", [], [])
             return
-        titles = self.vault.titles()
+        titles = self.vault.labels()
         out = [(l, titles.get(l.dst, "")) for l in self.vault.links_from(note.id)]
         inc = [(l, titles.get(l.src, "")) for l in self.vault.links_to(note.id)]
         self.side.set_links(note.id, out, inc)
 
-    def _update_counts(self) -> None:
+    def _vault_settled(self) -> None:
+        """After a change to the vault: the status bar's counts and the notes [[ offers."""
         if self.vault:
+            self.editor.body.set_link_choices(self.vault.link_choices())
             notes, links = self.vault.count_notes(), len(self.vault.relations())
             self.status_counts.setText(
                 n_("{n} note", "{n} notes", notes).format(n=notes)
@@ -853,7 +852,6 @@ class MainWindow(
         if not dialog.restored:
             return
         self.editor.load(self.vault.get_note(note_id))
-        self.editor.body.set_titles(list(self.vault.titles().values()))
         self.list.refresh()
         self.list.refresh_tags()
         self.suggestions.invalidate()
@@ -880,7 +878,7 @@ class MainWindow(
         self._refresh_side()  # the open note's links to those notes go with them
         self.editor.refresh_mindmap_links()
         self.list.refresh()
-        self._update_counts()
+        self._vault_settled()
         ids = [n.id for n in notes]
         message = (
             _("“{title}” moved to the Trash.").format(title=notes[0].display_title)
@@ -901,7 +899,7 @@ class MainWindow(
         self._refresh_side()
         self.editor.refresh_mindmap_links()
         self.list.refresh()
-        self._update_counts()
+        self._vault_settled()
         n = len(note_ids)
         self.statusBar().showMessage(
             _("Note restored.")
@@ -957,7 +955,7 @@ class MainWindow(
         if not copies:
             return
         self.list.refresh()
-        self._update_counts()
+        self._vault_settled()
         self.suggestions.invalidate()
         self.graph.invalidate()
         self.open_note(copies[0].id)
@@ -1016,7 +1014,7 @@ class MainWindow(
         self.vault.add_link(note.id, dst, link_type, origin)
         self._refresh_side()
         self.list.refresh()
-        self._update_counts()
+        self._vault_settled()
         self.graph.invalidate()
 
     def _remove_link(self, src: str, dst: str, link_type: str) -> None:
@@ -1059,7 +1057,7 @@ class MainWindow(
         if note_id != self.current_note_id():
             return
         # Worked out from an index that may be older than a rename or a trip to the Trash.
-        titles = self.vault.titles()
+        titles = self.vault.labels()
         items = [replace(s, title=titles[s.note_id]) for s in items if s.note_id in titles]
         note = self.editor.note
         empty = (

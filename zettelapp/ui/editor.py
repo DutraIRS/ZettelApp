@@ -437,6 +437,7 @@ class NoteEditor(QWidget):
         self._loading = True
         self.preview.set_renderer(self.window.note_renderer())
         self.title.setText(note.title)
+        self.body.note_id = note.id
         self.body.setPlainText(note.body)
         self.url.setText(note.url)
         self._refresh_source_row()

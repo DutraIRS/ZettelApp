@@ -1305,6 +1305,17 @@ def test_title_matches_say_what_to_write_in_a_link(s: Session) -> None:
     }
 
 
+def test_notes_of_one_title_are_told_apart_wherever_they_are_picked(s: Session) -> None:
+    s.create_note("Imperativo", tags=["italiano"])
+    latin = s.create_note("Imperativo", tags=["latim"])
+    for typed in ("imperativo lat", "imperativo (lat"):
+        [match] = s.titles(typed)
+        assert match["title"] == "Imperativo (latim)" and match["id"] == latin["id"]
+    reader = s.create_note("Reader", f"[[{match['link']}]]")
+    [link] = s.note_details(reader["id"])["links"]
+    assert link["id"] == latin["id"] and link["title"] == "Imperativo (latim)"
+
+
 def test_a_tag_typed_otherwise_than_stored_is_no_change(s: Session) -> None:
     note = s.create_note("Tagged")
     assert s.save_note(note["id"], "Tagged", "", tags=["C++"])["manual_tags"] == ["c"]

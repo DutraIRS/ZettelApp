@@ -220,15 +220,21 @@ def link_alias(title: str) -> str:
     return title.translate(str.maketrans("[]\n", "() "))[:200].strip()
 
 
-def link_target(title: str, note_id: str | None, owns_title: bool = True) -> str:
-    """What to write between [[ and ]] to link to a note: its title, or its id with the title
-    to show where [[title]] would not lead there (see link_names, or the title is another
-    note's). Without a *note_id* there is only the title."""
+def link_target(title: str, note_id: str, label: str = "") -> str:
+    """What to write between [[ and ]] to link to a note: its title, or its id and a text to
+    show where [[title]] might not lead there. That is a title a link can't name (see
+    link_names), or one that other notes have too: *label* then says which of them it is."""
     title = title.strip()
-    if note_id is None or (owns_title and link_names(title)):
+    if not label and link_names(title):
         return title
-    alias = link_alias(title)
+    alias = link_alias(label or title)
     return f"{note_id}|{alias}" if alias else note_id
+
+
+def picker_key(text: str) -> str:
+    """*text* as the lists of notes to link compare it: "imperativo lat" finds
+    "Imperativo (latim)"."""
+    return fold(text).replace("(", "").replace(")", "").strip()
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,6 @@ from zettelapp.core.security import UnsafeInputError, is_valid_note_id
 from zettelapp.core.textutil import (
     WIKILINK_RE,
     find_wikilinks,
-    fold,
     link_names,
     slugify_type,
 )
@@ -335,13 +334,12 @@ class LinksMixin(VaultBase):
         wikilinks = find_wikilinks(note.body)
         if not wikilinks:
             return outgoing, incoming
-        by_title = self._title_owners()
         tokens = link_type_tokens(self.link_types())
         for wl in wikilinks:
             other = (
                 wl.target
                 if is_valid_note_id(wl.target) and self.note_exists(wl.target, True)
-                else by_title.get(fold(wl.target))
+                else self._title_owner(wl.target)
             )
             if not other or other == note.id:
                 continue
@@ -442,10 +440,9 @@ class LinksMixin(VaultBase):
         if token is None:
             return None
         title = (note.title or "").strip()
-        same = self.conn.execute(
-            "SELECT COUNT(*) FROM notes WHERE deleted = 0 AND title = ? COLLATE NOCASE", (title,)
-        ).fetchone()[0]
-        plain = same == 1 and link_names(title)
+        # The id alone, not link_text(): the line is found by its text to be taken out again,
+        # and what tells two notes of a title apart may have changed by then.
+        plain = len(self._same_title(title)) == 1 and link_names(title)
         return f"{token}::[[{title if plain else note.id}]]"
 
     def _mirror_links(

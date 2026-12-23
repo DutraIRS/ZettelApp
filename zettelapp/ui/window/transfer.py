@@ -163,7 +163,7 @@ class TransferMixin:
             return
         self.list.refresh()
         self.list.refresh_tags()
-        self._update_counts()
+        self._vault_settled()
         self.suggestions.invalidate()
         self.graph.invalidate()
         items = [
