@@ -350,7 +350,7 @@ def _run_exchange(
     device has read its own log by writing it (*own_log*), so it is never served
     it and never accepts it back."""
     held = held_offsets(mirror)
-    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "name": name}
+    hello = {"device": device, "vault": ref, "protocol": PROTOCOL, "name": name, "turns": True}
     hello["logs"] = {log: end for log, end in held.items() if _of_vault(log, ref)}
     if first:
         _json_line(wf, hello)
@@ -366,12 +366,15 @@ def _run_exchange(
         for name, off in theirs.get("logs", {}).items()
         if isinstance(off, int) and off >= 0
     }
-    batches = list(_lacking(mirror, wanted, ref))
-    # Both directions run side by side: each side streams what the peer lacks and
-    # says done, then reads the peer's batches until the peer says done.
-    sent = _send_batches(wf, batches)
-    _json_line(wf, {"done": True})
-    received = _receive_batches(rf, mirror, own_log=own_log, ref=ref)
+    # Each side sends what the other lacks and says done. The one that answers reads first:
+    # when both send first (as versions up to 1.7.0 do, which say no "turns"), each waits for
+    # the other to read as soon as more is on its way than the network holds.
+    if not first or not theirs.get("turns"):
+        received = _receive_batches(rf, mirror, own_log=own_log, ref=ref)
+        sent = _send_batches(wf, _lacking(mirror, wanted, ref))
+    else:
+        sent = _send_batches(wf, _lacking(mirror, wanted, ref))
+        received = _receive_batches(rf, mirror, own_log=own_log, ref=ref)
     # Each side says it has stored what it received, and waits to hear the same: a
     # round is over when both mirrors hold it, so a merge right after never misses it.
     _json_line(wf, {"stored": True})
@@ -398,6 +401,7 @@ def _send_batches(wf, batches) -> int:
     for name, end, lines in batches:
         _json_line(wf, {"log": name, "to": end, "lines": lines})
         count += len(lines)
+    _json_line(wf, {"done": True})
     return count
 
 
