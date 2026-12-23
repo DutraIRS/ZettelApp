@@ -40,6 +40,15 @@ def pump(ms=300):
     loop.exec()
 
 
+def wait_until(done, ms=10_000):
+    """Pump until *done* says so: a busy computer takes longer than any fixed wait."""
+    for _i in range(ms // 50):
+        if done():
+            return
+        pump(50)
+    raise AssertionError("nothing happened in time")
+
+
 def test_full_workflow(window):
     from tools.demo_vault import build_demo
 

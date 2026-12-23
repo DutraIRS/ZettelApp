@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from tests.test_ui_smoke import pump, wait_until, window  # noqa: F401  (fixtures)
 
 
 def _tree_item(graph, tag):
@@ -104,8 +104,9 @@ def test_a_parent_tag_unticked_under_group_gathers_no_child_tags(window):
     graph = window.graph
     assert graph.view2d.data.group_names == ["#idiomas"]
     graph._fill_tags()
+    drawn = graph.view2d.data
     _tree_item(graph, "idiomas").setCheckState(2, Qt.CheckState.Unchecked)  # the Group column
-    pump(400)
+    wait_until(lambda: graph.view2d.data is not drawn)
     data = graph.view2d.data
     assert sorted(data.group_names) == ["#grego", "#latim"]
     groups = {title: data.group_of.get(nid) for nid, title in data.titles.items()}
