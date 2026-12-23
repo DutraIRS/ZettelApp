@@ -8,8 +8,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [1.7.1] - 2026-12-23
 
-A round of security, bug fixes and speed: safer pairing over Wi-Fi, flashcards with tables on the
-phone, and notes made to freeze the app no longer do.
+Transitive link types, and a round of security, bug fixes and speed: safer pairing over Wi-Fi,
+flashcards with tables on the phone, and notes made to freeze the app no longer do.
 
 ### Security
 
@@ -24,6 +24,14 @@ phone, and notes made to freeze the app no longer do.
 - **Titles and messages show as plain text** on the desktop. A title written as HTML could load a
   picture from a network address, which gives that computer your Windows sign-in's hash.
 - On Android, only files lent by other apps can be opened or shared into ZettelApp.
+
+### Added
+
+- **Transitive link types.** Tick **Transitive** for a type in *Options ▸ Link types*, and a link from
+  A to B and one from B to C also mean one from A to C. A type such as *Equivalent to* is followed both
+  ways; a directed one, such as *Part of*, only in its own direction. What follows is listed under
+  **Implied links** beside the note, and in the graph when you ask for it there. Nothing is written into
+  your notes, and it is off for every type until you tick it.
 
 ### Changed
 
