@@ -163,6 +163,7 @@ NOT_JOURNALED = {
     "mark_alarm_fired": lambda v, a, b: v.mark_alarm_fired(a.id),
     "add_image": None,
     "add_image_file": None,
+    "take_in_image": None,
     "rebuild_search_index": lambda v, a, b: v.rebuild_search_index(),
     "backup": None,
     "prune_history": lambda v, a, b: v.prune_history(),
