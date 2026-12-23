@@ -190,6 +190,7 @@ data class GraphPrefs(
     val dims: Int = 2,
     val spin: Boolean = false, // 3D: turn slowly by itself
     val hiddenTypes: List<String> = emptyList(),
+    val implied: Boolean = false, // draw the links that follow from those of a transitive type
     val hiddenTags: List<String> = emptyList(),
     val ungroupedTags: List<String> = emptyList(),
     val anyTag: Boolean = true, // a hidden tag hides a note that has it (else: all its tags hidden)
