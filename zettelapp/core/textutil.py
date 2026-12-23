@@ -84,6 +84,12 @@ _MD_NOISE = [
     # A typed link's type (extends::[[A]]) is markup, as its brackets are: the title stays.
     (re.compile(r"(?<![\w-])[A-Za-z][\w-]{0,30}::[ \t]*(?=\[\[)"), ""),
     (re.compile(r"\[\[([^\[\]|]*)(?:\|([^\[\]]*))?\]\]"), lambda m: m.group(2) or m.group(1)),
+    # A table: the line under its header goes, and the bars between its cells.
+    (re.compile(r"^[ \t]{0,3}\|[ \t:|-]*$", re.M), ""),
+    (
+        re.compile(r"^[ \t]{0,3}\|.*\|[ \t]*$", re.M),
+        lambda m: re.sub(r"(?<!\\)\|", " ", m[0]).replace("\\|", "|"),
+    ),
     (re.compile(r"^(\s{0,3}(?:[-*+]|\d+[.)])\s+)\[[ xX]\]\s*", re.M), r"\1"),
     (re.compile(r"^\s{0,3}(?:#{1,6}|>|[-*+]|\d+[.)])\s+", re.M), ""),
     (re.compile(r"[*`~]+"), ""),
