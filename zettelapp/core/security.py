@@ -63,6 +63,11 @@ def is_valid_asset_name(value: object) -> bool:
     return isinstance(value, str) and bool(ASSET_NAME_RE.fullmatch(value))
 
 
+def is_valid_device_id(value: object) -> TypeGuard[str]:
+    """Whether *value* can be the id another device gives for itself: short, printable text."""
+    return isinstance(value, str) and 0 < len(value) <= 128 and value.isprintable()
+
+
 def is_safe_web_url(url: str) -> bool:
     """True for http(s) URLs with a host and for mailto: links."""
     if not isinstance(url, str) or not url or len(url) > MAX_URL_LENGTH:

@@ -40,7 +40,7 @@ from pathlib import Path
 
 from zettelapp import settings
 from zettelapp.core.models import Note, local_time, utc_now
-from zettelapp.core.security import is_valid_asset_name, is_valid_note_id
+from zettelapp.core.security import is_valid_asset_name, is_valid_device_id, is_valid_note_id
 
 SYNC_DIR = ".zettelapp-sync"
 LOG_SUFFIX = ".zsync"
@@ -77,9 +77,7 @@ class Stamp:
         wall, counter, device = parts
         if not all(type(n) is int and 0 <= n < _MAX_TICK for n in (wall, counter)):
             return None
-        if not isinstance(device, str) or not 0 < len(device) <= 128 or not device.isprintable():
-            return None
-        return cls(wall, counter, device)
+        return cls(wall, counter, device) if is_valid_device_id(device) else None
 
     def as_list(self) -> list:
         return [self.wall, self.counter, self.device]

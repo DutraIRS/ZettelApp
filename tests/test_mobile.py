@@ -1027,38 +1027,33 @@ needs_psk = pytest.mark.skipif(not _psk(), reason="TLS-PSK needs Python 3.13+")
 def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
     """A phone with a vault of its own pairs with a computer over Wi-Fi (on loopback here),
     is offered its vault, joins it keeping its own note, and syncs again from the list."""
+    from zettelapp.core.pairing import PairingCode
     from zettelapp.core.sync import sync_folder
-    from zettelapp.core.wifi_sync import (
-        PAIRING_IDENTITY,
-        SyncServer,
-        forget_peer,
-        pairing_key,
-        peer_key,
-    )
+    from zettelapp.core.wifi_sync import SyncServer, forget_peer
 
     desk = Vault.open(tmp_path / "desk")
     desk.create_note("Desk note", "written on the computer")
     sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
     s.create_note("Phone note", "written on the phone")
-    code, keys, heard = "123456789", {}, []
+    code, keys, heard = PairingCode(), {}, []
 
-    def key_for(identity: str):
-        return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
+    def paired(done, host: str, served: int) -> None:
+        heard.append((done.name, done.vault_id, done.kind, host, served))
+        keys[done.peer] = done.key
 
-    def paired(peer: str, name: str, vault_id: str, host: str, served: int, kind: str) -> None:
-        heard.append((name, vault_id, host, served, kind))
-        keys[peer] = peer_key(code, "deskdev1", peer)
-
-    server = SyncServer(desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Desk")
+    here = (desk.folder, desk.vault_id, "deskdev1", keys.get, paired)
+    server = SyncServer(*here, name="Desk", code=code)
     port = server.start()
     try:
         phone_port = s.wifi_start("Phone")["port"]
-        assert s.wifi_pair("127.0.0.1", port, "123 456 789") == {
+        shown = code.show()
+        typed = f"{shown[:3]} {shown[3:6]} {shown[6:]}"
+        assert s.wifi_pair("127.0.0.1", port, typed) == {
             "device": "deskdev1",
             "name": "Desk",
             "other_vault": True,
         }
-        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port, "phone")]
+        assert heard == [("Phone", s.vault.vault_id, "phone", "127.0.0.1", phone_port)]
         assert s.wifi_offer("deskdev1", "127.0.0.1", port) == {"notes": 1, "own_notes": 1}
         joined = s.wifi_join("deskdev1", "127.0.0.1", port)
         assert s.vault.vault_id == desk.vault_id and joined["imported"] == 1
@@ -1128,7 +1123,8 @@ def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPat
         def pair_just_after_reading():
             peers = read()
             monkeypatch.setattr(wifi_sync, "paired_peers", read)  # once
-            s._wifi._paired_here("deskdev1", "Desk", "abc123", "127.0.0.1", 4567)
+            done = wifi_sync.PairResult("deskdev1", b"k" * 32, "Desk", "abc123")
+            s._wifi._paired_here(done, "127.0.0.1", 4567)
             return peers
 
         monkeypatch.setattr(wifi_sync, "paired_peers", pair_just_after_reading)
@@ -1147,21 +1143,18 @@ def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPat
 def test_wifi_a_computer_paired_from_the_phone_is_answered(s, tmp_path: Path) -> None:
     """The phone typed the computer's code; the computer then connects to the phone."""
     from zettelapp.core import wifi_sync
+    from zettelapp.core.pairing import PairingCode
 
-    code = "135792468"
-    desk = wifi_sync.SyncServer(
-        tmp_path,
-        "deskvault",
-        "deskdev1",
-        lambda identity: wifi_sync.pairing_key(code) if identity == "pairing" else None,
-        name="Desk",
-    )
+    code = PairingCode()
+    desk = wifi_sync.SyncServer(tmp_path, "deskvault", "deskdev1", {}.get, code=code)
     desk_port = desk.start()
     port = s.wifi_start("Phone")["port"]
     try:
-        s.wifi_pair("127.0.0.1", desk_port, code)
-        key = wifi_sync.peer_key(code, "deskdev1", s._wifi.device)
-        wifi_sync._connect("127.0.0.1", port, "deskdev1", key).close()  # the handshake
+        s.wifi_pair("127.0.0.1", desk_port, code.show())
+        key = wifi_sync.paired_peers()["deskdev1"].key
+        there = (tmp_path, s.vault.vault_id, "deskdev1", s._wifi.device, key)
+        assert wifi_sync.round_with("127.0.0.1", port, *there)["received"] == 0
+        assert s.wifi_status()["peers"][0]["guessable"] is False
     finally:
         s.wifi_stop()
         desk.stop()

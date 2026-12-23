@@ -25,7 +25,7 @@ import uuid
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
@@ -45,6 +45,9 @@ from zettelapp.core.textutil import (
 )
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
+
+if TYPE_CHECKING:
+    from zettelapp.core.wifi_sync import PairResult
 
 GRAPH_COLOURS = ("tag", "kmeans", "hierarchical", "none")  # what the graph's colours tell
 
@@ -2067,24 +2070,31 @@ class Session:
         # reports it, so each one reported here is in the list too.
         paired = wifi.drain() if wifi else []
         peers = [
-            {"device": device, "name": peer.name, "address": peer.address, "port": peer.port}
+            {
+                "device": device,
+                "name": peer.name,
+                "address": peer.address,
+                "port": peer.port,
+                "guessable": peer.guessable,
+            }
             for device, peer in paired_peers().items()
         ]
         return {
             "running": wifi is not None,
             "peers": sorted(peers, key=lambda p: (p["name"].lower(), p["device"])),
-            "code": wifi.code if wifi and wifi.code else "",
+            "code": wifi.code.value if wifi else "",
             "paired": paired,
         }
 
     @api
     def wifi_pairing(self, on: bool) -> dict:
         """Show a pairing code (a new one each time), or stop answering it."""
-        from zettelapp.core.wifi_sync import new_pairing_code
-
-        wifi = self._running_wifi()
-        wifi.code = new_pairing_code() if on else None
-        return {"code": wifi.code or ""}
+        code = self._running_wifi().code
+        if on:
+            code.show()
+        else:
+            code.hide()
+        return {"code": code.value}
 
     @api
     def wifi_pair(self, host: str, port: int, code: str) -> dict:
@@ -2102,9 +2112,7 @@ class Session:
             )
         except WifiSyncError as error:
             raise VaultError(_("Could not pair: {reason}").format(reason=error)) from error
-        remember_peer(
-            done.peer, bytes.fromhex(done.key_hex), name=done.name, address=host, port=int(port)
-        )
+        remember_peer(done.peer, done.key, name=done.name, address=host, port=int(port))
         wifi.refresh()  # or this phone's own server would refuse the computer it paired with
         wifi.vaults[done.peer] = done.vault_id
         return {
@@ -2536,13 +2544,14 @@ class _Wifi:
     snapshot and appends to *paired*, under the lock."""
 
     def __init__(self, vault: Vault, name: str) -> None:
+        from zettelapp.core.pairing import PairingCode
         from zettelapp.core.sync import _device_id
         from zettelapp.core.wifi_sync import SyncServer
 
         self.name = name[:60]
         self.device = _device_id(vault)
         self.vault_id = vault.vault_id
-        self.code: str | None = None
+        self.code = PairingCode()
         self.vaults: dict[str, str] = {}
         self._paired: list[dict] = []
         self._lock = threading.Lock()
@@ -2557,6 +2566,7 @@ class _Wifi:
             self.name,
             self._peer_round,
             kind="phone",
+            code=self.code,
         )
         self.port = self.server.start()
 
@@ -2566,30 +2576,21 @@ class _Wifi:
         self._peers = paired_peers()
 
     def _key_for(self, identity: str) -> bytes | None:
-        from zettelapp.core.wifi_sync import PAIRING_IDENTITY, pairing_key
-
-        if identity == PAIRING_IDENTITY:
-            return pairing_key(self.code) if self.code else None
         peer = self._peers.get(identity)
         return peer.key if peer else None
 
-    def _paired_here(
-        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0, kind: str = ""
-    ) -> None:
+    def _paired_here(self, done: PairResult, host: str, port: int) -> None:
         """The server thread: a device typed this phone's code (and said where it serves)."""
-        from zettelapp.core.wifi_sync import asks_to_join, peer_key, remember_peer
+        from zettelapp.core.wifi_sync import asks_to_join, remember_peer
 
-        code = self.code
-        if code is None:
-            return
-        remember_peer(peer, peer_key(code, self.device, peer), name=name, address=host, port=port)
+        remember_peer(done.peer, done.key, name=done.name, address=host, port=port)
         self.refresh()
         with self._lock:
-            if vault_id:
-                self.vaults[peer] = vault_id
-            other = bool(vault_id) and vault_id != self.vault_id
-            told = {"device": peer, "name": name, "other_vault": other}
-            self._paired.append({**told, "offer": asks_to_join("phone", kind, typed=False)})
+            if done.vault_id:
+                self.vaults[done.peer] = done.vault_id
+            other = bool(done.vault_id) and done.vault_id != self.vault_id
+            told = {"device": done.peer, "name": done.name, "other_vault": other}
+            self._paired.append({**told, "offer": asks_to_join("phone", done.kind, typed=False)})
 
     def drain(self) -> list[dict]:
         with self._lock:

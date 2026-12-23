@@ -540,9 +540,18 @@ data class SourceCheck(val url: String? = null, val error: String = "")
 @Serializable
 data class WifiStarted(val port: Int, val device: String, val ref: String)
 
-/** A paired device, and the address it was last reached at. */
+/**
+ * A paired device, and the address it was last reached at. [guessable]: an older version paired
+ * them, with a key someone on the network could have worked out, so pairing again is offered.
+ */
 @Serializable
-data class WifiPeer(val device: String, val name: String = "", val address: String = "", val port: Int = 0)
+data class WifiPeer(
+    val device: String,
+    val name: String = "",
+    val address: String = "",
+    val port: Int = 0,
+    val guessable: Boolean = false,
+)
 
 /**
  * A device that paired with this phone: it typed the code shown here, or this phone typed its.

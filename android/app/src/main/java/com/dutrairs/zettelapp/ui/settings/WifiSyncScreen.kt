@@ -99,6 +99,14 @@ fun WifiSyncScreen(vm: AppViewModel, onBack: () -> Unit) {
                 )
             }
             wifi.peers.forEach { peer -> PeerRow(vm, peer) }
+            if (wifi.peers.any { it.guessable }) {
+                Text(
+                    tr("Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out."),
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (wifi.status.isNotEmpty()) {
                 Text(
                     wifi.status,
@@ -115,7 +123,7 @@ fun WifiSyncScreen(vm: AppViewModel, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             CodeRow(wifi.code) { wifi.newCode() }
-            val paired = wifi.peers.map { it.device }.toSet()
+            val paired = wifi.peers.filterNot { it.guessable }.map { it.device }.toSet() // the others can pair again
             val nearby = wifi.reach.values.filter { (it.joined || it.pairing) && it.device !in paired }.sortedBy { it.name }
             SectionLabel(tr("Devices in reach"))
             if (nearby.isEmpty()) {
@@ -147,7 +155,10 @@ private fun PeerRow(vm: AppViewModel, peer: WifiPeer) {
     var menu by remember { mutableStateOf(false) }
     ListItem(
         headlineContent = { Text(peer.name.ifBlank { peer.device.take(8) }) },
-        supportingContent = { Text(if (here) tr("in reach") else tr("not in reach")) },
+        supportingContent = {
+            val state = if (here) tr("in reach") else tr("not in reach")
+            Text(if (peer.guessable) state + " · " + tr("pair again") else state)
+        },
         leadingContent = { Icon(Icons.Outlined.Devices, null) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
