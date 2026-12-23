@@ -193,6 +193,26 @@ def test_a_search_finds_notes_close_in_meaning(s: Session, monkeypatch) -> None:
     assert asked == []  # the trash is searched by its words alone
 
 
+def test_a_search_in_a_large_vault_keeps_its_index_through_a_few_edits(s: Session) -> None:
+    ids = []
+    with s.vault.bulk_writes():
+        for i in range(200):
+            ids.append(s.vault.create_note(f"Note {i}", f"moss fern word{i} leaf{i % 7}").id)
+    s.list_notes(query="moss")
+    kept = s._meaning
+    s.save_note(ids[3], "Note 3", "heron by the river")
+    assert ids[3] in {r["id"] for r in s.list_notes(query="heron")}  # by its words
+    s.trash_note(ids[4])
+    assert ids[4] not in {r["id"] for r in s.list_notes(query="word4")}
+    assert s._meaning is kept
+    assert s._meaning_index() is not kept[1]  # sorting by closeness asks for a recent one
+    kept = s._meaning
+    for i in range(5, 9):
+        s.save_note(ids[i], f"Note {i}", "changed")
+    s.list_notes(query="moss")
+    assert s._meaning is not kept  # more than one change for each hundred notes
+
+
 def test_trash_restore_and_purge(s: Session) -> None:
     note = s.create_note("Gone soon")
     s.trash_note(note["id"])

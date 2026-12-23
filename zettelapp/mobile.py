@@ -427,7 +427,7 @@ class Session:
         words = split_query(query)[0]
         semantic = None
         if words and not trash and weights.get("semantic", 0) > 0:
-            semantic = self._meaning_index().search(words)
+            semantic = self._meaning_index(recent=False).search(words)
         ranked = hybrid_search(self.vault, query, notes, weights, semantic, include_deleted=trash)
         self._signals = {r.note_id: r.signals for r in ranked}
         by_id = {n.id: n for n in notes}
@@ -462,13 +462,18 @@ class Session:
             return self._meaning_index().closeness(anchor)
         return {}
 
-    def _meaning_index(self) -> Any:
-        """LSA embeddings of the live notes, built again once the vault has changed."""
+    def _meaning_index(self, recent: bool = True) -> Any:
+        """LSA embeddings of the live notes, built again once the vault has changed. That takes
+        seconds in a large vault, so a search, which finds a new note by its words anyway,
+        doesn't ask for a *recent* one: it may lack a change for each hundred notes."""
         from zettelapp.core.proximity import MeaningIndex
 
         generation = self.vault.generation
-        if self._meaning is None or self._meaning[0] != generation:
-            self._meaning = (generation, MeaningIndex(self.vault.all_notes(), self._words))
+        if self._meaning is not None:
+            built, index = self._meaning
+            if generation - built <= (0 if recent else len(index.position) // 100):
+                return index
+        self._meaning = (generation, MeaningIndex(self.vault.all_notes(), self._words))
         return self._meaning[1]
 
     def _note(self, note_id: str) -> Note:
