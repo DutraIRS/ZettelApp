@@ -64,7 +64,7 @@
     <keyword>markdown</keyword>
   </keywords>
   <releases>
-    <release version="1.7.1" date="2026-12-23">
+    <release version="1.7.1" date="2026-12-24">
       <description>
         <p>Transitive link types, where A to B and B to C also mean A to C, safer pairing over Wi-Fi
           (pair your devices again), stricter checks of notes, imports and
