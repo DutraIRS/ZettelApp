@@ -42,7 +42,7 @@ dev = [
     "pyinstaller>=6.10",
     "pip-audit>=2.10",
     "ruff>=0.17",
-    "rational==0.6.2a1",
+    "rational==0.7.0a1",
 ]
 
 [project.urls]
