@@ -7809,8 +7809,8 @@
   "where": [
    "zettelapp/core/anki_import.py:453",
    "zettelapp/core/importer.py:218",
-   "zettelapp/core/importer.py:679",
-   "zettelapp/core/importer.py:781"
+   "zettelapp/core/importer.py:703",
+   "zettelapp/core/importer.py:805"
   ]
  },
  "Skipped oversized image {name}": {
@@ -7828,13 +7828,13 @@
  "Skipped {name}: file too large": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:597"
+   "zettelapp/core/importer.py:621"
   ]
  },
  "Skipped {name}: {error}": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:603"
+   "zettelapp/core/importer.py:627"
   ]
  },
  "Solid": {
@@ -10411,7 +10411,7 @@
  "{name} is not UTF-8 text, so some of its letters may be wrong.": {
   "plural": null,
   "where": [
-   "zettelapp/core/importer.py:608"
+   "zettelapp/core/importer.py:632"
   ]
  },
  "{name} keeps a vault with {n} note. To sync with it, this computer becomes one of its devices.": {
@@ -10436,7 +10436,7 @@
  "{n} attachment that isn't a picture was not imported; its name stays in the text.": {
   "plural": "{n} attachments that aren't pictures were not imported; their names stay in the text.",
   "where": [
-   "zettelapp/core/importer.py:805"
+   "zettelapp/core/importer.py:829"
   ]
  },
  "{n} card": {
