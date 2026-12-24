@@ -37,5 +37,7 @@ def test_plain_text_keeps_underscores_inside_words():
     # Snippets in the note list showed "supported_by:: [[A]]" as "supportedby:: A"; a typed
     # link's type now goes with its brackets, and an underscore inside a word still stays.
     assert strip_markdown("supported_by:: [[A]]") == "A"
+    table = "Before\n\n| Case | Form |\n| --- | :-: |\n| **Nom.** | a \\| b |\n\n|x| is not a row"
+    assert strip_markdown(table) == "Before Case Form Nom. a | b |x| is not a row"
     assert strip_markdown("see supported_by") == "see supported_by"
     assert strip_markdown("_italic_ and __bold__ in snake_case") == "italic and bold in snake_case"

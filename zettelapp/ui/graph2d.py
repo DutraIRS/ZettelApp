@@ -39,8 +39,10 @@ from zettelapp.ui.graph_common import (
 )
 from zettelapp.ui.graph_paint import LinkLines, draw_title
 from zettelapp.ui.link_style import link_pen, tip_pen
+from zettelapp.ui.widgets import plain
 
 LANE_SPREAD = 20.0  # scene units between links that join the same two notes
+IMPLIED_FADE = 0.4  # how strong a link that only follows from others is, next to the rest
 GLOW = 9.0  # how far a diffusion's glow reaches past the most influenced note
 MAX_LABELS = 400  # labels on screen at once, whatever fits: placing them stays quick
 
@@ -182,7 +184,7 @@ class NodeItem(QGraphicsObject):
         )
         self.setAcceptHoverEvents(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(self.title)
+        self.setToolTip(plain(self.title))
         self.setZValue(2)
         self.label = NodeLabel(self)
 
@@ -387,19 +389,21 @@ class Graph2DView(QGraphicsView):
         self.edge_items, self.hull_items = [], []
         t = theme.current()
         # One item for the lines of each link type and one for their tips, which are
-        # drawn solid (and filled) whatever the line style.
-        lines: dict[str, list[QPainterPath]] = {}
-        tips: dict[tuple[str, bool], QPainterPath] = {}  # (type, filled) -> its tips
+        # drawn solid (and filled) whatever the line style. Implied links are fainter.
+        lines: dict[tuple[str, bool], list[QPainterPath]] = {}  # (type, implied) -> its lines
+        tips: dict[tuple[str, bool, bool], QPainterPath] = {}  # and whether the tip is filled
         for i, link in enumerate(self.data.links):
             shape = self._edge(i)
             if shape is None:
                 continue
-            lines.setdefault(link.type, []).append(shape.path)
+            kind = (link.type, link.implied)
+            lines.setdefault(kind, []).append(shape.path)
             for tip, filled in _tips(shape):
-                tips.setdefault((link.type, filled), QPainterPath()).addPath(tip)
-        for type_id, paths in lines.items():
-            own = [(p, f) for (kind, f), p in tips.items() if kind == type_id]
-            self.edge_items += self._edge_items(type_id, paths, own, 1.6, 0.55, 1)
+                tips.setdefault((*kind, filled), QPainterPath()).addPath(tip)
+        for (type_id, implied), paths in lines.items():
+            own = [(p, f) for (*kind, f), p in tips.items() if kind == [type_id, implied]]
+            alpha = IMPLIED_FADE if implied else 1.0
+            self.edge_items += self._edge_items(type_id, paths, own, 1.6, 0.55 * alpha, 1)
         if self.show_groups:
             self._add_group_hulls(scene, t)
         self._update_overlay()
@@ -519,7 +523,7 @@ class Graph2DView(QGraphicsView):
             if shape is None:
                 continue
             self.overlay_items += self._edge_items(
-                link.type, [shape.path], _tips(shape), 2.6, 1.0, 1.5
+                link.type, [shape.path], _tips(shape), 2.6, 0.6 if link.implied else 1.0, 1.5
             )
         font = theme.ui_font(8)
         here = QPointF(*self.positions[focus])

@@ -46,6 +46,10 @@ Ver [[Curva del olvido|la curva]].   (texto de enlace personalizado)
 <p>Ctrl+K (<em>Insertar ▸ Enlazar a nota…</em>) abre un selector que busca en títulos y texto y te permite elegir el
 tipo de enlace. Un enlace a un título que aún no existe se muestra en gris en la vista previa; haz clic en él para crear
 esa nota. Cuando más tarde creas o renombras una nota, se actualizan los enlaces que mencionan su título.</p>
+<p>Si varias notas tienen el mismo título, cada una aparece con una etiqueta que las demás no tienen, como en
+<em>Imperativo (latín)</em>, o con la fecha en que se creó. Al elegir una se escribe un enlace con el ID de la nota,
+<code>[[20261027153012|Imperativo (latín)]]</code>, que siempre lleva a esa nota; el texto después de <code>|</code> puedes cambiarlo.
+Un título escrito a mano, <code>[[Imperativo]]</code>, lleva a la más antigua de ellas.</p>
 <h3 id="enlaces-con-tipo">Enlaces con tipo</h3>
 <p>Los enlaces pueden decir <strong>cómo</strong> se relacionan dos notas. Pon el tipo de enlace delante del enlace, seguido de <code>::</code>:</p>
 <pre><code class="language-markdown">supports:: [[Curva del olvido]]
@@ -137,6 +141,20 @@ Los tipos <strong>no dirigidos</strong>, como <em>Relacionada con</em> y <em>Con
 <p>Para que el texto de ambas notas vaya a la par, ajusta <em>Herramientas ▸ Opciones ▸ Tipos de enlace ▸ Cuando una nota enlaza otra en su texto</em> para escribir el enlace al final o al principio de la nota enlazada: al escribir <code>discusses:: [[B]]</code> en A se añade <code>discussed_by:: [[A]]</code> a B (y <code>related:: [[A]]</code> para un enlace simple), y al borrar el enlace del texto de A esa línea desaparece de B. Viene desactivado.</p>
 <p>Para invertir un enlace dirigido creado al revés, haz clic derecho en él en el panel lateral y elige
 <strong>Invertir dirección</strong>. Los enlaces escritos en el texto se invierten editando el texto.</p>
+<h3 id="enlaces-implícitos">Enlaces implícitos</h3>
+<p>Un tipo de enlace puede ser <strong>transitivo</strong>: entonces un enlace de A a B y otro de B a C significan también uno de A a C.
+Marca <strong>Transitivo</strong> para ese tipo en <em>Herramientas ▸ Opciones ▸ Tipos de enlace</em>. Está desactivado en todos hasta que lo hagas.</p>
+<ul>
+<li>Un tipo <strong>no dirigido</strong> se sigue en ambos sentidos. Con un tipo <em>Equivale a</em>, si A equivale a B y B a C, las tres son
+equivalentes, sea cual sea la nota en la que se escribió cada enlace.</li>
+<li>Un tipo <strong>dirigido</strong> se sigue solo en su dirección. Si una rueda es <em>parte de</em> un coche y el coche es <em>parte de</em> una flota,
+la rueda es parte de la flota; la flota no es parte de la rueda, y dos partes del mismo coche no quedan enlazadas entre sí.</li>
+</ul>
+<p>El panel lateral muestra estos enlaces en <strong>Enlaces implícitos</strong>, con las notas por las que pasan. Se deducen de tus
+enlaces, nunca se escriben en tus notas y no cuentan como enlaces; para quitar uno, quita un enlace del que se deduce. El
+grafo los dibuja, más tenues que el resto, cuando marcas <strong>Mostrar enlaces implícitos</strong> en su menú <strong>Tipos de enlace</strong>.</p>
+<p>Deja la casilla sin marcar donde la regla no se cumple: una nota que contradice a la que contradice la tuya bien puede
+estar de acuerdo contigo.</p>
 <h3 id="enlaces-en-el-panel-lateral">Enlaces en el panel lateral</h3>
 <p>El panel lateral enumera los <strong>Enlaces</strong> (salientes) de la nota y sus <strong>Retroenlaces</strong> (entrantes), cada uno con su tipo.</p>
 <ul>
@@ -154,6 +172,7 @@ inverso (y la punta de flecha) solo aparecen en los tipos dirigidos; mientras no
 «Nameon (inverso)»). En el texto, <code>reverse_nameon::</code> siempre sirve para la dirección inversa, sea cual sea el
 nombre inverso.</li>
 <li><strong>Dirigido</strong>: si el tipo se lee distinto desde cada lado y tiene punta de flecha.</li>
+<li><strong>Transitivo</strong>: si de A a B y de B a C significa también de A a C (consulta <a href="#enlaces-impl%C3%ADcitos">Enlaces implícitos</a>).</li>
 <li><strong>Color</strong>: haz clic en el botón de color para elegir cualquier color.</li>
 <li><strong>Línea</strong>: continua, guiones, punteada, guion-punto, guion-punto-punto o guion largo.</li>
 <li><strong>Punta de flecha</strong>: la punta que se dibuja donde llega un enlace dirigido: un triángulo relleno, una flecha abierta, un

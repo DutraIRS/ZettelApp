@@ -62,6 +62,11 @@ Ctrl+K (*Inserir ▸ Link para nota…*) abre um seletor que busca em títulos e
 tipo de link. Um link para um título que ainda não existe aparece em cinza na pré-visualização; clique nele para criar
 essa nota. Quando você criar ou renomear uma nota depois, os links que mencionam o título dela são atualizados.
 
+Se várias notas têm o mesmo título, cada uma aparece com uma tag que as outras não têm, como em
+*Imperativo (latim)*, ou com a data em que foi criada. Escolher uma escreve um link com o ID da nota,
+`[[20261027153012|Imperativo (latim)]]`, que sempre leva a essa nota; o texto depois de `|` você pode mudar.
+Um título digitado à mão, `[[Imperativo]]`, leva à mais antiga delas.
+
 ### Links tipados
 
 Os links podem dizer **como** duas notas se relacionam. Coloque o tipo de link antes do link, seguido de `::`:
@@ -105,6 +110,23 @@ Para manter o texto das duas notas em sintonia, ajuste *Ferramentas ▸ Opções
 Para inverter um link direcionado criado ao contrário, clique com o botão direito nele no painel lateral e escolha
 **Inverter direção**. Os links escritos no texto são invertidos editando-se o texto.
 
+### Links implícitos
+
+Um tipo de link pode ser **transitivo**: então um link de A para B e outro de B para C significam também um de A para C.
+Marque **Transitivo** para o tipo em *Ferramentas ▸ Opções ▸ Tipos de link*. Fica desligado em todos os tipos até você marcar.
+
+- Um tipo **não direcionado** é seguido nos dois sentidos. Com um tipo *Equivalente a*, se A equivale a B e B a C, as três são
+  equivalentes, seja qual for a nota em que cada link foi escrito.
+- Um tipo **direcionado** é seguido só na sua direção. Se uma roda é *parte de* um carro e o carro é *parte de* uma frota, a
+  roda é parte da frota; a frota não é parte da roda, e duas partes do mesmo carro não ficam ligadas entre si.
+
+O painel lateral lista esses links em **Links implícitos**, com as notas por onde passam. Eles são deduzidos dos seus links,
+nunca escritos nas suas notas, e não contam como links; para remover um, remova um link do qual ele decorre. O grafo os
+desenha, mais fracos que os outros, quando você marca **Mostrar links implícitos** no menu **Tipos de link** dele.
+
+Deixe a caixa desmarcada onde a regra não vale: uma nota que contradiz o que contradiz a sua pode muito bem concordar com
+você.
+
 ### Links no painel lateral
 
 O painel lateral lista os **Links** da nota (saída) e os **Backlinks** (entrada), cada um com seu tipo.
@@ -124,6 +146,7 @@ altere-o ao lado dela:
   "Nomeon (inverso)"). No texto, `reverse_nomeon::` sempre funciona para a direção inversa, seja qual for o
   nome inverso.
 - **Direcionado**: se o tipo se lê de forma diferente de cada lado e ganha uma ponta de seta.
+- **Transitivo**: se de A para B e de B para C significa também de A para C (veja [Links implícitos](#links-implícitos)).
 - **Cor**: clique no botão de cor para escolher qualquer cor.
 - **Linha**: sólida, tracejada, pontilhada, traço-ponto, traço-ponto-ponto ou traço longo.
 - **Ponta da seta**: a ponta desenhada onde um link direcionado chega: um triângulo preenchido, uma seta aberta, um

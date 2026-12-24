@@ -287,7 +287,8 @@ fun GraphCanvas(
                 val lit = (selected == null || edge.src == selected || edge.dst == selected) &&
                     (highlight == null || (edge.src in highlight && edge.dst in highlight))
                 val fade = if (threeD) (0.35f + 0.65f * ((pa.grow + pb.grow) / 2 - 0.7f).coerceIn(0f, 1f)) else 1f
-                val color = if (lit) (typeColors[edge.type] ?: unknownType).copy(alpha = 0.75f * fade) else dimmed
+                val strength = if (edge.implied) 0.3f else 0.75f
+                val color = if (lit) (typeColors[edge.type] ?: unknownType).copy(alpha = strength * fade) else dimmed
                 val dash = type?.lineStyle?.let { Dashes[it] }
                 drawLine(color, pa.at, pb.at, strokeWidth = 1.6.dp.toPx() * scale.coerceIn(0.6f, 1.6f), pathEffect = dash)
                 if (type?.directed == true) arrow(pa.at, pb.at, radius(b, pb.grow), color)

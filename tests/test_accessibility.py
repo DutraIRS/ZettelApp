@@ -13,8 +13,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-from zettelapp.platforms import Platform  # noqa: E402
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from zettelapp.platforms import Platform
 
 _PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"

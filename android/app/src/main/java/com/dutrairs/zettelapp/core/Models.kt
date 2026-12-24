@@ -106,6 +106,7 @@ data class LinkedNote(
     val color: String,
     @SerialName("from_text") val fromText: Boolean = false,
     val outgoing: Boolean = true,
+    val via: String = "", // the notes in between, for a link that follows from others
 )
 
 @Serializable
@@ -123,6 +124,8 @@ data class Card(
 data class NoteDetails(
     val links: List<LinkedNote> = emptyList(),
     val backlinks: List<LinkedNote> = emptyList(),
+    val implied: List<LinkedNote> = emptyList(), // what the links of transitive types imply
+    @SerialName("implied_cut") val impliedCut: Boolean = false, // there are more than these
     val cards: List<Card> = emptyList(),
 )
 
@@ -145,6 +148,7 @@ data class LinkType(
     @SerialName("line_style") val lineStyle: String = "solid",
     val arrow: String = "triangle",
     @SerialName("start_arrow") val startArrow: String = "none",
+    val transitive: Boolean = false, // A to B and B to C also mean A to C
     val count: Int = 0,
 )
 
@@ -174,7 +178,7 @@ data class GraphNode(
 )
 
 @Serializable
-data class GraphEdge(val src: String, val dst: String, val type: String)
+data class GraphEdge(val src: String, val dst: String, val type: String, val implied: Boolean = false)
 
 @Serializable
 data class GraphData(
@@ -184,7 +188,10 @@ data class GraphData(
     val groups: List<String> = emptyList(), // the groups' names, in the palette's order
     val quality: String = "", // how the groups were made, and how well
     val dims: Int = 2,
-)
+) {
+    /** The links the notes have, without those that only follow from them. */
+    val ownEdges get() = edges.filterNot { it.implied }
+}
 
 @Serializable
 data class QuizMode(val id: String, val label: String)
@@ -526,6 +533,10 @@ data class SyncRound(
     val assets: String = "",
 )
 
+/** How many of the staged pictures were what their names say, and are in the vault now. */
+@Serializable
+data class SyncPictures(val received: Int = 0)
+
 /** A source link as the core would save it, or why it can't be one. */
 @Serializable
 data class SourceCheck(val url: String? = null, val error: String = "")
@@ -536,9 +547,18 @@ data class SourceCheck(val url: String? = null, val error: String = "")
 @Serializable
 data class WifiStarted(val port: Int, val device: String, val ref: String)
 
-/** A paired device, and the address it was last reached at. */
+/**
+ * A paired device, and the address it was last reached at. [guessable]: an older version paired
+ * them, with a key someone on the network could have worked out, so pairing again is offered.
+ */
 @Serializable
-data class WifiPeer(val device: String, val name: String = "", val address: String = "", val port: Int = 0)
+data class WifiPeer(
+    val device: String,
+    val name: String = "",
+    val address: String = "",
+    val port: Int = 0,
+    val guessable: Boolean = false,
+)
 
 /**
  * A device that paired with this phone: it typed the code shown here, or this phone typed its.

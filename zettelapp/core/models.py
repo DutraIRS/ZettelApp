@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -15,6 +15,16 @@ from zettelapp.i18n import N_, _
 
 def utc_now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def local_time(iso: object) -> datetime | None:
+    """A stored ISO time in this computer's time zone (one without a zone is taken as local),
+    or None when it isn't a time this computer can show: a note that was synced or imported
+    may say anything, and Windows can't show the year 9999."""
+    try:
+        return datetime.fromisoformat(iso).astimezone() if isinstance(iso, str) else None
+    except (OSError, OverflowError, ValueError):
+        return None
 
 
 @dataclass
@@ -40,6 +50,7 @@ class Note:
 # source note; "inline-reverse" in the text of its target, with the type's reverse name
 # (discussed_by::[[A]] in B is the link A -> B of type "discusses").
 TEXT_ORIGINS = ("inline", "inline-reverse")
+IMPLIED_ORIGIN = "implied"  # of a link that is only worked out from others (core/implied.py)
 
 
 @dataclass(frozen=True)
@@ -53,6 +64,10 @@ class Link:
     def from_text(self) -> bool:
         """Written in a note's text: it changes by editing the text, not by hand."""
         return self.origin in TEXT_ORIGINS
+
+    @property
+    def implied(self) -> bool:
+        return self.origin == IMPLIED_ORIGIN
 
 
 TAG_RELATION_TYPES = ("parent", "related", "synonym")
@@ -124,28 +139,27 @@ class TagGraph:
             found = self._reach(found | related, "parent", "synonym")
         return found
 
-    def canonical(self, tag: str) -> str:
+    def _parents(self, tags: set[str]) -> set[str]:
+        return {p for p, children in self._edges["parent"].items() if children & tags}
+
+    def canonical(self, tag: str, skip: Collection[str] = ()) -> str:
         """The tag that stands for *tag* when things are grouped: the synonym set's first
         name (alphabetically, so every member agrees), then up the parent chain, so notes
-        tagged with a child or a synonym sit in the root tag's group."""
+        tagged with a child or a synonym sit in the root tag's group. The tags in *skip*, and
+        their synonyms, stand for no other: the chain goes on past them."""
+        skip = set(skip)
         seen = {tag}
-        current = tag
-        while True:
-            closure = self._reach({current}, "synonym")
-            current = min(closure, key=fold)
-            parents = sorted(
-                {
-                    p
-                    for t in closure
-                    for p, children in self._edges["parent"].items()
-                    if t in children
-                },
-                key=fold,
-            )
-            if not parents or parents[0] in seen:
-                return current
-            seen.add(current)
-            current = parents[0]
+        names = self._reach({tag}, "synonym")
+        found = min(names - skip or {tag}, key=fold)
+        while parents := self._parents(names) - seen:
+            standing = [p for p in parents if not self._reach({p}, "synonym") & skip]
+            if standing:
+                parents = {min(standing, key=fold)}
+            seen |= parents
+            names = self._reach(parents, "synonym")
+            if standing:
+                found = min(names, key=fold)
+        return found
 
 
 # How a link type is drawn. Dashes are a second cue besides colour (for colour-blind
@@ -186,6 +200,7 @@ class LinkType:
     line_style: str = "solid"
     arrow: str = "triangle"
     start_arrow: str = "none"
+    transitive: bool = False  # A to B and B to C also mean A to C (core/implied.py)
 
     def label_for(self, outgoing: bool) -> str:
         return self.label if outgoing or not self.directed else self.inverse_label

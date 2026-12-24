@@ -57,7 +57,8 @@ import com.dutrairs.zettelapp.core.trn
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.components.FullScreenDialog
 import com.dutrairs.zettelapp.ui.notes.SectionLabel
-import com.dutrairs.zettelapp.ui.review.html
+import com.dutrairs.zettelapp.ui.review.CardText
+import com.dutrairs.zettelapp.ui.review.needsPage
 import kotlinx.coroutines.delay
 
 /** AnkiTypeChoice.title: the question of the note's first card. */
@@ -175,7 +176,7 @@ fun AnkiImportDialog(vm: AppViewModel, job: AppViewModel.AnkiImport) {
                 SectionLabel(tr("Tags"))
                 CheckRow(tr("Keep Anki's tags"), null, choices.keepTags) { choices.keepTags = it }
                 CheckRow(tr("Tag each note with its deck"), null, choices.deckTags) { choices.deckTags = it }
-                PreviewCard(preview) { index += it }
+                PreviewCard(vm, preview) { index += it }
             }
         }
     }
@@ -266,7 +267,7 @@ private fun CardChoices(summary: AnkiSummary, kind: AnkiNoteType, choices: AnkiC
 }
 
 @Composable
-private fun PreviewCard(preview: AnkiPreview?, onStep: (Int) -> Unit) {
+private fun PreviewCard(vm: AppViewModel, preview: AnkiPreview?, onStep: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             tr("Preview"),
@@ -296,7 +297,7 @@ private fun PreviewCard(preview: AnkiPreview?, onStep: (Int) -> Unit) {
                 Text(shown.tags.joinToString(" ") { "#$it" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
             if (shown.body.isNotBlank()) {
-                Text(html(shown.body))
+                CardText(vm, shown.body)
             } else {
                 Text(tr("No text"), fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -307,12 +308,22 @@ private fun PreviewCard(preview: AnkiPreview?, onStep: (Int) -> Unit) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            shown.cards.forEach { card ->
-                HorizontalDivider()
-                Text(tr("Question"), style = MaterialTheme.typography.labelLarge)
-                Text(html(card.front))
-                Text(tr("Answer"), style = MaterialTheme.typography.labelLarge)
-                Text(html(card.back))
+            if (shown.cards.any { needsPage(it.front + it.back) }) {
+                // One page for them all: a note can make dozens of cards, too many views of their own.
+                CardText(
+                    vm,
+                    shown.cards.joinToString("") { card ->
+                        "<hr><h4>${tr("Question")}</h4>${card.front}<h4>${tr("Answer")}</h4>${card.back}"
+                    },
+                )
+            } else {
+                shown.cards.forEach { card ->
+                    HorizontalDivider()
+                    Text(tr("Question"), style = MaterialTheme.typography.labelLarge)
+                    CardText(vm, card.front)
+                    Text(tr("Answer"), style = MaterialTheme.typography.labelLarge)
+                    CardText(vm, card.back)
+                }
             }
         }
     }

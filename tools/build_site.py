@@ -27,9 +27,9 @@ from markdown_it import MarkdownIt
 from rational.export import export_site
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import microsoft_store  # noqa: E402  (the version the Microsoft Store offers)
+import microsoft_store
 
-from website import (  # noqa: E402  (the site itself: data, components and the Rational app)
+from website import (
     GOOGLE_PLAY_LISTED,
     LANGS,
     PAGES,

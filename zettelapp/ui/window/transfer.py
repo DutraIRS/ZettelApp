@@ -15,7 +15,7 @@ from zettelapp.core.storage import Vault
 from zettelapp.i18n import _, n_
 from zettelapp.paths import documents_dir
 from zettelapp.ui.dialogs import ExportDialog
-from zettelapp.ui.widgets import run_dialog
+from zettelapp.ui.widgets import plain, run_dialog
 from zettelapp.ui.workers import run_task
 
 
@@ -89,7 +89,7 @@ class TransferMixin:
         run_task(
             work,
             on_done=done,
-            on_error=lambda msg: QMessageBox.warning(self, _("Export failed"), msg),
+            on_error=lambda msg: QMessageBox.warning(self, _("Export failed"), plain(msg)),
         )
 
     def import_dialog(self) -> None:
@@ -122,7 +122,7 @@ class TransferMixin:
             package = open_package(path)
         except (ValueError, OSError) as exc:  # or UnsafeInputError
             QApplication.restoreOverrideCursor()
-            QMessageBox.warning(self, _("Import failed"), str(exc))
+            QMessageBox.warning(self, _("Import failed"), plain(str(exc)))
             return
         with package:
             summary = summarize(package)
@@ -159,11 +159,11 @@ class TransferMixin:
         finally:
             QApplication.restoreOverrideCursor()  # whatever happened
         if failure:
-            QMessageBox.warning(self, _("Import failed"), failure)
+            QMessageBox.warning(self, _("Import failed"), plain(failure))
             return
         self.list.refresh()
         self.list.refresh_tags()
-        self._update_counts()
+        self._vault_settled()
         self.suggestions.invalidate()
         self.graph.invalidate()
         items = [

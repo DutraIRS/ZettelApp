@@ -291,7 +291,7 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
                     "save_link_type",
                     "type_id" to type.id, "label" to edited.label, "inverse_label" to edited.inverseLabel,
                     "color" to edited.color, "directed" to edited.directed, "line_style" to edited.lineStyle,
-                    "arrow" to edited.arrow, "start_arrow" to edited.startArrow,
+                    "arrow" to edited.arrow, "start_arrow" to edited.startArrow, "transitive" to edited.transitive,
                 )
                 vm.refreshAll()
             }
@@ -315,6 +315,7 @@ private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (LinkT
     var label by remember { mutableStateOf(type.label) }
     var inverse by remember { mutableStateOf(type.inverseLabel) }
     var directed by remember { mutableStateOf(type.directed) }
+    var transitive by remember { mutableStateOf(type.transitive) }
     var color by remember { mutableStateOf(type.color) }
     var line by remember { mutableStateOf(type.lineStyle) }
     var arrow by remember { mutableStateOf(type.arrow) }
@@ -332,6 +333,14 @@ private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (LinkT
                 }
                 if (directed) {
                     OutlinedTextField(inverse, { inverse = it }, label = { Text(tr("Seen from the other note")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val step = if (directed) " → " else " – " // followed one way, or both ways
+                    Text(
+                        tr("Transitive: {chain} means {link}", "chain" to "A${step}B${step}C", "link" to "A${step}C"),
+                        Modifier.weight(1f).padding(end = 12.dp),
+                    )
+                    Switch(transitive, { transitive = it })
                 }
                 Text(tr("Colour"), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -367,7 +376,7 @@ private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (LinkT
                     onSave(
                         type.copy(
                             label = label.trim(), inverseLabel = inverse.trim(), color = color, directed = directed,
-                            lineStyle = line, arrow = arrow, startArrow = start,
+                            transitive = transitive, lineStyle = line, arrow = arrow, startArrow = start,
                         ),
                     )
                     onDismiss()

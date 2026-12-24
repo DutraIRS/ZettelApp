@@ -53,8 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -71,13 +69,6 @@ import com.dutrairs.zettelapp.ui.Route
 import com.dutrairs.zettelapp.ui.components.EmptyState
 import com.dutrairs.zettelapp.ui.components.Loading
 import kotlinx.coroutines.launch
-
-/** HTML from the core's renderer as styled text (cards and questions are short). */
-fun html(text: String): AnnotatedString {
-    // fromHtml ends a paragraph with a line break, which would leave an empty line on the card.
-    val parsed = AnnotatedString.fromHtml(text.trim())
-    return parsed.subSequence(0, parsed.text.trimEnd().length)
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -168,16 +159,13 @@ private fun QuestionView(vm: AppViewModel, q: Question, key: Int, onNext: (Boole
             ) {
                 Column(Modifier.padding(24.dp)) {
                     val showAnswerInPlace = revealed && q.inPlace
-                    Text(
-                        html(if (showAnswerInPlace) q.answer else q.prompt),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    CardText(vm, if (showAnswerInPlace) q.answer else q.prompt, MaterialTheme.typography.titleLarge)
                     AnimatedVisibility(visible = revealed && !q.inPlace && q.kind == "flashcard") {
                         Column {
                             Spacer(Modifier.height(16.dp))
                             androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             Spacer(Modifier.height(16.dp))
-                            Text(html(q.answer), style = MaterialTheme.typography.bodyLarge)
+                            CardText(vm, q.answer, MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }

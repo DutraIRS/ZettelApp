@@ -43,7 +43,7 @@ from zettelapp.core.diffusion import (
     weighted_frames,
 )
 from zettelapp.core.graph import force_layout, merge_reciprocal, subgraph
-from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_shown
+from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_shown, tag_stand_ins
 from zettelapp.core.models import Note
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
@@ -367,9 +367,19 @@ class GraphPage(QWidget):
         self.types_list.ensurePolished()
         self.types_list.itemChanged.connect(self._type_ticked)
         self.types_list.setItemDelegateForColumn(1, _CenteredCheckDelegate(self.types_list))
-        self.types_button = _popup_button(
-            _("Link types"), "filter", self.types_list, self._fill_types
+        self.implied_box = QCheckBox(_("Show implied links"))
+        self.implied_box.setToolTip(
+            _("Draw the links that follow from those of a transitive type, fainter than the rest")
         )
+        self.implied_box.setChecked(bool(settings.get(settings.GRAPH_IMPLIED, False)))
+        self.implied_box.toggled.connect(self._implied_changed)
+        types_popup = QWidget()
+        types_lay = QVBoxLayout(types_popup)
+        types_lay.setContentsMargins(8, 4, 8, 8)
+        types_lay.setSpacing(6)
+        types_lay.addWidget(self.types_list)
+        types_lay.addWidget(self.implied_box)
+        self.types_button = _popup_button(_("Link types"), "filter", types_popup, self._fill_types)
         self.types_button.setToolTip(_("Choose which link types the graph shows"))
         self.tags_tree = QTreeWidget()
         self.tags_tree.setAccessibleName(_("Tags in the graph"))
@@ -624,7 +634,8 @@ class GraphPage(QWidget):
 
     @staticmethod
     def _fit_popup(view, rows: int, width: int, ceiling: int = 420) -> None:
-        row = view.sizeHintForRow(0) if rows else 24
+        # The first row, All, has no picture and is lower than the others
+        row = max(view.sizeHintForRow(0), view.sizeHintForRow(rows - 1)) if rows else 24
         header = view.header().sizeHint().height() if isinstance(view, QTreeWidget) else 0
         view.setFixedSize(width, min(ceiling, header + max(rows, 1) * row + 8))
 
@@ -646,7 +657,12 @@ class GraphPage(QWidget):
             self.types_list.addTopLevelItem(item)
         self.types_list.blockSignals(False)
         self._sync_type_masters()
+        self.implied_box.setVisible(any(lt.transitive for lt in types))
         self._fit_popup(self.types_list, len(types) + 2, 260)
+
+    def _implied_changed(self, on: bool) -> None:
+        settings.put(settings.GRAPH_IMPLIED, on)
+        self._filter_timer.start()
 
     def _type_ticked(self, item: QTreeWidgetItem, column: int) -> None:
         type_id = item.data(0, Qt.ItemDataRole.UserRole)
@@ -852,7 +868,7 @@ class GraphPage(QWidget):
             self.status.emit(_("Select a note in the graph to start a diffusion from."))
             return
         measure = self.diffuse_measure.currentData()
-        links = list(data.links)
+        links = data.own_links
         notes = []
         if measure == "similarity":
             notes = [n for n in map(self.window.vault.get_note, data.ids) if n is not None]
@@ -933,6 +949,12 @@ class GraphPage(QWidget):
             return sorted(subgraph([self.focus_id], links, self.depth_spin.value()))
         return sorted(notes)
 
+    def _implied(self, vault, ids: list[str]) -> list:
+        """The links that follow from others between the notes drawn, if they are to be shown."""
+        if not settings.get(settings.GRAPH_IMPLIED, False):
+            return []
+        return vault.implied_between(ids, self.hidden_types)
+
     def _shown_notes(self, vault) -> dict[str, Note]:
         """The notes neither hidden nor filtered out by their tags (the focus always shows)."""
         any_rule = bool(settings.get(settings.GRAPH_TAGS_HIDE_ANY, True))
@@ -962,6 +984,7 @@ class GraphPage(QWidget):
         links = [l for l in links if l.src in id_set and l.dst in id_set]
         self._ids = ids
         data = _graph_data(vault, notes, ids, links, type_map, self.focus_id if local else None)
+        data.links = links + self._implied(vault, ids)  # drawn, but they move no note
         mode = self.color_by.currentData()
         dims = 3 if self.dim_group.checkedId() == 1 else 2
         grouping = self.group_box.isChecked() and mode != "none"
@@ -972,12 +995,8 @@ class GraphPage(QWidget):
         self.status.emit(_("Computing graph layout…"))
 
         ungrouped = frozenset(self.ungrouped_tags)
-        tag_counts = Counter(t for i in ids for t in notes[i].tags if t not in ungrouped)
-        # The ontology shapes tag groups: synonyms and child tags sit in their root tag's
-        # group (resolved here, on this thread; the worker only reads the mapping).
-        onto = vault.tag_graph()
-        canon = {t: onto.canonical(t) for t in tag_counts}
-        ontology_merges = any(c != t for t, c in canon.items())
+        # Read here, on this thread: the worker only looks tags up in it.
+        canon = tag_stand_ins(ids, notes, vault.tag_graph(), ungrouped)
         note_payload = [notes[i] for i in ids]
         cluster_key = (
             mode,
@@ -999,9 +1018,7 @@ class GraphPage(QWidget):
             extras: dict[str, set[int]] = {}
             overlap = self.overlap_box.isChecked()
             if mode == "tag":
-                group_of, names, quality, extras = tag_groups(
-                    ids, notes, canon, overlap, ontology_merges
-                )
+                group_of, names, quality, extras = tag_groups(ids, notes, canon, overlap)
             elif mode in ("kmeans", "hierarchical"):
                 cluster_result = cached_clusters or cluster_notes(
                     note_payload,
@@ -1071,7 +1088,7 @@ class GraphPage(QWidget):
             item.setData(Qt.ItemDataRole.UserRole, -1)
             self.legend.addItem(item)
         self.type_legend.clear()
-        used = Counter(l.type for l in data.links)
+        used = Counter(l.type for l in data.own_links)
         for lt in types:
             if used.get(lt.id):
                 self.type_legend.addItem(

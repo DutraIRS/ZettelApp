@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zettelapp.core.implied import Implied
 from zettelapp.core.models import Link, LinkType
 from zettelapp.core.suggest import Suggestion
 from zettelapp.i18n import _
@@ -29,6 +30,7 @@ from zettelapp.ui.widgets import (
     decorative,
     label,
     link_button,
+    plain,
     read_on_one_line,
     tool_button,
 )
@@ -110,6 +112,12 @@ class _SuggestionRow(QWidget):
         )
 
 
+def _fit_rows(widget: QListWidget) -> None:
+    """Make the list as tall as its rows, up to a point."""
+    height = sum(widget.sizeHintForRow(i) for i in range(widget.count())) + 6
+    widget.setFixedHeight(min(max(height, 30), 420))
+
+
 class SidePanel(QWidget):
     openNote = Signal(str)
     acceptSuggestion = Signal(str, str)
@@ -172,6 +180,15 @@ class SidePanel(QWidget):
         layout.addWidget(label(_("Backlinks"), "section"))
         self.incoming = self._list(_("Backlinks"))
         layout.addWidget(self.incoming)
+        self.implied_head = label(_("Implied links"), "section")
+        layout.addWidget(self.implied_head)
+        self.implied = self._list(_("Implied links"))
+        layout.addWidget(self.implied)
+        self.implied_note = label(
+            _("Only the nearest are listed: more links follow from these."), "caption", wrap=True
+        )
+        layout.addWidget(self.implied_note)
+        self.set_implied("", [], False, {})
         layout.addStretch(1)
 
     def _list(self, name: str) -> QListWidget:
@@ -241,7 +258,7 @@ class SidePanel(QWidget):
                 other = link.dst if out else link.src
                 item.setData(Qt.ItemDataRole.UserRole, (link, other))
                 item.setToolTip(
-                    f"{verb} “{title}”"
+                    plain(f"{verb} “{title}”")
                     + ("  " + _("(from a [[link]] in the text)") if link.from_text else "")
                 )
                 widget.addItem(item)
@@ -251,8 +268,37 @@ class SidePanel(QWidget):
                 )
                 placeholder.setFlags(Qt.ItemFlag.NoItemFlags)
                 widget.addItem(placeholder)
-            height = sum(widget.sizeHintForRow(i) for i in range(widget.count())) + 6
-            widget.setFixedHeight(min(max(height, 30), 420))
+            _fit_rows(widget)
+
+    def set_implied(
+        self, note_id: str, implied: list[Implied], more: bool, titles: dict[str, str]
+    ) -> None:
+        """The links that follow from those of transitive types, and whether there are *more*:
+        a list of their own, there only when there are any, for they are changed by changing
+        the links they follow from."""
+        types = {lt.id: (i, lt) for i, lt in enumerate(self.link_types)}
+        rows = []
+        for link, through in implied:
+            position, lt = types.get(link.type, (99, None))
+            other = link.dst if link.src == note_id else link.src
+            verb = lt.label_for(link.src == note_id) if lt else link.type
+            rows.append((position, titles.get(other) or _("Untitled"), verb, through, link, other))
+        rows.sort(key=lambda row: (row[0], row[1].casefold()))
+        self.implied.clear()
+        for _position, title, verb, through, link, other in rows:
+            via = " → ".join(titles.get(n) or _("Untitled") for n in through)
+            said = _("{relation} · via {notes}").format(relation=verb, notes=via)
+            item = QListWidgetItem(f"{title}\n{said}")
+            read_on_one_line(item)
+            if link.type in types:
+                item.setIcon(type_icon(types[link.type][1]))
+            item.setData(Qt.ItemDataRole.UserRole, (link, other))
+            item.setToolTip(plain(f"{said}: “{title}”"))
+            self.implied.addItem(item)
+        for widget in (self.implied_head, self.implied):
+            widget.setVisible(bool(rows))
+        self.implied_note.setVisible(more)
+        _fit_rows(self.implied)
 
     def _link_menu(self, widget: QListWidget, pos) -> None:
         item = widget.itemAt(pos)
@@ -262,6 +308,9 @@ class SidePanel(QWidget):
         link, other = data
         menu = QMenu(self)
         menu.addAction(icons.icon("open"), _("Open note"), lambda: self.openNote.emit(other))
+        if link.implied:  # nothing of its own to change
+            menu.exec(widget.mapToGlobal(pos))
+            return
         change = menu.addMenu(_("Change link type"))
         for lt in self.link_types:
             action = QAction(type_icon(lt, MENU_ICON), lt.label, change)

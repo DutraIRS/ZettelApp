@@ -60,6 +60,21 @@ def test_tag_ontology_canonical_grouping(vault):
     assert graph.canonical("unrelated") == "unrelated"
 
 
+def test_a_tag_that_forms_no_group_stands_for_no_other(vault):
+    vault.add_tag_relationship("culture", "languages", "parent")
+    vault.add_tag_relationship("languages", "latin", "parent")
+    vault.add_tag_relationship("grammar", "latin", "parent")
+    vault.add_tag_relationship("languages", "idioms", "synonym")
+    graph = vault.tag_graph()
+    assert graph.canonical("latin") == "grammar"  # the first of two parents
+    assert graph.canonical("latin", {"grammar"}) == "culture"  # the other one's root
+    assert graph.canonical("latin", {"grammar", "culture"}) == "idioms"
+    # A synonym is the same concept: it isn't a way back in for the tag left out.
+    assert graph.canonical("latin", {"grammar", "culture", "languages"}) == "latin"
+    assert graph.canonical("latin", {"grammar", "languages"}) == "culture"  # past the middle one
+    assert graph.canonical("languages", {"culture", "idioms"}) == "languages"
+
+
 def test_related_tags_are_one_step_away(vault):
     near = vault.create_note("Near", tags=["near"])
     vault.create_note("Far", tags=["far"])

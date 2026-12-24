@@ -33,12 +33,14 @@ import re
 import shutil
 import time
 import uuid
+from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime
+from itertools import chain
 from pathlib import Path
 
 from zettelapp import settings
-from zettelapp.core.models import Note, utc_now
-from zettelapp.core.security import is_valid_asset_name, is_valid_note_id
+from zettelapp.core.models import Note, local_time, utc_now
+from zettelapp.core.security import is_valid_asset_name, is_valid_device_id, is_valid_note_id
 
 SYNC_DIR = ".zettelapp-sync"
 LOG_SUFFIX = ".zsync"
@@ -46,6 +48,7 @@ PICTURES_DIR = "assets"  # under SYNC_DIR: the pictures the notes show
 _PICTURE_REF_RE = re.compile(r"asset:([0-9a-f]{20}\.(?:png|jpg|gif|webp|bmp))")
 STATE_DIR = "sync"  # meta keys live under this prefix
 MAX_BODY_BYTES = 6_000_000  # refuse to write a log line that can't travel well
+_MAX_TICK = 10**18  # a stamp's time and counter stay far below this, whatever the clock says
 
 
 class Stamp:
@@ -61,8 +64,20 @@ class Stamp:
 
     @classmethod
     def from_list(cls, parts: list) -> Stamp:
+        """A stamp this device kept (see from_peer for one in a log)."""
         wall, counter, device = parts
         return cls(int(wall), int(counter), str(device))
+
+    @classmethod
+    def from_peer(cls, parts: object) -> Stamp | None:
+        """The stamp of a log entry, or None when it isn't one. Every later round compares
+        and stores it, so an odd number or device id must not get past here."""
+        if not isinstance(parts, list) or len(parts) != 3:
+            return None
+        wall, counter, device = parts
+        if not all(type(n) is int and 0 <= n < _MAX_TICK for n in (wall, counter)):
+            return None
+        return cls(wall, counter, device) if is_valid_device_id(device) else None
 
     def as_list(self) -> list:
         return [self.wall, self.counter, self.device]
@@ -185,11 +200,30 @@ def read_ops(path: Path, offset: int = 0) -> tuple[list[dict], int]:
             end += len(line)
             try:
                 entry = json.loads(line.decode("utf-8"))
-            except (ValueError, UnicodeDecodeError):
+            except (ValueError, RecursionError):
                 continue  # a corrupted line never blocks the rest
             if isinstance(entry, dict):
                 entries.append(entry)
     return entries, end
+
+
+def _note_entries(entries: Iterable[dict]) -> Iterator[tuple[str, Stamp, dict]]:
+    """The entries that are note states, each with its note's id and its stamp. Any other is
+    skipped: one this version can't read must not stop those that follow."""
+    for entry in entries:
+        stamp, state = Stamp.from_peer(entry.get("stamp")), entry.get("note")
+        note_id = state.get("id") if isinstance(state, dict) else None
+        if stamp is not None and is_valid_note_id(note_id):
+            yield note_id, stamp, entry
+
+
+def newest_entries(entries: Iterable[dict]) -> dict[str, dict]:
+    """The entry with the greatest stamp of each note, by note id."""
+    best: dict[str, tuple[Stamp, dict]] = {}
+    for note_id, stamp, entry in _note_entries(entries):
+        if note_id not in best or best[note_id][0] < stamp:
+            best[note_id] = (stamp, entry)
+    return {note_id: entry for note_id, (_stamp, entry) in best.items()}
 
 
 # --- the round ---------------------------------------------------------------------
@@ -210,10 +244,6 @@ def _note_state(note: Note, manual: list[str]) -> dict:
         "tags": list(note.tags),
         "manual": list(manual),
     }
-
-
-def _state_from_op(op: dict) -> dict:
-    return op["note"]
 
 
 def _state_key(state: dict) -> str:
@@ -306,15 +336,19 @@ def carry_pictures(vault, folder: Path) -> tuple[int, int]:
     """Copy into the folder the pictures it lacks, and bring in those this vault lacks
     that another device has put there. How many went each way."""
     shared = folder / SYNC_DIR / PICTURES_DIR
-    there = {p.name for p in shared.glob("*") if is_valid_asset_name(p.name)}
+    there = {p.name: p.stat().st_size for p in shared.glob("*") if is_valid_asset_name(p.name)}
     have, need = picture_needs(vault)
-    sent = [name for name in have if name not in there]
+    # Another size under the same name is a copy that stopped half way: it is put right.
+    sent = [n for n in have if there.get(n) != (vault.assets_dir / n).stat().st_size]
     for name in sent:
         _copy_whole(vault.assets_dir / name, shared / name)
-    received = [name for name in need if name in there]
-    for name in received:
-        _copy_whole(shared / name, vault.assets_dir / name)
-    return len(sent), len(received)
+    return len(sent), take_in_pictures(vault, folder, [name for name in need if name in there])
+
+
+def take_in_pictures(vault, folder: Path, names: list[str]) -> int:
+    """Bring in the pictures *names* from the folder; how many came."""
+    shared = folder / SYNC_DIR / PICTURES_DIR
+    return sum(vault.take_in_image(shared / name) for name in names if is_valid_asset_name(name))
 
 
 def _unknown_folder(own: Path, stamps: dict, cursors: dict, device: str) -> bool:
@@ -358,23 +392,11 @@ def _export_changes(
 
 def _newest_peer_states(folder: Path, vault_id: str, device: str, cursors: dict) -> dict:
     """The greatest stamp per note across every peer's new entries."""
-    best: dict[str, dict] = {}
+    logs = []
     for peer in peer_logs(folder, vault_id, device):
-        entries, end = read_ops(peer, cursors.get(peer.name, 0))
-        cursors[peer.name] = end
-        for entry in entries:
-            try:
-                stamp = Stamp.from_list(entry["stamp"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            note_state = entry.get("note")
-            note_id = note_state.get("id") if isinstance(note_state, dict) else None
-            if not isinstance(note_id, str) or not is_valid_note_id(note_id):
-                continue  # not a note state: an entry this version can't read
-            known = best.get(note_id)
-            if known is None or stamp.order() > Stamp.from_list(known["stamp"]).order():
-                best[note_id] = entry
-    return best
+        entries, cursors[peer.name] = read_ops(peer, cursors.get(peer.name, 0))
+        logs.append(entries)
+    return newest_entries(chain.from_iterable(logs))
 
 
 def _apply_peer_states(
@@ -390,7 +412,10 @@ def _apply_peer_states(
             if mine is not None and Stamp.from_list(mine).order() >= stamp.order():
                 continue  # what we hold is the same state or a later one
             vault.via = stamp.device  # the device the state comes from
-            key = _state_key(_state_from_op(entry))
+            try:
+                key = _state_key(entry["note"])
+            except RecursionError:
+                continue  # a mind map nested too deep to write down: no note has one
             conflict = (
                 mine is not None
                 and mine[2] == device  # what we hold is an edit made here…
@@ -460,11 +485,14 @@ def _json_setting(key: str) -> dict:
 def _apply(vault, entry: dict, conflict: bool = False) -> bool:
     """Write a peer's note state into the vault (flagged in the journal when it replaced an
     edit made here alongside it). False when the entry is unusable."""
-    state = _state_from_op(entry)
+    state = entry["note"]
 
     def text(key: str) -> str:
         value = state.get(key)
         return value if isinstance(value, str) else ""
+
+    def time_of(key: str) -> str:
+        return text(key) if local_time(text(key)) else utc_now()
 
     def names(key: str) -> list[str]:
         value = state.get(key)
@@ -479,8 +507,8 @@ def _apply(vault, entry: dict, conflict: bool = False) -> bool:
         image=text("image"),
         tags=sorted(set(names("tags"))),
         mindmap=mindmap if isinstance(mindmap, dict) else None,
-        created=text("created") or utc_now(),
-        modified=text("modified") or utc_now(),
+        created=time_of("created"),
+        modified=time_of("modified"),
         deleted=bool(state.get("deleted")),
         alarm=text("alarm"),
     )

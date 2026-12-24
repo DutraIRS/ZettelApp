@@ -11,8 +11,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.conftest import tiny_png  # noqa: E402
-from tests.test_ui_smoke import pump, window  # noqa: E402, F401
+from tests.conftest import tiny_png
+from tests.test_ui_smoke import pump, window  # noqa: F401
 
 
 def _new_note(window, body=""):

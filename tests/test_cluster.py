@@ -1,5 +1,7 @@
 import numpy as np
+import pytest
 
+from zettelapp.core import graph
 from zettelapp.core.cluster import agglomerative, cluster_notes, kmeans, silhouette
 from zettelapp.core.graph import force_layout
 from zettelapp.core.models import Note
@@ -114,3 +116,18 @@ def test_cluster_notes_carries_extras_only_when_overlap_is_asked():
     assert cluster_notes(notes, "kmeans", k=3).extra == {}
     overlapped = cluster_notes(notes, "kmeans", k=3, overlap=True)
     assert all(isinstance(v, set) for v in overlapped.extra.values())
+
+
+@pytest.mark.parametrize("dims", [2, 3])
+def test_a_large_graphs_far_nodes_push_together_as_they_would_apart(monkeypatch, dims):
+    pos = np.random.default_rng(2).normal(0, 250, (1200, dims)).astype(np.float32)
+    pos[5] = pos[6]  # two in one place don't push each other to nowhere
+    together = graph._repulsion(pos, 14.0)
+    monkeypatch.setattr(graph, "_EXACT_NODES", len(pos))
+    apart = graph._repulsion(pos, 14.0)
+    assert np.isfinite(together).all()
+    lengths = np.linalg.norm(apart, axis=1)
+    assert np.linalg.norm(together - apart, axis=1).max() < 0.05 * lengths.mean()
+    delta = pos[0].astype(float) - pos.astype(float)
+    by_hand = (delta * (14.0**2 / np.maximum((delta**2).sum(axis=1), 1e-4))[:, None]).sum(axis=0)
+    assert np.allclose(apart[0], by_hand)

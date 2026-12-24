@@ -711,6 +711,7 @@ def test_archive_names_windows_cannot_write_keep_their_titles_and_links(vault, t
     [
         ("not.zip", b"nonsense"),
         ("odd.enex", b'<?xml version="1.0" encoding="nope"?><en-export></en-export>'),
+        ("nested.json", b"[" * 200_000),
     ],
 )
 def test_a_damaged_file_is_refused_with_a_reason(vault, tmp_path, name, data):

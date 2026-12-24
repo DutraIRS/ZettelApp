@@ -34,7 +34,7 @@ class VaultBase:
     _transaction_depth: int
     _pending_changes: set[str]
     _rollback_paths: set[Path]
-    _owners: tuple[int, dict[str, str]] | None
+    _owners: tuple[int, dict[str, list[str]]] | None
     _ids_taken: tuple[str, datetime] | None
     _bulk: tuple[set[str], set[str]] | None
     actor: str

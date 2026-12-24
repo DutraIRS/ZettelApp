@@ -169,6 +169,7 @@ def test_graph_tools(vault, sample):
     by_id = {t["id"]: t for t in types}
     assert by_id["supports"]["line_style"] == "dashed" and by_id["supports"]["arrow"] == "triangle"
     assert by_id["related"]["arrow"] == "none" and by_id["related"]["color"] == "#898781"
+    assert by_id["part_of"]["transitive"] is False
 
 
 def test_protocol_errors(vault):

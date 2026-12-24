@@ -172,7 +172,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                 "center" to (center ?: ""), "depth" to depth,
                 "hidden_types" to prefs.hiddenTypes, "hidden_tags" to prefs.hiddenTags, "any_tag" to prefs.anyTag,
                 "ungrouped_tags" to prefs.ungroupedTags, "color_by" to prefs.colorBy, "k" to prefs.k,
-                "overlap" to prefs.overlap, "group" to prefs.group, "dims" to prefs.dims,
+                "overlap" to prefs.overlap, "group" to prefs.group, "dims" to prefs.dims, "implied" to prefs.implied,
             )
         } catch (e: CoreException) {
             vm.say(e.message ?: ""); GraphData()
@@ -276,7 +276,7 @@ fun GraphScreen(vm: AppViewModel, twoPane: Boolean) {
                 if (node != null) {
                     SelectedCard(
                         node = node,
-                        neighbours = graph.edges.count { it.src == node.id || it.dst == node.id },
+                        neighbours = graph.ownEdges.count { it.src == node.id || it.dst == node.id },
                         isCenter = node.id == center,
                         diffusing = diffusionFrom == node.id,
                         onOpen = { vm.openNote(node.id, twoPane) },
@@ -327,7 +327,7 @@ private fun GraphTopBar(
                     Text(
                         // Each count stays whole: a narrow bar breaks the line between them.
                         trn("{n} note", "{n} notes", graph.nodes.size).replace(' ', '\u00A0') + " · " +
-                            trn("{n} link", "{n} links", graph.edges.size).replace(' ', '\u00A0'),
+                            trn("{n} link", "{n} links", graph.ownEdges.size).replace(' ', '\u00A0'),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -540,6 +540,14 @@ private fun GraphOptions(vm: AppViewModel, graph: GraphData) {
                     leadingIcon = { Box(Modifier.size(10.dp).background(com.dutrairs.zettelapp.ui.theme.parseColor(type.color), CircleShape)) },
                 )
             }
+        }
+
+        if (graph.types.any { it.transitive }) {
+            OptionSwitch(
+                tr("Show implied links"),
+                tr("Draw the links that follow from those of a transitive type, fainter than the rest"),
+                prefs.implied,
+            ) { vm.updateGraph { copy(implied = it) } }
         }
 
         SectionLabel(tr("Tags"))

@@ -2,23 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC
 
-from zettelapp.core.models import Note, utc_now
+from zettelapp.core.models import Note, local_time, utc_now
 from zettelapp.core.vault.base import VaultBase
 
 
 def _clean_alarm(value: str | None) -> str:
     """An alarm as a timezone-aware UTC ISO string, or "" when it isn't a valid time."""
-    if not value:
-        return ""
-    try:
-        when = datetime.fromisoformat(str(value))
-    except ValueError:
-        return ""
-    if when.tzinfo is None:
-        when = when.astimezone()  # naive times are the machine's local time
-    return when.astimezone(UTC).isoformat(timespec="seconds")
+    when = local_time(value)
+    return when.astimezone(UTC).isoformat(timespec="seconds") if when else ""
 
 
 class AlarmsMixin(VaultBase):

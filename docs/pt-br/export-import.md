@@ -144,9 +144,14 @@ os entregam uns aos outros. Um cofre com a sincronização por Wi-Fi ligada se a
 hash do id do cofre (a rede não fica sabendo nenhum nome) e encontra os dispositivos que anunciam o mesmo hash.
 
 O emparelhamento acontece uma vez para cada par de dispositivos: com o diálogo aberto nos dois, um mostra um
-código de nove dígitos e o outro o digita. O código nunca trafega; ele é estendido em uma chave que os dois dispositivos guardam, e
-a partir daí eles só conversam por uma conexão criptografada que exige essa chave — um dispositivo não emparelhado
+código de nove dígitos e o outro o digita. O código nunca trafega: ele serve para os dois dispositivos se
+reconhecerem enquanto combinam uma chave aleatória, que ninguém que escute a rede consegue descobrir. Os dois guardam
+essa chave, e a partir daí eles só conversam por uma conexão criptografada que exige essa chave — um dispositivo não emparelhado
 não recebe resposta nenhuma. *Esquecer* encerra um emparelhamento.
+
+Depois de cinco tentativas erradas, o código muda. Se um dos dois dispositivos tiver um ZettelApp mais antigo, atualize-o
+antes de emparelhar. Os dispositivos marcados com *emparelhar de novo* foram emparelhados por uma versão anterior, com uma
+chave que alguém que estivesse na rede naquele momento poderia ter descoberto: emparelhe-os mais uma vez.
 
 Uma rodada acontece quando o cofre é aberto, de novo pouco depois de cada edição e em *Ferramentas ▸ Sincronizar agora por
 Wi-Fi*: cada lado diz até onde já leu os logs do outro e recebe apenas o que lhe falta; depois, a

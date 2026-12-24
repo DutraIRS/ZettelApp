@@ -193,6 +193,26 @@ def test_a_search_finds_notes_close_in_meaning(s: Session, monkeypatch) -> None:
     assert asked == []  # the trash is searched by its words alone
 
 
+def test_a_search_in_a_large_vault_keeps_its_index_through_a_few_edits(s: Session) -> None:
+    ids = []
+    with s.vault.bulk_writes():
+        for i in range(200):
+            ids.append(s.vault.create_note(f"Note {i}", f"moss fern word{i} leaf{i % 7}").id)
+    s.list_notes(query="moss")
+    kept = s._meaning
+    s.save_note(ids[3], "Note 3", "heron by the river")
+    assert ids[3] in {r["id"] for r in s.list_notes(query="heron")}  # by its words
+    s.trash_note(ids[4])
+    assert ids[4] not in {r["id"] for r in s.list_notes(query="word4")}
+    assert s._meaning is kept
+    assert s._meaning_index() is not kept[1]  # sorting by closeness asks for a recent one
+    kept = s._meaning
+    for i in range(5, 9):
+        s.save_note(ids[i], f"Note {i}", "changed")
+    s.list_notes(query="moss")
+    assert s._meaning is not kept  # more than one change for each hundred notes
+
+
 def test_trash_restore_and_purge(s: Session) -> None:
     note = s.create_note("Gone soon")
     s.trash_note(note["id"])
@@ -396,6 +416,17 @@ def test_the_graph_has_the_desktops_tools(s: Session) -> None:
     assert {n["id"]: (n["x"], n["y"]) for n in s.graph()["nodes"]} == where  # kept
     s.relayout()
     assert {n["id"]: (n["x"], n["y"]) for n in s.graph()["nodes"]} != where
+
+
+def test_an_ungrouped_parent_tag_gathers_no_child_tags(s: Session) -> None:
+    s.create_note("Rosa", "", tags=["languages", "latin"])
+    s.create_note("Logos", "", tags=["languages", "greek"])
+    s.vault.add_tag_relationship("languages", "latin", "parent")
+    s.vault.add_tag_relationship("languages", "greek", "parent")
+    assert s.graph()["groups"] == ["#languages"]
+    assert sorted(s.graph(ungrouped_tags=["languages"])["groups"]) == ["#greek", "#latin"]
+    both = s.graph(ungrouped_tags=["languages"], overlap=True)
+    assert sorted(both["groups"]) == ["#greek", "#latin"]
 
 
 def test_the_tag_ontology_is_a_graph_too(s: Session) -> None:
@@ -997,6 +1028,20 @@ def test_a_phone_joins_the_desktop_s_vault_through_staged_logs(s: Session, tmp_p
     assert s.sync_check(str(staging))["joined"] is True
     s.create_note("Back on the phone", "")
     assert s.sync_round(str(staging))["exported"] == 1 and own_log.is_file()
+
+    from tests.conftest import tiny_png
+
+    real = desktop.add_image(tiny_png((9, 9, 9)))
+    s.create_note("With a picture", f"![](asset:{real})")
+    assert s.sync_round(str(staging))["need"] == [real]
+    pictures = staging / ".zettelapp-sync" / "assets"
+    pictures.mkdir()
+    (pictures / real).write_bytes(b"not the picture")
+    assert s.sync_pictures(str(staging), [real, "../../elsewhere.png"]) == {"received": 0}
+    pictures.mkdir()
+    (pictures / real).write_bytes((desktop.assets_dir / real).read_bytes())
+    assert s.sync_pictures(str(staging), [real]) == {"received": 1} and not pictures.exists()
+    assert s.sync_round(str(staging))["need"] == []
     desktop.close()
 
 
@@ -1013,38 +1058,33 @@ needs_psk = pytest.mark.skipif(not _psk(), reason="TLS-PSK needs Python 3.13+")
 def test_wifi_pairs_joins_the_computers_vault_and_syncs(s, tmp_path) -> None:
     """A phone with a vault of its own pairs with a computer over Wi-Fi (on loopback here),
     is offered its vault, joins it keeping its own note, and syncs again from the list."""
+    from zettelapp.core.pairing import PairingCode
     from zettelapp.core.sync import sync_folder
-    from zettelapp.core.wifi_sync import (
-        PAIRING_IDENTITY,
-        SyncServer,
-        forget_peer,
-        pairing_key,
-        peer_key,
-    )
+    from zettelapp.core.wifi_sync import SyncServer, forget_peer
 
     desk = Vault.open(tmp_path / "desk")
     desk.create_note("Desk note", "written on the computer")
     sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
     s.create_note("Phone note", "written on the phone")
-    code, keys, heard = "123456789", {}, []
+    code, keys, heard = PairingCode(), {}, []
 
-    def key_for(identity: str):
-        return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
+    def paired(done, host: str, served: int) -> None:
+        heard.append((done.name, done.vault_id, done.kind, host, served))
+        keys[done.peer] = done.key
 
-    def paired(peer: str, name: str, vault_id: str, host: str, served: int, kind: str) -> None:
-        heard.append((name, vault_id, host, served, kind))
-        keys[peer] = peer_key(code, "deskdev1", peer)
-
-    server = SyncServer(desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Desk")
+    here = (desk.folder, desk.vault_id, "deskdev1", keys.get, paired)
+    server = SyncServer(*here, name="Desk", code=code)
     port = server.start()
     try:
         phone_port = s.wifi_start("Phone")["port"]
-        assert s.wifi_pair("127.0.0.1", port, "123 456 789") == {
+        shown = code.show()
+        typed = f"{shown[:3]} {shown[3:6]} {shown[6:]}"
+        assert s.wifi_pair("127.0.0.1", port, typed) == {
             "device": "deskdev1",
             "name": "Desk",
             "other_vault": True,
         }
-        assert heard == [("Phone", s.vault.vault_id, "127.0.0.1", phone_port, "phone")]
+        assert heard == [("Phone", s.vault.vault_id, "phone", "127.0.0.1", phone_port)]
         assert s.wifi_offer("deskdev1", "127.0.0.1", port) == {"notes": 1, "own_notes": 1}
         joined = s.wifi_join("deskdev1", "127.0.0.1", port)
         assert s.vault.vault_id == desk.vault_id and joined["imported"] == 1
@@ -1114,7 +1154,8 @@ def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPat
         def pair_just_after_reading():
             peers = read()
             monkeypatch.setattr(wifi_sync, "paired_peers", read)  # once
-            s._wifi._paired_here("deskdev1", "Desk", "abc123", "127.0.0.1", 4567)
+            done = wifi_sync.PairResult("deskdev1", b"k" * 32, "Desk", "abc123")
+            s._wifi._paired_here(done, "127.0.0.1", 4567)
             return peers
 
         monkeypatch.setattr(wifi_sync, "paired_peers", pair_just_after_reading)
@@ -1133,21 +1174,18 @@ def test_wifi_a_reported_pairing_is_also_listed(s, monkeypatch: pytest.MonkeyPat
 def test_wifi_a_computer_paired_from_the_phone_is_answered(s, tmp_path: Path) -> None:
     """The phone typed the computer's code; the computer then connects to the phone."""
     from zettelapp.core import wifi_sync
+    from zettelapp.core.pairing import PairingCode
 
-    code = "135792468"
-    desk = wifi_sync.SyncServer(
-        tmp_path,
-        "deskvault",
-        "deskdev1",
-        lambda identity: wifi_sync.pairing_key(code) if identity == "pairing" else None,
-        name="Desk",
-    )
+    code = PairingCode()
+    desk = wifi_sync.SyncServer(tmp_path, "deskvault", "deskdev1", {}.get, code=code)
     desk_port = desk.start()
     port = s.wifi_start("Phone")["port"]
     try:
-        s.wifi_pair("127.0.0.1", desk_port, code)
-        key = wifi_sync.peer_key(code, "deskdev1", s._wifi.device)
-        wifi_sync._connect("127.0.0.1", port, "deskdev1", key).close()  # the handshake
+        s.wifi_pair("127.0.0.1", desk_port, code.show())
+        key = wifi_sync.paired_peers()["deskdev1"].key
+        there = (tmp_path, s.vault.vault_id, "deskdev1", s._wifi.device, key)
+        assert wifi_sync.round_with("127.0.0.1", port, *there)["received"] == 0
+        assert s.wifi_status()["peers"][0]["guessable"] is False
     finally:
         s.wifi_stop()
         desk.stop()
@@ -1265,6 +1303,17 @@ def test_title_matches_say_what_to_write_in_a_link(s: Session) -> None:
         plain["id"]: "Plain",
         untitled["id"]: untitled["id"],
     }
+
+
+def test_notes_of_one_title_are_told_apart_wherever_they_are_picked(s: Session) -> None:
+    s.create_note("Imperativo", tags=["italiano"])
+    latin = s.create_note("Imperativo", tags=["latim"])
+    for typed in ("imperativo lat", "imperativo (lat"):
+        [match] = s.titles(typed)
+        assert match["title"] == "Imperativo (latim)" and match["id"] == latin["id"]
+    reader = s.create_note("Reader", f"[[{match['link']}]]")
+    [link] = s.note_details(reader["id"])["links"]
+    assert link["id"] == latin["id"] and link["title"] == "Imperativo (latim)"
 
 
 def test_a_tag_typed_otherwise_than_stored_is_no_change(s: Session) -> None:

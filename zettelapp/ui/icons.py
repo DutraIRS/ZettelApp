@@ -591,7 +591,7 @@ class _ThemedIcon(QIconEngine):
 
     def scaledPixmap(
         self, size: QSize, mode: QIcon.Mode, state: QIcon.State, scale: float
-    ) -> QPixmap:  # noqa: N802
+    ) -> QPixmap:
         side = min(size.width(), size.height())
         logical = max(1, round(side if _sizes_are_logical() else side / scale))
         return _pixmap(self.name, _mode_color(mode), logical, scale, _theme_name())

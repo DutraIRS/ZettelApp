@@ -18,32 +18,36 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import sqlite3
 import threading
 import uuid
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
-from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label
+from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label, who
 from zettelapp.core.adaptive import FeedbackModel
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
-from zettelapp.core.models import Change, Flashcard, LinkType, Note
+from zettelapp.core.models import Flashcard, LinkType, Note
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import (
     Snippets,
     fold,
-    link_target,
     normalize_tag,
+    picker_key,
     picture_names,
     strip_markdown,
 )
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
+
+if TYPE_CHECKING:
+    from zettelapp.core.wifi_sync import PairResult
 
 GRAPH_COLOURS = ("tag", "kmeans", "hierarchical", "none")  # what the graph's colours tell
 
@@ -423,7 +427,7 @@ class Session:
         words = split_query(query)[0]
         semantic = None
         if words and not trash and weights.get("semantic", 0) > 0:
-            semantic = self._meaning_index().search(words)
+            semantic = self._meaning_index(recent=False).search(words)
         ranked = hybrid_search(self.vault, query, notes, weights, semantic, include_deleted=trash)
         self._signals = {r.note_id: r.signals for r in ranked}
         by_id = {n.id: n for n in notes}
@@ -458,13 +462,18 @@ class Session:
             return self._meaning_index().closeness(anchor)
         return {}
 
-    def _meaning_index(self) -> Any:
-        """LSA embeddings of the live notes, built again once the vault has changed."""
+    def _meaning_index(self, recent: bool = True) -> Any:
+        """LSA embeddings of the live notes, built again once the vault has changed. That takes
+        seconds in a large vault, so a search, which finds a new note by its words anyway,
+        doesn't ask for a *recent* one: it may lack a change for each hundred notes."""
         from zettelapp.core.proximity import MeaningIndex
 
         generation = self.vault.generation
-        if self._meaning is None or self._meaning[0] != generation:
-            self._meaning = (generation, MeaningIndex(self.vault.all_notes(), self._words))
+        if self._meaning is not None:
+            built, index = self._meaning
+            if generation - built <= (0 if recent else len(index.position) // 100):
+                return index
+        self._meaning = (generation, MeaningIndex(self.vault.all_notes(), self._words))
         return self._meaning[1]
 
     def _note(self, note_id: str) -> Note:
@@ -697,21 +706,17 @@ class Session:
     @api
     def titles(self, prefix: str = "", limit: int = 30, exclude: str = "") -> list[dict]:
         """Notes whose title starts with (then contains) *prefix*, for [[link]] completion."""
-        wanted = prefix.casefold().strip()
-        every = self.vault.titles()
-        found = [(i, t) for i, t in every.items() if wanted in t.casefold() and i != exclude]
-        found.sort(key=lambda it: (not it[1].casefold().startswith(wanted), it[1].casefold()))
-        owners: dict[str, str] = {}
-        for i in sorted(every):
-            owners.setdefault(fold(every[i].strip()), i)  # as resolve_title(): the oldest
+        wanted = picker_key(prefix)
+        choices = self._until_changed("link choices", self._link_choices)  # asked at every key
+        found = [choice for choice in choices if wanted in choice[0] and choice[1] != exclude]
+        found.sort(key=lambda choice: (not choice[0].startswith(wanted), choice[0]))
         return [
-            {
-                "id": i,
-                "title": t or _("Untitled"),
-                "link": link_target(t, i, owners[fold(t.strip())] == i),
-            }
-            for i, t in found[:limit]
+            {"id": i, "title": label or _("Untitled"), "link": link}
+            for _key, i, label, link in found[:limit]
         ]
+
+    def _link_choices(self) -> list[tuple[str, str, str, str]]:
+        return [(picker_key(label), i, label, link) for i, label, link in self.vault.link_choices()]
 
     # --- rendering ----------------------------------------------------------
 
@@ -835,10 +840,10 @@ class Session:
 
     @api
     def note_details(self, note_id: str) -> dict:
-        """Links, backlinks and flashcards attached to a note."""
+        """Links, backlinks, the links that follow from others, and flashcards of a note."""
         vault = self.vault
         self._note(note_id)
-        titles = vault.titles()
+        titles = vault.labels()
         types = vault.link_type_map()
 
         def link_dict(link, outgoing: bool) -> dict:
@@ -860,9 +865,16 @@ class Session:
             (l.dst, l.type) for l in outgoing if l.type in types and not types[l.type].directed
         }
         incoming = [l for l in vault.links_to(note_id) if (l.src, l.type) not in mutual]
+        implied, more = vault.implied_links(note_id)
         return {
             "links": [link_dict(l, True) for l in outgoing],
             "backlinks": [link_dict(l, False) for l in incoming],
+            "implied": [
+                link_dict(link, link.src == note_id)
+                | {"via": " → ".join(titles.get(n) or _("Untitled") for n in through)}
+                for link, through in implied
+            ],
+            "implied_cut": more,
             "cards": [_card_dict(c) for c in vault.cards_for(note_id)],
         }
 
@@ -903,14 +915,18 @@ class Session:
         line_style: str = "solid",
         arrow: str = "triangle",
         start_arrow: str | None = None,
+        transitive: bool | None = None,
     ) -> dict:
-        """Add or change a link type: its names, colour, direction, line pattern and the
-        tips at its ends (*start_arrow* None keeps the start tip it had)."""
+        """Add or change a link type: its names, colour, direction, line pattern, the tips at
+        its ends and whether it is transitive (*start_arrow* and *transitive* None keep what
+        it had)."""
         from zettelapp.core.models import ARROW_TIPS, LINE_STYLES, START_TIPS, TARGET_TIPS
 
         existing = self.vault.link_type_map().get(type_id)
         if start_arrow is None:
             start_arrow = existing.start_arrow if existing else "none"
+        if transitive is None:
+            transitive = existing.transitive if existing else False
         if line_style not in LINE_STYLES or arrow not in (*TARGET_TIPS, *ARROW_TIPS):
             raise UnsafeInputError(f"Unknown line style or tip: {line_style}, {arrow}")
         if start_arrow not in START_TIPS:
@@ -925,6 +941,7 @@ class Session:
             line_style=line_style,
             arrow=arrow,
             start_arrow=start_arrow,
+            transitive=transitive,
         )
         return _type_dict(self.vault.save_link_type(lt), 0)
 
@@ -987,7 +1004,7 @@ class Session:
             limit=settings.get(settings.SUGGEST_LIMIT),
             min_probability=settings.get(settings.SUGGEST_MIN_PROB),
         )
-        titles = self.vault.titles()
+        titles = self.vault.labels()
         return [
             {
                 "id": s.note_id,
@@ -1049,14 +1066,16 @@ class Session:
         overlap: bool = False,
         group: bool = False,
         dims: int = 2,
+        implied: bool = False,
     ) -> dict:
         """The graph view as the desktop shows it: notes and links laid out by the
         force-directed layout, with x, y (and z in 3D) from 0 to 1, each note in a group (by
         its tags or by clustering) for its colour. With *center*, only the notes within
         *depth* links of it (a local graph). *hidden_types* and *hidden_tags* leave links
         and notes out (*any_tag*: a note goes when any of its tags is hidden, else when all
-        are); *group* pulls a group's notes together. The layout is kept until the vault or
-        the options change, so opening the graph again is instant."""
+        are); *group* pulls a group's notes together; *implied* adds the links that follow
+        from others, which move no note. The layout is kept until the vault or the options
+        change, so opening the graph again is instant."""
         from zettelapp.core.graph import hop_distances
 
         vault = self.vault
@@ -1079,9 +1098,13 @@ class Session:
         )
         group_of, names, quality, extras = self._groups_for(ids, notes, options)
         positions = self._positions_for(ids, links, group_of, options)
+        follow = vault.implied_between(ids, hidden_types or ()) if implied else []
         return {
             "nodes": _graph_nodes(ids, notes, links, positions, group_of, extras),
-            "edges": [{"src": l.src, "dst": l.dst, "type": l.type} for l in links],
+            "edges": [
+                {"src": l.src, "dst": l.dst, "type": l.type, "implied": l.implied}
+                for l in links + follow
+            ],
             "types": [_type_dict(lt, 0) for lt in types.values()],
             "groups": names[:MAX_GROUP_COLORS],
             "quality": quality,
@@ -1106,14 +1129,11 @@ class Session:
 
     def _graph_groups(self, ids: list[str], notes: dict, options: GraphOptions) -> tuple:
         """group_of, names, quality and extras, as the desktop's graph page makes them."""
-        from zettelapp.core.graph_view import cluster_groups, tag_groups
+        from zettelapp.core.graph_view import cluster_groups, tag_groups, tag_stand_ins
 
         if options.color_by == "tag":
-            onto = self.vault.tag_graph()
-            tags = {t for i in ids for t in notes[i].tags if t not in options.ungrouped}
-            canon = {t: onto.canonical(t) for t in tags}
-            merges = any(c != t for t, c in canon.items())
-            return tag_groups(ids, notes, canon, options.overlap, merges)
+            canon = tag_stand_ins(ids, notes, self.vault.tag_graph(), options.ungrouped)
+            return tag_groups(ids, notes, canon, options.overlap)
         if options.color_by in ("kmeans", "hierarchical"):
             from zettelapp.core.cluster import cluster_notes
 
@@ -1211,7 +1231,6 @@ class Session:
         import math
 
         from zettelapp.core.graph import force_layout
-        from zettelapp.core.textutil import fold
 
         vault = self.vault
         relationships = vault.tag_relationships()
@@ -1473,7 +1492,7 @@ class Session:
 
     def _until_changed(self, name: str, work: Callable[[], Any]) -> Any:
         """*work*()'s answer, kept until the vault changes: Insights asks again every time it
-        is opened, and grouping a large vault takes seconds."""
+        is opened, and grouping a large vault takes seconds; [[ asks again at every key."""
         key = (self.vault, self.vault.generation)
         kept = self._analyses.get(name)
         if kept is None or kept[0] != key:
@@ -1543,7 +1562,7 @@ class Session:
             {
                 "id": change.id,
                 "at": change.at,
-                "who": _who(change),
+                "who": who(change),
                 "what": version_label(change),
                 "current": index == 0,
                 # Restoring a version the note already matches would do nothing.
@@ -1605,7 +1624,7 @@ class Session:
                 {
                     "id": change.id,
                     "at": change.at,
-                    "who": _who(change),
+                    "who": who(change),
                     "what": self._describe(change, titles, types),
                     "undone": change.status == "reverted",
                     "conflict": is_conflict(change),
@@ -2000,9 +2019,9 @@ class Session:
     @api
     def sync_round(self, folder: str, target: str = "") -> dict:
         """One round on the staged logs; then the log to copy back, and the pictures the
-        notes show that this vault holds (*have*) and lacks (*need*), with the folder the
-        app puts the ones it brings in. *target* names the folder the user picked, which
-        the staged copy stands for."""
+        notes show that this vault holds (*have*, in *assets*) and lacks (*need*: the app
+        stages the ones the folder has for sync_pictures). *target* names the folder the user
+        picked, which the staged copy stands for."""
         from zettelapp.core.sync import own_log_name, picture_needs, sync_folder
 
         self.vault.end_editing_session()
@@ -2015,6 +2034,16 @@ class Session:
             "need": need,
             "assets": str(self.vault.assets_dir),
         }
+
+    @api
+    def sync_pictures(self, folder: str, names: list[str]) -> dict:
+        """Take in the pictures *names* the app copied from the synced folder into the staged
+        one (core.sync.take_in_pictures checks each), and clear them from there."""
+        from zettelapp.core.sync import PICTURES_DIR, SYNC_DIR, take_in_pictures
+
+        received = take_in_pictures(self.vault, Path(folder), names)
+        shutil.rmtree(Path(folder) / SYNC_DIR / PICTURES_DIR, ignore_errors=True)
+        return {"received": received}
 
     # --- sync over Wi-Fi ------------------------------------------------------
     # The app finds the devices with Android's own service discovery (NsdManager) and
@@ -2056,24 +2085,31 @@ class Session:
         # reports it, so each one reported here is in the list too.
         paired = wifi.drain() if wifi else []
         peers = [
-            {"device": device, "name": peer.name, "address": peer.address, "port": peer.port}
+            {
+                "device": device,
+                "name": peer.name,
+                "address": peer.address,
+                "port": peer.port,
+                "guessable": peer.guessable,
+            }
             for device, peer in paired_peers().items()
         ]
         return {
             "running": wifi is not None,
             "peers": sorted(peers, key=lambda p: (p["name"].lower(), p["device"])),
-            "code": wifi.code if wifi and wifi.code else "",
+            "code": wifi.code.value if wifi else "",
             "paired": paired,
         }
 
     @api
     def wifi_pairing(self, on: bool) -> dict:
         """Show a pairing code (a new one each time), or stop answering it."""
-        from zettelapp.core.wifi_sync import new_pairing_code
-
-        wifi = self._running_wifi()
-        wifi.code = new_pairing_code() if on else None
-        return {"code": wifi.code or ""}
+        code = self._running_wifi().code
+        if on:
+            code.show()
+        else:
+            code.hide()
+        return {"code": code.value}
 
     @api
     def wifi_pair(self, host: str, port: int, code: str) -> dict:
@@ -2091,9 +2127,7 @@ class Session:
             )
         except WifiSyncError as error:
             raise VaultError(_("Could not pair: {reason}").format(reason=error)) from error
-        remember_peer(
-            done.peer, bytes.fromhex(done.key_hex), name=done.name, address=host, port=int(port)
-        )
+        remember_peer(done.peer, done.key, name=done.name, address=host, port=int(port))
         wifi.refresh()  # or this phone's own server would refuse the computer it paired with
         wifi.vaults[done.peer] = done.vault_id
         return {
@@ -2416,19 +2450,6 @@ def _graph_nodes(ids, notes, links, positions, group_of, extras) -> list[dict]:
     return nodes
 
 
-def _who(change: Change) -> str:
-    """Who made a change, as the history says it."""
-    if change.actor == "user":
-        return _("You")
-    if change.actor == "mcp":
-        return change.via or _("AI agent")
-    if change.actor == "sync":
-        return _("Another device")
-    if change.actor == "import":
-        return _("Import of {name}").format(name=change.via) if change.via else change.actor
-    return change.actor
-
-
 def _card_dict(card: Flashcard) -> dict:
     from zettelapp.core.textutil import cloze_back, cloze_front
 
@@ -2456,6 +2477,7 @@ def _type_dict(lt: LinkType, count: int) -> dict:
         "line_style": lt.line_style,
         "arrow": lt.arrow,
         "start_arrow": lt.start_arrow,
+        "transitive": lt.transitive,
         "count": count,
     }
 
@@ -2538,13 +2560,14 @@ class _Wifi:
     snapshot and appends to *paired*, under the lock."""
 
     def __init__(self, vault: Vault, name: str) -> None:
+        from zettelapp.core.pairing import PairingCode
         from zettelapp.core.sync import _device_id
         from zettelapp.core.wifi_sync import SyncServer
 
         self.name = name[:60]
         self.device = _device_id(vault)
         self.vault_id = vault.vault_id
-        self.code: str | None = None
+        self.code = PairingCode()
         self.vaults: dict[str, str] = {}
         self._paired: list[dict] = []
         self._lock = threading.Lock()
@@ -2559,6 +2582,7 @@ class _Wifi:
             self.name,
             self._peer_round,
             kind="phone",
+            code=self.code,
         )
         self.port = self.server.start()
 
@@ -2568,30 +2592,21 @@ class _Wifi:
         self._peers = paired_peers()
 
     def _key_for(self, identity: str) -> bytes | None:
-        from zettelapp.core.wifi_sync import PAIRING_IDENTITY, pairing_key
-
-        if identity == PAIRING_IDENTITY:
-            return pairing_key(self.code) if self.code else None
         peer = self._peers.get(identity)
         return peer.key if peer else None
 
-    def _paired_here(
-        self, peer: str, name: str, vault_id: str, host: str = "", port: int = 0, kind: str = ""
-    ) -> None:
+    def _paired_here(self, done: PairResult, host: str, port: int) -> None:
         """The server thread: a device typed this phone's code (and said where it serves)."""
-        from zettelapp.core.wifi_sync import asks_to_join, peer_key, remember_peer
+        from zettelapp.core.wifi_sync import asks_to_join, remember_peer
 
-        code = self.code
-        if code is None:
-            return
-        remember_peer(peer, peer_key(code, self.device, peer), name=name, address=host, port=port)
+        remember_peer(done.peer, done.key, name=done.name, address=host, port=port)
         self.refresh()
         with self._lock:
-            if vault_id:
-                self.vaults[peer] = vault_id
-            other = bool(vault_id) and vault_id != self.vault_id
-            told = {"device": peer, "name": name, "other_vault": other}
-            self._paired.append({**told, "offer": asks_to_join("phone", kind, typed=False)})
+            if done.vault_id:
+                self.vaults[done.peer] = done.vault_id
+            other = bool(done.vault_id) and done.vault_id != self.vault_id
+            told = {"device": done.peer, "name": done.name, "other_vault": other}
+            self._paired.append({**told, "offer": asks_to_join("phone", done.kind, typed=False)})
 
     def drain(self) -> list[dict]:
         with self._lock:

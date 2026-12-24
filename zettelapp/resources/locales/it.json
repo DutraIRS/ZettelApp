@@ -1825,5 +1825,17 @@
  "Yellow": "Giallo",
  "Discard": "Scarta",
  "Editor text font": "Carattere del testo dell'editor",
- "Theme default": "Predefinito del tema"
+ "Theme default": "Predefinito del tema",
+ "That device shows no code now. Open pairing on it and try again.": "Quel dispositivo non mostra alcun codice in questo momento. Apri l'abbinamento su di esso e riprova.",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "Uno dei due dispositivi ha una versione precedente di ZettelApp. Aggiornala, poi abbinali di nuovo.",
+ "That is not the code on the other device's screen, or it has changed.": "Non è il codice sullo schermo dell'altro dispositivo, oppure è cambiato.",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "Abbina di nuovo i dispositivi contrassegnati così: una versione precedente li ha abbinati con una chiave che qualcuno sulla rete avrebbe potuto ricavare.",
+ "pair again": "abbina di nuovo",
+ "Implied links": "Collegamenti impliciti",
+ "{relation} · via {notes}": "{relation} · tramite {notes}",
+ "Only the nearest are listed: more links follow from these.": "Sono elencati solo i più vicini: ne derivano altri collegamenti.",
+ "Transitive: {chain} means {link}": "Transitivo: {chain} significa {link}",
+ "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "I collegamenti che ne derivano sono elencati in Collegamenti impliciti e possono essere mostrati nel grafo. Vengono dedotti, mai scritti nelle tue note.",
+ "Show implied links": "Mostra i collegamenti impliciti",
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Disegna i collegamenti che derivano da quelli di un tipo transitivo, più tenui degli altri"
 }

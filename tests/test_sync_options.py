@@ -60,14 +60,14 @@ def test_pairing_is_on_the_page_and_open_only_while_it_shows(window, monkeypatch
     assert panel.switch.isChecked() == window.wifi.enabled()
     panel.switch.setChecked(not window.wifi.enabled())
     assert calls == [panel.switch.isChecked()]  # at once, without OK or Apply
-    assert window.wifi._pairing_code and panel.code_label.text()
+    assert window.wifi.code.value and panel.code_label.text()
     options.nav.setCurrentRow(0)
-    assert window.wifi._pairing_code is None  # another page: no code is answered
+    assert not window.wifi.code.value  # another page: no code is answered
     window.wifi.reachChanged.emit({})
-    assert window.wifi._pairing_code is None
+    assert not window.wifi.code.value
     options.nav.setCurrentRow(PAGES.index("Sync"))
-    assert window.wifi._pairing_code
+    assert window.wifi.code.value
     window.wifi.roundFailed.emit("The device refused the code.")
     assert panel.message.text() == "The device refused the code." and not panel.message.isHidden()
     options.reject()  # as Esc does
-    assert window.wifi._pairing_code is None
+    assert not window.wifi.code.value

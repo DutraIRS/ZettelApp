@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   linux:
@@ -59,6 +59,8 @@ jobs:
   release:
     runs-on: windows-latest
     needs: [linux]
+    permissions:
+      contents: write # creates the release
     # The signing certificate and its password are given only to the Build step, never to the
     # job: pip, the tests and Chocolatey's package scripts run third-party code.
     steps:
@@ -193,6 +195,8 @@ jobs:
   snap:
     runs-on: ubuntu-24.04
     needs: [release, flatpak]
+    permissions:
+      contents: write # adds its files to the release
     # The Snap Store credentials are given only to the step that uploads (see the release job).
     steps:
       - uses: actions/checkout@v7

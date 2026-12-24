@@ -10,8 +10,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.anki_fixtures import Card, Note, basic_and_reversed, build, cloze_model  # noqa: E402
-from tests.test_ui_smoke import window  # noqa: E402, F401
+from tests.anki_fixtures import Card, Note, basic_and_reversed, build, cloze_model
+from tests.test_ui_smoke import window  # noqa: F401
 
 
 def _package(tmp_path):

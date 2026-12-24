@@ -61,14 +61,19 @@ class MainActivity : ComponentActivity() {
                 val uri = intent.data ?: return
                 // A Markdown file opened from another app comes in as a new note; zettelapp://
                 // links open the note they name.
-                if (uri.scheme == "content") vm.importFile(uri, twoPane, open = true) else vm.handleDeepLink(uri, twoPane)
+                if (fromAnotherApp(uri)) vm.importFile(uri, twoPane, open = true) else vm.handleDeepLink(uri, twoPane)
             }
             Intent.ACTION_SEND -> {
                 val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
-                vm.importFile(uri, twoPane, open = true)
+                if (fromAnotherApp(uri)) vm.importFile(uri, twoPane, open = true)
             }
         }
     }
+
+    /** Only what another app lends may come in: a file: address, or one of this app's own provider,
+     * would have the app read its private files for whoever sent it. */
+    private fun fromAnotherApp(uri: Uri): Boolean =
+        uri.scheme == "content" && uri.host?.startsWith(packageName) == false // host: with no "10@" of a user before it
 
     /** The app may be killed in the background without warning: save every open note now. */
     override fun onStop() {

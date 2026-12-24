@@ -18,6 +18,10 @@ Siehe <a href="privacy-and-security.html">Datenschutz und Sicherheit</a>.</p>
 <li><strong>Im Editor</strong> folgt <strong>Strg+Klick</strong> einem <code>[[Notizlink]]</code> (und erstellt die Notiz, falls sie noch nicht existiert), einem Web-, E-Mail- oder Zotero-Link, einem Link zu einer lokalen Datei oder einem <code>#tag</code> (und listet Notizen mit diesem Tag auf). Wenn Sie auf den Text zeigen, erklärt ein Tooltip, was beim Klicken geschieht. Ein normaler Klick setzt nur den Cursor, sodass Sie den Linktext weiterhin bearbeiten können.</li>
 <li><strong>In der Vorschau</strong> folgen Sie Links mit einem normalen Klick.</li>
 </ul>
+<p>Haben mehrere Notizen denselben Titel, wird jede mit einem Tag aufgeführt, das die anderen nicht haben, etwa
+<em>Imperativ (latein)</em>, oder mit ihrem Erstellungsdatum. Bei der Auswahl wird ein Link mit der ID der Notiz
+geschrieben, <code>[[20261027153012|Imperativ (latein)]]</code>, der immer zu dieser Notiz führt; den Text nach dem <code>|</code>
+können Sie ändern. Ein von Hand eingegebener Titel, <code>[[Imperativ]]</code>, führt zur ältesten von ihnen.</p>
 <h3 id="links-zu-lokalen-dateien">Links zu lokalen Dateien</h3>
 <p>Mit <em>Einfügen ▸ Link zu einer Datei…</em> (oder der Ordnerschaltfläche in der Symbolleiste) wählen Sie eine
 Datei aus und fügen einen Link wie <code>[report.pdf](file:///C:/Users/me/Documents/report.pdf)</code> ein. Wenn Sie
@@ -140,6 +144,22 @@ beide Richtungen gleich. Schreiben beide Notizen einen ungerichteten Link aufein
 <p>Um die Richtung eines falsch herum angelegten gerichteten Links umzukehren, klicken Sie in der Seitenleiste
 mit der rechten Maustaste darauf und wählen <strong>Richtung umkehren</strong>. Links im Text kehren Sie um, indem Sie
 den Text bearbeiten.</p>
+<h3 id="abgeleitete-links">Abgeleitete Links</h3>
+<p>Ein Linktyp kann <strong>transitiv</strong> sein: Ein Link von A zu B und einer von B zu C bedeuten dann auch einen von A zu C.
+Aktivieren Sie <strong>Transitiv</strong> für den Typ unter <em>Extras ▸ Optionen ▸ Linktypen</em>. Bis dahin ist es bei jedem Typ ausgeschaltet.</p>
+<ul>
+<li>Einem <strong>ungerichteten</strong> Typ wird in beide Richtungen gefolgt. Ist bei einem Typ <em>Entspricht</em> A gleichbedeutend mit B
+und B mit C, dann sind es alle drei, egal in welcher Notiz der jeweilige Link steht.</li>
+<li>Einem <strong>gerichteten</strong> Typ wird nur in seiner Richtung gefolgt. Ist ein Rad <em>Teil von</em> einem Auto und das Auto <em>Teil von</em>
+einem Fuhrpark, dann ist das Rad Teil des Fuhrparks; der Fuhrpark ist nicht Teil des Rads, und zwei Teile desselben
+Autos sind nicht miteinander verknüpft.</li>
+</ul>
+<p>Die Seitenleiste führt diese Links unter <strong>Abgeleitete Links</strong> auf, zusammen mit den Notizen, über die sie führen. Sie werden
+aus Ihren Links ermittelt, nie in Ihre Notizen geschrieben und nicht als Links gezählt; um einen zu entfernen, entfernen
+Sie einen Link, aus dem er folgt. Der Graph zeichnet sie blasser als die übrigen, wenn Sie in seinem Menü <strong>Linktypen</strong>
+die Option <strong>Abgeleitete Links anzeigen</strong> aktivieren.</p>
+<p>Lassen Sie das Kästchen leer, wo die Regel nicht stimmt: Eine Notiz, die dem widerspricht, was Ihrer widerspricht, kann
+durchaus mit Ihrer übereinstimmen.</p>
 <h3 id="links-in-der-seitenleiste">Links in der Seitenleiste</h3>
 <p>Die Seitenleiste listet die <strong>Links</strong> (ausgehend) und <strong>Rückverweise</strong> (eingehend) der Notiz jeweils mit ihrem Typ auf.</p>
 <ul>
@@ -153,6 +173,7 @@ entfernen. Wählen Sie einen Typ in der Liste aus und ändern Sie die Einstellun
 <ul>
 <li><strong>Name</strong> und <strong>Name in Gegenrichtung</strong>: So wird der Link von der Quelle bzw. vom Ziel aus gelesen. Der Name in Gegenrichtung (und die Pfeilspitze) erscheinen nur bei gerichteten Typen; solange Sie keinen festlegen, richtet er sich nach dem Namen („Nameon“ wird zu „Nameon (umgekehrt)“). Im Text funktioniert <code>reverse_nameon::</code> immer für die Gegenrichtung, unabhängig vom Namen in Gegenrichtung.</li>
 <li><strong>Gerichtet</strong>: Legt fest, ob der Typ von jeder Seite aus anders gelesen wird und eine Pfeilspitze erhält.</li>
+<li><strong>Transitiv</strong>: Legt fest, ob A zu B und B zu C auch A zu C bedeuten (siehe <a href="#abgeleitete-links">Abgeleitete Links</a>).</li>
 <li><strong>Farbe</strong>: Klicken Sie auf die Farbschaltfläche, um eine beliebige Farbe zu wählen.</li>
 <li><strong>Linie</strong>: durchgezogen, gestrichelt, gepunktet, Strich-Punkt, Strich-Punkt-Punkt oder langer Strich.</li>
 <li><strong>Pfeilspitze</strong>: Die Spitze am Ziel eines gerichteten Links: ausgefülltes Dreieck, offener Pfeil, Raute, Kreis oder Balken.</li>

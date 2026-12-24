@@ -2,6 +2,7 @@ package com.dutrairs.zettelapp.ui.notes
 
 import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
+import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -10,6 +11,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -23,7 +25,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import com.dutrairs.zettelapp.ui.theme.LocalZettelColors
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -68,30 +69,32 @@ fun ReadingView(
     lineSpacing: Int = 160, // percent of the text size
     paragraphSpacing: Int = 80, // the space under a paragraph, percent of the text size
     font: String = "", // a key of NOTE_FONTS
+    embedded: Boolean = false, // as tall as what it shows and with no margins, inside something that scrolls
 ) {
     val colors = MaterialTheme.colorScheme
-    val density = LocalDensity.current
     val onLinkState = rememberUpdatedState(onLink)
     val zettel = LocalZettelColors.current
-    val page = remember(header, html, colors, zettel, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing, font) {
+    val page = remember(header, html, colors, zettel, textSize, bottomPadding, justify, lineSpacing, paragraphSpacing, font, embedded) {
         val spacing = PageStyle(lineSpacing, paragraphSpacing, zettel.link, zettel.highlight, font.ifEmpty { "sans-serif" })
-        page(header, html, colors, textSize, with(density) { bottomPadding.toPx() / density.density }, justify, spacing)
+        val frame = if (embedded) EMBEDDED else "body { padding: 4px 20px ${bottomPadding.value.toInt() + 24}px; }"
+        page(header, html, colors, textSize, frame, justify, spacing)
     }
     // A WebView's first page can take a moment (Chromium starting): fade it in once drawn.
     var ready by remember { mutableStateOf(false) }
     val alpha by animateFloatAsState(if (ready) 1f else 0f, tween(180), label = "page")
     Box(modifier) {
-    if (!ready) Loading()
+    if (!ready && !embedded) Loading()
     AndroidView(
-        modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
+        modifier = (if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).graphicsLayer { this.alpha = alpha },
         factory = { context ->
             val loader = WebViewAssetLoader.Builder()
                 .addPathHandler("/vault-assets/") { path -> vaultAsset(assetsDir, path) }
                 .addPathHandler("/fonts/") { path -> mathFont(context, path) }
                 .build()
             WebView(context).apply {
+                if (embedded) layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 setBackgroundColor(AndroidColor.TRANSPARENT)
-                isVerticalScrollBarEnabled = true
+                isVerticalScrollBarEnabled = !embedded
                 settings.javaScriptEnabled = false
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
@@ -162,6 +165,7 @@ private fun mathFont(context: android.content.Context, path: String): WebResourc
     return WebResourceResponse("font/otf", null, context.assets.open("fonts/$MATH_FONT"))
 }
 
+private const val EMBEDDED = "body { padding: 0; } body > :first-child { margin-top: 0; } body > :last-child { margin-bottom: 0; }"
 private const val MATH_FONT = "NotoSansMath-Regular.otf"
 
 private fun vaultAsset(assetsDir: String, path: String): WebResourceResponse? {
@@ -201,7 +205,7 @@ private fun page(
     body: String,
     c: ColorScheme,
     textSize: Int,
-    bottomPx: Float,
+    frame: String, // the page's margins, as CSS
     justify: Boolean,
     spacing: PageStyle,
 ): String {
@@ -225,7 +229,7 @@ private fun page(
 @font-face { font-family: "Noto Sans Math"; src: url("/fonts/$MATH_FONT"); }
 :root { color-scheme: light dark; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0 auto; max-width: 36em; padding: 4px 20px ${bottomPx.toInt() + 24}px; font-family: ${spacing.font};
+body { margin: 0 auto; max-width: 36em; font-family: ${spacing.font};
   font-size: ${textSize}px; line-height: ${spacing.line / 100.0}; color: ${c.onSurface.css()}; background: transparent;
   overflow-wrap: anywhere; ${if (justify) "text-align: justify; hyphens: auto;" else ""} }
 .cover { width: 100%; max-height: 240px; object-fit: cover; border-radius: 20px; margin: 8px 0 4px; }
@@ -244,6 +248,7 @@ a[href^="zettel-task:"] { color: ${spacing.link.css()}; font-size: 1.25em; line-
 h1, h2, h3, h4 { line-height: 1.3; font-weight: 500; margin: 1.3em 0 0.4em; }
 h1 { font-size: 1.45em; } h2 { font-size: 1.25em; } h3 { font-size: 1.1em; }
 p, ul, ol, blockquote, pre, table { margin: 0 0 ${spacing.paragraph / 100.0}em; }
+$frame
 ul, ol { padding-inline-start: 1.4em; }
 li { margin: 0.2em 0; }
 blockquote { border-inline-start: 4px solid ${c.primary.copy(alpha = 0.5f).css()}; margin-inline: 0;

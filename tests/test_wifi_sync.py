@@ -2,53 +2,37 @@
 folder sync's own merge afterwards. Every connection runs on loopback; the vaults
 are temporary, the machine is never touched."""
 
+import contextlib
 import json
+import socket
 import time
 
 import pytest
 
+from zettelapp.core.pairing import PRIME, TRIES, KeyAgreement, PairingCode
 from zettelapp.core.storage import Vault
 from zettelapp.core.sync import LOG_SUFFIX, SYNC_DIR, sync_folder
 from zettelapp.core.wifi_sync import (
-    PAIRING_IDENTITY,
     Reach,
     SyncServer,
     WifiSyncError,
     asks_to_join,
-    new_pairing_code,
     pair_with,
-    pairing_key,
-    peer_key,
     round_with,
     vault_ref,
 )
 
 pytest.importorskip("ssl", reason="TLS-PSK needs Python 3.13+")
-from zettelapp.core.wifi_sync import PSK_AVAILABLE  # noqa: E402
+from zettelapp.core.wifi_sync import PSK_AVAILABLE
 
 pytestmark = pytest.mark.skipif(not PSK_AVAILABLE, reason="TLS-PSK needs Python 3.13+")
 
 
-class FakePeers:
-    """The peers and the active pairing code, as the UI would hold them."""
-
-    def __init__(self):
-        self.peers: dict[str, bytes] = {}
-        self.code: str | None = None
-
-    def key_for(self, identity: str, own_device: str = "") -> bytes | None:
-        if identity == PAIRING_IDENTITY:
-            return pairing_key(self.code) if self.code else None
-        return self.peers.get(identity)
+KEY = b"k" * 32  # the key a pairing left on both sides
 
 
-def _server(mirror, vault_id, device, peers: FakePeers) -> SyncServer:
-    return SyncServer(
-        mirror,
-        vault_id,
-        device,
-        lambda identity: peers.key_for(identity, device),
-    )
+def _server(mirror, vault_id, device, peers: dict[str, bytes], **options) -> SyncServer:
+    return SyncServer(mirror, vault_id, device, peers.get, **options)
 
 
 @pytest.fixture
@@ -72,11 +56,62 @@ def _round(vault, folder, device):
     return sync_folder(vault, folder, device=device)
 
 
-def test_pairing_code_shape_and_key_symmetry():
-    code = new_pairing_code()
-    assert len(code) == 9 and code.isdigit()
-    assert peer_key(code, "a-dev", "b-dev") == peer_key(code, "b-dev", "a-dev")
-    assert peer_key(code, "a-dev", "b-dev") != pairing_key(code)
+def _agreed(typed: str, shown: str, ids=("b-dev", "a-dev"), told=("a-dev", "b-dev")):
+    """Both sides' keys, when *typed* and *shown* are their codes."""
+    phone, desk = KeyAgreement(typed, typed=True), KeyAgreement(shown, typed=False)
+    return phone.keys(desk.share, *ids), desk.keys(phone.share, *told)
+
+
+def test_the_same_code_gives_both_devices_the_same_keys():
+    ours, theirs = _agreed("123456789", "123456789")
+    assert ours == theirs and ours.connection != ours.lasting
+    assert _agreed("123456789", "123456789")[0] != ours  # new keys each time
+    ours, theirs = _agreed("123456789", "123456788")
+    assert ours.connection != theirs.connection
+    ours, theirs = _agreed("123456789", "123456789", told=("a-dev", "c-dev"))
+    assert ours.connection != theirs.connection  # passed on by someone in between
+
+
+def test_the_group_of_the_exchange_is_a_safe_one():
+    half = (PRIME - 1) // 2
+    assert PRIME.bit_length() == 3072
+    assert all(pow(base, PRIME - 1, PRIME) == 1 for base in (2, 3, 5))
+    assert all(pow(base, half - 1, half) == 1 for base in (2, 3, 5))
+
+
+@pytest.mark.parametrize("number", [0, 1, PRIME - 1, PRIME, PRIME + 1])
+def test_a_number_that_gives_the_keys_away_is_refused(number):
+    agreement = KeyAgreement("123456789", typed=False)
+    with pytest.raises(ValueError):
+        agreement.keys(number.to_bytes(384, "big").hex(), "a-dev", "b-dev")
+
+
+@pytest.mark.parametrize("share", [None, 7, "", "zz", "00", "ab" * 385])
+def test_what_is_no_number_of_the_exchange_is_refused(share):
+    with pytest.raises(ValueError):
+        KeyAgreement("123456789", typed=False).keys(share, "a-dev", "b-dev")
+    mine = KeyAgreement("123456789", typed=False)
+    with pytest.raises(ValueError):
+        mine.keys(mine.share, "a-dev", "b-dev")  # sent back as it came
+
+
+def test_a_code_changes_after_a_few_wrong_tries():
+    changes = []
+    code = PairingCode(on_change=lambda: changes.append(code.value))
+    assert code.attempt() == ""  # none on screen
+    first = code.show()
+    assert len(first) == 9 and first.isdigit()
+    for _ in range(TRIES):
+        assert code.attempt() == first
+    assert code.attempt() == ""  # another one at the same time, before those have failed
+    code.failed()
+    assert changes == [code.value] and code.value not in ("", first)
+    for _ in range(TRIES * 2):  # a right one starts the count again
+        assert code.attempt()
+        code.worked()
+    assert len(changes) == 1
+    code.hide()
+    assert code.attempt() == ""
 
 
 def test_vault_ref_learns_no_names():
@@ -85,52 +120,136 @@ def test_vault_ref_learns_no_names():
     assert vault_ref("some-vault-id") == vault_ref("some-vault-id")
 
 
-def test_pairing_exchanges_identity_and_both_derive_the_same_key(twin_vaults):
-    a, b, mirror_a, _ = twin_vaults
-    code = new_pairing_code()
-    peers = FakePeers()
-    peers.code = code
-    peers.code_device = "a-dev"
-    heard = []
+@pytest.fixture
+def showing(tmp_path):
+    """A server whose device shows a code; the pairings it hears of."""
+    heard: list = []
+    code = PairingCode()
+    code.show()
     server = SyncServer(
-        mirror_a,
-        a.vault_id,
+        tmp_path / "mirror-a",
+        "abc123",
         "a-dev",
-        lambda identity: peers.key_for(identity, "a-dev"),
+        lambda identity: None,
         on_pair=lambda *told: heard.append(told),
         name="Desk",
+        kind="computer",
+        code=code,
     )
     port = server.start()
+    yield port, code, heard
+    server.stop()
+
+
+def test_pairing_exchanges_identity_and_both_keep_the_same_key(showing):
+    port, code, heard = showing
+    here = ("127.0.0.1", port, code.value)
+    done = pair_with(*here, "b-dev", "Phone", "beef01", serves_on=4567, kind="phone")
+    assert done[0] == "a-dev" and done[2:] == ("Desk", "abc123", "computer")
+    # names and vaults go both ways; the showing side learns where the other serves
+    assert heard == [(("b-dev", done.key, "Phone", "beef01", "phone"), "127.0.0.1", 4567)]
+    assert len(done.key) == 32
+    other = pair_with(*here, "c-dev", kind="toaster")
+    assert other.key != done.key and heard[1][0].kind == ""  # nothing but the kinds there are
+
+
+def test_a_wrong_code_pairs_nothing_and_a_few_bring_a_new_one(showing):
+    port, code, heard = showing
+    first = code.value
+    wrong = f"{(int(first) + 1) % 10**9:09d}"
+    for _ in range(TRIES):
+        assert code.value == first
+        with pytest.raises(WifiSyncError, match="not the code"):
+            pair_with("127.0.0.1", port, wrong, "b-dev")
+    for _ in range(100):
+        if code.value != first:
+            break
+        time.sleep(0.02)  # the server hears of the last one a moment later
+    assert code.value != first and not heard
+    with pytest.raises(WifiSyncError, match="not the code"):
+        pair_with("127.0.0.1", port, first, "b-dev")
+    assert pair_with("127.0.0.1", port, code.value, "b-dev").peer == "a-dev"
+
+
+def test_an_older_version_is_told_apart(showing):
+    """Versions up to 1.7.0 answer only TLS: they hang up on the exchange's first line."""
+    import threading
+
+    old = socket.create_server(("127.0.0.1", 0))
+
+    def hang_up():
+        conn, _ = old.accept()
+        conn.recv(100)
+        conn.sendall(b"\x15\x03\x03\x00\x02\x02F")  # TLS's alert: not a version it speaks
+        conn.close()
+
+    threading.Thread(target=hang_up, daemon=True).start()
+    with old, pytest.raises(WifiSyncError, match="older ZettelApp"):
+        pair_with("127.0.0.1", old.getsockname()[1], "123456789", "b-dev")
+    # and the other way round: a pairing of another version is told so
+    with socket.create_connection(("127.0.0.1", showing[0]), timeout=5) as sock:
+        sock.sendall(b'{"pair": "start", "protocol": 99}\n')
+        assert json.loads(sock.makefile().readline())["pair"] == "version"
+
+
+def test_a_stranger_cannot_hold_the_server(tmp_path, monkeypatch):
+    """Connections that say nothing, or a byte now and then, give their places back."""
+    from zettelapp.core import wifi_sync
+
+    monkeypatch.setattr(wifi_sync, "STRANGER_SECONDS", 1.5)
+    server = _server(tmp_path / "a", "abc123", "a-dev", {"b-dev": KEY})
+    port = server.start()
+    there = ("127.0.0.1", port, tmp_path / "b", "abc123", "b-dev", "a-dev", KEY)
+    held = [socket.create_connection(("127.0.0.1", port)) for _ in range(wifi_sync.MAX_CONNECTIONS)]
     try:
-        done = pair_with("127.0.0.1", port, code, "b-dev", "Phone", "beef01", serves_on=4567)
-        assert done.peer == "a-dev" and done.name == "Desk" and done.vault_id == a.vault_id
-        assert bytes.fromhex(done.key_hex) == peer_key(code, "a-dev", "b-dev")
-        # names and vaults go both ways; the showing side learns where the other serves
-        assert heard == [("b-dev", "Phone", "beef01", "127.0.0.1", 4567, "")]
+        with pytest.raises(WifiSyncError):  # every place is taken
+            round_with(*there)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            for sock in held[:4]:
+                with contextlib.suppress(OSError):
+                    sock.send(b"{")
+            time.sleep(0.2)
+            if server._places._value == wifi_sync.MAX_CONNECTIONS:
+                break
+        assert round_with(*there)["received"] == 0
+    finally:
+        for sock in held:
+            sock.close()
+        server.stop()
+
+
+def test_a_device_is_who_its_key_says(tmp_path):
+    """A paired device can't speak for another one, and only the pairing's own key pairs."""
+    from zettelapp.core import wifi_sync
+
+    heard: list = []
+    server = _server(tmp_path / "a", "abc123", "a-dev", {"b-dev": KEY}, on_pair=heard.append)
+    port = server.start()
+    hello = {"device": "c-dev", "vault": vault_ref("abc123"), "protocol": 1, "logs": {}}
+    try:
+        for message in (hello, {"pair": "hello", "device": "b-dev", "protocol": 1}):
+            sock = socket.create_connection(("127.0.0.1", port), timeout=5)
+            with wifi_sync._start_tls(sock, "b-dev", KEY) as tls, tls.makefile("rwb") as wire:
+                wifi_sync._json_line(wire, message)
+                assert wire.readline() == b""  # it hangs up
+        assert not heard
     finally:
         server.stop()
 
 
-def test_a_pairing_says_what_each_device_is(twin_vaults):
-    a, _, mirror_a, _ = twin_vaults
-    code = new_pairing_code()
-    peers = FakePeers()
-    peers.code = code
-    heard = []
-    server = SyncServer(
-        mirror_a,
-        a.vault_id,
-        "a-dev",
-        peers.key_for,
-        on_pair=lambda *told: heard.append(told),
-        kind="computer",
-    )
+def test_much_to_send_both_ways_goes_through(tmp_path):
+    """More than the network holds on its way, from each side: they take turns."""
+    line = json.dumps({"stamp": [1, 0, "x"], "note": {"body": "y" * 5000}}) + "\n"
+    for side in ("a", "b"):
+        log = tmp_path / side / SYNC_DIR / f"abc123-{side}-dev{LOG_SUFFIX}"
+        log.parent.mkdir(parents=True)
+        log.write_text(line * 1000, encoding="utf-8", newline="\n")
+    server = _server(tmp_path / "a", "abc123", "a-dev", {"b-dev": KEY})
     port = server.start()
     try:
-        done = pair_with("127.0.0.1", port, code, "b-dev", kind="phone")
-        assert done.kind == "computer" and heard[0][-1] == "phone"
-        assert pair_with("127.0.0.1", port, code, "c-dev", kind="toaster").kind == "computer"
-        assert heard[1][-1] == ""  # nothing but the kinds there are
+        done = round_with("127.0.0.1", port, tmp_path / "b", "abc123", "b-dev", "a-dev", KEY)
+        assert done["sent"] == done["received"] == 1000
     finally:
         server.stop()
 
@@ -162,13 +281,10 @@ def test_a_round_carries_only_the_logs_of_its_vault(tmp_path):
     mirror_a, mirror_b = tmp_path / "mirror-a", tmp_path / "mirror-b"
     sync_folder(theirs, mirror_a, device="a-dev", state="sync-wifi")
     sync_folder(mine, mirror_b, device="b-dev", state="sync-wifi")
-    key = peer_key("555555555", "a-dev", "b-dev")
-    peers = FakePeers()
-    peers.peers["b-dev"] = key
-    server = _server(mirror_a, theirs.vault_id, "a-dev", peers)
+    server = _server(mirror_a, theirs.vault_id, "a-dev", {"b-dev": KEY})
     port = server.start()
     try:
-        done = round_with("127.0.0.1", port, mirror_b, theirs.vault_id, "b-dev", "a-dev", key)
+        done = round_with("127.0.0.1", port, mirror_b, theirs.vault_id, "b-dev", "a-dev", KEY)
         assert done["sent"] == 0 and done["received"] == 1
         assert [p.name.partition("-")[0] for p in (mirror_a / SYNC_DIR).glob("*" + LOG_SUFFIX)] == [
             theirs.vault_id
@@ -181,26 +297,22 @@ def test_a_round_carries_only_the_logs_of_its_vault(tmp_path):
 
 def test_pairing_refused_without_the_code(twin_vaults):
     a, b, mirror_a, _ = twin_vaults
-    peers = FakePeers()  # no pairing code is on the screen
-    server = _server(mirror_a, a.vault_id, "a-dev", peers)
+    server = _server(mirror_a, a.vault_id, "a-dev", {})  # no pairing code is on the screen
     port = server.start()
     try:
-        with pytest.raises(WifiSyncError):
-            pair_with("127.0.0.1", port, new_pairing_code(), "b-dev")
+        with pytest.raises(WifiSyncError, match="shows no code"):
+            pair_with("127.0.0.1", port, "123456789", "b-dev")
     finally:
         server.stop()
 
 
 def test_entries_travel_and_merge(twin_vaults):
     a, b, mirror_a, mirror_b = twin_vaults
-    key = peer_key("555555555", "a-dev", "b-dev")
-    peers = FakePeers()
-    peers.peers["b-dev"] = key
-    server = _server(mirror_a, a.vault_id, "a-dev", peers)
+    server = _server(mirror_a, a.vault_id, "a-dev", {"b-dev": KEY})
     port = server.start()
 
     def wifi_round(mirror, device, peer, vault):
-        result = round_with("127.0.0.1", port, mirror, vault.vault_id, device, peer, key)
+        result = round_with("127.0.0.1", port, mirror, vault.vault_id, device, peer, KEY)
         sync_folder(vault, mirror, device=device, state="sync-wifi")
         return result
 
@@ -243,12 +355,9 @@ def test_relay_through_a_third_device(tmp_path):
     mirror_a = tmp_path / "mirror-a"
     mirror_b = tmp_path / "mirror-b"
     mirror_c = tmp_path / "mirror-c"
-    key_ab = peer_key("123123123", "a-dev", "b-dev")
-    key_bc = peer_key("456456456", "b-dev", "c-dev")
+    key_ab, key_bc = b"1" * 32, b"2" * 32
 
-    peers_b = FakePeers()
-    peers_b.peers.update({"a-dev": key_ab, "c-dev": key_bc})
-    server = _server(mirror_b, b.vault_id, "b-dev", peers_b)
+    server = _server(mirror_b, b.vault_id, "b-dev", {"a-dev": key_ab, "c-dev": key_bc})
     port = server.start()
     try:
         a_log = Vault.open(tmp_path / "seed")
@@ -273,7 +382,7 @@ def test_relay_through_a_third_device(tmp_path):
 
 def test_an_unpaired_device_is_answered_nothing(twin_vaults):
     a, b, mirror_a, _ = twin_vaults
-    server = _server(mirror_a, a.vault_id, "a-dev", FakePeers())
+    server = _server(mirror_a, a.vault_id, "a-dev", {})
     port = server.start()
     try:
         with pytest.raises(WifiSyncError):
@@ -284,7 +393,7 @@ def test_an_unpaired_device_is_answered_nothing(twin_vaults):
                 a.vault_id,
                 "b-dev",
                 "a-dev",
-                peer_key("000000000", "b-dev", "a-dev"),  # a key no device holds
+                KEY,  # which no device there holds
             )
     finally:
         server.stop()
@@ -292,14 +401,11 @@ def test_an_unpaired_device_is_answered_nothing(twin_vaults):
 
 def test_another_vault_is_refused(twin_vaults):
     a, b, mirror_a, mirror_b = twin_vaults
-    key = peer_key("777777777", "a-dev", "b-dev")
-    peers = FakePeers()
-    peers.peers["b-dev"] = key
-    server = _server(mirror_a, a.vault_id, "a-dev", peers)
+    server = _server(mirror_a, a.vault_id, "a-dev", {"b-dev": KEY})
     port = server.start()
     try:
         with pytest.raises(WifiSyncError):  # the server refuses before replying
-            round_with("127.0.0.1", port, mirror_b, "other-vault", "b-dev", "a-dev", key)
+            round_with("127.0.0.1", port, mirror_b, "other-vault", "b-dev", "a-dev", KEY)
     finally:
         server.stop()
 
@@ -352,18 +458,32 @@ def test_a_copy_cut_short_mid_line_is_mended(tmp_path):
     assert copy.read_text(encoding="utf-8").splitlines() == [one, two]
 
 
-def test_malformed_log_names_are_refused(twin_vaults):
+@pytest.mark.parametrize(
+    "name",
+    ["../escape.zsync", "a-b:c.zsync", "a-b.zsync\n", "a-b.zsync.", "a-b/c.zsync", "é-b.zsync"],
+)
+def test_malformed_log_names_are_refused(tmp_path, name):
     """A batch for a name outside the log shape never lands on the disk."""
     from zettelapp.core.wifi_sync import _receive_batches
 
-    mirror = twin_vaults[2]
-    mirror.mkdir(parents=True, exist_ok=True)
     with pytest.raises(WifiSyncError):
         _receive_batches(
-            FakeRf([{"log": "../escape.zsync", "to": 10, "lines": ['{"x": 1}']}, {"done": True}]),
-            mirror,
+            FakeRf([{"log": name, "to": 9, "lines": ['{"x": 1}']}, {"done": True}]), tmp_path / "in"
         )
-    assert not (mirror.parent / "escape.zsync").exists()  # nothing landed outside the logs
+    assert not list(tmp_path.rglob("*"))
+
+
+def test_this_device_s_own_log_is_never_taken_from_another(tmp_path):
+    """Nor under another case, which is the same file on Windows; nor an entry nested so
+    deep that reading it fails."""
+    from zettelapp.core.wifi_sync import _receive_batches
+
+    batch = _batch(['{"n": 1}'])
+    for own in ("vid-c-dev.zsync", "vid-C-DEV.zsync"):
+        assert _receive_batches(FakeRf([batch, {"done": True}]), tmp_path, own_log=own) == 0
+    with pytest.raises(WifiSyncError):
+        _receive_batches(FakeRf([_batch(["[" * 200_000])]), tmp_path)
+    assert not list(tmp_path.rglob("*.zsync"))
 
 
 def test_opening_the_pairing_dialog_updates_the_announced_record():
@@ -458,11 +578,12 @@ def test_paired_devices_keep_a_name_and_their_last_address():
     from zettelapp.core.wifi_sync import Peer, forget_peer, paired_peers, remember_peer
 
     settings.put(settings.WIFI_PEERS, json.dumps({"old-dev": "ab" * 32}))  # the key alone
-    assert paired_peers() == {"old-dev": Peer(bytes.fromhex("ab" * 32))}
+    assert paired_peers() == {"old-dev": Peer(bytes.fromhex("ab" * 32), guessable=True)}
     remember_peer("never-paired", name="Stranger")
     assert "never-paired" not in paired_peers()  # only a paired device is kept
     remember_peer("old-dev", name="Desk", address="192.168.1.7", port=48713)
     remember_peer("old-dev", address="192.168.1.9")  # a later round: the name stays
-    assert paired_peers()["old-dev"] == Peer(bytes.fromhex("ab" * 32), "Desk", "192.168.1.9", 48713)
+    kept = Peer(bytes.fromhex("ab" * 32), "Desk", "192.168.1.9", 48713, guessable=True)
+    assert paired_peers()["old-dev"] == kept
     forget_peer("old-dev")
     assert paired_peers() == {}

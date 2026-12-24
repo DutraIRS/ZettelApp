@@ -37,24 +37,22 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp import settings
+from zettelapp.core.pairing import PairingCode
 from zettelapp.core.sync import _device_id, sync_folder
 from zettelapp.core.sync_join import folder_vaults, join_vault, own_notes
 from zettelapp.core.vault.base import VaultError
-from zettelapp.core.wifi_sync import (  # noqa: F401 - the peer store, re-exported
-    PAIRING_IDENTITY,
+from zettelapp.core.wifi_sync import (
     PSK_AVAILABLE,
     Announcer,
+    PairResult,
     SyncServer,
     WifiSyncError,
     asks_to_join,
     device_name,
     forget_peer,
     local_address,
-    new_pairing_code,
     pair_with,
     paired_peers,
-    pairing_key,
-    peer_key,
     remember_peer,
     round_with,
 )
@@ -100,6 +98,7 @@ class WifiSync(QObject):
     roundDone = Signal(list)
     roundFailed = Signal(str)
     pairedWith = Signal(str)
+    codeChanged = Signal()  # from the server's thread: too many wrong tries, there is a new one
     notice = Signal(str)  # something for the panel to say: how joining a vault went
     peerRound = Signal(object)  # from the server's thread: an Event to set once merged
 
@@ -110,7 +109,7 @@ class WifiSync(QObject):
         self.server: SyncServer | None = None
         self.announcer: Announcer | None = None
         self.device = ""
-        self._pairing_code: str | None = None
+        self.code = PairingCode(on_change=self.codeChanged.emit)
         self._busy = False
         self.reach: dict = {}  # device id -> Reach
         # A round when the vault opens, and one shortly after each edit.
@@ -153,8 +152,6 @@ class WifiSync(QObject):
         vault = self.vault
 
         def key_for(identity: str) -> bytes | None:
-            if identity == PAIRING_IDENTITY:
-                return pairing_key(self._pairing_code) if self._pairing_code else None
             # Read at each connection: devices are paired and forgotten while this runs.
             peer = paired_peers().get(identity)
             return peer.key if peer else None
@@ -168,13 +165,14 @@ class WifiSync(QObject):
             name=device_name(),
             on_round=self._round_from_server,
             kind="computer",
+            code=self.code,
         )
         port = self.server.start()
         self.announcer = Announcer(
             vault.vault_id, self.device, self.reachChanged.emit, name=device_name()
         )
         self.announcer.register(port)
-        self.announcer.set_pairing(self._pairing_code is not None)
+        self.announcer.set_pairing(bool(self.code.value))
         self.announcer.browse()
         self.open_timer.start()
         self.reachChanged.emit({})
@@ -204,19 +202,16 @@ class WifiSync(QObject):
     def arm_pairing(self) -> str:
         """Show a code: the other device types it, and both keep the same key.
         The code stays valid while the dialog is open."""
-        self._pairing_code = new_pairing_code()
         if self.announcer is not None:
             self.announcer.set_pairing(True)  # devices of other vaults may now see this one
-        return self._pairing_code
+        return self.code.show()
 
     def current_code(self) -> str:
         """The code on screen right now, arming it if the dialog just opened."""
-        if self._pairing_code is None:
-            return self.arm_pairing()
-        return self._pairing_code
+        return self.code.value or self.arm_pairing()
 
     def disarm_pairing(self) -> None:
-        self._pairing_code = None
+        self.code.hide()
         if self.announcer is not None:
             self.announcer.set_pairing(False)
 
@@ -246,29 +241,17 @@ class WifiSync(QObject):
             on_error=self.roundFailed.emit,
         )
 
-    def _paired_from_server(
-        self,
-        peer: str,
-        name: str = "",
-        _vault_id: str = "",
-        host: str = "",
-        port: int = 0,
-        _kind: str = "",
-    ) -> None:
-        """The server thread: the peer typed our code. Compute and keep the key, and where
+    def _paired_from_server(self, done: PairResult, host: str, port: int) -> None:
+        """The server thread: a device paired with the code shown here; keep the key, and where
         it serves. A device that keeps another vault is asked on its side, not here."""
-        code = self._pairing_code
-        if code is None:
-            return
-        key = peer_key(code, self.device, peer)
-        remember_peer(peer, key, name=name, address=host, port=port)
-        self.pairedWith.emit(peer)
+        remember_peer(done.peer, done.key, name=done.name, address=host, port=port)
+        self.pairedWith.emit(done.peer)
 
     def _paired(self, reach, done) -> None:
         """We typed the peer's code and the handshake succeeded."""
         remember_peer(
             done.peer,
-            bytes.fromhex(done.key_hex),
+            done.key,
             name=done.name,
             address=reach.address,
             port=reach.port,
@@ -291,7 +274,7 @@ class WifiSync(QObject):
     def _offer_join(self, reach, done) -> None:
         """Bring the other computer's notes here as logs, then ask whether to join it."""
         vault, folder, device = self.vault, self.vault.folder, self.device
-        peer, theirs, key = done.peer, done.vault_id, bytes.fromhex(done.key_hex)
+        peer, theirs, key = done.peer, done.vault_id, done.key
 
         def work():
             address, port, name = reach.address, reach.port, device_name()
@@ -583,6 +566,15 @@ class WifiSyncPanel(QWidget):
             )
         )
         box_layout.addWidget(self.paired_list)
+        self.guessable_label = label(
+            _(
+                "Pair again with the devices marked so: an older version paired them with a key "
+                "that someone on the network could have worked out."
+            ),
+            "secondary",
+            wrap=True,
+        )
+        box_layout.addWidget(self.guessable_label)
         self.paired_list.itemDoubleClicked.connect(lambda _item: self._sync_chosen())
         buttons = QHBoxLayout()
         buttons.addStretch(1)
@@ -603,6 +595,7 @@ class WifiSyncPanel(QWidget):
         # Bound methods, not lambdas: Qt drops them with the panel.
         wifi.reachChanged.connect(self._changed)
         wifi.pairedWith.connect(self._paired)
+        wifi.codeChanged.connect(self._changed)
         wifi.roundFailed.connect(self._say)
         wifi.notice.connect(self._say)
         wifi.roundDone.connect(self._synced)
@@ -641,9 +634,12 @@ class WifiSyncPanel(QWidget):
         for device, peer in sorted(peers.items(), key=lambda item: item[1].name.lower()):
             reach = self.wifi.reach.get(device)
             state = _("in reach") if reach is not None and reach.joined else _("not in reach")
+            if peer.guessable:
+                state += " · " + _("pair again")
             item = QListWidgetItem(f"{peer.name or device[:8]} · {state}")
             item.setData(Qt.ItemDataRole.UserRole, device)
             self.paired_list.addItem(item)
+        self.guessable_label.setVisible(any(peer.guessable for peer in peers.values()))
         self.sync_button.setEnabled(bool(peers))
 
     def _new_code(self) -> None:

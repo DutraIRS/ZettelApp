@@ -74,7 +74,8 @@ class Linux(Platform):
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
 
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path if path.is_dir() else path.parent)))
+        if (folder := path if path.is_dir() else path.parent).is_dir():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     # --- zettelapp:// links ---------------------------------------------------------------
 
@@ -239,7 +240,7 @@ def _dolphin_select(target: Path) -> bool:
 def _default_folder_handler() -> str:
     """The desktop file that opens folders (inode/directory), as xdg-mime reports it."""
     try:
-        result = subprocess.run(  # noqa: S603 - fixed argument list
+        result = subprocess.run(
             ["xdg-mime", "query", "default", "inode/directory"],  # noqa: S607
             capture_output=True,
             text=True,

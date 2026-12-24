@@ -150,6 +150,20 @@ private fun LinksTab(vm: AppViewModel, editor: NoteEditor, onOpen: (String) -> U
             item { SectionLabel(tr("Backlinks")) }
             itemsIndexed(d.backlinks, key = { i, it -> "in$i ${it.id} ${it.type}" }) { _, link -> LinkRow(vm, editor, link, onOpen) }
         }
+        if (d.implied.isNotEmpty()) {
+            item { SectionLabel(tr("Implied links")) }
+            itemsIndexed(d.implied, key = { i, it -> "via$i ${it.id} ${it.type}" }) { _, link -> LinkRow(vm, editor, link, onOpen) }
+        }
+        if (d.impliedCut) {
+            item {
+                Text(
+                    tr("Only the nearest are listed: more links follow from these."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
     }
 }
 
@@ -173,7 +187,11 @@ private fun LinkRow(vm: AppViewModel, editor: NoteEditor, link: LinkedNote, onOp
         headlineContent = { Text(link.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Text(
-                if (link.fromText) link.label + " · " + tr("written in the text") else link.label,
+                when {
+                    link.via.isNotEmpty() -> tr("{relation} · via {notes}", "relation" to link.label, "notes" to link.via)
+                    link.fromText -> link.label + " · " + tr("written in the text")
+                    else -> link.label
+                },
                 color = parseColor(link.color),
             )
         },
@@ -185,7 +203,7 @@ private fun LinkRow(vm: AppViewModel, editor: NoteEditor, link: LinkedNote, onOp
             )
         },
         trailingContent = {
-            if (!link.fromText) {
+            if (!link.fromText && link.via.isEmpty()) { // the others change with what they come from
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, tr("Link options")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

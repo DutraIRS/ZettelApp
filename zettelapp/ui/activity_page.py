@@ -34,12 +34,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zettelapp.core.activity import describe, is_conflict
+from zettelapp.core.activity import describe, is_conflict, who
 from zettelapp.core.models import Change
 from zettelapp.core.storage import VaultError
 from zettelapp.core.textutil import normalize_tag
 from zettelapp.i18n import N_, _, n_
-from zettelapp.ui.history_dialog import diff_html, when, who
+from zettelapp.ui.history_dialog import diff_html, when
 from zettelapp.ui.widgets import (
     Splitter,
     accent_button,

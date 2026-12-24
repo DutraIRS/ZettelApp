@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-from zettelapp.core.render import NoteRenderer  # noqa: E402
-from zettelapp.core.sourcemap import matching_offset, word_span  # noqa: E402
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from zettelapp.core.render import NoteRenderer
+from zettelapp.core.sourcemap import matching_offset, word_span
 
 # --- the pure parts -----------------------------------------------------------------------
 
@@ -179,3 +179,47 @@ def test_a_click_after_emoji_still_puts_the_caret_on_that_word(window):
     caret = body.textCursor()
     caret.select(caret.SelectionType.WordUnderCursor)
     assert caret.selectedText() == "gamma"
+
+
+# --- the preview while another tab hides it ---------------------------------------------------
+
+
+@pytest.mark.parametrize("tab", [1, 2], ids=["mind map", "flashcards"])
+def test_a_note_opened_from_another_tab_is_the_one_the_preview_shows(window, tab):
+    first = window.vault.create_note("First", "about herons").id
+    second = window.vault.create_note("Second", "about otters").id
+    window.open_note(first)
+    editor = window.editor
+    editor.set_view_mode(1)  # SPLIT
+    pump(50)
+    assert "herons" in editor.preview.toPlainText()
+    editor.tabs.setCurrentIndex(tab)
+    window.open_note(second)
+    editor.tabs.setCurrentIndex(0)
+    assert "otters" in editor.preview.toPlainText()
+
+
+def test_what_was_typed_just_before_leaving_the_tab_is_in_the_preview(window):
+    body = _open_split(window, "before")
+    body.setPlainText("after")
+    window.editor.tabs.setCurrentIndex(1)  # before the preview's refresh timer
+    pump(500)
+    window.editor.tabs.setCurrentIndex(0)
+    assert window.editor.preview.toPlainText().strip() == "after"
+
+
+def test_the_preview_shown_again_has_what_was_typed_without_it(window):
+    body = _open_split(window, "before")
+    window.editor.set_view_mode(0)  # EDIT
+    body.setPlainText("after")
+    window.editor.set_view_mode(2)  # READING, before the refresh timer
+    assert window.editor.preview.toPlainText().strip() == "after"
+
+
+def test_the_preview_is_not_drawn_again_when_nothing_changed(window, monkeypatch):
+    _open_split(window)
+    drawn = []
+    monkeypatch.setattr(window.editor.preview, "show_markdown", drawn.append)
+    window.editor.tabs.setCurrentIndex(1)
+    window.editor.tabs.setCurrentIndex(0)
+    assert drawn == []

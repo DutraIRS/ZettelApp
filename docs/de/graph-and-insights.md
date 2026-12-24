@@ -17,7 +17,7 @@ Größe hängt von der Anzahl ihrer Links ab, und jede Linie ist ein Link.
 | **k** | Anzahl der Cluster. *k automatisch* wählt den Wert selbst aus (siehe unten). |
 | **Gruppieren** | Zieht Notizen derselben Gruppe zusammen und schattiert den Bereich der jeweiligen Gruppe. In 2D klicken Sie auf einen Bereich, um ihn auszuwählen, und ziehen ihn, um alle seine Notizen zu verschieben. |
 | **Beschriftungen** | Zeigt Notiztitel. In großen Graphen werden zunächst nur die am stärksten verknüpften Notizen beschriftet; weitere Beschriftungen erscheinen beim Darüberfahren. |
-| **Linktypen** | Blendet einzelne Linktypen ein oder aus. |
+| **Linktypen** | Blendet einzelne Linktypen ein oder aus. Sobald ein Typ transitiv ist, zeichnet **Abgeleitete Links anzeigen** auch die [daraus folgenden Links](notes-and-links.md#abgeleitete-links), blasser als die übrigen. |
 | **Tags** | Zwei Kästchen pro Tag. **Zeigen**: abwählen, um die Notizen mit diesem Tag auszublenden. **Gruppieren**: abwählen, damit der Tag beim Färben nach Tags keine Gruppe bildet und nicht für Cluster zählt (nützlich für Tags wie `#todo`). |
 | **Im Graphen suchen** | Geben Sie einen Teil eines Titels ein und drücken Sie Eingabe, um zur Notiz zu springen. |
 

@@ -4,7 +4,6 @@ putting an earlier version back (docs/change-journal.md)."""
 from __future__ import annotations
 
 import html
-from datetime import datetime
 
 from PySide6.QtCore import QDateTime, QLocale, Qt
 from PySide6.QtWidgets import (
@@ -19,33 +18,19 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zettelapp.core.activity import RESTORED_FIELDS, version_label
+from zettelapp.core.activity import RESTORED_FIELDS, version_label, who
 from zettelapp.core.history import field_summary, word_diff
-from zettelapp.core.models import Change
+from zettelapp.core.models import local_time
 from zettelapp.core.storage import Vault, VaultError
 from zettelapp.i18n import _
 from zettelapp.ui import theme
 from zettelapp.ui.widgets import Splitter, label, read_on_one_line
 
 
-def who(change: Change) -> str:
-    """Who made a change, as the history says it."""
-    if change.actor == "user":
-        return _("You")
-    if change.actor == "mcp":
-        return change.via or _("AI agent")
-    if change.actor == "sync":
-        return _("Another device")
-    if change.actor == "import":
-        return _("Import of {name}").format(name=change.via) if change.via else change.actor
-    return change.actor
-
-
 def when(iso: str) -> str:
     """A journal time in the user's time zone and locale."""
-    try:
-        moment = datetime.fromisoformat(iso).astimezone()
-    except ValueError:
+    moment = local_time(iso)
+    if moment is None:
         return iso
     stamp = QDateTime.fromSecsSinceEpoch(int(moment.timestamp()))
     return QLocale().toString(stamp, QLocale.FormatType.ShortFormat)

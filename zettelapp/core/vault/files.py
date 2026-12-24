@@ -21,6 +21,12 @@ from zettelapp.core.vault.base import VaultBase
 from zettelapp.i18n import _
 
 
+def _image_name(data: bytes) -> str | None:
+    """The asset name of image *data*, made from its content, or None if it isn't an image."""
+    ext = sniff_image_type(data)
+    return f"{hashlib.sha256(data).hexdigest()[:20]}.{ext}" if ext else None
+
+
 class FilesMixin(VaultBase):
     """Images, stored content-addressed in the assets folder, and backups of the database."""
 
@@ -30,10 +36,9 @@ class FilesMixin(VaultBase):
         """Store image bytes content-addressed; returns the asset name."""
         if len(data) > MAX_IMAGE_BYTES:
             raise UnsafeInputError(_("Images larger than 25 MB are not supported."))
-        ext = sniff_image_type(data)
-        if ext is None:
+        name = _image_name(data)
+        if name is None:
             raise UnsafeInputError(_("Unsupported image format. Use PNG, JPEG, GIF, WebP or BMP."))
-        name = hashlib.sha256(data).hexdigest()[:20] + "." + ext
         path = self.assets_dir / name
         with self.transaction():
             if not path.exists():
@@ -53,6 +58,21 @@ class FilesMixin(VaultBase):
         if path.stat().st_size > MAX_IMAGE_BYTES:
             raise UnsafeInputError(_("Images larger than 25 MB are not supported."))
         return self.add_image(path.read_bytes(), path.name)
+
+    def take_in_image(self, path: Path) -> bool:
+        """Store the image *path*, which another device named after its content. False, and
+        nothing kept, when it holds something else: a copy that stopped half way, or a file
+        put there under a picture's name."""
+        try:
+            if path.stat().st_size > MAX_IMAGE_BYTES:
+                return False
+            data = path.read_bytes()
+        except OSError:
+            return False
+        if _image_name(data) != path.name:
+            return False
+        self.add_image(data)
+        return True
 
     def asset_path(self, name: str) -> Path | None:
         if not is_valid_asset_name(name):

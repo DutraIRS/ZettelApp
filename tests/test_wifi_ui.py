@@ -2,6 +2,7 @@
 """The Wi-Fi sync controller and its dialog: attach and stop, the status bar,
 pairing end-to-end on loopback, and forgetting a paired device."""
 
+import json
 import os
 import threading
 
@@ -11,19 +12,19 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from tests.test_ui_smoke import pump, window  # noqa: F401,E402  (fixtures)
-from zettelapp import settings  # noqa: E402
-from zettelapp.core.wifi_sync import (  # noqa: E402
+from tests.test_ui_smoke import pump, window  # noqa: F401  (fixtures)
+from zettelapp import settings
+from zettelapp.core.pairing import TRIES, PairingCode
+from zettelapp.core.wifi_sync import (
     PSK_AVAILABLE,
     Reach,
     SyncServer,
     WifiSyncError,
     device_name,
     pair_with,
-    peer_key,
     round_with,
 )
-from zettelapp.ui.wifi_sync import (  # noqa: E402
+from zettelapp.ui.wifi_sync import (
     WifiSyncDialog,
     forget_peer,
     paired_peers,
@@ -128,27 +129,16 @@ def test_pairing_through_the_dialog_records_both_sides(window, tmp_path):
     from zettelapp.core.storage import Vault
 
     a = Vault.open(tmp_path / "a")
-    captured: list[str] = []
-
-    class Peers:
-        peers: dict = {}
-        code = "135792468"
-
-        @staticmethod
-        def key_for(identity, own=""):
-            if identity == "pairing":
-                from zettelapp.core.wifi_sync import pairing_key
-
-                return pairing_key(Peers.code)
-            return Peers.peers.get(identity)
-
+    captured: list = []
+    code = PairingCode()
     server = SyncServer(
         a.folder,
         a.vault_id,
         "a-dev",
-        Peers.key_for,
+        {}.get,
         on_pair=lambda *told: captured.append(told),
         name="Alpha",
+        code=code,
     )
     port = server.start()
     window.wifi.device = "b-dev"
@@ -156,17 +146,18 @@ def test_pairing_through_the_dialog_records_both_sides(window, tmp_path):
     window.wifi.announcer = FakeAnnouncer(a.vault_id, "b-dev", lambda reach: None)
     window.wifi.reach = {"a-dev": Reach("127.0.0.1", port, "Alpha", joined=False)}
     try:
-        window.wifi.pair_with_reachable("a-dev", "135792468")
+        window.wifi.pair_with_reachable("a-dev", code.show())
         for _ in range(100):
             pump(50)
             if paired_peers():
                 break
         assert "a-dev" in paired_peers()
         peer = paired_peers()["a-dev"]
-        assert peer.key == peer_key("135792468", "a-dev", "b-dev")
         assert (peer.name, peer.address, peer.port) == ("Alpha", "127.0.0.1", port)
+        assert not peer.guessable
         # the showing side learned who typed its code, and which vault that device keeps
-        assert captured == [("b-dev", device_name(), window.vault.vault_id, "", 0, "computer")]
+        told = ("b-dev", peer.key, device_name(), window.vault.vault_id, "computer")
+        assert captured == [(told, "", 0)]
     finally:
         forget_peer("a-dev")
         server.stop()
@@ -183,7 +174,7 @@ def test_a_known_device_syncs_at_its_last_address(window, tmp_path, monkeypatch)
     monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
     settings.put(settings.WIFI_SYNC_ENABLED, True)
     window.wifi.attach(window.vault)
-    key = peer_key("246813579", "a-dev", window.wifi.device)
+    key = b"k" * 32
     other = Vault.open(tmp_path / "other")
     with other.transaction():
         other._set_meta("vault_id", window.vault.vault_id)  # a device of the same vault
@@ -234,6 +225,61 @@ def test_the_dialog_constructs_and_forgets(window):
 
 
 @needs_psk
+def test_devices_an_older_version_paired_are_marked(window):
+    """Their key was drawn from the nine digits; pairing again replaces it."""
+    old = {"old-dev": {"key": "78" * 32, "name": "Tablet"}, "older-dev": "79" * 32}
+    settings.put(settings.WIFI_PEERS, json.dumps(old))
+    dialog = WifiSyncDialog(window, window.wifi)
+    panel = dialog.panel
+    try:
+        dialog.show()
+        rows = [panel.paired_list.item(i).text() for i in range(2)]
+        assert all(row.endswith("pair again") for row in rows)
+        assert panel.guessable_label.isVisible()
+        remember_peer("old-dev", name="Tablet 2")  # heard from, but not paired again
+        assert paired_peers()["old-dev"].guessable
+        for device in old:
+            remember_peer(device, b"n" * 32)
+        assert not any(peer.guessable for peer in paired_peers().values())
+        panel.refresh()
+        assert not panel.guessable_label.isVisible()
+    finally:
+        for device in old:
+            forget_peer(device)
+        dialog.close()
+        dialog.deleteLater()
+
+
+@needs_psk
+def test_the_dialog_shows_the_new_code_after_wrong_tries(window, monkeypatch):
+    import zettelapp.ui.wifi_sync as ui_wifi
+
+    monkeypatch.setattr(ui_wifi, "Announcer", FakeAnnouncer)
+    settings.put(settings.WIFI_SYNC_ENABLED, True)
+    window.wifi.attach(window.vault)
+    dialog = WifiSyncDialog(window, window.wifi)
+    try:
+        dialog.show()
+        first = window.wifi.code.value
+        wrong = f"{(int(first) + 1) % 10**9:09d}"
+        for _ in range(TRIES):
+            with pytest.raises(WifiSyncError):
+                pair_with("127.0.0.1", window.wifi.server.port, wrong, "p-dev")
+        for _ in range(100):
+            pump(20)
+            if window.wifi.code.value != first:
+                break
+        pump(20)
+        shown = dialog.panel.code_label.text().replace(" ", "")
+        assert shown == window.wifi.code.value != first
+    finally:
+        dialog.close()
+        dialog.deleteLater()
+        window.wifi.detach()
+        settings.put(settings.WIFI_SYNC_ENABLED, False)
+
+
+@needs_psk
 def test_a_device_paired_while_running_syncs_until_forgotten(window, tmp_path, monkeypatch):
     """The server learns of a new pairing, and of a forgotten one, without a restart."""
     import zettelapp.ui.wifi_sync as ui_wifi
@@ -249,7 +295,7 @@ def test_a_device_paired_while_running_syncs_until_forgotten(window, tmp_path, m
         phone._set_meta("vault_id", window.vault.vault_id)
     sync_folder(phone, phone.folder, device="p-dev", state="sync-wifi")
     try:
-        key = bytes.fromhex(pair_with("127.0.0.1", port, code, "p-dev", "Phone").key_hex)
+        key = pair_with("127.0.0.1", port, code, "p-dev", "Phone").key
         assert "p-dev" in paired_peers()  # kept before the phone heard that it worked
 
         def sync():
@@ -351,7 +397,6 @@ def test_a_computer_may_join_the_vault_of_the_one_whose_code_it_typed(
     import zettelapp.ui.wifi_sync as ui_wifi
     from zettelapp.core.storage import Vault
     from zettelapp.core.sync import sync_folder
-    from zettelapp.core.wifi_sync import PAIRING_IDENTITY, pairing_key
 
     asked: list = []
 
@@ -369,24 +414,20 @@ def test_a_computer_may_join_the_vault_of_the_one_whose_code_it_typed(
     desk = Vault.open(tmp_path / "desk")
     desk.create_note("Theirs", "on the other one", note_id="20200101000002")
     sync_folder(desk, desk.folder, device="deskdev1", state="sync-wifi")
-    code, keys = "135792468", {}
+    code, keys = PairingCode(), {}
 
-    def key_for(identity: str):
-        return pairing_key(code) if identity == PAIRING_IDENTITY else keys.get(identity)
+    def paired(done, *_where) -> None:
+        keys[done.peer] = done.key
 
-    def paired(peer: str, *_told) -> None:
-        keys[peer] = peer_key(code, "deskdev1", peer)
-
-    server = SyncServer(
-        desk.folder, desk.vault_id, "deskdev1", key_for, paired, name="Alpha", kind="computer"
-    )
+    here = (desk.folder, desk.vault_id, "deskdev1", keys.get, paired)
+    server = SyncServer(*here, name="Alpha", kind="computer", code=code)
     port = server.start()
     window.wifi.announcer.on_reach({"deskdev1": Reach("127.0.0.1", port, "Alpha", joined=False)})
     said: list[str] = []
     window.wifi.notice.connect(said.append)
     window.wifi.roundFailed.connect(said.append)
     try:
-        window.wifi.pair_with_reachable("deskdev1", code)
+        window.wifi.pair_with_reachable("deskdev1", code.show())
         for _ in range(300):
             pump(50)
             if said:

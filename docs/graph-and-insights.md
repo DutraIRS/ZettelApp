@@ -17,7 +17,7 @@ it has, and each line is a link.
 | **k** | Number of clusters. *Auto k* picks it for you (see below). |
 | **Group** | Pull notes of the same group together and shade each group's area. In 2D, click an area to select it and drag it to move all its notes. |
 | **Labels** | Show note titles. In large graphs, only the best-connected notes are labelled until you hover. |
-| **Link types** | Tick the link types to show. |
+| **Link types** | Tick the link types to show. Once a type is transitive, **Show implied links** also draws the [links that follow](notes-and-links.md#implied-links) from it, fainter than the rest. |
 | **Tags** | Two boxes per tag. **Show**: untick it to hide the notes with that tag. **Group**: untick it so the tag forms no group when colouring by tag and doesn't count for clusters (useful for tags like `#todo`). |
 | **Find in graph** | Type part of a title and press Enter to jump to the note. |
 

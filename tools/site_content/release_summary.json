@@ -1,4 +1,17 @@
 {
+  "1.7.1": {
+    "en": "Transitive link types, safer pairing over Wi-Fi (pair your devices again), tables, pictures and formulas in the phone's flashcards, and faster graphs and renames in large vaults.",
+    "es": "Tipos de enlace transitivos, emparejamiento por Wi-Fi más seguro (empareja otra vez tus dispositivos), tablas, imágenes y fórmulas en las tarjetas del teléfono y grafos más rápidos en bóvedas grandes.",
+    "pt_BR": "Tipos de link transitivos, emparelhamento por Wi-Fi mais seguro (emparelhe seus dispositivos de novo), tabelas, imagens e fórmulas nos flashcards do celular, e grafos mais rápidos em cofres grandes.",
+    "fr": "Types de lien transitifs, appairage en Wi-Fi plus sûr (appairez à nouveau vos appareils), tableaux, images et formules dans les cartes du téléphone, et graphes plus rapides dans les grands coffres.",
+    "de": "Transitive Linktypen, sichereres Koppeln über WLAN (koppeln Sie Ihre Geräte erneut), Tabellen, Bilder und Formeln in den Lernkarten auf dem Smartphone und schnellere Graphen in großen Tresoren.",
+    "it": "Tipi di collegamento transitivi, abbinamento via Wi-Fi più sicuro (abbina di nuovo i dispositivi), tabelle, immagini e formule nelle flashcard del telefono, e grafi più veloci nei vault grandi.",
+    "ru": "Транзитивные типы связей, более безопасное связывание по Wi-Fi (свяжите устройства заново), таблицы, изображения и формулы в карточках на телефоне и более быстрый граф в больших хранилищах.",
+    "zh_CN": "链接类型可设为可传递，通过 Wi-Fi 配对更安全（请重新配对你的设备），手机闪卡可显示表格、图片和公式，大型库中的图谱和重命名也更快。",
+    "ja": "リンクの種類を推移的にでき、Wi-Fi でのペア設定がより安全になり（デバイスをもう一度ペアにしてください）、スマートフォンのフラッシュカードに表・画像・数式が表示され、大きな保管庫でのグラフと名前の変更が速くなりました。",
+    "ko": "링크 유형을 추이적으로 정할 수 있고, Wi-Fi 페어링이 더 안전해졌으며(기기를 다시 페어링하세요), 휴대폰 플래시카드에 표, 그림, 수식이 표시되고, 큰 볼트에서 그래프와 이름 바꾸기가 더 빨라졌어요.",
+    "ar": "أنواع روابط متعدّية، وإقران أكثر أمانًا عبر Wi-Fi (أعد إقران أجهزتك)، وجداول وصور ومعادلات في بطاقات الهاتف التعليمية، ورسم بياني وإعادة تسمية أسرع في المستودعات الكبيرة."
+  },
   "1.7.0": {
     "en": "Import your Anki decks, draw by hand in notes and choose the note font; large imports are much faster.",
     "es": "Importa tus mazos de Anki, dibuja a mano en las notas y elige la fuente; las importaciones grandes son mucho más rápidas.",

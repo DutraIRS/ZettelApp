@@ -40,6 +40,15 @@ def pump(ms=300):
     loop.exec()
 
 
+def wait_until(done, ms=10_000):
+    """Pump until *done* says so: a busy computer takes longer than any fixed wait."""
+    for _i in range(ms // 50):
+        if done():
+            return
+        pump(50)
+    raise AssertionError("nothing happened in time")
+
+
 def test_full_workflow(window):
     from tools.demo_vault import build_demo
 
@@ -742,7 +751,9 @@ def test_a_new_vault_opens_on_the_start_here_hub(window):
     assert note.title == "Welcome to ZettelApp"
     assert window.list.current_id() == note.id
     assert len(window.vault.links_from(note.id)) == 10  # the hub lists every starter note
-    assert "Welcome to ZettelApp" in window.editor.body._matches("welcome")  # [[ completes titles
+    title = "One idea per note"
+    assert (title, title) in window.editor.body._matches("one idea")  # [[ completes titles
+    assert not window.editor.body._matches("welcome")  # but not the open note's own
 
 
 @pytest.mark.parametrize("dialog", ["new_vault_dialog", "open_vault_dialog"])
@@ -1431,7 +1442,7 @@ def test_editor_commands_count_text_as_qt_does(window, lead):
     from PySide6.QtGui import QTextCursor
 
     body = window.editor.body
-    body.set_titles(["Target note", "\U0001f600 smile"])
+    body.set_link_choices((title, title, title) for title in ("Target note", "\U0001f600 smile"))
 
     def text_with_caret(text):
         body.setPlainText(text)
@@ -1505,7 +1516,7 @@ def test_completion_and_copy_link_work_for_titles_a_link_cannot_name(window):
     body = window.editor.body
     body.setPlainText("See [[C")
     body.moveCursor(QTextCursor.MoveOperation.End)
-    body._insert_completion("C# tips")
+    body._insert_completion(body._matches("C#")[0][1])
     assert body.toPlainText() == f"See [[{target.id}|C# tips]]"
     window.open_note(target.id)
     window.editor._copy_link()

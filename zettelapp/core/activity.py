@@ -32,6 +32,19 @@ RESTORED_VERSION = N_("Restored an earlier version of «{title}»")
 UNDID_EDIT = N_("Undid a change to «{title}»")
 
 
+def who(change: Change) -> str:
+    """Who made a change, as the history says it."""
+    if change.actor == "user":
+        return _("You")
+    if change.actor == "mcp":
+        return change.via or _("AI agent")
+    if change.actor == "sync":
+        return _("Another device")
+    if change.actor == "import":
+        return _("Import of {name}").format(name=change.via) if change.via else change.actor
+    return change.actor
+
+
 def is_conflict(change: Change) -> bool:
     """A synced state that replaced an edit made here (looked at or not)."""
     return change.flag in ("conflict", "resolved")

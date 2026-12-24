@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 from functools import lru_cache
 
 from PySide6.QtCore import (
@@ -40,7 +40,7 @@ from PySide6.QtWidgets import (
 
 from zettelapp import settings
 from zettelapp.core.adaptive import FeedbackModel
-from zettelapp.core.models import Note
+from zettelapp.core.models import Note, local_time
 from zettelapp.core.proximity import MeaningIndex, link_closeness
 from zettelapp.core.search import hybrid_search
 from zettelapp.core.storage import Vault, split_query
@@ -244,9 +244,8 @@ def _thumbnail(path: str | None) -> QPixmap | None:
 
 @lru_cache(maxsize=50_000)  # the list is rebuilt after every save
 def _date_seen_on(iso: str, today: date) -> str:
-    try:
-        when = datetime.fromisoformat(iso).astimezone()
-    except ValueError:
+    when = local_time(iso)
+    if when is None:
         return ""
     if when.date() == today:
         return when.strftime("%H:%M")

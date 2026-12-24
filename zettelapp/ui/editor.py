@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from zettelapp import i18n, settings
-from zettelapp.core.models import Flashcard, Note
+from zettelapp.core.models import Flashcard, Note, local_time
 from zettelapp.core.security import (
     MAX_IMAGE_BYTES,
     UnsafeInputError,
@@ -79,12 +79,10 @@ from zettelapp.ui.widgets import (
 
 
 def friendly_time(iso: str) -> str:
-    try:
-        when = datetime.fromisoformat(iso)
-    except ValueError:
+    when = local_time(iso)
+    if when is None:
         return iso
-    # astimezone() reads a time without a zone as local, as imports do.
-    delta = datetime.now(UTC) - when.astimezone()
+    delta = datetime.now(UTC) - when
     seconds = delta.total_seconds()
     if seconds < 60:
         return _("just now")
@@ -122,6 +120,7 @@ class NoteEditor(QWidget):
         self.note: Note | None = None
         self._loading = False
         self._dirty = False
+        self._preview_stale = False  # it changed while hidden: drawn once it is shown
         self._title_before = ""  # the title other notes' [[links]] may still use
         self.setObjectName("EditorPane")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
@@ -320,6 +319,7 @@ class NoteEditor(QWidget):
         self.preview.hovered.connect(self.statusMessage)
         self.preview.taskToggled.connect(self._toggle_task)
         self.preview.image_actions = self._image_actions
+        self.preview.installEventFilter(self)  # shown again, it catches up with the note
         self.body.caretPlaced.connect(self._center_preview_on_caret)
         self.preview.sourceClicked.connect(self._center_text_on_source)
         self._syncing = False  # a panel the user just moved must not be moved again by the echo
@@ -437,6 +437,7 @@ class NoteEditor(QWidget):
         self._loading = True
         self.preview.set_renderer(self.window.note_renderer())
         self.title.setText(note.title)
+        self.body.note_id = note.id
         self.body.setPlainText(note.body)
         self.url.setText(note.url)
         self._refresh_source_row()
@@ -464,6 +465,7 @@ class NoteEditor(QWidget):
         if self._loading or self.note is None:
             return
         self._dirty = True
+        self._preview_stale = True
         self.autosave.start(self.window.autosave_ms())
         self.preview_timer.start()
         self.contentChanged.emit()
@@ -531,22 +533,18 @@ class NoteEditor(QWidget):
             not in (Qt.FocusReason.ActiveWindowFocusReason, Qt.FocusReason.PopupFocusReason)
         ):
             self.flush()
+        if event.type() == QEvent.Type.Show and watched is self.preview and self._preview_stale:
+            self._refresh_preview()
         return super().eventFilter(watched, event)
 
     def _refresh_meta(self) -> None:
         n = self.note
         words = len(strip_markdown(n.body).split())
         alarm = ""
-        if n.alarm:
-            try:
-                when = datetime.fromisoformat(n.alarm).astimezone()
-                alarm = "  ·  " + _("Alarm {when}").format(
-                    when=QLocale().toString(
-                        when.replace(tzinfo=None), QLocale.FormatType.ShortFormat
-                    )
-                )
-            except ValueError:
-                alarm = ""
+        if when := local_time(n.alarm):
+            alarm = "  ·  " + _("Alarm {when}").format(
+                when=QLocale().toString(when.replace(tzinfo=None), QLocale.FormatType.ShortFormat)
+            )
         self.meta.setText(
             _(
                 "Created {friendly_time}  ·  Edited {friendly_time2}  ·  {words} words  ·  ID {id}"
@@ -560,7 +558,9 @@ class NoteEditor(QWidget):
         )
 
     def _refresh_preview(self) -> None:
-        if self.note is not None and self.preview.isVisible():
+        """Draw the note in the preview, or once it is shown if another tab or view hides it."""
+        self._preview_stale = not self.preview.isVisible()
+        if self.note is not None and not self._preview_stale:
             self.preview.show_markdown(self.body.toPlainText())
 
     # --- the text and the preview keep each other in view --------------------------------
@@ -687,7 +687,6 @@ class NoteEditor(QWidget):
             self.split.setSizes([1, 1])
         if remember:
             settings.put(settings.EDITOR_VIEW_MODE, mode)
-        self._refresh_preview()
         self.tabs.setCurrentIndex(0)
         self.text_sash.place()
         self.text_tab.refresh()

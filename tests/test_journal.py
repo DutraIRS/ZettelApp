@@ -163,6 +163,7 @@ NOT_JOURNALED = {
     "mark_alarm_fired": lambda v, a, b: v.mark_alarm_fired(a.id),
     "add_image": None,
     "add_image_file": None,
+    "take_in_image": None,
     "rebuild_search_index": lambda v, a, b: v.rebuild_search_index(),
     "backup": None,
     "prune_history": lambda v, a, b: v.prune_history(),
@@ -183,8 +184,8 @@ NOT_JOURNALED = {
 READERS = {
     "all_links", "all_notes", "all_tag_names", "all_tags", "asset_path", "card_counts", "cards_for",
     "cards_for_notes", "change", "changes", "conflicts", "count_links", "count_notes", "due_alarms",
-    "due_cards", "feedback", "get_meta", "get_note", "link_text", "link_type_map", "link_types",
-    "links_from",
+    "due_cards", "feedback", "get_meta", "get_note", "labels", "link_choices", "link_text",
+    "implied_between", "implied_links", "link_type_map", "link_types", "links_from",
     "links_to", "live_mindmap", "manual_tags", "mindmap_from_links", "neighbors", "note_exists",
     "note_versions",
     "notes_by_ids", "notes_by_tag", "notes_with_tags", "pending_alarm_count", "pending_alarms",

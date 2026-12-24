@@ -1825,5 +1825,17 @@
  "Yellow": "Gelb",
  "Discard": "Verwerfen",
  "Editor text font": "Editor-Schrift",
- "Theme default": "Theme-Standard"
+ "Theme default": "Theme-Standard",
+ "That device shows no code now. Open pairing on it and try again.": "Dieses Gerät zeigt gerade keinen Code. Öffnen Sie dort das Koppeln und versuchen Sie es erneut.",
+ "One of the two devices has an older ZettelApp. Update it, then pair again.": "Auf einem der beiden Geräte läuft ein älteres ZettelApp. Aktualisieren Sie es und koppeln Sie dann erneut.",
+ "That is not the code on the other device's screen, or it has changed.": "Das ist nicht der Code auf dem Bildschirm des anderen Geräts, oder er hat sich geändert.",
+ "Pair again with the devices marked so: an older version paired them with a key that someone on the network could have worked out.": "Koppeln Sie die so markierten Geräte erneut: Eine ältere Version hat sie mit einem Schlüssel gekoppelt, den jemand im Netzwerk hätte herausfinden können.",
+ "pair again": "erneut koppeln",
+ "Implied links": "Abgeleitete Links",
+ "{relation} · via {notes}": "{relation} · über {notes}",
+ "Only the nearest are listed: more links follow from these.": "Nur die nächsten sind aufgeführt: Aus ihnen folgen weitere Links.",
+ "Transitive: {chain} means {link}": "Transitiv: {chain} bedeutet {link}",
+ "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "Die daraus folgenden Links stehen unter „Abgeleitete Links“ und können im Graphen angezeigt werden. Sie werden nur ermittelt, nie in Ihre Notizen geschrieben.",
+ "Show implied links": "Abgeleitete Links anzeigen",
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Die Links zeichnen, die aus denen eines transitiven Typs folgen, blasser als die übrigen"
 }

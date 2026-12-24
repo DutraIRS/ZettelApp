@@ -178,7 +178,8 @@ The Gradle project lives in `android/`:
 
 ## Release
 
-1. Update `__version__` in `zettelapp/__init__.py` and `CHANGELOG.md`, and add one sentence on what
+1. Update `__version__` in `zettelapp/__init__.py`, `CHANGELOG.md` and the `<releases>` of
+   `packaging/io.github.dutrairs.zettelapp.metainfo.xml`, and add one sentence on what
    changed since the previous version, in every language, to `tools/site_content/release_summary.json`
    (the update notice shows it). Run `python tools/build_site.py` (it also writes `website/version.json`
    from `zettelapp.__version__` and that sentence, which installed copies read to learn about new

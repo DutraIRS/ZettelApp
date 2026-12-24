@@ -4,10 +4,10 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from PySide6.QtGui import QColor  # noqa: E402
+from PySide6.QtGui import QColor
 
-from zettelapp import settings  # noqa: E402
-from zettelapp.ui import theme  # noqa: E402
+from zettelapp import settings
+from zettelapp.ui import theme
 
 
 @pytest.fixture(autouse=True)

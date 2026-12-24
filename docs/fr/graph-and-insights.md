@@ -16,7 +16,7 @@ La page **Graphe** (Ctrl+2) représente vos notes en réseau : chaque cercle cor
 | **k** | Nombre de clusters. *k auto* le choisit automatiquement (voir ci-dessous). |
 | **Regrouper** | Rapprocher les notes d’un même groupe et ombrer la zone de chaque groupe. En 2D, cliquez sur une zone pour la sélectionner et faites-la glisser pour déplacer toutes ses notes. |
 | **Libellés** | Afficher les titres des notes. Dans les grands graphes, seuls les titres des notes les plus connectées apparaissent jusqu’au survol. |
-| **Types de lien** | Masquer ou afficher certains types de liens. |
+| **Types de lien** | Masquer ou afficher certains types de liens. Dès qu’un type est transitif, **Afficher les liens implicites** trace aussi les [liens qui en découlent](notes-and-links.md#liens-implicites), plus pâles que les autres. |
 | **Tags** | Deux cases par tag. **Afficher** : décochez-la pour masquer les notes portant ce tag. **Regrouper** : décochez-la pour que le tag ne forme pas de groupe quand on colore par tag et ne compte pas pour les clusters (utile pour des tags comme `#todo`). |
 | **Rechercher dans le graphe** | Saisir une partie d’un titre et appuyer sur Entrée pour accéder à la note. |
 

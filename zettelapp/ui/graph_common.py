@@ -48,6 +48,11 @@ class GraphData:
     # its colour follows). Empty unless overlapping clusters are on.
     extra_groups: dict[str, set[int]] = field(default_factory=dict)
 
+    @property
+    def own_links(self) -> list[Link]:
+        """The links the notes have, without those that only follow from them."""
+        return [link for link in self.links if not link.implied]
+
     def node_color(self, node: str) -> QColor:
         """A note's fill: its group's colour, or during a diffusion a saturated warm ramp
         from yellow (a little influence) to deep red, or from brown to bright orange in

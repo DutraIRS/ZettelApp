@@ -17,6 +17,7 @@ import com.dutrairs.zettelapp.core.AnkiSent
 import com.dutrairs.zettelapp.core.SyncCheck
 import com.dutrairs.zettelapp.core.SyncFolder
 import com.dutrairs.zettelapp.core.SyncJoined
+import com.dutrairs.zettelapp.core.SyncPictures
 import com.dutrairs.zettelapp.core.SyncRound
 import com.dutrairs.zettelapp.core.SyncVault
 import kotlinx.coroutines.sync.Mutex
@@ -189,6 +190,7 @@ data class GraphPrefs(
     val dims: Int = 2,
     val spin: Boolean = false, // 3D: turn slowly by itself
     val hiddenTypes: List<String> = emptyList(),
+    val implied: Boolean = false, // draw the links that follow from those of a transitive type
     val hiddenTags: List<String> = emptyList(),
     val ungroupedTags: List<String> = emptyList(),
     val anyTag: Boolean = true, // a hidden tag hides a note that has it (else: all its tags hidden)
@@ -872,7 +874,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         flushAll() // typed while the logs were copied in: saved before theirs is weighed
         val done: SyncRound =
             Core.call("sync_round", "folder" to folder.staging.absolutePath, "target" to folder.tree.toString())
-        val received = withContext(Dispatchers.IO) { folder.copyOut(done.ownLog, done.have, done.need, File(done.assets)) }
+        val pictures = withContext(Dispatchers.IO) { folder.copyOut(done.ownLog, done.have, done.need, File(done.assets)) }
+        val received = if (pictures.isEmpty()) 0 else {
+            Core.call<SyncPictures>("sync_pictures", "folder" to folder.staging.absolutePath, "names" to pictures).received
+        }
         if (done.imported > 0 || received > 0) reloadOpenNotes()
         var text = tr(
             "Synced: {exported} notes sent, {imported} notes brought in ({peers} other devices seen).",

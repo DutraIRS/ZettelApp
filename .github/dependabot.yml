@@ -8,3 +8,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      # From v6 on, its caching is proprietary; v5 is MIT
+      - dependency-name: "gradle/actions/setup-gradle"
+        update-types: ["version-update:semver-major"]

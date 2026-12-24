@@ -7,7 +7,7 @@ import contextlib
 import json
 import re
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 
@@ -15,6 +15,7 @@ from zettelapp.core import models
 from zettelapp.core.models import (
     Flashcard,
     Note,
+    local_time,
     mindmap_nodes,
     new_mindmap_node,
     sanitize_mindmap,
@@ -27,15 +28,16 @@ from zettelapp.core.security import (
     normalize_source_url,
 )
 from zettelapp.core.textutil import (
-    WIKILINK_RE,
+    UNTYPED_WIKILINK_RE,
     extract_hashtags,
     fold,
+    link_alias,
     link_names,
     link_target,
     normalize_tag,
 )
 from zettelapp.core.vault.alarms import _clean_alarm
-from zettelapp.core.vault.base import VaultBase, VaultError, _like_escape
+from zettelapp.core.vault.base import VaultBase, VaultError
 from zettelapp.i18n import _
 
 MAX_TITLE = 500
@@ -116,7 +118,7 @@ class NotesMixin(VaultBase):
             finally:
                 self._bulk = None
             self._index_notes(unindexed)
-            self._resync_all_references(unresolved)
+            self._resync_references(unresolved)
 
     def _index_notes(self, ids: set[str]) -> None:
         """Write these notes' rows of the full-text index, taking out their old ones in one
@@ -343,52 +345,41 @@ class NotesMixin(VaultBase):
             self._resync_references({old_title.strip(), note.title.strip()} - {""}, note.id)
         self._journal_note(note.id, before)
 
-    def _resync_references(self, titles: set[str], skip: str) -> None:
-        """Re-resolve [[Title]] links in other notes after a note is created or renamed."""
+    def _resync_references(self, titles: set[str], skip: str = "") -> None:
+        """Re-resolve [[Title]] links in other notes after a note is created or renamed: *skip*,
+        or many of them when a bulk write ends, each note's text read one time."""
         if self._bulk:
             self._bulk[1].update(titles)
             return
-        for title in titles:
-            pattern = "%[[" + _like_escape(title) + "%"
-            rows = self.conn.execute(
-                "SELECT id, body FROM notes WHERE deleted = 0 AND id != ? AND body LIKE "
-                "? ESCAPE '\\'",
-                (skip, pattern),
-            ).fetchall()
-            for r in rows:
-                self._sync_inline_links(Note(id=r["id"], body=r["body"]))
-
-    def _resync_all_references(self, titles: set[str]) -> None:
-        """_resync_references for many titles at once, reading each note's text one time."""
         wanted = {fold(title) for title in titles}
         if not wanted:
             return
         rows = self.conn.execute(
-            "SELECT id, body FROM notes WHERE deleted = 0 AND body LIKE '%[[%'"
+            "SELECT id, body FROM notes WHERE deleted = 0 AND id != ? AND body LIKE '%[[%'",
+            (skip,),
         ).fetchall()
         for r in rows:
-            found = (fold(m.group("target").strip()) for m in WIKILINK_RE.finditer(r["body"]))
-            if not wanted.isdisjoint(found):
+            links = UNTYPED_WIKILINK_RE.finditer(r["body"])
+            if not wanted.isdisjoint(fold(m["target"].strip()) for m in links):
                 self._sync_inline_links(Note(id=r["id"], body=r["body"]))
 
     def _retarget_wikilinks(self, old_title: str, note: Note) -> dict[str, str]:
         """Write a rename through to the references: [[old]] in other notes' texts becomes
         [[new]], so the links they declare survive the rename. (Tags need none of this:
-        they live on each note and nowhere else.) The new title is only written where it
-        can't be confused with another note's; a title that wouldn't sit safely inside
-        [[…]] is replaced by the note id, which resolves just as well. Where an older note
-        has the old title too, [[old]] led to that one and stays. Returns the new texts."""
+        they live on each note and nowhere else.) A title that wouldn't sit safely inside
+        [[…]] is replaced by the note id, which resolves just as well; so is one that another
+        note has, and the link then shows which of them it is. Where an older note has the
+        old title too, [[old]] led to that one and stays. Returns the new texts."""
         new_title = (note.title or "").strip()
-        target = new_title if link_names(new_title) else note.id
         rewritten: dict[str, str] = {}
         if not new_title or not old_title.strip():
             return rewritten
+        owner = self._title_owner(old_title)
+        if owner and owner < note.id:
+            return rewritten  # [[old]] led there, and still does
         wanted = fold(old_title.strip())
-        others = [(n.id, fold(n.title.strip())) for n in self.all_notes() if n.id != note.id]
-        if any(title == fold(new_title) for _id, title in others):
-            return rewritten  # [[new]] would be ambiguous: leave the texts alone
-        if any(title == wanted and other < note.id for other, title in others):
-            return rewritten  # as resolve_title(): the oldest note of a title owns it
+        label = link_alias(self._label(note.id, new_title))
+        target = note.id if label or not link_names(new_title) else new_title
 
         def swap(m: re.Match) -> str:
             whole = m.group(0)
@@ -396,13 +387,16 @@ class NotesMixin(VaultBase):
             if fold(target_text.strip()) != wanted:
                 return whole
             start = m.start("target") - m.start(0)
-            return whole[:start] + target + whole[start + len(target_text) :]
+            rest = whole[start + len(target_text) :]
+            if label and not m.group("alias"):
+                rest = f"{rest[:-2].rstrip('|')}|{label}]]"
+            return whole[:start] + target + rest
 
         for row in self.conn.execute(
-            "SELECT id, body FROM notes WHERE id != ?",
+            "SELECT id, body FROM notes WHERE id != ? AND body LIKE '%[[%'",
             (note.id,),  # the Trash's too
         ).fetchall():
-            body = WIKILINK_RE.sub(swap, row["body"])
+            body = UNTYPED_WIKILINK_RE.sub(swap, row["body"])
             if body != row["body"]:
                 before = self._note_snapshot(row["id"])
                 self.conn.execute(
@@ -486,27 +480,96 @@ class NotesMixin(VaultBase):
         if title is None:
             row = self.conn.execute("SELECT title FROM notes WHERE id = ?", (note_id,)).fetchone()
             title = row["title"] if row else ""
-        owner = self.resolve_title(title) if title.strip() else None
-        return link_target(title, note_id, owner in (None, note_id))
+        return link_target(title, note_id, self._label(note_id, title))
+
+    def labels(self) -> dict[str, str]:
+        """titles(), where one that several notes have also says which of them it is:
+        "Imperative (latin)" and "Imperative (spanish)"."""
+        shared = [ids for title, ids in self._title_owners().items() if title and len(ids) > 1]
+        marks = self._tell_apart(shared)
+        titles = self.titles()
+        return titles | {
+            i: f"{titles[i].strip()} ({mark})" for i, mark in marks.items() if i in titles
+        }
+
+    def link_choices(self) -> list[tuple[str, str, str]]:
+        """The notes as a list to pick a link from offers them: id, label, and what to write
+        between [[ and ]]."""
+        labels = self.labels()
+        return [
+            (i, labels[i], link_target(title, i, labels[i] if labels[i] != title else ""))
+            for i, title in self.titles().items()
+        ]
+
+    def _label(self, note_id: str, title: str) -> str:
+        """*title* with what tells this note from the others that have it, or "" if none has."""
+        same = {*self._same_title(title), note_id}
+        if not title.strip() or len(same) == 1:
+            return ""
+        return f"{title.strip()} ({self._tell_apart([same])[note_id]})"
+
+    def _tell_apart(self, groups: Iterable[Iterable[str]]) -> dict[str, str]:
+        """What tells the notes of each group apart, by note id: a tag that no other note of
+        the group has (of several, the one most used in the vault), or else the date the note
+        was created."""
+        groups = [sorted(group) for group in groups]
+        if not groups:
+            return {}
+        tags: dict[str, list[str]] = {i: [] for group in groups for i in group}
+        used: Counter[str] = Counter()
+        for note_id, tag in self.conn.execute("SELECT note_id, tag FROM tags"):
+            used[tag] += 1
+            if note_id in tags:
+                tags[note_id].append(tag)
+        marks: dict[str, str] = {}
+        for group in groups:
+            shared = Counter(t for i in group for t in tags[i])
+            for i in group:
+                if own := [t for t in tags[i] if shared[t] == 1]:
+                    marks[i] = min(own, key=lambda t: (-used[t], t))
+            marks |= self._dates_apart([i for i in group if i not in marks])
+        return marks
+
+    def _dates_apart(self, ids: list[str]) -> dict[str, str]:
+        """The day each note was created, with the time where two share the day, and the
+        note's id where that is no help."""
+        made: dict[str, str] = {}
+        for i in ids:
+            row = self.conn.execute("SELECT created FROM notes WHERE id = ?", (i,)).fetchone()
+            if row and (when := local_time(row["created"])):
+                made[i] = when.isoformat(" ")
+        marks = {i: i for i in ids}
+        for length in (len("2026-12-23 06:18"), len("2026-12-23")):
+            seen = Counter(text[:length] for text in made.values())
+            marks |= {i: text[:length] for i, text in made.items() if seen[text[:length]] == 1}
+        return marks
 
     def resolve_title(self, target: str) -> str | None:
         """Note id for a wiki-link target given as an id or a title."""
         target = target.strip()
         if is_valid_note_id(target) and self.note_exists(target):
             return target
-        return self._title_owners().get(fold(target))
+        return self._title_owner(target)
 
-    def _title_owners(self) -> dict[str, str]:
-        """Folded title -> the note a [[title]] leads to: the oldest of that title, none from
-        the Trash. Read once and kept until a title changes, for a preview asks once per link
-        and an import once per note."""
+    def _title_owner(self, title: str) -> str | None:
+        """The note a [[title]] leads to: the oldest of that title."""
+        return next(iter(self._same_title(title)), None)
+
+    def _same_title(self, title: str) -> list[str]:
+        """The notes [[title]] could mean, oldest first."""
+        return self._title_owners().get(fold(title.strip()), [])
+
+    def _title_owners(self) -> dict[str, list[str]]:
+        """Folded title -> the notes that have it, oldest first, none from the Trash. Read
+        once and kept until a title changes, for a preview asks once per link and an import
+        once per note."""
         # Changes by other programs; this connection's own are caught by _watch_titles().
         version = self.conn.execute("PRAGMA data_version").fetchone()[0]
         if self._owners is None or self._owners[0] != version:
-            owners: dict[str, str] = {}
+            owners: dict[str, list[str]] = defaultdict(list)
             for r in self.conn.execute("SELECT id, title FROM notes WHERE deleted = 0 ORDER BY id"):
-                owners.setdefault(fold(r["title"].strip()), r["id"])
-            self._owners = (version, owners)
+                owners[fold(r["title"].strip())].append(r["id"])
+            self._owners = (version, dict(owners))
         return self._owners[1]
 
     def _watch_titles(self) -> None:

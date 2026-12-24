@@ -278,6 +278,8 @@ Result: `link_types`, a list with
 - `label` and `inverse_label`: how the link reads from its source and from its target, such as *Part of*
   and *Contains*;
 - `directed`: `false` for types that read the same both ways, such as *Related to*;
+- `transitive`: `true` for types where A to B and B to C also mean A to C (see
+  [Implied links](notes-and-links.md#implied-links)); the implied links themselves aren't returned by any tool;
 - `color`, `line_style` and `arrow`: how ZettelApp draws links of this type. `color` is a hex colour such
   as `#008300`; `line_style` is `solid`, `dashed`, `dotted`, `dash_dot`, `dash_dot_dot` or `long_dash`;
   `arrow` is the tip at the target end, `triangle`, `open`, `diamond`, `circle` or `bar`, and `none`
