@@ -19,6 +19,8 @@ flashcards with tables on the phone, and notes made to freeze the app no longer 
   version to pair. Devices already paired keep syncing, marked *pair again*: do it once more.
 - **Notes, imports and synced entries made to freeze the app no longer do.** Text with thousands of
   unclosed brackets or marks could stop the app for half a minute; it now takes a fraction of a second.
+  A few crafted lines at the top of an imported Markdown file could stop it for minutes or use up
+  the memory; they are now kept as text.
 - **Anki packages** are read more strictly: one built with endless rows or huge values is refused.
 - **What comes from another device is checked** before it is used: note entries, dates and pictures.
 - **Titles and messages show as plain text** on the desktop. A title written as HTML could load a
@@ -54,6 +56,8 @@ flashcards with tables on the phone, and notes made to freeze the app no longer 
   the note's text, it still showed the note before.
 - **A tag unticked under *Group*** in the graph's **Tags** menu no longer forms a group through its
   child tags or synonyms. Each tag still ticked has its own group, or its next ticked parent's.
+- A time in the header of an imported Markdown file, as in `title: 12:30`, stays as written. It
+  came out as 750.
 - **Renaming a note to a title another note has** no longer breaks the links to it.
 - Notes that arrive from a sync or an AI client are offered after `[[` at once, not only after the
   next edit.

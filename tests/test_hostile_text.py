@@ -98,6 +98,32 @@ def test_unclosed_marks_are_read_quickly(parser):
     assert not slow
 
 
+def test_a_header_with_an_endless_number_is_read_quickly():
+    started = time.perf_counter()
+    meta, body = importer._parse_front_matter("---\ntitle: 1" + ":1" * 100_000 + "\n---\nText")
+    assert time.perf_counter() - started < LIMIT  # 6 seconds, and four times that for double
+    assert meta["title"].startswith("1:1:1") and body == "Text"
+
+
+def test_a_header_reads_times_as_they_are_written():
+    text = "---\ntitle: 12:30\nratio: 1:30.5\nyear: 2024\nshare: 0.5\n---\n"
+    assert importer._parse_front_matter(text)[0] == {
+        "title": "12:30",
+        "ratio": "1:30.5",
+        "year": 2024,
+        "share": 0.5,
+    }
+
+
+def test_a_header_of_lists_repeating_lists_is_kept_as_text():
+    levels = ["a0: &a0 [x, x]"] + [f"a{i}: &a{i} [*a{i - 1}, *a{i - 1}]" for i in range(1, 40)]
+    text = "\n".join(["---", *levels, "tags: *a39", "---", "Text"])
+    assert importer._parse_front_matter(text) == ({}, text)
+    twice = "---\ncreated: &d 2024-01-02\nmodified: *d\n---\n"  # written so by some programs
+    meta = importer._parse_front_matter(twice)[0]
+    assert meta["created"] == meta["modified"] and str(meta["created"]) == "2024-01-02"
+
+
 def test_cloze_deletions_end_at_the_first_closing_braces():
     text = "{{c1::a}b::hint}} and {{c2::x::y}}, {{c3::not closed"
     assert [(c.number, c.text, c.hint) for c in textutil.find_clozes(text)] == [

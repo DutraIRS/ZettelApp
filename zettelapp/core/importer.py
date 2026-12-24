@@ -521,12 +521,36 @@ def _decoded(data: bytes) -> tuple[str, bool]:
     return text.replace("\r\n", "\n").replace("\r", "\n"), sure
 
 
+class _FrontMatterLoader(yaml.SafeLoader):
+    """Reads YAML without its base-60 numbers: 12:30 is a time or a title, not 750, and a long
+    one took minutes to work out (CVE-2026-142207; Android's PyYAML is older than the fix).
+    Only a short value can be repeated by an alias, as some programs write two equal dates:
+    a list of aliases to lists of aliases grows to gigabytes from a few lines."""
+
+    def compose_node(self, parent, index):
+        repeated = self.check_event(yaml.AliasEvent)
+        node = super().compose_node(parent, index)
+        if repeated and not (isinstance(node, yaml.ScalarNode) and len(node.value) <= 200):
+            raise yaml.YAMLError("an alias to a list, a mapping or a long text")
+        return node
+
+
+def _number(loader: yaml.SafeLoader, node: yaml.ScalarNode):
+    if ":" in node.value:
+        return node.value
+    return yaml.SafeLoader.yaml_constructors[node.tag](loader, node)
+
+
+for _tag in ("tag:yaml.org,2002:int", "tag:yaml.org,2002:float"):
+    _FrontMatterLoader.add_constructor(_tag, _number)
+
+
 def _parse_front_matter(text: str) -> tuple[dict, str]:
     m = _FRONT_MATTER_RE.match(text)
     if not m:
         return {}, text
     try:
-        meta = yaml.safe_load(m.group(1))
+        meta = _FrontMatterLoader(m.group(1)).get_single_data()
     except Exception:  # not only YAMLError: "date: 2024-13-45" is a ValueError, and so on
         return {}, text  # kept as text, as any front matter that can't be read
     return (meta if isinstance(meta, dict) else {}), text[m.end() :]
