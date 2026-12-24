@@ -37,7 +37,9 @@ jobs:
       - name: Build documentation pages and version.json
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "markdown-it-py==4.3.0" "rational==0.4.0a2"
+          # The two packages it needs, at the versions the rest of the project has
+          grep -hoE "^(markdown-it-py|rational)==[^ ]+" requirements.txt requirements-dev.txt > "$RUNNER_TEMP/site.txt"
+          python -m pip install -r "$RUNNER_TEMP/site.txt"
           python tools/build_site.py --microsoft-store
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
