@@ -42,6 +42,20 @@ def test_where_the_menu_opens(before, typed):
     assert tn.menu_text(before) == typed
 
 
+@pytest.mark.parametrize(
+    ("after", "tail"),
+    [
+        ("", "::[["),
+        (" and more", "::[["),
+        ("[[B]]", "::"),
+        (" \t[[B]] x", "::"),
+        ("x [[B]]", "::[["),
+    ],
+)
+def test_a_link_right_after_the_caret_takes_the_type(after, tail):
+    assert tn.link_tail(after) == tail
+
+
 def test_the_menu_has_directed_types_from_both_ends():
     types = [
         LinkType("part_of", "Part of", "Contains", "#111111"),

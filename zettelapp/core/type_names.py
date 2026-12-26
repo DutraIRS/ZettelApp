@@ -15,6 +15,7 @@ from zettelapp.core.textutil import code_spans, find_wikilinks, picker_key, slug
 _MENU_RE = re.compile(r"(?:^|(?<=\s))\\([^\W\d][\w-]*(?: [\w-]*){0,4})?$")
 _NAME_RE = re.compile(r"[A-Za-z][\w-]{0,30}")  # what a [[link]] can have before its ::
 _FENCE_RE = re.compile(r"^[ \t]*```", re.M)
+_LINK_AHEAD_RE = re.compile(r"[ \t]*\[\[")
 
 
 class TypeChoice(NamedTuple):
@@ -52,6 +53,12 @@ def menu_text(before: str) -> str | None:
     if in_code_block(before) or before.count("$$") % 2:
         return None
     return m.group(1) or ""
+
+
+def link_tail(after: str) -> str:
+    """What goes after the name chosen in the menu, given the rest of the line *after* the
+    caret: the start of a link, unless one is already there to take the type."""
+    return "::" if _LINK_AHEAD_RE.match(after) else "::[["
 
 
 def in_code_block(before: str) -> bool:

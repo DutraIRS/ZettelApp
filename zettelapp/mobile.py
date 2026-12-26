@@ -973,7 +973,8 @@ class Session:
         if typed is not None:
             found = type_names.matching_types(type_names.type_choices(types), typed)
             create = typed if not found and type_names.creatable(typed) else ""
-            return _type_help(found, "::[[", create, 1 + utf16_offsets(typed)[-1], 0)
+            tail = type_names.link_tail(after)
+            return _type_help(found, tail, create, 1 + utf16_offsets(typed)[-1], 0)
         at = len(before) - before.rfind("\n") - 1  # the caret's place in its line
         line = before[len(before) - at :] + after
         unknown = type_names.unknown_at(line, at, link_type_tokens(types))

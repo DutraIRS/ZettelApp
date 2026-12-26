@@ -87,6 +87,23 @@ def test_a_click_on_a_type_also_opens_the_list_of_notes(body):
     assert "Physics" in _rows(body)
 
 
+@pytest.mark.parametrize(
+    ("after", "written"),
+    [("[[Physics]]", "part_of::[[Physics]]"), (" [[Physics]] x", "part_of:: [[Physics]] x")],
+)
+def test_a_link_already_there_takes_the_type(body, window, after, written):  # noqa: F811
+    """Not part_of::[[[[Physics]]: the type is for the link the caret is in front of."""
+    body.setPlainText(after)
+    body.moveCursor(QTextCursor.MoveOperation.Start)
+    QTest.keyClicks(body, "\\part")
+    QTest.keyClick(body.completer.popup(), Qt.Key.Key_Return)
+    QTest.qWait(20)
+    assert body.toPlainText() == written
+    assert not body.completer.popup().isVisible()
+    window.editor.flush()
+    assert [l.type for l in window.vault.links_from(window.editor.note.id)] == ["part_of"]
+
+
 def test_a_backslash_and_enter_is_still_a_line_break(body):
     QTest.keyClicks(body, "one \\")
     QTest.keyClick(body.completer.popup(), Qt.Key.Key_Return)

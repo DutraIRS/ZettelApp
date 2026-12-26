@@ -244,6 +244,8 @@ def test_the_editor_is_told_what_link_types_fit_at_the_cursor(s: Session) -> Non
     assert [c["insert"] for c in menu["choices"]] == ["contains::[["]
     assert (menu["back"], menu["ahead"], menu["create"]) == (len("\\contains"), 0, "")
     assert len(s.link_type_help("\\")["choices"]) > len(s.link_types())  # both directions
+    ahead = s.link_type_help("\\contains", " [[B]] and more")  # a link there takes the type
+    assert ([c["insert"] for c in ahead["choices"]], ahead["create_tail"]) == (["contains::"], "::")
     new = s.link_type_help("\\equivalent")
     assert (new["choices"], new["create_label"], new["create_tail"]) == ([], "Equivalent", "::[[")
     slip = s.link_type_help("x supo", "rts::[[B]]")

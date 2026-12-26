@@ -493,20 +493,23 @@ class MarkdownEditor(QPlainTextEdit):
             self._insert_type(name)
 
     def _insert_type(self, name: str) -> None:
-        """Write name::[[ over the \\ and what follows it; the list of notes opens next."""
+        """Write name::[[ over the \\ and what follows it; the list of notes opens next. A
+        link that is already there takes the type: only name:: is written before it."""
         typed = self._typed_type()
         if typed is None:
             return
         cursor = self.textCursor()
         start = cursor.position() - utf16_offsets(typed)[-1] - 1
         cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
-        cursor.insertText(f"{name}::[[")
+        cursor.insertText(name + type_names.link_tail(rest))
         self.setTextCursor(cursor)
         QTimer.singleShot(0, self, self._maybe_complete)  # a click closes the list after this
 
     def _insert_completion(self, link: str) -> None:
         prefix = self._link_prefix() or ""
         cursor = self.textCursor()
+        block = cursor.block()
+        rest = self._text_between(cursor.position(), block.position() + block.length() - 1)
         start = cursor.position() - utf16_offsets(prefix)[-1]
         cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(link + "]]")
