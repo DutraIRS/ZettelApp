@@ -251,7 +251,7 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
         tr("Link types"),
         onBack,
         fab = {
-            LabelledFab(tr("New type"), Icons.Filled.Add, { editing = LinkType(id = "", label = "", inverseLabel = "", color = "#2a78d6") })
+            LabelledFab(tr("New type"), Icons.Filled.Add, { editing = newLinkType("") })
         },
     ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -285,17 +285,7 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
     editing?.let { type ->
-        LinkTypeEditor(type, onDismiss = { editing = null }) { edited ->
-            vm.launchCore {
-                Core.call<LinkType>(
-                    "save_link_type",
-                    "type_id" to type.id, "label" to edited.label, "inverse_label" to edited.inverseLabel,
-                    "color" to edited.color, "directed" to edited.directed, "line_style" to edited.lineStyle,
-                    "arrow" to edited.arrow, "start_arrow" to edited.startArrow, "transitive" to edited.transitive,
-                )
-                vm.refreshAll()
-            }
-        }
+        LinkTypeEditor(type, onDismiss = { editing = null }) { vm.saveLinkType(it) }
     }
     deleting?.let { type ->
         ConfirmDialog(
@@ -309,9 +299,12 @@ fun LinkTypesScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
 }
 
+/** A link type to be named and saved. */
+fun newLinkType(label: String) = LinkType(id = "", label = label, inverseLabel = "", color = "#2a78d6")
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (LinkType) -> Unit) {
+fun LinkTypeEditor(type: LinkType, onDismiss: () -> Unit, onSave: (LinkType) -> Unit) {
     var label by remember { mutableStateOf(type.label) }
     var inverse by remember { mutableStateOf(type.inverseLabel) }
     var directed by remember { mutableStateOf(type.directed) }

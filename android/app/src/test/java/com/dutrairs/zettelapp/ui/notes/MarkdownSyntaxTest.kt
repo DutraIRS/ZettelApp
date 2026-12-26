@@ -41,6 +41,16 @@ class MarkdownSyntaxTest {
     }
 
     @Test
+    fun linkTypesNoOneHasAreMarked() {
+        val text = "supports::[[A]] equivalent-to::[[B]] `foo::[[C]]` [[D]]\n```\nfoo::[[E]]\n```\nApóia:: [[F]]"
+        fun unknown(names: Set<String>?) =
+            MarkdownSyntax.marks(text, names).filter { it.kind == MarkKind.UNKNOWN_TYPE }.map { text.substring(it.start, it.end) }
+        assertEquals(listOf("equivalent-to", "Apóia"), unknown(setOf("supports")))
+        assertEquals(emptyList<String>(), unknown(setOf("supports", "equivalent_to", "apoia")))
+        assertEquals(emptyList<String>(), unknown(null)) // not known yet
+    }
+
+    @Test
     fun codeSpansPairRunsOfTheSameLength() {
         assertEquals(listOf(2..4, 8..14), MarkdownSyntax.codeSpans("a `b` c ``d`e`` f `g"))
     }

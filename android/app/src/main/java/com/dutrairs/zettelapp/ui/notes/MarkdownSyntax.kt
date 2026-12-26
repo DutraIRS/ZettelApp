@@ -1,5 +1,8 @@
 package com.dutrairs.zettelapp.ui.notes
 
+import java.text.Normalizer
+import java.util.Locale
+
 /**
  * The Markdown the note editor colours, found the way the desktop's highlighter finds it
  * (zettelapp/ui/markdown_editor.py), so a note looks the same on both, and the desktop's list
@@ -8,7 +11,7 @@ package com.dutrairs.zettelapp.ui.notes
  * Python's `\w` matches any Unicode letter or digit, Java's only ASCII ones, so the patterns
  * spell word characters out as `[\p{L}\p{N}_]`.
  */
-enum class MarkKind { HEADING1, HEADING2, HEADING3, LIST_MARK, MATH, QUOTE, CODE, LINK, NOTE_LINK, CLOZE, CARD_MARK, TAG, BOLD, ITALIC }
+enum class MarkKind { HEADING1, HEADING2, HEADING3, LIST_MARK, MATH, QUOTE, CODE, LINK, NOTE_LINK, CLOZE, CARD_MARK, TAG, BOLD, ITALIC, UNKNOWN_TYPE }
 
 /** One stretch of the text to colour: [start] to [end] (exclusive), in UTF-16 offsets. */
 data class Mark(val kind: MarkKind, val start: Int, val end: Int)
@@ -39,6 +42,11 @@ object MarkdownSyntax {
     )
     private val LINK_ADDRESS = Regex("""\]\([^)\n]*\)|<[A-Za-z][\p{L}\p{N}_+.-]{1,31}:[^\s<>]*>""")
     private val BACKTICKS = Regex("`+")
+    private val LINK_TYPE = Regex(
+        """([A-Za-z][\p{L}\p{N}_-]{0,30})::[ \t]*\[\[[^\[\]|#\n]{1,200}(?:#[^\[\]|\n]*)?(?:\|[^\[\]\n]{0,200})?\]\]""",
+    )
+    private val ACCENTS = Regex("""\p{Mn}+""")
+    private val NOT_IN_A_NAME = Regex("[^a-z0-9_]+")
 
     private val RULES: List<Pair<Regex, MarkKind>> = listOf(
         Regex("""^#\s.*$""") to MarkKind.HEADING1,
@@ -57,9 +65,10 @@ object MarkdownSyntax {
 
     /**
      * Everything to colour in [text], line by line as the desktop does: a fenced code block's
-     * lines are only code; other lines get the rules above, then bold and italics on top.
+     * lines are only code; other lines get the rules above, then bold and italics on top. The
+     * link types that [typeNames] doesn't have are marked too (none are while it is null).
      */
-    fun marks(text: CharSequence): List<Mark> {
+    fun marks(text: CharSequence, typeNames: Set<String>? = null): List<Mark> {
         val out = ArrayList<Mark>()
         var inCode = false
         var lineStart = 0
@@ -75,11 +84,26 @@ object MarkdownSyntax {
                 if (line.isNotEmpty()) out += Mark(MarkKind.CODE, lineStart, lineEnd)
             } else if (line.isNotEmpty()) {
                 lineMarks(line, lineStart, out)
+                if (typeNames != null && "::" in line) unknownTypes(line, lineStart, typeNames, out)
             }
             if (newline < 0) break
             lineStart = newline + 1
         }
         return out
+    }
+
+    /** A type's name as the core compares it (core.textutil.slugify_type). */
+    fun typeSlug(name: String): String =
+        Normalizer.normalize(name, Normalizer.Form.NFKD).replace(ACCENTS, "").lowercase(Locale.ROOT)
+            .replace('-', '_').replace(NOT_IN_A_NAME, "_").trim('_')
+
+    private fun unknownTypes(line: String, offset: Int, known: Set<String>, out: MutableList<Mark>) {
+        val code = codeSpans(line)
+        for (m in LINK_TYPE.findAll(line)) {
+            val name = m.groups[1] ?: continue
+            if (typeSlug(name.value) in known || code.any { name.range.first in it }) continue
+            out += Mark(MarkKind.UNKNOWN_TYPE, offset + name.range.first, offset + name.range.last + 1)
+        }
     }
 
     private fun lineMarks(line: String, offset: Int, out: MutableList<Mark>) {

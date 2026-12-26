@@ -100,6 +100,14 @@ import androidx.compose.ui.unit.sp
 import com.dutrairs.zettelapp.core.Core
 import com.dutrairs.zettelapp.core.TagName
 import com.dutrairs.zettelapp.core.TitleMatch
+import com.dutrairs.zettelapp.core.LinkType
+import com.dutrairs.zettelapp.core.TypeHelp
+import com.dutrairs.zettelapp.ui.theme.parseColor
+import com.dutrairs.zettelapp.ui.settings.LinkPreview
+import com.dutrairs.zettelapp.ui.settings.LinkTypeEditor
+import com.dutrairs.zettelapp.ui.settings.newLinkType
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Polyline
 import com.dutrairs.zettelapp.core.tr
 import com.dutrairs.zettelapp.ui.AppViewModel
 import com.dutrairs.zettelapp.ui.NoteEditor
@@ -118,6 +126,8 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
     var formula by remember { mutableStateOf<String?>(null) } // the LaTeX it starts from
     var drawing by remember { mutableStateOf(false) }
     val completions = remember { mutableStateOf<List<TitleMatch>>(emptyList()) }
+    var typeHelp by remember { mutableStateOf(TypeHelp()) }
+    var creatingType by remember { mutableStateOf<TypeHelp?>(null) } // where its name goes
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) editor.insertImage(uri)
     }
@@ -130,6 +140,8 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             completions.value = if (match == null) emptyList() else runCatching {
                 Core.call<List<TitleMatch>>("titles", "prefix" to match.groupValues[1], "limit" to 12, "exclude" to editor.id)
             }.getOrDefault(emptyList())
+            // A \ and a type's name, or a link written with a type that doesn't exist.
+            typeHelp = if (match != null || !sel.collapsed) TypeHelp() else typeHelpAt(text, sel.start)
         }
     }
 
@@ -176,12 +188,15 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
                 singleLine = false,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp).indentKeys(editor.body).focusRequester(editor.find.bodyFocus),
                 inputTransformation = ListContinuation,
-                outputTransformation = rememberMarkdownColouring(editor.find),
+                outputTransformation = rememberMarkdownColouring(editor.find, vm.linkTypeNames),
             )
             Spacer(Modifier.height(96.dp))
         }
         if (completions.value.isNotEmpty()) {
             LinkCompletions(completions.value) { match -> completeLink(editor.body, match.link) }
+        }
+        if (typeHelp.choices.isNotEmpty() || typeHelp.create.isNotEmpty()) {
+            TypeCompletions(typeHelp, vm.linkTypes, onPick = { writeType(editor.body, typeHelp, it) }) { creatingType = typeHelp }
         }
         if (editor.find.open) FindBar(editor.find, editor.body)
         FormatBar(
@@ -189,6 +204,8 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             font = vm.noteFont,
             onFont = vm::chooseNoteFont,
             onLink = { linking = true },
+            types = vm.linkTypes,
+            onNewType = { creatingType = TypeHelp(createTail = "::[[") },
             onWebLink = { webLink = true },
             onFormula = { formula = editor.selectedText().trim('$', ' ') },
             onImage = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -201,6 +218,17 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             vm.launchCore {
                 val tag = Core.call<TagName>("normalize_tag", "text" to typed).tag
                 if (tag.isNotEmpty() && tag !in editor.manualTags) editor.manualTags.add(tag)
+            }
+        }
+    }
+    creatingType?.let { help ->
+        LinkTypeEditor(newLinkType(help.createLabel), onDismiss = { creatingType = null }) { type ->
+            vm.saveLinkType(type) { saved ->
+                // A name already written that means the new type now stays as it is.
+                val written = help.create.isNotEmpty() && help.createTail.isEmpty() &&
+                    MarkdownSyntax.typeSlug(help.create) in listOf(saved.id, MarkdownSyntax.typeSlug(saved.inverseLabel))
+                if (!written) writeType(editor.body, help, saved.id + help.createTail)
+                editor.refreshDerived()
             }
         }
     }
@@ -351,6 +379,89 @@ private fun LinkCompletions(matches: List<TitleMatch>, onPick: (TitleMatch) -> U
     }
 }
 
+/** What the core offers at [cursor] for link types; asked only where there may be something. */
+private suspend fun typeHelpAt(text: String, cursor: Int): TypeHelp {
+    val at = cursor.coerceIn(0, text.length)
+    val lineStart = text.lastIndexOf('\n', at - 1) + 1
+    val lineEnd = text.indexOf('\n', at).let { if (it < 0) text.length else it }
+    val line = text.substring(lineStart, lineEnd)
+    if ('\\' !in line && "::" !in line) return TypeHelp()
+    return runCatching {
+        Core.call<TypeHelp>("link_type_help", "before" to text.substring(0, at), "after" to text.substring(at, lineEnd))
+    }.getOrDefault(TypeHelp())
+}
+
+/** Put [text] where [help] says, over what was typed there. */
+private fun writeType(state: TextFieldState, help: TypeHelp, text: String) {
+    state.edit {
+        val start = (selection.min - help.back).coerceAtLeast(0)
+        replace(start, (selection.max + help.ahead).coerceAtMost(length), text)
+        selection = TextRange(start + text.length)
+    }
+}
+
+@Composable
+private fun TypePreview(type: LinkType?) {
+    if (type == null) return
+    LinkPreview(parseColor(type.color), type.lineStyle, if (type.directed) type.arrow else type.startArrow, type.startArrow)
+}
+
+/** The link types for the \ being typed, or what to do about a type that doesn't exist. */
+@Composable
+private fun TypeCompletions(help: TypeHelp, types: List<LinkType>, onPick: (String) -> Unit, onCreate: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(help.choices) { choice ->
+                SuggestionChip(
+                    onClick = { onPick(choice.insert) },
+                    icon = { TypePreview(types.find { it.id == choice.type }) },
+                    label = {
+                        Text(if (help.createTail.isEmpty()) tr("Change to “{name}”", "name" to choice.label) else choice.label, maxLines = 1)
+                    },
+                )
+            }
+            if (help.create.isNotEmpty()) {
+                item {
+                    SuggestionChip(
+                        onClick = onCreate,
+                        icon = { Icon(Icons.Filled.Add, null, Modifier.size(18.dp)) },
+                        label = { Text(tr("Create link type “{name}”…", "name" to help.createLabel), maxLines = 1) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The list a \ opens, from a button: phone keyboards hide the \ away. */
+@Composable
+private fun LinkTypeButton(body: TextFieldState, types: List<LinkType>, onNewType: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var help by remember { mutableStateOf<TypeHelp?>(null) }
+    Box {
+        IconButton(onClick = { scope.launch { help = typeHelpAt("\\", 1) } }) {
+            Icon(Icons.Outlined.Polyline, tr("Link type"))
+        }
+        DropdownMenu(expanded = help != null, onDismissRequest = { help = null }) {
+            help?.choices.orEmpty().forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(choice.label) },
+                    leadingIcon = { TypePreview(types.find { it.id == choice.type }) },
+                    onClick = { help = null; writeType(body, TypeHelp(), choice.insert) },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(tr("New link type")) },
+                leadingIcon = { Icon(Icons.Filled.Add, null) },
+                onClick = { help = null; onNewType() },
+            )
+        }
+    }
+}
+
 /** Replace the "[[part" before the cursor with "[[target]]" (see TitleMatch.link). */
 private fun completeLink(state: TextFieldState, target: String) {
     state.edit {
@@ -411,6 +522,8 @@ private fun FormatBar(
     font: String,
     onFont: (String) -> Unit,
     onLink: () -> Unit,
+    types: List<LinkType>,
+    onNewType: () -> Unit,
     onWebLink: () -> Unit,
     onFormula: () -> Unit,
     onImage: () -> Unit,
@@ -432,6 +545,7 @@ private fun FormatBar(
                 }
                 FontButton(font, onFont)
                 IconButton(onClick = onLink) { Icon(Icons.Outlined.AddLink, tr("Link to a note")) }
+                LinkTypeButton(body, types, onNewType)
                 IconButton(onClick = onWebLink) { Icon(Icons.Outlined.Public, tr("Insert web link")) }
                 IconButton(onClick = { wrap(body, "**") }) { Icon(Icons.Filled.FormatBold, tr("Bold")) }
                 IconButton(onClick = { wrap(body, "*") }) { Icon(Icons.Filled.FormatItalic, tr("Italic")) }
