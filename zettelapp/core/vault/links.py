@@ -141,27 +141,27 @@ class LinksMixin(VaultBase):
         with self.transaction():
             before = link_type_tokens(self.link_types())
             self._insert_link_type(lt, position)
-            after = link_type_tokens(self.link_types())
-            changed = {n for n in before.keys() | after.keys() if before.get(n) != after.get(n)}
-            named = self._take_written_links(changed)
+            self._reread_written_links(before)
         self._changed("types")
-        if named:
-            self._changed("links")
         return lt
 
-    def _take_written_links(self, names: set[str]) -> bool:
-        """The links written in the notes' text with *names*, which just came to mean another
-        type (or none, or one at last), are read again: one written before its type existed was
-        a "related" link until now. Whether any note writes them."""
+    def _reread_written_links(self, before: dict[str, tuple[str, bool]]) -> None:
+        """After a change to the link types, whose names meant *before* (link_type_tokens): the
+        links written in the notes' text with a name that now means another type, or none, or
+        one at last, are read again. One written before its type existed was a "related" link
+        until now."""
+        after = link_type_tokens(self.link_types())
+        names = {n for n in before.keys() | after.keys() if before.get(n) != after.get(n)}
         if not names:
-            return False
+            return
         rows = self.conn.execute(
             "SELECT id, body FROM notes WHERE deleted = 0 AND body LIKE '%::%[[%'"
         ).fetchall()
         notes = [r for r in rows if any(w.link_type in names for w in find_wikilinks(r["body"]))]
         for r in notes:
             self._sync_inline_links(Note(id=r["id"], body=r["body"]))
-        return bool(notes)
+        if notes:
+            self._changed("links")
 
     def delete_link_type(self, type_id: str) -> None:
         """Remove one of your own link types; its links become "related" links."""
@@ -173,6 +173,7 @@ class LinksMixin(VaultBase):
         if row is not None and row["builtin"]:
             raise VaultError(_("Built-in link types can be renamed and restyled but not removed."))
         with self.transaction():
+            before = link_type_tokens(self.link_types())
             for r in self.conn.execute(
                 "SELECT src, dst, origin, EXISTS (SELECT 1 FROM links r WHERE r.src = l.src"
                 " AND r.dst = l.dst AND r.type = 'related') AS covered FROM links l WHERE type = ?",
@@ -197,6 +198,7 @@ class LinksMixin(VaultBase):
             )
             self.conn.execute("DELETE FROM links WHERE type = ?", (type_id,))
             self.conn.execute("DELETE FROM link_types WHERE id = ?", (type_id,))
+            self._reread_written_links(before)  # a name it hid may now mean another type
         self._changed("types")
 
     def _valid_type(self, type_id: str | None) -> str:

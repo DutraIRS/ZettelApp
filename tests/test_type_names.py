@@ -145,3 +145,13 @@ def test_taking_links_does_not_touch_the_notes(vault):
     modified = vault.get_note(a.id).modified
     vault.save_link_type(LinkType("", "Equivalent to", "", "#123456"))
     assert vault.get_note(a.id).modified == modified
+def test_deleting_a_type_frees_a_name_it_hid(vault):
+    b = vault.create_note("B")
+    vault.save_link_type(LinkType("cause", "Cause", "", "#123456", directed=False))
+    vault.save_link_type(LinkType("origin", "Cause", "", "#654321", directed=False))
+    a = vault.create_note("A", "cause::[[B]]")
+    assert _types(vault, a) == [(b.id, "cause")]  # a type's id comes before another's name
+    vault.delete_link_type("cause")
+    assert _types(vault, a) == [(b.id, "origin")]
+
+
