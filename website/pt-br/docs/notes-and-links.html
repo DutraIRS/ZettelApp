@@ -134,6 +134,20 @@ que o cofre use (<code>apoia::</code> tanto quanto <code>supports::</code>).</p>
 <p>Um tipo direcionado também pode ser escrito a partir da outra ponta com o seu <strong>nome inverso</strong>: na nota B,
 <code>supported_by:: [[A]]</code> é o mesmo link que <code>supports:: [[B]]</code> escrito em A. Assim, com um tipo
 <em>Discute</em> / <em>Discutida por</em>, uma nota pode dizer <code>discussed_by:: [[Gramsci]]</code>.</p>
+<h3 id="escolher-um-tipo-enquanto-escreve">Escolher um tipo enquanto escreve</h3>
+<p>Digite <code>\</code> no começo de uma linha ou depois de um espaço para ver os tipos de link; um tipo direcionado aparece nos dois
+sentidos (<em>Parte de</em> e <em>Contém</em>). Continue digitando para reduzir a lista. Escolher um escreve <code>part_of::[[</code> no lugar da <code>\</code>, e
+a lista de notas se abre para a outra metade do link. Na frente de um link que já está escrito, só <code>part_of::</code> é escrito, e
+esse link passa a ter o tipo. Quando nenhum tipo corresponde ao que você digitou, a lista oferece criar um com esse nome.</p>
+<p>Nada fica escolhido até você digitar uma letra ou pressionar ↓, então <code>\</code> e Enter continua sendo uma quebra de linha, e a
+lista não aparece em código nem em fórmulas. No Android, o botão <strong>Tipo de link</strong> acima do teclado abre a mesma lista.</p>
+<h3 id="tipos-que-não-existem">Tipos que não existem</h3>
+<p>Um link escrito com um nome que nenhum tipo tem, como <code>equivalent_to::[[B]]</code>, liga as duas notas mesmo assim, como
+<em>Relacionada a</em>. O nome fica marcado no texto, com um sublinhado ondulado no desktop e em vermelho no Android, e
+o painel lateral diz <em>tipo desconhecido</em>. Clique nele com o botão direito para
+<strong>criar o tipo de link</strong>, ou para mudá-lo para o tipo parecido se for um erro de digitação (<code>suports</code>); no Android, ponha o
+cursor nele. O ZettelApp nunca cria um tipo sozinho.</p>
+<p>Assim que o tipo existe, todo link já escrito com o nome dele, em qualquer nota, passa a ser desse tipo.</p>
 <h3 id="links-direcionados-e-não-direcionados">Links direcionados e não direcionados</h3>
 <p>Um tipo <strong>direcionado</strong> se lê de forma diferente de cada lado. Se a nota A <em>apoia</em> a nota B, os backlinks de B
 mostram A como <em>Apoiada por</em>. Os links direcionados ganham pontas de seta no grafo e continuam direcionados nas exportações.
@@ -310,6 +324,10 @@ automaticamente.</p>
 </tbody>
 </table></div>
 <p>Clique com o botão direito em uma ideia para <strong>ligá-la a uma nota</strong>; uma ideia ligada mostra um ícone de link e abre essa nota.
+Enquanto essa nota está na lixeira, a ideia não mostra link, e <strong>Para notas</strong> cria uma nova para ela.
+<strong>Para notas</strong> cria uma nota para cada ideia que não tem uma, ligada à nota da ideia pai. Para desfazer uma dessas
+execuções, escolha uma das linhas dela em <em>Atividade ▸ Histórico</em> e use <strong>Desfazer este lote…</strong>: as notas vão para a
+lixeira e o mapa volta a ser como era.
 <strong>A partir dos links</strong> constrói um mapa mental a partir dos links da nota, agrupados por tipo de link, com os
 próprios links das notas ligadas um nível abaixo. <strong>Exportar</strong> salva o mapa como uma imagem PNG ou SVG, ou como um arquivo FreeMind
 (<code>.mm</code>), que o FreeMind, o Freeplane e o XMind conseguem abrir.</p>

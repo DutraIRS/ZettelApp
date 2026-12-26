@@ -134,6 +134,20 @@ part_of:: [[Zettelkasten method]]
 antérieure conserve ses lignes.</p>
 <p>Un simple <code>[[lien]]</code> signifie <em>Lié à</em>. Au lieu de l’identifiant, vous pouvez écrire le nom du type, dans n’importe quelle langue utilisée par le coffre (<code>soutient::</code> aussi bien que <code>supports::</code>).</p>
 <p>Un type orienté peut aussi s’écrire depuis l’autre extrémité avec son <strong>nom inverse</strong> : dans la note B, <code>supported_by:: [[A]]</code> est le même lien que <code>supports:: [[B]]</code> écrit dans A. Ainsi, avec un type <em>Discute</em> / <em>Discuté par</em>, une note peut écrire <code>discute_par:: [[Gramsci]]</code>.</p>
+<h3 id="choisir-un-type-en-écrivant">Choisir un type en écrivant</h3>
+<p>Saisissez <code>\</code> au début d’une ligne ou après une espace pour voir les types de lien ; un type orienté y figure dans les deux
+sens (<em>Fait partie de</em> et <em>Contient</em>). Continuez la saisie pour réduire la liste. Le choix écrit <code>part_of::[[</code> à la place du <code>\</code>, et la
+liste des notes s’ouvre pour l’autre moitié du lien. Devant un lien déjà écrit, seul <code>part_of::</code> est écrit, et ce lien prend le
+type. Si aucun type ne correspond à ce que vous avez saisi, la liste propose d’en créer un avec ce nom.</p>
+<p>Rien n’est choisi tant que vous n’avez pas saisi une lettre ou appuyé sur ↓ : <code>\</code> puis Entrée reste un saut de ligne. La liste
+n’apparaît ni dans le code ni dans les formules. Sur Android, le bouton <strong>Type de lien</strong> au-dessus du clavier ouvre la même liste.</p>
+<h3 id="les-types-qui-nexistent-pas">Les types qui n’existent pas</h3>
+<p>Un lien écrit avec un nom qu’aucun type ne porte, comme <code>equivalent_to::[[B]]</code>, relie quand même les deux notes, en tant que
+<em>Lié à</em>. Le nom est signalé dans le texte, par un soulignement ondulé sur l’ordinateur et en rouge sur Android, et
+le panneau latéral indique <em>type inconnu</em>. Faites un clic droit dessus pour
+<strong>créer le type de lien</strong>, ou pour le remplacer par celui auquel il ressemble si c’est une faute de frappe (<code>suports</code>) ; sur
+Android, placez-y le curseur. ZettelApp ne crée jamais un type de lui-même.</p>
+<p>Dès que le type existe, tous les liens déjà écrits avec son nom, dans n’importe quelle note, deviennent des liens de ce type.</p>
 <h3 id="liens-orientés-et-non-orientés">Liens orientés et non orientés</h3>
 <p>Un type <strong>orienté</strong> se lit différemment selon le côté. Si la note A <em>soutient</em> la note B, les rétroliens de B
 présentent A comme <em>Soutenu par</em>. Les liens orientés ont des pointes de flèche dans le graphe et restent orientés
@@ -314,6 +328,10 @@ automatiquement.</p>
 </tbody>
 </table></div>
 <p>Faites un clic droit sur une idée pour la <strong>relier à une note</strong> ; une idée liée affiche une icône de lien et ouvre cette note.
+Tant que cette note est dans la corbeille, l’idée n’affiche aucun lien, et <strong>En notes</strong> lui en crée une nouvelle.
+<strong>En notes</strong> crée une note pour chaque idée qui n’en a pas, liée à la note de son idée parente. Pour annuler une de ces
+opérations, choisissez l’une de ses lignes dans <em>Activité ▸ Historique</em> puis <strong>Annuler ce lot…</strong> : les notes vont à la
+corbeille et la carte redevient ce qu’elle était.
 <strong>Depuis les liens</strong> crée une carte à partir des liens de la note, regroupés par type, et développe d’un niveau les liens propres aux
 notes associées. <strong>Exporter</strong> enregistre la carte en image PNG ou SVG, ou en fichier FreeMind (<code>.mm</code>) ouvrable dans FreeMind,
 Freeplane et XMind.</p>

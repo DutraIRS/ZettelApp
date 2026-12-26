@@ -139,11 +139,12 @@ tag do seu baralho</strong> acrescenta o nome do baralho como tag.</li>
 <p>Cada cartão vira o flashcard que o Anki mostra: a pergunta e a resposta tiradas do modelo do cartão, com
 negrito, itálico, listas e imagens. Uma nota <strong>cloze</strong> dá um flashcard para cada lacuna, com a parte
 escondida como <strong>[…]</strong> (ou <strong>[dica]</strong>) na pergunta e em negrito na resposta; no texto da nota, as lacunas
-aparecem como texto comum. Fórmulas MathJax e LaTeX viram fórmulas do ZettelApp.</p>
+aparecem como texto comum. Nos cartões de resposta digitada aparece a resposta esperada. Fórmulas MathJax e LaTeX viram fórmulas do ZettelApp.</p>
 <p>As imagens são copiadas para o cofre. Os sons ficam de fora, já que um cofre guarda imagens e não sons,
 assim como os cartões de oclusão de imagem, que só o Anki consegue desenhar (as notas deles chegam mesmo
-assim); a importação diz quantos. Importar o mesmo pacote de novo pula as notas que já vieram. Se um
-pacote não puder ser lido, exporte-o de novo no Anki com <strong>Suporte a versões antigas do Anki</strong> marcado.</p>
+assim); a importação diz quantos. Importar o mesmo pacote de novo pula as notas que já vieram.</p>
+<p>O Anki 2.1.50 e posteriores compactam os pacotes com Zstandard, que o ZettelApp lê. Se mesmo assim um pacote não
+puder ser lido, exporte-o de novo no Anki com <strong>Suporte a versões antigas do Anki</strong> marcado.</p>
 <p>No Android, abra <strong>Configurações ▸ Importar notas</strong> e escolha o arquivo: as mesmas opções aparecem em
 uma só tela.</p>
 <h3 id="segurança">Segurança</h3>
@@ -171,7 +172,9 @@ sincronizada, para que o serviço de sincronização não copie o próprio banco
 <li><strong>Sincronize em cada dispositivo</strong>: escolha <em>Ferramentas ▸ Sincronizar com pasta sincronizada…</em> e selecione a pasta sincronizada,
 a mesma em todos os dispositivos, todas as vezes. Uma rodada envia o que mudou neste dispositivo desde a sua
 última rodada e depois traz o que os outros dispositivos enviaram. A barra de status diz quantas notas foram
-em cada sentido.</li>
+em cada sentido.
+O ZettelApp se lembra da pasta: <em>Ferramentas ▸ Opções ▸ Sincronização</em> a mostra, sincroniza com ela em um clique
+(<em>Sincronizar agora</em>), troca ou esquece a pasta, e tem logo abaixo a chave da sincronização por Wi-Fi.</li>
 <li><strong>Cuide da ordem.</strong> As alterações de um dispositivo chegam aos outros quando o serviço de sincronização as copia:
 sincronize no computador em que você trabalhou, deixe a pasta se atualizar e depois sincronize no próximo.</li>
 </ol>
@@ -191,6 +194,10 @@ não recebe resposta nenhuma. <em>Esquecer</em> encerra um emparelhamento.</p>
 <p>Depois de cinco tentativas erradas, o código muda. Se um dos dois dispositivos tiver um ZettelApp mais antigo, atualize-o
 antes de emparelhar. Os dispositivos marcados com <em>emparelhar de novo</em> foram emparelhados por uma versão anterior, com uma
 chave que alguém que estivesse na rede naquele momento poderia ter descoberto: emparelhe-os mais uma vez.</p>
+<p>Quando o outro dispositivo guarda outro cofre, um dos dois pergunta se deve entrar nele: o celular ou, entre dois
+computadores ou dois celulares, aquele que digitou o código. <strong>Mesclar</strong> traz as notas dele para o outro cofre,
+<strong>Substituir</strong> abre mão delas em favor das do outro (uma cópia de backup fica), e nos dois casos ele passa a sincronizar
+com aquele cofre. <em>Agora não</em> deixa os dois cofres como estavam.</p>
 <p>Uma rodada acontece quando o cofre é aberto, de novo pouco depois de cada edição e em <em>Ferramentas ▸ Sincronizar agora por
 Wi-Fi</em>: cada lado diz até onde já leu os logs do outro e recebe apenas o que lhe falta; depois, a
 mesma mesclagem da pasta sincronizada o aplica. Os dispositivos repassam: uma nota pode chegar ao terceiro dispositivo

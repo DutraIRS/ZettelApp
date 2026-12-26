@@ -18,10 +18,6 @@ Siehe <a href="privacy-and-security.html">Datenschutz und Sicherheit</a>.</p>
 <li><strong>Im Editor</strong> folgt <strong>Strg+Klick</strong> einem <code>[[Notizlink]]</code> (und erstellt die Notiz, falls sie noch nicht existiert), einem Web-, E-Mail- oder Zotero-Link, einem Link zu einer lokalen Datei oder einem <code>#tag</code> (und listet Notizen mit diesem Tag auf). Wenn Sie auf den Text zeigen, erklärt ein Tooltip, was beim Klicken geschieht. Ein normaler Klick setzt nur den Cursor, sodass Sie den Linktext weiterhin bearbeiten können.</li>
 <li><strong>In der Vorschau</strong> folgen Sie Links mit einem normalen Klick.</li>
 </ul>
-<p>Haben mehrere Notizen denselben Titel, wird jede mit einem Tag aufgeführt, das die anderen nicht haben, etwa
-<em>Imperativ (latein)</em>, oder mit ihrem Erstellungsdatum. Bei der Auswahl wird ein Link mit der ID der Notiz
-geschrieben, <code>[[20261027153012|Imperativ (latein)]]</code>, der immer zu dieser Notiz führt; den Text nach dem <code>|</code>
-können Sie ändern. Ein von Hand eingegebener Titel, <code>[[Imperativ]]</code>, führt zur ältesten von ihnen.</p>
 <h3 id="links-zu-lokalen-dateien">Links zu lokalen Dateien</h3>
 <p>Mit <em>Einfügen ▸ Link zu einer Datei…</em> (oder der Ordnerschaltfläche in der Symbolleiste) wählen Sie eine
 Datei aus und fügen einen Link wie <code>[report.pdf](file:///C:/Users/me/Documents/report.pdf)</code> ein. Wenn Sie
@@ -51,6 +47,10 @@ Siehe [[Vergessenskurve|die Kurve]]. (eigener Linktext)
 Linktyp auswählen lässt. Ein Link zu einem Titel, der noch nicht existiert, wird in der Vorschau grau
 angezeigt; klicken Sie darauf, um die Notiz zu erstellen. Wenn Sie später eine Notiz erstellen oder
 umbenennen, werden Links, die ihren Titel enthalten, aktualisiert.</p>
+<p>Haben mehrere Notizen denselben Titel, wird jede mit einem Tag aufgeführt, das die anderen nicht haben, etwa
+<em>Imperativ (latein)</em>, oder mit ihrem Erstellungsdatum. Bei der Auswahl wird ein Link mit der ID der Notiz
+geschrieben, <code>[[20261027153012|Imperativ (latein)]]</code>, der immer zu dieser Notiz führt; den Text nach dem <code>|</code>
+können Sie ändern. Ein von Hand eingegebener Titel, <code>[[Imperativ]]</code>, führt zur ältesten von ihnen.</p>
 <h3 id="typisierte-links">Typisierte Links</h3>
 <p>Links können beschreiben, <strong>wie</strong> zwei Notizen zusammenhängen. Setzen Sie den Linktyp mit <code>::</code> vor den Link:</p>
 <pre><code class="language-markdown">supports:: [[Vergessenskurve]]
@@ -135,6 +135,21 @@ in jeder Sprache, die der Tresor verwendet (<code>unterstützt::</code> ebenso w
 <p>Ein gerichteter Typ lässt sich mit seinem <strong>Namen in Gegenrichtung</strong> auch vom anderen Ende aus schreiben:
 In Notiz B ist <code>supported_by:: [[A]]</code> derselbe Link wie <code>supports:: [[B]]</code> in Notiz A. Mit einem Typ
 <em>Diskutiert</em> / <em>Diskutiert von</em> kann eine Notiz also <code>diskutiert_von:: [[Gramsci]]</code> schreiben.</p>
+<h3 id="einen-typ-beim-schreiben-wählen">Einen Typ beim Schreiben wählen</h3>
+<p>Geben Sie am Zeilenanfang oder nach einem Leerzeichen <code>\</code> ein, um die Linktypen aufzulisten; ein gerichteter Typ steht
+in beiden Richtungen darin (<em>Teil von</em> und <em>Enthält</em>). Schreiben Sie weiter, um die Liste einzugrenzen. Die Auswahl schreibt
+<code>part_of::[[</code> an die Stelle des <code>\</code>, und die Notizliste öffnet sich für die andere Hälfte des Links. Vor einem Link, der schon
+dasteht, wird nur <code>part_of::</code> geschrieben, und dieser Link erhält den Typ. Passt kein Typ zu dem, was Sie eingegeben haben,
+bietet die Liste an, einen mit diesem Namen zu erstellen.</p>
+<p>Bis Sie einen Buchstaben eingeben oder ↓ drücken, ist nichts ausgewählt: <code>\</code> und Eingabe bleibt ein Zeilenumbruch. In Code und
+Formeln erscheint die Liste nicht. Unter Android öffnet die Schaltfläche <strong>Linktyp</strong> über der Tastatur dieselbe Liste.</p>
+<h3 id="typen-die-es-nicht-gibt">Typen, die es nicht gibt</h3>
+<p>Ein Link mit einem Namen, den kein Typ hat, etwa <code>equivalent_to::[[B]]</code>, verbindet die beiden Notizen trotzdem, als
+<em>Verwandt mit</em>. Der Name wird im Text markiert, auf dem Desktop mit einer Wellenlinie und unter Android in Rot, und
+die Seitenleiste nennt ihn <em>unbekannter Typ</em>. Per Rechtsklick können Sie
+<strong>den Linktyp erstellen</strong> oder ihn bei einem Tippfehler (<code>suports</code>) in den ähnlichen Typ ändern; unter Android setzen Sie den
+Cursor darauf. ZettelApp erstellt nie von selbst einen Typ.</p>
+<p>Sobald es den Typ gibt, wird jeder Link, der in irgendeiner Notiz schon mit seinem Namen steht, ein Link dieses Typs.</p>
 <h3 id="gerichtete-und-ungerichtete-links">Gerichtete und ungerichtete Links</h3>
 <p>Ein <strong>gerichteter</strong> Linktyp wird von jeder Seite anders gelesen. Wenn Notiz A Notiz B <em>unterstützt</em>, zeigen
 die Rückverweise von B die Notiz A als <em>Unterstützt durch</em> an. Gerichtete Links erhalten Pfeilspitzen im Graphen und bleiben
@@ -320,7 +335,13 @@ werden automatisch eingefärbt.</p>
 </tbody>
 </table></div>
 <p>Klicken Sie mit der rechten Maustaste auf eine Idee, um sie <strong>mit einer Notiz zu verknüpfen</strong>; eine
-verknüpfte Idee zeigt ein Linksymbol und öffnet die Notiz. <strong>Aus Links</strong> erstellt eine
+verknüpfte Idee zeigt ein Linksymbol und öffnet die Notiz.
+Solange diese Notiz im Papierkorb liegt, zeigt die Idee keinen
+Link, und <strong>Zu Notizen</strong> erstellt ihr eine neue. <strong>Zu Notizen</strong> erstellt für jede Idee ohne Notiz eine Notiz, verknüpft
+mit der Notiz der übergeordneten Idee. Um einen solchen Lauf zurückzunehmen, wählen Sie eine seiner Zeilen unter
+<em>Aktivität ▸ Verlauf</em> und dann <strong>Diesen Stapel rückgängig machen…</strong>: Die Notizen wandern in den Papierkorb, und die
+Mindmap ist wieder wie zuvor.
+<strong>Aus Links</strong> erstellt eine
 Mindmap aus den Links der Notiz, nach Linktyp gruppiert, mit den eigenen Links der verknüpften Notizen eine
 Ebene tiefer. <strong>Exportieren</strong> speichert die Map als PNG- oder SVG-Bild oder als FreeMind-Datei (<code>.mm</code>), die
 FreeMind, Freeplane und XMind öffnen können.</p>

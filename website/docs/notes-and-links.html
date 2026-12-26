@@ -134,6 +134,21 @@ the vault uses (<code>apoia::</code> as well as <code>supports::</code>).</p>
 <p>A directed type can also be written from the other end with its <strong>reverse name</strong>: in note B,
 <code>supported_by:: [[A]]</code> is the same link as <code>supports:: [[B]]</code> written in A. So with a type
 <em>Discusses</em> / <em>Discussed by</em>, a note can say <code>discussed_by:: [[Gramsci]]</code>.</p>
+<h3 id="picking-a-type-as-you-write">Picking a type as you write</h3>
+<p>Type <code>\</code> at the start of a line or after a space to list the link types; a directed type is there in both
+directions (<em>Part of</em> and <em>Contains</em>). Go on typing to narrow the list down. Choosing one writes <code>part_of::[[</code>
+in place of the <code>\</code>, and the list of notes opens for the other half of the link. In front of a link that is
+already written, it writes only <code>part_of::</code>, and that link takes the type. When no type matches what you typed,
+the list offers to create one with that name.</p>
+<p>Nothing is chosen until you type a letter or press ↓, so <code>\</code> and Enter is still a line break, and the list stays
+away from code and formulas. On Android, the <strong>Link type</strong> button above the keyboard opens the same list.</p>
+<h3 id="types-that-dont-exist">Types that don't exist</h3>
+<p>A link written with a name that no type has, such as <code>equivalent_to::[[B]]</code>, still links the two notes, as
+<em>Related to</em>. The name is marked in the text, with a wavy underline on the desktop and in red on Android, and
+the side panel says <em>unknown type</em>. Right-click it to
+<strong>create the link type</strong>, or to change it to the one it looks like if it is a slip (<code>suports</code>); on Android, put the
+cursor on it. ZettelApp never creates a type by itself.</p>
+<p>Once the type exists, every link already written with its name, in any note, becomes a link of that type.</p>
 <h3 id="directed-and-undirected-links">Directed and undirected links</h3>
 <p>A <strong>directed</strong> type reads differently from each side. If note A <em>supports</em> note B, then B's backlinks
 show A as <em>Supported by</em>. Directed links get arrow tips in the graph and stay directed in exports.

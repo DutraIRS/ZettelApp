@@ -134,6 +134,20 @@ usata nel vault (<code>supporta::</code> come <code>supports::</code>).</p>
 <p>Un tipo orientato si può scrivere anche dall'altro capo, con il suo <strong>nome inverso</strong>: nella nota B,
 <code>supported_by:: [[A]]</code> è lo stesso collegamento di <code>supports:: [[B]]</code> scritto in A. Così, con un tipo
 <em>Discute</em> / <em>Discusso da</em>, una nota può dire <code>discussed_by:: [[Gramsci]]</code>.</p>
+<h3 id="scegliere-un-tipo-mentre-scrivi">Scegliere un tipo mentre scrivi</h3>
+<p>Scrivi <code>\</code> all'inizio di una riga o dopo uno spazio per vedere i tipi di collegamento; un tipo orientato compare in entrambi i
+versi (<em>Parte di</em> e <em>Contiene</em>). Continua a scrivere per restringere l'elenco. La scelta scrive <code>part_of::[[</code> al posto della <code>\</code>, e si
+apre l'elenco delle note per l'altra metà del collegamento. Davanti a un collegamento già scritto viene scritto solo <code>part_of::</code>, e
+quel collegamento prende il tipo. Se nessun tipo corrisponde a ciò che hai scritto, l'elenco propone di crearne uno con quel nome.</p>
+<p>Niente è scelto finché non scrivi una lettera o premi ↓, quindi <code>\</code> ed Enter resta un'interruzione di riga, e l'elenco non compare
+nel codice né nelle formule. Su Android, il pulsante <strong>Tipo di collegamento</strong> sopra la tastiera apre lo stesso elenco.</p>
+<h3 id="tipi-che-non-esistono">Tipi che non esistono</h3>
+<p>Un collegamento scritto con un nome che nessun tipo ha, come <code>equivalent_to::[[B]]</code>, collega comunque le due note, come
+<em>Correlata a</em>. Il nome è segnalato nel testo, con una sottolineatura ondulata sul desktop e in rosso su Android, e
+il pannello laterale dice <em>tipo sconosciuto</em>. Fai clic destro sul nome per
+<strong>creare il tipo di collegamento</strong>, o per cambiarlo in quello a cui somiglia se è un errore di battitura (<code>suports</code>); su Android,
+metti il cursore sul nome. ZettelApp non crea mai un tipo da solo.</p>
+<p>Appena il tipo esiste, ogni collegamento già scritto con il suo nome, in qualsiasi nota, diventa di quel tipo.</p>
 <h3 id="collegamenti-orientati-e-non-orientati">Collegamenti orientati e non orientati</h3>
 <p>Un tipo <strong>orientato</strong> si legge in modo diverso da ciascun lato. Se la nota A <em>supporta</em> la nota B, i collegamenti in entrata
 di B mostrano A come <em>Supportata da</em>. I collegamenti orientati hanno le punte di freccia nel grafo e restano orientati nelle esportazioni.
@@ -317,6 +331,10 @@ automaticamente.</p>
 </tbody>
 </table></div>
 <p>Fai clic destro su un'idea per <strong>collegarla a una nota</strong>; un'idea collegata mostra un'icona di collegamento e apre quella nota.
+Finché quella nota è nel cestino, l'idea non mostra alcun collegamento, e <strong>In note</strong> gliene crea una nuova.
+<strong>In note</strong> crea una nota per ogni idea che non ne ha una, collegata alla nota dell'idea padre. Per annullare una di
+queste operazioni, scegli una delle sue righe in <em>Attività ▸ Cronologia</em> e poi <strong>Annulla questo gruppo…</strong>: le note vanno
+nel cestino e la mappa torna com'era.
 <strong>Dai collegamenti</strong> crea una mappa mentale dai collegamenti della nota, raggruppati per tipo di collegamento, con i collegamenti
 delle note collegate un livello più in basso. <strong>Esporta</strong> salva la mappa come immagine PNG o SVG, oppure come file FreeMind
 (<code>.mm</code>), che FreeMind, Freeplane e XMind sanno aprire.</p>

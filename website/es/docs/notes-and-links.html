@@ -134,6 +134,21 @@ que use la bóveda (<code>apoia::</code> además de <code>supports::</code>).</p
 <p>Un tipo dirigido también puede escribirse desde el otro extremo con su <strong>nombre inverso</strong>: en la nota B,
 <code>supported_by:: [[A]]</code> es el mismo enlace que <code>supports:: [[B]]</code> escrito en A. Así, con un tipo
 <em>Discusses</em> / <em>Discussed by</em>, una nota puede decir <code>discussed_by:: [[Gramsci]]</code>.</p>
+<h3 id="elegir-un-tipo-al-escribir">Elegir un tipo al escribir</h3>
+<p>Escribe <code>\</code> al principio de una línea o después de un espacio para ver los tipos de enlace; un tipo dirigido aparece en los
+dos sentidos (<em>Parte de</em> y <em>Contiene</em>). Sigue escribiendo para acotar la lista. Al elegir uno se escribe <code>part_of::[[</code> en lugar
+de la <code>\</code>, y se abre la lista de notas para la otra mitad del enlace. Delante de un enlace que ya está escrito solo se escribe
+<code>part_of::</code>, y ese enlace pasa a tener el tipo. Si ningún tipo coincide con lo que has escrito, la lista ofrece crear uno con
+ese nombre.</p>
+<p>No hay nada elegido hasta que escribes una letra o pulsas ↓, así que <code>\</code> y Enter sigue siendo un salto de línea, y la lista no
+aparece en código ni en fórmulas. En Android, el botón <strong>Tipo de enlace</strong> sobre el teclado abre la misma lista.</p>
+<h3 id="tipos-que-no-existen">Tipos que no existen</h3>
+<p>Un enlace escrito con un nombre que ningún tipo tiene, como <code>equivalent_to::[[B]]</code>, enlaza las dos notas igualmente, como
+<em>Relacionada con</em>. El nombre aparece marcado en el texto, con un subrayado ondulado en el escritorio y en rojo en Android, y
+el panel lateral dice <em>tipo desconocido</em>. Haz clic derecho en él para
+<strong>crear el tipo de enlace</strong>, o para cambiarlo por el que se le parece si es una errata (<code>suports</code>); en Android, pon el cursor
+en él. ZettelApp nunca crea un tipo por su cuenta.</p>
+<p>En cuanto el tipo existe, todos los enlaces ya escritos con su nombre, en cualquier nota, pasan a ser de ese tipo.</p>
 <h3 id="enlaces-dirigidos-y-no-dirigidos">Enlaces dirigidos y no dirigidos</h3>
 <p>Un tipo <strong>dirigido</strong> se lee distinto desde cada lado. Si la nota A <em>apoya a</em> la nota B, los retroenlaces de B
 muestran A como <em>Apoyada por</em>. Los enlaces dirigidos tienen puntas de flecha en el grafo y siguen siendo dirigidos en las exportaciones.
@@ -310,6 +325,10 @@ automáticamente.</p>
 </tbody>
 </table></div>
 <p>Haz clic derecho en una idea para <strong>enlazarla con una nota</strong>; una idea enlazada muestra un icono de enlace y abre esa nota.
+Mientras esa nota está en la papelera, la idea no muestra enlace, y <strong>A notas</strong> le crea una nueva.
+<strong>A notas</strong> crea una nota para cada idea que no tiene una, enlazada a la nota de su idea padre. Para deshacer una de
+esas tandas, elige una de sus filas en <em>Actividad ▸ Historial</em> y usa <strong>Deshacer este lote…</strong>: las notas van a la
+papelera y el mapa queda como estaba.
 <strong>Desde enlaces</strong> crea un mapa mental a partir de los enlaces de la nota, agrupados por tipo de enlace, con los
 enlaces propios de las notas enlazadas un nivel más abajo. <strong>Exportar</strong> guarda el mapa como imagen PNG o SVG, o como archivo FreeMind
 (<code>.mm</code>), que FreeMind, Freeplane y XMind pueden abrir.</p>
