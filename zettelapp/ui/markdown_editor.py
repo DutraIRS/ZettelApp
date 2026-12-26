@@ -1,10 +1,12 @@
-"""Markdown editing: syntax highlighting, [[ completion, Ctrl+click links, image paste and drop."""
+"""Markdown editing: syntax highlighting, [[ and \\ completion, Ctrl+click links, image paste and
+drop."""
 
 from __future__ import annotations
 
 import ntpath
 import re
 from collections.abc import Callable, Iterable
+from typing import NamedTuple
 
 from PySide6.QtCore import (
     QBuffer,
@@ -13,24 +15,31 @@ from PySide6.QtCore import (
     QIODevice,
     QModelIndex,
     QPoint,
-    QStringListModel,
     Qt,
+    QTimer,
     Signal,
 )
 from PySide6.QtGui import (
+    QAction,
     QColor,
+    QContextMenuEvent,
     QCursor,
     QFont,
+    QIcon,
     QImage,
     QKeySequence,
     QPainter,
+    QStandardItem,
+    QStandardItemModel,
     QSyntaxHighlighter,
     QTextCharFormat,
     QTextCursor,
 )
-from PySide6.QtWidgets import QCompleter, QPlainTextEdit, QTextEdit, QToolTip
+from PySide6.QtWidgets import QCompleter, QMenu, QPlainTextEdit, QTextEdit, QToolTip
 
 from zettelapp import settings
+from zettelapp.core import type_names
+from zettelapp.core.models import LinkType, link_type_tokens
 from zettelapp.core.security import file_url, local_file_path
 from zettelapp.core.textutil import (
     ADDRESS,
@@ -43,10 +52,12 @@ from zettelapp.core.textutil import (
     normalize_tag,
     picker_key,
     picture_names,
+    slugify_type,
     utf16_offsets,
 )
 from zettelapp.i18n import _
-from zettelapp.ui import theme
+from zettelapp.ui import icons, theme
+from zettelapp.ui.link_style import LIST_ICON, type_icon
 from zettelapp.ui.widgets import plain
 
 _IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
@@ -156,6 +167,7 @@ class MarkdownHighlighter(QSyntaxHighlighter):
     def __init__(self, document, base_size: float):
         super().__init__(document)
         self.base_size = base_size
+        self.type_names: set[str] | None = None  # what may stand before ::, once it is known
         self.rebuild()
 
     def rebuild(self) -> None:
@@ -181,6 +193,10 @@ class MarkdownHighlighter(QSyntaxHighlighter):
             (re.compile(r"(?<![\w#&/])#[^\W\d_][\w/-]*"), _fmt("text_secondary", bold=True)),
         ]
         self.code_format = _fmt("text_secondary", background="hover")
+        # A link type that doesn't exist: not in the link's colour, and marked as a slip is.
+        self.unknown_format = _fmt("text_secondary")
+        self.unknown_format.setUnderlineStyle(QTextCharFormat.UnderlineStyle.WaveUnderline)
+        self.unknown_format.setUnderlineColor(theme.current().q("danger"))
         self.rehighlight()
 
     def highlightBlock(self, text: str) -> None:  # noqa: N802 - Qt API
@@ -198,6 +214,10 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         for pattern, fmt in self.rules:
             for m in pattern.finditer(text):
                 self.setFormat(at[m.start()], at[m.end()] - at[m.start()], fmt)
+        if self.type_names is not None:
+            for unknown in type_names.unknown_in_line(text, self.type_names):
+                length = at[unknown.end] - at[unknown.start]
+                self.setFormat(at[unknown.start], length, self.unknown_format)
         self._emphasis(text, at)
 
     def _emphasis(self, text: str, at) -> None:
@@ -280,6 +300,14 @@ def _apply_emphasis(cursor: QTextCursor, parts: list, marker: str) -> list:
     return selected
 
 
+class Offer(NamedTuple):
+    """A row of the list that [[ or \\ opens."""
+
+    label: str
+    take: Callable[[], None]
+    icon: QIcon | None = None
+
+
 class MarkdownEditor(QPlainTextEdit):
     """Plain-text Markdown editor.
 
@@ -304,6 +332,10 @@ class MarkdownEditor(QPlainTextEdit):
         self.resolve_note: Callable[[str], str | None] | None = None
         # Given an asset name, the (text, callback) actions to offer when right-clicking an image.
         self.image_actions: Callable[[str], list[tuple[str, Callable[[], None]]]] | None = None
+        # Given a name, make a link type of it; its name in the text, or None if it wasn't made.
+        self.create_type: Callable[[str], str | None] | None = None
+        self.link_types: list[LinkType] = []
+        self._type_choices: list[type_names.TypeChoice] = []
         self._pressed_link: tuple[str, str] | None = None
         # Alt+Shift+click (or Alt+click, which many Linux window managers keep for moving
         # windows) adds a caret: typing, deleting and moving then happen at every one.
@@ -312,7 +344,10 @@ class MarkdownEditor(QPlainTextEdit):
         self.viewport().setMouseTracking(True)
         self.setAccessibleName(_("Note text"))
         self.setPlaceholderText(
-            _("Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.")
+            _(
+                "Start writing… Use [[ to link a note, \\ for a link type, #tags, "
+                "Q:/A: or {{c1::cloze}} for flashcards."
+            )
         )
         # Tab indents, unless Options ▸ Accessibility says it moves on (settings_changed).
         self.setTabChangesFocus(settings.get(settings.TAB_MOVES_FOCUS))
@@ -328,14 +363,15 @@ class MarkdownEditor(QPlainTextEdit):
         self.link_choices: list[tuple[str, str, str, str]] = []  # (key, id, label, link), sorted
         # The popup lists only what _maybe_complete puts here, so refreshing the choices after
         # an autosave can't reset it while someone is picking a note.
-        self._offered: list[tuple[str, str]] = []  # its rows: (label, link)
-        self.matches_model = QStringListModel(self)
+        self._offered: list[Offer] = []  # its rows
+        self.matches_model = QStandardItemModel(self)
         self.completer = QCompleter(self.matches_model, self)
         self.completer.setWidget(self)
         self.completer.setCompletionMode(QCompleter.CompletionMode.UnfilteredPopupCompletion)
         self.completer.activated[QModelIndex].connect(
-            lambda index: self._insert_completion(self._offered[index.row()][1])
+            lambda index: self._offered[index.row()].take()
         )
+        self.completer.popup().setIconSize(LIST_ICON)
         self.textChanged.connect(self._maybe_complete)
 
     def set_font_size(self, size: float, family: str = "") -> None:
@@ -350,7 +386,18 @@ class MarkdownEditor(QPlainTextEdit):
         named.sort(key=lambda choice: choice[1].casefold())
         self.link_choices = [(picker_key(label), i, label, link) for i, label, link in named]
 
-    # --- [[ completion ------------------------------------------------------
+    def set_link_types(self, types: list[LinkType]) -> None:
+        """The link types \\ offers; a [[link]] written with the name of none is underlined."""
+        self.link_types = types
+        self._type_choices = type_names.type_choices(types)
+        known = set(link_type_tokens(types))
+        if known != self.highlighter.type_names:
+            self.highlighter.type_names = known
+            blocked = self.blockSignals(True)  # the colours change, not the text
+            self.highlighter.rehighlight()
+            self.blockSignals(blocked)
+
+    # --- [[ and \\ completion -------------------------------------------------
 
     def _link_prefix(self) -> str | None:
         cursor = self.textCursor()
@@ -380,17 +427,82 @@ class MarkdownEditor(QPlainTextEdit):
     def _maybe_complete(self) -> None:
         prefix = self._link_prefix()
         popup = self.completer.popup()
-        matches = self._matches(prefix) if prefix is not None else []
-        if not matches:
+        chosen = True
+        if prefix is not None:
+            offers = [
+                Offer(label, lambda link=link: self._insert_completion(link))
+                for label, link in self._matches(prefix)
+            ]
+        else:
+            offers, chosen = self._type_offers()
+        if not offers:
             popup.hide()
             return
-        self._offered = matches
-        self.matches_model.setStringList([label for label, _link in matches])
+        self._offered = offers
+        self.matches_model.clear()
+        for offer in offers:
+            self.matches_model.appendRow(QStandardItem(offer.icon or QIcon(), offer.label))
         rect = self.cursorRect()
         rect.setWidth(max(280, popup.sizeHintForColumn(0) + 30))
         self.completer.complete(rect)
         # The best match starts highlighted, so Enter or Tab takes it.
-        popup.setCurrentIndex(self.matches_model.index(0, 0))
+        popup.setCurrentIndex(self.matches_model.index(0, 0) if chosen else QModelIndex())
+
+    def _typed_type(self) -> str | None:
+        """What was typed after the \\ before the caret, or None where it opens no list."""
+        cursor = self.textCursor()
+        if cursor.hasSelection() or "\\" not in cursor.block().text():
+            return None
+        return type_names.menu_text(self._text_between(0, cursor.position()))
+
+    def _text_between(self, start: int, end: int) -> str:
+        cursor = QTextCursor(self.document())
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        return cursor.selectedText().replace("\u2029", "\n")
+
+    def _type_offers(self) -> tuple[list[Offer], bool]:
+        """The link types for what follows the \\, and whether the first starts chosen: only
+        one that starts with what was typed (a \\ and Enter is a line break), never the row
+        that creates a type."""
+        typed = self._typed_type()
+        if typed is None or not self._type_choices:
+            return [], False
+        found = type_names.matching_types(self._type_choices, typed)
+        on_highlight = theme.current().q("on_highlight")
+        offers = [
+            Offer(
+                c.label,
+                lambda name=c.name: self._insert_type(name),
+                type_icon(c.type, selected=on_highlight),
+            )
+            for c in found
+        ]
+        if offers:
+            return offers, type_names.begins(found[0], typed)
+        if self.create_type is None or not type_names.creatable(typed):
+            return [], False
+        # Once the list has closed: a window can't open on top of it.
+        create = lambda: QTimer.singleShot(0, self, lambda: self._create_typed(typed))  # noqa: E731
+        text = _("Create link type “{name}”…").format(name=type_names.label_of(typed))
+        return [Offer(text, create, icons.icon("add"))], False
+
+    def _create_typed(self, typed: str) -> None:
+        name = self.create_type(typed)
+        if name and self._typed_type() == typed:
+            self._insert_type(name)
+
+    def _insert_type(self, name: str) -> None:
+        """Write name::[[ over the \\ and what follows it; the list of notes opens next."""
+        typed = self._typed_type()
+        if typed is None:
+            return
+        cursor = self.textCursor()
+        start = cursor.position() - utf16_offsets(typed)[-1] - 1
+        cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
+        cursor.insertText(f"{name}::[[")
+        self.setTextCursor(cursor)
+        QTimer.singleShot(0, self, self._maybe_complete)  # a click closes the list after this
 
     def _insert_completion(self, link: str) -> None:
         prefix = self._link_prefix() or ""
@@ -517,14 +629,17 @@ class MarkdownEditor(QPlainTextEdit):
         if self.extra_cursors and not self.completer.popup().isVisible():
             if self._multi_key(event):
                 return
-        if self.completer.popup().isVisible() and event.key() in (
+        popup = self.completer.popup()
+        if popup.isVisible() and event.key() in (
             Qt.Key.Key_Enter,
             Qt.Key.Key_Return,
             Qt.Key.Key_Escape,
             Qt.Key.Key_Tab,
         ):
-            event.ignore()
-            return
+            if popup.currentIndex().isValid() or event.key() == Qt.Key.Key_Escape:
+                event.ignore()
+                return
+            popup.hide()  # nothing chosen in it: the key is for the text
         if self._editing_key(event):
             return
         if (
@@ -573,6 +688,11 @@ class MarkdownEditor(QPlainTextEdit):
 
     def link_at(self, pos: QPoint) -> tuple[str, str] | None:
         """The link under a viewport position: ("note", title), ("url", href) or ("tag", tag)."""
+        found = self._line_at(pos)
+        return _link_in_line(*found) if found else None
+
+    def _line_at(self, pos: QPoint) -> tuple[str, int] | None:
+        """The line under a viewport position and the column in it, if it is on the text."""
         cursor = self.cursorForPosition(pos)
         rect = self.cursorRect(cursor)
         if not rect.top() <= pos.y() <= rect.bottom():
@@ -581,7 +701,7 @@ class MarkdownEditor(QPlainTextEdit):
         if col is None:
             return None
         text = cursor.block().text()
-        return _link_in_line(text, index_at_utf16(utf16_offsets(text), col))
+        return text, index_at_utf16(utf16_offsets(text), col)
 
     def _column_under(self, gap: QTextCursor, x: int) -> int | None:
         """The column of the character under *x*, given the gap between characters nearest to
@@ -600,6 +720,16 @@ class MarkdownEditor(QPlainTextEdit):
             if there.top() == here.top() and left <= x <= right:
                 return min(gap.positionInBlock(), other.positionInBlock())
         return None
+
+    def _tip_at(self, pos: QPoint) -> str:
+        unknown = self._unknown_at(self.cursorForPosition(pos)) if self._line_at(pos) else None
+        if unknown is not None:
+            return _(
+                "No link type is called “{name}”, so this is a plain related link. "
+                "Right-click to create it."
+            ).format(name=unknown[2])
+        link = self.link_at(pos)
+        return self._link_tip(*link) if link else ""
 
     def _link_tip(self, kind: str, target: str) -> str:
         if kind == "note":
@@ -666,12 +796,11 @@ class MarkdownEditor(QPlainTextEdit):
 
     def viewportEvent(self, event) -> bool:  # noqa: N802
         if event.type() == QEvent.Type.ToolTip:
-            link = self.link_at(event.pos())
-            if link is None:
-                QToolTip.hideText()
+            tip = self._tip_at(event.pos())
+            if tip:
+                QToolTip.showText(event.globalPos(), plain(tip), self.viewport())
             else:
-                tip = plain(self._link_tip(*link))
-                QToolTip.showText(event.globalPos(), tip, self.viewport())
+                QToolTip.hideText()
             return True
         return super().viewportEvent(event)
 
@@ -732,13 +861,69 @@ class MarkdownEditor(QPlainTextEdit):
         return None
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802
-        menu = self.createStandardContextMenu(event.pos())
-        asset = self.asset_at(event.pos())
+        keyboard = event.reason() == QContextMenuEvent.Reason.Keyboard
+        self.context_menu(event.pos(), keyboard).exec(event.globalPos())
+
+    def context_menu(self, pos: QPoint, keyboard: bool = False) -> QMenu:
+        """The menu for a right-click at *pos*, or for the menu key (*keyboard*), which is
+        about where the caret is."""
+        menu = self.createStandardContextMenu(pos)
+        self._add_type_actions(menu, self.textCursor() if keyboard else self.cursorForPosition(pos))
+        asset = self.asset_at(pos)
         if asset and self.image_actions:
             menu.addSeparator()
             for text, callback in self.image_actions(asset):
                 menu.addAction(text, callback)
-        menu.exec(event.globalPos())
+        return menu
+
+    # --- link types written with a name that none has -------------------------------
+
+    def _unknown_at(self, cursor: QTextCursor) -> tuple[int, int, str] | None:
+        """The underlined name at *cursor*: where it is in the document, and the name."""
+        block = cursor.block()
+        known = self.highlighter.type_names
+        if known is None or block.userState() == 1:  # in a code block
+            return None
+        text = block.text()
+        at = utf16_offsets(text)
+        unknown = type_names.unknown_at(text, index_at_utf16(at, cursor.positionInBlock()), known)
+        if unknown is None:
+            return None
+        start, end = block.position() + at[unknown.start], block.position() + at[unknown.end]
+        return start, end, unknown.name
+
+    def _add_type_actions(self, menu: QMenu, cursor: QTextCursor) -> None:
+        """For an unknown link type: change it to the one it looks like, or create it."""
+        unknown = self._unknown_at(cursor)
+        if unknown is None:
+            return
+        start, end, name = unknown
+        actions = []
+        if close := type_names.closest_type(name, self.link_types):
+            change = QAction(_("Change to “{name}”").format(name=close.label), menu)
+            change.triggered.connect(lambda: self._rename_type(start, end, name, close.name))
+            actions.append(change)
+        if self.create_type is not None:
+            label = type_names.label_of(name)
+            create = QAction(_("Create link type “{name}”…").format(name=label), menu)
+            create.triggered.connect(
+                lambda: self._rename_type(start, end, name, self.create_type(name))
+            )
+            actions.append(create)
+        first = menu.actions()[0] if menu.actions() else None
+        menu.insertActions(first, actions)
+        menu.insertSeparator(first)
+
+    def _rename_type(self, start: int, end: int, old: str, new: str | None) -> None:
+        """Write *new* over the link type *old* at that place, if it is still there."""
+        if not new or self._text_between(start, end) != old:
+            return
+        if slugify_type(old) in self.highlighter.type_names:  # created under the name written
+            return
+        cursor = self.textCursor()
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        cursor.insertText(new)
 
     # --- formatting helpers ---------------------------------------------------
 

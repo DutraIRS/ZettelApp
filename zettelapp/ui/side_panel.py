@@ -225,8 +225,14 @@ class SidePanel(QWidget):
         self.status.setText("" if items else empty_text)
 
     def set_links(
-        self, note_id: str, outgoing: list[tuple[Link, str]], incoming: list[tuple[Link, str]]
+        self,
+        note_id: str,
+        outgoing: list[tuple[Link, str]],
+        incoming: list[tuple[Link, str]],
+        unknown: dict[tuple[str, str], str] | None = None,
     ) -> None:
+        """The note's links; *unknown* has the names no type has that some were written with
+        (Vault.unknown_link_types)."""
         types = {lt.id: (i, lt) for i, lt in enumerate(self.link_types)}
         # Both notes naming each other with an undirected type is one relation: list it
         # once, under Links.
@@ -246,7 +252,13 @@ class SidePanel(QWidget):
             ):
                 lt = types.get(link.type, (0, None))[1]
                 verb = lt.label_for(out) if lt else link.type
-                item = QListWidgetItem(f"{title or 'Untitled'}\n{verb}")
+                lines = [title or "Untitled", verb]
+                name = (unknown or {}).get((link.src, link.dst))
+                if name and link.type == "related" and link.from_text:
+                    # A line of its own: the panel is narrow.
+                    lines.append(_("unknown type “{name}”").format(name=name))
+                    verb = " · ".join(lines[1:])
+                item = QListWidgetItem("\n".join(lines))
                 read_on_one_line(item)
                 if link.from_text:
                     item.setData(

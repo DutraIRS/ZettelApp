@@ -38,15 +38,15 @@ from PySide6.QtWidgets import (
 from zettelapp import APP_NAME, DOCS_URL, HOMEPAGE_URL, REPO_URL, SPONSOR_URL, __version__
 from zettelapp.core.export import FORMATS, FORMATS_BY_KEY
 from zettelapp.core.graph import force_layout
-from zettelapp.core.models import Flashcard, Link, LinkType, local_time
+from zettelapp.core.models import Flashcard, Link, LinkType, link_type_tokens, local_time
 from zettelapp.core.storage import Vault, VaultError
-from zettelapp.core.textutil import fold
+from zettelapp.core.textutil import fold, slugify_type
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, resource_path
 from zettelapp.ui import icons, theme
 from zettelapp.ui.graph2d import Graph2DView
 from zettelapp.ui.graph_common import GraphData
-from zettelapp.ui.link_style import LIST_ICON, type_icon
+from zettelapp.ui.link_style import LIST_ICON, new_link_type, transitive_text, type_icon
 from zettelapp.ui.widgets import ScopePicker, SearchBox, decorative, label
 
 
@@ -649,6 +649,51 @@ class TextPromptDialog(QDialog):
 
     def value(self) -> str:
         return self.edit.text().strip()
+
+
+class NewLinkTypeDialog(QDialog):
+    """Name a link type and say what it means; Options ▸ Link types has the rest."""
+
+    def __init__(self, name: str, types: list[LinkType], parent=None):
+        super().__init__(parent)
+        self.types = types
+        self.setWindowTitle(_("New link type"))
+        self.setMinimumWidth(420)
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        self.name = QLineEdit(name)
+        self.name.setMaxLength(60)
+        form.addRow(_("Name"), self.name)
+        self.directed = QCheckBox(_("Directed: reads differently from each side"))
+        self.directed.setChecked(True)
+        form.addRow(self.directed)
+        self.transitive = QCheckBox(transitive_text(True))
+        form.addRow(self.transitive)
+        layout.addLayout(form)
+        self.note = label("", "caption", wrap=True)
+        layout.addWidget(self.note)
+        buttons = _buttons(self, _("Create"))
+        self._ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        layout.addWidget(buttons)
+        self.directed.toggled.connect(lambda on: self.transitive.setText(transitive_text(on)))
+        self.name.textChanged.connect(self._check)
+        self._check()
+
+    def _check(self) -> None:
+        type_id = slugify_type(self.name.text())
+        taken = type_id in link_type_tokens(self.types)
+        self._ok.setEnabled(bool(type_id) and not taken)
+        self.note.setText(
+            _("There is already a link type “{name}”.").format(name=self.name.text().strip())
+            if taken
+            else _("Its reverse name, colour and line can be chosen in Options ▸ Link types.")
+        )
+
+    def link_type(self) -> LinkType:
+        lt = new_link_type(self.name.text().strip(), self.types)
+        lt.directed = self.directed.isChecked()
+        lt.transitive = self.transitive.isChecked()
+        return lt
 
 
 class FormulaDialog(QDialog):
