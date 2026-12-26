@@ -145,6 +145,16 @@ def test_a_name_a_type_no_longer_has_stops_meaning_it(vault):
     assert vault.unknown_link_types(a.id) == {(a.id, b.id): "same_as"}
 
 
+def test_deleting_a_type_frees_a_name_it_hid(vault):
+    b = vault.create_note("B")
+    vault.save_link_type(LinkType("cause", "Cause", "", "#123456", directed=False))
+    vault.save_link_type(LinkType("origin", "Cause", "", "#654321", directed=False))
+    a = vault.create_note("A", "cause::[[B]]")
+    assert _types(vault, a) == [(b.id, "cause")]  # a type's id comes before another's name
+    vault.delete_link_type("cause")
+    assert _types(vault, a) == [(b.id, "origin")]
+
+
 def test_taking_links_leaves_the_notes_and_the_journal_alone(vault):
     vault.create_note("B")
     vault.create_note("A", "equivalent_to::[[B]]")
@@ -159,13 +169,3 @@ def test_taking_links_does_not_touch_the_notes(vault):
     modified = vault.get_note(a.id).modified
     vault.save_link_type(LinkType("", "Equivalent to", "", "#123456"))
     assert vault.get_note(a.id).modified == modified
-def test_deleting_a_type_frees_a_name_it_hid(vault):
-    b = vault.create_note("B")
-    vault.save_link_type(LinkType("cause", "Cause", "", "#123456", directed=False))
-    vault.save_link_type(LinkType("origin", "Cause", "", "#654321", directed=False))
-    a = vault.create_note("A", "cause::[[B]]")
-    assert _types(vault, a) == [(b.id, "cause")]  # a type's id comes before another's name
-    vault.delete_link_type("cause")
-    assert _types(vault, a) == [(b.id, "origin")]
-
-

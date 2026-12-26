@@ -6,6 +6,7 @@ from __future__ import annotations
 import ntpath
 import re
 from collections.abc import Callable, Iterable
+from functools import partial
 from typing import NamedTuple
 
 from PySide6.QtCore import (
@@ -336,6 +337,7 @@ class MarkdownEditor(QPlainTextEdit):
         self.create_type: Callable[[str], str | None] | None = None
         self.link_types: list[LinkType] = []
         self._type_choices: list[type_names.TypeChoice] = []
+        self._type_icons: dict[str, QIcon] = {}  # by type id, drawn once
         self._pressed_link: tuple[str, str] | None = None
         # Alt+Shift+click (or Alt+click, which many Linux window managers keep for moving
         # windows) adds a caret: typing, deleting and moving then happen at every one.
@@ -377,7 +379,15 @@ class MarkdownEditor(QPlainTextEdit):
     def set_font_size(self, size: float, family: str = "") -> None:
         self.setFont(theme.ui_font(size, family=family))
         self.highlighter.base_size = size
+        self.recolour()
+
+    def recolour(self) -> None:
+        """Colour the text again, for a new theme, size or set of link types. Qt reports new
+        colours as a change to the text: nobody is told, or the note would count as edited and
+        be saved with a new date."""
+        blocked = self.blockSignals(True)
         self.highlighter.rebuild()
+        self.blockSignals(blocked)
 
     def set_link_choices(self, choices: Iterable[tuple[str, str, str]]) -> None:
         """The notes [[ offers, as Vault.link_choices() has them; those without a title have
@@ -390,12 +400,12 @@ class MarkdownEditor(QPlainTextEdit):
         """The link types \\ offers; a [[link]] written with the name of none is underlined."""
         self.link_types = types
         self._type_choices = type_names.type_choices(types)
+        on_highlight = theme.current().q("on_highlight")
+        self._type_icons = {lt.id: type_icon(lt, selected=on_highlight) for lt in types}
         known = set(link_type_tokens(types))
         if known != self.highlighter.type_names:
             self.highlighter.type_names = known
-            blocked = self.blockSignals(True)  # the colours change, not the text
-            self.highlighter.rehighlight()
-            self.blockSignals(blocked)
+            self.recolour()
 
     # --- [[ and \\ completion -------------------------------------------------
 
@@ -469,28 +479,27 @@ class MarkdownEditor(QPlainTextEdit):
         if typed is None or not self._type_choices:
             return [], False
         found = type_names.matching_types(self._type_choices, typed)
-        on_highlight = theme.current().q("on_highlight")
-        offers = [
-            Offer(
-                c.label,
-                lambda name=c.name: self._insert_type(name),
-                type_icon(c.type, selected=on_highlight),
-            )
-            for c in found
-        ]
-        if offers:
+        if found:
+            offers = [
+                Offer(c.label, partial(self._insert_type, c.name), self._type_icons[c.type.id])
+                for c in found
+            ]
             return offers, type_names.begins(found[0], typed)
         if self.create_type is None or not type_names.creatable(typed):
             return [], False
-        # Once the list has closed: a window can't open on top of it.
-        create = lambda: QTimer.singleShot(0, self, lambda: self._create_typed(typed))  # noqa: E731
         text = _("Create link type “{name}”…").format(name=type_names.label_of(typed))
-        return [Offer(text, create, icons.icon("add"))], False
+        return [Offer(text, partial(self._create_typed, typed), icons.icon("add"))], False
 
     def _create_typed(self, typed: str) -> None:
-        name = self.create_type(typed)
-        if name and self._typed_type() == typed:
-            self._insert_type(name)
+        """Ask for a new type called as *typed* and write it; once the list has closed, for a
+        window can't open on top of it."""
+
+        def create() -> None:
+            name = self.create_type(typed)
+            if name and self._typed_type() == typed:
+                self._insert_type(name)
+
+        QTimer.singleShot(0, self, create)
 
     def _insert_type(self, name: str) -> None:
         """Write name::[[ over the \\ and what follows it; the list of notes opens next. A
@@ -499,6 +508,8 @@ class MarkdownEditor(QPlainTextEdit):
         if typed is None:
             return
         cursor = self.textCursor()
+        block = cursor.block()
+        rest = self._text_between(cursor.position(), block.position() + block.length() - 1)
         start = cursor.position() - utf16_offsets(typed)[-1] - 1
         cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(name + type_names.link_tail(rest))
@@ -508,8 +519,6 @@ class MarkdownEditor(QPlainTextEdit):
     def _insert_completion(self, link: str) -> None:
         prefix = self._link_prefix() or ""
         cursor = self.textCursor()
-        block = cursor.block()
-        rest = self._text_between(cursor.position(), block.position() + block.length() - 1)
         start = cursor.position() - utf16_offsets(prefix)[-1]
         cursor.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(link + "]]")
@@ -913,6 +922,8 @@ class MarkdownEditor(QPlainTextEdit):
                 lambda: self._rename_type(start, end, name, self.create_type(name))
             )
             actions.append(create)
+        if not actions:
+            return
         first = menu.actions()[0] if menu.actions() else None
         menu.insertActions(first, actions)
         menu.insertSeparator(first)

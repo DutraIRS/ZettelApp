@@ -623,7 +623,7 @@ class NoteEditor(QWidget):
             self.tags.set_inline_tags(extract_hashtags(self.body.toPlainText()))
 
     def refresh_style(self) -> None:
-        self.body.highlighter.rebuild()
+        self.body.recolour()
         self._refresh_preview()
         self.mindmap.rebuild()
 
