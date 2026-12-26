@@ -99,6 +99,27 @@ Un tipo dirigido también puede escribirse desde el otro extremo con su **nombre
 `supported_by:: [[A]]` es el mismo enlace que `supports:: [[B]]` escrito en A. Así, con un tipo
 *Discusses* / *Discussed by*, una nota puede decir `discussed_by:: [[Gramsci]]`.
 
+### Elegir un tipo al escribir
+
+Escribe `\` al principio de una línea o después de un espacio para ver los tipos de enlace; un tipo dirigido aparece en los
+dos sentidos (*Parte de* y *Contiene*). Sigue escribiendo para acotar la lista. Al elegir uno se escribe `part_of::[[` en lugar
+de la `\`, y se abre la lista de notas para la otra mitad del enlace. Delante de un enlace que ya está escrito solo se escribe
+`part_of::`, y ese enlace pasa a tener el tipo. Si ningún tipo coincide con lo que has escrito, la lista ofrece crear uno con
+ese nombre.
+
+No hay nada elegido hasta que escribes una letra o pulsas ↓, así que `\` y Enter sigue siendo un salto de línea, y la lista no
+aparece en código ni en fórmulas. En Android, el botón **Tipo de enlace** sobre el teclado abre la misma lista.
+
+### Tipos que no existen
+
+Un enlace escrito con un nombre que ningún tipo tiene, como `equivalent_to::[[B]]`, enlaza las dos notas igualmente, como
+*Relacionada con*. El nombre aparece marcado en el texto, con un subrayado ondulado en el escritorio y en rojo en Android, y
+el panel lateral dice *tipo desconocido*. Haz clic derecho en él para
+**crear el tipo de enlace**, o para cambiarlo por el que se le parece si es una errata (`suports`); en Android, pon el cursor
+en él. ZettelApp nunca crea un tipo por su cuenta.
+
+En cuanto el tipo existe, todos los enlaces ya escritos con su nombre, en cualquier nota, pasan a ser de ese tipo.
+
 ### Enlaces dirigidos y no dirigidos
 
 Un tipo **dirigido** se lee distinto desde cada lado. Si la nota A *apoya a* la nota B, los retroenlaces de B
@@ -267,6 +288,10 @@ automáticamente.
 | Rueda del ratón / arrastrar | Zoom / desplazar |
 
 Haz clic derecho en una idea para **enlazarla con una nota**; una idea enlazada muestra un icono de enlace y abre esa nota.
+Mientras esa nota está en la papelera, la idea no muestra enlace, y **A notas** le crea una nueva.
+**A notas** crea una nota para cada idea que no tiene una, enlazada a la nota de su idea padre. Para deshacer una de
+esas tandas, elige una de sus filas en *Actividad ▸ Historial* y usa **Deshacer este lote…**: las notas van a la
+papelera y el mapa queda como estaba.
 **Desde enlaces** crea un mapa mental a partir de los enlaces de la nota, agrupados por tipo de enlace, con los
 enlaces propios de las notas enlazadas un nivel más abajo. **Exportar** guarda el mapa como imagen PNG o SVG, o como archivo FreeMind
 (`.mm`), que FreeMind, Freeplane y XMind pueden abrir.

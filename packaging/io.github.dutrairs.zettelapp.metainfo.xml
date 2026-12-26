@@ -64,6 +64,13 @@
     <keyword>markdown</keyword>
   </keywords>
   <releases>
+    <release version="1.7.2" date="2026-12-26">
+      <description>
+        <p>Type \ to pick a link type as you write. Links whose type doesn't exist are pointed out
+          and the type can be created, a new link type takes the links already written with its
+          name, and Options no longer marks the open note as edited.</p>
+      </description>
+    </release>
     <release version="1.7.1" date="2026-12-24">
       <description>
         <p>Transitive link types, where A to B and B to C also mean A to C, safer pairing over Wi-Fi

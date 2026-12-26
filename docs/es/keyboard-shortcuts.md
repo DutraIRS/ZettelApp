@@ -23,6 +23,7 @@ y luego la letra subrayada.
 | Escribir en varios sitios a la vez | Alt+Shift+clic (o Alt+clic) añade un cursor (otra vez: lo quita), Esc deja uno solo. En Linux, usa Alt+Shift+clic: muchos escritorios reservan Alt+clic para mover ventanas |
 | Deshacer / rehacer | Ctrl+Z / Ctrl+Y |
 | Completar un `[[enlace]]` | Escribe `[[`, elige un título y pulsa Enter |
+| Elegir un tipo de enlace | Escribe `\`, elige un tipo y pulsa Enter |
 | Seguir un enlace o `#etiqueta` en el editor | Ctrl+clic (en la vista previa, un clic normal) |
 | Enlazar a un archivo local | *Insertar ▸ Enlazar a un archivo…* |
 | Citar una referencia de Zotero | *Insertar ▸ Referencia de Zotero…* |

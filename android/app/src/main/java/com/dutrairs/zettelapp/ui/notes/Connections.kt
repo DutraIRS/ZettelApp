@@ -189,6 +189,7 @@ private fun LinkRow(vm: AppViewModel, editor: NoteEditor, link: LinkedNote, onOp
             Text(
                 when {
                     link.via.isNotEmpty() -> tr("{relation} · via {notes}", "relation" to link.label, "notes" to link.via)
+                    link.unknown.isNotEmpty() -> link.label + " · " + tr("unknown type “{name}”", "name" to link.unknown)
                     link.fromText -> link.label + " · " + tr("written in the text")
                     else -> link.label
                 },

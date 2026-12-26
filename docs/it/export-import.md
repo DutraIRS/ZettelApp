@@ -91,13 +91,15 @@ note con **Indietro** e **Avanti**):
 Ogni scheda diventa la flashcard che Anki mostra: domanda e risposta prese dal suo modello, con grassetto,
 corsivo, elenchi e immagini. Una nota **cloze** dà una flashcard per ogni lacuna, con la parte nascosta
 come **[…]** (o **[suggerimento]**) sulla domanda e in grassetto sulla risposta; nel testo della nota le
-lacune si leggono come testo normale. Le formule MathJax e LaTeX diventano formule di ZettelApp.
+lacune si leggono come testo normale. Le schede con risposta da digitare mostrano la risposta attesa. Le formule MathJax e LaTeX diventano formule di ZettelApp.
 
 Le immagini vengono copiate nel vault. I suoni vengono esclusi, perché un vault conserva immagini e non
 suoni, così come le schede di occlusione immagine, che solo Anki sa disegnare (le loro note arrivano
 comunque); l'importazione dice quante. Importando di nuovo lo stesso pacchetto, le note già importate
-vengono saltate. Se un pacchetto non si riesce a leggere, esportalo di nuovo in Anki spuntando **Supporta
-versioni precedenti di Anki**.
+vengono saltate.
+
+Anki 2.1.50 e le versioni successive comprimono i pacchetti con Zstandard, che ZettelApp legge. Se un pacchetto non si
+riesce comunque a leggere, esportalo di nuovo in Anki spuntando **Supporta versioni precedenti di Anki**.
 
 Su Android, apri **Impostazioni ▸ Importa note** e scegli il file: le stesse scelte compaiono in una
 sola schermata.
@@ -131,6 +133,8 @@ di sincronizzazione li trasporta.
    la stessa su ogni dispositivo, ogni volta. Un giro di sincronizzazione invia ciò che è cambiato su questo dispositivo dal suo
    giro precedente, poi porta dentro ciò che hanno inviato gli altri dispositivi. La barra di stato indica quante note sono
    andate in ciascuna direzione.
+   ZettelApp ricorda la cartella: *Strumenti ▸ Opzioni ▸ Sincronizzazione* la mostra, sincronizza con essa in un clic
+   (*Sincronizza ora*), la cambia o la dimentica, e sotto ha l'interruttore della sincronizzazione via Wi-Fi.
 3. **Fai attenzione all'ordine.** Le modifiche di un dispositivo raggiungono gli altri solo dopo che il servizio di sincronizzazione le ha copiate:
    sincronizza sul computer su cui hai lavorato, lascia che la cartella si aggiorni, poi sincronizza sul successivo.
 
@@ -154,6 +158,11 @@ non viene data alcuna risposta. *Dimentica* annulla un abbinamento.
 Dopo cinque tentativi sbagliati il codice cambia. Se uno dei due dispositivi ha una versione precedente di ZettelApp,
 aggiornala prima di abbinarli. I dispositivi contrassegnati con *abbina di nuovo* sono stati abbinati da una versione precedente,
 con una chiave che qualcuno presente sulla rete in quel momento avrebbe potuto ricavare: abbinali ancora una volta.
+
+Quando l'altro dispositivo ha un altro vault, a uno dei due viene chiesto se unirsi a esso: il telefono oppure, tra due
+computer o due telefoni, quello che ha digitato il codice. **Unisci** porta le sue note nell'altro vault, **Sostituisci**
+vi rinuncia in favore di quelle dell'altro (resta una copia di backup), e in entrambi i casi da quel momento si
+sincronizza con quel vault. *Non ora* lascia i due vault com'erano.
 
 Un giro di sincronizzazione avviene all'apertura del vault, di nuovo poco dopo ogni modifica, e con *Strumenti ▸ Sincronizza ora
 via Wi-Fi*: ciascun lato dice fin dove ha letto i registri dell'altro e riceve solo ciò che gli manca, poi la

@@ -39,8 +39,9 @@ Notizen innerhalb von zwei Links. Dasselbe erreichen Sie über das Kontextmenü 
 
 ## Anki
 
-ZettelApp funktioniert auf zwei Arten mit [Anki](https://apps.ankiweb.net/). Beide verwenden die zwei
-Notiztypen **ZettelApp Basic** und **ZettelApp Cloze** mit folgenden Feldern:
+ZettelApp sendet Lernkarten auf zwei Arten an [Anki](https://apps.ankiweb.net/) und importiert Anki-Decks als Notizen und
+Lernkarten (siehe [Aus Anki](export-import.md#aus-anki)). Beim Senden werden die zwei
+Notiztypen **ZettelApp Basic** und **ZettelApp Cloze** mit folgenden Feldern verwendet:
 
 - *Front* und *Back* (bei Lückentextkarten *Text* und *Extra*), aus Markdown dargestellt;
 - *Source*, ein Link zurück zur Notiz;

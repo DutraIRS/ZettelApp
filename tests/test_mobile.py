@@ -237,6 +237,44 @@ def test_a_mutual_link_is_listed_once_and_clozes_have_blanks(s: Session) -> None
     assert len(s.graph()["edges"]) == 1
 
 
+def test_the_editor_is_told_what_link_types_fit_at_the_cursor(s: Session) -> None:
+    b = s.create_note("B")
+    a = s.create_note("A", "equivalent_to::[[B]]")
+    menu = s.link_type_help("see \\contains")
+    assert [c["insert"] for c in menu["choices"]] == ["contains::[["]
+    assert (menu["back"], menu["ahead"], menu["create"]) == (len("\\contains"), 0, "")
+    assert len(s.link_type_help("\\")["choices"]) > len(s.link_types())  # both directions
+    ahead = s.link_type_help("\\contains", " [[B]] and more")  # a link there takes the type
+    assert ([c["insert"] for c in ahead["choices"]], ahead["create_tail"]) == (["contains::"], "::")
+    new = s.link_type_help("\\equivalent")
+    assert (new["choices"], new["create_label"], new["create_tail"]) == ([], "Equivalent", "::[[")
+    slip = s.link_type_help("x supo", "rts::[[B]]")
+    assert (slip["choices"][0]["insert"], slip["back"], slip["ahead"]) == ("supports", 4, 3)
+    assert slip["create"] == "suports"
+    for before, after in (
+        ("x ", "supports::[[B]]"),
+        ("supp", "orts::[[B]]"),
+        ("```\nfo", "o::[[B]]"),
+    ):
+        nothing = s.link_type_help(before, after)
+        assert nothing["choices"] == [] and nothing["create"] == ""
+    link = s.note_details(a["id"])["links"][0]
+    assert (link["type"], link["label"], link["unknown"]) == (
+        "related",
+        "Related to",
+        "equivalent_to",
+    )
+    astral = s.link_type_help("x a𝒜", "b::[[B]]")  # places are counted as Kotlin counts them
+    assert (astral["create"], astral["back"], astral["ahead"]) == ("a𝒜b", 3, 1)
+    s.save_link_type("", "Equivalent to", "", "#123456", False)
+    assert "equivalent_to" in s.link_type_names()
+    link = s.note_details(a["id"])["links"][0]
+    assert (link["id"], link["type"], link["label"]) == (b["id"], "equivalent_to", "Equivalent to")
+    assert link["unknown"] == ""
+    with pytest.raises(UnsafeInputError):  # a new type doesn't write over another
+        s.save_link_type("", "Supports", "", "#123456", True)
+
+
 def test_links_by_hand_and_link_types(s: Session) -> None:
     a, b = s.create_note("A"), s.create_note("B")
     assert s.add_link(a["id"], b["id"], "supports")["added"] is True

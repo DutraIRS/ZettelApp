@@ -53,6 +53,8 @@ Transforme o link em um link tipado colocando `supports::` na frente:
 supports:: [[Curva do esquecimento]]
 ```
 
+Ou ponha o cursor na frente do link, digite `\` e escolha **Apoia** na lista.
+
 **Você deve ver** o link listado como *Apoia* no painel lateral. Abra *Curva do esquecimento*: seus
 **Backlinks** dizem *Repetição espaçada: **Apoiada por***, porque *supports* é um tipo de link direcionado.
 Os `[[links]]` simples significam *Relacionada a*.

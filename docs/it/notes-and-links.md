@@ -99,6 +99,26 @@ Un tipo orientato si può scrivere anche dall'altro capo, con il suo **nome inve
 `supported_by:: [[A]]` è lo stesso collegamento di `supports:: [[B]]` scritto in A. Così, con un tipo
 *Discute* / *Discusso da*, una nota può dire `discussed_by:: [[Gramsci]]`.
 
+### Scegliere un tipo mentre scrivi
+
+Scrivi `\` all'inizio di una riga o dopo uno spazio per vedere i tipi di collegamento; un tipo orientato compare in entrambi i
+versi (*Parte di* e *Contiene*). Continua a scrivere per restringere l'elenco. La scelta scrive `part_of::[[` al posto della `\`, e si
+apre l'elenco delle note per l'altra metà del collegamento. Davanti a un collegamento già scritto viene scritto solo `part_of::`, e
+quel collegamento prende il tipo. Se nessun tipo corrisponde a ciò che hai scritto, l'elenco propone di crearne uno con quel nome.
+
+Niente è scelto finché non scrivi una lettera o premi ↓, quindi `\` ed Enter resta un'interruzione di riga, e l'elenco non compare
+nel codice né nelle formule. Su Android, il pulsante **Tipo di collegamento** sopra la tastiera apre lo stesso elenco.
+
+### Tipi che non esistono
+
+Un collegamento scritto con un nome che nessun tipo ha, come `equivalent_to::[[B]]`, collega comunque le due note, come
+*Correlata a*. Il nome è segnalato nel testo, con una sottolineatura ondulata sul desktop e in rosso su Android, e
+il pannello laterale dice *tipo sconosciuto*. Fai clic destro sul nome per
+**creare il tipo di collegamento**, o per cambiarlo in quello a cui somiglia se è un errore di battitura (`suports`); su Android,
+metti il cursore sul nome. ZettelApp non crea mai un tipo da solo.
+
+Appena il tipo esiste, ogni collegamento già scritto con il suo nome, in qualsiasi nota, diventa di quel tipo.
+
 ### Collegamenti orientati e non orientati
 
 Un tipo **orientato** si legge in modo diverso da ciascun lato. Se la nota A *supporta* la nota B, i collegamenti in entrata
@@ -274,6 +294,10 @@ automaticamente.
 | Rotellina del mouse / trascinamento | Zoom / spostamento |
 
 Fai clic destro su un'idea per **collegarla a una nota**; un'idea collegata mostra un'icona di collegamento e apre quella nota.
+Finché quella nota è nel cestino, l'idea non mostra alcun collegamento, e **In note** gliene crea una nuova.
+**In note** crea una nota per ogni idea che non ne ha una, collegata alla nota dell'idea padre. Per annullare una di
+queste operazioni, scegli una delle sue righe in *Attività ▸ Cronologia* e poi **Annulla questo gruppo…**: le note vanno
+nel cestino e la mappa torna com'era.
 **Dai collegamenti** crea una mappa mentale dai collegamenti della nota, raggruppati per tipo di collegamento, con i collegamenti
 delle note collegate un livello più in basso. **Esporta** salva la mappa come immagine PNG o SVG, oppure come file FreeMind
 (`.mm`), che FreeMind, Freeplane e XMind sanno aprire.

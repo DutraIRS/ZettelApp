@@ -53,6 +53,8 @@ Trasforma il collegamento in un collegamento tipizzato scrivendo `supports::` da
 supports:: [[Curva dell'oblio]]
 ```
 
+Oppure metti il cursore davanti al collegamento, scrivi `\` e scegli **Supporta** dall'elenco.
+
 **Dovresti vedere** il collegamento elencato come *Supporta* nel pannello laterale. Apri *Curva dell'oblio*: nei suoi
 **Collegamenti in entrata** si legge *Ripetizione dilazionata: **Supportata da***, perché *supports* è un tipo di collegamento orientato.
 I semplici `[[collegamenti]]` significano *Correlata a*.

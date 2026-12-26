@@ -49,6 +49,8 @@ Transformez le lien en lien typé en ajoutant `supports::` devant :
 supports:: [[Courbe de l’oubli]]
 ```
 
+Ou placez le curseur devant le lien, saisissez `\` et choisissez **Soutient** dans la liste.
+
 **Vous devriez voir** le lien répertorié sous *Soutient* dans le panneau latéral. Ouvrez *Courbe de l’oubli* : ses **Rétroliens** affichent
 *Répétition espacée : **Soutenu par***, car *supports* est un type de lien orienté. Un simple `[[lien]]` signifie *Lié à*.
 

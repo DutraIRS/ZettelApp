@@ -893,7 +893,6 @@
  "Start &Review": "Commencer la &révision",
  "Start quiz": "Commencer le quiz",
  "Start review": "Commencer la révision",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Commencez à écrire… Utilisez [[ pour lier une note, #tags, Q:/A: ou {{c1::cloze}} pour les cartes mémoire.",
  "Stop": "Arrêter",
  "Stopped.": "Arrêté.",
  "strong": "forte",
@@ -1837,5 +1836,11 @@
  "Transitive: {chain} means {link}": "Transitif : {chain} signifie {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "Les liens qui en découlent sont affichés sous Liens implicites et peuvent apparaître dans le graphe. Ils sont déduits, jamais écrits dans vos notes.",
  "Show implied links": "Afficher les liens implicites",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "Tracer les liens qui découlent de ceux d’un type transitif, plus pâles que les autres"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Tracer les liens qui découlent de ceux d’un type transitif, plus pâles que les autres",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Commencez à écrire… Utilisez [[ pour lier une note, \\ pour un type de lien, #tags, Q:/A: ou {{c1::cloze}} pour les cartes mémoire.",
+ "Create link type “{name}”…": "Créer le type de lien « {name} »…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "Aucun type de lien ne s’appelle « {name} » : c’est donc un lien simple. Clic droit pour le créer.",
+ "Change to “{name}”": "Remplacer par « {name} »",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "Le nom inverse, la couleur et la ligne se choisissent dans Outils ▸ Options ▸ Types de lien.",
+ "unknown type “{name}”": "type inconnu « {name} »"
 }

@@ -137,12 +137,12 @@ Deck taggen</strong> fügt den Namen des Decks als Tag hinzu.</li>
 <p>Jede Karte wird zu der Lernkarte, die Anki zeigt: Frage und Antwort aus der Vorlage der Karte, mit Fett,
 Kursiv, Listen und Bildern. Eine <strong>Lückentext</strong>-Notiz ergibt eine Lernkarte pro Lücke, der verdeckte Teil
 als <strong>[…]</strong> (oder <strong>[Hinweis]</strong>) auf der Frage und fett auf der Antwort; im Text der Notiz lesen sich die
-Lücken als normaler Text. MathJax- und LaTeX-Formeln werden zu ZettelApp-Formeln.</p>
+Lücken als normaler Text. Karten mit Antworteingabe zeigen die erwartete Antwort. MathJax- und LaTeX-Formeln werden zu ZettelApp-Formeln.</p>
 <p>Bilder werden in den Tresor kopiert. Töne werden ausgelassen, denn ein Tresor speichert Bilder, keine
 Töne, ebenso Bildverdeckungskarten, die nur Anki zeichnen kann (ihre Notizen kommen trotzdem); der Import
-sagt, wie viele. Wird dasselbe Paket erneut importiert, werden die schon importierten Notizen übersprungen.
-Lässt sich ein Paket nicht lesen, exportieren Sie es in Anki erneut mit aktiviertem <strong>Ältere
-Anki-Versionen unterstützen</strong>.</p>
+sagt, wie viele. Wird dasselbe Paket erneut importiert, werden die schon importierten Notizen übersprungen.</p>
+<p>Anki 2.1.50 und neuer komprimiert seine Pakete mit Zstandard, das ZettelApp liest. Lässt sich ein Paket trotzdem nicht
+lesen, exportieren Sie es in Anki erneut mit aktiviertem <strong>Ältere Anki-Versionen unterstützen</strong>.</p>
 <p>Unter Android öffnen Sie <strong>Einstellungen ▸ Notizen importieren</strong> und wählen die Datei: Dieselben
 Fragen erscheinen auf einem Bildschirm.</p>
 <h3 id="sicherheit">Sicherheit</h3>
@@ -170,7 +170,9 @@ wurde, ist ein anderer Tresor und wird nicht mit dem ursprünglichen synchronisi
 <li><strong>Gleichen Sie auf jedem Gerät ab</strong>: Wählen Sie <em>Extras ▸ Mit synchronisiertem Ordner abgleichen…</em> und
 den synchronisierten Ordner, auf jedem Gerät und jedes Mal denselben. Ein Abgleich sendet, was sich auf
 diesem Gerät seit seinem letzten Abgleich geändert hat, und übernimmt dann, was die anderen Geräte
-gesendet haben. Die Statusleiste zeigt, wie viele Notizen in jede Richtung gingen.</li>
+gesendet haben. Die Statusleiste zeigt, wie viele Notizen in jede Richtung gingen.
+ZettelApp merkt sich den Ordner: <em>Extras ▸ Optionen ▸ Synchronisierung</em> zeigt ihn an, synchronisiert mit einem Klick
+damit (<em>Jetzt synchronisieren</em>), ändert oder vergisst ihn und enthält darunter den Schalter für die WLAN-Synchronisierung.</li>
 <li><strong>Achten Sie auf die Reihenfolge.</strong> Die Änderungen eines Geräts erreichen die anderen, sobald der
 Synchronisierungsdienst sie kopiert hat: Gleichen Sie auf dem Computer ab, an dem Sie gearbeitet haben,
 lassen Sie den Ordner nachziehen und gleichen Sie dann auf dem nächsten ab.</li>
@@ -194,6 +196,11 @@ Verbindung miteinander, die diesen Schlüssel verlangt — ein nicht gekoppeltes
 <p>Nach fünf falschen Versuchen ändert sich der Code. Läuft auf einem der beiden Geräte ein älteres ZettelApp, aktualisieren
 Sie es vor dem Koppeln. Mit <em>erneut koppeln</em> markierte Geräte wurden von einer älteren Version gekoppelt, mit einem
 Schlüssel, den jemand, der in diesem Moment im Netzwerk war, hätte herausfinden können: Koppeln Sie sie noch einmal.</p>
+<p>Führt das andere Gerät einen anderen Tresor, wird eines der beiden gefragt, ob es ihm beitreten soll: das Smartphone
+oder, zwischen zwei Computern oder zwei Smartphones, das Gerät, auf dem der Code eingetippt wurde. <strong>Zusammenführen</strong>
+bringt seine Notizen in den anderen Tresor, <strong>Ersetzen</strong> gibt sie zugunsten der Notizen des anderen auf (eine
+Sicherungskopie bleibt), und in beiden Fällen synchronisiert es von da an mit diesem Tresor. <em>Jetzt nicht</em> lässt beide
+Tresore, wie sie waren.</p>
 <p>Ein Abgleich läuft beim Öffnen des Tresors, erneut kurz nach jeder Bearbeitung und über <em>Extras ▸ Jetzt
 über WLAN synchronisieren</em>: Jede Seite sagt, wie weit sie die Protokolle der anderen gelesen hat, und
 erhält nur, was ihr fehlt; dann wendet dieselbe Zusammenführung wie beim synchronisierten Ordner es an.

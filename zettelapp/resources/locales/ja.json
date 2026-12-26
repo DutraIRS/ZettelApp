@@ -861,7 +861,6 @@
  "Start &Review": "復習を開始(&R)",
  "Start quiz": "クイズを開始",
  "Start review": "復習を開始",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "書き始めましょう… [[ でノートにリンク、#タグ、フラッシュカードには Q:/A: または {{c1::cloze}} を使います。",
  "Stop": "停止",
  "Stopped.": "停止しました。",
  "strong": "強い",
@@ -1773,5 +1772,11 @@
  "Transitive: {chain} means {link}": "推移的: {chain} なら {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "導かれるリンクは「暗黙のリンク」に表示され、グラフにも表示できます。計算で求めるだけで、ノートに書き込まれることはありません。",
  "Show implied links": "暗黙のリンクを表示",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "推移的な種類のリンクから導かれるリンクを、ほかより薄く描きます"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "推移的な種類のリンクから導かれるリンクを、ほかより薄く描きます",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "書き始めましょう… [[ でノートにリンク、\\ でリンクの種類、#タグ、フラッシュカードには Q:/A: または {{c1::cloze}} を使います。",
+ "Create link type “{name}”…": "リンクの種類「{name}」を作成…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "「{name}」というリンクの種類はないため、通常のリンクになっています。右クリックで作成できます。",
+ "Change to “{name}”": "「{name}」に変更",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "逆方向の名前、色、線はツール ▸ オプション ▸ リンクの種類で選べます。",
+ "unknown type “{name}”": "不明な種類「{name}」"
 }

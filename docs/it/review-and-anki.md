@@ -39,7 +39,8 @@ da essa. Fai clic destro su una nota nel grafo per lo stesso risultato.
 
 ## Anki
 
-ZettelApp funziona con [Anki](https://apps.ankiweb.net/) in due modi. Entrambi usano due tipi di nota, **ZettelApp
+ZettelApp invia flashcard ad [Anki](https://apps.ankiweb.net/) in due modi, e importa mazzi di Anki come note e
+flashcard (vedi [Da Anki](export-import.md#da-anki)). L'invio usa due tipi di nota, **ZettelApp
 Basic** e **ZettelApp Cloze**, con questi campi:
 
 - *Front* e *Back* (oppure *Text* ed *Extra* per le schede cloze), generati dal Markdown;

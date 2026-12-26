@@ -107,6 +107,7 @@ data class LinkedNote(
     @SerialName("from_text") val fromText: Boolean = false,
     val outgoing: Boolean = true,
     val via: String = "", // the notes in between, for a link that follows from others
+    val unknown: String = "", // the name it was written with, when no link type has it
 )
 
 @Serializable
@@ -150,6 +151,21 @@ data class LinkType(
     @SerialName("start_arrow") val startArrow: String = "none",
     val transitive: Boolean = false, // A to B and B to C also mean A to C
     val count: Int = 0,
+)
+
+/** A link type the text can name: what to write for it, and its [type]'s id. */
+@Serializable
+data class TypeChoice(val insert: String, val label: String, val type: String)
+
+/** What the editor offers at the cursor for link types (mobile.py, link_type_help). */
+@Serializable
+data class TypeHelp(
+    val choices: List<TypeChoice> = emptyList(),
+    val create: String = "",
+    @SerialName("create_label") val createLabel: String = "",
+    @SerialName("create_tail") val createTail: String = "",
+    val back: Int = 0,
+    val ahead: Int = 0,
 )
 
 @Serializable

@@ -25,7 +25,6 @@ from zettelapp import settings
 from zettelapp.core.models import (
     LinkType,
     default_reverse_name,
-    least_used_line_style,
     reverse_token,
     reverse_unnamed,
 )
@@ -38,7 +37,9 @@ from zettelapp.ui.link_style import (
     LINE_STYLE_NAMES,
     LIST_ICON,
     draw_sample,
+    new_link_type,
     sample_icon,
+    transitive_text,
     type_color,
     type_icon,
 )
@@ -325,13 +326,7 @@ class LinkTypesPage:
         item.setIcon(type_icon(lt))
         self._type_form.setRowVisible(self.type_reverse, lt.directed)
         self._type_form.setRowVisible(self.type_arrow, lt.directed)  # no arrow without a direction
-        # A directed type is followed one way, an undirected one both ways
-        arrow = " → " if lt.directed else " – "
-        self.type_transitive.setText(
-            _("Transitive: {chain} means {link}").format(
-                chain=arrow.join("ABC"), link=arrow.join("AC")
-            )
-        )
+        self.type_transitive.setText(transitive_text(lt.directed))
         # an undirected type's tips look the same from both notes
         self._type_form.labelForField(self.type_start).setText(
             _("Tip at the start") if lt.directed else _("Tips at both ends")
@@ -387,14 +382,7 @@ class LinkTypesPage:
             self._refresh_type()
 
     def _add_type(self) -> None:
-        used = [lt.color.lower() for lt in self._types]
-        lt = LinkType(
-            "",
-            _("New link type"),
-            default_reverse_name(_("New link type")),
-            min(theme.CATEGORICAL_LIGHT, key=used.count),
-            line_style=least_used_line_style(self._types),
-        )
+        lt = new_link_type(_("New link type"), self._types)
         self._types.append(lt)
         self.types_list.addItem(QListWidgetItem(type_icon(lt), lt.label))
         self.types_list.setCurrentRow(len(self._types) - 1)

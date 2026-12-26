@@ -555,9 +555,11 @@ class NotesMixin(VaultBase):
         """The note a [[title]] leads to: the oldest of that title."""
         return next(iter(self._same_title(title)), None)
 
-    def _same_title(self, title: str) -> list[str]:
-        """The notes [[title]] could mean, oldest first."""
-        return self._title_owners().get(fold(title.strip()), [])
+    def _same_title(self, title: str, owners: dict[str, list[str]] | None = None) -> list[str]:
+        """The notes [[title]] could mean, oldest first (*owners*: _title_owners(), from one
+        who asks about many titles)."""
+        owners = self._title_owners() if owners is None else owners
+        return owners.get(fold(title.strip()), [])
 
     def _title_owners(self) -> dict[str, list[str]]:
         """Folded title -> the notes that have it, oldest first, none from the Trash. Read

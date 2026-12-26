@@ -54,6 +54,8 @@ Machen Sie den Link zu einem typisierten Link, indem Sie `supports::` davor setz
 supports:: [[Vergessenskurve]]
 ```
 
+Oder setzen Sie den Cursor vor den Link, geben Sie `\` ein und wählen Sie **Unterstützt** aus der Liste.
+
 **Das sollten Sie sehen:** Der Link wird in der Seitenleiste als *Unterstützt* aufgeführt. Öffnen Sie
 *Vergessenskurve*: Die **Rückverweise** zeigen *Verteiltes Wiederholen: **Unterstützt durch***, denn
 *supports* ist ein gerichteter Linktyp. Einfache `[[Links]]` bedeuten *Verwandt mit*.

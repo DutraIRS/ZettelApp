@@ -23,6 +23,7 @@ poi la lettera sottolineata.
 | Scrivere in più punti insieme | Alt+Shift+clic (o Alt+clic) aggiunge un cursore (di nuovo: lo toglie), Esc ne lascia uno solo. Su Linux usa Alt+Shift+clic: molti desktop riservano Alt+clic allo spostamento delle finestre |
 | Annulla / ripeti | Ctrl+Z / Ctrl+Y |
 | Completa un `[[collegamento]]` | Scrivi `[[`, poi scegli un titolo e premi Enter |
+| Scegli un tipo di collegamento | Scrivi `\`, poi scegli un tipo e premi Enter |
 | Segui un collegamento o un `#tag` nell'editor | Ctrl+clic (nell'anteprima, un semplice clic) |
 | Collega a un file locale | *Inserisci ▸ Collega a un file…* |
 | Cita un riferimento Zotero | *Inserisci ▸ Riferimento Zotero…* |

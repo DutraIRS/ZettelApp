@@ -24,11 +24,6 @@ Siehe [Datenschutz und Sicherheit](privacy-and-security.md).
 - **Im Editor** folgt **Strg+Klick** einem `[[Notizlink]]` (und erstellt die Notiz, falls sie noch nicht existiert), einem Web-, E-Mail- oder Zotero-Link, einem Link zu einer lokalen Datei oder einem `#tag` (und listet Notizen mit diesem Tag auf). Wenn Sie auf den Text zeigen, erklärt ein Tooltip, was beim Klicken geschieht. Ein normaler Klick setzt nur den Cursor, sodass Sie den Linktext weiterhin bearbeiten können.
 - **In der Vorschau** folgen Sie Links mit einem normalen Klick.
 
-Haben mehrere Notizen denselben Titel, wird jede mit einem Tag aufgeführt, das die anderen nicht haben, etwa
-*Imperativ (latein)*, oder mit ihrem Erstellungsdatum. Bei der Auswahl wird ein Link mit der ID der Notiz
-geschrieben, `[[20261027153012|Imperativ (latein)]]`, der immer zu dieser Notiz führt; den Text nach dem `|`
-können Sie ändern. Ein von Hand eingegebener Titel, `[[Imperativ]]`, führt zur ältesten von ihnen.
-
 ### Links zu lokalen Dateien
 
 Mit *Einfügen ▸ Link zu einer Datei…* (oder der Ordnerschaltfläche in der Symbolleiste) wählen Sie eine
@@ -68,6 +63,11 @@ Linktyp auswählen lässt. Ein Link zu einem Titel, der noch nicht existiert, wi
 angezeigt; klicken Sie darauf, um die Notiz zu erstellen. Wenn Sie später eine Notiz erstellen oder
 umbenennen, werden Links, die ihren Titel enthalten, aktualisiert.
 
+Haben mehrere Notizen denselben Titel, wird jede mit einem Tag aufgeführt, das die anderen nicht haben, etwa
+*Imperativ (latein)*, oder mit ihrem Erstellungsdatum. Bei der Auswahl wird ein Link mit der ID der Notiz
+geschrieben, `[[20261027153012|Imperativ (latein)]]`, der immer zu dieser Notiz führt; den Text nach dem `|`
+können Sie ändern. Ein von Hand eingegebener Titel, `[[Imperativ]]`, führt zur ältesten von ihnen.
+
 ### Typisierte Links
 
 Links können beschreiben, **wie** zwei Notizen zusammenhängen. Setzen Sie den Linktyp mit `::` vor den Link:
@@ -99,6 +99,27 @@ in jeder Sprache, die der Tresor verwendet (`unterstützt::` ebenso wie `support
 Ein gerichteter Typ lässt sich mit seinem **Namen in Gegenrichtung** auch vom anderen Ende aus schreiben:
 In Notiz B ist `supported_by:: [[A]]` derselbe Link wie `supports:: [[B]]` in Notiz A. Mit einem Typ
 *Diskutiert* / *Diskutiert von* kann eine Notiz also `diskutiert_von:: [[Gramsci]]` schreiben.
+
+### Einen Typ beim Schreiben wählen
+
+Geben Sie am Zeilenanfang oder nach einem Leerzeichen `\` ein, um die Linktypen aufzulisten; ein gerichteter Typ steht
+in beiden Richtungen darin (*Teil von* und *Enthält*). Schreiben Sie weiter, um die Liste einzugrenzen. Die Auswahl schreibt
+`part_of::[[` an die Stelle des `\`, und die Notizliste öffnet sich für die andere Hälfte des Links. Vor einem Link, der schon
+dasteht, wird nur `part_of::` geschrieben, und dieser Link erhält den Typ. Passt kein Typ zu dem, was Sie eingegeben haben,
+bietet die Liste an, einen mit diesem Namen zu erstellen.
+
+Bis Sie einen Buchstaben eingeben oder ↓ drücken, ist nichts ausgewählt: `\` und Eingabe bleibt ein Zeilenumbruch. In Code und
+Formeln erscheint die Liste nicht. Unter Android öffnet die Schaltfläche **Linktyp** über der Tastatur dieselbe Liste.
+
+### Typen, die es nicht gibt
+
+Ein Link mit einem Namen, den kein Typ hat, etwa `equivalent_to::[[B]]`, verbindet die beiden Notizen trotzdem, als
+*Verwandt mit*. Der Name wird im Text markiert, auf dem Desktop mit einer Wellenlinie und unter Android in Rot, und
+die Seitenleiste nennt ihn *unbekannter Typ*. Per Rechtsklick können Sie
+**den Linktyp erstellen** oder ihn bei einem Tippfehler (`suports`) in den ähnlichen Typ ändern; unter Android setzen Sie den
+Cursor darauf. ZettelApp erstellt nie von selbst einen Typ.
+
+Sobald es den Typ gibt, wird jeder Link, der in irgendeiner Notiz schon mit seinem Namen steht, ein Link dieses Typs.
 
 ### Gerichtete und ungerichtete Links
 
@@ -277,7 +298,13 @@ werden automatisch eingefärbt.
 | Mausrad / Ziehen | Zoomen / verschieben |
 
 Klicken Sie mit der rechten Maustaste auf eine Idee, um sie **mit einer Notiz zu verknüpfen**; eine
-verknüpfte Idee zeigt ein Linksymbol und öffnet die Notiz. **Aus Links** erstellt eine
+verknüpfte Idee zeigt ein Linksymbol und öffnet die Notiz.
+Solange diese Notiz im Papierkorb liegt, zeigt die Idee keinen
+Link, und **Zu Notizen** erstellt ihr eine neue. **Zu Notizen** erstellt für jede Idee ohne Notiz eine Notiz, verknüpft
+mit der Notiz der übergeordneten Idee. Um einen solchen Lauf zurückzunehmen, wählen Sie eine seiner Zeilen unter
+*Aktivität ▸ Verlauf* und dann **Diesen Stapel rückgängig machen…**: Die Notizen wandern in den Papierkorb, und die
+Mindmap ist wieder wie zuvor.
+**Aus Links** erstellt eine
 Mindmap aus den Links der Notiz, nach Linktyp gruppiert, mit den eigenen Links der verknüpften Notizen eine
 Ebene tiefer. **Exportieren** speichert die Map als PNG- oder SVG-Bild oder als FreeMind-Datei (`.mm`), die
 FreeMind, Freeplane und XMind öffnen können.

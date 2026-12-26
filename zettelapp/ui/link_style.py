@@ -11,8 +11,13 @@ from dataclasses import dataclass
 from PySide6.QtCore import QPointF, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 
-from zettelapp.core.models import LinkType, stroke_dashes
-from zettelapp.i18n import N_
+from zettelapp.core.models import (
+    LinkType,
+    default_reverse_name,
+    least_used_line_style,
+    stroke_dashes,
+)
+from zettelapp.i18n import N_, _
 from zettelapp.ui import theme
 
 LINE_STYLE_NAMES = {
@@ -149,8 +154,21 @@ def sample_icon(
     arrow: str | None,
     size: QSize = LIST_ICON,
     start_arrow: str | None = None,
+    selected: QColor | None = None,
 ) -> QIcon:
-    """A small picture of a line, drawn at twice the size for sharp high-DPI screens."""
+    """A small picture of a line. On a selected row it is drawn in *selected*, if given: a red
+    line doesn't show on a red highlight."""
+    icon = QIcon(_sample(color, line_style, arrow, size, start_arrow))
+    if selected is not None:
+        picture = _sample(selected, line_style, arrow, size, start_arrow)
+        icon.addPixmap(picture, QIcon.Mode.Selected)
+    return icon
+
+
+def _sample(
+    color: QColor, line_style: str, arrow: str | None, size: QSize, start_arrow: str | None
+) -> QPixmap:
+    """The picture of a line, drawn at twice the size for sharp high-DPI screens."""
     w, h = size.width(), size.height()
     px = QPixmap(w * 2, h * 2)
     px.setDevicePixelRatio(2)
@@ -172,13 +190,33 @@ def sample_icon(
         start_arrow=start_arrow,
     )
     p.end()
-    return QIcon(px)
+    return px
+
+
+def new_link_type(name: str, types: list[LinkType]) -> LinkType:
+    """A link type that isn't among *types* yet, in a colour and line few of them have."""
+    used = [lt.color.lower() for lt in types]
+    return LinkType(
+        "",
+        name,
+        default_reverse_name(name),
+        min(theme.CATEGORICAL_LIGHT, key=used.count),
+        line_style=least_used_line_style(types),
+    )
+
+
+def transitive_text(directed: bool) -> str:
+    """What the Transitive box says: followed one way, or both ways."""
+    arrow = " → " if directed else " – "
+    return _("Transitive: {chain} means {link}").format(
+        chain=arrow.join("ABC"), link=arrow.join("AC")
+    )
 
 
 def type_color(lt: LinkType) -> QColor:
     return theme.current().entity(lt.color)
 
 
-def type_icon(lt: LinkType, size: QSize = LIST_ICON) -> QIcon:
-    """The link type's colour, line style and (if directed) arrow tip."""
-    return sample_icon(type_color(lt), lt.line_style, lt.tip, size, lt.start_tip)
+def type_icon(lt: LinkType, size: QSize = LIST_ICON, selected: QColor | None = None) -> QIcon:
+    """The link type's colour, line style and (if directed) arrow tip (see sample_icon)."""
+    return sample_icon(type_color(lt), lt.line_style, lt.tip, size, lt.start_tip, selected)

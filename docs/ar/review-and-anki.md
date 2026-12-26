@@ -38,7 +38,8 @@
 
 ## Anki
 
-يعمل ZettelApp مع [Anki](https://apps.ankiweb.net/) بطريقتين. وتستخدم كلتاهما نوعين من الملاحظات، **ZettelApp
+يرسل ZettelApp البطاقات التعليمية إلى [Anki](https://apps.ankiweb.net/) بطريقتين، ويستورد رزم Anki كملاحظات وبطاقات
+تعليمية (راجع [من Anki](export-import.md#من-anki)). ويستخدم الإرسال نوعين من الملاحظات، **ZettelApp
 Basic** و**ZettelApp Cloze**، بهذه الحقول:
 
 - *Front* و*Back* (أو *Text* و*Extra* لبطاقات ملء الفراغ)، معروضة من Markdown؛

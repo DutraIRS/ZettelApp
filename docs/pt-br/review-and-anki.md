@@ -39,7 +39,8 @@ de distância dela. Clique com o botão direito em uma nota no grafo para o mesm
 
 ## Anki
 
-O ZettelApp funciona com o [Anki](https://apps.ankiweb.net/) de duas maneiras. Ambas usam dois tipos de nota, **ZettelApp
+O ZettelApp envia flashcards ao [Anki](https://apps.ankiweb.net/) de duas maneiras, e importa baralhos do Anki como notas e
+flashcards (veja [Do Anki](export-import.md#do-anki)). O envio usa dois tipos de nota, **ZettelApp
 Basic** e **ZettelApp Cloze**, com estes campos:
 
 - *Front* e *Back* (ou *Text* e *Extra* para cartões de lacuna), renderizados a partir de Markdown;

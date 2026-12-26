@@ -11,6 +11,7 @@ auf Ihrem eigenen Computer läuft. Die Funktion ist vollständig optional: Erst 
 1. Besorgen Sie sich einen API-Schlüssel bei einem der unterstützten Anbieter, oder installieren Sie
    [Ollama](https://ollama.com) und ein Modell (`ollama pull llama3.2`), damit alles auf Ihrem Computer bleibt.
 2. Öffnen Sie *Extras ▸ Optionen ▸ KI-Assistent*. Wählen Sie den **Anbieter**, fügen Sie den **API-Schlüssel** ein und wählen Sie ein **Modell** aus (*Liste aktualisieren* fragt beim Anbieter ab, welche Modelle Ihr Schlüssel verwenden darf).
+
    Sie können mehrere Schlüssel pro Anbieter speichern (zum Beispiel einen privaten und einen beruflichen).
    Verwenden Sie *Schlüssel hinzufügen…*, *Umbenennen* und *Löschen* neben der Schlüsselliste. Der ausgewählte
    Schlüssel wird für „Fragen“ verwendet.

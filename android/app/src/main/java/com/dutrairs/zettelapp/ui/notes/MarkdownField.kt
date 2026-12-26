@@ -39,6 +39,7 @@ private class MarkdownColouring(
     private val styles: Map<MarkKind, SpanStyle>,
     private val find: FindState?,
     private val found: SpanStyle,
+    private val typeNames: Set<String>?,
 ) : OutputTransformation {
     private var lastText: String? = null
     private var lastMarks: List<Mark> = emptyList()
@@ -48,7 +49,7 @@ private class MarkdownColouring(
         // text's own line break after it an empty line. The headings fit the 26 sp lines.
         val text = toString()
         if (text != lastText) {
-            lastMarks = MarkdownSyntax.marks(text)
+            lastMarks = MarkdownSyntax.marks(text, typeNames)
             lastText = text
         }
         for (mark in lastMarks) {
@@ -77,16 +78,18 @@ private fun markStyles(c: ColorScheme): Map<MarkKind, SpanStyle> {
         MarkKind.TAG to SpanStyle(color = c.onSurfaceVariant, fontWeight = FontWeight.SemiBold),
         MarkKind.BOLD to SpanStyle(fontWeight = FontWeight.Bold),
         MarkKind.ITALIC to SpanStyle(fontStyle = FontStyle.Italic),
+        // Not underlined, so it doesn't read as part of the link even where links are red too.
+        MarkKind.UNKNOWN_TYPE to SpanStyle(color = c.error, textDecoration = TextDecoration.None),
     )
 }
 
 /** The note text's colouring, in the theme's colours. */
 @Composable
-fun rememberMarkdownColouring(find: FindState? = null): OutputTransformation {
+fun rememberMarkdownColouring(find: FindState? = null, typeNames: Set<String>? = null): OutputTransformation {
     val colors = MaterialTheme.colorScheme
     val highlight = LocalZettelColors.current.highlight
-    return remember(colors, highlight, find) {
-        MarkdownColouring(markStyles(colors), find, SpanStyle(background = highlight.copy(alpha = 0.35f)))
+    return remember(colors, highlight, find, typeNames) {
+        MarkdownColouring(markStyles(colors), find, SpanStyle(background = highlight.copy(alpha = 0.35f)), typeNames)
     }
 }
 

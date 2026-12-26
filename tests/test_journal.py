@@ -146,7 +146,9 @@ PREPARE = {
 }
 
 # Every other public method, and a call for those that write: they must leave notes and links
-# alone (cards, reviews, the ontology, link type styles and assets aren't journaled).
+# alone (cards, reviews, the ontology, link type styles and assets aren't journaled). A link type's
+# names do decide which type the links written in the text are of: those follow the text, as
+# they do when a note is saved, without a row of their own (tests/test_type_names.py).
 NOT_JOURNALED = {
     "discard_if_empty": None,  # an empty note goes without a trace
     "save_card": None,
@@ -192,7 +194,7 @@ READERS = {
     "pending_changes", "pending_count",
     "pending_note", "relations", "resolve_title", "review_state", "search", "tag_filter_counts",
     "tag_graph",
-    "tag_relationships", "titles",
+    "tag_relationships", "titles", "unknown_link_types",
 }  # fmt: skip
 
 

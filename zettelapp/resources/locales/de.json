@@ -113,7 +113,7 @@
  "No conflicts.": "Keine Konflikte.",
  "No mind map yet. Click “Add idea” or press Tab to start one.": "Noch keine Mindmap. Klicken Sie auf „Idee hinzufügen“ oder drücken Sie Tab, um eine zu beginnen.",
  "No tip": "Keine",
- "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "Nicht gespeichert: {reason}. Deine Änderungen an „{title}“ bleiben erhalten, solange ZettelApp geöffnet ist: Öffne sie erneut, um sie zu speichern.",
+ "Not saved: {reason}. Your changes to «{title}» are kept while ZettelApp stays open: open it again to save them.": "Nicht gespeichert: {reason}. Ihre Änderungen an „{title}“ bleiben erhalten, solange ZettelApp geöffnet ist: Öffnen Sie sie erneut, um sie zu speichern.",
  "Note &History…": "Notiz&verlauf…",
  "Note created": "Notiz erstellt",
  "Note edited": "Notiz bearbeitet",
@@ -893,7 +893,6 @@
  "Start &Review": "&Wiederholung starten",
  "Start quiz": "Quiz starten",
  "Start review": "Wiederholung starten",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Schreiben Sie los… Mit [[ verknüpfen Sie eine Notiz, dazu #Tags sowie Q:/A: oder {{c1::cloze}} für Lernkarten.",
  "Stop": "Stopp",
  "Stopped.": "Gestoppt.",
  "strong": "stark",
@@ -1837,5 +1836,11 @@
  "Transitive: {chain} means {link}": "Transitiv: {chain} bedeutet {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "Die daraus folgenden Links stehen unter „Abgeleitete Links“ und können im Graphen angezeigt werden. Sie werden nur ermittelt, nie in Ihre Notizen geschrieben.",
  "Show implied links": "Abgeleitete Links anzeigen",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "Die Links zeichnen, die aus denen eines transitiven Typs folgen, blasser als die übrigen"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Die Links zeichnen, die aus denen eines transitiven Typs folgen, blasser als die übrigen",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Schreiben Sie los… Mit [[ verknüpfen Sie eine Notiz, mit \\ wählen Sie einen Linktyp, dazu #Tags sowie Q:/A: oder {{c1::cloze}} für Lernkarten.",
+ "Create link type “{name}”…": "Linktyp „{name}“ erstellen…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "Es gibt keinen Linktyp „{name}“, daher ist dies ein einfacher Link. Rechtsklick, um ihn zu erstellen.",
+ "Change to “{name}”": "In „{name}“ ändern",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "Name in Gegenrichtung, Farbe und Linie lassen sich unter Extras ▸ Optionen ▸ Linktypen wählen.",
+ "unknown type “{name}”": "unbekannter Typ „{name}“"
 }

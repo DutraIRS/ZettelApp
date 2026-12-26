@@ -759,3 +759,18 @@ def test_the_toolbar_font_box_changes_the_note_text_font(window):
     settings.put(settings.EDITOR_FONT_FAMILY, "")  # as Options does, then apply
     window.settings_changed()
     assert box.currentData() == ""
+
+
+def test_new_colours_do_not_count_as_an_edit(window):
+    """Qt says the text changed when it is coloured again: the open note was saved with a new
+    date after every OK in Options, change of theme or of the editor's font."""
+    note = window.vault.create_note("Colours", "Some *text* and a [[link]].")
+    window.vault_changed_elsewhere()
+    window.open_note(note.id)
+    before = window.vault.get_note(note.id).modified
+    window.settings_changed()
+    window.editor.apply_font()
+    window.editor.refresh_style()
+    assert not window.editor._dirty
+    window.editor.flush()
+    assert window.vault.get_note(note.id).modified == before

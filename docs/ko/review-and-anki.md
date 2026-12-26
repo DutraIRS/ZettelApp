@@ -38,7 +38,8 @@
 
 ## Anki
 
-ZettelApp은 [Anki](https://apps.ankiweb.net/)와 두 가지 방식으로 함께 쓸 수 있습니다. 두 방식 모두 **ZettelApp Basic**과
+ZettelApp은 두 가지 방식으로 플래시카드를 [Anki](https://apps.ankiweb.net/)로 보내고, Anki 덱을 노트와 플래시카드로
+가져옵니다([Anki에서](export-import.md#anki에서) 참고). 보낼 때는 **ZettelApp Basic**과
 **ZettelApp Cloze**라는 두 가지 노트 유형을 쓰며, 필드는 다음과 같습니다.
 
 - *Front*와 *Back*(빈칸 카드는 *Text*와 *Extra*): Markdown을 렌더링한 내용.

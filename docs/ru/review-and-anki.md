@@ -39,7 +39,8 @@
 
 ## Anki
 
-ZettelApp работает с [Anki](https://apps.ankiweb.net/) двумя способами. В обоих используются два типа записей, **ZettelApp
+ZettelApp отправляет карточки в [Anki](https://apps.ankiweb.net/) двумя способами и импортирует колоды Anki как заметки и
+карточки (см. [Из Anki](export-import.md#из-anki)). При отправке используются два типа записей, **ZettelApp
 Basic** и **ZettelApp Cloze**, со следующими полями:
 
 - *Front* и *Back* (или *Text* и *Extra* для карточек с пропусками), сформированные из Markdown;

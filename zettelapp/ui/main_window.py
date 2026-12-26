@@ -478,9 +478,7 @@ class MainWindow(
         self._rebuild_recent()
         self.setWindowTitle(f"{vault.name} - {APP_NAME}")
         self.status_vault.setText(str(vault.folder))
-        types = vault.link_types()
-        self.side.set_link_types(types)
-        self.list.link_types = types
+        self._use_link_types()
         self.list.set_vault(vault)
         self.suggestions.invalidate()
         self.graph.invalidate()
@@ -654,6 +652,7 @@ class MainWindow(
         self.suggestions.invalidate()
         self.suggest_timer.start()  # asks again: an answer on its way was just dropped
         self.graph.invalidate()
+        self._use_link_types()
         self._vault_settled()
         note_id = self.current_note_id()
         if note_id and not self.editor._dirty:
@@ -808,6 +807,19 @@ class MainWindow(
         if self.vault:
             self.editor.tags.set_known_tags([t for t, _unused in self.vault.all_tags()])
 
+    def _use_link_types(self) -> None:
+        """Give the vault's link types to everything that lists or draws them."""
+        types = self.vault.link_types()
+        self.side.set_link_types(types)
+        self.list.link_types = types
+        self.editor.body.set_link_types(types)
+
+    def link_types_changed(self) -> None:
+        """A link type was created from the text, where links may already be of it."""
+        self._use_link_types()
+        self._refresh_side()
+        self.graph.invalidate()
+
     def _refresh_side(self) -> None:
         note = self.editor.note
         if self.vault is None or note is None:
@@ -817,7 +829,7 @@ class MainWindow(
         titles = self.vault.labels()
         out = [(l, titles.get(l.dst, "")) for l in self.vault.links_from(note.id)]
         inc = [(l, titles.get(l.src, "")) for l in self.vault.links_to(note.id)]
-        self.side.set_links(note.id, out, inc)
+        self.side.set_links(note.id, out, inc, self.vault.unknown_link_types(note.id))
         self.side.set_implied(note.id, *self.vault.implied_links(note.id), titles)
 
     def _vault_settled(self) -> None:
@@ -1173,10 +1185,8 @@ class MainWindow(
         self._configure_suggestions()
         self._configure_semantic()
         if self.vault:
-            types = self.vault.link_types()
             self.list.refresh()
-            self.side.set_link_types(types)
-            self.list.link_types = types
+            self._use_link_types()
             self._refresh_side()
         self.graph.invalidate()
         if self.pages.currentIndex() == 1:

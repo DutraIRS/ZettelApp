@@ -52,9 +52,16 @@ from zettelapp.core.textutil import (
     task_edit,
     utf16_offsets,
 )
+from zettelapp.core.type_names import label_of
 from zettelapp.i18n import _, n_
 from zettelapp.ui import icons, theme
-from zettelapp.ui.dialogs import AlarmDialog, CardDialog, FormulaDialog, TextPromptDialog
+from zettelapp.ui.dialogs import (
+    AlarmDialog,
+    CardDialog,
+    FormulaDialog,
+    NewLinkTypeDialog,
+    TextPromptDialog,
+)
 from zettelapp.ui.findbar import FindBar
 from zettelapp.ui.markdown_editor import MarkdownEditor, referenced_assets
 from zettelapp.ui.mindmap import MindMapView
@@ -302,6 +309,7 @@ class NoteEditor(QWidget):
         """The note text, its find bar and the preview, side by side."""
         self.body = MarkdownEditor(self._store_image)
         self.body.resolve_note = self._resolve
+        self.body.create_type = self._create_link_type
         self.body.linkActivated.connect(self._follow_link)
         self.body.textChanged.connect(self._edited)
         self.body.textChanged.connect(self.inline_tag_timer.start)
@@ -615,9 +623,23 @@ class NoteEditor(QWidget):
             self.tags.set_inline_tags(extract_hashtags(self.body.toPlainText()))
 
     def refresh_style(self) -> None:
-        self.body.highlighter.rebuild()
+        self.body.recolour()
         self._refresh_preview()
         self.mindmap.rebuild()
+
+    def _create_link_type(self, name: str) -> str | None:
+        """Make a link type of a name written in the text; how the text writes it."""
+        vault = self.window.vault
+        if vault is None:
+            return None
+        dialog = NewLinkTypeDialog(label_of(name), vault.link_types(), self)
+        if not run_dialog(dialog):
+            return None
+        self.flush()
+        created = vault.save_link_type(dialog.link_type())
+        self.window.link_types_changed()
+        self._refresh_preview()
+        return created.id
 
     # --- following links ------------------------------------------------------
 

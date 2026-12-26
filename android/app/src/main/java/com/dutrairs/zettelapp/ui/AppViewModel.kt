@@ -248,6 +248,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var tags by mutableStateOf<List<TagCount>>(emptyList())
         private set
     var linkTypes by mutableStateOf<List<LinkType>>(emptyList())
+
+    /** The names a [[link]] can have before its ::, null until they are known. */
+    var linkTypeNames by mutableStateOf<Set<String>?>(null)
         private set
 
     /** The note opened last: the sorts by meaning and by links order the list around it. */
@@ -996,7 +999,20 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         launchCore {
             tags = Core.call("tags")
             linkTypes = Core.call("link_types")
+            linkTypeNames = Core.call<List<String>>("link_type_names").toSet()
         }
+    }
+
+    /** Add a link type, or change the one it has the id of; [then] gets it as saved. */
+    fun saveLinkType(type: LinkType, then: (LinkType) -> Unit = {}) = launchCore {
+        val saved: LinkType = Core.call(
+            "save_link_type",
+            "type_id" to type.id, "label" to type.label, "inverse_label" to type.inverseLabel,
+            "color" to type.color, "directed" to type.directed, "line_style" to type.lineStyle,
+            "arrow" to type.arrow, "start_arrow" to type.startArrow, "transitive" to type.transitive,
+        )
+        then(saved)
+        refreshAll()
     }
 
     fun createNote(twoPane: Boolean, title: String = "", body: String = "") = launchCore {

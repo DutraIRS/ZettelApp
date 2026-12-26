@@ -99,6 +99,26 @@ Um tipo direcionado também pode ser escrito a partir da outra ponta com o seu *
 `supported_by:: [[A]]` é o mesmo link que `supports:: [[B]]` escrito em A. Assim, com um tipo
 *Discute* / *Discutida por*, uma nota pode dizer `discussed_by:: [[Gramsci]]`.
 
+### Escolher um tipo enquanto escreve
+
+Digite `\` no começo de uma linha ou depois de um espaço para ver os tipos de link; um tipo direcionado aparece nos dois
+sentidos (*Parte de* e *Contém*). Continue digitando para reduzir a lista. Escolher um escreve `part_of::[[` no lugar da `\`, e
+a lista de notas se abre para a outra metade do link. Na frente de um link que já está escrito, só `part_of::` é escrito, e
+esse link passa a ter o tipo. Quando nenhum tipo corresponde ao que você digitou, a lista oferece criar um com esse nome.
+
+Nada fica escolhido até você digitar uma letra ou pressionar ↓, então `\` e Enter continua sendo uma quebra de linha, e a
+lista não aparece em código nem em fórmulas. No Android, o botão **Tipo de link** acima do teclado abre a mesma lista.
+
+### Tipos que não existem
+
+Um link escrito com um nome que nenhum tipo tem, como `equivalent_to::[[B]]`, liga as duas notas mesmo assim, como
+*Relacionada a*. O nome fica marcado no texto, com um sublinhado ondulado no desktop e em vermelho no Android, e
+o painel lateral diz *tipo desconhecido*. Clique nele com o botão direito para
+**criar o tipo de link**, ou para mudá-lo para o tipo parecido se for um erro de digitação (`suports`); no Android, ponha o
+cursor nele. O ZettelApp nunca cria um tipo sozinho.
+
+Assim que o tipo existe, todo link já escrito com o nome dele, em qualquer nota, passa a ser desse tipo.
+
 ### Links direcionados e não direcionados
 
 Um tipo **direcionado** se lê de forma diferente de cada lado. Se a nota A *apoia* a nota B, os backlinks de B
@@ -267,6 +287,10 @@ automaticamente.
 | Roda do mouse / arrastar | Zoom / deslocar |
 
 Clique com o botão direito em uma ideia para **ligá-la a uma nota**; uma ideia ligada mostra um ícone de link e abre essa nota.
+Enquanto essa nota está na lixeira, a ideia não mostra link, e **Para notas** cria uma nova para ela.
+**Para notas** cria uma nota para cada ideia que não tem uma, ligada à nota da ideia pai. Para desfazer uma dessas
+execuções, escolha uma das linhas dela em *Atividade ▸ Histórico* e use **Desfazer este lote…**: as notas vão para a
+lixeira e o mapa volta a ser como era.
 **A partir dos links** constrói um mapa mental a partir dos links da nota, agrupados por tipo de link, com os
 próprios links das notas ligadas um nível abaixo. **Exportar** salva o mapa como uma imagem PNG ou SVG, ou como um arquivo FreeMind
 (`.mm`), que o FreeMind, o Freeplane e o XMind conseguem abrir.
