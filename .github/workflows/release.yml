@@ -9,8 +9,8 @@ name: Release
 # submitted to the Microsoft Store when Partner Center credentials exist (job `msstore`; secrets
 # PARTNER_CENTER_TENANT_ID, _SELLER_ID, _CLIENT_ID and _CLIENT_SECRET, from a Microsoft Entra
 # application with the Manager role in Partner Center). Without them, upload it by hand.
-# Last, the website is deployed (job `announce`): it announces the version to installed copies,
-# so it waits for the downloads.
+# The release is a draft until every file is attached. The last job (`announce`) makes it public
+# and then deploys the website, which announces the version to installed copies.
 #
 # Run it by hand (Actions > Release > Run workflow) for a dry run: everything is built and kept
 # as workflow artifacts, nothing is published.
@@ -161,7 +161,9 @@ jobs:
             dist/ZettelApp-Portable.zip
             dist/SHA256SUMS.txt
           retention-days: 7
-      - name: Publish the release
+      # A draft: the Snap and the Flatpak bundle are still to come (job `snap`), and the release
+      # becomes public whole (job `announce`).
+      - name: Draft the release
         if: github.event_name == 'push'
         shell: pwsh
         env:
@@ -170,7 +172,7 @@ jobs:
           $files = @("dist/ZettelApp-Setup.exe", "dist/ZettelApp-Portable.zip", "dist/SHA256SUMS.txt",
             "dist/ZettelApp-Linux-amd64.deb", "dist/ZettelApp-Linux-x86_64.tar.gz")
           gh release create "${{ github.ref_name }}" $files `
-            --title "ZettelApp ${{ github.ref_name }}" --generate-notes
+            --title "ZettelApp ${{ github.ref_name }}" --generate-notes --draft
 
   flatpak:
     runs-on: ubuntu-24.04
@@ -223,7 +225,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: flatpak-bundle
-      # SHA256SUMS.txt was published by the release job; it gets the Snap and Flatpak lines too.
+      # SHA256SUMS.txt was attached by the release job; it gets the Snap and Flatpak lines too.
       - name: Attach the Snap and the Flatpak bundle to the GitHub release
         if: github.event_name == 'push'
         env:
@@ -293,20 +295,24 @@ jobs:
           msstore submission update $env:PRODUCT_ID "$env:RUNNER_TEMP/updated.json"
           msstore submission publish $env:PRODUCT_ID
 
+  # The draft becomes public once the Snap and Flatpak files are attached, or have failed to be.
   # The website announces the version to installed copies (version.json), and its workflow
-  # deploys nothing for a version without a release, so it is started here: after the release is
-  # published and the Snap and Flatpak files are attached, or have failed to be. The hourly
-  # Microsoft Store check, which stops itself once the Store has a release, is started again.
+  # deploys nothing for a version without a public release, so it is started here, after that.
+  # The hourly Microsoft Store check, which stops itself once the Store has a release, is started
+  # again.
   announce:
     runs-on: ubuntu-latest
     needs: [release, snap]
     if: ${{ always() && github.event_name == 'push' && needs.release.result == 'success' }}
     timeout-minutes: 5
     permissions:
-      actions: write
+      contents: write # publishes the draft
+      actions: write # enables and starts the other workflows
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Publish the release
+        run: gh release edit "${{ github.ref_name }}" --draft=false --repo "$GITHUB_REPOSITORY"
       - name: Start the hourly Microsoft Store check
         run: gh workflow enable store-check.yml --repo "$GITHUB_REPOSITORY"
       - name: Deploy the website
