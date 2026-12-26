@@ -4,7 +4,7 @@ text ([[Title]], supports::[[Title]]), and mirrored into the linked note's text 
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 
 from zettelapp import settings
 from zettelapp.core.implied import Implications, Implied
@@ -382,36 +382,45 @@ class LinksMixin(VaultBase):
         if not wikilinks:
             return outgoing, incoming
         tokens = link_type_tokens(self.link_types())
+        owner = self._link_owners(wl.target for wl in wikilinks)
         for wl in wikilinks:
-            other = self._link_owner(wl.target)
+            other = owner[wl.target]
             if not other or other == note.id:
                 continue
             type_id, reverse = tokens.get(wl.link_type or "", ("related", False))
             (incoming if reverse else outgoing).add((other, type_id))
         return outgoing, incoming
 
-    def _link_owner(self, target: str) -> str | None:
-        """The note [[target]] leads to."""
-        if is_valid_note_id(target) and self.note_exists(target, True):
-            return target
-        return self._title_owner(target)
+    def _link_owners(self, targets: Iterable[str]) -> dict[str, str | None]:
+        """The note each [[target]] leads to. The titles are read once for them all: a note may
+        write thousands of links, and asking for each one cost a question to the database."""
+        owners = self._title_owners()
+        found: dict[str, str | None] = {}
+        for target in set(targets):
+            if is_valid_note_id(target) and self.note_exists(target, True):
+                found[target] = target
+            else:
+                found[target] = next(iter(self._same_title(target, owners)), None)
+        return found
 
     def unknown_link_types(self, note_id: str) -> dict[tuple[str, str], str]:
         """The links from and to a note written with a name no type has, which are kept as
         "related" ones: (source, target) -> the name."""
         rows = self.conn.execute(
-            "SELECT DISTINCT n.id, n.body FROM links l JOIN notes n ON n.id = l.src "
-            "WHERE (l.src = ? OR l.dst = ?) AND l.origin = 'inline' AND l.type = 'related' "
-            "AND n.deleted = 0 AND n.body LIKE '%::%[[%'",
+            "SELECT id, body FROM notes WHERE deleted = 0 AND body LIKE '%::%[[%' AND id IN ("
+            "SELECT src FROM links WHERE (src = ? OR dst = ?) AND origin = 'inline' "
+            "AND type = 'related')",
             (note_id, note_id),
         ).fetchall()
         known = link_type_tokens(self.link_types()) if rows else {}
-        found = {}
+        found: dict[tuple[str, str], str] = {}
         for r in rows:
-            for unknown in unknown_types(r["body"], known):
-                other = self._link_owner(unknown.target)
+            unknown = unknown_types(r["body"], known)
+            owner = self._link_owners(u.target for u in unknown)
+            for u in unknown:
+                other = owner[u.target]
                 if other and note_id in (r["id"], other):
-                    found.setdefault((r["id"], other), unknown.name)
+                    found.setdefault((r["id"], other), u.name)
         return found
 
     def _sync_inline_links(self, note: Note, follow: bool = True, mirror: str = "") -> None:
