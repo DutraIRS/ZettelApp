@@ -13,7 +13,9 @@ Standard library only, so the workflow's hourly check runs it without installing
 
     python tools/microsoft_store.py            print the Store's version (nothing if unknown)
     python tools/microsoft_store.py --changed  print changed=true or changed=false, whether it
-                                               differs from the website's "windows"
+                                               differs from the website's "windows", and
+                                               settled=true or settled=false, whether the Store
+                                               and the website both offer the app's own version
 """
 
 from __future__ import annotations
@@ -51,6 +53,11 @@ def app_constant(name: str) -> str:
 def product_id() -> str:
     """The app's Store ID, 9PB0HCDXF63D: the end of MS_STORE_URL."""
     return app_constant("MS_STORE_URL").rstrip("/").rsplit("/", 1)[-1]
+
+
+def app_version() -> str:
+    """The version in the source tree: the one the last release was built from."""
+    return app_constant("__version__")
 
 
 def website_version_url() -> str:
@@ -142,6 +149,9 @@ def main(argv: list[str]) -> int:
     print(f"Microsoft Store: {store or 'unknown'}; website: {website or 'none'}", file=sys.stderr)
     # A Store that can't be read changes nothing: the build would keep the website's anyway.
     print(f"changed={'true' if store is not None and store != website else 'false'}")
+    # Nothing is left to wait for: the hourly check stops until the next release.
+    settled = store is not None and store == website == app_version()
+    print(f"settled={'true' if settled else 'false'}")
     return 0
 
 

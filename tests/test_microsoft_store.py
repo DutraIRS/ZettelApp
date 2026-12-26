@@ -160,22 +160,49 @@ def test_without_the_store_or_the_website_there_is_no_windows_version(monkeypatc
 
 
 @pytest.mark.parametrize(
-    "store, website, changed",
+    "store, website, changed, settled",
     [
-        (_catalog(PACKAGE.format("1.7.0.0")), {"version": "1.7.0", "windows": "1.6.2"}, "true"),
-        (_catalog(PACKAGE.format("1.7.0.0")), {"version": "1.7.0", "windows": "1.7.0"}, "false"),
-        (_catalog(PACKAGE.format("1.7.0.0")), {"version": "1.7.0"}, "true"),
-        (_catalog(PACKAGE.format("1.7.0.0")), OSError(), "true"),
-        (OSError(), {"version": "1.7.0", "windows": "1.6.2"}, "false"),
-        ({"Products": []}, {"version": "1.7.0"}, "false"),
+        # certified: the website is told, and the check goes on until the website has it
+        (
+            _catalog(PACKAGE.format("1.7.0.0")),
+            {"version": "1.7.0", "windows": "1.6.2"},
+            "true",
+            "false",
+        ),
+        (
+            _catalog(PACKAGE.format("1.7.0.0")),
+            {"version": "1.7.0", "windows": "1.7.0"},
+            "false",
+            "true",
+        ),
+        (_catalog(PACKAGE.format("1.7.0.0")), {"version": "1.7.0"}, "true", "false"),
+        (_catalog(PACKAGE.format("1.7.0.0")), OSError(), "true", "false"),
+        (OSError(), {"version": "1.7.0", "windows": "1.6.2"}, "false", "false"),
+        (OSError(), {"version": "1.7.0", "windows": "1.7.0"}, "false", "false"),
+        ({"Products": []}, {"version": "1.7.0"}, "false", "false"),
+        # not certified yet: the Store and the website agree on the version before
+        (
+            _catalog(PACKAGE.format("1.6.2.0")),
+            {"version": "1.7.0", "windows": "1.6.2"},
+            "false",
+            "false",
+        ),
     ],
 )
-def test_the_hourly_check_says_whether_the_website_is_behind(
-    monkeypatch, capsys, store, website, changed
+def test_the_hourly_check_says_whether_the_website_is_behind_and_when_to_stop(
+    monkeypatch, capsys, store, website, changed, settled
 ):
     _serve(monkeypatch, {STORE: store, WEBSITE: website})
+    monkeypatch.setattr(microsoft_store, "app_version", lambda: "1.7.0")
     assert microsoft_store.main(["--changed"]) == 0
-    assert capsys.readouterr().out == f"changed={changed}\n"  # for $GITHUB_OUTPUT
+    # for $GITHUB_OUTPUT
+    assert capsys.readouterr().out == f"changed={changed}\nsettled={settled}\n"
+
+
+def test_the_apps_version_is_read_from_the_source_tree():
+    from zettelapp import __version__
+
+    assert microsoft_store.app_version() == __version__
 
 
 def test_prints_the_stores_version(monkeypatch, capsys):
