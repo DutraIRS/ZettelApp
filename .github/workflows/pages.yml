@@ -12,8 +12,9 @@ on:
       - "tools/site_content/**"
       - "zettelapp/__init__.py" # the version announced to installed copies
       - ".github/workflows/pages.yml"
-  # Also started by the hourly Microsoft Store check (store-check.yml) when the Store's version
-  # changed: copies on Windows announce that version (version.json's "windows").
+  # Also started by the release workflow (release.yml) once the downloads are published, and by
+  # the hourly Microsoft Store check (store-check.yml) when the Store's version changed: copies
+  # on Windows announce that version (version.json's "windows").
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # version.json announces the version in the source tree to installed copies, so the site is
+  # built only once that version has its release: a merge that raises the version deploys
+  # nothing, and the release workflow starts this one when the downloads are there.
+  released:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      published: ${{ steps.release.outputs.published }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: zettelapp/__init__.py
+          sparse-checkout-cone-mode: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' zettelapp/__init__.py)"
+          [ -n "$version" ] || { echo "::error::No __version__ in zettelapp/__init__.py"; exit 1; }
+          # A failed request stops the run here; only a missing release skips the build.
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --json tagName --jq '.[].tagName')"
+          if grep -qx "v$version" <<< "$tags"; then published=true; else published=false; fi
+          echo "v$version published: $published"
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: released
+    if: needs.released.outputs.published == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,17 +83,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-
-  # GitHub disables a scheduled workflow after 60 days without activity in the repository, and
-  # nothing turns it back on. Each deployment does (it changes nothing when the check is on), so
-  # after a quiet spell the next release restarts the hourly Store check by itself.
-  store-check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Keep the hourly Microsoft Store check enabled
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow enable store-check.yml --repo "$GITHUB_REPOSITORY"

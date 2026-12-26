@@ -9,6 +9,8 @@ name: Release
 # submitted to the Microsoft Store when Partner Center credentials exist (job `msstore`; secrets
 # PARTNER_CENTER_TENANT_ID, _SELLER_ID, _CLIENT_ID and _CLIENT_SECRET, from a Microsoft Entra
 # application with the Manager role in Partner Center). Without them, upload it by hand.
+# Last, the website is deployed (job `announce`): it announces the version to installed copies,
+# so it waits for the downloads.
 #
 # Run it by hand (Actions > Release > Run workflow) for a dry run: everything is built and kept
 # as workflow artifacts, nothing is published.
@@ -290,3 +292,22 @@ jobs:
             "${{ github.ref_name }}" "$env:RUNNER_TEMP/updated.json"
           msstore submission update $env:PRODUCT_ID "$env:RUNNER_TEMP/updated.json"
           msstore submission publish $env:PRODUCT_ID
+
+  # The website announces the version to installed copies (version.json), and its workflow
+  # deploys nothing for a version without a release, so it is started here: after the release is
+  # published and the Snap and Flatpak files are attached, or have failed to be. The hourly
+  # Microsoft Store check, which stops itself once the Store has a release, is started again.
+  announce:
+    runs-on: ubuntu-latest
+    needs: [release, snap]
+    if: ${{ always() && github.event_name == 'push' && needs.release.result == 'success' }}
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Start the hourly Microsoft Store check
+        run: gh workflow enable store-check.yml --repo "$GITHUB_REPOSITORY"
+      - name: Deploy the website
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

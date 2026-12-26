@@ -5,9 +5,9 @@ name: Microsoft Store version
 # asks, and when the Store's version differs from the deployed one it starts the website workflow
 # (pages.yml), which rebuilds version.json.
 #
-# GitHub disables a scheduled workflow after 60 days without activity in the repository, and
-# nothing turns it back on. The check therefore lives apart from the website workflow, which would
-# otherwise stop deploying too, and each deployment re-enables it (pages.yml's store-check job).
+# It runs only while a release waits for the Store. Each release enables it (release.yml's
+# announce job); once the Store and the website both offer the released version it disables
+# itself, until the next release.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: write # to start the website workflow
+      actions: write # to start the website workflow, and to disable this one
     steps:
       # Nothing to install and two small requests, so the hourly run stays cheap.
       - uses: actions/checkout@v7
@@ -38,3 +38,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+      - name: Stop until the next release
+        if: steps.compare.outputs.settled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable store-check.yml --repo "$GITHUB_REPOSITORY"
