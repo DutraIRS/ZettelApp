@@ -326,9 +326,7 @@ def _resolver(notes: list[Note]):
     return resolve
 
 
-def _markdown_for(
-    note: Note, bundle: Bundle, stems: dict[str, str], resolve, types: dict[str, LinkType]
-) -> str:
+def _markdown_for(note: Note, bundle: Bundle, stems: dict[str, str], resolve) -> str:
     def rewrite(m: re.Match) -> str:
         dst = resolve(m.group("target"))
         if dst is None or dst not in stems:
@@ -392,10 +390,9 @@ def _front_matter(note: Note, outgoing: list, stems: dict[str, str]) -> str:
 def _write_markdown(bundle: Bundle, vault: Vault, path: Path) -> None:
     stems = _unique_stems(bundle.notes)
     resolve = _resolver(bundle.notes)
-    types = {t.id: t for t in bundle.link_types}
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
         for note in bundle.notes:
-            zf.writestr(f"{stems[note.id]}.md", _markdown_for(note, bundle, stems, resolve, types))
+            zf.writestr(f"{stems[note.id]}.md", _markdown_for(note, bundle, stems, resolve))
         for name in bundle.assets:
             asset = vault.asset_path(name)
             assert asset is not None  # Bundle.assets only lists existing files

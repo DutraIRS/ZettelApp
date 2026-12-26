@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QListWidget,
@@ -132,6 +132,7 @@ class SidePanel(QWidget):
         self.setObjectName("SidePane")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.link_types: list[LinkType] = []
+        self._icons: dict[str, QIcon] = {}  # each link type's line, by its id
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         scroll = QScrollArea()
@@ -209,6 +210,7 @@ class SidePanel(QWidget):
 
     def set_link_types(self, types: list[LinkType]) -> None:
         self.link_types = types
+        self._icons = {lt.id: type_icon(lt) for lt in types}  # one each, not one a row
 
     def set_busy(self, busy: bool) -> None:
         if busy:
@@ -266,7 +268,7 @@ class SidePanel(QWidget):
                         _("(from a [[link]] in the text)"),
                     )
                 if lt:
-                    item.setIcon(type_icon(lt))
+                    item.setIcon(self._icons[lt.id])
                 other = link.dst if out else link.src
                 item.setData(Qt.ItemDataRole.UserRole, (link, other))
                 item.setToolTip(
@@ -303,7 +305,7 @@ class SidePanel(QWidget):
             item = QListWidgetItem(f"{title}\n{said}")
             read_on_one_line(item)
             if link.type in types:
-                item.setIcon(type_icon(types[link.type][1]))
+                item.setIcon(self._icons[link.type])
             item.setData(Qt.ItemDataRole.UserRole, (link, other))
             item.setToolTip(plain(f"{said}: “{title}”"))
             self.implied.addItem(item)

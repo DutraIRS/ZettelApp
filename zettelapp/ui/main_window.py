@@ -808,6 +808,7 @@ class MainWindow(
             self.editor.tags.set_known_tags([t for t, _unused in self.vault.all_tags()])
 
     def _use_link_types(self) -> None:
+        """Give the vault's link types to everything that lists or draws them."""
         types = self.vault.link_types()
         self.side.set_link_types(types)
         self.list.link_types = types
