@@ -861,7 +861,6 @@
  "Start &Review": "开始复习(&R)",
  "Start quiz": "开始测验",
  "Start review": "开始复习",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "开始写作… 用 [[ 链接笔记，用 #标签 添加标签，用 Q:/A: 或 {{c1::cloze}} 制作闪卡。",
  "Stop": "停止",
  "Stopped.": "已停止。",
  "strong": "强",
@@ -1773,5 +1772,11 @@
  "Transitive: {chain} means {link}": "可传递：{chain} 即 {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "推出的链接列在“隐含链接”下，也可以显示在图谱中。它们只是推算得出，绝不会写入你的笔记。",
  "Show implied links": "显示隐含链接",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "绘制由可传递类型的链接推出的链接，比其他链接更淡"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "绘制由可传递类型的链接推出的链接，比其他链接更淡",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "开始写作… 用 [[ 链接笔记，用 \\ 选择链接类型，用 #标签 添加标签，用 Q:/A: 或 {{c1::cloze}} 制作闪卡。",
+ "Create link type “{name}”…": "创建链接类型“{name}”…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "没有名为“{name}”的链接类型，因此这是普通链接。右键单击即可创建。",
+ "Change to “{name}”": "改为“{name}”",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "反向名称、颜色和线条可在“工具 ▸ 选项 ▸ 链接类型”中选择。",
+ "unknown type “{name}”": "未知类型“{name}”"
 }

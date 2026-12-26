@@ -445,7 +445,7 @@ class ExportDialog(QDialog):
 
     def destination(self) -> Path | None:
         fmt = FORMATS_BY_KEY[self.fmt()]
-        mode, depth, tag = self.scope.value()
+        mode, _depth, tag = self.scope.value()
         suffix = {"all": "", "subgraph": " subgraph", "tag": f" {tag}"}.get(mode, "")
         name = f"{self.vault.name}{suffix} {date.today():%Y-%m-%d}{fmt.extension}"
         path, _unused = QFileDialog.getSaveFileName(
@@ -686,7 +686,9 @@ class NewLinkTypeDialog(QDialog):
         self.note.setText(
             _("There is already a link type “{name}”.").format(name=self.name.text().strip())
             if taken
-            else _("Its reverse name, colour and line can be chosen in Options ▸ Link types.")
+            else _(
+                "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types."
+            )
         )
 
     def link_type(self) -> LinkType:

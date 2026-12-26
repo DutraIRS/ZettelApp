@@ -873,7 +873,6 @@
  "Start &Review": "Inizia &ripasso",
  "Start quiz": "Inizia quiz",
  "Start review": "Inizia ripasso",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Inizia a scrivere… Usa [[ per collegare una nota, #tag, Q:/A: o {{c1::cloze}} per le flashcard.",
  "Stop": "Ferma",
  "Stopped.": "Interrotto.",
  "strong": "forte",
@@ -1837,5 +1836,11 @@
  "Transitive: {chain} means {link}": "Transitivo: {chain} significa {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "I collegamenti che ne derivano sono elencati in Collegamenti impliciti e possono essere mostrati nel grafo. Vengono dedotti, mai scritti nelle tue note.",
  "Show implied links": "Mostra i collegamenti impliciti",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "Disegna i collegamenti che derivano da quelli di un tipo transitivo, più tenui degli altri"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Disegna i collegamenti che derivano da quelli di un tipo transitivo, più tenui degli altri",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Inizia a scrivere… Usa [[ per collegare una nota, \\ per un tipo di collegamento, #tag, Q:/A: o {{c1::cloze}} per le flashcard.",
+ "Create link type “{name}”…": "Crea il tipo di collegamento «{name}»…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "Nessun tipo di collegamento si chiama «{name}», quindi questo è un collegamento semplice. Fai clic destro per crearlo.",
+ "Change to “{name}”": "Cambia in «{name}»",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "Nome inverso, colore e linea si scelgono in Strumenti ▸ Opzioni ▸ Tipi di collegamento.",
+ "unknown type “{name}”": "tipo sconosciuto «{name}»"
 }

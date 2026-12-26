@@ -1054,7 +1054,6 @@
  "Start &Review": "Начать &повторение",
  "Start quiz": "Начать викторину",
  "Start review": "Начать повторение",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Начните писать… Используйте [[ для ссылки на заметку, #теги, Q:/A: или {{c1::cloze}} для карточек.",
  "Stop": "Остановить",
  "Stop syncing": "Прекратить синхронизацию",
  "Stopped.": "Остановлено.",
@@ -1901,5 +1900,11 @@
  "Transitive: {chain} means {link}": "Транзитивная: {chain} означает {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "Вытекающие связи показываются в разделе «Подразумеваемые связи», их можно показать и в графе. Они только вычисляются и никогда не записываются в ваши заметки.",
  "Show implied links": "Показывать подразумеваемые связи",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "Рисовать связи, вытекающие из связей транзитивного типа, бледнее остальных"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "Рисовать связи, вытекающие из связей транзитивного типа, бледнее остальных",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "Начните писать… Используйте [[ для ссылки на заметку, \\ для типа связи, #теги, Q:/A: или {{c1::cloze}} для карточек.",
+ "Create link type “{name}”…": "Создать тип связи «{name}»…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "Типа связи «{name}» нет, поэтому это обычная связь. Щёлкните правой кнопкой, чтобы создать его.",
+ "Change to “{name}”": "Изменить на «{name}»",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "Обратное название, цвет и линию можно выбрать в разделе Сервис ▸ Параметры ▸ Типы связей.",
+ "unknown type “{name}”": "неизвестный тип «{name}»"
 }

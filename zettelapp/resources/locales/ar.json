@@ -921,7 +921,6 @@
  "Start &Review": "بدء &المراجعة",
  "Start quiz": "بدء الاختبار",
  "Start review": "بدء المراجعة",
- "Start writing… Use [[ to link a note, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "ابدأ الكتابة… استخدم [[ لربط ملاحظة، و#tags للوسوم، وQ:/A: أو {{c1::cloze}} للبطاقات التعليمية.",
  "Stop": "إيقاف",
  "Stopped.": "تم الإيقاف.",
  "strong": "قوي",
@@ -2093,5 +2092,11 @@
  "Transitive: {chain} means {link}": "متعدٍّ: {chain} يعني {link}",
  "The links that follow are listed under Implied links and can be shown in the graph. They are worked out, never written into your notes.": "تُدرج الروابط المترتبة ضمن الروابط الضمنية ويمكن إظهارها في الرسم البياني. وهي تُستنتج فقط ولا تُكتب أبدًا في ملاحظاتك.",
  "Show implied links": "إظهار الروابط الضمنية",
- "Draw the links that follow from those of a transitive type, fainter than the rest": "رسم الروابط المترتبة على روابط نوع متعدٍّ، بلون أخفت من غيرها"
+ "Draw the links that follow from those of a transitive type, fainter than the rest": "رسم الروابط المترتبة على روابط نوع متعدٍّ، بلون أخفت من غيرها",
+ "Start writing… Use [[ to link a note, \\ for a link type, #tags, Q:/A: or {{c1::cloze}} for flashcards.": "ابدأ الكتابة… استخدم [[ لربط ملاحظة، و\\ لنوع الرابط، و#tags للوسوم، وQ:/A: أو {{c1::cloze}} للبطاقات التعليمية.",
+ "Create link type “{name}”…": "إنشاء نوع الرابط «{name}»…",
+ "No link type is called “{name}”, so this is a plain related link. Right-click to create it.": "لا يوجد نوع رابط باسم «{name}»، لذا فهذا رابط عادي. انقر بالزر الأيمن لإنشائه.",
+ "Change to “{name}”": "تغيير إلى «{name}»",
+ "Its reverse name, colour and line can be chosen in Tools ▸ Options ▸ Link types.": "يمكن اختيار اسمه العكسي ولونه وخطه في أدوات ▸ خيارات ▸ أنواع الروابط.",
+ "unknown type “{name}”": "نوع غير معروف «{name}»"
 }
