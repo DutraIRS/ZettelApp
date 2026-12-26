@@ -84,13 +84,15 @@ Avant tout import, une fenêtre demande ce qu’ils deviennent et montre une not
 Chaque carte devient celle qu’Anki affiche : sa question et sa réponse tirées de son modèle, avec gras,
 italique, listes et images. Une note **à trous** donne une carte par trou, la partie cachée affichée
 **[…]** (ou **[indice]**) sur la question et en gras sur la réponse ; dans le texte de la note, les trous
-se lisent comme du texte ordinaire. Les formules MathJax et LaTeX deviennent des formules ZettelApp.
+se lisent comme du texte ordinaire. Les cartes à réponse à saisir affichent la réponse attendue. Les formules MathJax et LaTeX deviennent des formules ZettelApp.
 
 Les images sont copiées dans le coffre. Les sons sont laissés de côté, un coffre gardant les images et
 non les sons, de même que les cartes d’occlusion d’image, que seul Anki sait dessiner (leurs notes
 arrivent quand même) ; l’import indique combien. Importer à nouveau le même paquet ignore les notes déjà
-importées. Si un paquet ne peut pas être lu, exportez-le à nouveau dans Anki en cochant **Prendre en
-charge les anciennes versions d’Anki**.
+importées.
+
+Anki 2.1.50 et les versions suivantes compressent leurs paquets avec Zstandard, que ZettelApp sait lire. Si un paquet ne
+peut toujours pas être lu, exportez-le à nouveau dans Anki en cochant **Prendre en charge les anciennes versions d’Anki**.
 
 Sur Android, ouvrez **Paramètres ▸ Importer des notes** et choisissez le fichier : les mêmes choix
 apparaissent sur un seul écran.
@@ -113,6 +115,7 @@ Une sauvegarde quotidienne est créée à l’ouverture d’un coffre. Vous pouv
 
 1. **Partez sur chaque appareil d’une copie du même coffre.** Fermez ZettelApp, copiez le dossier du coffre sur l’autre ordinateur et ouvrez-le avec *Fichier ▸ Ouvrir un coffre…*. Gardez chaque copie hors du dossier synchronisé, pour que le service de synchronisation ne copie pas la base de données elle-même. Un coffre reconstruit à partir d’une archive avec *Fichier ▸ Importer…* est un autre coffre et ne se synchronise pas avec l’original.
 2. **Synchronisez sur chaque appareil** : choisissez *Outils ▸ Synchroniser avec un dossier synchronisé…* et sélectionnez le dossier synchronisé, le même sur chaque appareil, à chaque fois. Une synchronisation envoie ce qui a changé sur cet appareil depuis sa dernière synchronisation, puis récupère ce que les autres appareils ont envoyé. La barre d’état indique combien de notes sont parties et arrivées.
+   ZettelApp se souvient du dossier : *Outils ▸ Options ▸ Synchronisation* l’affiche, synchronise avec lui en un clic (*Synchroniser maintenant*), le change ou l’oublie, et propose en dessous l’interrupteur de la synchronisation Wi-Fi.
 3. **Respectez l’ordre.** Les modifications d’un appareil atteignent les autres une fois que le service de synchronisation les a copiées : synchronisez sur l’ordinateur où vous avez travaillé, laissez le dossier se mettre à jour, puis synchronisez sur le suivant.
 
 Dans le dossier synchronisé, ZettelApp écrit dans un dossier masqué `.zettelapp-sync`, un journal par appareil et par coffre. Chaque appareil n’écrit que son propre journal : le service de synchronisation n’a donc jamais deux appareils qui modifient le même fichier. Les images affichées par vos notes vont dans son dossier `assets`, et chaque appareil y copie celles qui lui manquent ; les images sont nommées d’après leur contenu, une copie ne remplace donc jamais une image différente.
@@ -124,6 +127,8 @@ Dans le dossier synchronisé, ZettelApp écrit dans un dossier masqué `.zettela
 L’appairage se fait une seule fois pour chaque paire d’appareils : avec la boîte de dialogue ouverte sur les deux, l’un affiche un code à neuf chiffres et l’autre le saisit. Le code ne circule jamais : il permet aux deux appareils de se reconnaître pendant qu’ils conviennent d’une clé aléatoire, que personne ne peut découvrir en écoutant le réseau. Les deux conservent cette clé, et dès lors ils ne communiquent que par une connexion chiffrée qui exige cette clé — un appareil non appairé ne reçoit aucune réponse. *Oublier* met fin à un appairage.
 
 Après cinq essais erronés, le code change. Si l’un des deux appareils a une version plus ancienne de ZettelApp, mettez-la à jour avant l’appairage. Les appareils marqués *appairer à nouveau* ont été appairés par une ancienne version, avec une clé que quelqu’un présent sur le réseau à ce moment-là aurait pu découvrir : appairez-les une nouvelle fois.
+
+Lorsque l’autre appareil conserve un autre coffre, l’un des deux demande s’il doit le rejoindre : le téléphone ou, entre deux ordinateurs ou deux téléphones, celui qui a saisi le code. **Fusionner** apporte ses notes dans l’autre coffre, **Remplacer** les abandonne au profit de celles de l’autre (une copie de sauvegarde est conservée) et, dans les deux cas, il se synchronise désormais avec ce coffre. *Pas maintenant* laisse les deux coffres tels quels.
 
 Une synchronisation a lieu à l’ouverture du coffre, de nouveau peu après chaque modification, et via *Outils ▸ Synchroniser maintenant en Wi-Fi* : chaque côté indique jusqu’où il a lu les journaux de l’autre et ne reçoit que ce qui lui manque, puis la même fusion que celle du dossier synchronisé l’applique. Les appareils se relaient : une note peut atteindre le troisième appareil en passant par le deuxième. La même règle de *Quand une note a changé sur deux appareils* désigne la gagnante, et les mêmes éléments voyagent ou non. Les deux à la fois ne posent pas de problème : si le dossier du coffre se trouve lui-même dans un dossier synchronisé, la synchronisation par dossier et la synchronisation Wi-Fi transportent les mêmes journaux.
 

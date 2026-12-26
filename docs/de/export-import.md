@@ -88,13 +88,14 @@ ankommt (mit **Zurück** und **Weiter** blättern Sie durch die Notizen):
 Jede Karte wird zu der Lernkarte, die Anki zeigt: Frage und Antwort aus der Vorlage der Karte, mit Fett,
 Kursiv, Listen und Bildern. Eine **Lückentext**-Notiz ergibt eine Lernkarte pro Lücke, der verdeckte Teil
 als **[…]** (oder **[Hinweis]**) auf der Frage und fett auf der Antwort; im Text der Notiz lesen sich die
-Lücken als normaler Text. MathJax- und LaTeX-Formeln werden zu ZettelApp-Formeln.
+Lücken als normaler Text. Karten mit Antworteingabe zeigen die erwartete Antwort. MathJax- und LaTeX-Formeln werden zu ZettelApp-Formeln.
 
 Bilder werden in den Tresor kopiert. Töne werden ausgelassen, denn ein Tresor speichert Bilder, keine
 Töne, ebenso Bildverdeckungskarten, die nur Anki zeichnen kann (ihre Notizen kommen trotzdem); der Import
 sagt, wie viele. Wird dasselbe Paket erneut importiert, werden die schon importierten Notizen übersprungen.
-Lässt sich ein Paket nicht lesen, exportieren Sie es in Anki erneut mit aktiviertem **Ältere
-Anki-Versionen unterstützen**.
+
+Anki 2.1.50 und neuer komprimiert seine Pakete mit Zstandard, das ZettelApp liest. Lässt sich ein Paket trotzdem nicht
+lesen, exportieren Sie es in Anki erneut mit aktiviertem **Ältere Anki-Versionen unterstützen**.
 
 Unter Android öffnen Sie **Einstellungen ▸ Notizen importieren** und wählen die Datei: Dieselben
 Fragen erscheinen auf einem Bildschirm.
@@ -128,6 +129,8 @@ diesen Ordner, und Ihr Synchronisierungsdienst überträgt sie.
    den synchronisierten Ordner, auf jedem Gerät und jedes Mal denselben. Ein Abgleich sendet, was sich auf
    diesem Gerät seit seinem letzten Abgleich geändert hat, und übernimmt dann, was die anderen Geräte
    gesendet haben. Die Statusleiste zeigt, wie viele Notizen in jede Richtung gingen.
+   ZettelApp merkt sich den Ordner: *Extras ▸ Optionen ▸ Synchronisierung* zeigt ihn an, synchronisiert mit einem Klick
+   damit (*Jetzt synchronisieren*), ändert oder vergisst ihn und enthält darunter den Schalter für die WLAN-Synchronisierung.
 3. **Achten Sie auf die Reihenfolge.** Die Änderungen eines Geräts erreichen die anderen, sobald der
    Synchronisierungsdienst sie kopiert hat: Gleichen Sie auf dem Computer ab, an dem Sie gearbeitet haben,
    lassen Sie den Ordner nachziehen und gleichen Sie dann auf dem nächsten ab.
@@ -155,6 +158,12 @@ Verbindung miteinander, die diesen Schlüssel verlangt — ein nicht gekoppeltes
 Nach fünf falschen Versuchen ändert sich der Code. Läuft auf einem der beiden Geräte ein älteres ZettelApp, aktualisieren
 Sie es vor dem Koppeln. Mit *erneut koppeln* markierte Geräte wurden von einer älteren Version gekoppelt, mit einem
 Schlüssel, den jemand, der in diesem Moment im Netzwerk war, hätte herausfinden können: Koppeln Sie sie noch einmal.
+
+Führt das andere Gerät einen anderen Tresor, wird eines der beiden gefragt, ob es ihm beitreten soll: das Smartphone
+oder, zwischen zwei Computern oder zwei Smartphones, das Gerät, auf dem der Code eingetippt wurde. **Zusammenführen**
+bringt seine Notizen in den anderen Tresor, **Ersetzen** gibt sie zugunsten der Notizen des anderen auf (eine
+Sicherungskopie bleibt), und in beiden Fällen synchronisiert es von da an mit diesem Tresor. *Jetzt nicht* lässt beide
+Tresore, wie sie waren.
 
 Ein Abgleich läuft beim Öffnen des Tresors, erneut kurz nach jeder Bearbeitung und über *Extras ▸ Jetzt
 über WLAN synchronisieren*: Jede Seite sagt, wie weit sie die Protokolle der anderen gelesen hat, und

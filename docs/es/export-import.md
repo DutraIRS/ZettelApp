@@ -92,13 +92,14 @@ notas con **Anterior** y **Siguiente**):
 Cada tarjeta se convierte en la que muestra Anki: su pregunta y su respuesta sacadas de la plantilla, con
 negritas, cursivas, listas e imágenes. Una nota **cloze** da una tarjeta por cada hueco, con la parte
 oculta como **[…]** (o **[pista]**) en la pregunta y en negrita en la respuesta; en el texto de la nota,
-los huecos se leen como texto normal. Las fórmulas MathJax y LaTeX pasan a ser fórmulas de ZettelApp.
+los huecos se leen como texto normal. En las tarjetas de respuesta escrita se muestra la respuesta esperada. Las fórmulas MathJax y LaTeX pasan a ser fórmulas de ZettelApp.
 
 Las imágenes se copian a la bóveda. Los sonidos se omiten, porque una bóveda guarda imágenes y no
 sonidos, igual que las tarjetas de oclusión de imagen, que solo Anki sabe dibujar (sus notas sí llegan);
-la importación dice cuántos. Si importas el mismo paquete otra vez, se omiten las notas ya importadas. Si
-un paquete no se puede leer, vuelve a exportarlo en Anki con **Compatibilidad con versiones antiguas de
-Anki** marcado.
+la importación dice cuántos. Si importas el mismo paquete otra vez, se omiten las notas ya importadas.
+
+Anki 2.1.50 y posteriores comprimen sus paquetes con Zstandard, que ZettelApp lee. Si aun así un paquete no se puede
+leer, vuelve a exportarlo en Anki con **Compatibilidad con versiones antiguas de Anki** marcado.
 
 En Android, abre **Ajustes ▸ Importar notas** y elige el archivo: las mismas opciones aparecen en una
 sola pantalla.
@@ -131,6 +132,8 @@ sincronización los transporta.
    carpeta sincronizada, la misma en cada dispositivo y cada vez. Una ronda envía lo que cambió en este dispositivo
    desde su última ronda y luego incorpora lo que enviaron los demás dispositivos. La barra de estado indica cuántas
    notas fueron en cada sentido.
+   ZettelApp recuerda la carpeta: *Herramientas ▸ Opciones ▸ Sincronización* la muestra, sincroniza con ella en un clic
+   (*Sincronizar ahora*), la cambia o la olvida, y debajo tiene el interruptor de la sincronización por Wi-Fi.
 3. **Cuida el orden.** Los cambios de un dispositivo llegan a los demás una vez que el servicio de sincronización
    los ha copiado: sincroniza en el equipo en el que trabajaste, deja que la carpeta se ponga al día y luego
    sincroniza en el siguiente.
@@ -157,6 +160,11 @@ no emparejado no se le responde nada. *Olvidar* pone fin a un emparejamiento.
 Tras cinco intentos fallidos, el código cambia. Si uno de los dos dispositivos tiene un ZettelApp más antiguo, actualízalo
 antes de emparejarlos. Los dispositivos marcados con *volver a emparejar* se emparejaron con una versión anterior, con una
 clave que alguien que estuviera en la red en ese momento podría haber averiguado: emparéjalos una vez más.
+
+Cuando el otro dispositivo guarda otra bóveda, a uno de los dos se le pregunta si quiere unirse a ella: el teléfono o,
+entre dos equipos o dos teléfonos, el que escribió el código. **Combinar** lleva sus notas a la otra bóveda,
+**Reemplazar** renuncia a ellas por las de la otra (queda una copia de seguridad), y en ambos casos sincroniza con esa
+bóveda a partir de entonces. *Ahora no* deja las dos bóvedas como estaban.
 
 Una ronda se ejecuta al abrir la bóveda, de nuevo poco después de cada edición y desde *Herramientas ▸ Sincronizar
 ahora por Wi-Fi*: cada lado dice hasta dónde ha leído los registros del otro y recibe solo lo que le falta; luego la

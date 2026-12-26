@@ -32,7 +32,7 @@ Les cartes à trous produisent une révision pour chaque trou (`{{c1::…}}`, `{
 
 ## Anki
 
-ZettelApp fonctionne avec [Anki](https://apps.ankiweb.net/) de deux façons. Dans les deux cas, deux types de note sont utilisés : **ZettelApp Basic** et **ZettelApp Cloze**, avec les champs suivants :
+ZettelApp envoie des cartes mémoire à [Anki](https://apps.ankiweb.net/) de deux façons, et importe des paquets Anki sous forme de notes et de cartes mémoire (voir [Depuis Anki](export-import.md#depuis-anki)). L’envoi utilise deux types de note : **ZettelApp Basic** et **ZettelApp Cloze**, avec les champs suivants :
 
 - *Front* et *Back* (ou *Text* et *Extra* pour les cartes à trous), affichés à partir du Markdown ;
 - *Source*, un lien vers la note ;

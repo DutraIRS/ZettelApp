@@ -32,7 +32,7 @@
 
 ## Anki
 
-ZettelApp 可以通过两种方式与 [Anki](https://apps.ankiweb.net/) 配合使用。两种方式都使用 **ZettelApp Basic** 和 **ZettelApp Cloze** 这两种笔记类型，字段如下：
+ZettelApp 可以通过两种方式把闪卡发送到 [Anki](https://apps.ankiweb.net/)，也可以把 Anki 牌组导入为笔记和闪卡（参见[从 Anki 导入](export-import.md#从-anki-导入)）。发送时使用 **ZettelApp Basic** 和 **ZettelApp Cloze** 这两种笔记类型，字段如下：
 
 - *Front* 和 *Back*（填空卡则为 *Text* 和 *Extra*），由 Markdown 渲染而成；
 - *Source*，指回原笔记的链接；

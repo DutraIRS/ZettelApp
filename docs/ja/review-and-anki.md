@@ -32,7 +32,7 @@
 
 ## Anki
 
-ZettelApp は 2 つの方法で [Anki](https://apps.ankiweb.net/) と連携します。どちらも 2 つのノートタイプ、**ZettelApp Basic** と **ZettelApp Cloze** を使い、次のフィールドがあります。
+ZettelApp は 2 つの方法でフラッシュカードを [Anki](https://apps.ankiweb.net/) に送り、Anki のデッキをノートとフラッシュカードとして取り込みます ([Anki から](export-import.md#anki-から) を参照)。送信には 2 つのノートタイプ、**ZettelApp Basic** と **ZettelApp Cloze** を使い、次のフィールドがあります。
 
 - *Front* と *Back* (穴埋めカードでは *Text* と *Extra*)。Markdown からレンダリングされます。
 - *Source*: ノートへ戻るリンク。
