@@ -28,6 +28,7 @@ from zettelapp.core.textutil import (
     link_names,
     slugify_type,
 )
+from zettelapp.core.type_names import unknown_types
 from zettelapp.core.vault.base import VaultBase, VaultError
 from zettelapp.i18n import _
 
@@ -138,9 +139,29 @@ class LinksMixin(VaultBase):
         )
         lt.builtin = bool(existing["builtin"]) if existing else False
         with self.transaction():
+            before = link_type_tokens(self.link_types())
             self._insert_link_type(lt, position)
+            after = link_type_tokens(self.link_types())
+            changed = {n for n in before.keys() | after.keys() if before.get(n) != after.get(n)}
+            named = self._take_written_links(changed)
         self._changed("types")
+        if named:
+            self._changed("links")
         return lt
+
+    def _take_written_links(self, names: set[str]) -> bool:
+        """The links written in the notes' text with *names*, which just came to mean another
+        type (or none, or one at last), are read again: one written before its type existed was
+        a "related" link until now. Whether any note writes them."""
+        if not names:
+            return False
+        rows = self.conn.execute(
+            "SELECT id, body FROM notes WHERE deleted = 0 AND body LIKE '%::%[[%'"
+        ).fetchall()
+        notes = [r for r in rows if any(w.link_type in names for w in find_wikilinks(r["body"]))]
+        for r in notes:
+            self._sync_inline_links(Note(id=r["id"], body=r["body"]))
+        return bool(notes)
 
     def delete_link_type(self, type_id: str) -> None:
         """Remove one of your own link types; its links become "related" links."""
@@ -360,16 +381,36 @@ class LinksMixin(VaultBase):
             return outgoing, incoming
         tokens = link_type_tokens(self.link_types())
         for wl in wikilinks:
-            other = (
-                wl.target
-                if is_valid_note_id(wl.target) and self.note_exists(wl.target, True)
-                else self._title_owner(wl.target)
-            )
+            other = self._link_owner(wl.target)
             if not other or other == note.id:
                 continue
             type_id, reverse = tokens.get(wl.link_type or "", ("related", False))
             (incoming if reverse else outgoing).add((other, type_id))
         return outgoing, incoming
+
+    def _link_owner(self, target: str) -> str | None:
+        """The note [[target]] leads to."""
+        if is_valid_note_id(target) and self.note_exists(target, True):
+            return target
+        return self._title_owner(target)
+
+    def unknown_link_types(self, note_id: str) -> dict[tuple[str, str], str]:
+        """The links from and to a note written with a name no type has, which are kept as
+        "related" ones: (source, target) -> the name."""
+        rows = self.conn.execute(
+            "SELECT DISTINCT n.id, n.body FROM links l JOIN notes n ON n.id = l.src "
+            "WHERE (l.src = ? OR l.dst = ?) AND l.origin = 'inline' AND l.type = 'related' "
+            "AND n.deleted = 0 AND n.body LIKE '%::%[[%'",
+            (note_id, note_id),
+        ).fetchall()
+        known = link_type_tokens(self.link_types()) if rows else {}
+        found = {}
+        for r in rows:
+            for unknown in unknown_types(r["body"], known):
+                other = self._link_owner(unknown.target)
+                if other and note_id in (r["id"], other):
+                    found.setdefault((r["id"], other), unknown.name)
+        return found
 
     def _sync_inline_links(self, note: Note, follow: bool = True, mirror: str = "") -> None:
         """Make the links written in *note*'s text match the text (see save_note for
