@@ -6,6 +6,8 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-26
+
 ### Added
 
 - **Type `\` to pick a link type.** At the start of a line or after a space, `\` lists the link types,
