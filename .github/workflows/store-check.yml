@@ -6,8 +6,8 @@ name: Microsoft Store version
 # (pages.yml), which rebuilds version.json.
 #
 # It runs only while a release waits for the Store. Each release enables it (release.yml's
-# announce job); once the Store and the website both offer the released version it disables
-# itself, until the next release.
+# announce job); once the Store's version, the website's "windows" and the website's "version"
+# are the same it disables itself, until the next release.
 on:
   schedule:
     - cron: "17 * * * *"

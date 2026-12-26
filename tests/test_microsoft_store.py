@@ -187,22 +187,22 @@ def test_without_the_store_or_the_website_there_is_no_windows_version(monkeypatc
             "false",
             "false",
         ),
+        # a version raised on main but not released changes nothing: the website doesn't list it
+        (
+            _catalog(PACKAGE.format("1.6.2.0")),
+            {"version": "1.6.2", "windows": "1.6.2"},
+            "false",
+            "true",
+        ),
     ],
 )
 def test_the_hourly_check_says_whether_the_website_is_behind_and_when_to_stop(
     monkeypatch, capsys, store, website, changed, settled
 ):
     _serve(monkeypatch, {STORE: store, WEBSITE: website})
-    monkeypatch.setattr(microsoft_store, "app_version", lambda: "1.7.0")
     assert microsoft_store.main(["--changed"]) == 0
     # for $GITHUB_OUTPUT
     assert capsys.readouterr().out == f"changed={changed}\nsettled={settled}\n"
-
-
-def test_the_apps_version_is_read_from_the_source_tree():
-    from zettelapp import __version__
-
-    assert microsoft_store.app_version() == __version__
 
 
 def test_prints_the_stores_version(monkeypatch, capsys):
