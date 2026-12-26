@@ -13,7 +13,9 @@ Standard library only, so the workflow's hourly check runs it without installing
 
     python tools/microsoft_store.py            print the Store's version (nothing if unknown)
     python tools/microsoft_store.py --changed  print changed=true or changed=false, whether it
-                                               differs from the website's "windows"
+                                               differs from the website's "windows", and
+                                               settled=true or settled=false, whether the Store
+                                               offers the version the website announces
 """
 
 from __future__ import annotations
@@ -121,10 +123,15 @@ def store_version() -> str | None:
     return version
 
 
+def listed_version(answer: object, key: str) -> str | None:
+    """The version a version.json lists under *key*, or None if it lists none there."""
+    version = _get(answer, key)
+    return version if isinstance(version, str) and _VERSION_RE.match(version) else None
+
+
 def website_version() -> str | None:
     """The "windows" version the website lists now, or None if it can't be read."""
-    version = _get(fetch_json(website_version_url()), "windows")
-    return version if isinstance(version, str) and _VERSION_RE.match(version) else None
+    return listed_version(fetch_json(website_version_url()), "windows")
 
 
 def windows_version() -> str | None:
@@ -138,10 +145,20 @@ def main(argv: list[str]) -> int:
     if "--changed" not in argv:
         print(store or "")
         return 0
-    website = website_version()
-    print(f"Microsoft Store: {store or 'unknown'}; website: {website or 'none'}", file=sys.stderr)
+    listing = fetch_json(website_version_url())
+    website = listed_version(listing, "windows")
+    released = listed_version(listing, "version")
+    print(
+        f"Microsoft Store: {store or 'unknown'}; website: {website or 'none'} for Windows, "
+        f"{released or 'none'} released",
+        file=sys.stderr,
+    )
     # A Store that can't be read changes nothing: the build would keep the website's anyway.
     print(f"changed={'true' if store is not None and store != website else 'false'}")
+    # The Store offers the release the website announces, and the website says so: nothing is
+    # left to wait for, and the hourly check stops until the next release.
+    settled = store is not None and store == website == released
+    print(f"settled={'true' if settled else 'false'}")
     return 0
 
 
