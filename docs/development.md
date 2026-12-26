@@ -183,13 +183,14 @@ The Gradle project lives in `android/`:
    changed since the previous version, in every language, to `tools/site_content/release_summary.json`
    (the update notice shows it). Run `python tools/build_site.py` (it also writes `website/version.json`
    from `zettelapp.__version__` and that sentence, which installed copies read to learn about new
-   versions) and commit the result. The website is deployed from `main`, so merging this is what
-   announces the version on Linux: merge once the stores have it. Windows copies announce the version the Microsoft Store offers
-   instead (`"windows"` in version.json), since their **Download** button opens the Store: a workflow
-   of its own (`.github/workflows/store-check.yml`) asks the Store every hour and redeploys the site
-   when its version changes, so the notice follows certification within about an hour. GitHub turns
-   off a scheduled workflow after 60 days without activity in the repository; each deployment of the
-   site turns that check back on, so the next release restarts it.
+   versions) and commit the result. Merging this deploys nothing: the website workflow skips a
+   version that has no GitHub release, and the release workflow starts it once the downloads are
+   published, which is what announces the version on Linux. Windows copies announce the version
+   the Microsoft Store offers instead (`"windows"` in version.json), since their **Download** button
+   opens the Store: a workflow of its own (`.github/workflows/store-check.yml`) asks the Store every
+   hour and redeploys the site when its version changes, so the notice follows certification within
+   about an hour. Each release turns that check on; it turns itself off once the Store and the
+   website both offer the released version.
 2. Commit, then tag and push: `git tag v1.0.1; git push origin v1.0.1`.
 3. GitHub Actions checks that the tag matches the app version, runs lint, formatting, the tests and the
     dependency audit, builds the app on Windows and Linux and publishes a GitHub release with
@@ -224,7 +225,8 @@ The vault database has a **schema version** (currently 8: migrations add tag pro
 the tag ontology, start arrows, duplicate links and the change journal; `core/vault/schema.py` lists them). Older vaults are upgraded automatically when opened.
 
 The website (`website/`) is deployed to GitHub Pages by `.github/workflows/pages.yml` whenever `docs/` or
-`website/` change on `main`.
+`website/` change on `main`, provided the version on `main` has its GitHub release; otherwise the
+release workflow deploys it when it publishes that release.
 
 ## Project layout
 
