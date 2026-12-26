@@ -6,6 +6,31 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Type `\` to pick a link type.** At the start of a line or after a space, `\` lists the link types,
+  directed ones in both directions; choosing one writes `part_of::[[` and opens the list of notes.
+  In front of a link that is already written, it writes only `part_of::`. When no type matches what
+  you typed, the list offers to create one. On Android, the **Link type** button above the keyboard
+  opens the same list.
+- **Link types that don't exist are pointed out.** A link such as `equivalent_to::[[B]]` whose type
+  no one created is marked in the text (a wavy underline on the desktop, red on Android) and reads
+  *unknown type* in the links panel. Right-click it (on Android, put the cursor on it) to create the
+  type, or to correct a slip.
+
+### Fixed
+
+- **A new link type takes the links already written with its name**, in every note. They stayed
+  *Related to* until each note was edited again.
+- Removing or renaming a link type also re-reads the links written with its names at once.
+- On Android, creating a link type with the name of an existing one no longer replaces that one.
+- **Options no longer counts as an edit.** Pressing OK in Options, or changing the theme or the
+  editor's font, marked the open note as changed, and it was saved with a new date.
+- Notes with thousands of links save faster, and so does opening them in the side panel.
+- **Documentation**: the translated pages now cover joining another vault over Wi-Fi, the sync
+  folder kept in Options, mind map ideas turned into notes and Anki's compressed packages, which
+  only the English pages had. Korean and German wording was made consistent.
+
 ## [1.7.1] - 2026-12-24
 
 Transitive link types, and a round of security, bug fixes and speed: safer pairing over Wi-Fi,

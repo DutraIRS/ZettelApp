@@ -18,7 +18,8 @@ escritorio se indica más abajo.
   a la Papelera. La Papelera restaura notas o las elimina definitivamente, también varias a la vez.
 - El **editor** colorea el Markdown mientras escribes: encabezados, listas y listas de tareas, `[[enlaces]]`,
   etiquetas, líneas de tarjetas y huecos (cloze), fórmulas, código, citas, negrita y cursiva. Al escribir `[[`
-  ofrece títulos para enlazar. La barra de herramientas da formato al texto, sangra listas e inserta imágenes, dibujos,
+  ofrece títulos para enlazar; al escribir `\`, o con el botón **Tipo de enlace**, lista los tipos de enlace, y un tipo
+  que no existe aparece en rojo. La barra de herramientas da formato al texto, sangra listas e inserta imágenes, dibujos,
   enlaces web y fórmulas (con vista previa). **Buscar y reemplazar** funciona en la nota abierta. Una nota
   también tiene un enlace de origen y una imagen de título.
 - La **vista de lectura** representa la nota como el escritorio. Las fórmulas (`$…$` y `$$…$$`) se muestran

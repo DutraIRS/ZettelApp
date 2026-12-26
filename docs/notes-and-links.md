@@ -99,6 +99,27 @@ A directed type can also be written from the other end with its **reverse name**
 `supported_by:: [[A]]` is the same link as `supports:: [[B]]` written in A. So with a type
 *Discusses* / *Discussed by*, a note can say `discussed_by:: [[Gramsci]]`.
 
+### Picking a type as you write
+
+Type `\` at the start of a line or after a space to list the link types; a directed type is there in both
+directions (*Part of* and *Contains*). Go on typing to narrow the list down. Choosing one writes `part_of::[[`
+in place of the `\`, and the list of notes opens for the other half of the link. In front of a link that is
+already written, it writes only `part_of::`, and that link takes the type. When no type matches what you typed,
+the list offers to create one with that name.
+
+Nothing is chosen until you type a letter or press ↓, so `\` and Enter is still a line break, and the list stays
+away from code and formulas. On Android, the **Link type** button above the keyboard opens the same list.
+
+### Types that don't exist
+
+A link written with a name that no type has, such as `equivalent_to::[[B]]`, still links the two notes, as
+*Related to*. The name is marked in the text, with a wavy underline on the desktop and in red on Android, and
+the side panel says *unknown type*. Right-click it to
+**create the link type**, or to change it to the one it looks like if it is a slip (`suports`); on Android, put the
+cursor on it. ZettelApp never creates a type by itself.
+
+Once the type exists, every link already written with its name, in any note, becomes a link of that type.
+
 ### Directed and undirected links
 
 A **directed** type reads differently from each side. If note A *supports* note B, then B's backlinks

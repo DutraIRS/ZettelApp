@@ -53,6 +53,8 @@ Convierte el enlace en un enlace con tipo poniendo `supports::` delante:
 supports:: [[Curva del olvido]]
 ```
 
+O pon el cursor delante del enlace, escribe `\` y elige **Apoya a** en la lista.
+
 **Deberías ver** el enlace listado como *Apoya a* en el panel lateral. Abre *Curva del olvido*: sus
 **Retroenlaces** dicen *Repetición espaciada: **Apoyada por***, porque *supports* es un tipo de enlace dirigido.
 Los `[[enlaces]]` simples significan *Relacionada con*.

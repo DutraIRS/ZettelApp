@@ -22,6 +22,7 @@
 | Écrire à plusieurs endroits à la fois | Alt+Shift+clic (ou Alt+clic) ajoute un curseur (encore une fois : le retire), Échap n’en garde qu’un. Sous Linux, utilisez Alt+Shift+clic : beaucoup de bureaux réservent Alt+clic au déplacement des fenêtres |
 | Annuler / rétablir | Ctrl+Z / Ctrl+Y |
 | Compléter un `[[lien]]` | Saisissez `[[`, choisissez un titre, puis appuyez sur Entrée |
+| Choisir un type de lien | Saisissez `\`, choisissez un type, puis appuyez sur Entrée |
 | Suivre un lien ou un `#tag` dans l’éditeur | Ctrl+clic (dans l’aperçu, un clic suffit) |
 | Créer un lien vers un fichier local | *Insertion ▸ Lien vers un fichier…* |
 | Citer une référence Zotero | *Insertion ▸ Référence Zotero…* |

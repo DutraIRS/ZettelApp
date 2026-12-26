@@ -23,6 +23,7 @@ depois a letra sublinhada.
 | Digitar em vários lugares ao mesmo tempo | Alt+Shift+clique (ou Alt+clique) adiciona um cursor (de novo: remove), Esc volta a um só. No Linux, use Alt+Shift+clique: muitos ambientes reservam Alt+clique para mover janelas |
 | Desfazer / refazer | Ctrl+Z / Ctrl+Y |
 | Completar um `[[link]]` | Digite `[[`, depois escolha um título e pressione Enter |
+| Escolher um tipo de link | Digite `\`, depois escolha um tipo e pressione Enter |
 | Seguir um link ou `#tag` no editor | Ctrl+clique (na pré-visualização, um clique simples) |
 | Link para um arquivo local | *Inserir ▸ Link para um arquivo…* |
 | Citar uma referência do Zotero | *Inserir ▸ Referência do Zotero…* |

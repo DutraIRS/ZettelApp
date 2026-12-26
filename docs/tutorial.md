@@ -53,6 +53,8 @@ Change the link to a typed link by putting `supports::` in front:
 supports:: [[Forgetting curve]]
 ```
 
+Or put the cursor in front of the link, type `\` and pick **Supports** from the list.
+
 **You should see** the link listed as *Supports* in the side panel. Open *Forgetting curve*: its
 **Backlinks** read *Spaced repetition: **Supported by***, because *supports* is a directed link type.
 Plain `[[links]]` mean *Related to*.

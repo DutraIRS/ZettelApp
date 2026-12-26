@@ -99,6 +99,26 @@ Un simple `[[lien]]` signifie *Lié à*. Au lieu de l’identifiant, vous pouvez
 
 Un type orienté peut aussi s’écrire depuis l’autre extrémité avec son **nom inverse** : dans la note B, `supported_by:: [[A]]` est le même lien que `supports:: [[B]]` écrit dans A. Ainsi, avec un type *Discute* / *Discuté par*, une note peut écrire `discute_par:: [[Gramsci]]`.
 
+### Choisir un type en écrivant
+
+Saisissez `\` au début d’une ligne ou après une espace pour voir les types de lien ; un type orienté y figure dans les deux
+sens (*Fait partie de* et *Contient*). Continuez la saisie pour réduire la liste. Le choix écrit `part_of::[[` à la place du `\`, et la
+liste des notes s’ouvre pour l’autre moitié du lien. Devant un lien déjà écrit, seul `part_of::` est écrit, et ce lien prend le
+type. Si aucun type ne correspond à ce que vous avez saisi, la liste propose d’en créer un avec ce nom.
+
+Rien n’est choisi tant que vous n’avez pas saisi une lettre ou appuyé sur ↓ : `\` puis Entrée reste un saut de ligne. La liste
+n’apparaît ni dans le code ni dans les formules. Sur Android, le bouton **Type de lien** au-dessus du clavier ouvre la même liste.
+
+### Les types qui n’existent pas
+
+Un lien écrit avec un nom qu’aucun type ne porte, comme `equivalent_to::[[B]]`, relie quand même les deux notes, en tant que
+*Lié à*. Le nom est signalé dans le texte, par un soulignement ondulé sur l’ordinateur et en rouge sur Android, et
+le panneau latéral indique *type inconnu*. Faites un clic droit dessus pour
+**créer le type de lien**, ou pour le remplacer par celui auquel il ressemble si c’est une faute de frappe (`suports`) ; sur
+Android, placez-y le curseur. ZettelApp ne crée jamais un type de lui-même.
+
+Dès que le type existe, tous les liens déjà écrits avec son nom, dans n’importe quelle note, deviennent des liens de ce type.
+
 ### Liens orientés et non orientés
 
 Un type **orienté** se lit différemment selon le côté. Si la note A *soutient* la note B, les rétroliens de B
@@ -271,6 +291,10 @@ automatiquement.
 | Molette / glisser | Zoom / panoramique |
 
 Faites un clic droit sur une idée pour la **relier à une note** ; une idée liée affiche une icône de lien et ouvre cette note.
+Tant que cette note est dans la corbeille, l’idée n’affiche aucun lien, et **En notes** lui en crée une nouvelle.
+**En notes** crée une note pour chaque idée qui n’en a pas, liée à la note de son idée parente. Pour annuler une de ces
+opérations, choisissez l’une de ses lignes dans *Activité ▸ Historique* puis **Annuler ce lot…** : les notes vont à la
+corbeille et la carte redevient ce qu’elle était.
 **Depuis les liens** crée une carte à partir des liens de la note, regroupés par type, et développe d’un niveau les liens propres aux
 notes associées. **Exporter** enregistre la carte en image PNG ou SVG, ou en fichier FreeMind (`.mm`) ouvrable dans FreeMind,
 Freeplane et XMind.

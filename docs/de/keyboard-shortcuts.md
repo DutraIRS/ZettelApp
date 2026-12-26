@@ -23,6 +23,7 @@ Zugriffstasten: Drücken Sie **Alt** und danach den unterstrichenen Buchstaben.
 | An mehreren Stellen zugleich tippen | Alt+Umschalt+Klick (oder Alt+Klick) setzt eine weitere Schreibmarke (noch einmal: entfernt sie), Esc lässt nur eine. Unter Linux Alt+Umschalt+Klick verwenden: Viele Desktops verschieben mit Alt+Klick Fenster |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y |
 | Einen `[[Link]]` vervollständigen | `[[` eingeben, einen Titel auswählen und Eingabe drücken |
+| Einen Linktyp wählen | `\` eingeben, einen Typ auswählen und Eingabe drücken |
 | Einem Link oder `#tag` im Editor folgen | Strg+Klick (in der Vorschau normal klicken) |
 | Link zu einer lokalen Datei | *Einfügen ▸ Link zu einer Datei…* |
 | Eine Zotero-Referenz zitieren | *Einfügen ▸ Zotero-Referenz…* |
