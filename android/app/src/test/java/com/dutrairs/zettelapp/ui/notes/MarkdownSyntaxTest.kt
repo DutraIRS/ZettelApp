@@ -48,6 +48,10 @@ class MarkdownSyntaxTest {
         assertEquals(listOf("equivalent-to", "Apóia"), unknown(setOf("supports")))
         assertEquals(emptyList<String>(), unknown(setOf("supports", "equivalent_to", "apoia")))
         assertEquals(emptyList<String>(), unknown(null)) // not known yet
+        // The names as core.textutil.slugify_type makes them.
+        assertEquals("grosse", MarkdownSyntax.typeSlug("Größe"))
+        assertEquals("equivalent_to", MarkdownSyntax.typeSlug("Equivalent-To"))
+        assertEquals("acao_e_reacao", MarkdownSyntax.typeSlug("Ação e reação"))
     }
 
     @Test

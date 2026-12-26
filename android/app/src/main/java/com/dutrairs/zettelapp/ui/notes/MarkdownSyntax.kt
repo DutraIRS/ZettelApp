@@ -92,10 +92,13 @@ object MarkdownSyntax {
         return out
     }
 
-    /** A type's name as the core compares it (core.textutil.slugify_type). */
+    /**
+     * A type's name as the core compares it (core.textutil.slugify_type). Python folds case where
+     * Kotlin lowers it: only ß differs in what is left here, "ss" there.
+     */
     fun typeSlug(name: String): String =
         Normalizer.normalize(name, Normalizer.Form.NFKD).replace(ACCENTS, "").lowercase(Locale.ROOT)
-            .replace('-', '_').replace(NOT_IN_A_NAME, "_").trim('_')
+            .replace("ß", "ss").replace('-', '_').replace(NOT_IN_A_NAME, "_").trim('_')
 
     private fun unknownTypes(line: String, offset: Int, known: Set<String>, out: MutableList<Mark>) {
         val code = codeSpans(line)

@@ -205,7 +205,7 @@ fun NoteEditorPane(vm: AppViewModel, editor: NoteEditor, modifier: Modifier = Mo
             onFont = vm::chooseNoteFont,
             onLink = { linking = true },
             types = vm.linkTypes,
-            onNewType = { creatingType = TypeHelp(createTail = "::[[") },
+            onNewType = { tail -> creatingType = TypeHelp(createTail = tail) },
             onWebLink = { webLink = true },
             onFormula = { formula = editor.selectedText().trim('$', ' ') },
             onImage = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -436,13 +436,18 @@ private fun TypeCompletions(help: TypeHelp, types: List<LinkType>, onPick: (Stri
     }
 }
 
-/** The list a \ opens, from a button: phone keyboards hide the \ away. */
+/** The text from the cursor to the end of its line. */
+private fun restOfLine(state: TextFieldState): String =
+    state.text.substring(state.selection.max.coerceIn(0, state.text.length)).substringBefore('\n')
+
+/** The list a \ opens, from a button: phone keyboards hide the \ away. [onNewType] gets what
+ *  goes after the new type's name (the start of a link, unless one is already there). */
 @Composable
-private fun LinkTypeButton(body: TextFieldState, types: List<LinkType>, onNewType: () -> Unit) {
+private fun LinkTypeButton(body: TextFieldState, types: List<LinkType>, onNewType: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var help by remember { mutableStateOf<TypeHelp?>(null) }
     Box {
-        IconButton(onClick = { scope.launch { help = typeHelpAt("\\", 1) } }) {
+        IconButton(onClick = { scope.launch { help = typeHelpAt("\\" + restOfLine(body), 1) } }) {
             Icon(Icons.Outlined.Polyline, tr("Link type"))
         }
         DropdownMenu(expanded = help != null, onDismissRequest = { help = null }) {
@@ -456,7 +461,7 @@ private fun LinkTypeButton(body: TextFieldState, types: List<LinkType>, onNewTyp
             DropdownMenuItem(
                 text = { Text(tr("New link type")) },
                 leadingIcon = { Icon(Icons.Filled.Add, null) },
-                onClick = { help = null; onNewType() },
+                onClick = { val tail = help?.createTail ?: "::[["; help = null; onNewType(tail) },
             )
         }
     }
@@ -523,7 +528,7 @@ private fun FormatBar(
     onFont: (String) -> Unit,
     onLink: () -> Unit,
     types: List<LinkType>,
-    onNewType: () -> Unit,
+    onNewType: (String) -> Unit,
     onWebLink: () -> Unit,
     onFormula: () -> Unit,
     onImage: () -> Unit,
