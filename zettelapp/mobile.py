@@ -29,10 +29,11 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 from urllib.parse import quote
 
 from zettelapp import APP_NAME, __version__, i18n, settings
+from zettelapp.core import type_names
 from zettelapp.core.activity import RESTORED_FIELDS, describe, is_conflict, version_label, who
 from zettelapp.core.adaptive import FeedbackModel
 from zettelapp.core.graph_view import MAX_GROUP_COLORS
-from zettelapp.core.models import Flashcard, LinkType, Note
+from zettelapp.core.models import Flashcard, LinkType, Note, link_type_tokens
 from zettelapp.core.security import UnsafeInputError, normalize_source_url, normalize_web_url
 from zettelapp.core.storage import Vault, VaultError, split_query
 from zettelapp.core.textutil import (
@@ -41,7 +42,9 @@ from zettelapp.core.textutil import (
     normalize_tag,
     picker_key,
     picture_names,
+    slugify_type,
     strip_markdown,
+    utf16_offsets,
 )
 from zettelapp.i18n import N_, _
 from zettelapp.paths import documents_dir, local_data_dir
@@ -849,11 +852,14 @@ class Session:
         def link_dict(link, outgoing: bool) -> dict:
             lt = types.get(link.type)
             other = link.dst if outgoing else link.src
+            named = link.type == "related" and link.from_text
             return {
                 "id": other,
                 "title": titles.get(other) or _("Untitled"),
                 "type": link.type,
                 "label": lt.label_for(outgoing) if lt else link.type,
+                # Written with a name that no type has, which is why it is a related link.
+                "unknown": unknown.get((link.src, link.dst), "") if named else "",
                 "color": lt.color if lt else "#898781",
                 "from_text": link.from_text,
                 "outgoing": outgoing,
@@ -866,6 +872,7 @@ class Session:
         }
         incoming = [l for l in vault.links_to(note_id) if (l.src, l.type) not in mutual]
         implied, more = vault.implied_links(note_id)
+        unknown = vault.unknown_link_types(note_id)
         return {
             "links": [link_dict(l, True) for l in outgoing],
             "backlinks": [link_dict(l, False) for l in incoming],
@@ -922,7 +929,12 @@ class Session:
         it had)."""
         from zettelapp.core.models import ARROW_TIPS, LINE_STYLES, START_TIPS, TARGET_TIPS
 
-        existing = self.vault.link_type_map().get(type_id)
+        types = self.vault.link_type_map()
+        existing = types.get(type_id)
+        if not type_id and slugify_type(label) in types:  # it would be written over
+            raise UnsafeInputError(
+                _("There is already a link type “{name}”.").format(name=label.strip())
+            )
         if start_arrow is None:
             start_arrow = existing.start_arrow if existing else "none"
         if transitive is None:
@@ -944,6 +956,33 @@ class Session:
             transitive=transitive,
         )
         return _type_dict(self.vault.save_link_type(lt), 0)
+
+    @api
+    def link_type_names(self) -> list[str]:
+        """Every name a [[link]]'s text can have before its ::, to mark the others."""
+        return list(link_type_tokens(self.vault.link_types()))
+
+    @api
+    def link_type_help(self, before: str, after: str = "") -> dict:
+        """What the note editor offers at the caret, given the text *before* it and the rest of
+        its line *after* it: the link types for a \\ and what follows it, or the one meant by
+        a name that none has. Each choice's *insert* goes over *back* UTF-16 units before the
+        caret and *ahead* after it; *create* is the name a new type could have ("" for none)."""
+        types = self.vault.link_types()
+        typed = type_names.menu_text(before)
+        if typed is not None:
+            found = type_names.matching_types(type_names.type_choices(types), typed)
+            create = typed if not found and type_names.creatable(typed) else ""
+            return _type_help(found, "::[[", create, 1 + utf16_offsets(typed)[-1], 0)
+        at = len(before) - before.rfind("\n") - 1  # the caret's place in its line
+        line = before[len(before) - at :] + after
+        unknown = type_names.unknown_at(line, at, link_type_tokens(types))
+        if unknown is None or type_names.in_code_block(before):
+            return _type_help([], "", "", 0, 0)
+        close = type_names.closest_type(unknown.name, types)
+        back = utf16_offsets(line[unknown.start : at])[-1]
+        ahead = utf16_offsets(line[at : unknown.end])[-1]
+        return _type_help([close] if close else [], "", unknown.name, back, ahead)
 
     @api
     def delete_link_type(self, type_id: str) -> dict:
@@ -2463,6 +2502,21 @@ def _card_dict(card: Flashcard) -> dict:
         "from_text": card.source == "inline",
         "text_front": card.front,  # as written, for the flashcard editor
         "text_back": card.back,
+    }
+
+
+def _type_help(
+    choices: list[type_names.TypeChoice], tail: str, create: str, back: int, ahead: int
+) -> dict:
+    return {
+        "choices": [
+            {"insert": c.name + tail, "label": c.label, "type": c.type.id} for c in choices
+        ],
+        "create": create,
+        "create_label": type_names.label_of(create),
+        "create_tail": tail,
+        "back": back,
+        "ahead": ahead,
     }
 
 
