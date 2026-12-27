@@ -136,7 +136,7 @@ jobs:
 
   build-linux:
     needs: [quality, test]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the release's build machine (release.yml)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
