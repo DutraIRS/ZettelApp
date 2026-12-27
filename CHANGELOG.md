@@ -6,6 +6,14 @@ All notable changes to ZettelApp are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-27
+
+### Fixed
+
+- **The `.deb` and the `.tar.gz` work on Debian 13 and Ubuntu 24.04.** Those of 1.4.0 to 1.7.2
+  were built on a newer Ubuntu and needed glibc 2.43, so the `.deb` was refused and the portable
+  program did not start. They need glibc 2.39 now, and each release checks it.
+
 ## [1.7.2] - 2026-12-26
 
 ### Added
