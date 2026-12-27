@@ -64,6 +64,12 @@
     <keyword>markdown</keyword>
   </keywords>
   <releases>
+    <release version="1.7.3" date="2026-12-27">
+      <description>
+        <p>The .deb and the portable archive now work on Debian 13 and Ubuntu 24.04: they needed a
+          newer glibc than those have. Nothing else changes.</p>
+      </description>
+    </release>
     <release version="1.7.2" date="2026-12-26">
       <description>
         <p>Type \ to pick a link type as you write. Links whose type doesn't exist are pointed out
