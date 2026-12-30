@@ -4,7 +4,7 @@ PySide6-Essentials==6.12.1
 numpy==2.5.5
 rapidfuzz==3.14.7
 genanki==0.13.1
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 PyYAML==6.0.5
 anthropic==2.24.0
 onnxruntime==1.32.0
